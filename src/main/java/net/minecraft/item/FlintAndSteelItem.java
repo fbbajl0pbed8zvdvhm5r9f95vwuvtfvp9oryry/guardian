@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -35,7 +36,7 @@ public class FlintAndSteelItem extends Item {
         }
 
         if (world.getBlockState(blockPos).getMaterial() == Material.AIR) {
-            world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, 1.0F, random.nextFloat() * 0.4F + 0.8F);
+            world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
             world.setBlockState(blockPos, Blocks.FIRE.defaultState(), 11);
         }
 

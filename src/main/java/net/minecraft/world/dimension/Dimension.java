@@ -9,6 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.border.WorldBorder;
@@ -51,11 +52,11 @@ public abstract class Dimension {
         WorldGeneratorType worldGeneratorType = this.world.getData().getGeneratorType();
         if (worldGeneratorType == WorldGeneratorType.FLAT) {
             FlatWorldGeneratorSettings flatWorldGeneratorSettings = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
-            this.biomeSource = new FixedBiomeSource(Biome.byId(flatWorldGeneratorSettings.getBiome(), Biome.DEFAULT), 0.5F);
+            this.biomeSource = new FixedBiomeSource(Biome.byId(flatWorldGeneratorSettings.getBiome(), Biomes.DEFAULT));
         } else if (worldGeneratorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            this.biomeSource = new FixedBiomeSource(Biome.PLAINS, 0.0F);
+            this.biomeSource = new FixedBiomeSource(Biomes.PLAINS);
         } else {
-            this.biomeSource = new BiomeSource(this.world);
+            this.biomeSource = new BiomeSource(this.world.getData());
         }
     }
 
@@ -103,7 +104,7 @@ public abstract class Dimension {
     @Environment(EnvType.CLIENT)
     public float[] getSunriseColor(float f, float g) {
         float h = 0.4F;
-        float i = MathHelper.cos(f * (float) Math.PI * 2.0F) - 0.0F;
+        float i = MathHelper.cos(f * (float) (Math.PI * 2)) - 0.0F;
         float j = -0.0F;
         if (i >= j - h && i <= j + h) {
             float k = (i - j) / h * 0.5F + 0.5F;
@@ -121,7 +122,7 @@ public abstract class Dimension {
 
     @Environment(EnvType.CLIENT)
     public Vec3d getFogColor(float f, float g) {
-        float h = MathHelper.cos(f * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        float h = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         float i = 0.7529412F;
         float j = 0.84705883F;

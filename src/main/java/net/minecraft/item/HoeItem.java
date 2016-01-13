@@ -13,6 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -78,7 +79,7 @@ public class HoeItem extends Item {
     }
 
     protected void tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
-        world.playSound(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, 1.0F, 1.0F);
+        world.playSound(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
         if (!world.isClient) {
             world.setBlockState(blockPos, blockState, 11);
             itemStack.takeDamageAndBreak(1, playerEntity);

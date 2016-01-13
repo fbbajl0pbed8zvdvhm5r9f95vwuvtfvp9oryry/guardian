@@ -45,7 +45,17 @@ public class BoatRenderer extends EntityRenderer<BoatEntity> {
         GlStateManager.scalef(1.0F / k, 1.0F / k, 1.0F / k);
         this.bindTexture(boatEntity);
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(boatEntity));
+        }
+
         this.model.render(boatEntity, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.popMatrix();
         super.render(boatEntity, d, e, f, g, h);
     }

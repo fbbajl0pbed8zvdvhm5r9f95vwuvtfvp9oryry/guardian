@@ -22,7 +22,7 @@ public class PrimedTntEntity extends Entity {
     public PrimedTntEntity(World world, double d, double e, double f, LivingEntity livingEntity) {
         this(world);
         this.setPosition(d, e, f);
-        float g = (float)(Math.random() * (float) Math.PI * 2.0);
+        float g = (float)(Math.random() * (float) (Math.PI * 2));
         this.velocityX = -((float)Math.sin(g)) * 0.02F;
         this.velocityY = 0.2F;
         this.velocityZ = -((float)Math.cos(g)) * 0.02F;

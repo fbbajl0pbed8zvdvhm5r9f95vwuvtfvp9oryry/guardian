@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -30,24 +28,6 @@ public class LilyPadBlock extends PlantBlock {
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor() {
-        return 7455580;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        return 7455580;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return 2129968;
     }
 
     @Override

@@ -31,8 +31,8 @@ public class SkullModel extends Model {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
-        this.skull.rotationY = i / (180.0F / (float)Math.PI);
-        this.skull.rotationX = j / (180.0F / (float)Math.PI);
+        this.skull.rotationY = i * (float) (Math.PI / 180.0);
+        this.skull.rotationX = j * (float) (Math.PI / 180.0);
     }
 }
 

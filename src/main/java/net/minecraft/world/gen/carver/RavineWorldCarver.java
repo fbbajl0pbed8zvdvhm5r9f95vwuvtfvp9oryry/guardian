@@ -37,14 +37,14 @@ public class RavineWorldCarver extends Generator {
 
         for (int v = 0; v < 256; v++) {
             if (v == 0 || random.nextInt(3) == 0) {
-                u = 1.0F + random.nextFloat() * random.nextFloat() * 1.0F;
+                u = 1.0F + random.nextFloat() * random.nextFloat();
             }
 
             this.buffer[v] = u * u;
         }
 
         for (; m < n; m++) {
-            double w = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g * 1.0F;
+            double w = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g;
             double x = w * o;
             w *= random.nextFloat() * 0.25 + 0.75;
             x *= random.nextFloat() * 0.25 + 0.75;
@@ -174,7 +174,7 @@ public class RavineWorldCarver extends Generator {
             int m = 1;
 
             for (int n = 0; n < m; n++) {
-                float g = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float g = this.random.nextFloat() * (float) (Math.PI * 2);
                 float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
                 float o = (this.random.nextFloat() * 2.0F + this.random.nextFloat()) * 2.0F;
                 this.carveRavine(this.random.nextLong(), k, l, blockStateStorage, d, e, f, o, g, h, 0, 0, 3.0);

@@ -103,6 +103,11 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
             GlStateManager.translatef(o, p, q);
         }
 
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(itemEntity));
+        }
+
         for (int r = 0; r < k; r++) {
             if (bl2) {
                 GlStateManager.pushMatrix();
@@ -129,6 +134,11 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 GlStateManager.popMatrix();
                 GlStateManager.translatef(0.0F * l, 0.0F * m, 0.09375F * n);
             }
+        }
+
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
         }
 
         GlStateManager.popMatrix();

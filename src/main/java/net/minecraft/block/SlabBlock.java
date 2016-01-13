@@ -112,7 +112,7 @@ public abstract class SlabBlock extends Block {
 
     public abstract Property<?> getVariantProperty();
 
-    public abstract Object getVariant(ItemStack itemStack);
+    public abstract Comparable<?> getVariant(ItemStack itemStack);
 
     public enum Half implements StringSerializable {
         TOP("top"),

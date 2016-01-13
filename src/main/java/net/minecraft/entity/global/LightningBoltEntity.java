@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -44,11 +45,22 @@ public class LightningBoltEntity extends GlobalEntity {
     }
 
     @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.WEATHER;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.stage == 2) {
-            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_THUNDER, 10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
-            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_IMPACT, 2.0F, 0.5F + this.random.nextFloat() * 0.2F);
+            this.world
+                .playSound(
+                    null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.WEATHER, 10000.0F, 0.8F + this.random.nextFloat() * 0.2F
+                );
+            this.world
+                .playSound(
+                    null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_IMPACT, SoundCategory.WEATHER, 2.0F, 0.5F + this.random.nextFloat() * 0.2F
+                );
         }
 
         this.stage--;

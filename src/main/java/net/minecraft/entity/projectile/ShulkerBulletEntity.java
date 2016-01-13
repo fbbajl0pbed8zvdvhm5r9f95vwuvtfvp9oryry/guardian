@@ -15,6 +15,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -41,6 +42,11 @@ public class ShulkerBulletEntity extends Entity {
         super(world);
         this.setSize(0.3125F, 0.3125F);
         this.noClip = true;
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
     }
 
     @Environment(EnvType.CLIENT)

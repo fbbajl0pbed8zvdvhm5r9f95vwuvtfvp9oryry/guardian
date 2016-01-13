@@ -31,6 +31,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
@@ -44,6 +45,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkSource;
@@ -132,7 +134,7 @@ public abstract class World implements WorldView {
                 throw new CrashException(crashReport);
             }
         } else {
-            return this.dimension.getBiomeSource().getBiome(blockPos, Biome.PLAINS);
+            return this.dimension.getBiomeSource().getBiome(blockPos, Biomes.PLAINS);
         }
     }
 
@@ -762,17 +764,17 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void playSound(PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, float f, float g) {
-        this.playSound(playerEntity, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, f, g);
+    public void playSound(PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+        this.playSound(playerEntity, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, soundCategory, f, g);
     }
 
-    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, float g, float h) {
+    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
-            this.eventListeners.get(i).playSound(playerEntity, soundEvent, d, e, f, g, h);
+            this.eventListeners.get(i).playSound(playerEntity, soundEvent, soundCategory, d, e, f, g, h);
         }
     }
 
-    public void playSound(double d, double e, double f, SoundEvent soundEvent, float g, float h, boolean bl) {
+    public void playSound(double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h, boolean bl) {
     }
 
     public void playGlobalSound(BlockPos blockPos, SoundEvent soundEvent) {
@@ -1045,7 +1047,7 @@ public abstract class World implements WorldView {
 
     public int calculateAmbientDarkness(float f) {
         float g = this.getTimeOfDay(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.5F);
+        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F);
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         h = 1.0F - h;
         h = (float)(h * (1.0 - this.getRain(f) * 5.0F / 16.0));
@@ -1061,7 +1063,7 @@ public abstract class World implements WorldView {
     @Environment(EnvType.CLIENT)
     public float calculateAmbientLight(float f) {
         float g = this.getTimeOfDay(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.2F);
+        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.2F);
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         h = 1.0F - h;
         h = (float)(h * (1.0 - this.getRain(f) * 5.0F / 16.0));
@@ -1072,7 +1074,7 @@ public abstract class World implements WorldView {
     @Environment(EnvType.CLIENT)
     public Vec3d getSkyColor(Entity entity, float f) {
         float g = this.getTimeOfDay(f);
-        float h = MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         int i = MathHelper.floor(entity.x);
         int j = MathHelper.floor(entity.y);
@@ -1131,13 +1133,13 @@ public abstract class World implements WorldView {
 
     public float getSunAngle(float f) {
         float g = this.getTimeOfDay(f);
-        return g * (float) Math.PI * 2.0F;
+        return g * (float) (Math.PI * 2);
     }
 
     @Environment(EnvType.CLIENT)
     public Vec3d getCloudColor(float f) {
         float g = this.getTimeOfDay(f);
-        float h = MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         float i = (float)(this.cloudColor >> 16 & 255L) / 255.0F;
         float j = (float)(this.cloudColor >> 8 & 255L) / 255.0F;
@@ -1196,7 +1198,7 @@ public abstract class World implements WorldView {
     @Environment(EnvType.CLIENT)
     public float getStarBrightness(float f) {
         float g = this.getTimeOfDay(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.25F);
+        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         return h * h * 0.5F;
     }

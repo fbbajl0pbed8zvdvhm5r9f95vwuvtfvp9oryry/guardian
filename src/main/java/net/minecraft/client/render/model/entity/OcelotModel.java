@@ -12,15 +12,15 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OcelotModel extends Model {
-    ModelPart backLeftLeg;
-    ModelPart backRightLeg;
-    ModelPart frontLeftLeg;
-    ModelPart frontrightLeg;
-    ModelPart upperTail;
-    ModelPart lowerTail;
-    ModelPart head;
-    ModelPart body;
-    int state = 1;
+    private ModelPart backLeftLeg;
+    private ModelPart backRightLeg;
+    private ModelPart frontLeftLeg;
+    private ModelPart frontrightLeg;
+    private ModelPart upperTail;
+    private ModelPart lowerTail;
+    private ModelPart head;
+    private ModelPart body;
+    private int state = 1;
 
     public OcelotModel() {
         this.setTexturePos("head.main", 0, 0);
@@ -92,21 +92,21 @@ public class OcelotModel extends Model {
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
         if (this.state != 3) {
             this.body.rotationX = (float) (Math.PI / 2);
             if (this.state == 2) {
-                this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.0F * g;
-                this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F + 0.3F) * 1.0F * g;
-                this.frontLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI + 0.3F) * 1.0F * g;
-                this.frontrightLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.0F * g;
+                this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F) * g;
+                this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F + 0.3F) * g;
+                this.frontLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI + 0.3F) * g;
+                this.frontrightLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * g;
                 this.lowerTail.rotationX = 1.7278761F + (float) (Math.PI / 10) * MathHelper.cos(f) * g;
             } else {
-                this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.0F * g;
-                this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.0F * g;
-                this.frontLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.0F * g;
-                this.frontrightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.0F * g;
+                this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F) * g;
+                this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * g;
+                this.frontLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * g;
+                this.frontrightLeg.rotationX = MathHelper.cos(f * 0.6662F) * g;
                 if (this.state == 1) {
                     this.lowerTail.rotationX = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(f) * g;
                 } else {

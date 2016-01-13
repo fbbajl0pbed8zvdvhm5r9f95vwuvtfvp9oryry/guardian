@@ -20,6 +20,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -133,7 +134,7 @@ public class Explosion {
                         cb /= db;
                         double eb = this.world.getBlockDensity(vec3d, entity.getShape());
                         double fb = (1.0 - z) * eb;
-                        entity.takeDamage(DamageSource.explosion(this), (int)((fb * fb + fb) / 2.0 * 8.0 * r + 1.0));
+                        entity.takeDamage(DamageSource.explosion(this), (int)((fb * fb + fb) / 2.0 * 4.5 * r + 1.0));
                         double gb = 1.0;
                         if (entity instanceof LivingEntity) {
                             gb = ProtectionEnchantment.modifyExplosionDamage((LivingEntity)entity, fb);
@@ -142,8 +143,11 @@ public class Explosion {
                         entity.velocityX += ab * gb;
                         entity.velocityY += bb * gb;
                         entity.velocityZ += cb * gb;
-                        if (entity instanceof PlayerEntity && !((PlayerEntity)entity).abilities.invulnerable) {
-                            this.damagedPlayers.put((PlayerEntity)entity, new Vec3d(ab * fb, bb * fb, cb * fb));
+                        if (entity instanceof PlayerEntity) {
+                            PlayerEntity playerEntity = (PlayerEntity)entity;
+                            if (!playerEntity.isSpectator() && (!playerEntity.isCreative() || !playerEntity.abilities.flying)) {
+                                this.damagedPlayers.put(playerEntity, new Vec3d(ab * fb, bb * fb, cb * fb));
+                            }
                         }
                     }
                 }
@@ -159,6 +163,7 @@ public class Explosion {
                 this.y,
                 this.z,
                 SoundEvents.ENTITY_GENERIC_EXPLODE,
+                SoundCategory.BLOCKS,
                 4.0F,
                 (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F
             );
@@ -188,8 +193,7 @@ public class Explosion {
                     g *= k;
                     h *= k;
                     i *= k;
-                    this.world
-                        .addParticle(ParticleType.EXPLOSION_NORMAL, (d + this.x * 1.0) / 2.0, (e + this.y * 1.0) / 2.0, (f + this.z * 1.0) / 2.0, g, h, i);
+                    this.world.addParticle(ParticleType.EXPLOSION_NORMAL, (d + this.x) / 2.0, (e + this.y) / 2.0, (f + this.z) / 2.0, g, h, i);
                     this.world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, g, h, i);
                 }
 

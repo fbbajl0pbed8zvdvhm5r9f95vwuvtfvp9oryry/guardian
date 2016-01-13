@@ -9,6 +9,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -185,6 +186,7 @@ public class ExperienceOrbEntity extends Entity {
                         playerEntity.y,
                         playerEntity.z,
                         SoundEvents.f_8169994,
+                        SoundCategory.PLAYERS,
                         0.1F,
                         0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F)
                     );

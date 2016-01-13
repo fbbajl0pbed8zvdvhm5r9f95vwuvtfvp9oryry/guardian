@@ -94,21 +94,6 @@ public class ArmorItem extends Item {
         return this.slot;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        if (i > 0) {
-            return 16777215;
-        }
-
-        int j = this.getColor(itemStack);
-        if (j < 0) {
-            j = 16777215;
-        }
-
-        return j;
-    }
-
     @Override
     public int getEnchantability() {
         return this.tier.getEnchantability();
@@ -121,16 +106,15 @@ public class ArmorItem extends Item {
     public boolean hasColor(ItemStack itemStack) {
         if (this.tier != ArmorItem.Tier.CLOTH) {
             return false;
-        } else if (!itemStack.hasNbt()) {
-            return false;
-        } else {
-            return !itemStack.getNbt().contains("display", 10) ? false : itemStack.getNbt().getCompound("display").contains("color", 3);
         }
+
+        NbtCompound nbtCompound = itemStack.getNbt();
+        return nbtCompound != null && nbtCompound.contains("display", 10) ? nbtCompound.getCompound("display").contains("color", 3) : false;
     }
 
     public int getColor(ItemStack itemStack) {
         if (this.tier != ArmorItem.Tier.CLOTH) {
-            return -1;
+            return 16777215;
         }
 
         NbtCompound nbtCompound = itemStack.getNbt();

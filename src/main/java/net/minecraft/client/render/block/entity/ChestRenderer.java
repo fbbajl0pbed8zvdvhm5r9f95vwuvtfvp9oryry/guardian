@@ -140,7 +140,7 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
 
             h = 1.0F - h;
             h = 1.0F - h * h * h;
-            chestModel2.lid.rotationX = -(h * (float) Math.PI / 2.0F);
+            chestModel2.lid.rotationX = -(h * (float) (Math.PI / 2));
             chestModel2.renderParts();
             GlStateManager.disableRescaleNormal();
             GlStateManager.popMatrix();

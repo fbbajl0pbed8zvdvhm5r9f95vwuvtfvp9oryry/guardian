@@ -62,7 +62,7 @@ public abstract class RedSandstoneSlab extends SlabBlock {
     }
 
     @Override
-    public Object getVariant(ItemStack itemStack) {
+    public Comparable<?> getVariant(ItemStack itemStack) {
         return RedSandstoneSlab.Variant.byId(itemStack.getMetadata() & 7);
     }
 

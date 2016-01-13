@@ -24,6 +24,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhase;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
@@ -354,6 +355,7 @@ public class DragonFight {
     private void createDragon() {
         this.world.getChunk(new BlockPos(0, 128, 0));
         EnderDragonEntity enderDragonEntity = new EnderDragonEntity(this.world);
+        enderDragonEntity.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
         enderDragonEntity.setPositionAndAngles(0.0, 128.0, 0.0, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.addEntity(enderDragonEntity);
         this.dragonId = enderDragonEntity.getUuid();

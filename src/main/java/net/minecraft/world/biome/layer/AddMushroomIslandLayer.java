@@ -1,6 +1,7 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 
 public class AddMushroomIslandLayer extends Layer {
@@ -27,7 +28,7 @@ public class AddMushroomIslandLayer extends Layer {
                 int w = is[r + 1 + (q + 1) * o];
                 this.setChunkSeed(r + i, q + j);
                 if (w == 0 && s == 0 && t == 0 && u == 0 && v == 0 && this.nextInt(100) == 0) {
-                    js[r + q * k] = Biome.MUSHROOM_ISLAND.id;
+                    js[r + q * k] = Biome.getId(Biomes.MUSHROOM_ISLAND);
                 } else {
                     js[r + q * k] = w;
                 }

@@ -17,6 +17,7 @@ import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -183,6 +184,7 @@ public class PortalBlock extends TransparentBlock {
                 blockPos.getY() + 0.5,
                 blockPos.getZ() + 0.5,
                 SoundEvents.BLOCK_PORTAL_AMBIENT,
+                SoundCategory.BLOCKS,
                 0.5F,
                 random.nextFloat() * 0.4F + 0.8F,
                 false

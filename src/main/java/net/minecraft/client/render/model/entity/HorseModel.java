@@ -311,7 +311,7 @@ public class HorseModel extends Model {
         float j = this.tickRotation(livingEntity.lastHeadYaw, livingEntity.headYaw, h);
         float k = livingEntity.lastPitch + (livingEntity.pitch - livingEntity.lastPitch) * h;
         float l = j - i;
-        float m = k / (180.0F / (float)Math.PI);
+        float m = k * (float) (Math.PI / 180.0);
         if (l > 20.0F) {
             l = 20.0F;
         }
@@ -343,16 +343,16 @@ public class HorseModel extends Model {
         this.rightDonkeyChest.z = 10.0F;
         this.mainBody.rotationX = 0.0F;
         this.head.rotationX = (float) (Math.PI / 6) + m;
-        this.head.rotationY = l / (180.0F / (float)Math.PI);
+        this.head.rotationY = l * (float) (Math.PI / 180.0);
         this.head.rotationX = o * ((float) (Math.PI / 12) + m) + n * 2.18166F + (1.0F - Math.max(o, n)) * this.head.rotationX;
-        this.head.rotationY = o * l / (180.0F / (float)Math.PI) + (1.0F - Math.max(o, n)) * this.head.rotationY;
+        this.head.rotationY = o * l * (float) (Math.PI / 180.0) + (1.0F - Math.max(o, n)) * this.head.rotationY;
         this.head.y = o * -6.0F + n * 11.0F + (1.0F - Math.max(o, n)) * this.head.y;
         this.head.z = o * -1.0F + n * -10.0F + (1.0F - Math.max(o, n)) * this.head.z;
         this.dock.y = o * 9.0F + p * this.dock.y;
         this.tail.z = o * 18.0F + p * this.tail.z;
         this.rightDonkeyChest.y = o * 5.5F + p * this.rightDonkeyChest.y;
         this.rightDonkeyChest.z = o * 15.0F + p * this.rightDonkeyChest.z;
-        this.mainBody.rotationX = o * -45.0F / (180.0F / (float)Math.PI) + p * this.mainBody.rotationX;
+        this.mainBody.rotationX = o * -45.0F * (float) (Math.PI / 180.0) + p * this.mainBody.rotationX;
         this.donkeyLeftEar.y = this.head.y;
         this.donkeyRightEar.y = this.head.y;
         this.muleEarLeft.y = this.head.y;
@@ -366,16 +366,16 @@ public class HorseModel extends Model {
         this.muleEarLeft.z = this.head.z;
         this.muleEarRight.z = this.head.z;
         this.neck.z = this.head.z;
-        this.topJaw.z = 0.02F - q * 1.0F;
-        this.bottomJaw.z = 0.0F + q * 1.0F;
+        this.topJaw.z = 0.02F - q;
+        this.bottomJaw.z = q;
         this.mane.z = this.head.z;
         this.donkeyLeftEar.rotationX = this.head.rotationX;
         this.donkeyRightEar.rotationX = this.head.rotationX;
         this.muleEarLeft.rotationX = this.head.rotationX;
         this.muleEarRight.rotationX = this.head.rotationX;
         this.neck.rotationX = this.head.rotationX;
-        this.topJaw.rotationX = 0.0F - 0.09424778F * q;
-        this.bottomJaw.rotationX = 0.0F + (float) (Math.PI / 20) * q;
+        this.topJaw.rotationX = -0.09424778F * q;
+        this.bottomJaw.rotationX = (float) (Math.PI / 20) * q;
         this.mane.rotationX = this.head.rotationX;
         this.donkeyLeftEar.rotationY = this.head.rotationY;
         this.donkeyRightEar.rotationY = this.head.rotationY;

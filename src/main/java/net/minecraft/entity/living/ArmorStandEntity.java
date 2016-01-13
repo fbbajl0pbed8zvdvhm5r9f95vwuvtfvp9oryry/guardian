@@ -460,7 +460,7 @@ public class ArmorStandEntity extends LivingEntity {
     public void doEvent(byte b) {
         if (b == 32) {
             if (this.world.isClient) {
-                this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_HIT, 0.3F, 1.0F, false);
+                this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_HIT, this.getSoundCategory(), 0.3F, 1.0F, false);
                 this.lastDamageTime = this.world.getTime();
             }
         } else {
@@ -515,7 +515,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void onBroken() {
-        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_BREAK, 1.0F, 1.0F);
+        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_BREAK, this.getSoundCategory(), 1.0F, 1.0F);
 
         for (int i = 0; i < this.itemsInHands.length; i++) {
             if (this.itemsInHands[i] != null && this.itemsInHands[i].size > 0) {

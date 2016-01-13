@@ -44,13 +44,13 @@ public class ElytraModel extends Model {
                 p = 1.0F - (float)Math.pow(-vec3d.y, 1.5);
             }
 
-            l = p * 0.34906587F + (1.0F - p) * l;
+            l = p * (float) (Math.PI / 9) + (1.0F - p) * l;
             m = p * (float) (-Math.PI / 2) + (1.0F - p) * m;
         } else if (entity.isSneaking()) {
-            l = (float) Math.PI * 2.0F / 9.0F;
+            l = (float) (Math.PI * 2.0 / 9.0);
             m = (float) (-Math.PI / 4);
             n = 3.0F;
-            o = 0.08726647F;
+            o = 0.08726646F;
         }
 
         this.rightWing.x = 5.0F;

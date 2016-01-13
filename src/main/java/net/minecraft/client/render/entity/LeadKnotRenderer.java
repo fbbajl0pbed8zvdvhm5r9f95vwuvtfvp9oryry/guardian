@@ -25,7 +25,17 @@ public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         this.bindTexture(leadKnotEntity);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(leadKnotEntity));
+        }
+
         this.model.render(leadKnotEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, i);
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.popMatrix();
         super.render(leadKnotEntity, d, e, f, g, h);
     }

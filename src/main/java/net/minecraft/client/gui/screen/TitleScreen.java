@@ -452,12 +452,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
         GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
-        float g = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
+        float g = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
         g = g * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 15w51b";
+        String string = "Minecraft 16w02a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }

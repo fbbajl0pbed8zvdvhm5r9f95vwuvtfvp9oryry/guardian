@@ -21,8 +21,8 @@ public class StrongholdStructure extends StructureFeature {
     public StrongholdStructure() {
         this.validBiomes = Lists.newArrayList();
 
-        for (Biome biome : Biome.getAll()) {
-            if (biome != null && biome.baseHeight > 0.0F) {
+        for (Biome biome : Biome.REGISTRY) {
+            if (biome != null && biome.getDepth() > 0.0F) {
                 this.validBiomes.add(biome);
             }
         }

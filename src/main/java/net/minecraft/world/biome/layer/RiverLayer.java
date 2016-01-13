@@ -1,6 +1,7 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 
 public class RiverLayer extends Layer {
@@ -28,7 +29,7 @@ public class RiverLayer extends Layer {
                 if (w == s && w == u && w == t && w == v) {
                     js[r + q * k] = -1;
                 } else {
-                    js[r + q * k] = Biome.RIVER.id;
+                    js[r + q * k] = Biome.getId(Biomes.RIVER);
                 }
             }
         }

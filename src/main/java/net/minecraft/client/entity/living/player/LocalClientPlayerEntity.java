@@ -426,7 +426,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void playSound(SoundEvent soundEvent, float f, float g) {
-        this.world.playSound(this.x, this.y, this.z, soundEvent, f, g, false);
+        this.world.playSound(this.x, this.y, this.z, soundEvent, this.getSoundCategory(), f, g, false);
     }
 
     @Override
@@ -691,6 +691,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (this.abilities.flying && this.isCamera()) {
             if (this.input.sneaking) {
+                this.input.movementSideways = (float)(this.input.movementSideways / 0.3);
+                this.input.movementForward = (float)(this.input.movementForward / 0.3);
                 this.velocityY = this.velocityY - this.abilities.getFlySpeed() * 3.0F;
             }
 

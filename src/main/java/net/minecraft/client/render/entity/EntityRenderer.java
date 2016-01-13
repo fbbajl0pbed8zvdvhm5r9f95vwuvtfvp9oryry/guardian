@@ -17,6 +17,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -28,9 +29,14 @@ public abstract class EntityRenderer<T extends Entity> {
     protected final EntityRenderDispatcher dispatcher;
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
+    protected boolean solidRender = false;
 
     protected EntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this.dispatcher = entityRenderDispatcher;
+    }
+
+    public void setSolidRender(boolean bl) {
+        this.solidRender = bl;
     }
 
     public boolean shouldRender(T entity, Culler culler, double d, double e, double f) {
@@ -43,7 +49,22 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     public void render(T entity, double d, double e, double f, float g, float h) {
-        this.renderNameTag(entity, d, e, f);
+        if (!this.solidRender) {
+            this.renderNameTag(entity, d, e, f);
+        }
+    }
+
+    protected int getTeamColor(T entity) {
+        int i = 16777215;
+        Team team = (Team)entity.getTeam();
+        if (team != null) {
+            String string = TextRenderer.isolateFormatting(team.getPrefix());
+            if (string.length() >= 2) {
+                i = this.getTextRenderer().getColor(string.charAt(1));
+            }
+        }
+
+        return i;
     }
 
     protected void renderNameTag(T entity, double d, double e, double f) {

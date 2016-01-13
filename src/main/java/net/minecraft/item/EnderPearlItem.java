@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
@@ -22,7 +23,14 @@ public class EnderPearlItem extends Item {
         }
 
         world.playSound(
-            null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ENDERPEARL_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            null,
+            playerEntity.x,
+            playerEntity.y,
+            playerEntity.z,
+            SoundEvents.ENTITY_ENDERPEARL_THROW,
+            SoundCategory.ANIMALS,
+            0.5F,
+            0.4F / (random.nextFloat() * 0.4F + 0.8F)
         );
         playerEntity.getItemCooldownManager().set(this, 20);
         if (!world.isClient) {

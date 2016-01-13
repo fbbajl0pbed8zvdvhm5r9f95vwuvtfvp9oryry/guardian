@@ -42,7 +42,17 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
         this.bindTexture(witherSkullEntity);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(witherSkullEntity));
+        }
+
         this.model.render(witherSkullEntity, 0.0F, 0.0F, 0.0F, i, j, k);
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.popMatrix();
         super.render(witherSkullEntity, d, e, f, g, h);
     }

@@ -54,7 +54,17 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
 
         GlStateManager.pushMatrix();
         GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(itemFrameEntity));
+        }
+
         blockRenderDispatcher.getModelRenderer().render(bakedModel, 1.0F, 1.0F, 1.0F, 1.0F);
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.popMatrix();
         GlStateManager.translatef(0.0F, 0.0F, 0.4375F);
         this.renderDisplayItem(itemFrameEntity);

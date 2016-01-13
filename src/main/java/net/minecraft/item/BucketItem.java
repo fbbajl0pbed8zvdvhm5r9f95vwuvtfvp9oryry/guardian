@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -114,7 +115,12 @@ public class BucketItem extends Item {
             int j = blockPos.getY();
             int k = blockPos.getZ();
             world.playSound(
-                playerEntity, blockPos, SoundEvents.BLOCK_FIRE_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+                playerEntity,
+                blockPos,
+                SoundEvents.BLOCK_FIRE_EXTINGUISH,
+                SoundCategory.BLOCKS,
+                0.5F,
+                2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
             );
 
             for (int l = 0; l < 8; l++) {
@@ -126,7 +132,7 @@ public class BucketItem extends Item {
             }
 
             SoundEvent soundEvent = this.liquid == Blocks.FLOWING_LAVA ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
-            world.playSound(playerEntity, blockPos, soundEvent, 1.0F, 1.0F);
+            world.playSound(playerEntity, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.setBlockState(blockPos, this.liquid.defaultState(), 11);
         }
 

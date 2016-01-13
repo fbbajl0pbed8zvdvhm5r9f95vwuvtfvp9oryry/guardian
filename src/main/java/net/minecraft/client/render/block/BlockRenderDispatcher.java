@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -12,6 +11,7 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BasicBakedModel;
+import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -22,14 +22,14 @@ import net.minecraft.world.gen.WorldGeneratorType;
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
     private BlockModelShaper modelShaper;
-    private final GameOptions options;
-    private final BlockModelRenderer modelRenderer = new BlockModelRenderer();
+    private final BlockModelRenderer modelRenderer;
     private final AnimatedBlockEntityRenderer blockEntityRenderer = new AnimatedBlockEntityRenderer();
-    private final LiquidRenderer liquidRenderer = new LiquidRenderer();
+    private final LiquidRenderer liquidRenderer;
 
-    public BlockRenderDispatcher(BlockModelShaper blockModelShaper, GameOptions gameOptions) {
+    public BlockRenderDispatcher(BlockModelShaper blockModelShaper, BlockColors blockColors) {
         this.modelShaper = blockModelShaper;
-        this.options = gameOptions;
+        this.modelRenderer = new BlockModelRenderer(blockColors);
+        this.liquidRenderer = new LiquidRenderer(blockColors);
     }
 
     public BlockModelShaper getModelShaper() {

@@ -8,7 +8,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -17,7 +16,6 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends AbstractLeavesBlock {
     public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
@@ -30,39 +28,6 @@ public class LeavesBlock extends AbstractLeavesBlock {
 
     public LeavesBlock() {
         this.setDefaultState(this.stateDefinition.any().set(VARIANT, PlanksBlock.Variant.OAK).set(CHECK_DECAY, true).set(DECAYABLE, true));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        if (blockState.getBlock() != this) {
-            return super.getColor(blockState);
-        } else {
-            PlanksBlock.Variant variant = blockState.get(VARIANT);
-            if (variant == PlanksBlock.Variant.SPRUCE) {
-                return FoliageColors.getSpruceColor();
-            } else {
-                return variant == PlanksBlock.Variant.BIRCH ? FoliageColors.getBirchColor() : super.getColor(blockState);
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        if (blockState.getBlock() == this) {
-            PlanksBlock.Variant variant = blockState.get(VARIANT);
-            if (variant == PlanksBlock.Variant.SPRUCE) {
-                return FoliageColors.getSpruceColor();
-            }
-
-            if (variant == PlanksBlock.Variant.BIRCH) {
-                return FoliageColors.getBirchColor();
-            }
-        }
-
-        return super.getColor(worldView, blockPos, i);
     }
 
     @Override

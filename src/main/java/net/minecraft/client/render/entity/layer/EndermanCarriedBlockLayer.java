@@ -34,7 +34,7 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer<EndermanEnti
             int n = endermanEntity.getLightLevel(h);
             int o = n % 65536;
             int p = n / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, o / 1.0F, p / 1.0F);
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, o, p);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             blockRenderDispatcher.renderAsItem(blockState, 1.0F);

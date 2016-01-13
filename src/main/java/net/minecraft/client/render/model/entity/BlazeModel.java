@@ -61,8 +61,8 @@ public class BlazeModel extends Model {
             l += (float) (Math.PI / 2);
         }
 
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
     }
 }
 

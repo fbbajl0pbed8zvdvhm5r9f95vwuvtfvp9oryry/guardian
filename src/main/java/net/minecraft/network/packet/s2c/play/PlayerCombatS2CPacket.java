@@ -6,6 +6,7 @@ import net.minecraft.entity.damage.DamageTracker;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
 public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -19,6 +20,10 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public PlayerCombatS2CPacket(DamageTracker damageTracker, PlayerCombatS2CPacket.Event event) {
+        this(damageTracker, event, true);
+    }
+
+    public PlayerCombatS2CPacket(DamageTracker damageTracker, PlayerCombatS2CPacket.Event event, boolean bl) {
         this.event = event;
         LivingEntity livingEntity = damageTracker.getInitialAttacker();
         switch (event) {
@@ -29,7 +34,11 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
             case ENTITY_DIED:
                 this.playerId = damageTracker.getPlayer().getNetworkId();
                 this.killerId = livingEntity == null ? -1 : livingEntity.getNetworkId();
-                this.message = damageTracker.getDeathMessage();
+                if (bl) {
+                    this.message = damageTracker.getDeathMessage();
+                } else {
+                    this.message = new LiteralText("");
+                }
         }
     }
 

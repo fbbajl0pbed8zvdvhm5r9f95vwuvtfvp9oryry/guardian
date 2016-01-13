@@ -12,6 +12,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
@@ -202,7 +203,7 @@ public class OverworldChunkGenerator implements ChunkGenerator {
         byte[] bs = worldChunk.getBiomes();
 
         for (int k = 0; k < bs.length; k++) {
-            bs[k] = (byte)this.biomes[k].id;
+            bs[k] = (byte)Biome.getId(this.biomes[k]);
         }
 
         worldChunk.populateHeightMap();
@@ -236,15 +237,15 @@ public class OverworldChunkGenerator implements ChunkGenerator {
                 for (int s = -r; s <= r; s++) {
                     for (int t = -r; t <= r; t++) {
                         Biome biome2 = this.biomes[n + s + 2 + (o + t + 2) * 10];
-                        float u = this.options.biomeDepthOffset + biome2.baseHeight * this.options.biomeDepthWeight;
-                        float v = this.options.biomeScaleOffset + biome2.heightVariation * this.options.biomeScaleWeight;
+                        float u = this.options.biomeDepthOffset + biome2.getDepth() * this.options.biomeDepthWeight;
+                        float v = this.options.biomeScaleOffset + biome2.getScale() * this.options.biomeScaleWeight;
                         if (this.type == WorldGeneratorType.AMPLIFIED && u > 0.0F) {
                             u = 1.0F + u * 2.0F;
                             v = 1.0F + v * 4.0F;
                         }
 
                         float w = this.biomeWeights[s + 2 + (t + 2) * 5] / (u + 2.0F);
-                        if (biome2.baseHeight > biome.baseHeight) {
+                        if (biome2.getDepth() > biome.getDepth()) {
                             w /= 2.0F;
                         }
 
@@ -344,9 +345,11 @@ public class OverworldChunkGenerator implements ChunkGenerator {
             }
         }
 
-        if (biome != Biome.DESERT && biome != Biome.DESERT_HILLS && this.options.useWaterLakes && !bl && this.random.nextInt(this.options.waterLakeChance) == 0
-            )
-         {
+        if (biome != Biomes.DESERT
+            && biome != Biomes.DESERT_HILLS
+            && this.options.useWaterLakes
+            && !bl
+            && this.random.nextInt(this.options.waterLakeChance) == 0) {
             int o = this.random.nextInt(16) + 8;
             int p = this.random.nextInt(256);
             int q = this.random.nextInt(16) + 8;

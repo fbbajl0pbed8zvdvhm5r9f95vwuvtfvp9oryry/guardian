@@ -23,7 +23,7 @@ public class BiomeColors {
     private static final BiomeColors.ColorProvider WATER_FOG = new BiomeColors.ColorProvider() {
         @Override
         public int getColor(Biome biome, BlockPos blockPos) {
-            return biome.waterFogColor;
+            return biome.getWaterFogColor();
         }
     };
 

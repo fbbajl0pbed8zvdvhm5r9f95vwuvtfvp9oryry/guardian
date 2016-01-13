@@ -14,19 +14,18 @@ import net.minecraft.client.resource.ModelIdentifier;
 public abstract class AbstractBlockModelProvider implements BlockModelProvider {
     protected Map<BlockState, ModelIdentifier> models = Maps.newLinkedHashMap();
 
-    public String propertiesAsString(Map<Property, Comparable> map) {
+    public String propertiesAsString(Map<Property<?>, Comparable<?>> map) {
         StringBuilder stringBuilder = new StringBuilder();
 
-        for (Entry<Property, Comparable> entry : map.entrySet()) {
+        for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
             if (stringBuilder.length() != 0) {
                 stringBuilder.append(",");
             }
 
-            Property property = entry.getKey();
-            Comparable comparable = entry.getValue();
+            Property<?> property = entry.getKey();
             stringBuilder.append(property.getName());
             stringBuilder.append("=");
-            stringBuilder.append(property.getName(comparable));
+            stringBuilder.append(this.getValueName(property, entry.getValue()));
         }
 
         if (stringBuilder.length() == 0) {
@@ -34,6 +33,10 @@ public abstract class AbstractBlockModelProvider implements BlockModelProvider {
         }
 
         return stringBuilder.toString();
+    }
+
+    private <T extends Comparable<T>> String getValueName(Property<T> property, Comparable<?> comparable) {
+        return property.getName((T)comparable);
     }
 
     @Override

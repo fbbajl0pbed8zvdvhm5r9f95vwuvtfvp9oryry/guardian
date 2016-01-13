@@ -10,10 +10,9 @@ import net.minecraft.world.World;
 public class PlainsBiome extends Biome {
     protected boolean mutated;
 
-    protected PlainsBiome(int i) {
-        super(i);
-        this.setTemperatureAndDownfall(0.8F, 0.4F);
-        this.setHeight(PLAINS_HEIGHT);
+    protected PlainsBiome(boolean bl, Biome.Settings settings) {
+        super(settings);
+        this.mutated = bl;
         this.passiveEntries.add(new Biome.SpawnEntry(HorseBaseEntity.class, 5, 2, 6));
         this.decorator.treeAttempts = -999;
         this.decorator.flowerAttempts = 4;
@@ -79,16 +78,6 @@ public class PlainsBiome extends Biome {
         }
 
         super.decorate(world, random, blockPos);
-    }
-
-    @Override
-    protected Biome mutate(int i) {
-        PlainsBiome plainsBiome = new PlainsBiome(i);
-        plainsBiome.setName("Sunflower Plains");
-        plainsBiome.mutated = true;
-        plainsBiome.setColor(9286496);
-        plainsBiome.baseColor = 14273354;
-        return plainsBiome;
     }
 }
 

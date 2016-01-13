@@ -54,7 +54,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         double o = i + g;
-        double p = (k < 0 ? o : -o) * 1.0;
+        double p = k < 0 ? o : -o;
         double q = MathHelper.floorDiff(p * 0.2 - MathHelper.floor(p * 0.1));
         float r = fs[0];
         float s = fs[1];

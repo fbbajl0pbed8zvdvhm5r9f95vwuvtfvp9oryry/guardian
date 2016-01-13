@@ -37,7 +37,7 @@ public class CreeperRenderer extends MobRenderer<CreeperEntity> {
 
         int i = (int)(h * 0.2F * 255.0F);
         i = MathHelper.clamp(i, 0, 255);
-        return i << 24 | 16777215;
+        return i << 24 | 822083583;
     }
 
     protected Identifier getTextureLocation(CreeperEntity creeperEntity) {

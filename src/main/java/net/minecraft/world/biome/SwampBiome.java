@@ -16,8 +16,8 @@ import net.minecraft.world.gen.feature.AbstractTreeFeature;
 public class SwampBiome extends Biome {
     protected static final BlockState f_3254874 = Blocks.LILY_PAD.defaultState();
 
-    protected SwampBiome(int i) {
-        super(i);
+    protected SwampBiome(Biome.Settings settings) {
+        super(settings);
         this.decorator.treeAttempts = 2;
         this.decorator.flowerAttempts = 1;
         this.decorator.deadBushAttempts = 1;
@@ -28,13 +28,12 @@ public class SwampBiome extends Biome {
         this.decorator.sandPatchAttempts = 0;
         this.decorator.gravelPatchAttempts = 0;
         this.decorator.grassAttempts = 5;
-        this.waterFogColor = 14745518;
         this.monsterEntries.add(new Biome.SpawnEntry(SlimeEntity.class, 1, 1, 1));
     }
 
     @Override
     public AbstractTreeFeature pickTree(Random random) {
-        return this.swampTree;
+        return SWAMP_TREE;
     }
 
     @Environment(EnvType.CLIENT)

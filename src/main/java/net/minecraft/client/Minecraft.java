@@ -112,8 +112,10 @@ import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
+import net.minecraft.client.world.color.ItemColors;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -264,6 +266,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
+    private BlockColors blockColors;
+    private ItemColors itemColors;
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
@@ -444,13 +448,15 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.blocksAtlas.setFilter(false, this.options.mipmapLevels > 0);
         this.modelManager = new ModelManager(this.blocksAtlas);
         this.resourceManager.addListener(this.modelManager);
-        this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager);
+        this.blockColors = BlockColors.create();
+        this.itemColors = ItemColors.create(this.blockColors);
+        this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager, this.itemColors);
         this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer);
         this.itemInHandRenderer = new ItemInHandRenderer(this);
         this.resourceManager.addListener(this.itemRenderer);
         this.gameRenderer = new GameRenderer(this, this.resourceManager);
         this.resourceManager.addListener(this.gameRenderer);
-        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getModelShaper(), this.options);
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getModelShaper(), this.blockColors);
         this.resourceManager.addListener(this.blockRenderer);
         this.worldRenderer = new WorldRenderer(this);
         this.resourceManager.addListener(this.worldRenderer);
@@ -493,7 +499,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w51b");
+        Display.setTitle("Minecraft 16w02a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1038,7 +1044,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 bufferBuilder.vertex(j, k, 0.0).color(p, q, r, 255).nextVertex();
 
                 for (int s = n; s >= 0; s--) {
-                    float f = (float)((d + result2.percentageOfParent * s / n) * (float) Math.PI * 2.0 / 100.0);
+                    float f = (float)((d + result2.percentageOfParent * s / n) * (float) (Math.PI * 2) / 100.0);
                     float g = MathHelper.sin(f) * i;
                     float h = MathHelper.cos(f) * i * 0.5F;
                     bufferBuilder.vertex(j + g, k - h, 0.0).color(p, q, r, 255).nextVertex();
@@ -1048,7 +1054,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
                 for (int t = n; t >= 0; t--) {
-                    float u = (float)((d + result2.percentageOfParent * t / n) * (float) Math.PI * 2.0 / 100.0);
+                    float u = (float)((d + result2.percentageOfParent * t / n) * (float) (Math.PI * 2) / 100.0);
                     float v = MathHelper.sin(u) * i;
                     float w = MathHelper.cos(u) * i * 0.5F;
                     bufferBuilder.vertex(j + v, k - w, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
@@ -1827,7 +1833,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(94, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(95, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2023,7 +2029,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                     itemStack = new ItemStack(item);
                 } else if (this.crosshairTarget.entity instanceof BoatEntity) {
-                    itemStack = new ItemStack(Items.BOAT);
+                    itemStack = new ItemStack(((BoatEntity)this.crosshairTarget.entity).asItem());
                 } else if (this.crosshairTarget.entity instanceof ArmorStandEntity) {
                     itemStack = new ItemStack(Items.ARMOR_STAND);
                 } else if (this.crosshairTarget.entity instanceof EnderCrystalEntity) {
@@ -2544,7 +2550,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w51b");
+        map.put("X-Minecraft-Version", "16w02a");
         return map;
     }
 
@@ -2562,6 +2568,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public float getPartialTick() {
         return this.timer.partialTick;
+    }
+
+    public BlockColors getBlockColors() {
+        return this.blockColors;
     }
 }
 

@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
@@ -98,7 +99,7 @@ public class FlatChunkGenerator implements ChunkGenerator {
         }
 
         world.setSeaLevel(i);
-        this.hasDecoration = bl2 && this.settings.getBiome() != Biome.VOID.id ? false : this.settings.getFeatures().containsKey("decoration");
+        this.hasDecoration = bl2 && this.settings.getBiome() != Biome.getId(Biomes.VOID) ? false : this.settings.getFeatures().containsKey("decoration");
     }
 
     @Override
@@ -125,7 +126,7 @@ public class FlatChunkGenerator implements ChunkGenerator {
         byte[] bs = worldChunk.getBiomes();
 
         for (int n = 0; n < bs.length; n++) {
-            bs[n] = (byte)biomes[n].id;
+            bs[n] = (byte)Biome.getId(biomes[n]);
         }
 
         worldChunk.populateHeightMap();

@@ -84,7 +84,7 @@ public abstract class InventoryMenuScreen extends Screen {
         this.hoveredSlot = null;
         int m = 240;
         int n = 240;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m / 1.0F, n / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m, n);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int o = 0; o < this.menu.slots.size(); o++) {

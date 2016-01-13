@@ -8,8 +8,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.world.color.BiomeColors;
-import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -30,24 +28,6 @@ public class GrassBlock extends Block implements Fertilizable {
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Block block = worldView.getBlockState(blockPos.up()).getBlock();
         return blockState.set(SNOWY, block == Blocks.SNOW || block == Blocks.SNOW_LAYER);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor() {
-        return GrassColors.getColor(0.5, 1.0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        return this.getColor();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return BiomeColors.getGrassColor(worldView, blockPos);
     }
 
     @Override
@@ -125,15 +105,15 @@ public class GrassBlock extends Block implements Fertilizable {
         }
     }
 
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return 0;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
+    public int getMetadataFromState(BlockState blockState) {
+        return 0;
     }
 
     @Override

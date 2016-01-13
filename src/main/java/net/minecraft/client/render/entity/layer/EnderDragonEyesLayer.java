@@ -27,7 +27,7 @@ public class EnderDragonEyesLayer implements EntityRenderLayer<EnderDragonEntity
         int m = 61680;
         int n = m % 65536;
         int o = m / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n / 1.0F, o / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
         GlStateManager.enableLighting();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.parent.getModel().render(enderDragonEntity, f, g, i, j, k, l);

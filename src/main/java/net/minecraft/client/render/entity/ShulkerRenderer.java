@@ -142,8 +142,8 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
             }
 
             ModelPart modelPart = ((ShulkerModel)ShulkerRenderer.this.getModel()).head;
-            modelPart.rotationY = j / (180.0F / (float)Math.PI);
-            modelPart.rotationX = k / (180.0F / (float)Math.PI);
+            modelPart.rotationY = j * (float) (Math.PI / 180.0);
+            modelPart.rotationX = k * (float) (Math.PI / 180.0);
             ShulkerRenderer.this.bindTexture(ShulkerRenderer.f_4269738);
             modelPart.render(l);
             GlStateManager.popMatrix();

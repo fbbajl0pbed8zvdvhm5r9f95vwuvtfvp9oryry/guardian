@@ -207,6 +207,7 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -473,6 +474,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PaintingEntity paintingEntity = new PaintingEntity(
             this.world, addPaintingS2CPacket.getPos(), addPaintingS2CPacket.getFacing(), addPaintingS2CPacket.getMotive()
         );
+        paintingEntity.setUuid(addPaintingS2CPacket.getUuid());
         this.world.forceEntity(addPaintingS2CPacket.getId(), paintingEntity);
     }
 
@@ -734,6 +736,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         entity.y,
                         entity.z,
                         SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+                        SoundCategory.PLAYERS,
                         0.2F,
                         ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
                         false
@@ -745,6 +748,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         entity.y,
                         entity.z,
                         SoundEvents.ENTITY_ITEM_PICKUP,
+                        SoundCategory.PLAYERS,
                         0.2F,
                         ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
                         false
@@ -1206,6 +1210,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     playerEntity.y + playerEntity.getEyeHeight(),
                     playerEntity.z,
                     SoundEvents.ENTITY_ARROW_HIT_PLAYER,
+                    SoundCategory.PLAYERS,
                     0.18F,
                     0.45F
                 );
@@ -1215,7 +1220,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.setThunder(f);
         } else if (i == 10) {
             this.world.addParticle(ParticleType.MOB_APPEARANCE, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
-            this.world.playSound(playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 1.0F, 1.0F);
+            this.world
+                .playSound(
+                    playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.MOBS, 1.0F, 1.0F
+                );
         }
     }
 
@@ -1433,6 +1441,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 soundEventS2CPacket.getY(),
                 soundEventS2CPacket.getZ(),
                 soundEventS2CPacket.getSound(),
+                soundEventS2CPacket.getCategory(),
                 soundEventS2CPacket.getVolume(),
                 soundEventS2CPacket.getPitch()
             );
@@ -1446,6 +1455,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             .play(
                 new SimpleSoundInstance(
                     new Identifier(customSoundEventS2CPacket.getSound()),
+                    customSoundEventS2CPacket.getCategory(),
                     customSoundEventS2CPacket.getVolume(),
                     customSoundEventS2CPacket.getPitch(),
                     false,

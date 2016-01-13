@@ -161,7 +161,7 @@ public class ItemInHandRenderer {
         float i = MathHelper.sqrt(g);
         float j = MathHelper.sin(i * (float) Math.PI);
         float k = -0.5F * j;
-        float l = 0.4F * MathHelper.sin(i * (float) Math.PI * 2.0F);
+        float l = 0.4F * MathHelper.sin(i * (float) (Math.PI * 2));
         float m = -0.3F * MathHelper.sin(g * (float) Math.PI);
         GlStateManager.translatef(h * k, l - 0.3F * j, m);
         GlStateManager.rotatef(j * -45.0F, 1.0F, 0.0F, 0.0F);
@@ -214,7 +214,7 @@ public class ItemInHandRenderer {
         float h = bl ? 1.0F : -1.0F;
         float i = MathHelper.sqrt(g);
         float j = -0.3F * MathHelper.sin(i * (float) Math.PI);
-        float k = 0.4F * MathHelper.sin(i * (float) Math.PI * 2.0F);
+        float k = 0.4F * MathHelper.sin(i * (float) (Math.PI * 2));
         float l = -0.4F * MathHelper.sin(g * (float) Math.PI);
         GlStateManager.translatef(h * (j + 0.64000005F), k + -0.6F + f * -0.6F, l + -0.71999997F);
         GlStateManager.rotatef(h * 45.0F, 0.0F, 1.0F, 0.0F);
@@ -366,7 +366,7 @@ public class ItemInHandRenderer {
                 }
             } else {
                 float p = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-                float q = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI * 2.0F);
+                float q = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
                 float r = -0.2F * MathHelper.sin(h * (float) Math.PI);
                 int s = bl2 ? 1 : -1;
                 GlStateManager.translatef(s * p, q, r);

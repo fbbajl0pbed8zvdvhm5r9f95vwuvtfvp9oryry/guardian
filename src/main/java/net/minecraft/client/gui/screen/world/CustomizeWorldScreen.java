@@ -16,6 +16,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
 
 @Environment(EnvType.CLIENT)
@@ -779,12 +780,12 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             case 162:
                 if (f < 0.0F) {
                     return I18n.translate("gui.all");
-                } else if ((int)f >= Biome.HELL.id) {
-                    Biome biome = Biome.getAll()[(int)f + 2];
-                    return biome != null ? biome.name : "?";
+                } else if ((int)f >= Biome.getId(Biomes.HELL)) {
+                    Biome biome = Biome.get((int)f + 2);
+                    return biome != null ? biome.getName() : "?";
                 } else {
-                    Biome biome2 = Biome.getAll()[(int)f];
-                    return biome2 != null ? biome2.name : "?";
+                    Biome biome2 = Biome.get((int)f);
+                    return biome2 != null ? biome2.getName() : "?";
                 }
         }
     }

@@ -25,12 +25,15 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AnvilBlock extends FallingBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
     protected static final Box SHAPE_X = new Box(0.0, 0.0, 0.125, 1.0, 1.0, 0.875);
     protected static final Box SHAPE_Z = new Box(0.125, 0.0, 0.0, 0.875, 1.0, 1.0);
+    protected static final Logger LOGGER = LogManager.getLogger();
 
     protected AnvilBlock() {
         super(Material.ANVIL);
@@ -52,7 +55,19 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
         Direction direction2 = livingEntity.getHorizontalFacing().clockwiseY();
-        return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(FACING, direction2).set(DAMAGE, i >> 2);
+
+        try {
+            return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(FACING, direction2).set(DAMAGE, i >> 2);
+        } catch (IllegalArgumentException illegalArgumentException) {
+            if (!world.isClient) {
+                LOGGER.warn(String.format("Invalid damage property for anvil at %s. Found %d, must be in [0, 1, 2]", blockPos, i >> 2));
+                if (livingEntity instanceof PlayerEntity) {
+                    ((PlayerEntity)livingEntity).sendMessage(new TranslatableText("Invalid damage property. Please pick in [0, 1, 2]"));
+                }
+            }
+
+            return super.getPlacementState(world, blockPos, direction, f, g, h, 0, livingEntity).set(FACING, direction2).set(DAMAGE, 0);
+        }
     }
 
     @Override

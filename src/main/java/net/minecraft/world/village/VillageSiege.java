@@ -78,7 +78,7 @@ public class VillageSiege {
                     boolean bl = false;
 
                     for (int i = 0; i < 10; i++) {
-                        float g = this.world.random.nextFloat() * (float) Math.PI * 2.0F;
+                        float g = this.world.random.nextFloat() * (float) (Math.PI * 2);
                         this.siegeX = blockPos.getX() + (int)(MathHelper.cos(g) * f * 0.9);
                         this.siegeY = blockPos.getY();
                         this.siegeZ = blockPos.getZ() + (int)(MathHelper.sin(g) * f * 0.9);

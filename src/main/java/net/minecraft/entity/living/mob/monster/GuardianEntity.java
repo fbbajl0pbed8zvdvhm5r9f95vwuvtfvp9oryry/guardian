@@ -256,7 +256,7 @@ public class GuardianEntity extends MonsterEntity {
             if (!this.isInWater()) {
                 this.spikesExtensionRate = 2.0F;
                 if (this.velocityY > 0.0 && this.flopping && !this.isSilent()) {
-                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_GUARDIAN_FLOP, 1.0F, 1.0F, false);
+                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_GUARDIAN_FLOP, this.getSoundCategory(), 1.0F, 1.0F, false);
                 }
 
                 this.flopping = this.velocityY < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down(), false);
@@ -535,14 +535,14 @@ public class GuardianEntity extends MonsterEntity {
                 double g = d * d + e * e + f * f;
                 g = MathHelper.sqrt(g);
                 e /= g;
-                float h = (float)(MathHelper.fastAtan2(f, d) * 180.0 / (float) Math.PI) - 90.0F;
+                float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
                 this.guardianEntity.yaw = this.clampAndWrapAngle(this.guardianEntity.yaw, h, 90.0F);
                 this.guardianEntity.bodyYaw = this.guardianEntity.yaw;
                 float i = (float)(this.speed * this.guardianEntity.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
                 this.guardianEntity.setSpeed(this.guardianEntity.getSpeed() + (i - this.guardianEntity.getSpeed()) * 0.125F);
                 double j = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.5) * 0.05;
-                double k = Math.cos(this.guardianEntity.yaw * (float) Math.PI / 180.0F);
-                double l = Math.sin(this.guardianEntity.yaw * (float) Math.PI / 180.0F);
+                double k = Math.cos(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
+                double l = Math.sin(this.guardianEntity.yaw * (float) (Math.PI / 180.0));
                 this.guardianEntity.velocityX += j * k;
                 this.guardianEntity.velocityZ += j * l;
                 j = Math.sin((this.guardianEntity.ticks + this.guardianEntity.getNetworkId()) * 0.75) * 0.05;
@@ -550,7 +550,7 @@ public class GuardianEntity extends MonsterEntity {
                 this.guardianEntity.velocityY = this.guardianEntity.velocityY + this.guardianEntity.getSpeed() * e * 0.1;
                 LookControl lookControl = this.guardianEntity.getLookControl();
                 double m = this.guardianEntity.x + d / g * 2.0;
-                double n = this.guardianEntity.getEyeHeight() + this.guardianEntity.y + e / g * 1.0;
+                double n = this.guardianEntity.getEyeHeight() + this.guardianEntity.y + e / g;
                 double o = this.guardianEntity.z + f / g * 2.0;
                 double p = lookControl.getLookX();
                 double q = lookControl.getLookY();

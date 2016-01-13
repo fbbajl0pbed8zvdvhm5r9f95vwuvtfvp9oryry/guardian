@@ -21,12 +21,13 @@ public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntit
         Entity entity = mobSpawner.getDisplayEntity();
         if (entity != null) {
             float h = 0.4375F;
+            h = (float)(h / (entity.width > 1.0 ? entity.width : 1.0));
             GlStateManager.translatef(0.0F, 0.4F, 0.0F);
             GlStateManager.rotatef(
                 (float)(mobSpawner.getLastRotation() + (mobSpawner.getRotation() - mobSpawner.getLastRotation()) * g) * 10.0F, 0.0F, 1.0F, 0.0F
             );
+            GlStateManager.translatef(0.0F, -0.2F, 0.0F);
             GlStateManager.rotatef(-30.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.translatef(0.0F, -0.4F, 0.0F);
             GlStateManager.scalef(h, h, h);
             entity.setPositionAndAngles(d, e, f, 0.0F, 0.0F);
             Minecraft.getInstance().getEntityRenderDispatcher().render(entity, 0.0, 0.0, 0.0, 0.0F, g);

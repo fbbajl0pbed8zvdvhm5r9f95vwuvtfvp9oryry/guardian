@@ -7,25 +7,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
-public class SoundPool implements SoundContainer<SoundEvent> {
-    private final List<SoundContainer<SoundEvent>> containers = Lists.newArrayList();
+public class SoundPool implements SoundContainer<Sound> {
+    private final List<SoundContainer<Sound>> containers = Lists.newArrayList();
     private final Random random = new Random();
     private final Identifier location;
-    private final SoundCategory category;
     private final Text subtitle;
-    private final double volumeMultiplier;
-    private final double pitchMultiplier;
 
-    public SoundPool(Identifier identifier, double d, double e, SoundCategory soundCategory, String string) {
+    public SoundPool(Identifier identifier, String string) {
         this.location = identifier;
-        this.pitchMultiplier = e;
-        this.volumeMultiplier = d;
-        this.category = soundCategory;
         this.subtitle = string == null ? null : new TranslatableText(string);
     }
 
@@ -33,19 +26,19 @@ public class SoundPool implements SoundContainer<SoundEvent> {
     public int getWeight() {
         int i = 0;
 
-        for (SoundContainer<SoundEvent> soundContainer : this.containers) {
+        for (SoundContainer<Sound> soundContainer : this.containers) {
             i += soundContainer.getWeight();
         }
 
         return i;
     }
 
-    public SoundEvent get() {
+    public Sound get() {
         int i = this.getWeight();
         if (!this.containers.isEmpty() && i != 0) {
             int j = this.random.nextInt(i);
 
-            for (SoundContainer<SoundEvent> soundContainer : this.containers) {
+            for (SoundContainer<Sound> soundContainer : this.containers) {
                 j -= soundContainer.getWeight();
                 if (j < 0) {
                     return soundContainer.get();
@@ -58,16 +51,12 @@ public class SoundPool implements SoundContainer<SoundEvent> {
         }
     }
 
-    public void add(SoundContainer<SoundEvent> soundContainer) {
+    public void add(SoundContainer<Sound> soundContainer) {
         this.containers.add(soundContainer);
     }
 
     public Identifier getLocation() {
         return this.location;
-    }
-
-    public SoundCategory getCategory() {
-        return this.category;
     }
 
     public Text getSubtitle() {

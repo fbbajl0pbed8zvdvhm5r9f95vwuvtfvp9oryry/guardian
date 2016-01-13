@@ -30,6 +30,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -234,7 +235,11 @@ public class ClientPlayerInteractionManager {
                 BlockSounds blockSounds = block.getSounds();
                 this.minecraft
                     .getSoundManager()
-                    .play(new SimpleSoundInstance(blockSounds.getHitting(), (blockSounds.getVolume() + 1.0F) / 8.0F, blockSounds.getPitch() * 0.5F, blockPos));
+                    .play(
+                        new SimpleSoundInstance(
+                            blockSounds.getHitting(), SoundCategory.ANIMALS, (blockSounds.getVolume() + 1.0F) / 8.0F, blockSounds.getPitch() * 0.5F, blockPos
+                        )
+                    );
             }
 
             this.miningSoundTimer++;

@@ -4,8 +4,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 
 public class MushroomBiome extends Biome {
-    public MushroomBiome(int i) {
-        super(i);
+    public MushroomBiome(Biome.Settings settings) {
+        super(settings);
         this.decorator.treeAttempts = -100;
         this.decorator.flowerAttempts = -100;
         this.decorator.grassAttempts = -100;

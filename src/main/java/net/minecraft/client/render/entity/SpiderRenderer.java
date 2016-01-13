@@ -13,7 +13,7 @@ public class SpiderRenderer<T extends SpiderEntity> extends MobRenderer<T> {
 
     public SpiderRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new SpiderModel(), 1.0F);
-        this.addLayer(new SpiderEyesLayer(this));
+        this.addLayer(new SpiderEyesLayer<>(this));
     }
 
     protected float getDeathYaw(T spiderEntity) {

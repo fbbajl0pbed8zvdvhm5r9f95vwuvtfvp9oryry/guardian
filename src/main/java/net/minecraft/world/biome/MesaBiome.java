@@ -32,12 +32,10 @@ public class MesaBiome extends Biome {
     private boolean mutated;
     private boolean hasTrees;
 
-    public MesaBiome(int i, boolean bl, boolean bl2) {
-        super(i);
+    public MesaBiome(boolean bl, boolean bl2, Biome.Settings settings) {
+        super(settings);
         this.mutated = bl;
         this.hasTrees = bl2;
-        this.disableRain();
-        this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
         this.surfaceBlock = RED_SAND;
         this.subsurfaceBlock = STAINED_HARDENED_CLAY;
@@ -54,7 +52,7 @@ public class MesaBiome extends Biome {
 
     @Override
     public AbstractTreeFeature pickTree(Random random) {
-        return this.tree;
+        return TREE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -250,23 +248,8 @@ public class MesaBiome extends Biome {
     }
 
     private BlockState getClayLayer(int i, int j, int k) {
-        int l = (int)Math.round(this.clayOffsetNoise.getValue(i * 1.0 / 512.0, i * 1.0 / 512.0) * 2.0);
+        int l = (int)Math.round(this.clayOffsetNoise.getValue(i / 512.0, i / 512.0) * 2.0);
         return this.clayLayers[(j + l + 64) % 64];
-    }
-
-    @Override
-    protected Biome mutate(int i) {
-        boolean bl = this.id == Biome.MESA.id;
-        MesaBiome mesaBiome = new MesaBiome(i, bl, this.hasTrees);
-        if (!bl) {
-            mesaBiome.setHeight(HILLS_HEIGHT);
-            mesaBiome.setName(this.name + " M");
-        } else {
-            mesaBiome.setName(this.name + " (Bryce)");
-        }
-
-        mesaBiome.setColor(this.biomeColor, true);
-        return mesaBiome;
     }
 }
 

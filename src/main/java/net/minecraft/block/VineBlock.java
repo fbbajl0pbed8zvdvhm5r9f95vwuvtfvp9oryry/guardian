@@ -9,7 +9,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -142,24 +141,6 @@ public class VineBlock extends Block {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor() {
-        return FoliageColors.getDefaultColor();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        return FoliageColors.getDefaultColor();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return worldView.getBiome(blockPos).getFoliageColor(blockPos);
     }
 
     @Override

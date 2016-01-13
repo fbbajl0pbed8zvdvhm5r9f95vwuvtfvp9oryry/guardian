@@ -31,7 +31,17 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
         GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(entity));
+        }
+
         this.itemRenderer.renderItemInHand(this.asItem(entity), ModelTransformations.Type.GROUND);
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         super.render(entity, d, e, f, g, h);

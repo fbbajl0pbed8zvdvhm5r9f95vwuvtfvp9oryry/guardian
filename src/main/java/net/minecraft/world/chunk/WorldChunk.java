@@ -31,6 +31,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
@@ -898,13 +899,13 @@ public class WorldChunk {
         int j = blockPos.getZ() & 15;
         int k = this.biomes[j << 4 | i] & 255;
         if (k == 255) {
-            Biome biome = biomeSource.getBiome(blockPos, Biome.PLAINS);
-            k = biome.id;
+            Biome biome = biomeSource.getBiome(blockPos, Biomes.PLAINS);
+            k = Biome.getId(biome);
             this.biomes[j << 4 | i] = (byte)(k & 0xFF);
         }
 
         Biome biome2 = Biome.byId(k);
-        return biome2 == null ? Biome.PLAINS : biome2;
+        return biome2 == null ? Biomes.PLAINS : biome2;
     }
 
     public byte[] getBiomes() {

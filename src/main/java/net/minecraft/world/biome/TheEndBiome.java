@@ -7,8 +7,8 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
 public class TheEndBiome extends Biome {
-    public TheEndBiome(int i) {
-        super(i);
+    public TheEndBiome(Biome.Settings settings) {
+        super(settings);
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();

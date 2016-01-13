@@ -69,6 +69,7 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
@@ -316,7 +317,12 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void playSound(SoundEvent soundEvent, float f, float g) {
-        this.world.playSound(this, this.x, this.y, this.z, soundEvent, f, g);
+        this.world.playSound(this, this.x, this.y, this.z, soundEvent, this.getSoundCategory(), f, g);
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.PLAYERS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -473,13 +479,13 @@ public abstract class PlayerEntity extends LivingEntity {
             this.dropItem(new ItemStack(Items.APPLE, 1), true, false);
         }
 
-        if (!this.world.getGameRules().getBoolean("keepInventory")) {
+        if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
             this.inventory.dropAll();
         }
 
         if (damageSource != null) {
-            this.velocityX = -MathHelper.cos((this.damagedSwingDir + this.yaw) * (float) Math.PI / 180.0F) * 0.1F;
-            this.velocityZ = -MathHelper.sin((this.damagedSwingDir + this.yaw) * (float) Math.PI / 180.0F) * 0.1F;
+            this.velocityX = -MathHelper.cos((this.damagedSwingDir + this.yaw) * (float) (Math.PI / 180.0)) * 0.1F;
+            this.velocityZ = -MathHelper.sin((this.damagedSwingDir + this.yaw) * (float) (Math.PI / 180.0)) * 0.1F;
         } else {
             this.velocityX = this.velocityZ = 0.0;
         }
@@ -506,10 +512,11 @@ public abstract class PlayerEntity extends LivingEntity {
             if (entity instanceof PlayerEntity) {
                 this.incrementStat(Stats.PLAYERS_KILLED);
                 collection.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
-                collection.addAll(this.handleTeamKill(entity));
             } else {
                 this.incrementStat(Stats.MOBS_KILLED);
             }
+
+            collection.addAll(this.handleTeamKill(entity));
 
             for (ScoreboardObjective scoreboardObjective : collection) {
                 ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
@@ -519,18 +526,19 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private Collection<ScoreboardObjective> handleTeamKill(Entity entity) {
+        String string = entity instanceof PlayerEntity ? entity.getName() : entity.getUuid().toString();
         Team team = this.getScoreboard().getTeamOfMember(this.getName());
         if (team != null) {
             int i = team.getColor().getId();
             if (i >= 0 && i < ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR.length) {
                 for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR[i])) {
-                    ScoreboardScore scoreboardScore = this.getScoreboard().getScore(entity.getName(), scoreboardObjective);
+                    ScoreboardScore scoreboardScore = this.getScoreboard().getScore(string, scoreboardObjective);
                     scoreboardScore.increment();
                 }
             }
         }
 
-        Team team2 = this.getScoreboard().getTeamOfMember(entity.getName());
+        Team team2 = this.getScoreboard().getTeamOfMember(string);
         if (team2 != null) {
             int j = team2.getColor().getId();
             if (j >= 0 && j < ScoreboardCriterion.TEAM_KILL_BY_COLOR.length) {
@@ -571,16 +579,16 @@ public abstract class PlayerEntity extends LivingEntity {
 
         if (bl) {
             float f = this.random.nextFloat() * 0.5F;
-            float g = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            float g = this.random.nextFloat() * (float) (Math.PI * 2);
             itemEntity.velocityX = -MathHelper.sin(g) * f;
             itemEntity.velocityZ = MathHelper.cos(g) * f;
             itemEntity.velocityY = 0.2F;
         } else {
             float h = 0.3F;
-            itemEntity.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * h;
-            itemEntity.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * h;
-            itemEntity.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * h + 0.1F;
-            float i = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            itemEntity.velocityX = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * h;
+            itemEntity.velocityZ = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * h;
+            itemEntity.velocityY = -MathHelper.sin(this.pitch * (float) (Math.PI / 180.0)) * h + 0.1F;
+            float i = this.random.nextFloat() * (float) (Math.PI * 2);
             h = 0.02F * this.random.nextFloat();
             itemEntity.velocityX = itemEntity.velocityX + Math.cos(i) * h;
             itemEntity.velocityY = itemEntity.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
@@ -692,7 +700,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 155);
+        nbtCompound.putInt("DataVersion", 156);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -905,7 +913,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 float h = this.setAttackSpeed(0.5F);
-                f *= h * h;
+                f *= 0.5F + h * 0.5F;
                 g *= h;
                 this.resetLastAttackedTicks();
                 if (f > 0.0F || g > 0.0F) {
@@ -916,7 +924,7 @@ public abstract class PlayerEntity extends LivingEntity {
                     int i = 0;
                     i += EnchantmentHelper.getKnockbackLevel(this);
                     if (this.isSprinting() && bl) {
-                        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 1.0F);
+                        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, this.getSoundCategory(), 1.0F, 1.0F);
                         i++;
                         bl2 = true;
                     }
@@ -965,14 +973,14 @@ public abstract class PlayerEntity extends LivingEntity {
                                     .applyKnockback(
                                         this,
                                         i * 0.5F,
-                                        MathHelper.sin(this.yaw * (float) Math.PI / 180.0F),
-                                        -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
+                                        MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)),
+                                        -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                                     );
                             } else {
                                 entity.addVelocity(
-                                    -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * i * 0.5F,
+                                    -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * i * 0.5F,
                                     0.1,
-                                    MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * i * 0.5F
+                                    MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * i * 0.5F
                                 );
                             }
 
@@ -988,13 +996,13 @@ public abstract class PlayerEntity extends LivingEntity {
                                     && !this.isAlliedTo(livingEntity)
                                     && this.squaredDistanceTo(livingEntity) < 9.0) {
                                     livingEntity.applyKnockback(
-                                        this, 0.4F, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
+                                        this, 0.4F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                                     );
                                     livingEntity.takeDamage(DamageSource.player(this), 1.0F);
                                 }
                             }
 
-                            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
+                            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, this.getSoundCategory(), 1.0F, 1.0F);
                             this.doSweepAttackEffect();
                         }
 
@@ -1007,15 +1015,16 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         if (bl3) {
-                            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
+                            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, this.getSoundCategory(), 1.0F, 1.0F);
                             this.addCritParticles(entity);
                         }
 
                         if (!bl3 && !bl4) {
                             if (bl) {
-                                this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
+                                this.world
+                                    .playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, this.getSoundCategory(), 1.0F, 1.0F);
                             } else {
-                                this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
+                                this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, this.getSoundCategory(), 1.0F, 1.0F);
                             }
                         }
 
@@ -1082,7 +1091,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
                         this.addFatigue(0.3F);
                     } else {
-                        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, 1.0F, 1.0F);
+                        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory(), 1.0F, 1.0F);
                         if (bl5) {
                             entity.extinguish();
                         }
@@ -1099,10 +1108,10 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public void doSweepAttackEffect() {
-        double d = -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-        double e = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+        double d = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+        double e = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
         if (this.world instanceof ServerWorld) {
-            ((ServerWorld)this.world).addParticle(ParticleType.SWEEP_ATTACK, this.x + d * 1.0, this.y + this.height * 0.5, this.z + e * 1.0, 0, d, 0.0, e, 0.0);
+            ((ServerWorld)this.world).addParticle(ParticleType.SWEEP_ATTACK, this.x + d, this.y + this.height * 0.5, this.z + e, 0, d, 0.0, e, 0.0);
         }
     }
 
@@ -1513,7 +1522,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         if (i > 0 && this.xpLevel % 5 == 0 && this.lastXpSoundTime < this.ticks - 100.0F) {
             float f = this.xpLevel > 30 ? 1.0F : this.xpLevel / 30.0F;
-            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_LEVELUP, f * 0.75F, 1.0F);
+            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_LEVELUP, this.getSoundCategory(), f * 0.75F, 1.0F);
             this.lastXpSoundTime = this.ticks;
         }
     }
@@ -1566,12 +1575,12 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     protected int getXpDrop(PlayerEntity playerEntity) {
-        if (this.world.getGameRules().getBoolean("keepInventory")) {
+        if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
+            int i = this.xpLevel * 7;
+            return i > 100 ? 100 : i;
+        } else {
             return 0;
         }
-
-        int i = this.xpLevel * 7;
-        return i > 100 ? 100 : i;
     }
 
     @Override
@@ -1591,7 +1600,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.lastPortalPos = playerEntity.lastPortalPos;
             this.lastPortalOffset = playerEntity.lastPortalOffset;
             this.lastPortalFacing = playerEntity.lastPortalFacing;
-        } else if (this.world.getGameRules().getBoolean("keepInventory")) {
+        } else if (this.world.getGameRules().getBoolean("keepInventory") || playerEntity.isSpectator()) {
             this.inventory.copy(playerEntity.inventory);
             this.xpLevel = playerEntity.xpLevel;
             this.xp = playerEntity.xp;

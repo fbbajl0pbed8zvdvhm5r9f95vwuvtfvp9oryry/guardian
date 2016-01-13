@@ -10,8 +10,13 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.Property;
 
 public class BlockStatePredicate implements Predicate<BlockState> {
+    public static final Predicate<BlockState> ALWAYS = new Predicate<BlockState>() {
+        public boolean apply(BlockState blockState) {
+            return true;
+        }
+    };
     private final StateDefinition stateDefinition;
-    private final Map<Property, Predicate> properties = Maps.newHashMap();
+    private final Map<Property<?>, Predicate<?>> properties = Maps.newHashMap();
 
     private BlockStatePredicate(StateDefinition stateDefinition) {
         this.stateDefinition = stateDefinition;
@@ -23,9 +28,8 @@ public class BlockStatePredicate implements Predicate<BlockState> {
 
     public boolean apply(BlockState blockState) {
         if (blockState != null && blockState.getBlock().equals(this.stateDefinition.getBlock())) {
-            for (Entry<Property, Predicate> entry : this.properties.entrySet()) {
-                Object object = blockState.get(entry.getKey());
-                if (!entry.getValue().apply(object)) {
+            for (Entry<Property<?>, Predicate<?>> entry : this.properties.entrySet()) {
+                if (!this.apply(blockState, entry.getKey(), entry.getValue())) {
                     return false;
                 }
             }
@@ -34,6 +38,10 @@ public class BlockStatePredicate implements Predicate<BlockState> {
         } else {
             return false;
         }
+    }
+
+    protected <T extends Comparable<T>> boolean apply(BlockState blockState, Property<T> property, Predicate<?> predicate) {
+        return ((Predicate<T>)predicate).apply(blockState.get(property));
     }
 
     public <V extends Comparable<V>> BlockStatePredicate with(Property<V> property, Predicate<? extends V> predicate) {

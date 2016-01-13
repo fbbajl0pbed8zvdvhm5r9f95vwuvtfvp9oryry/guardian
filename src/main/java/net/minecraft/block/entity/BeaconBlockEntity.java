@@ -231,6 +231,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         this.primaryEffect = getBeaconEffect(nbtCompound.getInt("Primary"));
         this.secondaryEffect = getBeaconEffect(nbtCompound.getInt("Secondary"));
         this.levels = nbtCompound.getInt("Levels");
+        this.update();
     }
 
     @Override

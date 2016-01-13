@@ -60,8 +60,8 @@ public class WitherModel extends Model {
         this.body[1].rotationX = (0.065F + 0.05F * l) * (float) Math.PI;
         this.body[2].setPos(-2.0F, 6.9F + MathHelper.cos(this.body[1].rotationX) * 10.0F, -0.5F + MathHelper.sin(this.body[1].rotationX) * 10.0F);
         this.body[2].rotationX = (0.265F + 0.1F * l) * (float) Math.PI;
-        this.skulls[0].rotationY = i / (180.0F / (float)Math.PI);
-        this.skulls[0].rotationX = j / (180.0F / (float)Math.PI);
+        this.skulls[0].rotationY = i * (float) (Math.PI / 180.0);
+        this.skulls[0].rotationX = j * (float) (Math.PI / 180.0);
     }
 
     @Override
@@ -69,8 +69,8 @@ public class WitherModel extends Model {
         WitherEntity witherEntity = (WitherEntity)livingEntity;
 
         for (int i = 1; i < 3; i++) {
-            this.skulls[i].rotationY = (witherEntity.getHeadYaw(i - 1) - livingEntity.bodyYaw) / (180.0F / (float)Math.PI);
-            this.skulls[i].rotationX = witherEntity.getHeadPitch(i - 1) / (180.0F / (float)Math.PI);
+            this.skulls[i].rotationY = (witherEntity.getHeadYaw(i - 1) - livingEntity.bodyYaw) * (float) (Math.PI / 180.0);
+            this.skulls[i].rotationX = witherEntity.getHeadPitch(i - 1) * (float) (Math.PI / 180.0);
         }
     }
 }

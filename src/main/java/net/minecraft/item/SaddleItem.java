@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.InteractionHand;
 
@@ -18,7 +19,8 @@ public class SaddleItem extends Item {
             PigEntity pigEntity = (PigEntity)livingEntity;
             if (!pigEntity.isSaddled() && !pigEntity.isBaby()) {
                 pigEntity.setSaddled(true);
-                pigEntity.world.playSound(playerEntity, pigEntity.x, pigEntity.y, pigEntity.z, SoundEvents.ENTITY_PIG_SADDLE, 0.5F, 1.0F);
+                pigEntity.world
+                    .playSound(playerEntity, pigEntity.x, pigEntity.y, pigEntity.z, SoundEvents.ENTITY_PIG_SADDLE, SoundCategory.ANIMALS, 0.5F, 1.0F);
                 itemStack.size--;
             }
 

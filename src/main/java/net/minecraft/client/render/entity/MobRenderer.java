@@ -37,14 +37,16 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
 
     public void render(T mobEntity, double d, double e, double f, float g, float h) {
         super.render(mobEntity, d, e, f, g, h);
-        this.renderRiders(mobEntity, d, e, f, g, h);
+        if (!this.solidRender) {
+            this.renderRiders(mobEntity, d, e, f, g, h);
+        }
     }
 
     public void setLightColor(T mobEntity, float f) {
         int i = mobEntity.getLightLevel(f);
         int j = i % 65536;
         int k = i / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j / 1.0F, k / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
     }
 
     private double lerp(double d, double e, double f) {

@@ -1,10 +1,7 @@
 package net.minecraft.world.biome.layer;
 
-import java.util.concurrent.Callable;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
 
@@ -135,38 +132,22 @@ public abstract class Layer {
     protected static boolean isSame(int i, int j) {
         if (i == j) {
             return true;
-        }
-
-        if (i != Biome.MESA_PLATEAU_F.id && i != Biome.MESA_PLATEAU.id) {
-            final Biome biome = Biome.byId(i);
-            final Biome biome2 = Biome.byId(j);
-
-            try {
-                return biome != null && biome2 != null ? biome.is(biome2) : false;
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.of(throwable, "Comparing biomes");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Biomes being compared");
-                crashReportCategory.add("Biome A ID", i);
-                crashReportCategory.add("Biome B ID", j);
-                crashReportCategory.add("Biome A", new Callable<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(biome);
-                    }
-                });
-                crashReportCategory.add("Biome B", new Callable<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(biome2);
-                    }
-                });
-                throw new CrashException(crashReport);
-            }
         } else {
-            return j == Biome.MESA_PLATEAU_F.id || j == Biome.MESA_PLATEAU.id;
+            Biome biome = Biome.byId(i);
+            Biome biome2 = Biome.byId(j);
+            if (biome == null || biome2 == null) {
+                return false;
+            } else {
+                return biome != Biomes.MESA_ROCK && biome != Biomes.MESA_CLEAR_ROCK
+                    ? biome == biome2 || biome.getType() == biome2.getType()
+                    : biome2 == Biomes.MESA_ROCK || biome2 == Biomes.MESA_CLEAR_ROCK;
+            }
         }
     }
 
     protected static boolean isOcean(int i) {
-        return i == Biome.OCEAN.id || i == Biome.DEEP_OCEAN.id || i == Biome.FROZEN_OCEAN.id;
+        Biome biome = Biome.byId(i);
+        return biome == Biomes.OCEAN || biome == Biomes.DEEP_OCEAN || biome == Biomes.FROZEN_OCEAN;
     }
 
     protected int pickInt(int... is) {

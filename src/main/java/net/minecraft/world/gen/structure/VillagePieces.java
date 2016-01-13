@@ -21,6 +21,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -1490,8 +1491,8 @@ public class VillagePieces {
             this.biomeSource = biomeSource;
             this.weights = list;
             this.size = l;
-            Biome biome = biomeSource.getBiome(new BlockPos(j, 0, k), Biome.DEFAULT);
-            this.isDesertVillage = biome == Biome.DESERT || biome == Biome.DESERT_HILLS;
+            Biome biome = biomeSource.getBiome(new BlockPos(j, 0, k), Biomes.DEFAULT);
+            this.isDesertVillage = biome == Biomes.DESERT || biome == Biomes.DESERT_HILLS;
             this.setDesert(this.isDesertVillage);
         }
 

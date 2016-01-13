@@ -25,6 +25,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
@@ -267,7 +268,7 @@ public class ClientWorld extends World {
                 && this.getLight(LightType.SKY, blockPos) <= 0
                 && this.minecraft.player != null
                 && this.minecraft.player.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5) > 4.0) {
-                this.playSound(l + 0.5, n + 0.5, m + 0.5, SoundEvents.AMBIENT_CAVE, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false);
+                this.playSound(l + 0.5, n + 0.5, m + 0.5, SoundEvents.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false);
                 this.ambientSoundDelay = this.random.nextInt(12000) + 6000;
             }
         }
@@ -369,20 +370,20 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, float g, float h) {
+    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h) {
         if (playerEntity == this.minecraft.player) {
-            this.playSound(d, e, f, soundEvent, g, h, false);
+            this.playSound(d, e, f, soundEvent, soundCategory, g, h, false);
         }
     }
 
-    public void playSound(BlockPos blockPos, SoundEvent soundEvent, float f, float g, boolean bl) {
-        this.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, f, g, bl);
+    public void playSound(BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g, boolean bl) {
+        this.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, soundCategory, f, g, bl);
     }
 
     @Override
-    public void playSound(double d, double e, double f, SoundEvent soundEvent, float g, float h, boolean bl) {
+    public void playSound(double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h, boolean bl) {
         double i = this.minecraft.getCamera().squaredDistanceTo(d, e, f);
-        SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(soundEvent, g, h, (float)d, (float)e, (float)f);
+        SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(soundEvent, soundCategory, g, h, (float)d, (float)e, (float)f);
         if (bl && i > 100.0) {
             double j = Math.sqrt(i) / 40.0;
             this.minecraft.getSoundManager().play(simpleSoundInstance, (int)(j * 20.0));

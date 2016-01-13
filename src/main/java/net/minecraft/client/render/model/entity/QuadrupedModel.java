@@ -70,9 +70,8 @@ public class QuadrupedModel extends Model {
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        float l = 180.0F / (float)Math.PI;
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.body.rotationX = (float) (Math.PI / 2);
         this.backRightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g;
         this.backLeftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;

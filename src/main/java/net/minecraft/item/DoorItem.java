@@ -5,6 +5,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -48,7 +49,9 @@ public class DoorItem extends Item {
             boolean bl = i < 0 && h < 0.5F || i > 0 && h > 0.5F || j < 0 && f > 0.5F || j > 0 && f < 0.5F;
             place(world, blockPos, direction2, this.block, bl);
             BlockSounds blockSounds = this.block.getSounds();
-            world.playSound(playerEntity, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+            world.playSound(
+                playerEntity, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
+            );
             itemStack.size--;
             return InteractionResult.SUCCESS;
         } else {

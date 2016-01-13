@@ -1,6 +1,7 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 
 public class AddSunflowerPlainsLayer extends Layer {
@@ -19,8 +20,8 @@ public class AddSunflowerPlainsLayer extends Layer {
                 this.setChunkSeed(n + i, m + j);
                 int o = is[n + 1 + (m + 1) * (k + 2)];
                 if (this.nextInt(57) == 0) {
-                    if (o == Biome.PLAINS.id) {
-                        js[n + m * k] = Biome.PLAINS.id + 128;
+                    if (o == Biome.getId(Biomes.PLAINS)) {
+                        js[n + m * k] = Biome.getId(Biomes.MUTATED_PLAINS);
                     } else {
                         js[n + m * k] = o;
                     }

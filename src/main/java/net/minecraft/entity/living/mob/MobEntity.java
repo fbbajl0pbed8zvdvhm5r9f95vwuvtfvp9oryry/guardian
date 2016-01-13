@@ -656,8 +656,8 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         double j = MathHelper.sqrt(d * d + e * e);
-        float k = (float)(MathHelper.fastAtan2(e, d) * 180.0 / (float) Math.PI) - 90.0F;
-        float l = (float)(-(MathHelper.fastAtan2(h, j) * 180.0 / (float) Math.PI));
+        float k = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
+        float l = (float)(-(MathHelper.fastAtan2(h, j) * 180.0F / (float)Math.PI));
         this.pitch = this.changeAngle(this.pitch, l, g);
         this.yaw = this.changeAngle(this.yaw, k, f);
     }

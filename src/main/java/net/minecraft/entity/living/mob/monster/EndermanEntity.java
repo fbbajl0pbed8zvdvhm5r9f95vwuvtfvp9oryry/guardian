@@ -118,7 +118,8 @@ public class EndermanEntity extends MonsterEntity {
         if (this.ticks >= this.creepySoundTime + 400) {
             this.creepySoundTime = this.ticks;
             if (!this.isSilent()) {
-                this.world.playSound(this.x, this.y + this.getEyeHeight(), this.z, SoundEvents.ENTITY_ENDERMEN_STARE, 2.5F, 1.0F, false);
+                this.world
+                    .playSound(this.x, this.y + this.getEyeHeight(), this.z, SoundEvents.ENTITY_ENDERMEN_STARE, this.getSoundCategory(), 2.5F, 1.0F, false);
             }
         }
     }
@@ -238,7 +239,7 @@ public class EndermanEntity extends MonsterEntity {
     private boolean teleportTo(double d, double e, double f) {
         boolean bl = this.tryTeleport(d, e, f);
         if (bl) {
-            this.world.playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
+            this.world.playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMEN_TELEPORT, this.getSoundCategory(), 1.0F, 1.0F);
             this.playSound(SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
         }
 

@@ -3,6 +3,7 @@ package net.minecraft.world;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 
@@ -13,7 +14,7 @@ public interface WorldEventListener {
 
     void notifyRegionChanged(int i, int j, int k, int l, int m, int n);
 
-    void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, double d, double e, double f, float g, float h);
+    void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h);
 
     void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos);
 

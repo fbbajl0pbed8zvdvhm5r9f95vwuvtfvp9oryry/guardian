@@ -52,6 +52,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.PortalForcer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.HoverEvent;
@@ -772,7 +773,7 @@ public abstract class Entity implements CommandSource {
 
     public void playSound(SoundEvent soundEvent, float f, float g) {
         if (!this.isSilent()) {
-            this.world.playSound(null, this.x, this.y, this.z, soundEvent, f, g);
+            this.world.playSound(null, this.x, this.y, this.z, soundEvent, this.getSoundCategory(), f, g);
         }
     }
 
@@ -944,8 +945,8 @@ public abstract class Entity implements CommandSource {
             i = h / i;
             f *= i;
             g *= i;
-            float j = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-            float k = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+            float j = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+            float k = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
             this.velocityX += f * k - g * j;
             this.velocityZ += g * k + f * j;
         }
@@ -1305,7 +1306,7 @@ public abstract class Entity implements CommandSource {
             this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
             this.commandResults.readNbt(nbtCompound);
             this.setSilent(nbtCompound.getBoolean("Silent"));
-            this.isGlowing = nbtCompound.getBoolean("Glowing");
+            this.setGlowing(nbtCompound.getBoolean("Glowing"));
             if (nbtCompound.contains("Tags", 9)) {
                 this.commandTags.clear();
                 NbtList nbtList4 = nbtCompound.getList("Tags", 8);
@@ -1658,8 +1659,19 @@ public abstract class Entity implements CommandSource {
         return this.isGlowing || this.world.isClient && this.getFlag(6);
     }
 
+    public void setGlowing(boolean bl) {
+        this.isGlowing = bl;
+        if (!this.world.isClient) {
+            this.setFlag(6, this.isGlowing);
+        }
+    }
+
     public boolean isInvisible() {
         return this.getFlag(5);
+    }
+
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
     }
 
     @Environment(EnvType.CLIENT)
@@ -1672,10 +1684,6 @@ public abstract class Entity implements CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
-    }
-
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1982,13 +1990,13 @@ public abstract class Entity implements CommandSource {
         });
     }
 
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
-    }
-
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
     }
 
     public UUID getUuid() {
@@ -1999,14 +2007,6 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuid().toString());
-        return literalText;
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2015,6 +2015,14 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuid().toString());
+        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -2043,12 +2051,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2290,6 +2298,10 @@ public abstract class Entity implements CommandSource {
 
     public PistonMoveBehavior getPistonMoveBehavior() {
         return PistonMoveBehavior.NORMAL;
+    }
+
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.ANIMALS;
     }
 }
 

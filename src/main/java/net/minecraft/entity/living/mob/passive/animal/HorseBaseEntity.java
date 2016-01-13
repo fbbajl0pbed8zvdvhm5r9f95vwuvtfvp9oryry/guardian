@@ -332,7 +332,16 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.setEating();
         if (!this.isSilent()) {
             this.world
-                .playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_HORSE_EAT, 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+                .playSound(
+                    null,
+                    this.x,
+                    this.y,
+                    this.z,
+                    SoundEvents.ENTITY_HORSE_EAT,
+                    this.getSoundCategory(),
+                    1.0F,
+                    1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
+                );
         }
     }
 
@@ -355,7 +364,17 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             Block block = blockState.getBlock();
             if (blockState.getMaterial() != Material.AIR && !this.isSilent()) {
                 BlockSounds blockSounds = block.getSounds();
-                this.world.playSound(null, this.x, this.y, this.z, blockSounds.getStepping(), blockSounds.getVolume() * 0.5F, blockSounds.getPitch() * 0.75F);
+                this.world
+                    .playSound(
+                        null,
+                        this.x,
+                        this.y,
+                        this.z,
+                        blockSounds.getStepping(),
+                        this.getSoundCategory(),
+                        blockSounds.getVolume() * 0.5F,
+                        blockSounds.getPitch() * 0.75F
+                    );
             }
         }
     }
@@ -986,8 +1005,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 this.setInAir(true);
                 this.velocityDirty = true;
                 if (g > 0.0F) {
-                    float h = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-                    float i = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+                    float h = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+                    float i = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
                     this.velocityX = this.velocityX + -0.4F * h * this.jumpStrength;
                     this.velocityZ = this.velocityZ + 0.4F * i * this.jumpStrength;
                     this.playSound(SoundEvents.ENTITY_HORSE_JUMP, 0.4F, 1.0F);
@@ -1322,8 +1341,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         if (this.lastAngryAnimationProgress > 0.0F) {
-            float f = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-            float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+            float f = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
+            float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
             float h = 0.7F * this.lastAngryAnimationProgress;
             float i = 0.15F * this.lastAngryAnimationProgress;
             entity.setPosition(this.x + h * f, this.y + this.getMountHeight() + entity.getRideHeight() + i, this.z - h * g);

@@ -29,6 +29,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -111,7 +112,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             int i = this.getSize();
 
             for (int j = 0; j < i * 8; j++) {
-                float f = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float f = this.random.nextFloat() * (float) (Math.PI * 2);
                 float g = this.random.nextFloat() * 0.5F + 0.5F;
                 float h = MathHelper.sin(f) * i * 0.5F * g;
                 float k = MathHelper.cos(f) * i * 0.5F * g;
@@ -261,7 +262,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         if (this.world.getDifficulty() != Difficulty.PEACEFUL) {
             Biome biome = this.world.getBiome(blockPos);
-            if (biome == Biome.SWAMPLAND
+            if (biome == Biomes.SWAMPLAND
                 && this.y > 50.0
                 && this.y < 70.0
                 && this.random.nextFloat() < 0.5F

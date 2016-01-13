@@ -8,27 +8,15 @@ import net.minecraft.util.registry.IdRegistry;
 public class SoundEvent {
     public static final IdRegistry<Identifier, SoundEvent> REGISTRY = new IdRegistry<>();
     private final Identifier location;
-    private final boolean stream;
     private static int nextId = 0;
 
-    public SoundEvent(Identifier identifier, boolean bl) {
+    public SoundEvent(Identifier identifier) {
         this.location = identifier;
-        this.stream = bl;
-    }
-
-    public SoundEvent(SoundEvent soundEvent) {
-        this.location = soundEvent.location;
-        this.stream = soundEvent.stream;
     }
 
     @Environment(EnvType.CLIENT)
     public Identifier getLocation() {
         return this.location;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isStream() {
-        return this.stream;
     }
 
     public static void init() {
@@ -465,9 +453,8 @@ public class SoundEvent {
     }
 
     private static void register(String string) {
-        boolean bl = false;
         Identifier identifier = new Identifier(string);
-        REGISTRY.register(nextId++, identifier, new SoundEvent(identifier, bl));
+        REGISTRY.register(nextId++, identifier, new SoundEvent(identifier));
     }
 }
 

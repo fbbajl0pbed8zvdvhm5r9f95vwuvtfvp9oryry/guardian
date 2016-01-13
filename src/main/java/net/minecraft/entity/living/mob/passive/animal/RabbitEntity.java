@@ -36,6 +36,7 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -196,7 +197,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     private void lookTowards(double d, double e) {
-        this.yaw = (float)(MathHelper.fastAtan2(e - this.z, d - this.x) * 180.0 / (float) Math.PI) - 90.0F;
+        this.yaw = (float)(MathHelper.fastAtan2(e - this.z, d - this.x) * 180.0F / (float)Math.PI) - 90.0F;
     }
 
     private void enableJumping() {
@@ -280,6 +281,11 @@ public class RabbitEntity extends AnimalEntity {
         } else {
             return entity.takeDamage(DamageSource.mob(this), 3.0F);
         }
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return this.getSkin() == 99 ? SoundCategory.MOBS : SoundCategory.ANIMALS;
     }
 
     @Override
@@ -388,11 +394,6 @@ public class RabbitEntity extends AnimalEntity {
         this.ticksBeforeHungry = 40;
     }
 
-    @Override
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        super.onDataValueChanged(dataAttribute);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -403,6 +404,11 @@ public class RabbitEntity extends AnimalEntity {
         } else {
             super.doEvent(b);
         }
+    }
+
+    @Override
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        super.onDataValueChanged(dataAttribute);
     }
 
     public static class Data implements EntityData {

@@ -21,9 +21,9 @@ public class NoteParticle extends Particle {
         this.velocityY *= 0.01F;
         this.velocityZ *= 0.01F;
         this.velocityY += 0.2;
-        this.red = MathHelper.sin(((float)g + 0.0F) * (float) Math.PI * 2.0F) * 0.65F + 0.35F;
-        this.green = MathHelper.sin(((float)g + 0.33333334F) * (float) Math.PI * 2.0F) * 0.65F + 0.35F;
-        this.blue = MathHelper.sin(((float)g + 0.6666667F) * (float) Math.PI * 2.0F) * 0.65F + 0.35F;
+        this.red = MathHelper.sin(((float)g + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F;
+        this.green = MathHelper.sin(((float)g + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F;
+        this.blue = MathHelper.sin(((float)g + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F;
         this.size *= 0.75F;
         this.size *= j;
         this.initialSize = this.size;

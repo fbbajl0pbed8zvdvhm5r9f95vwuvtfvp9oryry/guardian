@@ -89,8 +89,8 @@ public class PlayerControlGoal extends Goal {
         }
 
         float l = 0.16277136F / (h * h * h);
-        float m = MathHelper.sin(pathFinderMobEntity.yaw * (float) Math.PI / 180.0F);
-        float n = MathHelper.cos(pathFinderMobEntity.yaw * (float) Math.PI / 180.0F);
+        float m = MathHelper.sin(pathFinderMobEntity.yaw * (float) (Math.PI / 180.0));
+        float n = MathHelper.cos(pathFinderMobEntity.yaw * (float) (Math.PI / 180.0));
         float o = pathFinderMobEntity.getSpeed() * l;
         float p = Math.max(g, 1.0F);
         p = o / p;

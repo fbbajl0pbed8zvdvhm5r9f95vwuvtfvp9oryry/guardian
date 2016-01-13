@@ -107,6 +107,7 @@ public class BlazeEntity extends MonsterEntity {
                         this.y + 0.5,
                         this.z + 0.5,
                         SoundEvents.ENTITY_BLAZE_BURN,
+                        this.getSoundCategory(),
                         1.0F + this.random.nextFloat(),
                         this.random.nextFloat() * 0.7F + 0.3F,
                         false

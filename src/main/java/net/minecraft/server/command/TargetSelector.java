@@ -175,20 +175,36 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getGameModePredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        final int i = parseInt(map, "m", WorldSettings.GameMode.NOT_SET.getId());
-        if (i != WorldSettings.GameMode.NOT_SET.getId()) {
-            list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
-                    if (!(entity instanceof ServerPlayerEntity)) {
-                        return false;
-                    }
-
-                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
-                    return serverPlayerEntity.interactionManager.getGameMode().getId() == i;
-                }
-            });
+        String string = getArg(map, "m");
+        if (string == null) {
+            return list;
         }
 
+        final boolean bl = string.startsWith("!");
+        if (bl) {
+            string = string.substring(1);
+        }
+
+        WorldSettings.GameMode gameMode;
+        try {
+            int i = Integer.parseInt(string);
+            gameMode = WorldSettings.GameMode.byIdOrDefault(i, WorldSettings.GameMode.NOT_SET);
+        } catch (Throwable throwable) {
+            gameMode = WorldSettings.GameMode.byKeyOrDefault(string, WorldSettings.GameMode.NOT_SET);
+        }
+
+        final WorldSettings.GameMode gameMode3 = gameMode;
+        list.add(new Predicate<Entity>() {
+            public boolean apply(Entity entity) {
+                if (!(entity instanceof ServerPlayerEntity)) {
+                    return false;
+                }
+
+                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+                WorldSettings.GameMode gameModex = serverPlayerEntity.interactionManager.getGameMode();
+                return bl ? gameModex != gameMode3 : gameModex == gameMode3;
+            }
+        });
         return list;
     }
 

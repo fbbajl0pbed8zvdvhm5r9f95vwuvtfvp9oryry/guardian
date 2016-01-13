@@ -124,12 +124,6 @@ public class SugarCaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return worldView.getBiome(blockPos).getGrassColor(blockPos);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }

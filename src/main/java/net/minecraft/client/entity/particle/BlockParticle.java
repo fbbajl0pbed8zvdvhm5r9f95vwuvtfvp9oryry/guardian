@@ -31,10 +31,7 @@ public class BlockParticle extends Particle {
             return this;
         }
 
-        int i = this.state.getBlock().getColor(this.world, blockPos);
-        this.red *= (i >> 16 & 0xFF) / 255.0F;
-        this.green *= (i >> 8 & 0xFF) / 255.0F;
-        this.blue *= (i & 0xFF) / 255.0F;
+        this.setRgb(blockPos);
         return this;
     }
 
@@ -45,11 +42,15 @@ public class BlockParticle extends Particle {
             return this;
         }
 
-        int i = block.getColor(this.state);
+        this.setRgb(null);
+        return this;
+    }
+
+    protected void setRgb(BlockPos blockPos) {
+        int i = Minecraft.getInstance().getBlockColors().get(this.state, this.world, blockPos, 0);
         this.red *= (i >> 16 & 0xFF) / 255.0F;
         this.green *= (i >> 8 & 0xFF) / 255.0F;
         this.blue *= (i & 0xFF) / 255.0F;
-        return this;
     }
 
     @Override

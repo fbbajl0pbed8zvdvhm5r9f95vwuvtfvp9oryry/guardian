@@ -5,6 +5,7 @@ import com.google.common.base.Predicates;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -34,6 +35,11 @@ public final class EntityFilter {
     public static final Predicate<Entity> NOT_SPECTATOR = new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();
+        }
+    };
+    public static final Predicate<Entity> SHULKER = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity instanceof ShulkerEntity && entity.isAlive();
         }
     };
 

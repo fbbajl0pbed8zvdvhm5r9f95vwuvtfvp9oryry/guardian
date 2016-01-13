@@ -1,21 +1,18 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.AcaciaTreeFeature;
 
 public class SavannaBiome extends Biome {
     private static final AcaciaTreeFeature ACACIA_TREE = new AcaciaTreeFeature(false);
 
-    protected SavannaBiome(int i) {
-        super(i);
+    protected SavannaBiome(Biome.Settings settings) {
+        super(settings);
         this.passiveEntries.add(new Biome.SpawnEntry(HorseBaseEntity.class, 1, 2, 6));
         this.decorator.treeAttempts = 1;
         this.decorator.flowerAttempts = 4;
@@ -24,16 +21,7 @@ public class SavannaBiome extends Biome {
 
     @Override
     public AbstractTreeFeature pickTree(Random random) {
-        return random.nextInt(5) > 0 ? ACACIA_TREE : this.tree;
-    }
-
-    @Override
-    protected Biome mutate(int i) {
-        Biome biome = new SavannaBiome.ShatteredSavannaBiome(i, this);
-        biome.temperature = (this.temperature + 1.0F) * 0.5F;
-        biome.baseHeight = this.baseHeight * 0.5F + 0.3F;
-        biome.heightVariation = this.heightVariation * 0.5F + 1.2F;
-        return biome;
+        return random.nextInt(5) > 0 ? ACACIA_TREE : TREE;
     }
 
     @Override
@@ -50,32 +38,9 @@ public class SavannaBiome extends Biome {
         super.decorate(world, random, blockPos);
     }
 
-    public static class ShatteredSavannaBiome extends MutatedBiome {
-        public ShatteredSavannaBiome(int i, Biome biome) {
-            super(i, biome);
-            this.decorator.treeAttempts = 2;
-            this.decorator.flowerAttempts = 2;
-            this.decorator.grassAttempts = 5;
-        }
-
-        @Override
-        public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-            this.surfaceBlock = Blocks.GRASS.defaultState();
-            this.subsurfaceBlock = Blocks.DIRT.defaultState();
-            if (d > 1.75) {
-                this.surfaceBlock = Blocks.STONE.defaultState();
-                this.subsurfaceBlock = Blocks.STONE.defaultState();
-            } else if (d > -0.5) {
-                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT);
-            }
-
-            this.buildSurfaces(world, random, blockStateStorage, i, j, d);
-        }
-
-        @Override
-        public void decorate(World world, Random random, BlockPos blockPos) {
-            this.decorator.decorate(world, random, this, blockPos);
-        }
+    @Override
+    public Class<? extends Biome> getType() {
+        return SavannaBiome.class;
     }
 }
 

@@ -64,17 +64,6 @@ public class ShieldItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        if (i == 0) {
-            return 16777215;
-        }
-
-        DyeColor dyeColor = BannerItem.getBaseColor(itemStack);
-        return dyeColor.getMapColor().color;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
         ItemStack itemStack = new ItemStack(item, 1, 0);
         list.add(itemStack);

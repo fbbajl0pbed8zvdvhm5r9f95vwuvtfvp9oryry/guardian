@@ -1,0 +1,80 @@
+package net.minecraft.client.sound;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resource.Identifier;
+
+@Environment(EnvType.CLIENT)
+public class Sound implements SoundContainer<Sound> {
+    private final Identifier location;
+    private final float volume;
+    private final float pitch;
+    private final int weight;
+    private final Sound.Type type;
+    private final boolean stream;
+
+    public Sound(String string, float f, float g, int i, Sound.Type type, boolean bl) {
+        this.location = new Identifier(string);
+        this.volume = f;
+        this.pitch = g;
+        this.weight = i;
+        this.type = type;
+        this.stream = bl;
+    }
+
+    public Identifier getLocation() {
+        return this.location;
+    }
+
+    public Identifier getPath() {
+        return new Identifier(this.location.getNamespace(), "sounds/" + this.location.getPath() + ".ogg");
+    }
+
+    public float getVolume() {
+        return this.volume;
+    }
+
+    public float getPitch() {
+        return this.pitch;
+    }
+
+    @Override
+    public int getWeight() {
+        return this.weight;
+    }
+
+    public Sound get() {
+        return this;
+    }
+
+    public Sound.Type getType() {
+        return this.type;
+    }
+
+    public boolean isStream() {
+        return this.stream;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        FILE("file"),
+        SOUND_EVENT("event");
+
+        private final String id;
+
+        Type(String string) {
+            this.id = string;
+        }
+
+        public static Sound.Type byId(String string) {
+            for (Sound.Type type : values()) {
+                if (type.id.equals(string)) {
+                    return type;
+                }
+            }
+
+            return null;
+        }
+    }
+}
+

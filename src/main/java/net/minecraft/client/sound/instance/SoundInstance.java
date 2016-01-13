@@ -2,11 +2,21 @@ package net.minecraft.client.sound.instance;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.Sound;
+import net.minecraft.client.sound.SoundPool;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundCategory;
 
 @Environment(EnvType.CLIENT)
 public interface SoundInstance {
     Identifier getLocation();
+
+    SoundPool resolve(SoundManager soundManager);
+
+    Sound getSound();
+
+    SoundCategory getCategory();
 
     boolean isLooping();
 

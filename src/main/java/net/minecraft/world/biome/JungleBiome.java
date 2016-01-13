@@ -33,8 +33,8 @@ public class JungleBiome extends Biome {
         .set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK)
         .set(AbstractLeavesBlock.CHECK_DECAY, false);
 
-    public JungleBiome(int i, boolean bl) {
-        super(i);
+    public JungleBiome(boolean bl, Biome.Settings settings) {
+        super(settings);
         this.edge = bl;
         if (bl) {
             this.decorator.treeAttempts = 2;
@@ -54,7 +54,7 @@ public class JungleBiome extends Biome {
     @Override
     public AbstractTreeFeature pickTree(Random random) {
         if (random.nextInt(10) == 0) {
-            return this.largeTree;
+            return LARGE_TREE;
         } else if (random.nextInt(2) == 0) {
             return new BushFeature(LOG, OAK_LEAVES);
         } else {

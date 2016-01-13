@@ -222,7 +222,7 @@ public class NetherChunkGenerator implements ChunkGenerator {
         byte[] bs = worldChunk.getBiomes();
 
         for (int k = 0; k < bs.length; k++) {
-            bs[k] = (byte)biomes[k].id;
+            bs[k] = (byte)Biome.getId(biomes[k]);
         }
 
         worldChunk.resetBorderLightChecks();

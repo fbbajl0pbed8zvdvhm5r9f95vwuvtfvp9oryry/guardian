@@ -2,11 +2,18 @@ package net.minecraft.client.sound.instance;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.Sound;
+import net.minecraft.client.sound.SoundPool;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
+    protected Sound sound;
+    private SoundPool pool;
+    protected SoundCategory category;
     protected Identifier location;
     protected float volume = 1.0F;
     protected float pitch = 1.0F;
@@ -17,17 +24,40 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected int period;
     protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
 
-    protected AbstractSoundInstance(SoundEvent soundEvent) {
-        this(soundEvent.getLocation());
+    protected AbstractSoundInstance(SoundEvent soundEvent, SoundCategory soundCategory) {
+        this(soundEvent.getLocation(), soundCategory);
     }
 
-    protected AbstractSoundInstance(Identifier identifier) {
+    protected AbstractSoundInstance(Identifier identifier, SoundCategory soundCategory) {
         this.location = identifier;
+        this.category = soundCategory;
     }
 
     @Override
     public Identifier getLocation() {
         return this.location;
+    }
+
+    @Override
+    public SoundPool resolve(SoundManager soundManager) {
+        this.pool = soundManager.get(this.location);
+        if (this.pool == null) {
+            this.sound = SoundManager.MISSING_SOUND;
+        } else {
+            this.sound = this.pool.get();
+        }
+
+        return this.pool;
+    }
+
+    @Override
+    public Sound getSound() {
+        return this.sound;
+    }
+
+    @Override
+    public SoundCategory getCategory() {
+        return this.category;
     }
 
     @Override
@@ -42,12 +72,12 @@ public abstract class AbstractSoundInstance implements SoundInstance {
 
     @Override
     public float getVolume() {
-        return this.volume;
+        return this.volume * this.sound.getVolume();
     }
 
     @Override
     public float getPitch() {
-        return this.pitch;
+        return this.pitch * this.sound.getPitch();
     }
 
     @Override

@@ -142,13 +142,6 @@ public class RedstoneWireBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        return blockState.getBlock() != this ? super.getColor(worldView, blockPos, i) : this.getColorForPower(blockState.get(POWER));
-    }
-
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
         return world.getBlockState(blockPos.down()).isFullBlock() || world.getBlockState(blockPos.down()).getBlock() == Blocks.GLOWSTONE;
@@ -386,7 +379,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    private int getColorForPower(int i) {
+    public static int getColorForPower(int i) {
         float f = i / 15.0F;
         float g = f * 0.6F + 0.4F;
         if (i == 0) {

@@ -101,8 +101,8 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
         float s = MathHelper.sqrt(o * o + p * p + q * q);
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d, (float)e + 2.0F, (float)f);
-        GlStateManager.rotatef((float)(-Math.atan2(q, o)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((float)(-Math.atan2(r, p)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef((float)(-Math.atan2(q, o)) * (180.0F / (float)Math.PI) - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef((float)(-Math.atan2(r, p)) * (180.0F / (float)Math.PI) - 90.0F, 1.0F, 0.0F, 0.0F);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         Lighting.turnOff();
@@ -114,9 +114,9 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
         int v = 8;
 
         for (int w = 0; w <= 8; w++) {
-            float x = MathHelper.sin(w % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
-            float y = MathHelper.cos(w % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
-            float z = w % 8 * 1.0F / 8.0F;
+            float x = MathHelper.sin(w % 8 * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+            float y = MathHelper.cos(w % 8 * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+            float z = w % 8 / 8.0F;
             bufferBuilder.vertex(x * 0.2F, y * 0.2F, 0.0).texture(z, t).color(0, 0, 0, 255).nextVertex();
             bufferBuilder.vertex(x, y, s).texture(z, u).color(255, 255, 255, 255).nextVertex();
         }

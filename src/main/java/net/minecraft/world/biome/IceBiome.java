@@ -15,8 +15,8 @@ public class IceBiome extends Biome {
     private IceSpikeFeature iceSpike = new IceSpikeFeature();
     private IcePatchFeature icePatch = new IcePatchFeature(4);
 
-    public IceBiome(int i, boolean bl) {
-        super(i);
+    public IceBiome(boolean bl, Biome.Settings settings) {
+        super(settings);
         this.spikes = bl;
         if (bl) {
             this.surfaceBlock = Blocks.SNOW.defaultState();
@@ -48,19 +48,6 @@ public class IceBiome extends Biome {
     @Override
     public AbstractTreeFeature pickTree(Random random) {
         return new SpruceTreeFeature(false);
-    }
-
-    @Override
-    protected Biome mutate(int i) {
-        Biome biome = new IceBiome(i, true)
-            .setColor(13828095, true)
-            .setName(this.name + " Spikes")
-            .setSnowy()
-            .setTemperatureAndDownfall(0.0F, 0.5F)
-            .setHeight(new Biome.Height(this.baseHeight + 0.1F, this.heightVariation + 0.1F));
-        biome.baseHeight = this.baseHeight + 0.3F;
-        biome.heightVariation = this.heightVariation + 0.4F;
-        return biome;
     }
 }
 

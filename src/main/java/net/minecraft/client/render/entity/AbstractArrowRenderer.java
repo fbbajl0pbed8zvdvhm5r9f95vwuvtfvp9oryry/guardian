@@ -45,6 +45,11 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         GlStateManager.rotatef(45.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.scalef(r, r, r);
         GlStateManager.translatef(-4.0F, 0.0F, 0.0F);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(abstractArrowEntity));
+        }
+
         GlStateManager.normal3f(r, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(n, p).nextVertex();
@@ -69,6 +74,11 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
             bufferBuilder.vertex(8.0, 2.0, 0.0).texture(k, m).nextVertex();
             bufferBuilder.vertex(-8.0, 2.0, 0.0).texture(j, m).nextVertex();
             tesselator.end();
+        }
+
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
         }
 
         GlStateManager.disableRescaleNormal();

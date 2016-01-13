@@ -64,8 +64,8 @@ public class IronGolemModel extends Model {
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
         this.rightLeg.rotationX = -1.5F * this.getRotation(f, 13.0F) * g;
         this.leftLeg.rotationX = 1.5F * this.getRotation(f, 13.0F) * g;
         this.rightLeg.rotationY = 0.0F;

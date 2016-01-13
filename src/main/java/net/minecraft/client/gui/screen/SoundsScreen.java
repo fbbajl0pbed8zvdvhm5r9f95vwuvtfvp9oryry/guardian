@@ -8,9 +8,9 @@ import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 
@@ -34,7 +34,7 @@ public class SoundsScreen extends Screen {
         this.buttons
             .add(
                 new SoundsScreen.SoundSliderWidget(
-                    SoundCategory.MASTER.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundCategory.MASTER, true
+                    SoundCategory.MASTER.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundCategory.MASTER, true
                 )
             );
         i += 2;
@@ -44,7 +44,7 @@ public class SoundsScreen extends Screen {
                 this.buttons
                     .add(
                         new SoundsScreen.SoundSliderWidget(
-                            soundCategory.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, false
+                            soundCategory.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, false
                         )
                     );
                 i++;
@@ -56,7 +56,7 @@ public class SoundsScreen extends Screen {
                 new OptionButtonWidget(
                     201,
                     this.width / 2 - 75,
-                    this.height / 6 + 120,
+                    this.height / 6 - 12 + 24 * (++i >> 1),
                     GameOptions.Option.SHOW_SUBTITLES,
                     this.options.getAsString(GameOptions.Option.SHOW_SUBTITLES)
                 )

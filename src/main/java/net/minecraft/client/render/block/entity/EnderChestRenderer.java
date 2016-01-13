@@ -57,7 +57,7 @@ public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntit
         float h = enderChestBlockEntity.lastAnimationProgress + (enderChestBlockEntity.animationProgress - enderChestBlockEntity.lastAnimationProgress) * g;
         h = 1.0F - h;
         h = 1.0F - h * h * h;
-        this.model.lid.rotationX = -(h * (float) Math.PI / 2.0F);
+        this.model.lid.rotationX = -(h * (float) (Math.PI / 2));
         this.model.renderParts();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

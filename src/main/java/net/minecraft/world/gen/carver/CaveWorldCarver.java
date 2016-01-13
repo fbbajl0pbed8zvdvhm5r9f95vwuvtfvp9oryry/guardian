@@ -45,7 +45,7 @@ public class CaveWorldCarver extends Generator {
         boolean bl2 = random.nextInt(6) == 0;
 
         while (m < n) {
-            double v = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g * 1.0F;
+            double v = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g;
             double w = v * o;
             float x = MathHelper.cos(k);
             float y = MathHelper.sin(k);
@@ -233,7 +233,7 @@ public class CaveWorldCarver extends Generator {
             }
 
             for (int p = 0; p < o; p++) {
-                float g = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float g = this.random.nextFloat() * (float) (Math.PI * 2);
                 float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
                 float q = this.random.nextFloat() * 2.0F + this.random.nextFloat();
                 if (this.random.nextInt(10) == 0) {

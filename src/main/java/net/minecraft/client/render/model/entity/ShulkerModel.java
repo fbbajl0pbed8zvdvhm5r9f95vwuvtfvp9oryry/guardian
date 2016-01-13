@@ -55,9 +55,8 @@ public class ShulkerModel extends Model {
             this.lid.rotationY = 0.0F;
         }
 
-        float p = 180.0F / (float)Math.PI;
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
     }
 
     @Override

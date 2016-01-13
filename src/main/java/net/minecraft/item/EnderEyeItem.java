@@ -2,11 +2,13 @@ package net.minecraft.item;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalFrameBlock;
+import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -60,62 +62,16 @@ public class EnderEyeItem extends Item {
         }
 
         Direction direction2 = blockState.get(EndPortalFrameBlock.FACING);
-        int n = 0;
-        int o = 0;
-        boolean bl = false;
-        boolean bl2 = true;
-        Direction direction3 = direction2.clockwiseY();
+        BlockPattern.Match match = EndPortalFrameBlock.getPortalPattern().find(world, blockPos);
+        if (match != null) {
+            BlockPos blockPos2 = match.getTopLeftFront();
 
-        for (int p = -2; p <= 2; p++) {
-            BlockPos blockPos2 = blockPos.offset(direction3, p);
-            BlockState blockState2 = world.getBlockState(blockPos2);
-            if (blockState2.getBlock() == Blocks.END_PORTAL_FRAME) {
-                if (!blockState2.get(EndPortalFrameBlock.EYE)) {
-                    bl2 = false;
-                    break;
-                }
+            for (int n = 0; n < 3; n++) {
+                int o = 0;
 
-                o = p;
-                if (!bl) {
-                    n = p;
-                    bl = true;
-                }
-            }
-        }
-
-        if (bl2 && o == n + 2) {
-            BlockPos blockPos3 = blockPos.offset(direction2, 4);
-
-            for (int q = n; q <= o; q++) {
-                BlockPos blockPos4 = blockPos3.offset(direction3, q);
-                BlockState blockState3 = world.getBlockState(blockPos4);
-                if (blockState3.getBlock() != Blocks.END_PORTAL_FRAME || !blockState3.get(EndPortalFrameBlock.EYE)) {
-                    bl2 = false;
-                    break;
-                }
-            }
-
-            for (int r = n - 1; r <= o + 1; r += 4) {
-                blockPos3 = blockPos.offset(direction3, r);
-
-                for (int s = 1; s <= 3; s++) {
-                    BlockPos blockPos5 = blockPos3.offset(direction2, s);
-                    BlockState blockState4 = world.getBlockState(blockPos5);
-                    if (blockState4.getBlock() != Blocks.END_PORTAL_FRAME || !blockState4.get(EndPortalFrameBlock.EYE)) {
-                        bl2 = false;
-                        break;
-                    }
-                }
-            }
-
-            if (bl2) {
-                for (int t = n; t <= o; t++) {
-                    blockPos3 = blockPos.offset(direction3, t);
-
-                    for (int u = 1; u <= 3; u++) {
-                        BlockPos blockPos6 = blockPos3.offset(direction2, u);
-                        world.setBlockState(blockPos6, Blocks.END_PORTAL.defaultState(), 2);
-                    }
+                while (n < 3) {
+                    world.setBlockState(blockPos2.add(n, 1, o), Blocks.BRICKS.defaultState(), 3);
+                    n++;
                 }
             }
         }
@@ -137,7 +93,14 @@ public class EnderEyeItem extends Item {
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);
                 world.playSound(
-                    null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ENDEREYE_LAUNCH, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+                    null,
+                    playerEntity.x,
+                    playerEntity.y,
+                    playerEntity.z,
+                    SoundEvents.ENTITY_ENDEREYE_LAUNCH,
+                    SoundCategory.ANIMALS,
+                    0.5F,
+                    0.4F / (random.nextFloat() * 0.4F + 0.8F)
                 );
                 world.doEvent(null, 1003, new BlockPos(playerEntity), 0);
                 if (!playerEntity.abilities.creativeMode) {

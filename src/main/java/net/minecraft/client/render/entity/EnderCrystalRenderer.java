@@ -29,10 +29,20 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
         this.bindTexture(ENDER_CRYSTAL_LOCATION);
         float j = MathHelper.sin(i * 0.2F) / 2.0F + 0.5F;
         j = j * j + j;
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(enderCrystalEntity));
+        }
+
         if (enderCrystalEntity.getShowBottom()) {
             this.model.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
         } else {
             this.modelWithBase.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
+        }
+
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
         }
 
         GlStateManager.popMatrix();

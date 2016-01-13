@@ -1,6 +1,7 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 
 public class AddDeepOceanLayer extends Layer {
@@ -43,7 +44,7 @@ public class AddDeepOceanLayer extends Layer {
                 }
 
                 if (w == 0 && x > 3) {
-                    js[r + q * k] = Biome.DEEP_OCEAN.id;
+                    js[r + q * k] = Biome.getId(Biomes.DEEP_OCEAN);
                 } else {
                     js[r + q * k] = w;
                 }

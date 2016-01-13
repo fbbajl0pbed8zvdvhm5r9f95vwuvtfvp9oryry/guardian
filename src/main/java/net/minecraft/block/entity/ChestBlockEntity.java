@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
@@ -251,7 +252,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
                 d += 0.5;
             }
 
-            this.world.playSound(null, d, j + 0.5, e, SoundEvents.BLOCK_CHEST_OPEN, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(null, d, j + 0.5, e, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -278,7 +279,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
                     m += 0.5;
                 }
 
-                this.world.playSound(null, m, j + 0.5, n, SoundEvents.BLOCK_CHEST_CLOSE, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world
+                    .playSound(null, m, j + 0.5, n, SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {

@@ -9,6 +9,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.StringUtils;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +21,7 @@ public class AddServerScreen extends Screen {
     private ButtonWidget resourcePackButton;
     private Predicate<String> addressFilter = new Predicate<String>() {
         public boolean apply(String string) {
-            if (string.isEmpty()) {
+            if (StringUtils.isStringEmpty(string)) {
                 return true;
             }
 

@@ -48,7 +48,7 @@ public class DebugChunkGenerator implements ChunkGenerator {
         byte[] bs = worldChunk.getBiomes();
 
         for (int o = 0; o < bs.length; o++) {
-            bs[o] = (byte)biomes[o].id;
+            bs[o] = (byte)Biome.getId(biomes[o]);
         }
 
         worldChunk.populateHeightMap();

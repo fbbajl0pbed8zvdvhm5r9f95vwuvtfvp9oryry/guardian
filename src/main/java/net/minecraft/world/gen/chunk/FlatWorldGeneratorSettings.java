@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 public class FlatWorldGeneratorSettings {
     private final List<FlatWorldLayer> layers = Lists.newArrayList();
@@ -190,7 +191,7 @@ public class FlatWorldGeneratorSettings {
             if (list != null && !list.isEmpty()) {
                 flatWorldGeneratorSettings.getLayers().addAll(list);
                 flatWorldGeneratorSettings.processLayers();
-                int k = Biome.PLAINS.id;
+                int k = Biome.getId(Biomes.PLAINS);
                 if (i > 0 && strings.length > j) {
                     k = MathHelper.parseInt(strings[j++], k);
                 }
@@ -231,7 +232,7 @@ public class FlatWorldGeneratorSettings {
 
     public static FlatWorldGeneratorSettings ofDefault() {
         FlatWorldGeneratorSettings flatWorldGeneratorSettings = new FlatWorldGeneratorSettings();
-        flatWorldGeneratorSettings.setBiome(Biome.PLAINS.id);
+        flatWorldGeneratorSettings.setBiome(Biome.getId(Biomes.PLAINS));
         flatWorldGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.BEDROCK));
         flatWorldGeneratorSettings.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));
         flatWorldGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.GRASS));

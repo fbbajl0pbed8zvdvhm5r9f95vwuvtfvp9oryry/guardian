@@ -15,6 +15,7 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
+import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -26,6 +27,12 @@ import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
+    private final BlockColors colors;
+
+    public BlockModelRenderer(BlockColors blockColors) {
+        this.colors = blockColors;
+    }
+
     public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl) {
         return this.render(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, MathHelper.hashCode(blockPos));
     }
@@ -130,7 +137,7 @@ public class BlockModelRenderer {
                 ambientOcclusionFace.lightMap[0], ambientOcclusionFace.lightMap[1], ambientOcclusionFace.lightMap[2], ambientOcclusionFace.lightMap[3]
             );
             if (bakedQuad.hasTint()) {
-                int k = block.getColor(worldView, blockPos, bakedQuad.getTintIndex());
+                int k = this.colors.get(blockState, worldView, blockPos, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
                     k = TextureUtil.getAnaglyphColor(k);
                 }
@@ -257,7 +264,7 @@ public class BlockModelRenderer {
             bufferBuilder.vertices(bakedQuad.getVertices());
             bufferBuilder.lightColor(i, i, i, i);
             if (bakedQuad.hasTint()) {
-                int o = block.getColor(worldView, blockPos, bakedQuad.getTintIndex());
+                int o = this.colors.get(blockState, worldView, blockPos, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
                     o = TextureUtil.getAnaglyphColor(o);
                 }
@@ -290,7 +297,7 @@ public class BlockModelRenderer {
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
         Block block = blockState.getBlock();
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        int i = block.getColor(blockState);
+        int i = this.colors.get(blockState, null, null, 0);
         if (GameRenderer.anaglyphEnabled) {
             i = TextureUtil.getAnaglyphColor(i);
         }

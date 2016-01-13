@@ -139,7 +139,7 @@ public class BatEntity extends AmbientMobEntity {
             this.velocityX = this.velocityX + (Math.signum(d) * 0.5 - this.velocityX) * 0.1F;
             this.velocityY = this.velocityY + (Math.signum(e) * 0.7F - this.velocityY) * 0.1F;
             this.velocityZ = this.velocityZ + (Math.signum(f) * 0.5 - this.velocityZ) * 0.1F;
-            float g = (float)(MathHelper.fastAtan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) - 90.0F;
+            float g = (float)(MathHelper.fastAtan2(this.velocityZ, this.velocityX) * 180.0F / (float)Math.PI) - 90.0F;
             float h = MathHelper.wrapDegrees(g - this.yaw);
             this.forwardSpeed = 0.5F;
             this.yaw += h;

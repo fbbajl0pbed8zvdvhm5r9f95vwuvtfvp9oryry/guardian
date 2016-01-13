@@ -4,6 +4,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +25,14 @@ public class SplashPotionItem extends PotionItem {
         }
 
         world.playSound(
-            null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_SPLASH_POTION_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            null,
+            playerEntity.x,
+            playerEntity.y,
+            playerEntity.z,
+            SoundEvents.ENTITY_SPLASH_POTION_THROW,
+            SoundCategory.ANIMALS,
+            0.5F,
+            0.4F / (random.nextFloat() * 0.4F + 0.8F)
         );
         if (!world.isClient) {
             PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack);

@@ -9,7 +9,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -36,12 +35,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return SHAPE;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor() {
-        return GrassColors.getColor(0.5, 1.0);
-    }
-
     @Override
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
         return this.canBePlacedOn(world.getBlockState(blockPos.down()));
@@ -50,23 +43,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public boolean canBeReplaced(WorldView worldView, BlockPos blockPos) {
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        if (blockState.getBlock() != this) {
-            return super.getColor(blockState);
-        }
-
-        TallPlantBlock.Type type = blockState.get(TYPE);
-        return type == TallPlantBlock.Type.DEAD_BUSH ? 16777215 : GrassColors.getColor(0.5, 1.0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return worldView.getBiome(blockPos).getGrassColor(blockPos);
     }
 
     @Override

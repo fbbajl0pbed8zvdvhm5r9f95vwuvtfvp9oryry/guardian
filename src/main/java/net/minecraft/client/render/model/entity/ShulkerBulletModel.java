@@ -29,8 +29,8 @@ public class ShulkerBulletModel extends Model {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
-        this.bullet.rotationY = i / (180.0F / (float)Math.PI);
-        this.bullet.rotationX = j / (180.0F / (float)Math.PI);
+        this.bullet.rotationY = i * (float) (Math.PI / 180.0);
+        this.bullet.rotationX = j * (float) (Math.PI / 180.0);
     }
 }
 

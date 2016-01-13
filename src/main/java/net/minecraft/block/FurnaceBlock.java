@@ -17,6 +17,7 @@ import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -77,7 +78,16 @@ public class FurnaceBlock extends BlockWithBlockEntity {
             double g = 0.52;
             double h = random.nextDouble() * 0.6 - 0.3;
             if (random.nextDouble() < 0.1) {
-                world.playSound(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, 1.0F, 1.0F, false);
+                world.playSound(
+                    blockPos.getX() + 0.5,
+                    blockPos.getY(),
+                    blockPos.getZ() + 0.5,
+                    SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE,
+                    SoundCategory.BLOCKS,
+                    1.0F,
+                    1.0F,
+                    false
+                );
             }
 
             switch (direction) {

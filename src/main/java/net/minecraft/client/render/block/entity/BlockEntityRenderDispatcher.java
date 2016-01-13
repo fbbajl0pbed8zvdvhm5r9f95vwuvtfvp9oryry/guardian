@@ -98,7 +98,7 @@ public class BlockEntityRenderDispatcher {
             int j = this.world.getLightColor(blockEntity.getPos(), 0);
             int k = j % 65536;
             int l = j / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, k / 1.0F, l / 1.0F);
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, k, l);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos blockPos = blockEntity.getPos();
             this.render(blockEntity, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, f, i);

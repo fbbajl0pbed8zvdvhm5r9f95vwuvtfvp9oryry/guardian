@@ -149,8 +149,8 @@ public class GroundPathNavigation extends PathNavigation {
         k -= 2;
         double h = 1.0 / Math.abs(d);
         double n = 1.0 / Math.abs(e);
-        double o = l * 1 - vec3d.x;
-        double p = m * 1 - vec3d.z;
+        double o = l - vec3d.x;
+        double p = m - vec3d.z;
         if (d >= 0.0) {
             o++;
         }

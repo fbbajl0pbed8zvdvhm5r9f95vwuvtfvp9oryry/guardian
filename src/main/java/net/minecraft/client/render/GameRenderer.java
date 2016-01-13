@@ -53,6 +53,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -342,7 +343,7 @@ public class GameRenderer implements ResourceReloadListener {
                         entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(g, g, g),
                         Predicates.and(EntityFilter.NOT_SPECTATOR, new Predicate<Entity>() {
                             public boolean apply(Entity entity) {
-                                return entity.hasCollision();
+                                return entity != null && entity.hasCollision();
                             }
                         })
                     );
@@ -503,9 +504,9 @@ public class GameRenderer implements ResourceReloadListener {
                     l += 180.0F;
                 }
 
-                double m = -MathHelper.sin(k / 180.0F * (float) Math.PI) * MathHelper.cos(l / 180.0F * (float) Math.PI) * j;
-                double n = MathHelper.cos(k / 180.0F * (float) Math.PI) * MathHelper.cos(l / 180.0F * (float) Math.PI) * j;
-                double o = -MathHelper.sin(l / 180.0F * (float) Math.PI) * j;
+                double m = -MathHelper.sin(k * (float) (Math.PI / 180.0)) * MathHelper.cos(l * (float) (Math.PI / 180.0)) * j;
+                double n = MathHelper.cos(k * (float) (Math.PI / 180.0)) * MathHelper.cos(l * (float) (Math.PI / 180.0)) * j;
+                double o = -MathHelper.sin(l * (float) (Math.PI / 180.0)) * j;
 
                 for (int p = 0; p < 8; p++) {
                     float q = (p & 1) * 2 - 1;
@@ -683,7 +684,7 @@ public class GameRenderer implements ResourceReloadListener {
     private void tickLightMap() {
         this.lightMapFlickerTotal = (float)(this.lightMapFlickerTotal + (Math.random() - Math.random()) * Math.random() * Math.random());
         this.lightMapFlickerTotal = (float)(this.lightMapFlickerTotal * 0.9);
-        this.lightMapFlicker = this.lightMapFlicker + (this.lightMapFlickerTotal - this.lightMapFlicker) * 1.0F;
+        this.lightMapFlicker = this.lightMapFlicker + (this.lightMapFlickerTotal - this.lightMapFlicker);
         this.lightMapDirty = true;
     }
 
@@ -1260,9 +1261,9 @@ public class GameRenderer implements ResourceReloadListener {
             if (j > 0 && this.random.nextInt(40) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (e > blockPos.getY() + 1 && world.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
-                    this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, 0.1F, 0.5F, false);
+                    this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
                 } else {
-                    this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, 0.2F, 1.0F, false);
+                    this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);
                 }
             }
         }

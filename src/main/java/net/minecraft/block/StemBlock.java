@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -96,26 +94,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     public void grow(World world, BlockPos blockPos, BlockState blockState) {
         int i = blockState.get(AGE) + MathHelper.nextInt(world.random, 2, 5);
         world.setBlockState(blockPos, blockState.set(AGE, Math.min(7, i)), 2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        if (blockState.getBlock() != this) {
-            return super.getColor(blockState);
-        }
-
-        int i = blockState.get(AGE);
-        int j = i * 32;
-        int k = 255 - i * 8;
-        int l = i * 4;
-        return j << 16 | k << 8 | l;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return this.getColor(worldView.getBlockState(blockPos));
     }
 
     @Override

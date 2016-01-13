@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.layer.EntityRenderLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.PlayerModelPart;
@@ -19,7 +18,6 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
-import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
@@ -127,18 +125,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             this.model.setupAnimation(q, p, n, k, m, 0.0625F, livingEntity);
             if (this.solidRender) {
                 boolean bl = this.setupSolidState(livingEntity);
-                int r = 16777215;
-                Team team = (Team)livingEntity.getTeam();
-                if (team != null) {
-                    String string = TextRenderer.isolateFormatting(team.getPrefix());
-                    if (string.length() >= 2) {
-                        r = this.getTextRenderer().getColor(string.charAt(1));
-                    }
+                GlStateManager.enableColorMaterial();
+                GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(livingEntity));
+                if (!this.solidRender) {
+                    this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
                 }
 
-                GlStateManager.enableColorMaterial();
-                GlStateManager.setupSolidRenderingTextureCombine(r);
-                this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
                 if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
                     this.renderLayers(livingEntity, q, p, h, n, k, m, 0.0625F);
                 }
@@ -171,9 +163,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GlStateManager.enableCull();
         GlStateManager.popMatrix();
-        if (!this.solidRender) {
-            super.render(livingEntity, d, e, f, g, h);
-        }
+        super.render(livingEntity, d, e, f, g, h);
     }
 
     protected boolean setupSolidState(T livingEntity) {
@@ -416,10 +406,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         }
 
         return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera && bl && !livingEntity.hasPassengers();
-    }
-
-    public void setSolidRender(boolean bl) {
-        this.solidRender = bl;
     }
 
     static {

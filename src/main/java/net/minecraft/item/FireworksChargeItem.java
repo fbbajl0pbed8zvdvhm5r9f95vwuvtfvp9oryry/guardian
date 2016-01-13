@@ -7,43 +7,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtIntArray;
 
 public class FireworksChargeItem extends Item {
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        if (i != 1) {
-            return super.getDisplayColor(itemStack, i);
-        }
-
-        NbtElement nbtElement = getExplosionNbt(itemStack, "Colors");
-        if (!(nbtElement instanceof NbtIntArray)) {
-            return 9079434;
-        }
-
-        NbtIntArray nbtIntArray = (NbtIntArray)nbtElement;
-        int[] is = nbtIntArray.getIntArray();
-        if (is.length == 1) {
-            return is[0];
-        }
-
-        int j = 0;
-        int k = 0;
-        int l = 0;
-
-        for (int o : is) {
-            j += (o & 0xFF0000) >> 16;
-            k += (o & 0xFF00) >> 8;
-            l += (o & 0xFF) >> 0;
-        }
-
-        j /= is.length;
-        k /= is.length;
-        l /= is.length;
-        return j << 16 | k << 8 | l;
-    }
-
     @Environment(EnvType.CLIENT)
     public static NbtElement getExplosionNbt(ItemStack itemStack, String string) {
         if (itemStack.hasNbt()) {

@@ -9,6 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
@@ -192,7 +193,7 @@ public class FireworksParticles {
                     soundEvent = bl ? SoundEvents.ENTITY_FIREWORK_BLAST_FAR : SoundEvents.ENTITY_FIREWORK_BLAST;
                 }
 
-                this.world.playSound(this.x, this.y, this.z, soundEvent, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
+                this.world.playSound(this.x, this.y, this.z, soundEvent, SoundCategory.AMBIENT, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
             }
 
             if (this.life % 2 == 0 && this.explosions != null && this.life / 2 < this.explosions.size()) {
@@ -269,7 +270,7 @@ public class FireworksParticles {
                 if (this.twinkleDelay) {
                     boolean bl5 = this.isFarAway();
                     SoundEvent soundEvent3 = bl5 ? SoundEvents.ENTITY_FIREWORK_TWINKLE_FAR : SoundEvents.ENTITY_FIREWORK_TWINKLE;
-                    this.world.playSound(this.x, this.y, this.z, soundEvent3, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
+                    this.world.playSound(this.x, this.y, this.z, soundEvent3, SoundCategory.AMBIENT, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
                 }
 
                 this.remove();

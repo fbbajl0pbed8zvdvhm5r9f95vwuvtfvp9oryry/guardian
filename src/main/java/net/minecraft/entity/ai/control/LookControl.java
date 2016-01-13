@@ -49,8 +49,8 @@ public class LookControl {
             double e = this.lookY - (this.mob.y + this.mob.getEyeHeight());
             double f = this.lookZ - this.mob.z;
             double g = MathHelper.sqrt(d * d + f * f);
-            float h = (float)(MathHelper.fastAtan2(f, d) * 180.0 / (float) Math.PI) - 90.0F;
-            float i = (float)(-(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI));
+            float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
+            float i = (float)(-(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI));
             this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, i, this.pitch);
             this.mob.headYaw = this.clampAndWrapAngle(this.mob.headYaw, h, this.yaw);
         } else {

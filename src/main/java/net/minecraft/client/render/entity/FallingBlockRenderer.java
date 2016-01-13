@@ -35,6 +35,11 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                     GlStateManager.disableLighting();
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    if (this.solidRender) {
+                        GlStateManager.enableColorMaterial();
+                        GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(fallingBlockEntity));
+                    }
+
                     bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
                     BlockPos blockPos = new BlockPos(fallingBlockEntity.x, fallingBlockEntity.getShape().maxY, fallingBlockEntity.z);
                     GlStateManager.translatef((float)(d - blockPos.getX() - 0.5), (float)(e - blockPos.getY()), (float)(f - blockPos.getZ() - 0.5));
@@ -50,6 +55,11 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                             MathHelper.hashCode(fallingBlockEntity.getStartPos())
                         );
                     tesselator.end();
+                    if (this.solidRender) {
+                        GlStateManager.tearDownSolidRenderingTextureCombine();
+                        GlStateManager.disableColorMaterial();
+                    }
+
                     GlStateManager.enableLighting();
                     GlStateManager.popMatrix();
                     super.render(fallingBlockEntity, d, e, f, g, h);

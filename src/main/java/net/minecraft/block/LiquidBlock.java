@@ -9,10 +9,10 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -44,12 +44,6 @@ public abstract class LiquidBlock extends Block {
     @Override
     public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return this.material != Material.LAVA;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return this.material == Material.WATER ? BiomeColors.getWaterFogColor(worldView, blockPos) : 16777215;
     }
 
     public static float getHeightLoss(int i) {
@@ -96,11 +90,6 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
-    @Override
-    public RenderType getRenderType(BlockState blockState) {
-        return RenderType.LIQUID;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
@@ -123,6 +112,11 @@ public abstract class LiquidBlock extends Block {
         }
 
         return false;
+    }
+
+    @Override
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.LIQUID;
     }
 
     @Override
@@ -194,11 +188,6 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
-    @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.checkSpreadCollisions(world, blockPos, blockState);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
@@ -228,7 +217,14 @@ public abstract class LiquidBlock extends Block {
             if (i > 0 && i < 8) {
                 if (random.nextInt(64) == 0) {
                     world.playSound(
-                        d + 0.5, e + 0.5, f + 0.5, SoundEvents.BLOCK_WATER_AMBIENT, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() * 1.0F + 0.5F, false
+                        d + 0.5,
+                        e + 0.5,
+                        f + 0.5,
+                        SoundEvents.BLOCK_WATER_AMBIENT,
+                        SoundCategory.BLOCKS,
+                        random.nextFloat() * 0.25F + 0.75F,
+                        random.nextFloat() + 0.5F,
+                        false
                     );
                 }
             } else if (random.nextInt(10) == 0) {
@@ -244,11 +240,15 @@ public abstract class LiquidBlock extends Block {
                 double h = e + blockState.getShape(world, blockPos).maxY;
                 double j = f + random.nextFloat();
                 world.addParticle(ParticleType.LAVA, g, h, j, 0.0, 0.0, 0.0);
-                world.playSound(g, h, j, SoundEvents.BLOCK_LAVA_POP, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
+                world.playSound(
+                    g, h, j, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                );
             }
 
             if (random.nextInt(200) == 0) {
-                world.playSound(d, e, f, SoundEvents.BLOCK_LAVA_AMBIENT, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
+                world.playSound(
+                    d, e, f, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                );
             }
         }
 
@@ -271,6 +271,11 @@ public abstract class LiquidBlock extends Block {
     public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material) {
         Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
+    }
+
+    @Override
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        this.checkSpreadCollisions(world, blockPos, blockState);
     }
 
     @Override
@@ -312,7 +317,9 @@ public abstract class LiquidBlock extends Block {
         double d = blockPos.getX();
         double e = blockPos.getY();
         double f = blockPos.getZ();
-        world.playSound(null, blockPos, SoundEvents.BLOCK_LAVA_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
+        world.playSound(
+            null, blockPos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+        );
 
         for (int i = 0; i < 8; i++) {
             world.addParticle(ParticleType.SMOKE_LARGE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);

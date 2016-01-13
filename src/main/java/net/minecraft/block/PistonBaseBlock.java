@@ -15,6 +15,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -162,7 +163,7 @@ public class PistonBaseBlock extends FacingBlock {
             }
 
             world.setBlockState(blockPos, blockState.set(EXTENDED, true), 2);
-            world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_EXTEND, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
         } else if (i == 1) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction));
             if (blockEntity instanceof MovingBlockEntity) {
@@ -204,7 +205,7 @@ public class PistonBaseBlock extends FacingBlock {
                 world.removeBlock(blockPos.offset(direction));
             }
 
-            world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
         }
 
         return true;

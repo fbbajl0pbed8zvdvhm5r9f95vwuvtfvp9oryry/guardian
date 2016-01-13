@@ -57,8 +57,8 @@ public final class ProjectileUtils {
         double e = entity.velocityY;
         double g = entity.velocityZ;
         float h = MathHelper.sqrt(d * d + g * g);
-        entity.yaw = (float)(MathHelper.fastAtan2(g, d) * 180.0 / (float) Math.PI) + 90.0F;
-        entity.pitch = (float)(MathHelper.fastAtan2(h, e) * 180.0 / (float) Math.PI) - 90.0F;
+        entity.yaw = (float)(MathHelper.fastAtan2(g, d) * 180.0F / (float)Math.PI) + 90.0F;
+        entity.pitch = (float)(MathHelper.fastAtan2(h, e) * 180.0F / (float)Math.PI) - 90.0F;
 
         while (entity.pitch - entity.lastPitch < -180.0F) {
             entity.lastPitch -= 360.0F;
