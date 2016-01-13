@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -18,11 +19,13 @@ import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class LiquidRenderer {
+    private final BlockColors colors;
     private TextureAtlasSprite[] lavaSprites = new TextureAtlasSprite[2];
     private TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
     private TextureAtlasSprite waterOverlay;
 
-    public LiquidRenderer() {
+    public LiquidRenderer(BlockColors blockColors) {
+        this.colors = blockColors;
         this.reload();
     }
 
@@ -39,7 +42,7 @@ public class LiquidRenderer {
         LiquidBlock liquidBlock = (LiquidBlock)blockState.getBlock();
         boolean bl = blockState.getMaterial() == Material.LAVA;
         TextureAtlasSprite[] textureAtlasSprites = bl ? this.lavaSprites : this.waterSprites;
-        int i = liquidBlock.getColor(worldView, blockPos);
+        int i = this.colors.get(blockState, worldView, blockPos, 0);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;

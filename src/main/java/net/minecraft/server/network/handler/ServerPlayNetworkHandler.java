@@ -415,7 +415,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         this.receivedMovePacketCount++;
                         int r = this.receivedMovePacketCount - this.lastReceivedMovePacketCount;
                         if (r > 5) {
-                            LOGGER.warn(this.player.getName() + " is sending move packets too frequently (" + r + " packets since last tick)");
+                            LOGGER.debug(this.player.getName() + " is sending move packets too frequently (" + r + " packets since last tick)");
                             r = 1;
                         }
 

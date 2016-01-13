@@ -77,8 +77,8 @@ public class SpiderModel extends Model {
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
         float l = (float) (Math.PI / 4);
         this.backRightLeg.rotationZ = -l;
         this.backLeftLeg.rotationZ = l;

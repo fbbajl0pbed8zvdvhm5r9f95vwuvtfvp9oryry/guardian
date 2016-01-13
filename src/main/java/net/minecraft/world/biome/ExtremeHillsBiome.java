@@ -14,17 +14,15 @@ import net.minecraft.world.gen.feature.VeinFeature;
 public class ExtremeHillsBiome extends Biome {
     private Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock.Variant.STONE), 9);
     private SpruceTreeFeature spruceTree = new SpruceTreeFeature(false);
-    private int normalVariant = 0;
-    private int moreTreesVariant = 1;
-    private int mutatedVariant = 2;
-    private int variant = this.normalVariant;
+    private final ExtremeHillsBiome.Variant variant;
 
-    protected ExtremeHillsBiome(int i, boolean bl) {
-        super(i);
-        if (bl) {
+    protected ExtremeHillsBiome(ExtremeHillsBiome.Variant variant, Biome.Settings settings) {
+        super(settings);
+        if (variant == ExtremeHillsBiome.Variant.EXTRA_TREES) {
             this.decorator.treeAttempts = 3;
-            this.variant = this.moreTreesVariant;
         }
+
+        this.variant = variant;
     }
 
     @Override
@@ -59,10 +57,10 @@ public class ExtremeHillsBiome extends Biome {
     public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
         this.surfaceBlock = Blocks.GRASS.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        if ((d < -1.0 || d > 2.0) && this.variant == this.mutatedVariant) {
+        if ((d < -1.0 || d > 2.0) && this.variant == ExtremeHillsBiome.Variant.MUTATED) {
             this.surfaceBlock = Blocks.GRAVEL.defaultState();
             this.subsurfaceBlock = Blocks.GRAVEL.defaultState();
-        } else if (d > 1.0 && this.variant != this.moreTreesVariant) {
+        } else if (d > 1.0 && this.variant != ExtremeHillsBiome.Variant.EXTRA_TREES) {
             this.surfaceBlock = Blocks.STONE.defaultState();
             this.subsurfaceBlock = Blocks.STONE.defaultState();
         }
@@ -70,18 +68,10 @@ public class ExtremeHillsBiome extends Biome {
         this.buildSurfaces(world, random, blockStateStorage, i, j, d);
     }
 
-    private ExtremeHillsBiome mutate(Biome biome) {
-        this.variant = this.mutatedVariant;
-        this.setColor(biome.biomeColor, true);
-        this.setName(biome.name + " M");
-        this.setHeight(new Biome.Height(biome.baseHeight, biome.heightVariation));
-        this.setTemperatureAndDownfall(biome.temperature, biome.downfall);
-        return this;
-    }
-
-    @Override
-    protected Biome mutate(int i) {
-        return new ExtremeHillsBiome(i, false).mutate(this);
+    public enum Variant {
+        NORMAL,
+        EXTRA_TREES,
+        MUTATED;
     }
 }
 

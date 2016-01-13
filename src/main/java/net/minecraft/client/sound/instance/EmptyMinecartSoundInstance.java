@@ -3,6 +3,7 @@ package net.minecraft.client.sound.instance;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 
@@ -12,7 +13,7 @@ public class EmptyMinecartSoundInstance extends AbstractTickableSoundInstance {
     private float pitch = 0.0F;
 
     public EmptyMinecartSoundInstance(MinecartEntity minecartEntity) {
-        super(SoundEvents.ENTITY_MINECART_RIDING);
+        super(SoundEvents.ENTITY_MINECART_RIDING, SoundCategory.ANIMALS);
         this.minecart = minecartEntity;
         this.looping = true;
         this.period = 0;

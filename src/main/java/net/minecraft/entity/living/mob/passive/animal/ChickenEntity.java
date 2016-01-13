@@ -161,8 +161,8 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void updateRiderPositon(Entity entity) {
         super.updateRiderPositon(entity);
-        float f = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-        float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+        float f = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
+        float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
         float h = 0.1F;
         float i = 0.0F;
         entity.setPosition(this.x + h * f, this.y + this.height * 0.5F + entity.getRideHeight() + i, this.z - h * g);

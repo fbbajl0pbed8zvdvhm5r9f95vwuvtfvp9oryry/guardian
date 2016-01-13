@@ -502,26 +502,6 @@ public class Block {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getColor() {
-        return 16777215;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getColor(BlockState blockState) {
-        return 16777215;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return 16777215;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public final int getColor(WorldView worldView, BlockPos blockPos) {
-        return this.getColor(worldView, blockPos, 0);
-    }
-
     public boolean isSignalSource(BlockState blockState) {
         return false;
     }
@@ -722,7 +702,7 @@ public class Block {
         register(
             7,
             "bedrock",
-            new Block(Material.STONE)
+            new BedrockBlock(Material.STONE)
                 .setUnbreakable()
                 .setBlastResistance(6000000.0F)
                 .setSounds(BlockSounds.STONE)

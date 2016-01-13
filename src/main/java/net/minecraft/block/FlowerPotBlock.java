@@ -62,20 +62,6 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
-        if (blockEntity instanceof FlowerPotBlockEntity) {
-            Item item = ((FlowerPotBlockEntity)blockEntity).getPlant();
-            if (item instanceof BlockItem) {
-                return Block.byItem(item).getColor(worldView, blockPos, i);
-            }
-        }
-
-        return 16777215;
-    }
-
     @Override
     public boolean use(
         World world,

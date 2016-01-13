@@ -176,7 +176,7 @@ public class SheepEntity extends AnimalEntity {
             float g = (this.eatGrassTimer - 4 - f) / 32.0F;
             return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(g * 28.7F);
         } else {
-            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch / (180.0F / (float)Math.PI);
+            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch * (float) (Math.PI / 180.0);
         }
     }
 

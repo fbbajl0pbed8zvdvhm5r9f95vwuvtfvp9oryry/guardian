@@ -16,7 +16,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.chunk.storage.RegionChunkConverter;
@@ -123,14 +123,14 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         WorldData worldData = this.getData(string);
         BiomeSource biomeSource = null;
         if (worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
-            biomeSource = new FixedBiomeSource(Biome.PLAINS, 0.5F);
+            biomeSource = new FixedBiomeSource(Biomes.PLAINS);
         } else {
-            biomeSource = new BiomeSource(worldData.getSeed(), worldData.getGeneratorType(), worldData.getGeneratorOptions());
+            biomeSource = new BiomeSource(worldData);
         }
 
         this.convertRegionsToAnvil(new File(file, "region"), list, biomeSource, 0, i, progressListener);
-        this.convertRegionsToAnvil(new File(file2, "region"), list2, new FixedBiomeSource(Biome.HELL, 0.0F), list.size(), i, progressListener);
-        this.convertRegionsToAnvil(new File(file3, "region"), list3, new FixedBiomeSource(Biome.THE_END, 0.0F), list.size() + list2.size(), i, progressListener);
+        this.convertRegionsToAnvil(new File(file2, "region"), list2, new FixedBiomeSource(Biomes.HELL), list.size(), i, progressListener);
+        this.convertRegionsToAnvil(new File(file3, "region"), list3, new FixedBiomeSource(Biomes.SKY), list.size() + list2.size(), i, progressListener);
         worldData.setVersion(19133);
         if (worldData.getGeneratorType() == WorldGeneratorType.DEFAULT_1_1) {
             worldData.setGeneratorType(WorldGeneratorType.DEFAULT);

@@ -130,17 +130,17 @@ public class SquidEntity extends WaterMobEntity {
             }
 
             float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.bodyYaw = this.bodyYaw + (-((float)MathHelper.fastAtan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
+            this.bodyYaw = this.bodyYaw + (-((float)MathHelper.fastAtan2(this.velocityX, this.velocityZ)) * (180.0F / (float)Math.PI) - this.bodyYaw) * 0.1F;
             this.yaw = this.bodyYaw;
             this.bodyRoll = (float)(this.bodyRoll + Math.PI * this.rotationSpeed * 1.5);
-            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(g, this.velocityY)) * 180.0F / (float) Math.PI - this.bodyPitch) * 0.1F;
+            this.bodyPitch = this.bodyPitch + (-((float)MathHelper.fastAtan2(g, this.velocityY)) * (180.0F / (float)Math.PI) - this.bodyPitch) * 0.1F;
         } else {
             this.tentacleRotation = MathHelper.abs(MathHelper.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
             if (!this.world.isClient) {
                 this.velocityX = 0.0;
                 this.velocityZ = 0.0;
                 if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
-                    this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 1.0;
+                    this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY);
                 } else {
                     this.velocityY -= 0.08;
                 }
@@ -200,7 +200,7 @@ public class SquidEntity extends WaterMobEntity {
             if (i > 100) {
                 this.squid.setTarget(0.0F, 0.0F, 0.0F);
             } else if (this.squid.getRandom().nextInt(50) == 0 || !this.squid.inWater || !this.squid.hasTarget()) {
-                float f = this.squid.getRandom().nextFloat() * (float) Math.PI * 2.0F;
+                float f = this.squid.getRandom().nextFloat() * (float) (Math.PI * 2);
                 float g = MathHelper.cos(f) * 0.2F;
                 float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
                 float j = MathHelper.sin(f) * 0.2F;

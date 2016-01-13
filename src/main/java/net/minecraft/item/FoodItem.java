@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +37,16 @@ public class FoodItem extends Item {
         if (livingEntity instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             playerEntity.getHungerManager().add(this, itemStack);
-            world.playSound(null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_PLAYER_BURP, 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
+            world.playSound(
+                null,
+                playerEntity.x,
+                playerEntity.y,
+                playerEntity.z,
+                SoundEvents.ENTITY_PLAYER_BURP,
+                SoundCategory.PLAYERS,
+                0.5F,
+                world.random.nextFloat() * 0.1F + 0.9F
+            );
             this.addEatEffects(itemStack, world, playerEntity);
             playerEntity.incrementStat(Stats.itemUsed(this));
         }

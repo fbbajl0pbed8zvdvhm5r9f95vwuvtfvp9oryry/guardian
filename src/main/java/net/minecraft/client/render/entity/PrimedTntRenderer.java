@@ -37,7 +37,13 @@ public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
         GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
         blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), primedTntEntity.getBrightness(h));
         GlStateManager.translatef(0.0F, 0.0F, 1.0F);
-        if (primedTntEntity.getFuse() / 5 % 2 == 0) {
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(primedTntEntity));
+            blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), 1.0F);
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        } else if (primedTntEntity.getFuse() / 5 % 2 == 0) {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();

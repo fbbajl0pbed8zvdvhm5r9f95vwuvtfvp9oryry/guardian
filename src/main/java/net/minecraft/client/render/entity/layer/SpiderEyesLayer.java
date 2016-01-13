@@ -9,15 +9,15 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SpiderEyesLayer implements EntityRenderLayer<SpiderEntity> {
+public class SpiderEyesLayer<T extends SpiderEntity> implements EntityRenderLayer<T> {
     private static final Identifier SPIDER_EYES_LOCATION = new Identifier("textures/entity/spider_eyes.png");
-    private final SpiderRenderer parent;
+    private final SpiderRenderer<T> parent;
 
-    public SpiderEyesLayer(SpiderRenderer spiderRenderer) {
+    public SpiderEyesLayer(SpiderRenderer<T> spiderRenderer) {
         this.parent = spiderRenderer;
     }
 
-    public void render(SpiderEntity spiderEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void render(T spiderEntity, float f, float g, float h, float i, float j, float k, float l) {
         this.parent.bindTexture(SPIDER_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
@@ -31,13 +31,13 @@ public class SpiderEyesLayer implements EntityRenderLayer<SpiderEntity> {
         int m = 61680;
         int n = m % 65536;
         int o = m / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n / 1.0F, o / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.parent.getModel().render(spiderEntity, f, g, i, j, k, l);
         m = spiderEntity.getLightLevel(h);
         n = m % 65536;
         o = m / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n / 1.0F, o / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
         this.parent.setLightColor(spiderEntity, h);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();

@@ -73,7 +73,7 @@ public abstract class PurpurSlabBlock extends SlabBlock {
     }
 
     @Override
-    public Object getVariant(ItemStack itemStack) {
+    public Comparable<?> getVariant(ItemStack itemStack) {
         return PurpurSlabBlock.Variant.DEFAULT;
     }
 

@@ -367,7 +367,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                 this.resetVillageRadius();
             } else {
                 BlockPos blockPos2 = this.village.getCenter();
-                this.setVillagePosAndRadius(blockPos2, (int)(this.village.getRadius() * 1.0F));
+                this.setVillagePosAndRadius(blockPos2, this.village.getRadius());
                 if (this.convertedZombie) {
                     this.convertedZombie = false;
                     this.village.updateAllReputations(5);

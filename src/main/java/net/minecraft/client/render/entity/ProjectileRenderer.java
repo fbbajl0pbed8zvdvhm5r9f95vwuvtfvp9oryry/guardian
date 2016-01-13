@@ -40,12 +40,22 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
         float o = 0.25F;
         GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(projectileEntity));
+        }
+
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
         bufferBuilder.vertex(-0.5, -0.25, 0.0).texture(i, l).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, -0.25, 0.0).texture(j, l).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, 0.75, 0.0).texture(j, k).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(i, k).normal(0.0F, 1.0F, 0.0F).nextVertex();
         tesselator.end();
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         super.render(projectileEntity, d, e, f, g, h);

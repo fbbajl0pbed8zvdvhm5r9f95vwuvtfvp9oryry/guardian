@@ -50,11 +50,11 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
                     this.fireballCount++;
                     Vec3d vec3d = new Vec3d(this.attackTarget.x - this.dragon.x, 0.0, this.attackTarget.z - this.dragon.z).normalize();
                     Vec3d vec3d2 = new Vec3d(
-                            MathHelper.sin(this.dragon.yaw * (float) Math.PI / 180.0F), 0.0, -MathHelper.cos(this.dragon.yaw * (float) Math.PI / 180.0F)
+                            MathHelper.sin(this.dragon.yaw * (float) (Math.PI / 180.0)), 0.0, -MathHelper.cos(this.dragon.yaw * (float) (Math.PI / 180.0))
                         )
                         .normalize();
                     float l = (float)vec3d2.dot(vec3d);
-                    float m = (float)(Math.acos(l) * 180.0 / (float) Math.PI);
+                    float m = (float)(Math.acos(l) * 180.0F / (float)Math.PI);
                     m += 0.5F;
                     if (this.fireballCount >= 5 && m >= 0.0F && m < 10.0F) {
                         double n = 1.0;

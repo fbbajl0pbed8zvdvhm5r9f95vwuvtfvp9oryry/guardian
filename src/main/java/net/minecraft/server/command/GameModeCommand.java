@@ -51,17 +51,10 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     protected WorldSettings.GameMode parseGameMode(CommandSource commandSource, String string) throws InvalidNumberException {
-        if (string.equalsIgnoreCase(WorldSettings.GameMode.SURVIVAL.getKey()) || string.equalsIgnoreCase("s")) {
-            return WorldSettings.GameMode.SURVIVAL;
-        } else if (string.equalsIgnoreCase(WorldSettings.GameMode.CREATIVE.getKey()) || string.equalsIgnoreCase("c")) {
-            return WorldSettings.GameMode.CREATIVE;
-        } else if (string.equalsIgnoreCase(WorldSettings.GameMode.ADVENTURE.getKey()) || string.equalsIgnoreCase("a")) {
-            return WorldSettings.GameMode.ADVENTURE;
-        } else {
-            return !string.equalsIgnoreCase(WorldSettings.GameMode.SPECTATOR.getKey()) && !string.equalsIgnoreCase("sp")
-                ? WorldSettings.getGameModeById(parseInt(string, 0, WorldSettings.GameMode.values().length - 2))
-                : WorldSettings.GameMode.SPECTATOR;
-        }
+        WorldSettings.GameMode gameMode = WorldSettings.GameMode.byKeyOrDefault(string, WorldSettings.GameMode.NOT_SET);
+        return gameMode == WorldSettings.GameMode.NOT_SET
+            ? WorldSettings.getGameModeById(parseInt(string, 0, WorldSettings.GameMode.values().length - 2))
+            : gameMode;
     }
 
     @Override

@@ -7,12 +7,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 
 public class FixedBiomeSource extends BiomeSource {
-    private Biome biome;
-    private float downfall;
+    private final Biome biome;
 
-    public FixedBiomeSource(Biome biome, float f) {
+    public FixedBiomeSource(Biome biome) {
         this.biome = biome;
-        this.downfall = f;
     }
 
     @Override

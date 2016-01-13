@@ -22,19 +22,19 @@ public class SittingScanningPhase extends SittingPhase {
             } else {
                 Vec3d vec3d = new Vec3d(livingEntity.x - this.dragon.x, 0.0, livingEntity.z - this.dragon.z).normalize();
                 Vec3d vec3d2 = new Vec3d(
-                        MathHelper.sin(this.dragon.yaw * (float) Math.PI / 180.0F), 0.0, -MathHelper.cos(this.dragon.yaw * (float) Math.PI / 180.0F)
+                        MathHelper.sin(this.dragon.yaw * (float) (Math.PI / 180.0)), 0.0, -MathHelper.cos(this.dragon.yaw * (float) (Math.PI / 180.0))
                     )
                     .normalize();
                 float f = (float)vec3d2.dot(vec3d);
-                float g = (float)(Math.acos(f) * 180.0 / (float) Math.PI) + 0.5F;
+                float g = (float)(Math.acos(f) * 180.0F / (float)Math.PI) + 0.5F;
                 if (g < 0.0F || g > 10.0F) {
                     double d = livingEntity.x - this.dragon.head.x;
                     double e = livingEntity.z - this.dragon.head.z;
                     double h = MathHelper.clamp(
-                        MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(d, e) * 180.0 / (float) Math.PI - this.dragon.yaw), -100.0, 100.0
+                        MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(d, e) * 180.0F / (float)Math.PI - this.dragon.yaw), -100.0, 100.0
                     );
                     this.dragon.rotationSpeed *= 0.8F;
-                    float i = MathHelper.sqrt(d * d + e * e) * 1.0F + 1.0F;
+                    float i = MathHelper.sqrt(d * d + e * e) + 1.0F;
                     float j = i;
                     if (i > 40.0F) {
                         i = 40.0F;

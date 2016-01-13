@@ -29,7 +29,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTable
         }
 
         float k = enchantingTableBlockEntity.lastPageRotation + j * g;
-        GlStateManager.rotatef(-k * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(-k * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(80.0F, 0.0F, 0.0F, 1.0F);
         this.bindTexture(BOOK_LOCATION);
         float l = enchantingTableBlockEntity.lastPageAngle + (enchantingTableBlockEntity.pageAngle - enchantingTableBlockEntity.lastPageAngle) * g + 0.25F;

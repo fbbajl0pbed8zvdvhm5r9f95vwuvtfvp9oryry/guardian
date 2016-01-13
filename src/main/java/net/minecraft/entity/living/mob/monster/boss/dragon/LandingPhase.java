@@ -59,7 +59,7 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public float getTurningSpeed() {
-        float f = MathHelper.sqrt(this.dragon.velocityX * this.dragon.velocityX + this.dragon.velocityZ * this.dragon.velocityZ) * 1.0F + 1.0F;
+        float f = MathHelper.sqrt(this.dragon.velocityX * this.dragon.velocityX + this.dragon.velocityZ * this.dragon.velocityZ) + 1.0F;
         float g = Math.min(f, 40.0F);
         return g / f;
     }

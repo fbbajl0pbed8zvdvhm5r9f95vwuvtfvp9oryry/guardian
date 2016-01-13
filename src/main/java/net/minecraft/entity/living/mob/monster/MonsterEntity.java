@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -22,6 +23,11 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     public MonsterEntity(World world) {
         super(world);
         this.xpDrop = 5;
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
     }
 
     @Override
@@ -86,7 +92,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
         if (bl) {
             if (i > 0 && entity instanceof LivingEntity) {
                 ((LivingEntity)entity)
-                    .applyKnockback(this, i * 0.5F, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F));
+                    .applyKnockback(this, i * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
                 this.velocityX *= 0.6;
                 this.velocityZ *= 0.6;
             }

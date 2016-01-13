@@ -53,8 +53,8 @@ public class DragonSkullModel extends Model {
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.jaw.rotationX = (float)(Math.sin(f * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
         GlStateManager.translatef(0.0F, -0.374375F, 0.0F);
         GlStateManager.scalef(0.75F, 0.75F, 0.75F);
         this.head.render(k);

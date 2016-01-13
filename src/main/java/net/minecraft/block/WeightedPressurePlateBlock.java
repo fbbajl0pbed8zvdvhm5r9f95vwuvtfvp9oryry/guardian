@@ -6,6 +6,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.Entity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -38,12 +39,12 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
 
     @Override
     protected void playPressSound(World world, BlockPos blockPos) {
-        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_ON, 0.3F, 0.90000004F);
+        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.90000004F);
     }
 
     @Override
     protected void playUnpressSound(World world, BlockPos blockPos) {
-        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.75F);
+        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.75F);
     }
 
     @Override

@@ -27,7 +27,7 @@ public class SinglePropertyCondition implements Condition {
 
     @Override
     public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
-        final Property property = stateDefinition.getProperty(this.key);
+        final Property<?> property = stateDefinition.getProperty(this.key);
         if (property == null) {
             throw new RuntimeException(this.toString() + ": Definition: " + stateDefinition + " has no property: " + this.key);
         }

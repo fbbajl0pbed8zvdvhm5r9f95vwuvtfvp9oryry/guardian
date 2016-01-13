@@ -62,7 +62,11 @@ public abstract class CommandExecutor implements CommandSource {
         }
 
         if (nbtCompound.contains("LastOutput", 8) && this.trackOutput) {
-            this.lastOutput = Text.Serializer.fromJson(nbtCompound.getString("LastOutput"));
+            try {
+                this.lastOutput = Text.Serializer.fromJson(nbtCompound.getString("LastOutput"));
+            } catch (Throwable throwable) {
+                this.lastOutput = new LiteralText(throwable.getMessage());
+            }
         } else {
             this.lastOutput = null;
         }

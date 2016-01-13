@@ -15,9 +15,9 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
-    private final LivingEntityRenderer parent;
+    private final LivingEntityRenderer<?> parent;
 
-    public StuckArrowLayer(LivingEntityRenderer livingEntityRenderer) {
+    public StuckArrowLayer(LivingEntityRenderer<?> livingEntityRenderer) {
         this.parent = livingEntityRenderer;
     }
 
@@ -48,8 +48,8 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 p *= -1.0F;
                 q *= -1.0F;
                 float u = MathHelper.sqrt(o * o + q * q);
-                entity.lastYaw = entity.yaw = (float)(Math.atan2(o, q) * 180.0 / (float) Math.PI);
-                entity.lastPitch = entity.pitch = (float)(Math.atan2(p, u) * 180.0 / (float) Math.PI);
+                entity.lastYaw = entity.yaw = (float)(Math.atan2(o, q) * 180.0F / (float)Math.PI);
+                entity.lastPitch = entity.pitch = (float)(Math.atan2(p, u) * 180.0F / (float)Math.PI);
                 double d = 0.0;
                 double e = 0.0;
                 double v = 0.0;

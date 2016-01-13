@@ -29,6 +29,7 @@ import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseManag
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -105,7 +106,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(PHASE_TYPE, EnderDragonPhase.HOLDING_PATTERN.getId());
+        this.getSyncedData().register(PHASE_TYPE, EnderDragonPhase.HOVER.getId());
     }
 
     public double[] getSegmentProperties(int i, float f) {
@@ -114,8 +115,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         }
 
         f = 1.0F - f;
-        int j = this.latestSegment - i * 1 & 63;
-        int k = this.latestSegment - i * 1 - 1 & 63;
+        int j = this.latestSegment - i & 63;
+        int k = this.latestSegment - i - 1 & 63;
         double[] ds = new double[3];
         double d = this.circularSegmentBuffer[j][0];
         double e = MathHelper.wrapDegrees(this.circularSegmentBuffer[k][0] - d);
@@ -132,14 +133,34 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         if (this.world.isClient) {
             this.setHealth(this.getHealth());
             if (!this.isSilent()) {
-                float f = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
-                float g = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
+                float f = MathHelper.cos(this.wingPosition * (float) (Math.PI * 2));
+                float g = MathHelper.cos(this.lastWingPosition * (float) (Math.PI * 2));
                 if (g <= -0.3F && f >= -0.3F) {
-                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ENDERDRAGON_FLAP, 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
+                    this.world
+                        .playSound(
+                            this.x,
+                            this.y,
+                            this.z,
+                            SoundEvents.ENTITY_ENDERDRAGON_FLAP,
+                            this.getSoundCategory(),
+                            5.0F,
+                            0.8F + this.random.nextFloat() * 0.3F,
+                            false
+                        );
                 }
 
                 if (!this.phaseManager.getCurrentPhase().isSitting() && --this.ticksUntilNextGrowl < 0) {
-                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ENDERDRAGON_GROWL, 2.5F, 0.8F + this.random.nextFloat() * 0.3F, false);
+                    this.world
+                        .playSound(
+                            this.x,
+                            this.y,
+                            this.z,
+                            SoundEvents.ENTITY_ENDERDRAGON_GROWL,
+                            this.getSoundCategory(),
+                            2.5F,
+                            0.8F + this.random.nextFloat() * 0.3F,
+                            false
+                        );
                     this.ticksUntilNextGrowl = 200 + this.random.nextInt(200);
                 }
             }
@@ -213,11 +234,11 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                         this.velocityY += p * 0.1F;
                         this.yaw = MathHelper.wrapDegrees(this.yaw);
                         double t = MathHelper.clamp(
-                            MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(o, q) * 180.0 / (float) Math.PI - this.yaw), -50.0, 50.0
+                            MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(o, q) * 180.0F / (float)Math.PI - this.yaw), -50.0, 50.0
                         );
                         Vec3d vec3d2 = new Vec3d(vec3d.x - this.x, vec3d.y - this.y, vec3d.z - this.z).normalize();
                         Vec3d vec3d3 = new Vec3d(
-                                MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
+                                MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), this.velocityY, -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                             )
                             .normalize();
                         float u = Math.max(((float)vec3d3.dot(vec3d2) + 0.5F) / 1.5F, 0.0F);
@@ -254,10 +275,10 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 this.rightWing.width = 4.0F;
                 this.leftWing.height = 3.0F;
                 this.leftWing.width = 4.0F;
-                float y = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
+                float y = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
                 float z = MathHelper.cos(y);
                 float ab = MathHelper.sin(y);
-                float bb = this.yaw * (float) Math.PI / 180.0F;
+                float bb = this.yaw * (float) (Math.PI / 180.0);
                 float cb = MathHelper.sin(bb);
                 float db = MathHelper.cos(bb);
                 this.body.tick();
@@ -274,8 +295,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 }
 
                 double[] ds = this.getSegmentProperties(5, 1.0F);
-                float eb = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
-                float fb = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
+                float eb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.rotationSpeed * 0.01F);
+                float fb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.rotationSpeed * 0.01F);
                 this.head.tick();
                 this.neck.tick();
                 float gb = this.getHeadY(1.0F);
@@ -297,14 +318,14 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                     }
 
                     double[] es = this.getSegmentProperties(12 + hb * 2, 1.0F);
-                    float ib = this.yaw * (float) Math.PI / 180.0F + this.wrapAngle(es[0] - ds[0]) * (float) Math.PI / 180.0F * 1.0F;
+                    float ib = this.yaw * (float) (Math.PI / 180.0) + this.wrapAngle(es[0] - ds[0]) * (float) (Math.PI / 180.0);
                     float jb = MathHelper.sin(ib);
                     float kb = MathHelper.cos(ib);
                     float lb = 1.5F;
                     float mb = (hb + 1) * 2.0F;
                     enderDragonPart.tick();
                     enderDragonPart.setPositionAndAngles(
-                        this.x - (cb * lb + jb * mb) * z, this.y + (es[1] - ds[1]) * 1.0 - (mb + lb) * ab + 1.5, this.z + (db * lb + kb * mb) * z, 0.0F, 0.0F
+                        this.x - (cb * lb + jb * mb) * z, this.y + (es[1] - ds[1]) - (mb + lb) * ab + 1.5, this.z + (db * lb + kb * mb) * z, 0.0F, 0.0F
                     );
                 }
 
@@ -327,7 +348,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         } else {
             double[] ds = this.getSegmentProperties(5, 1.0F);
             double[] es = this.getSegmentProperties(0, 1.0F);
-            d = (ds[1] - es[0]) * 1.0;
+            d = ds[1] - es[0];
         }
 
         return (float)d;
@@ -735,7 +756,9 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.phaseManager.setPhase(EnderDragonPhase.byId(nbtCompound.getInt("DragonPhase")));
+        if (nbtCompound.contains("DragonPhase")) {
+            this.phaseManager.setPhase(EnderDragonPhase.byId(nbtCompound.getInt("DragonPhase")));
+        }
     }
 
     @Override
@@ -755,6 +778,11 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     public World getWorld() {
         return this.world;
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
     }
 
     @Override

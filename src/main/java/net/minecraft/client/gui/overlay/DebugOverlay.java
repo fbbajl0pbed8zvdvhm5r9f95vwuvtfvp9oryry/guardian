@@ -101,7 +101,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 15w51b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 16w02a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -130,7 +130,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 15w51b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 16w02a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -155,7 +155,7 @@ public class DebugOverlay extends GuiElement {
             if (!this.minecraft.world.isChunkLoaded(blockPos)) {
                 list.add("Outside of world...");
             } else if (!worldChunk.isEmpty()) {
-                list.add("Biome: " + worldChunk.getBiome(blockPos, this.minecraft.world.getBiomeSource()).name);
+                list.add("Biome: " + worldChunk.getBiome(blockPos, this.minecraft.world.getBiomeSource()).getName());
                 list.add(
                     "Light: "
                         + worldChunk.getLight(blockPos, 0)
@@ -200,7 +200,7 @@ public class DebugOverlay extends GuiElement {
         return list;
     }
 
-    protected List<String> getSystemInfo() {
+    protected <T extends Comparable<T>> List<String> getSystemInfo() {
         long l = Runtime.getRuntime().maxMemory();
         long m = Runtime.getRuntime().totalMemory();
         long n = Runtime.getRuntime().freeMemory();
@@ -232,9 +232,9 @@ public class DebugOverlay extends GuiElement {
             list.add("");
             list.add(String.valueOf(Block.REGISTRY.getKey(blockState.getBlock())));
 
-            for (Entry<Property, Comparable> entry : blockState.values().entrySet()) {
-                Property property = entry.getKey();
-                Comparable comparable = entry.getValue();
+            for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
+                Property<T> property = (Property<T>)entry.getKey();
+                T comparable = (T)entry.getValue();
                 String string = property.getName(comparable);
                 if (comparable == Boolean.TRUE) {
                     string = Formatting.GREEN + string;

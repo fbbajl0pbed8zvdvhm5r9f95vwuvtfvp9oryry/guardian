@@ -73,8 +73,8 @@ public class TradeResultSlot extends InventorySlot {
     private boolean acceptPayment(TradeOffer tradeOffer, ItemStack itemStack, ItemStack itemStack2) {
         ItemStack itemStack3 = tradeOffer.getPrimaryPayment();
         ItemStack itemStack4 = tradeOffer.getSecondaryPayment();
-        if (itemStack != null && itemStack.getItem() == itemStack3.getItem()) {
-            if (itemStack4 != null && itemStack2 != null && itemStack4.getItem() == itemStack2.getItem()) {
+        if (itemStack != null && itemStack.getItem() == itemStack3.getItem() && itemStack.size >= itemStack3.size) {
+            if (itemStack4 != null && itemStack2 != null && itemStack4.getItem() == itemStack2.getItem() && itemStack2.size >= itemStack4.size) {
                 itemStack.size = itemStack.size - itemStack3.size;
                 itemStack2.size = itemStack2.size - itemStack4.size;
                 return true;

@@ -141,7 +141,7 @@ public class BoatEntity extends Entity {
         }
     }
 
-    private Item asItem() {
+    public Item asItem() {
         switch (this.getType()) {
             case OAK:
             default:

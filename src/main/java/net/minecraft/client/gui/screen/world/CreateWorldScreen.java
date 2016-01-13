@@ -200,8 +200,9 @@ public class CreateWorldScreen extends Screen {
                     }
                 }
 
-                WorldSettings.GameMode gameMode = WorldSettings.GameMode.byKey(this.gameModeName);
-                WorldSettings worldSettings = new WorldSettings(l, gameMode, this.structures, this.hardcore, WorldGeneratorType.BY_ID[this.generatorType]);
+                WorldSettings worldSettings = new WorldSettings(
+                    l, WorldSettings.GameMode.byKey(this.gameModeName), this.structures, this.hardcore, WorldGeneratorType.BY_ID[this.generatorType]
+                );
                 worldSettings.setGeneratorOptions(this.generatorOptions);
                 if (this.bonusChest && !this.hardcore) {
                     worldSettings.enableBonusChest();

@@ -8,8 +8,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.DesertWellFeature;
 
 public class DesertBiome extends Biome {
-    public DesertBiome(int i) {
-        super(i);
+    public DesertBiome(Biome.Settings settings) {
+        super(settings);
         this.passiveEntries.clear();
         this.surfaceBlock = Blocks.SAND.defaultState();
         this.subsurfaceBlock = Blocks.SAND.defaultState();

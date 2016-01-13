@@ -81,7 +81,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         this.clear();
         LOGGER.info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(list, new Function<ResourcePack, String>() {
             public String apply(ResourcePack resourcePack) {
-                return resourcePack.getName();
+                return resourcePack == null ? "<NULL>" : resourcePack.getName();
             }
         })));
 

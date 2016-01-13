@@ -60,9 +60,8 @@ public class BatModel extends Model {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         if (((BatEntity)entity).isRoosting()) {
-            float l = 180.0F / (float)Math.PI;
-            this.head.rotationX = j / (180.0F / (float)Math.PI);
-            this.head.rotationY = (float) Math.PI - i / (180.0F / (float)Math.PI);
+            this.head.rotationX = j * (float) (Math.PI / 180.0);
+            this.head.rotationY = (float) Math.PI - i * (float) (Math.PI / 180.0);
             this.head.rotationZ = (float) Math.PI;
             this.head.setPos(0.0F, -2.0F, 0.0F);
             this.rightWing.setPos(-3.0F, 0.0F, 3.0F);
@@ -75,9 +74,8 @@ public class BatModel extends Model {
             this.leftWing.rotationY = -this.rightWing.rotationY;
             this.leftWingTip.rotationY = -this.rightWingTip.rotationY;
         } else {
-            float m = 180.0F / (float)Math.PI;
-            this.head.rotationX = j / (180.0F / (float)Math.PI);
-            this.head.rotationY = i / (180.0F / (float)Math.PI);
+            this.head.rotationX = j * (float) (Math.PI / 180.0);
+            this.head.rotationY = i * (float) (Math.PI / 180.0);
             this.head.rotationZ = 0.0F;
             this.head.setPos(0.0F, 0.0F, 0.0F);
             this.rightWing.setPos(0.0F, 0.0F, 0.0F);

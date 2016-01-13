@@ -46,9 +46,9 @@ public class WitchModel extends VillagerModel {
         super.setupAnimation(f, g, h, i, j, k, entity);
         this.nose.translateX = this.nose.translateY = this.nose.translateZ = 0.0F;
         float l = 0.01F * (entity.getNetworkId() % 10);
-        this.nose.rotationX = MathHelper.sin(entity.ticks * l) * 4.5F * (float) Math.PI / 180.0F;
+        this.nose.rotationX = MathHelper.sin(entity.ticks * l) * 4.5F * (float) (Math.PI / 180.0);
         this.nose.rotationY = 0.0F;
-        this.nose.rotationZ = MathHelper.cos(entity.ticks * l) * 2.5F * (float) Math.PI / 180.0F;
+        this.nose.rotationZ = MathHelper.cos(entity.ticks * l) * 2.5F * (float) (Math.PI / 180.0);
         if (this.itemInHand) {
             this.nose.rotationX = -0.9F;
             this.nose.translateZ = -0.09375F;

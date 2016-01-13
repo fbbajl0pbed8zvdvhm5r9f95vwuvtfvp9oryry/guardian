@@ -49,5 +49,16 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStandEntity> {
     protected boolean shouldRenderNameTag(ArmorStandEntity armorStandEntity) {
         return armorStandEntity.isCustomNameVisible();
     }
+
+    public void render(ArmorStandEntity armorStandEntity, double d, double e, double f, float g, float h) {
+        if (armorStandEntity.isMarker()) {
+            this.solidRender = true;
+        }
+
+        super.render(armorStandEntity, d, e, f, g, h);
+        if (armorStandEntity.isMarker()) {
+            this.solidRender = false;
+        }
+    }
 }
 

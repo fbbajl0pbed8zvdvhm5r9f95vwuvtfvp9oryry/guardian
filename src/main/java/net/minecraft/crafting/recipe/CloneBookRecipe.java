@@ -90,7 +90,8 @@ public class CloneBookRecipe implements Recipe {
         for (int i = 0; i < itemStacks.length; i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
             if (itemStack != null && itemStack.getItem() instanceof WrittenBookItem) {
-                itemStacks[i] = itemStack;
+                itemStacks[i] = itemStack.copy();
+                itemStacks[i].size = 1;
                 break;
             }
         }

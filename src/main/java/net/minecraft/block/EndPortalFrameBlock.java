@@ -1,11 +1,16 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicates;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.BlockPatternBuilder;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.Entity;
@@ -22,6 +27,7 @@ public class EndPortalFrameBlock extends Block {
     public static final BooleanProperty EYE = BooleanProperty.of("eye");
     protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
     protected static final Box EYE_SHAPE = new Box(0.3125, 0.8125, 0.3125, 0.6875, 1.0, 0.6875);
+    private static BlockPattern PORTAL_PATTERN;
 
     public EndPortalFrameBlock() {
         super(Material.STONE, MapColor.GREEN);
@@ -100,6 +106,42 @@ public class EndPortalFrameBlock extends Block {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
+    }
+
+    public static BlockPattern getPortalPattern() {
+        if (PORTAL_PATTERN == null) {
+            PORTAL_PATTERN = BlockPatternBuilder.start()
+                .aisle("?vvv?", ">   <", ">   <", ">   <", "?^^^?")
+                .with('?', BlockPointer.hasState(BlockStatePredicate.ALWAYS))
+                .with(
+                    '^',
+                    BlockPointer.hasState(
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.NORTH))
+                    )
+                )
+                .with(
+                    '>',
+                    BlockPointer.hasState(
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.EAST))
+                    )
+                )
+                .with(
+                    'v',
+                    BlockPointer.hasState(
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.SOUTH))
+                    )
+                )
+                .with(
+                    '<',
+                    BlockPointer.hasState(
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.WEST))
+                    )
+                )
+                .with(' ', BlockPointer.hasState(Blocks.AIR.defaultState()))
+                .build();
+        }
+
+        return PORTAL_PATTERN;
     }
 }
 

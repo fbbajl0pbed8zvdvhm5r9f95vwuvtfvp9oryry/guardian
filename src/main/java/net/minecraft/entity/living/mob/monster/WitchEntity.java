@@ -135,7 +135,10 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     this.setEquipment(EquipmentSlot.MAIN_HAND, PotionUtils.setPotion(new ItemStack(Items.POTION), potion));
                     this.drinkTimeLeft = this.getItemInMainHand().getUseDuration();
                     this.setAgressive(true);
-                    this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_WITCH_DRINK, 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
+                    this.world
+                        .playSound(
+                            null, this.x, this.y, this.z, SoundEvents.ENTITY_WITCH_DRINK, this.getSoundCategory(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F
+                        );
                     EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
                     entityAttributeInstance.removeModifier(DRINKING_SPEED_PENALTY);
                     entityAttributeInstance.addModifier(DRINKING_SPEED_PENALTY);
@@ -210,7 +213,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
             PotionEntity potionEntity = new PotionEntity(this.world, this, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
             potionEntity.pitch -= -20.0F;
             potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
-            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_WITCH_THROW, 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
+            this.world
+                .playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_WITCH_THROW, this.getSoundCategory(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
             this.world.addEntity(potionEntity);
         }
     }

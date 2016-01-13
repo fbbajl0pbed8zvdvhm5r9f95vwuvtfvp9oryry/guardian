@@ -16,6 +16,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
@@ -95,6 +96,11 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_GHAST_AMBIENT;
     }
@@ -164,14 +170,14 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         @Override
         public void tick() {
             if (this.ghast.getAttackTarget() == null) {
-                this.ghast.bodyYaw = this.ghast.yaw = -((float)MathHelper.fastAtan2(this.ghast.velocityX, this.ghast.velocityZ)) * 180.0F / (float) Math.PI;
+                this.ghast.bodyYaw = this.ghast.yaw = -((float)MathHelper.fastAtan2(this.ghast.velocityX, this.ghast.velocityZ)) * (180.0F / (float)Math.PI);
             } else {
                 LivingEntity livingEntity = this.ghast.getAttackTarget();
                 double d = 64.0;
                 if (livingEntity.squaredDistanceTo(this.ghast) < d * d) {
                     double e = livingEntity.x - this.ghast.x;
                     double f = livingEntity.z - this.ghast.z;
-                    this.ghast.bodyYaw = this.ghast.yaw = -((float)MathHelper.fastAtan2(e, f)) * 180.0F / (float) Math.PI;
+                    this.ghast.bodyYaw = this.ghast.yaw = -((float)MathHelper.fastAtan2(e, f)) * (180.0F / (float)Math.PI);
                 }
             }
         }

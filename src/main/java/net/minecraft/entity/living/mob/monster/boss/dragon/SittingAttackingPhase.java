@@ -19,6 +19,7 @@ public class SittingAttackingPhase extends SittingPhase {
                 this.dragon.y,
                 this.dragon.z,
                 SoundEvents.ENTITY_ENDERDRAGON_GROWL,
+                this.dragon.getSoundCategory(),
                 2.5F,
                 0.8F + this.dragon.getRandom().nextFloat() * 0.3F,
                 false

@@ -33,7 +33,9 @@ public class PickaxeItem extends ToolItem {
         Blocks.SANDSTONE,
         Blocks.RED_SANDSTONE,
         Blocks.STONE,
-        Blocks.STONE_SLAB
+        Blocks.STONE_SLAB,
+        Blocks.STONE_BUTTON,
+        Blocks.STONE_PRESSURE_PLATE
     );
 
     protected PickaxeItem(Item.Tier tier) {

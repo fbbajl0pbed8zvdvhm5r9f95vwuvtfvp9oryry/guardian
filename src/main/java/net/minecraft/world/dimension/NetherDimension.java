@@ -3,7 +3,7 @@ package net.minecraft.world.dimension;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -12,7 +12,7 @@ import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 public class NetherDimension extends Dimension {
     @Override
     public void initBiomeSource() {
-        this.biomeSource = new FixedBiomeSource(Biome.HELL, 0.0F);
+        this.biomeSource = new FixedBiomeSource(Biomes.HELL);
         this.yeetsWater = true;
         this.noSky = true;
     }

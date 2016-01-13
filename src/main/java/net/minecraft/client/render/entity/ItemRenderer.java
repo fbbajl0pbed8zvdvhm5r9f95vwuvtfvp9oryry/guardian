@@ -45,6 +45,7 @@ import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ItemModelProvider;
 import net.minecraft.client.resource.model.ModelManager;
+import net.minecraft.client.world.color.ItemColors;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FishItem;
@@ -68,11 +69,13 @@ public class ItemRenderer implements ResourceReloadListener {
     public float zOffset;
     private final ItemModelShaper modelShaper;
     private final TextureManager textureManager;
+    private final ItemColors colors;
 
-    public ItemRenderer(TextureManager textureManager, ModelManager modelManager) {
+    public ItemRenderer(TextureManager textureManager, ModelManager modelManager, ItemColors itemColors) {
         this.textureManager = textureManager;
         this.modelShaper = new ItemModelShaper(modelManager);
         this.registerGuiModels();
+        this.colors = itemColors;
     }
 
     public void setUseCustomDisplayColor(boolean bl) {
@@ -187,7 +190,7 @@ public class ItemRenderer implements ResourceReloadListener {
             BakedQuad bakedQuad = list.get(j);
             int l = i;
             if (bl && bakedQuad.hasTint()) {
-                l = itemStack.getItem().getDisplayColor(itemStack, bakedQuad.getTintIndex());
+                l = this.colors.get(itemStack, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
                     l = TextureUtil.getAnaglyphColor(l);
                 }

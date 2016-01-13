@@ -300,7 +300,7 @@ public class EntityRenderDispatcher {
 
         int j = i % 65536;
         int k = i / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j / 1.0F, k / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         return this.render(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f, bl);
     }
@@ -316,10 +316,7 @@ public class EntityRenderDispatcher {
             entityRenderer = this.getRenderer(entity);
             if (entityRenderer != null && this.textureManager != null) {
                 try {
-                    if (entityRenderer instanceof LivingEntityRenderer) {
-                        ((LivingEntityRenderer)entityRenderer).setSolidRender(this.solidRender);
-                    }
-
+                    entityRenderer.setSolidRender(this.solidRender);
                     entityRenderer.render(entity, d, e, f, g, h);
                 } catch (Throwable throwable) {
                     throw new CrashException(CrashReport.of(throwable, "Rendering entity in world"));

@@ -64,8 +64,8 @@ public class GuardianModel extends Model {
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         GuardianEntity guardianEntity = (GuardianEntity)entity;
         float l = h - guardianEntity.ticks;
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
         float[] fs = new float[]{1.75F, 0.25F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 1.25F, 0.75F, 0.0F, 0.0F};
         float[] gs = new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 1.75F, 1.25F, 0.75F, 0.0F, 0.0F, 0.0F, 0.0F};
         float[] hs = new float[]{0.0F, 0.0F, 0.25F, 1.75F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.75F, 1.25F};

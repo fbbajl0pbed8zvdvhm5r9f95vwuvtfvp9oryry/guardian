@@ -80,18 +80,20 @@ public final class WorldSettings {
     }
 
     public enum GameMode {
-        NOT_SET(-1, ""),
-        SURVIVAL(0, "survival"),
-        CREATIVE(1, "creative"),
-        ADVENTURE(2, "adventure"),
-        SPECTATOR(3, "spectator");
+        NOT_SET(-1, "", ""),
+        SURVIVAL(0, "survival", "s"),
+        CREATIVE(1, "creative", "c"),
+        ADVENTURE(2, "adventure", "a"),
+        SPECTATOR(3, "spectator", "sp");
 
         int id;
         String key;
+        String shortId;
 
-        GameMode(int i, String string) {
+        GameMode(int i, String string, String string2) {
             this.id = i;
             this.key = string;
+            this.shortId = string2;
         }
 
         public int getId() {
@@ -135,24 +137,32 @@ public final class WorldSettings {
         }
 
         public static WorldSettings.GameMode byId(int i) {
-            for (WorldSettings.GameMode gameMode : values()) {
-                if (gameMode.id == i) {
-                    return gameMode;
+            return byIdOrDefault(i, SURVIVAL);
+        }
+
+        public static WorldSettings.GameMode byIdOrDefault(int i, WorldSettings.GameMode gameMode) {
+            for (WorldSettings.GameMode gameMode2 : values()) {
+                if (gameMode2.id == i) {
+                    return gameMode2;
                 }
             }
 
-            return SURVIVAL;
+            return gameMode;
         }
 
         @Environment(EnvType.CLIENT)
         public static WorldSettings.GameMode byKey(String string) {
-            for (WorldSettings.GameMode gameMode : values()) {
-                if (gameMode.key.equals(string)) {
-                    return gameMode;
+            return byKeyOrDefault(string, SURVIVAL);
+        }
+
+        public static WorldSettings.GameMode byKeyOrDefault(String string, WorldSettings.GameMode gameMode) {
+            for (WorldSettings.GameMode gameMode2 : values()) {
+                if (gameMode2.key.equals(string) || gameMode2.shortId.equals(string)) {
+                    return gameMode2;
                 }
             }
 
-            return SURVIVAL;
+            return gameMode;
         }
     }
 }

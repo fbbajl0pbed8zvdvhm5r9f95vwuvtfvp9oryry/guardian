@@ -157,7 +157,7 @@ public abstract class LivingEntity extends Entity {
         this.f_75186175 = (float)((Math.random() + 1.0) * 0.01F);
         this.setPosition(this.x, this.y, this.z);
         this.f_26584770 = (float)Math.random() * 12398.0F;
-        this.yaw = (float)(Math.random() * (float) Math.PI * 2.0);
+        this.yaw = (float)(Math.random() * (float) (Math.PI * 2));
         this.headYaw = this.yaw;
         this.stepHeight = 0.6F;
     }
@@ -763,10 +763,18 @@ public abstract class LivingEntity extends Entity {
                     d = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.damagedSwingDir = (float)(MathHelper.fastAtan2(e, d) * 180.0 / (float) Math.PI - this.yaw);
+                this.damagedSwingDir = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI - this.yaw);
                 this.applyKnockback(entity, 0.4F, d, e);
             } else {
+                double g = 0.0;
+
+                double h;
+                for (h = 0.0; g * g + h * h < 1.0E-4; h = (Math.random() - Math.random()) * 0.01) {
+                    g = (Math.random() - Math.random()) * 0.01;
+                }
+
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
+                this.applyKnockback(null, 0.4F, g, h);
             }
         }
 
@@ -812,12 +820,12 @@ public abstract class LivingEntity extends Entity {
 
         for (int i = 0; i < 5; i++) {
             Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
-            vec3d = vec3d.rotateX(-this.pitch * (float) Math.PI / 180.0F);
-            vec3d = vec3d.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+            vec3d = vec3d.rotateX(-this.pitch * (float) (Math.PI / 180.0));
+            vec3d = vec3d.rotateY(-this.yaw * (float) (Math.PI / 180.0));
             double d = -this.random.nextFloat() * 0.6 - 0.3;
             Vec3d vec3d2 = new Vec3d((this.random.nextFloat() - 0.5) * 0.3, d, 0.6);
-            vec3d2 = vec3d2.rotateX(-this.pitch * (float) Math.PI / 180.0F);
-            vec3d2 = vec3d2.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+            vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
+            vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
             vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
             this.world.addParticle(ParticleType.ITEM_CRACK, vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z, Item.getId(itemStack.getItem()));
         }
@@ -1039,7 +1047,7 @@ public abstract class LivingEntity extends Entity {
 
     private int getArmSwingDuration() {
         if (this.hasStatusEffect(StatusEffects.HASTE)) {
-            return 6 - (1 + this.getEffectInstance(StatusEffects.HASTE).getAmplifier()) * 1;
+            return 6 - (1 + this.getEffectInstance(StatusEffects.HASTE).getAmplifier());
         } else {
             return this.hasStatusEffect(StatusEffects.MINING_FATIGUE) ? 6 + (1 + this.getEffectInstance(StatusEffects.MINING_FATIGUE).getAmplifier()) * 2 : 6;
         }
@@ -1281,7 +1289,7 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         Vec3d vec3d = this.getLookVector();
-                        float k = this.pitch * (float) Math.PI / 180.0F;
+                        float k = this.pitch * (float) (Math.PI / 180.0);
                         double l = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
                         double m = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
                         double n = vec3d.length();
@@ -1413,7 +1421,7 @@ public abstract class LivingEntity extends Entity {
 
                 if (j > 0.0F) {
                     h += (0.54600006F - h) * j / 3.0F;
-                    i += (this.getSpeed() * 1.0F - i) * j / 3.0F;
+                    i += (this.getSpeed() - i) * j / 3.0F;
                 }
 
                 this.updateVelocity(f, g, i);
@@ -1531,7 +1539,7 @@ public abstract class LivingEntity extends Entity {
         if (f > 0.0025000002F) {
             l = 1.0F;
             h = (float)Math.sqrt(f) * 3.0F;
-            g = (float)MathHelper.fastAtan2(e, d) * 180.0F / (float) Math.PI - 90.0F;
+            g = (float)MathHelper.fastAtan2(e, d) * (180.0F / (float)Math.PI) - 90.0F;
         }
 
         if (this.attackAnimationProgress > 0.0F) {
@@ -1937,12 +1945,12 @@ public abstract class LivingEntity extends Entity {
             if (itemStack.getUseAction() == UseAction.EAT) {
                 for (int j = 0; j < i; j++) {
                     Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
-                    vec3d = vec3d.rotateX(-this.pitch * (float) Math.PI / 180.0F);
-                    vec3d = vec3d.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+                    vec3d = vec3d.rotateX(-this.pitch * (float) (Math.PI / 180.0));
+                    vec3d = vec3d.rotateY(-this.yaw * (float) (Math.PI / 180.0));
                     double d = -this.random.nextFloat() * 0.6 - 0.3;
                     Vec3d vec3d2 = new Vec3d((this.random.nextFloat() - 0.5) * 0.3, d, 0.6);
-                    vec3d2 = vec3d2.rotateX(-this.pitch * (float) Math.PI / 180.0F);
-                    vec3d2 = vec3d2.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+                    vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
+                    vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
                     vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
                     if (itemStack.hasCustomData()) {
                         this.world

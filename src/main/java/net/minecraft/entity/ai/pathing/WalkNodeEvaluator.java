@@ -101,10 +101,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         BlockPos blockPos = new BlockPos(pathNode.x, pathNode.y, pathNode.z).down();
         double d = pathNode.y - (1.0 - this.world.getBlockState(blockPos).getShape(this.world, blockPos).maxY);
-        PathNode pathNode3 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.NORTH);
+        PathNode pathNode3 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
         PathNode pathNode4 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z, j, d, Direction.WEST);
         PathNode pathNode5 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z, j, d, Direction.EAST);
-        PathNode pathNode6 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z - 1, j, d, Direction.SOUTH);
+        PathNode pathNode6 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
         if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
             pathNodes[i++] = pathNode3;
         }
@@ -121,33 +121,33 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             pathNodes[i++] = pathNode6;
         }
 
-        boolean bl = pathNode3 == null || pathNode3.type == PathBlockingType.OPEN || pathNode3.f_34525936 != 0.0F;
-        boolean bl2 = pathNode6 == null || pathNode6.type == PathBlockingType.OPEN || pathNode6.f_34525936 != 0.0F;
+        boolean bl = pathNode6 == null || pathNode6.type == PathBlockingType.OPEN || pathNode6.f_34525936 != 0.0F;
+        boolean bl2 = pathNode3 == null || pathNode3.type == PathBlockingType.OPEN || pathNode3.f_34525936 != 0.0F;
         boolean bl3 = pathNode5 == null || pathNode5.type == PathBlockingType.OPEN || pathNode5.f_34525936 != 0.0F;
         boolean bl4 = pathNode4 == null || pathNode4.type == PathBlockingType.OPEN || pathNode4.f_34525936 != 0.0F;
         if (bl && bl4) {
-            PathNode pathNode7 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d, Direction.NORTH);
+            PathNode pathNode7 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
             if (pathNode7 != null && !pathNode7.visited && pathNode7.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode7;
             }
         }
 
         if (bl && bl3) {
-            PathNode pathNode8 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d, Direction.NORTH);
+            PathNode pathNode8 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d, Direction.NORTH);
             if (pathNode8 != null && !pathNode8.visited && pathNode8.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode8;
             }
         }
 
         if (bl2 && bl4) {
-            PathNode pathNode9 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d, Direction.SOUTH);
+            PathNode pathNode9 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
             if (pathNode9 != null && !pathNode9.visited && pathNode9.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode9;
             }
         }
 
         if (bl2 && bl3) {
-            PathNode pathNode10 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d, Direction.SOUTH);
+            PathNode pathNode10 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
             if (pathNode10 != null && !pathNode10.visited && pathNode10.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode10;
             }
@@ -179,7 +179,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (pathNode == null && l > 0 && pathBlockingType != PathBlockingType.FENCE && pathBlockingType != PathBlockingType.TRAPDOOR) {
-            pathNode = this.getValidNode(i, j + 1, k, l - 1, d, Direction.NORTH);
+            pathNode = this.getValidNode(i, j + 1, k, l - 1, d, direction);
             if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE)) {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;

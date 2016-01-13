@@ -75,6 +75,11 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
         }
 
         int t = minecartEntity.getDisplayBlockOffset();
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(minecartEntity));
+        }
+
         BlockState blockState = minecartEntity.getDisplayBlock();
         if (blockState.getRenderType() != RenderType.INVISIBLE) {
             GlStateManager.pushMatrix();
@@ -91,6 +96,11 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         this.model.render(minecartEntity, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         super.render(minecartEntity, d, e, f, g, h);
     }
 

@@ -26,12 +26,12 @@ public class VariantBlockModelProvider extends AbstractBlockModelProvider {
 
     @Override
     protected ModelIdentifier provide(BlockState blockState) {
-        Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
+        Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
         String string;
         if (this.property == null) {
             string = Block.REGISTRY.getKey(blockState.getBlock()).toString();
         } else {
-            string = ((Property<Comparable>)this.property).getName(map.remove(this.property));
+            string = this.m_42361850(this.property, map);
         }
 
         if (this.variant != null) {
@@ -43,6 +43,10 @@ public class VariantBlockModelProvider extends AbstractBlockModelProvider {
         }
 
         return new ModelIdentifier(string, this.propertiesAsString(map));
+    }
+
+    private <T extends Comparable<T>> String m_42361850(Property<T> property, Map<Property<?>, Comparable<?>> map) {
+        return property.getName((T)map.remove(this.property));
     }
 
     @Environment(EnvType.CLIENT)

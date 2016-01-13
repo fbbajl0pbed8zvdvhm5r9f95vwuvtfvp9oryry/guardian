@@ -40,21 +40,30 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
         float q = 0.5F;
         GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(fishingBobberEntity));
+        }
+
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
         bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.0625, 0.1875).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.125, 0.1875).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, 0.5, 0.0).texture(0.125, 0.125).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.0625, 0.125).normal(0.0F, 1.0F, 0.0F).nextVertex();
         tesselator.end();
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
-        if (fishingBobberEntity.thrower != null) {
+        if (fishingBobberEntity.thrower != null && !this.solidRender) {
             int r = fishingBobberEntity.thrower.getMainArm() == Arm.RIGHT ? 1 : -1;
             float s = fishingBobberEntity.thrower.getAttackAnimationProgress(h);
             float t = MathHelper.sin(MathHelper.sqrt(s) * (float) Math.PI);
             float u = (fishingBobberEntity.thrower.lastBodyYaw + (fishingBobberEntity.thrower.bodyYaw - fishingBobberEntity.thrower.lastBodyYaw) * h)
-                * (float) Math.PI
-                / 180.0F;
+                * (float) (Math.PI / 180.0);
             double v = MathHelper.sin(u);
             double w = MathHelper.cos(u);
             double x = r * 0.35;
@@ -67,13 +76,11 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
                 Vec3d vec3d = new Vec3d(r * -0.36, -0.05, 0.4);
                 vec3d = vec3d.rotateX(
                     -(fishingBobberEntity.thrower.lastPitch + (fishingBobberEntity.thrower.pitch - fishingBobberEntity.thrower.lastPitch) * h)
-                        * (float) Math.PI
-                        / 180.0F
+                        * (float) (Math.PI / 180.0)
                 );
                 vec3d = vec3d.rotateY(
                     -(fishingBobberEntity.thrower.lastYaw + (fishingBobberEntity.thrower.yaw - fishingBobberEntity.thrower.lastYaw) * h)
-                        * (float) Math.PI
-                        / 180.0F
+                        * (float) (Math.PI / 180.0)
                 );
                 vec3d = vec3d.rotateY(t * 0.5F);
                 vec3d = vec3d.rotateX(-t * 0.7F);

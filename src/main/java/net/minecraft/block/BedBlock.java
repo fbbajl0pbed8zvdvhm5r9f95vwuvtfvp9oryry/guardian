@@ -22,7 +22,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 public class BedBlock extends HorizontalFacingBlock {
     public static final EnumProperty<BedBlock.Part> PART = EnumProperty.of("part", BedBlock.Part.class);
@@ -59,7 +59,7 @@ public class BedBlock extends HorizontalFacingBlock {
             }
         }
 
-        if (world.dimension.hasSpawnPoint() && world.getBiome(blockPos) != Biome.HELL) {
+        if (world.dimension.hasSpawnPoint() && world.getBiome(blockPos) != Biomes.HELL) {
             if (blockState.get(OCCUPIED)) {
                 PlayerEntity playerEntity2 = this.getOccupant(world, blockPos);
                 if (playerEntity2 != null) {

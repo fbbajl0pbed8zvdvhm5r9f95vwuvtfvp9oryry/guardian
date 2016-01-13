@@ -40,11 +40,11 @@ public class Camera {
         int i = bl ? 1 : 0;
         float h = playerEntity.pitch;
         float j = playerEntity.yaw;
-        dx = MathHelper.cos(j * (float) Math.PI / 180.0F) * (1 - i * 2);
-        dz = MathHelper.sin(j * (float) Math.PI / 180.0F) * (1 - i * 2);
-        forwards = -dz * MathHelper.sin(h * (float) Math.PI / 180.0F) * (1 - i * 2);
-        sideways = dx * MathHelper.sin(h * (float) Math.PI / 180.0F) * (1 - i * 2);
-        dy = MathHelper.cos(h * (float) Math.PI / 180.0F);
+        dx = MathHelper.cos(j * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        dz = MathHelper.sin(j * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        forwards = -dz * MathHelper.sin(h * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        sideways = dx * MathHelper.sin(h * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        dy = MathHelper.cos(h * (float) (Math.PI / 180.0));
     }
 
     public static Vec3d getPos(Entity entity, double d) {

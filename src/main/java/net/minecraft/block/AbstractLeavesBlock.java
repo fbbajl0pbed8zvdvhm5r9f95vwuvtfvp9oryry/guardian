@@ -8,15 +8,12 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.client.world.color.BiomeColors;
-import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public abstract class AbstractLeavesBlock extends TranslucentBlock {
     public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
@@ -32,24 +29,6 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
         this.setStrength(0.2F);
         this.setOpacity(1);
         this.setSounds(BlockSounds.GRASS);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor() {
-        return FoliageColors.get(0.5, 1.0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(BlockState blockState) {
-        return FoliageColors.getDefaultColor();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        return BiomeColors.getFoliageColor(worldView, blockPos);
     }
 
     @Override

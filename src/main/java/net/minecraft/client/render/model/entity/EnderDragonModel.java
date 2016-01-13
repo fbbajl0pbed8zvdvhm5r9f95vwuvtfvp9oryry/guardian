@@ -113,9 +113,9 @@ public class EnderDragonModel extends Model {
         GlStateManager.pushMatrix();
         EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
         float l = enderDragonEntity.lastWingPosition + (enderDragonEntity.wingPosition - enderDragonEntity.lastWingPosition) * this.tickDelta;
-        this.jaw.rotationX = (float)(Math.sin(l * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
-        float m = (float)(Math.sin(l * (float) Math.PI * 2.0F - 1.0F) + 1.0);
-        m = (m * m * 1.0F + m * 2.0F) * 0.05F;
+        this.jaw.rotationX = (float)(Math.sin(l * (float) (Math.PI * 2)) + 1.0) * 0.2F;
+        float m = (float)(Math.sin(l * (float) (Math.PI * 2) - 1.0F) + 1.0);
+        m = (m * m + m * 2.0F) * 0.05F;
         GlStateManager.translatef(0.0F, m - 2.0F, -3.0F);
         GlStateManager.rotatef(m * 2.0F, 1.0F, 0.0F, 0.0F);
         float n = -30.0F;
@@ -127,16 +127,16 @@ public class EnderDragonModel extends Model {
         );
         float r = this.tickRotation(enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] + q / 2.0F);
         n += 2.0F;
-        float s = l * (float) Math.PI * 2.0F;
+        float s = l * (float) (Math.PI * 2);
         n = 20.0F;
         float t = -12.0F;
 
         for (int u = 0; u < 5; u++) {
             double[] es = enderDragonEntity.getSegmentProperties(5 - u, this.tickDelta);
             float v = (float)Math.cos(u * 0.45F + s) * 0.15F;
-            this.neck.rotationY = this.tickRotation(es[0] - ds[0]) * (float) Math.PI / 180.0F * p;
-            this.neck.rotationX = v + enderDragonEntity.getChangeInNeckPitch(u, ds, es) * (float) Math.PI / 180.0F * p * 5.0F;
-            this.neck.rotationZ = -this.tickRotation(es[0] - r) * (float) Math.PI / 180.0F * p;
+            this.neck.rotationY = this.tickRotation(es[0] - ds[0]) * (float) (Math.PI / 180.0) * p;
+            this.neck.rotationX = v + enderDragonEntity.getChangeInNeckPitch(u, ds, es) * (float) (Math.PI / 180.0) * p * 5.0F;
+            this.neck.rotationZ = -this.tickRotation(es[0] - r) * (float) (Math.PI / 180.0) * p;
             this.neck.y = n;
             this.neck.z = t;
             this.neck.x = o;
@@ -150,20 +150,20 @@ public class EnderDragonModel extends Model {
         this.head.z = t;
         this.head.x = o;
         double[] fs = enderDragonEntity.getSegmentProperties(0, this.tickDelta);
-        this.head.rotationY = this.tickRotation(fs[0] - ds[0]) * (float) Math.PI / 180.0F * 1.0F;
-        this.head.rotationX = this.tickRotation(enderDragonEntity.getChangeInNeckPitch(6, ds, fs)) * (float) Math.PI / 180.0F * p * 5.0F;
-        this.head.rotationZ = -this.tickRotation(fs[0] - r) * (float) Math.PI / 180.0F * 1.0F;
+        this.head.rotationY = this.tickRotation(fs[0] - ds[0]) * (float) (Math.PI / 180.0);
+        this.head.rotationX = this.tickRotation(enderDragonEntity.getChangeInNeckPitch(6, ds, fs)) * (float) (Math.PI / 180.0) * p * 5.0F;
+        this.head.rotationZ = -this.tickRotation(fs[0] - r) * (float) (Math.PI / 180.0);
         this.head.render(k);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-q * p * 1.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotatef(-q * p, 0.0F, 0.0F, 1.0F);
         GlStateManager.translatef(0.0F, -1.0F, 0.0F);
         this.body.rotationZ = 0.0F;
         this.body.render(k);
 
         for (int w = 0; w < 2; w++) {
             GlStateManager.enableCull();
-            float x = l * (float) Math.PI * 2.0F;
+            float x = l * (float) (Math.PI * 2);
             this.wing.rotationX = 0.125F - (float)Math.cos(x) * 0.2F;
             this.wing.rotationY = 0.25F;
             this.wing.rotationZ = (float)(Math.sin(x) + 0.125) * 0.8F;
@@ -186,8 +186,8 @@ public class EnderDragonModel extends Model {
         GlStateManager.popMatrix();
         GlStateManager.cullFace(GlStateManager.CullFace.BACK);
         GlStateManager.disableCull();
-        float y = -((float)Math.sin(l * (float) Math.PI * 2.0F)) * 0.0F;
-        s = l * (float) Math.PI * 2.0F;
+        float y = -((float)Math.sin(l * (float) (Math.PI * 2))) * 0.0F;
+        s = l * (float) (Math.PI * 2);
         n = 10.0F;
         t = 60.0F;
         o = 0.0F;
@@ -196,9 +196,9 @@ public class EnderDragonModel extends Model {
         for (int z = 0; z < 12; z++) {
             fs = enderDragonEntity.getSegmentProperties(12 + z, this.tickDelta);
             y = (float)(y + Math.sin(z * 0.45F + s) * 0.05F);
-            this.neck.rotationY = (this.tickRotation(fs[0] - ds[0]) * p + 180.0F) * (float) Math.PI / 180.0F;
-            this.neck.rotationX = y + (float)(fs[1] - ds[1]) * (float) Math.PI / 180.0F * p * 5.0F;
-            this.neck.rotationZ = this.tickRotation(fs[0] - r) * (float) Math.PI / 180.0F * p;
+            this.neck.rotationY = (this.tickRotation(fs[0] - ds[0]) * p + 180.0F) * (float) (Math.PI / 180.0);
+            this.neck.rotationX = y + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * p * 5.0F;
+            this.neck.rotationZ = this.tickRotation(fs[0] - r) * (float) (Math.PI / 180.0) * p;
             this.neck.y = n;
             this.neck.z = t;
             this.neck.x = o;

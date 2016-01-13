@@ -223,15 +223,20 @@ public class SyncedData {
         this.lock.writeLock().lock();
 
         for (SyncedData.Entry<?> entry : list) {
-            SyncedData.Entry entry2 = this.entries.get(entry.getAttribute().getId());
+            SyncedData.Entry<?> entry2 = this.entries.get(entry.getAttribute().getId());
             if (entry2 != null) {
-                entry2.setValue(entry.getValue());
+                this.updateValue(entry2, entry);
                 this.entity.onDataValueChanged(entry.getAttribute());
             }
         }
 
         this.lock.writeLock().unlock();
         this.dirty = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected <T> void updateValue(SyncedData.Entry<T> entry, SyncedData.Entry<?> entry2) {
+        entry.setValue((T)entry2.getValue());
     }
 
     public boolean isEmpty() {

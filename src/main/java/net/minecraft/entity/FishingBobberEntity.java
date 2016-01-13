@@ -77,14 +77,14 @@ public class FishingBobberEntity extends Entity {
         this.thrower.fishingBobber = this;
         this.setSize(0.25F, 0.25F);
         this.setPositionAndAngles(playerEntity.x, playerEntity.y + playerEntity.getEyeHeight(), playerEntity.z, playerEntity.yaw, playerEntity.pitch);
-        this.x = this.x - MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
+        this.x = this.x - MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * 0.16F;
         this.y -= 0.1F;
-        this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
+        this.z = this.z - MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * 0.16F;
         this.setPosition(this.x, this.y, this.z);
         float f = 0.4F;
-        this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * f;
-        this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * f;
-        this.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * f;
+        this.velocityX = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
+        this.velocityZ = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
+        this.velocityY = -MathHelper.sin(this.pitch * (float) (Math.PI / 180.0)) * f;
         this.thrown(this.velocityX, this.velocityY, this.velocityZ, 1.5F, 1.0F);
     }
 
@@ -120,8 +120,8 @@ public class FishingBobberEntity extends Entity {
         this.velocityY = e;
         this.velocityZ = f;
         float j = MathHelper.sqrt(d * d + f * f);
-        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
-        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0 / (float) Math.PI);
+        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
         this.inBlockTicks = 0;
     }
 
@@ -269,8 +269,8 @@ public class FishingBobberEntity extends Entity {
             if (!this.inGround) {
                 this.move(this.velocityX, this.velocityY, this.velocityZ);
                 float l = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-                this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, l) * 180.0 / (float) Math.PI);
+                this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
+                this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, l) * 180.0F / (float)Math.PI);
 
                 while (this.pitch - this.lastPitch < -180.0F) {
                     this.lastPitch -= 360.0F;

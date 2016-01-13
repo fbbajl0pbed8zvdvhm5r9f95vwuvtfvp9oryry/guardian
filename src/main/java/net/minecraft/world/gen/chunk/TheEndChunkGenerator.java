@@ -162,7 +162,7 @@ public class TheEndChunkGenerator implements ChunkGenerator {
         byte[] bs = worldChunk.getBiomes();
 
         for (int k = 0; k < bs.length; k++) {
-            bs[k] = (byte)this.biomes[k].id;
+            bs[k] = (byte)Biome.getId(this.biomes[k]);
         }
 
         worldChunk.populateHeightMap();

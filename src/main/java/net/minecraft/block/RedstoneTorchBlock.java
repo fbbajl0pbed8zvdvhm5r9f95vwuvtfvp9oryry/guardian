@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -100,7 +101,12 @@ public class RedstoneTorchBlock extends TorchBlock {
                 world.setBlockState(blockPos, Blocks.UNLIT_REDSTONE_TORCH.defaultState().set(FACING, blockState.get(FACING)), 3);
                 if (this.shouldBurnOut(world, blockPos, true)) {
                     world.playSound(
-                        null, blockPos, SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+                        null,
+                        blockPos,
+                        SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT,
+                        SoundCategory.BLOCKS,
+                        0.5F,
+                        2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
                     );
 
                     for (int i = 0; i < 5; i++) {

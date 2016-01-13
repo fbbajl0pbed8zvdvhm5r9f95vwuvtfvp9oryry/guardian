@@ -43,7 +43,7 @@ public class EntityPickupParticle extends Particle {
         int t = this.getLightColor(f);
         int u = t % 65536;
         int v = t / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, u / 1.0F, v / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, u, v);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         q -= lerpCameraX;
         r -= lerpCameraY;

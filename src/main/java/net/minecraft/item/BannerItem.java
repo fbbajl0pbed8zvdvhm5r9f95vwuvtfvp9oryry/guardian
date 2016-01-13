@@ -106,17 +106,6 @@ public class BannerItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        if (i == 0) {
-            return 16777215;
-        }
-
-        DyeColor dyeColor = getBaseColor(itemStack);
-        return dyeColor.getMapColor().color;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
         for (DyeColor dyeColor : DyeColor.values()) {
             NbtCompound nbtCompound = new NbtCompound();

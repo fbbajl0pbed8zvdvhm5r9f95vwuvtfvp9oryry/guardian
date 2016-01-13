@@ -227,7 +227,8 @@ public class ZombieEntity extends MonsterEntity {
 
             if (livingEntity != null
                 && this.world.getDifficulty() == Difficulty.HARD
-                && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
+                && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()
+                && this.world.getGameRules().getBoolean("doMobSpawning")) {
                 int i = MathHelper.floor(this.x);
                 int j = MathHelper.floor(this.y);
                 int k = MathHelper.floor(this.z);
@@ -515,6 +516,7 @@ public class ZombieEntity extends MonsterEntity {
                         this.y + 0.5,
                         this.z + 0.5,
                         SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE,
+                        this.getSoundCategory(),
                         1.0F + this.random.nextFloat(),
                         this.random.nextFloat() * 0.7F + 0.3F,
                         false

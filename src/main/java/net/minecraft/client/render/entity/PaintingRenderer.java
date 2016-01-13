@@ -30,7 +30,17 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
         PaintingEntity.Motive motive = paintingEntity.motive;
         float i = 0.0625F;
         GlStateManager.scalef(i, i, i);
+        if (this.solidRender) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(paintingEntity));
+        }
+
         this.renderPainting(paintingEntity, motive.width, motive.height, motive.u, motive.v);
+        if (this.solidRender) {
+            GlStateManager.tearDownSolidRenderingTextureCombine();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         super.render(paintingEntity, d, e, f, g, h);

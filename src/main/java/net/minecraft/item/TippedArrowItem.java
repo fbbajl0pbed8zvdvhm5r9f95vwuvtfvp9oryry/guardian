@@ -22,12 +22,6 @@ public class TippedArrowItem extends ArrowItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        return i == 0 ? PotionUtils.getColor(PotionUtils.getPotionEffects(itemStack)) : 16777215;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
         for (Potion potion : Potion.REGISTRY) {
             list.add(PotionUtils.setPotion(new ItemStack(item), potion));

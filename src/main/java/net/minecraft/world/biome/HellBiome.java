@@ -5,8 +5,8 @@ import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 
 public class HellBiome extends Biome {
-    public HellBiome(int i) {
-        super(i);
+    public HellBiome(Biome.Settings settings) {
+        super(settings);
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();

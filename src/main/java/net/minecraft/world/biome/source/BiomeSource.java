@@ -7,9 +7,10 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeCache;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 import net.minecraft.world.biome.layer.Layer;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -17,31 +18,23 @@ import net.minecraft.world.gen.WorldGeneratorType;
 public class BiomeSource {
     private Layer noiseBiomes;
     private Layer biomes;
-    private BiomeCache cache = new BiomeCache(this);
-    private List<Biome> biomesForSpawnPoint;
-    private String generatorOptions = "";
+    private final BiomeCache cache = new BiomeCache(this);
+    private final List<Biome> biomesForSpawnPoint = Lists.newArrayList(
+        Biomes.FOREST, Biomes.PLAINS, Biomes.TAIGA, Biomes.TAIGA_HILLS, Biomes.FOREST_HILLS, Biomes.JUNGLE, Biomes.JUNGLE_HILLS
+    );
 
     protected BiomeSource() {
-        this.biomesForSpawnPoint = Lists.newArrayList();
-        this.biomesForSpawnPoint.add(Biome.FOREST);
-        this.biomesForSpawnPoint.add(Biome.PLAINS);
-        this.biomesForSpawnPoint.add(Biome.TAIGA);
-        this.biomesForSpawnPoint.add(Biome.TAIGA_HILLS);
-        this.biomesForSpawnPoint.add(Biome.FOREST_HILLS);
-        this.biomesForSpawnPoint.add(Biome.JUNGLE);
-        this.biomesForSpawnPoint.add(Biome.JUNGLE_HILLS);
     }
 
-    public BiomeSource(long l, WorldGeneratorType worldGeneratorType, String string) {
+    private BiomeSource(long l, WorldGeneratorType worldGeneratorType, String string) {
         this();
-        this.generatorOptions = string;
         Layer[] layers = Layer.init(l, worldGeneratorType, string);
         this.noiseBiomes = layers[0];
         this.biomes = layers[1];
     }
 
-    public BiomeSource(World world) {
-        this(world.getSeed(), world.getData().getGeneratorType(), world.getData().getGeneratorOptions());
+    public BiomeSource(WorldData worldData) {
+        this(worldData.getSeed(), worldData.getGeneratorType(), worldData.getGeneratorOptions());
     }
 
     public List<Biome> getBiomesForSpawnPoint() {
@@ -70,7 +63,7 @@ public class BiomeSource {
 
         try {
             for (int m = 0; m < k * l; m++) {
-                biomes[m] = Biome.byId(is[m], Biome.DEFAULT);
+                biomes[m] = Biome.byId(is[m], Biomes.DEFAULT);
             }
 
             return biomes;
@@ -105,7 +98,7 @@ public class BiomeSource {
         int[] is = this.biomes.getArea(i, j, k, l);
 
         for (int m = 0; m < k * l; m++) {
-            biomes[m] = Biome.byId(is[m], Biome.DEFAULT);
+            biomes[m] = Biome.byId(is[m], Biomes.DEFAULT);
         }
 
         return biomes;

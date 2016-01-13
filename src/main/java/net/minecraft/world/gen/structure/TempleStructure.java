@@ -11,10 +11,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 public class TempleStructure extends StructureFeature {
     private static final List<Biome> VALID_BIOMES = Arrays.asList(
-        Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND, Biome.ICE_PLAINS, Biome.COLD_TAIGA
+        Biomes.DESERT, Biomes.DESERT_HILLS, Biomes.JUNGLE, Biomes.JUNGLE_HILLS, Biomes.SWAMPLAND, Biomes.ICE_FLATS, Biomes.TAIGA_COLD
     );
     private List<Biome.SpawnEntry> spawnEntries = Lists.newArrayList();
     private int distance = 32;
@@ -105,16 +106,16 @@ public class TempleStructure extends StructureFeature {
 
         public Start(World world, Random random, int i, int j, Biome biome) {
             super(i, j);
-            if (biome == Biome.JUNGLE || biome == Biome.JUNGLE_HILLS) {
+            if (biome == Biomes.JUNGLE || biome == Biomes.JUNGLE_HILLS) {
                 TemplePieces.JungleTemple jungleTemple = new TemplePieces.JungleTemple(random, i * 16, j * 16);
                 this.pieces.add(jungleTemple);
-            } else if (biome == Biome.SWAMPLAND) {
+            } else if (biome == Biomes.SWAMPLAND) {
                 TemplePieces.WitchHut witchHut = new TemplePieces.WitchHut(random, i * 16, j * 16);
                 this.pieces.add(witchHut);
-            } else if (biome == Biome.DESERT || biome == Biome.DESERT_HILLS) {
+            } else if (biome == Biomes.DESERT || biome == Biomes.DESERT_HILLS) {
                 TemplePieces.DesertPyramid desertPyramid = new TemplePieces.DesertPyramid(random, i * 16, j * 16);
                 this.pieces.add(desertPyramid);
-            } else if (biome == Biome.ICE_PLAINS || biome == Biome.COLD_TAIGA) {
+            } else if (biome == Biomes.ICE_FLATS || biome == Biomes.TAIGA_COLD) {
                 TemplePieces.Igloo igloo = new TemplePieces.Igloo(random, i * 16, j * 16);
                 this.pieces.add(igloo);
             }

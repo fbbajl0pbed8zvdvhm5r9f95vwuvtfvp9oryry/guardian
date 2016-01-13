@@ -180,8 +180,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                 double o = entity2.y + entity2.getEyeHeight() - l;
                 double p = entity2.z - m;
                 double q = MathHelper.sqrt(n * n + p * p);
-                float r = (float)(MathHelper.fastAtan2(p, n) * 180.0 / (float) Math.PI) - 90.0F;
-                float s = (float)(-(MathHelper.fastAtan2(o, q) * 180.0 / (float) Math.PI));
+                float r = (float)(MathHelper.fastAtan2(p, n) * 180.0F / (float)Math.PI) - 90.0F;
+                float s = (float)(-(MathHelper.fastAtan2(o, q) * 180.0F / (float)Math.PI));
                 this.sideHeadPitches[j] = this.getNextAngle(this.sideHeadPitches[j], s, 40.0F);
                 this.sideHeadYaws[j] = this.getNextAngle(this.sideHeadYaws[j], r, 10.0F);
             } else {
@@ -224,9 +224,9 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                 this.world
                     .addParticle(
                         ParticleType.SPELL_MOB,
-                        this.x + this.random.nextGaussian() * 1.0,
+                        this.x + this.random.nextGaussian(),
                         this.y + this.random.nextFloat() * 3.3F,
-                        this.z + this.random.nextGaussian() * 1.0,
+                        this.z + this.random.nextGaussian(),
                         0.7F,
                         0.7F,
                         0.9F
@@ -382,7 +382,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             return this.x;
         }
 
-        float f = (this.bodyYaw + 180 * (i - 1)) / 180.0F * (float) Math.PI;
+        float f = (this.bodyYaw + 180 * (i - 1)) * (float) (Math.PI / 180.0);
         float g = MathHelper.cos(f);
         return this.x + g * 1.3;
     }
@@ -396,7 +396,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             return this.z;
         }
 
-        float f = (this.bodyYaw + 180 * (i - 1)) / 180.0F * (float) Math.PI;
+        float f = (this.bodyYaw + 180 * (i - 1)) * (float) (Math.PI / 180.0);
         float g = MathHelper.sin(f);
         return this.z + g * 1.3;
     }

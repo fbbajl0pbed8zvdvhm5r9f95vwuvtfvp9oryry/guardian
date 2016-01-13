@@ -281,11 +281,6 @@ public class Item {
     public void tick(ItemStack itemStack, World world, Entity entity, int i, boolean bl) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        return 16777215;
-    }
-
     public void onResult(ItemStack itemStack, World world, PlayerEntity playerEntity) {
     }
 
@@ -585,7 +580,7 @@ public class Item {
         register(Blocks.DARK_OAK_STAIRS);
         register(Blocks.SLIME);
         register(Blocks.GRASS_PATH);
-        register(Blocks.DOUBLE_PLANT, new BushItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new Function<ItemStack, String>() {
+        register(Blocks.DOUBLE_PLANT, new VariantBlockItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new Function<ItemStack, String>() {
             public String apply(ItemStack itemStack) {
                 return DoublePlantBlock.Variant.byId(itemStack.getMetadata()).getName();
             }

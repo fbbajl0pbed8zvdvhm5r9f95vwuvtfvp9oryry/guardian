@@ -13,6 +13,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -189,13 +190,13 @@ public class TripwireHookBlock extends Block {
 
     private void playClickSound(World world, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         if (bl2 && !bl4) {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_ON, 0.4F, 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_ON, SoundCategory.BLOCKS, 0.4F, 0.6F);
         } else if (!bl2 && bl4) {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_OFF, 0.4F, 0.5F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_OFF, SoundCategory.BLOCKS, 0.4F, 0.5F);
         } else if (bl && !bl3) {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_ATTACH, 0.4F, 0.7F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_ATTACH, SoundCategory.BLOCKS, 0.4F, 0.7F);
         } else if (!bl && bl3) {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_DETACH, 0.4F, 1.2F / (world.random.nextFloat() * 0.2F + 0.9F));
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_DETACH, SoundCategory.BLOCKS, 0.4F, 1.2F / (world.random.nextFloat() * 0.2F + 0.9F));
         }
     }
 

@@ -10,7 +10,6 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -43,11 +42,6 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return FULL_BLOCK_SHAPE;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public DoublePlantBlock.Variant getVariant(WorldView worldView, BlockPos blockPos) {
-        return this.getVariant(worldView, blockPos, worldView.getBlockState(blockPos));
     }
 
     private DoublePlantBlock.Variant getVariant(WorldView worldView, BlockPos blockPos, BlockState blockState) {
@@ -132,15 +126,6 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     public void place(World world, BlockPos blockPos, DoublePlantBlock.Variant variant, int i) {
         world.setBlockState(blockPos, this.defaultState().set(HALF, DoublePlantBlock.Half.LOWER).set(VARIANT, variant), i);
         world.setBlockState(blockPos.up(), this.defaultState().set(HALF, DoublePlantBlock.Half.UPPER), i);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getColor(WorldView worldView, BlockPos blockPos, int i) {
-        DoublePlantBlock.Variant variant = this.getVariant(worldView, blockPos);
-        return variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN
-            ? 16777215
-            : BiomeColors.getGrassColor(worldView, blockPos);
     }
 
     @Override

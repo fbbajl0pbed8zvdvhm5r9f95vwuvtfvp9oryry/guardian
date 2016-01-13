@@ -16,12 +16,13 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 public class OceanMonumentStructure extends StructureFeature {
     private int spacing = 32;
     private int separation = 5;
-    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
-    public static final List<Biome> BIOMES = Arrays.asList(Biome.DEEP_OCEAN);
+    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.RIVER, Biomes.FROZEN_OCEAN, Biomes.FROZEN_RIVER);
+    public static final List<Biome> BIOMES = Arrays.asList(Biomes.DEEP_OCEAN);
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
 
     public OceanMonumentStructure() {

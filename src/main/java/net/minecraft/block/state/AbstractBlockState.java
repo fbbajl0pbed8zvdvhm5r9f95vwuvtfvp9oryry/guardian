@@ -11,14 +11,18 @@ import net.minecraft.block.state.property.Property;
 
 public abstract class AbstractBlockState implements BlockState {
     private static final Joiner ENTRY_JOINER = Joiner.on(',');
-    private static final Function<Entry<Property, Comparable>, String> ENTRY_TO_STRING = new Function<Entry<Property, Comparable>, String>() {
-        public String apply(Entry<Property, Comparable> entry) {
+    private static final Function<Entry<Property<?>, Comparable<?>>, String> ENTRY_TO_STRING = new Function<Entry<Property<?>, Comparable<?>>, String>() {
+        public String apply(Entry<Property<?>, Comparable<?>> entry) {
             if (entry == null) {
                 return "<NULL>";
             }
 
-            Property property = entry.getKey();
-            return property.getName() + "=" + property.getName(entry.getValue());
+            Property<?> property = entry.getKey();
+            return property.getName() + "=" + this.nameValue(property, entry.getValue());
+        }
+
+        private <T extends Comparable<T>> String nameValue(Property<T> property, Comparable<?> comparable) {
+            return property.getName((T)comparable);
         }
     };
 

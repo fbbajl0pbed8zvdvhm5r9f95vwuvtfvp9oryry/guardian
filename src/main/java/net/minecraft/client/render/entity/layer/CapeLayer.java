@@ -40,8 +40,8 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
                     + (clientPlayerEntity.capeZ - clientPlayerEntity.lastCapeZ) * h
                     - (clientPlayerEntity.lastZ + (clientPlayerEntity.z - clientPlayerEntity.lastZ) * h);
                 float n = clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw) * h;
-                double o = MathHelper.sin(n * (float) Math.PI / 180.0F);
-                double p = -MathHelper.cos(n * (float) Math.PI / 180.0F);
+                double o = MathHelper.sin(n * (float) (Math.PI / 180.0));
+                double p = -MathHelper.cos(n * (float) (Math.PI / 180.0));
                 float q = (float)e * 10.0F;
                 q = MathHelper.clamp(q, -6.0F, 32.0F);
                 float r = (float)(d * o + m * p) * 100.0F;

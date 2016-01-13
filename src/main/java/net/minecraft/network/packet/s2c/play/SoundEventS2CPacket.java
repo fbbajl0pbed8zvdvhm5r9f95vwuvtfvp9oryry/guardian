@@ -6,12 +6,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
 public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private SoundEvent sound;
+    private SoundCategory category;
     private int x;
     private int y;
     private int z;
@@ -21,9 +23,10 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     public SoundEventS2CPacket() {
     }
 
-    public SoundEventS2CPacket(SoundEvent soundEvent, double d, double e, double f, float g, float h) {
+    public SoundEventS2CPacket(SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h) {
         Validate.notNull(soundEvent, "sound");
         this.sound = soundEvent;
+        this.category = soundCategory;
         this.x = (int)(d * 8.0);
         this.y = (int)(e * 8.0);
         this.z = (int)(f * 8.0);
@@ -35,6 +38,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.sound = SoundEvent.REGISTRY.get(packetByteBuf.readVarInt());
+        this.category = packetByteBuf.readEnum(SoundCategory.class);
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
         this.z = packetByteBuf.readInt();
@@ -45,6 +49,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(SoundEvent.REGISTRY.getId(this.sound));
+        packetByteBuf.writeEnum(this.category);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
         packetByteBuf.writeInt(this.z);
@@ -55,6 +60,11 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public SoundEvent getSound() {
         return this.sound;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public SoundCategory getCategory() {
+        return this.category;
     }
 
     @Environment(EnvType.CLIENT)

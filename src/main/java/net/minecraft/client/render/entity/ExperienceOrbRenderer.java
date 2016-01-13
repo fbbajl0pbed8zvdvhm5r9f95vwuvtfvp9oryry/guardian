@@ -22,44 +22,46 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
     }
 
     public void render(ExperienceOrbEntity experienceOrbEntity, double d, double e, double f, float g, float h) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef((float)d, (float)e, (float)f);
-        this.bindTexture(experienceOrbEntity);
-        int i = experienceOrbEntity.getSize();
-        float j = (i % 4 * 16 + 0) / 64.0F;
-        float k = (i % 4 * 16 + 16) / 64.0F;
-        float l = (i / 4 * 16 + 0) / 64.0F;
-        float m = (i / 4 * 16 + 16) / 64.0F;
-        float n = 1.0F;
-        float o = 0.5F;
-        float p = 0.25F;
-        int q = experienceOrbEntity.getLightLevel(h);
-        int r = q % 65536;
-        int s = q / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, r / 1.0F, s / 1.0F);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float t = 255.0F;
-        float u = (experienceOrbEntity.renderTicks + h) / 2.0F;
-        s = (int)((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
-        int w = 255;
-        int x = (int)((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
-        GlStateManager.translatef(0.0F, 0.1F, 0.0F);
-        GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-        float y = 0.3F;
-        GlStateManager.scalef(0.3F, 0.3F, 0.3F);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        bufferBuilder.vertex(0.0F - o, 0.0F - p, 0.0).texture(j, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-        bufferBuilder.vertex(n - o, 0.0F - p, 0.0).texture(k, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-        bufferBuilder.vertex(n - o, 1.0F - p, 0.0).texture(k, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-        bufferBuilder.vertex(0.0F - o, 1.0F - p, 0.0).texture(j, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-        tesselator.end();
-        GlStateManager.disableBlend();
-        GlStateManager.disableRescaleNormal();
-        GlStateManager.popMatrix();
-        super.render(experienceOrbEntity, d, e, f, g, h);
+        if (!this.solidRender) {
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef((float)d, (float)e, (float)f);
+            this.bindTexture(experienceOrbEntity);
+            int i = experienceOrbEntity.getSize();
+            float j = (i % 4 * 16 + 0) / 64.0F;
+            float k = (i % 4 * 16 + 16) / 64.0F;
+            float l = (i / 4 * 16 + 0) / 64.0F;
+            float m = (i / 4 * 16 + 16) / 64.0F;
+            float n = 1.0F;
+            float o = 0.5F;
+            float p = 0.25F;
+            int q = experienceOrbEntity.getLightLevel(h);
+            int r = q % 65536;
+            int s = q / 65536;
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, r, s);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            float t = 255.0F;
+            float u = (experienceOrbEntity.renderTicks + h) / 2.0F;
+            s = (int)((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
+            int w = 255;
+            int x = (int)((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
+            GlStateManager.translatef(0.0F, 0.1F, 0.0F);
+            GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            float y = 0.3F;
+            GlStateManager.scalef(0.3F, 0.3F, 0.3F);
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+            bufferBuilder.vertex(0.0F - o, 0.0F - p, 0.0).texture(j, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(n - o, 0.0F - p, 0.0).texture(k, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(n - o, 1.0F - p, 0.0).texture(k, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.0F - o, 1.0F - p, 0.0).texture(j, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            tesselator.end();
+            GlStateManager.disableBlend();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.popMatrix();
+            super.render(experienceOrbEntity, d, e, f, g, h);
+        }
     }
 
     protected Identifier getTextureLocation(ExperienceOrbEntity experienceOrbEntity) {

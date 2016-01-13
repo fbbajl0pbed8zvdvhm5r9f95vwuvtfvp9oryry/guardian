@@ -398,8 +398,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         if (entity instanceof LivingEntity) {
             double j = ((LivingEntity)entity).forwardSpeed;
             if (j > 0.0) {
-                double k = -Math.sin(entity.yaw * (float) Math.PI / 180.0F);
-                double l = Math.cos(entity.yaw * (float) Math.PI / 180.0F);
+                double k = -Math.sin(entity.yaw * (float) (Math.PI / 180.0));
+                double l = Math.cos(entity.yaw * (float) (Math.PI / 180.0));
                 double m = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
                 if (m < 0.01) {
                     this.velocityX += k * 0.1;
@@ -690,7 +690,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                             double i = entity.z - this.z;
                             Vec3d vec3d = new Vec3d(h, 0.0, i).normalize();
                             Vec3d vec3d2 = new Vec3d(
-                                    MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F)
+                                    MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)), 0.0, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0))
                                 )
                                 .normalize();
                             double j = Math.abs(vec3d.dot(vec3d2));

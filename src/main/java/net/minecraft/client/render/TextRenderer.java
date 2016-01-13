@@ -197,15 +197,15 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private float drawUnicodeGlyph(char c, boolean bl) {
-        if (this.glyphSizes[c] == 0) {
+        int i = this.glyphSizes[c] & 255;
+        if (i == 0) {
             return 0.0F;
         }
 
-        int i = c / 256;
-        this.bindFontPageTexture(i);
-        int j = this.glyphSizes[c] < 0 ? this.glyphSizes[c] & 15 : this.glyphSizes[c];
-        int k = j >>> 4;
-        int l = j & 15;
+        int j = c / 256;
+        this.bindFontPageTexture(j);
+        int k = i >>> 4;
+        int l = i & 15;
         float f = k;
         float g = l + 1;
         float h = c % 16 * 16 + f;
@@ -460,31 +460,22 @@ public class TextRenderer implements ResourceReloadListener {
     public int getWidth(char c) {
         if (c == 167) {
             return -1;
-        }
-
-        if (c == ' ') {
+        } else if (c == ' ') {
             return 4;
-        }
-
-        int i = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
-            .indexOf(c);
-        if (c > 0 && i != -1 && !this.unicode) {
-            return this.characterWidths[i];
-        }
-
-        if (this.glyphSizes[c] != 0) {
-            int j = this.glyphSizes[c] < 0 ? this.glyphSizes[c] & 15 : this.glyphSizes[c];
-            int k = j >>> 4;
-            int l = j & 15;
-            if (l > 7) {
-                l = 15;
-                k = 0;
-            }
-
-            l++;
-            return (l - k) / 2 + 1;
         } else {
-            return 0;
+            int i = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                .indexOf(c);
+            if (c > 0 && i != -1 && !this.unicode) {
+                return this.characterWidths[i];
+            } else if (this.glyphSizes[c] != 0) {
+                int j = this.glyphSizes[c] & 255;
+                int k = j >>> 4;
+                int l = j & 15;
+                l++;
+                return (l - k) / 2 + 1;
+            } else {
+                return 0;
+            }
         }
     }
 

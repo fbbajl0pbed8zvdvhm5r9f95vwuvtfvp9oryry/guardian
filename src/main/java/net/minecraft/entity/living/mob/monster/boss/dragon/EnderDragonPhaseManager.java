@@ -12,7 +12,7 @@ public class EnderDragonPhaseManager {
 
     public EnderDragonPhaseManager(EnderDragonEntity enderDragonEntity) {
         this.dragon = enderDragonEntity;
-        this.setPhase(EnderDragonPhase.HOLDING_PATTERN);
+        this.setPhase(EnderDragonPhase.HOVER);
     }
 
     public void setPhase(EnderDragonPhase<?> enderDragonPhase) {

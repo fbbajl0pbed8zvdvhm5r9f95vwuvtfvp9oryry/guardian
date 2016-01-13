@@ -56,7 +56,7 @@ public abstract class WoodenSlabBlock extends SlabBlock {
     }
 
     @Override
-    public Object getVariant(ItemStack itemStack) {
+    public Comparable<?> getVariant(ItemStack itemStack) {
         return PlanksBlock.Variant.byId(itemStack.getMetadata() & 7);
     }
 

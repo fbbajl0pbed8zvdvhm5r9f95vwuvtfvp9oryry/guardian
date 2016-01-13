@@ -24,15 +24,15 @@ public class TaigaBiome extends Biome {
     private static final GiantSpruceTreeFeature GIANT_PINE_TREE = new GiantSpruceTreeFeature(false, false);
     private static final GiantSpruceTreeFeature GIANT_SPRUCE_TREE = new GiantSpruceTreeFeature(false, true);
     private static final BlockVeinFeature MOSSY_BOULDER = new BlockVeinFeature(Blocks.MOSSY_COBBLESTONE, 0);
-    private int variant;
+    private TaigaBiome.Variant variant;
 
-    public TaigaBiome(int i, int j) {
-        super(i);
-        this.variant = j;
+    public TaigaBiome(TaigaBiome.Variant variant, Biome.Settings settings) {
+        super(settings);
+        this.variant = variant;
         this.passiveEntries.add(new Biome.SpawnEntry(WolfEntity.class, 8, 4, 4));
         this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
         this.decorator.treeAttempts = 10;
-        if (j != 1 && j != 2) {
+        if (variant != TaigaBiome.Variant.MEGA && variant != TaigaBiome.Variant.MEGA_SPRUCE) {
             this.decorator.grassAttempts = 1;
             this.decorator.mushroomAttempts = 1;
         } else {
@@ -44,8 +44,8 @@ public class TaigaBiome extends Biome {
 
     @Override
     public AbstractTreeFeature pickTree(Random random) {
-        if ((this.variant == 1 || this.variant == 2) && random.nextInt(3) == 0) {
-            return this.variant != 2 && random.nextInt(13) != 0 ? GIANT_PINE_TREE : GIANT_SPRUCE_TREE;
+        if ((this.variant == TaigaBiome.Variant.MEGA || this.variant == TaigaBiome.Variant.MEGA_SPRUCE) && random.nextInt(3) == 0) {
+            return this.variant != TaigaBiome.Variant.MEGA_SPRUCE && random.nextInt(13) != 0 ? GIANT_PINE_TREE : GIANT_SPRUCE_TREE;
         } else {
             return random.nextInt(3) == 0 ? PINE_TREE : SPRUCE_TREE;
         }
@@ -58,7 +58,7 @@ public class TaigaBiome extends Biome {
 
     @Override
     public void decorate(World world, Random random, BlockPos blockPos) {
-        if (this.variant == 1 || this.variant == 2) {
+        if (this.variant == TaigaBiome.Variant.MEGA || this.variant == TaigaBiome.Variant.MEGA_SPRUCE) {
             int i = random.nextInt(3);
 
             for (int j = 0; j < i; j++) {
@@ -83,7 +83,7 @@ public class TaigaBiome extends Biome {
 
     @Override
     public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-        if (this.variant == 1 || this.variant == 2) {
+        if (this.variant == TaigaBiome.Variant.MEGA || this.variant == TaigaBiome.Variant.MEGA_SPRUCE) {
             this.surfaceBlock = Blocks.GRASS.defaultState();
             this.subsurfaceBlock = Blocks.DIRT.defaultState();
             if (d > 1.75) {
@@ -96,16 +96,10 @@ public class TaigaBiome extends Biome {
         this.buildSurfaces(world, random, blockStateStorage, i, j, d);
     }
 
-    @Override
-    protected Biome mutate(int i) {
-        return this.id == Biome.MEGA_TAIGA.id
-            ? new TaigaBiome(i, 2)
-                .setColor(5858897, true)
-                .setName("Mega Spruce Taiga")
-                .setMutatedColor(5159473)
-                .setTemperatureAndDownfall(0.25F, 0.8F)
-                .setHeight(new Biome.Height(this.baseHeight, this.heightVariation))
-            : super.mutate(i);
+    public enum Variant {
+        NORMAL,
+        MEGA,
+        MEGA_SPRUCE;
     }
 }
 

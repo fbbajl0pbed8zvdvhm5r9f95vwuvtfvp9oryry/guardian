@@ -102,9 +102,9 @@ public class DragonEggBlock extends Block {
                             float f = (world.random.nextFloat() - 0.5F) * 0.2F;
                             float g = (world.random.nextFloat() - 0.5F) * 0.2F;
                             float h = (world.random.nextFloat() - 0.5F) * 0.2F;
-                            double e = blockPos2.getX() + (blockPos.getX() - blockPos2.getX()) * d + (world.random.nextDouble() - 0.5) * 1.0 + 0.5;
-                            double k = blockPos2.getY() + (blockPos.getY() - blockPos2.getY()) * d + world.random.nextDouble() * 1.0 - 0.5;
-                            double l = blockPos2.getZ() + (blockPos.getZ() - blockPos2.getZ()) * d + (world.random.nextDouble() - 0.5) * 1.0 + 0.5;
+                            double e = blockPos2.getX() + (blockPos.getX() - blockPos2.getX()) * d + (world.random.nextDouble() - 0.5) + 0.5;
+                            double k = blockPos2.getY() + (blockPos.getY() - blockPos2.getY()) * d + world.random.nextDouble() - 0.5;
+                            double l = blockPos2.getZ() + (blockPos.getZ() - blockPos2.getZ()) * d + (world.random.nextDouble() - 0.5) + 0.5;
                             world.addParticle(ParticleType.PORTAL, e, k, l, f, g, h);
                         }
                     } else {

@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -40,30 +41,30 @@ import net.minecraft.world.WorldView;
 
 public class StateDefinition {
     private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
-    private static final Function<Property, String> PROPERTY_TO_STRING = new Function<Property, String>() {
-        public String apply(Property property) {
+    private static final Function<Property<?>, String> PROPERTY_TO_STRING = new Function<Property<?>, String>() {
+        public String apply(Property<?> property) {
             return property == null ? "<NULL>" : property.getName();
         }
     };
     private final Block block;
-    private final ImmutableSortedMap<String, Property> properties;
+    private final ImmutableSortedMap<String, Property<?>> properties;
     private final ImmutableList<BlockState> states;
 
-    public StateDefinition(Block block, Property... propertys) {
+    public StateDefinition(Block block, Property<?>... propertys) {
         this.block = block;
-        Map<String, Property> map = Maps.newHashMap();
+        Map<String, Property<?>> map = Maps.newHashMap();
 
-        for (Property property : propertys) {
+        for (Property<?> property : propertys) {
             validateProperty(block, property);
             map.put(property.getName(), property);
         }
 
         this.properties = ImmutableSortedMap.copyOf(map);
-        Map<Map<Property, Comparable>, StateDefinition.BlockStateImpl> map2 = Maps.newLinkedHashMap();
+        Map<Map<Property<?>, Comparable<?>>, StateDefinition.BlockStateImpl> map2 = Maps.newLinkedHashMap();
         List<StateDefinition.BlockStateImpl> list = Lists.newArrayList();
 
-        for (List<Comparable> list2 : IterableBuilder.iterableIterableToListIterable(this.collectValues())) {
-            Map<Property, Comparable> map3 = MapBuilder.linkedHashMap(this.properties.values(), list2);
+        for (List<Comparable<?>> list2 : IterableBuilder.iterableIterableToListIterable(this.collectValues())) {
+            Map<Property<?>, Comparable<?>> map3 = MapBuilder.linkedHashMap(this.properties.values(), list2);
             StateDefinition.BlockStateImpl blockStateImpl = new StateDefinition.BlockStateImpl(block, ImmutableMap.copyOf(map3));
             map2.put(map3, blockStateImpl);
             list.add(blockStateImpl);
@@ -76,13 +77,13 @@ public class StateDefinition {
         this.states = ImmutableList.copyOf(list);
     }
 
-    public static String validateProperty(Block block, Property property) {
+    public static <T extends Comparable<T>> String validateProperty(Block block, Property<T> property) {
         String string = property.getName();
         if (!NAME_PATTERN.matcher(string).matches()) {
             throw new IllegalArgumentException("Block: " + block.getClass() + " has invalidly named property: " + string);
         }
 
-        for (Comparable comparable : property.values()) {
+        for (T comparable : property.values()) {
             String string2 = property.getName(comparable);
             if (!NAME_PATTERN.matcher(string2).matches()) {
                 throw new IllegalArgumentException("Block: " + block.getClass() + " has property: " + string + " with invalidly named value: " + string2);
@@ -96,11 +97,11 @@ public class StateDefinition {
         return this.states;
     }
 
-    private List<Iterable<Comparable>> collectValues() {
-        List<Iterable<Comparable>> list = Lists.newArrayList();
+    private List<Iterable<Comparable<?>>> collectValues() {
+        List<Iterable<Comparable<?>>> list = Lists.newArrayList();
 
-        for (Property property : this.properties.values()) {
-            list.add(property.values());
+        for (Property<?> property : this.properties.values()) {
+            list.add((Iterable<Comparable<?>>)property.values());
         }
 
         return list;
@@ -114,7 +115,7 @@ public class StateDefinition {
         return this.block;
     }
 
-    public Collection<Property> properties() {
+    public Collection<Property<?>> properties() {
         return this.properties.values();
     }
 
@@ -127,22 +128,22 @@ public class StateDefinition {
     }
 
     @Environment(EnvType.CLIENT)
-    public Property getProperty(String string) {
+    public Property<?> getProperty(String string) {
         return this.properties.get(string);
     }
 
     static class BlockStateImpl extends AbstractBlockState {
         private final Block block;
-        private final ImmutableMap<Property, Comparable> values;
-        private ImmutableTable<Property, Comparable, BlockState> neighbors;
+        private final ImmutableMap<Property<?>, Comparable<?>> values;
+        private ImmutableTable<Property<?>, Comparable<?>, BlockState> neighbors;
 
-        private BlockStateImpl(Block block, ImmutableMap<Property, Comparable> immutableMap) {
+        private BlockStateImpl(Block block, ImmutableMap<Property<?>, Comparable<?>> immutableMap) {
             this.block = block;
             this.values = immutableMap;
         }
 
         @Override
-        public Collection<Property> properties() {
+        public Collection<Property<?>> properties() {
             return Collections.unmodifiableCollection(this.values.keySet());
         }
 
@@ -169,7 +170,7 @@ public class StateDefinition {
         }
 
         @Override
-        public ImmutableMap<Property, Comparable> values() {
+        public ImmutableMap<Property<?>, Comparable<?>> values() {
             return this.values;
         }
 
@@ -188,16 +189,18 @@ public class StateDefinition {
             return this.values.hashCode();
         }
 
-        public void findNeighbors(Map<Map<Property, Comparable>, StateDefinition.BlockStateImpl> map) {
+        public void findNeighbors(Map<Map<Property<?>, Comparable<?>>, StateDefinition.BlockStateImpl> map) {
             if (this.neighbors != null) {
                 throw new IllegalStateException();
             }
 
-            Table<Property, Comparable, BlockState> table = HashBasedTable.create();
+            Table<Property<?>, Comparable<?>, BlockState> table = HashBasedTable.create();
 
-            for (Property<? extends Comparable> property : this.values.keySet()) {
-                for (Comparable comparable : property.values()) {
-                    if (comparable != this.values.get(property)) {
+            for (Entry<Property<?>, Comparable<?>> entry : this.values.entrySet()) {
+                Property<?> property = entry.getKey();
+
+                for (Comparable<?> comparable : property.values()) {
+                    if (comparable != entry.getValue()) {
                         table.put(property, comparable, map.get(this.getNeighborValues(property, comparable)));
                     }
                 }
@@ -206,8 +209,8 @@ public class StateDefinition {
             this.neighbors = ImmutableTable.copyOf(table);
         }
 
-        private Map<Property, Comparable> getNeighborValues(Property property, Comparable comparable) {
-            Map<Property, Comparable> map = Maps.newHashMap(this.values);
+        private Map<Property<?>, Comparable<?>> getNeighborValues(Property<?> property, Comparable<?> comparable) {
+            Map<Property<?>, Comparable<?>> map = Maps.newHashMap(this.values);
             map.put(property, comparable);
             return map;
         }

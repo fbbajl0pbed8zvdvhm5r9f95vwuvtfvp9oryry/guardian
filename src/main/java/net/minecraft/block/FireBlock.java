@@ -13,6 +13,7 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -68,6 +69,8 @@ public class FireBlock extends Block {
         Blocks.FIRE.setFlammable(Blocks.BIRCH_STAIRS, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.SPRUCE_STAIRS, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.JUNGLE_STAIRS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.ACACIA_STAIRS, 5, 20);
+        Blocks.FIRE.setFlammable(Blocks.DARK_OAK_STAIRS, 5, 20);
         Blocks.FIRE.setFlammable(Blocks.LOG, 5, 5);
         Blocks.FIRE.setFlammable(Blocks.LOG2, 5, 5);
         Blocks.FIRE.setFlammable(Blocks.LEAVES, 30, 60);
@@ -310,6 +313,7 @@ public class FireBlock extends Block {
                 blockPos.getY() + 0.5F,
                 blockPos.getZ() + 0.5F,
                 SoundEvents.BLOCK_FIRE_AMBIENT,
+                SoundCategory.BLOCKS,
                 1.0F + random.nextFloat(),
                 random.nextFloat() * 0.7F + 0.3F,
                 false

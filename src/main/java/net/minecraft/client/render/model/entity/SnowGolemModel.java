@@ -38,9 +38,9 @@ public class SnowGolemModel extends Model {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
-        this.top.rotationY = i / (180.0F / (float)Math.PI) * 0.25F;
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
+        this.top.rotationY = i * (float) (Math.PI / 180.0) * 0.25F;
         float l = MathHelper.sin(this.top.rotationY);
         float m = MathHelper.cos(this.top.rotationY);
         this.rightArm.rotationZ = 1.0F;

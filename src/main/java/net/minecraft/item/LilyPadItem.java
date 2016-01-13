@@ -1,13 +1,12 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -44,18 +43,12 @@ public class LilyPadItem extends PlantBlockItem {
                 }
 
                 playerEntity.incrementStat(Stats.itemUsed(this));
-                world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_WATERLILY_PLACE, 1.0F, 1.0F);
+                world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_WATERLILY_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
         }
 
         return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        return Blocks.LILY_PAD.getColor(Blocks.LILY_PAD.getStateFromMetadata(itemStack.getMetadata()));
     }
 }
 

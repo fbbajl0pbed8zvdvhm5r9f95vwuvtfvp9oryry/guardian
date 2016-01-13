@@ -45,17 +45,6 @@ public class SpawnEggItem extends Item {
         return string;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(readTypeFromNbt(itemStack));
-        if (spawnEggData != null) {
-            return i == 0 ? spawnEggData.baseColor : spawnEggData.spotsColor;
-        } else {
-            return 16777215;
-        }
-    }
-
     @Override
     public InteractionResult useOn(
         ItemStack itemStack,

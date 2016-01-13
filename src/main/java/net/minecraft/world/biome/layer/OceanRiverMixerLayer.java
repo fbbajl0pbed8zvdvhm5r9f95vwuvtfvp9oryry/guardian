@@ -1,6 +1,7 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 
 public class OceanRiverMixerLayer extends Layer {
@@ -27,15 +28,15 @@ public class OceanRiverMixerLayer extends Layer {
         int[] ks = IntCache.push(k * l);
 
         for (int m = 0; m < k * l; m++) {
-            if (is[m] == Biome.OCEAN.id || is[m] == Biome.DEEP_OCEAN.id) {
+            if (is[m] == Biome.getId(Biomes.OCEAN) || is[m] == Biome.getId(Biomes.DEEP_OCEAN)) {
                 ks[m] = is[m];
-            } else if (js[m] == Biome.RIVER.id) {
-                if (is[m] == Biome.ICE_PLAINS.id) {
-                    ks[m] = Biome.FROZEN_RIVER.id;
-                } else if (is[m] != Biome.MUSHROOM_ISLAND.id && is[m] != Biome.MUSHROOM_ISLAND_SHORE.id) {
+            } else if (js[m] == Biome.getId(Biomes.RIVER)) {
+                if (is[m] == Biome.getId(Biomes.ICE_FLATS)) {
+                    ks[m] = Biome.getId(Biomes.FROZEN_RIVER);
+                } else if (is[m] != Biome.getId(Biomes.MUSHROOM_ISLAND) && is[m] != Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE)) {
                     ks[m] = js[m] & 0xFF;
                 } else {
-                    ks[m] = Biome.MUSHROOM_ISLAND_SHORE.id;
+                    ks[m] = Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE);
                 }
             } else {
                 ks[m] = is[m];

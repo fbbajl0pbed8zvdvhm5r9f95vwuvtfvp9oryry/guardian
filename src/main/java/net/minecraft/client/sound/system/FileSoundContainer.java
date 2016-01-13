@@ -1,27 +1,32 @@
 package net.minecraft.client.sound.system;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.SoundContainer;
-import net.minecraft.sound.SoundEvent;
+import net.minecraft.client.sound.Sound;
 
 @Environment(EnvType.CLIENT)
-public class FileSoundContainer implements SoundContainer<SoundEvent> {
-    private final SoundEvent sound;
-    private final int weight;
+public class FileSoundContainer {
+    private final List<Sound> sounds;
+    private final boolean replacable;
+    private final String subtitle;
 
-    FileSoundContainer(SoundEvent soundEvent, int i) {
-        this.sound = soundEvent;
-        this.weight = i;
+    public FileSoundContainer(List<Sound> list, boolean bl, String string) {
+        this.sounds = list;
+        this.replacable = bl;
+        this.subtitle = string;
     }
 
-    @Override
-    public int getWeight() {
-        return this.weight;
+    public List<Sound> getSounds() {
+        return this.sounds;
     }
 
-    public SoundEvent get() {
-        return new SoundEvent(this.sound);
+    public boolean isReplacable() {
+        return this.replacable;
+    }
+
+    public String getSubtitle() {
+        return this.subtitle;
     }
 }
 

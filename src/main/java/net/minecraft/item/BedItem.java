@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -64,7 +65,9 @@ public class BedItem extends Item {
                 }
 
                 BlockSounds blockSounds = blockState2.getBlock().getSounds();
-                world.playSound(null, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                world.playSound(
+                    null, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
+                );
                 itemStack.size--;
                 return InteractionResult.SUCCESS;
             } else {

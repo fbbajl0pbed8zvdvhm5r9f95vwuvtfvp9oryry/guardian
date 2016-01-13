@@ -8,6 +8,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -36,6 +37,7 @@ public class PlaySoundCommand extends AbstractCommand {
 
         int i = 0;
         String string = strings[i++];
+        SoundCategory soundCategory = SoundCategory.byName(strings[i++]);
         ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[i++]);
         Vec3d vec3d = commandSource.getCommandSourcePos();
         double d = vec3d.x;
@@ -88,7 +90,7 @@ public class PlaySoundCommand extends AbstractCommand {
             g = j;
         }
 
-        serverPlayerEntity.networkHandler.sendPacket(new CustomSoundEventS2CPacket(string, d, e, f, (float)g, (float)h));
+        serverPlayerEntity.networkHandler.sendPacket(new CustomSoundEventS2CPacket(string, soundCategory, d, e, f, (float)g, (float)h));
         sendSuccess(commandSource, this, "commands.playsound.success", string, serverPlayerEntity.getName());
     }
 
@@ -97,9 +99,11 @@ public class PlaySoundCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, SoundEvent.REGISTRY.keySet());
         } else if (strings.length == 2) {
+            return suggestMatching(strings, SoundCategory.getNames());
+        } else if (strings.length == 3) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length > 2 && strings.length <= 5 ? suggestCoordinate(strings, 2, blockPos) : Collections.emptyList();
+            return strings.length > 3 && strings.length <= 6 ? suggestCoordinate(strings, 2, blockPos) : Collections.emptyList();
         }
     }
 

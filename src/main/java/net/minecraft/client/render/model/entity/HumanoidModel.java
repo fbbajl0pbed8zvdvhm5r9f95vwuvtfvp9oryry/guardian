@@ -98,11 +98,11 @@ public class HumanoidModel extends Model {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         boolean bl = entity instanceof LivingEntity && ((LivingEntity)entity).getFlyingTicks() > 4;
-        this.head.rotationY = i / (180.0F / (float)Math.PI);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
         if (bl) {
             this.head.rotationX = (float) (-Math.PI / 4);
         } else {
-            this.head.rotationX = j / (180.0F / (float)Math.PI);
+            this.head.rotationX = j * (float) (Math.PI / 180.0);
         }
 
         this.body.rotationY = 0.0F;
@@ -171,7 +171,7 @@ public class HumanoidModel extends Model {
             ModelPart modelPart = this.getArmModel(arm);
             ModelPart modelPart2 = this.getArmModel(arm.opposite());
             float m = this.attackAnimationProgress;
-            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(m) * (float) Math.PI * 2.0F) * 0.2F;
+            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(m) * (float) (Math.PI * 2)) * 0.2F;
             if (arm == Arm.LEFT) {
                 this.body.rotationY *= -1.0F;
             }

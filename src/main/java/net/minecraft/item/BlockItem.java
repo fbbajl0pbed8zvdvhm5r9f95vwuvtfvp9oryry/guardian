@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -60,7 +61,14 @@ public class BlockItem extends Item {
                 }
 
                 BlockSounds blockSounds = this.block.getSounds();
-                world.playSound(playerEntity, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                world.playSound(
+                    playerEntity,
+                    blockPos,
+                    blockSounds.getPlacing(),
+                    SoundCategory.BLOCKS,
+                    (blockSounds.getVolume() + 1.0F) / 2.0F,
+                    blockSounds.getPitch() * 0.8F
+                );
                 itemStack.size--;
             }
 

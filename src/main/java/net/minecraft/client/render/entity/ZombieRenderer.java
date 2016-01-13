@@ -31,7 +31,7 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
 
     public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new ZombieModel(), 0.5F, 1.0F);
-        EntityRenderLayer entityRenderLayer = this.layers.get(0);
+        EntityRenderLayer<?> entityRenderLayer = this.layers.get(0);
         this.zombieModel = this.model;
         this.zombieVillagerModel = new ZombieVillagerModel();
         this.addLayer(new ItemInHandLayer(this));

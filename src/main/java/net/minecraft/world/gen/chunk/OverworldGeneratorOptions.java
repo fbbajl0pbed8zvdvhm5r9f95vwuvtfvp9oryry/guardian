@@ -12,6 +12,7 @@ import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 public class OverworldGeneratorOptions {
     public final float coordinateScale;
@@ -652,10 +653,12 @@ public class OverworldGeneratorOptions {
                 builder.lavaLakeChance = JsonUtils.getIntegerOrDefault(jsonObject, "lavaLakeChance", builder.lavaLakeChance);
                 builder.useLavaOceans = JsonUtils.getBooleanOrDefault(jsonObject, "useLavaOceans", builder.useLavaOceans);
                 builder.fixedBiome = JsonUtils.getIntegerOrDefault(jsonObject, "fixedBiome", builder.fixedBiome);
-                if (builder.fixedBiome >= 38 || builder.fixedBiome < -1) {
+                if (builder.fixedBiome < 38 && builder.fixedBiome >= -1) {
+                    if (builder.fixedBiome >= Biome.getId(Biomes.HELL)) {
+                        builder.fixedBiome += 2;
+                    }
+                } else {
                     builder.fixedBiome = -1;
-                } else if (builder.fixedBiome >= Biome.HELL.id) {
-                    builder.fixedBiome += 2;
                 }
 
                 builder.biomeSize = JsonUtils.getIntegerOrDefault(jsonObject, "biomeSize", builder.biomeSize);

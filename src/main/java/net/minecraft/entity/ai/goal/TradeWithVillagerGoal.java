@@ -62,9 +62,9 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
                         float f = 0.3F;
                         float g = this.target.headYaw;
                         float h = this.target.pitch;
-                        itemEntity.velocityX = -MathHelper.sin(g / 180.0F * (float) Math.PI) * MathHelper.cos(h / 180.0F * (float) Math.PI) * f;
-                        itemEntity.velocityZ = MathHelper.cos(g / 180.0F * (float) Math.PI) * MathHelper.cos(h / 180.0F * (float) Math.PI) * f;
-                        itemEntity.velocityY = -MathHelper.sin(h / 180.0F * (float) Math.PI) * f + 0.1F;
+                        itemEntity.velocityX = -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(h * (float) (Math.PI / 180.0)) * f;
+                        itemEntity.velocityZ = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(h * (float) (Math.PI / 180.0)) * f;
+                        itemEntity.velocityY = -MathHelper.sin(h * (float) (Math.PI / 180.0)) * f + 0.1F;
                         itemEntity.setDefaultPickUpDelay();
                         this.target.world.addEntity(itemEntity);
                         break;

@@ -78,6 +78,7 @@ import net.minecraft.server.network.ServerItemCooldownManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -343,7 +344,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     protected void updateExploredBiomes() {
         Biome biome = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
-        String string = biome.name;
+        String string = biome.getName();
         AchievementProgress achievementProgress = this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
         if (achievementProgress == null) {
             achievementProgress = this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
@@ -358,7 +359,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
                 while (iterator2.hasNext()) {
                     Biome biome2 = iterator2.next();
-                    if (biome2.name.equals(string2)) {
+                    if (biome2.getName().equals(string2)) {
                         iterator2.remove();
                     }
                 }
@@ -376,8 +377,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource damageSource) {
-        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED));
-        if (this.world.getGameRules().getBoolean("showDeathMessages")) {
+        boolean bl = this.world.getGameRules().getBoolean("showDeathMessages");
+        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED, bl));
+        if (bl) {
             AbstractTeam abstractTeam = this.getTeam();
             if (abstractTeam == null || abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.ALWAYS) {
                 this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
@@ -388,7 +390,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
         }
 
-        if (!this.world.getGameRules().getBoolean("keepInventory")) {
+        if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
             this.inventory.dropAll();
         }
 
@@ -620,7 +622,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
                 if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
                     this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), (byte)2));
-                    this.networkHandler.sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, this.x, this.y, this.z, 1.0F, 1.0F));
+                    this.networkHandler
+                        .sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, this.x, this.y, this.z, 1.0F, 1.0F));
                     return;
                 }
             }

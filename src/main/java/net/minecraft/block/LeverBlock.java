@@ -9,6 +9,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
@@ -146,7 +147,7 @@ public class LeverBlock extends Block {
         blockState = blockState.next(POWERED);
         world.setBlockState(blockPos, blockState, 3);
         float i = blockState.get(POWERED) ? 0.6F : 0.5F;
-        world.playSound(null, blockPos, SoundEvents.BLOCK_LEVER_CLICK, 0.3F, i);
+        world.playSound(null, blockPos, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.3F, i);
         world.updateNeighbors(blockPos, this);
         Direction direction2 = blockState.get(FACING).getAttachmentDirection();
         world.updateNeighbors(blockPos.offset(direction2.getOpposite()), this);

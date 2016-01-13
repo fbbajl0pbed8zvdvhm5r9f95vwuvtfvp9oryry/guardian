@@ -67,12 +67,6 @@ public class PotionItem extends Item {
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack itemStack, int i) {
-        return i > 0 ? 16777215 : PotionUtils.getColor(PotionUtils.getPotionEffects(itemStack));
-    }
-
     @Override
     public String getName(ItemStack itemStack) {
         return I18n.translate(PotionUtils.getPotion(itemStack).getName("potion.effect."));

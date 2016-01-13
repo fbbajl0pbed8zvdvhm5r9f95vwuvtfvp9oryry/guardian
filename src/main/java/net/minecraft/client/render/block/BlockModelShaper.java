@@ -262,7 +262,7 @@ public class BlockModelShaper {
         this.register(Blocks.PUMPKIN_STEM, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
+                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
                 if (blockState.get(StemBlock.FACING) != Direction.UP) {
                     map.remove(StemBlock.AGE);
                 }
@@ -273,7 +273,7 @@ public class BlockModelShaper {
         this.register(Blocks.MELON_STEM, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
+                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
                 if (blockState.get(StemBlock.FACING) != Direction.UP) {
                     map.remove(StemBlock.AGE);
                 }
@@ -284,8 +284,8 @@ public class BlockModelShaper {
         this.register(Blocks.DIRT, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
-                String string = DirtBlock.VARIANT.getName(map.remove(DirtBlock.VARIANT));
+                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
+                String string = DirtBlock.VARIANT.getName((DirtBlock.Variant)map.remove(DirtBlock.VARIANT));
                 if (DirtBlock.Variant.PODZOL != blockState.get(DirtBlock.VARIANT)) {
                     map.remove(DirtBlock.SNOWY);
                 }
@@ -296,8 +296,8 @@ public class BlockModelShaper {
         this.register(Blocks.DOUBLE_STONE_SLAB, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
-                String string = StoneSlabBlock.VARIANT.getName(map.remove(StoneSlabBlock.VARIANT));
+                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
+                String string = StoneSlabBlock.VARIANT.getName((StoneSlabBlock.Variant)map.remove(StoneSlabBlock.VARIANT));
                 map.remove(StoneSlabBlock.SEAMLESS);
                 String string2 = blockState.get(StoneSlabBlock.SEAMLESS) ? "all" : "normal";
                 return new ModelIdentifier(string + "_double_slab", string2);
@@ -306,8 +306,8 @@ public class BlockModelShaper {
         this.register(Blocks.DOUBLE_RED_SANDSTONE_SLAB, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property, Comparable> map = Maps.newLinkedHashMap(blockState.values());
-                String string = RedSandstoneSlab.VARIANT.getName(map.remove(RedSandstoneSlab.VARIANT));
+                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
+                String string = RedSandstoneSlab.VARIANT.getName((RedSandstoneSlab.Variant)map.remove(RedSandstoneSlab.VARIANT));
                 map.remove(StoneSlabBlock.SEAMLESS);
                 String string2 = blockState.get(RedSandstoneSlab.SEAMLESS) ? "all" : "normal";
                 return new ModelIdentifier(string + "_double_slab", string2);
