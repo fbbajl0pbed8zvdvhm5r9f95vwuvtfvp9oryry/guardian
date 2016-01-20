@@ -116,25 +116,25 @@ public class EndPortalFrameBlock extends Block {
                 .with(
                     '^',
                     BlockPointer.hasState(
-                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.NORTH))
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.SOUTH))
                     )
                 )
                 .with(
                     '>',
                     BlockPointer.hasState(
-                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.EAST))
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.WEST))
                     )
                 )
                 .with(
                     'v',
                     BlockPointer.hasState(
-                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.SOUTH))
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.NORTH))
                     )
                 )
                 .with(
                     '<',
                     BlockPointer.hasState(
-                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.WEST))
+                        BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.EAST))
                     )
                 )
                 .with(' ', BlockPointer.hasState(Blocks.AIR.defaultState()))

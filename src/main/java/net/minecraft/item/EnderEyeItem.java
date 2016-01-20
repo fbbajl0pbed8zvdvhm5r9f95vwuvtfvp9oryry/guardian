@@ -64,14 +64,11 @@ public class EnderEyeItem extends Item {
         Direction direction2 = blockState.get(EndPortalFrameBlock.FACING);
         BlockPattern.Match match = EndPortalFrameBlock.getPortalPattern().find(world, blockPos);
         if (match != null) {
-            BlockPos blockPos2 = match.getTopLeftFront();
+            BlockPos blockPos2 = match.getTopLeftFront().add(-3, 0, -3);
 
             for (int n = 0; n < 3; n++) {
-                int o = 0;
-
-                while (n < 3) {
-                    world.setBlockState(blockPos2.add(n, 1, o), Blocks.BRICKS.defaultState(), 3);
-                    n++;
+                for (int o = 0; o < 3; o++) {
+                    world.setBlockState(blockPos2.add(n, 0, o), Blocks.END_PORTAL.defaultState(), 2);
                 }
             }
         }

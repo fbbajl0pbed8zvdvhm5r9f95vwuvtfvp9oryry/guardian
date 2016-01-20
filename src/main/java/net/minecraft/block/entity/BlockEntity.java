@@ -130,7 +130,7 @@ public abstract class BlockEntity {
     }
 
     public Block getBlock() {
-        if (this.block == null) {
+        if (this.block == null && this.world != null) {
             this.block = this.world.getBlockState(this.pos).getBlock();
         }
 

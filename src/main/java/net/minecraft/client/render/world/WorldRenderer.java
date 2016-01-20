@@ -804,13 +804,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             RenderChunk renderChunk5 = renderChunkInfo4.chunk;
             if (renderChunk5.isDirty() || set2.contains(renderChunk5)) {
                 this.viewChanged = true;
-                if (renderChunk5.isDirtyFromPlayer()) {
+                BlockPos blockPos4 = renderChunk5.getOrigin().add(8, 8, 8);
+                boolean bl5 = blockPos4.squaredDistanceTo(blockPos) < 768.0;
+                if (!renderChunk5.isDirtyFromPlayer() && !bl5) {
+                    this.dirtyChunks.add(renderChunk5);
+                } else {
                     this.minecraft.profiler.push("build near");
                     this.chunkRenderDispatcher.rebuildSync(renderChunk5);
                     renderChunk5.setNotDirty();
                     this.minecraft.profiler.pop();
-                } else {
-                    this.dirtyChunks.add(renderChunk5);
                 }
             }
         }

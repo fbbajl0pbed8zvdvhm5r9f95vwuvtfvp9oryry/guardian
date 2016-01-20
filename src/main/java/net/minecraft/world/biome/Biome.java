@@ -62,7 +62,7 @@ public abstract class Biome {
     protected static final BlockState ICE = Blocks.ICE.defaultState();
     protected static final BlockState WATER = Blocks.WATER.defaultState();
     public static final Set<Biome> EXPLORABLE = Sets.newHashSet();
-    public static final Id2ObjectBiMap<Identifier> MUTATED_BIOMES = new Id2ObjectBiMap<>();
+    public static final Id2ObjectBiMap<Biome> MUTATED_BIOMES = new Id2ObjectBiMap<>();
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
     protected static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
     protected static final DoublePlantFeature DOUBLE_PLANT = new DoublePlantFeature();
@@ -96,7 +96,7 @@ public abstract class Biome {
     }
 
     public static Biome getMutatedVariant(Biome biome) {
-        return REGISTRY.get(MUTATED_BIOMES.get(getId(biome)));
+        return MUTATED_BIOMES.get(getId(biome));
     }
 
     protected Biome(Biome.Settings settings) {
@@ -605,7 +605,7 @@ public abstract class Biome {
     private static void register(int i, String string, Biome biome) {
         REGISTRY.register(i, new Identifier(string), biome);
         if (biome.isMutated()) {
-            MUTATED_BIOMES.put(new Identifier(biome.parent), i);
+            MUTATED_BIOMES.put(biome, getId(REGISTRY.get(new Identifier(biome.parent))));
         }
     }
 

@@ -23,9 +23,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -42,7 +39,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     private static final DataAttribute<Integer> CUSTOM_BLOCK_OFFSET = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> CUSTOM_BLOCK_PRESENT = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.BOOLEAN);
     private boolean flipped;
-    private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{
         {{0, 0, -1}, {0, 0, 1}},
         {{-1, 0, 0}, {1, 0, 0}},
@@ -170,8 +166,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.remove();
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = new ItemStack(Items.MINECART, 1);
-            if (this.customName != null) {
-                itemStack.setHoverName(this.customName);
+            if (this.getName() != null) {
+                itemStack.setHoverName(this.getName());
             }
 
             this.dropItem(itemStack, 0.0F);
@@ -628,10 +624,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.setDisplayBlock(block == null ? Blocks.AIR.defaultState() : block.getStateFromMetadata(i));
             this.setDisplayBlockOffset(nbtCompound.getInt("DisplayOffset"));
         }
-
-        if (nbtCompound.contains("CustomName", 8) && !nbtCompound.getString("CustomName").isEmpty()) {
-            this.customName = nbtCompound.getString("CustomName");
-        }
     }
 
     @Override
@@ -643,10 +635,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             nbtCompound.putString("DisplayTile", identifier == null ? "" : identifier.toString());
             nbtCompound.putInt("DisplayData", blockState.getBlock().getMetadataFromState(blockState));
             nbtCompound.putInt("DisplayOffset", this.getDisplayBlockOffset());
-        }
-
-        if (this.customName != null && !this.customName.isEmpty()) {
-            nbtCompound.putString("CustomName", this.customName);
         }
     }
 
@@ -814,41 +802,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
     public void setHasCustomDisplayBlock(boolean bl) {
         this.getSyncedData().set(CUSTOM_BLOCK_PRESENT, bl);
-    }
-
-    @Override
-    public void setCustomName(String string) {
-        this.customName = string;
-    }
-
-    @Override
-    public String getName() {
-        return this.customName != null ? this.customName : super.getName();
-    }
-
-    @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
-    }
-
-    @Override
-    public String getCustomName() {
-        return this.customName;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        if (this.hasCustomName()) {
-            LiteralText literalText = new LiteralText(this.customName);
-            literalText.getStyle().setHoverEvent(this.getHoverEvent());
-            literalText.getStyle().setInsertion(this.getUuid().toString());
-            return literalText;
-        } else {
-            TranslatableText translatableText = new TranslatableText(this.getName());
-            translatableText.getStyle().setHoverEvent(this.getHoverEvent());
-            translatableText.getStyle().setInsertion(this.getUuid().toString());
-            return translatableText;
-        }
     }
 
     public enum Type {

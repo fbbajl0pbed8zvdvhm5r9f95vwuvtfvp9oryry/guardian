@@ -63,8 +63,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     public void update() {
-        this.updateLevels();
-        this.spreadEffects();
+        if (this.world != null) {
+            this.updateLevels();
+            this.spreadEffects();
+        }
     }
 
     private void spreadEffects() {
@@ -231,7 +233,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         this.primaryEffect = getBeaconEffect(nbtCompound.getInt("Primary"));
         this.secondaryEffect = getBeaconEffect(nbtCompound.getInt("Secondary"));
         this.levels = nbtCompound.getInt("Levels");
-        this.update();
     }
 
     @Override
