@@ -39,91 +39,93 @@ public class AchievementCommand extends AbstractCommand {
         }
 
         final Stat stat = Stats.byKey(strings[1]);
-        if (stat == null && !strings[1].equals("*")) {
-            throw new CommandException("commands.achievement.unknownAchievement", strings[1]);
-        }
-
-        final ServerPlayerEntity serverPlayerEntity = strings.length >= 3 ? parsePlayer(minecraftServer, commandSource, strings[2]) : asPlayer(commandSource);
-        boolean bl = strings[0].equalsIgnoreCase("give");
-        boolean bl2 = strings[0].equalsIgnoreCase("take");
-        if (bl || bl2) {
-            if (stat == null) {
-                if (bl) {
-                    for (AchievementStat achievementStat : Achievements.ALL) {
-                        serverPlayerEntity.incrementStat(achievementStat);
-                    }
-
-                    sendSuccess(commandSource, this, "commands.achievement.give.success.all", serverPlayerEntity.getName());
-                } else if (bl2) {
-                    for (AchievementStat achievementStat2 : Lists.reverse(Achievements.ALL)) {
-                        serverPlayerEntity.clearStat(achievementStat2);
-                    }
-
-                    sendSuccess(commandSource, this, "commands.achievement.take.success.all", serverPlayerEntity.getName());
-                }
-            } else {
-                if (stat instanceof AchievementStat) {
-                    AchievementStat achievementStat3 = (AchievementStat)stat;
+        if ((stat != null || strings[1].equals("*")) && stat.isAchievement()) {
+            final ServerPlayerEntity serverPlayerEntity = strings.length >= 3
+                ? parsePlayer(minecraftServer, commandSource, strings[2])
+                : asPlayer(commandSource);
+            boolean bl = strings[0].equalsIgnoreCase("give");
+            boolean bl2 = strings[0].equalsIgnoreCase("take");
+            if (bl || bl2) {
+                if (stat == null) {
                     if (bl) {
-                        if (serverPlayerEntity.getStats().hasAchievement(achievementStat3)) {
-                            throw new CommandException("commands.achievement.alreadyHave", serverPlayerEntity.getName(), stat.getNameForChat());
+                        for (AchievementStat achievementStat : Achievements.ALL) {
+                            serverPlayerEntity.incrementStat(achievementStat);
                         }
 
-                        List<AchievementStat> list = Lists.newArrayList();
-
-                        while (achievementStat3.parent != null && !serverPlayerEntity.getStats().hasAchievement(achievementStat3.parent)) {
-                            list.add(achievementStat3.parent);
-                            achievementStat3 = achievementStat3.parent;
-                        }
-
-                        for (AchievementStat achievementStat4 : Lists.reverse(list)) {
-                            serverPlayerEntity.incrementStat(achievementStat4);
-                        }
+                        sendSuccess(commandSource, this, "commands.achievement.give.success.all", serverPlayerEntity.getName());
                     } else if (bl2) {
-                        if (!serverPlayerEntity.getStats().hasAchievement(achievementStat3)) {
-                            throw new CommandException("commands.achievement.dontHave", serverPlayerEntity.getName(), stat.getNameForChat());
+                        for (AchievementStat achievementStat2 : Lists.reverse(Achievements.ALL)) {
+                            serverPlayerEntity.clearStat(achievementStat2);
                         }
 
-                        List<AchievementStat> list2 = Lists.newArrayList(Iterators.filter(Achievements.ALL.iterator(), new Predicate<AchievementStat>() {
-                            public boolean apply(AchievementStat achievementStat) {
-                                return serverPlayerEntity.getStats().hasAchievement(achievementStat) && achievementStat != stat;
+                        sendSuccess(commandSource, this, "commands.achievement.take.success.all", serverPlayerEntity.getName());
+                    }
+                } else {
+                    if (stat instanceof AchievementStat) {
+                        AchievementStat achievementStat3 = (AchievementStat)stat;
+                        if (bl) {
+                            if (serverPlayerEntity.getStats().hasAchievement(achievementStat3)) {
+                                throw new CommandException("commands.achievement.alreadyHave", serverPlayerEntity.getName(), stat.getNameForChat());
                             }
-                        }));
-                        List<AchievementStat> list3 = Lists.newArrayList(list2);
 
-                        for (AchievementStat achievementStat5 : list2) {
-                            AchievementStat achievementStat6 = achievementStat5;
-                            boolean bl3 = false;
+                            List<AchievementStat> list = Lists.newArrayList();
 
-                            while (achievementStat6 != null) {
-                                if (achievementStat6 == stat) {
-                                    bl3 = true;
+                            while (achievementStat3.parent != null && !serverPlayerEntity.getStats().hasAchievement(achievementStat3.parent)) {
+                                list.add(achievementStat3.parent);
+                                achievementStat3 = achievementStat3.parent;
+                            }
+
+                            for (AchievementStat achievementStat4 : Lists.reverse(list)) {
+                                serverPlayerEntity.incrementStat(achievementStat4);
+                            }
+                        } else if (bl2) {
+                            if (!serverPlayerEntity.getStats().hasAchievement(achievementStat3)) {
+                                throw new CommandException("commands.achievement.dontHave", serverPlayerEntity.getName(), stat.getNameForChat());
+                            }
+
+                            List<AchievementStat> list2 = Lists.newArrayList(Iterators.filter(Achievements.ALL.iterator(), new Predicate<AchievementStat>() {
+                                public boolean apply(AchievementStat achievementStat) {
+                                    return serverPlayerEntity.getStats().hasAchievement(achievementStat) && achievementStat != stat;
+                                }
+                            }));
+                            List<AchievementStat> list3 = Lists.newArrayList(list2);
+
+                            for (AchievementStat achievementStat5 : list2) {
+                                AchievementStat achievementStat6 = achievementStat5;
+                                boolean bl3 = false;
+
+                                while (achievementStat6 != null) {
+                                    if (achievementStat6 == stat) {
+                                        bl3 = true;
+                                    }
+
+                                    achievementStat6 = achievementStat6.parent;
                                 }
 
-                                achievementStat6 = achievementStat6.parent;
-                            }
-
-                            if (!bl3) {
-                                for (AchievementStat var24 = achievementStat5; var24 != null; var24 = var24.parent) {
-                                    list3.remove(achievementStat5);
+                                if (!bl3) {
+                                    for (AchievementStat var24 = achievementStat5; var24 != null; var24 = var24.parent) {
+                                        list3.remove(achievementStat5);
+                                    }
                                 }
                             }
-                        }
 
-                        for (AchievementStat achievementStat7 : list3) {
-                            serverPlayerEntity.clearStat(achievementStat7);
+                            for (AchievementStat achievementStat7 : list3) {
+                                serverPlayerEntity.clearStat(achievementStat7);
+                            }
                         }
                     }
-                }
 
-                if (bl) {
-                    serverPlayerEntity.incrementStat(stat);
-                    sendSuccess(commandSource, this, "commands.achievement.give.success.one", serverPlayerEntity.getName(), stat.getNameForChat());
-                } else if (bl2) {
-                    serverPlayerEntity.clearStat(stat);
-                    sendSuccess(commandSource, this, "commands.achievement.take.success.one", stat.getNameForChat(), serverPlayerEntity.getName());
+                    if (bl) {
+                        serverPlayerEntity.incrementStat(stat);
+                        sendSuccess(commandSource, this, "commands.achievement.give.success.one", serverPlayerEntity.getName(), stat.getNameForChat());
+                    } else if (bl2) {
+                        serverPlayerEntity.clearStat(stat);
+                        sendSuccess(commandSource, this, "commands.achievement.take.success.one", stat.getNameForChat(), serverPlayerEntity.getName());
+                    }
                 }
             }
+        } else {
+            throw new CommandException("commands.achievement.unknownAchievement", strings[1]);
         }
     }
 
@@ -139,7 +141,7 @@ public class AchievementCommand extends AbstractCommand {
 
         List<String> list = Lists.newArrayList();
 
-        for (Stat stat : Stats.ALL) {
+        for (Stat stat : Achievements.ALL) {
             list.add(stat.key);
         }
 

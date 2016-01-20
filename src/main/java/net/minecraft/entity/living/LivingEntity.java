@@ -766,15 +766,7 @@ public abstract class LivingEntity extends Entity {
                 this.damagedSwingDir = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI - this.yaw);
                 this.applyKnockback(entity, 0.4F, d, e);
             } else {
-                double g = 0.0;
-
-                double h;
-                for (h = 0.0; g * g + h * h < 1.0E-4; h = (Math.random() - Math.random()) * 0.01) {
-                    g = (Math.random() - Math.random()) * 0.01;
-                }
-
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
-                this.applyKnockback(null, 0.4F, g, h);
             }
         }
 

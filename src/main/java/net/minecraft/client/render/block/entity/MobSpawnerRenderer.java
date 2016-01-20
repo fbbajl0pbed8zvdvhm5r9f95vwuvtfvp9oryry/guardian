@@ -20,8 +20,12 @@ public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntit
     public static void renderDisplayEntity(MobSpawner mobSpawner, double d, double e, double f, float g) {
         Entity entity = mobSpawner.getDisplayEntity();
         if (entity != null) {
-            float h = 0.4375F;
-            h = (float)(h / (entity.width > 1.0 ? entity.width : 1.0));
+            float h = 0.53125F;
+            float i = Math.max(entity.width, entity.height);
+            if (i > 1.0) {
+                h /= i;
+            }
+
             GlStateManager.translatef(0.0F, 0.4F, 0.0F);
             GlStateManager.rotatef(
                 (float)(mobSpawner.getLastRotation() + (mobSpawner.getRotation() - mobSpawner.getLastRotation()) * g) * 10.0F, 0.0F, 1.0F, 0.0F
