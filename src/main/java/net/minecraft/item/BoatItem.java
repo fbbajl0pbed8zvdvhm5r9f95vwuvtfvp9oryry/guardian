@@ -1,12 +1,12 @@
 package net.minecraft.item;
 
 import java.util.List;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -67,32 +67,29 @@ public class BoatItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            if (world.getBlockState(blockPos).getBlock() == Blocks.SNOW_LAYER) {
-                blockPos = blockPos.down();
-            }
-
-            BoatEntity boatEntity = new BoatEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 1.0F, blockPos.getZ() + 0.5F);
-            boatEntity.setType(this.type);
-            boatEntity.yaw = ((MathHelper.floor(playerEntity.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
-            if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1)).isEmpty()) {
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            }
-
-            if (!world.isClient) {
-                world.addEntity(boatEntity);
-            }
-
-            if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
-            }
-
-            playerEntity.incrementStat(Stats.itemUsed(this));
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
-        } else {
+        if (hitResult.type != HitResult.Type.BLOCK) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
+
+        Block block = world.getBlockState(hitResult.getPos()).getBlock();
+        boolean bl2 = block == Blocks.WATER || block == Blocks.FLOWING_WATER;
+        BoatEntity boatEntity = new BoatEntity(world, hitResult.facePos.x, bl2 ? hitResult.facePos.y - 0.12 : hitResult.facePos.y, hitResult.facePos.z);
+        boatEntity.setType(this.type);
+        boatEntity.yaw = playerEntity.yaw;
+        if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1)).isEmpty()) {
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+        }
+
+        if (!world.isClient) {
+            world.addEntity(boatEntity);
+        }
+
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack.size--;
+        }
+
+        playerEntity.incrementStat(Stats.itemUsed(this));
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }
 

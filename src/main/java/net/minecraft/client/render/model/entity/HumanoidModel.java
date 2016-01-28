@@ -129,13 +129,17 @@ public class HumanoidModel extends Model {
         this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g / l;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
+        this.rightLeg.rotationZ = 0.0F;
+        this.leftLeg.rotationZ = 0.0F;
         if (this.riding) {
             this.rightArm.rotationX += (float) (-Math.PI / 5);
             this.leftArm.rotationX += (float) (-Math.PI / 5);
-            this.rightLeg.rotationX = (float) (-Math.PI * 2.0 / 5.0);
-            this.leftLeg.rotationX = (float) (-Math.PI * 2.0 / 5.0);
+            this.rightLeg.rotationX = -1.4137167F;
             this.rightLeg.rotationY = (float) (Math.PI / 10);
+            this.rightLeg.rotationZ = 0.07853982F;
+            this.leftLeg.rotationX = -1.4137167F;
             this.leftLeg.rotationY = (float) (-Math.PI / 10);
+            this.leftLeg.rotationZ = -0.07853982F;
         }
 
         this.rightArm.rotationY = 0.0F;

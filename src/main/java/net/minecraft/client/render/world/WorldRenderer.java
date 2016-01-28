@@ -509,12 +509,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 Entity entity3 = this.world.globalEntities.get(k);
                 this.renderedEntityCount++;
                 if (entity3.shouldRender(d, e, g)) {
-                    this.entityRenderDispatcher.render(entity3, f);
+                    this.entityRenderDispatcher.render(entity3, f, false);
                 }
             }
 
             this.world.profiler.swap("entities");
             List<Entity> list2 = Lists.newArrayList();
+            List<Entity> list3 = Lists.newArrayList();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
                 WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
@@ -527,13 +528,23 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                             if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
                                 && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(new BlockPos(entity4)))) {
                                 this.renderedEntityCount++;
-                                this.entityRenderDispatcher.render(entity4, f);
+                                this.entityRenderDispatcher.render(entity4, f, false);
                                 if (this.shouldRenderEntity(entity4, entity2, culler)) {
                                     list2.add(entity4);
+                                }
+
+                                if (this.entityRenderDispatcher.shouldRenderSecondPass(entity4)) {
+                                    list3.add(entity4);
                                 }
                             }
                         }
                     }
+                }
+            }
+
+            if (!list3.isEmpty()) {
+                for (Entity entity5 : list3) {
+                    this.entityRenderDispatcher.renderSecondPass(entity5, f);
                 }
             }
 
@@ -549,7 +560,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     this.entityRenderDispatcher.setSolidRender(true);
 
                     for (int l = 0; l < list2.size(); l++) {
-                        this.entityRenderDispatcher.render(list2.get(l), f);
+                        this.entityRenderDispatcher.render(list2.get(l), f, false);
                     }
 
                     this.entityRenderDispatcher.setSolidRender(false);
@@ -573,9 +584,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             Lighting.turnOn();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo2 : this.compiledChunks) {
-                List<BlockEntity> list3 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
-                if (!list3.isEmpty()) {
-                    for (BlockEntity blockEntity : list3) {
+                List<BlockEntity> list4 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
+                if (!list4.isEmpty()) {
+                    for (BlockEntity blockEntity : list4) {
                         BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, -1);
                     }
                 }
@@ -2170,6 +2181,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 break;
             case 1035:
                 this.world.playSound(blockPos, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                break;
+            case 1036:
+                this.world
+                    .playSound(blockPos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                break;
+            case 1037:
+                this.world
+                    .playSound(blockPos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2000:
                 int k = j % 3 - 1;

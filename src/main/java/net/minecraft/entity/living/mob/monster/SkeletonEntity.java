@@ -36,6 +36,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -142,7 +143,9 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     public void mobTick() {
         if (this.world.isSunny() && !this.world.isClient) {
             float f = this.getBrightness(1.0F);
-            BlockPos blockPos = new BlockPos(this.x, Math.round(this.y), this.z);
+            BlockPos blockPos = this.getMount() instanceof BoatEntity
+                ? new BlockPos(this.x, Math.round(this.y), this.z).up()
+                : new BlockPos(this.x, Math.round(this.y), this.z);
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.hasSkyAccess(blockPos)) {
                 boolean bl = true;
                 ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);

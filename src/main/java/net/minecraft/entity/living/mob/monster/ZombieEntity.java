@@ -39,6 +39,7 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -192,7 +193,9 @@ public class ZombieEntity extends MonsterEntity {
     public void mobTick() {
         if (this.world.isSunny() && !this.world.isClient && !this.isBaby()) {
             float f = this.getBrightness(1.0F);
-            BlockPos blockPos = new BlockPos(this.x, Math.round(this.y), this.z);
+            BlockPos blockPos = this.getMount() instanceof BoatEntity
+                ? new BlockPos(this.x, Math.round(this.y), this.z).up()
+                : new BlockPos(this.x, Math.round(this.y), this.z);
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.hasSkyAccess(blockPos)) {
                 boolean bl = true;
                 ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);

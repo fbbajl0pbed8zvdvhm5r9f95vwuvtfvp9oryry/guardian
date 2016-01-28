@@ -69,6 +69,8 @@ public class SoundEvent {
         register("block.gravel.step");
         register("block.iron_door.close");
         register("block.iron_door.open");
+        register("block.iron_trapdoor.close");
+        register("block.iron_trapdoor.open");
         register("block.ladder.break");
         register("block.ladder.fall");
         register("block.ladder.hit");
@@ -120,8 +122,6 @@ public class SoundEvent {
         register("block.stone_button.click_on");
         register("block.stone_pressureplate.click_off");
         register("block.stone_pressureplate.click_on");
-        register("block.trapdoor.close");
-        register("block.trapdoor.open");
         register("block.tripwire.attach");
         register("block.tripwire.click_off");
         register("block.tripwire.click_on");
@@ -139,6 +139,8 @@ public class SoundEvent {
         register("block.wood_pressureplate.click_on");
         register("block.wooden_door.close");
         register("block.wooden_door.open");
+        register("block.wooden_trapdoor.close");
+        register("block.wooden_trapdoor.open");
         register("enchant.thorns.hit");
         register("entity.armorstand.break");
         register("entity.armorstand.fall");

@@ -91,6 +91,9 @@ public abstract class CommandExecutor implements CommandSource {
     public void run(World world) {
         if (world.isClient) {
             this.successCount = 0;
+        } else if ("Searge".equalsIgnoreCase(this.command)) {
+            this.lastOutput = new LiteralText("#itzlipofutzli");
+            this.successCount = 1;
         } else {
             MinecraftServer minecraftServer = this.getServer();
             if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {

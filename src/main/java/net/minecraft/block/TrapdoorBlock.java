@@ -101,8 +101,18 @@ public class TrapdoorBlock extends Block {
 
         blockState = blockState.next(OPEN);
         world.setBlockState(blockPos, blockState, 2);
-        world.doEvent(playerEntity, blockState.get(OPEN) ? 1007 : 1013, blockPos, 0);
+        this.doWorldEvent(playerEntity, world, blockPos, blockState.get(OPEN));
         return true;
+    }
+
+    protected void doWorldEvent(PlayerEntity playerEntity, World world, BlockPos blockPos, boolean bl) {
+        if (bl) {
+            int i = this.material == Material.IRON ? 1037 : 1007;
+            world.doEvent(playerEntity, i, blockPos, 0);
+        } else {
+            int j = this.material == Material.IRON ? 1036 : 1013;
+            world.doEvent(playerEntity, j, blockPos, 0);
+        }
     }
 
     @Override
@@ -113,7 +123,7 @@ public class TrapdoorBlock extends Block {
                 boolean bl2 = blockState.get(OPEN);
                 if (bl2 != bl) {
                     world.setBlockState(blockPos, blockState.set(OPEN, bl), 2);
-                    world.doEvent(null, bl ? 1007 : 1013, blockPos, 0);
+                    this.doWorldEvent(null, world, blockPos, bl);
                 }
             }
         }

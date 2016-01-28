@@ -802,7 +802,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public boolean isTameable() {
+    public boolean isTameable(PlayerEntity playerEntity) {
         return false;
     }
 

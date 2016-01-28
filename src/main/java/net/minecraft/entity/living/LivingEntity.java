@@ -47,6 +47,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
@@ -1196,46 +1197,60 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void dismountRider(Entity entity) {
-        double d = entity.x;
-        double e = entity.getShape().minY + entity.height;
-        double f = entity.z;
-        int i = 1;
-        Direction direction = entity.getMovementDirection();
-        Direction direction2 = direction.clockwiseY();
-        int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
-        double g = Math.floor(this.x) + 0.5;
-        double h = Math.floor(this.z) + 0.5;
-        double j = this.getShape().maxX - this.getShape().minX;
-        double k = this.getShape().maxZ - this.getShape().minZ;
-        Box box = new Box(g - j / 2.0, this.getShape().minY, h - k / 2.0, g + j / 2.0, this.getShape().maxY, h + k / 2.0);
-
-        for (int[] ks : is) {
-            double n = direction.getOffsetX() * ks[0] + direction2.getOffsetX() * ks[1];
-            double o = direction.getOffsetZ() * ks[0] + direction2.getOffsetZ() * ks[1];
-            double p = g + n;
-            double q = h + o;
-            Box box2 = box.moved(n, 1.0, o);
-            if (this.world.getBlockCollisions(box2).isEmpty()) {
-                if (this.world.getBlockState(new BlockPos(p, this.y, q)).isFullBlock()) {
-                    this.teleport(p, this.y + 1.0, q);
-                    return;
+        if (entity instanceof BoatEntity) {
+            double d = this.width / 2.0F + entity.width / 2.0F + 0.4;
+            float f = -MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float g = -MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+            double e = Math.abs(f) > Math.abs(g) ? d / Math.abs(f) : d / Math.abs(g);
+            double h = this.x + f * e;
+            double i = this.z + g * e;
+            this.setPosition(h, entity.y + entity.height + 0.001, i);
+            if (this.world.getCollisions(this.getShape())) {
+                this.setPosition(h, entity.y + entity.height + 1.001, i);
+                if (this.world.getCollisions(this.getShape())) {
+                    this.setPosition(entity.x, entity.y + this.height + 0.001, entity.z);
                 }
-
-                BlockPos blockPos = new BlockPos(p, this.y - 1.0, q);
-                if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getMaterial() == Material.WATER) {
-                    d = p;
-                    e = this.y + 1.0;
-                    f = q;
-                }
-            } else if (this.world.getBlockCollisions(box2.moved(0.0, 1.0, 0.0)).isEmpty()
-                && this.world.getBlockState(new BlockPos(p, this.y + 1.0, q)).isFullBlock()) {
-                d = p;
-                e = this.y + 2.0;
-                f = q;
             }
-        }
+        } else {
+            double j = entity.x;
+            double k = entity.getShape().minY + entity.height;
+            double l = entity.z;
+            Direction direction = entity.getMovementDirection();
+            Direction direction2 = direction.clockwiseY();
+            int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
+            double m = Math.floor(this.x) + 0.5;
+            double n = Math.floor(this.z) + 0.5;
+            double o = this.getShape().maxX - this.getShape().minX;
+            double p = this.getShape().maxZ - this.getShape().minZ;
+            Box box = new Box(m - o / 2.0, this.getShape().minY, n - p / 2.0, m + o / 2.0, this.getShape().maxY, n + p / 2.0);
 
-        this.teleport(d, e, f);
+            for (int[] ks : is) {
+                double s = direction.getOffsetX() * ks[0] + direction2.getOffsetX() * ks[1];
+                double t = direction.getOffsetZ() * ks[0] + direction2.getOffsetZ() * ks[1];
+                double u = m + s;
+                double v = n + t;
+                Box box2 = box.moved(s, 1.0, t);
+                if (!this.world.getCollisions(box2)) {
+                    if (this.world.getBlockState(new BlockPos(u, this.y, v)).isFullBlock()) {
+                        this.teleport(u, this.y + 1.0, v);
+                        return;
+                    }
+
+                    BlockPos blockPos = new BlockPos(u, this.y - 1.0, v);
+                    if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getMaterial() == Material.WATER) {
+                        j = u;
+                        k = this.y + 1.0;
+                        l = v;
+                    }
+                } else if (!this.world.getCollisions(box2.moved(0.0, 1.0, 0.0)) && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()) {
+                    j = u;
+                    k = this.y + 2.0;
+                    l = v;
+                }
+            }
+
+            this.teleport(j, k, l);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1487,23 +1502,23 @@ public abstract class LivingEntity extends Entity {
                         continue;
                 }
 
-                ItemStack itemStack4 = this.getEquipment(equipmentSlot);
-                if (!ItemStack.matches(itemStack4, itemStack)) {
-                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack4));
+                ItemStack itemStack2 = this.getEquipment(equipmentSlot);
+                if (!ItemStack.matches(itemStack2, itemStack)) {
+                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack2));
                     if (itemStack != null) {
                         this.getAttributes().removeModifiers(itemStack.getAttributeModifiers(equipmentSlot));
                     }
 
-                    if (itemStack4 != null) {
-                        this.getAttributes().addModifiers(itemStack4.getAttributeModifiers(equipmentSlot));
+                    if (itemStack2 != null) {
+                        this.getAttributes().addModifiers(itemStack2.getAttributeModifiers(equipmentSlot));
                     }
 
                     switch (equipmentSlot.getType()) {
                         case HAND:
-                            this.itemsInHands[equipmentSlot.getId()] = itemStack4 == null ? null : itemStack4.copy();
+                            this.itemsInHands[equipmentSlot.getId()] = itemStack2 == null ? null : itemStack2.copy();
                             break;
                         case ARMOR:
-                            this.armor[equipmentSlot.getId()] = itemStack4 == null ? null : itemStack4.copy();
+                            this.armor[equipmentSlot.getId()] = itemStack2 == null ? null : itemStack2.copy();
                     }
                 }
             }

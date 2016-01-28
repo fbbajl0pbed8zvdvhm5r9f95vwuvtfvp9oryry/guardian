@@ -334,5 +334,12 @@ public abstract class EntityRenderer<T extends Entity> {
     public EntityRenderDispatcher getDispatcher() {
         return this.dispatcher;
     }
+
+    public boolean hasSecondPass() {
+        return false;
+    }
+
+    public void renderSecondPass(T entity, double d, double e, double f, float g, float h) {
+    }
 }
 

@@ -36,6 +36,7 @@ import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
@@ -82,6 +83,7 @@ public abstract class Entity implements CommandSource {
     private int networkId;
     public boolean blocksBuilding;
     private final List<Entity> passengers;
+    protected int boardingCooldown;
     private Entity mount;
     public boolean teleporting;
     public World world;
@@ -134,8 +136,6 @@ public abstract class Entity implements CommandSource {
     private static final DataAttribute<String> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.STRING);
     private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> SILENT = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
-    private double ridingEntityPitchDelta;
-    private double ridingEntityYawDelta;
     public boolean inChunk;
     public int chunkX;
     public int chunkY;
@@ -314,6 +314,10 @@ public abstract class Entity implements CommandSource {
         this.world.profiler.push("entityBaseTick");
         if (this.isRiding() && this.getMount().removed) {
             this.stopRiding();
+        }
+
+        if (this.boardingCooldown > 0) {
+            this.boardingCooldown--;
         }
 
         this.lastWalkDistance = this.walkDistance;
@@ -843,7 +847,9 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean checkWaterCollisions() {
-        if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Material.WATER, this)) {
+        if (this.getMount() instanceof BoatEntity) {
+            this.inWater = false;
+        } else if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Material.WATER, this)) {
             if (!this.inWater && !this.firstTick) {
                 this.doSplashEffect();
             }
@@ -917,16 +923,20 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean isSubmergedIn(Material material) {
-        double d = this.y + this.getEyeHeight();
-        BlockPos blockPos = new BlockPos(this.x, d, this.z);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        if (blockState.getMaterial() == material) {
-            float f = LiquidBlock.getHeightLoss(blockState.getBlock().getMetadataFromState(blockState)) - 0.11111111F;
-            float g = blockPos.getY() + 1 - f;
-            boolean bl = d < g;
-            return !bl && this instanceof PlayerEntity ? false : bl;
-        } else {
+        if (this.getMount() instanceof BoatEntity) {
             return false;
+        } else {
+            double d = this.y + this.getEyeHeight();
+            BlockPos blockPos = new BlockPos(this.x, d, this.z);
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.getMaterial() == material) {
+                float f = LiquidBlock.getHeightLoss(blockState.getBlock().getMetadataFromState(blockState)) - 0.11111111F;
+                float g = blockPos.getY() + 1 - f;
+                boolean bl = d < g;
+                return !bl && this instanceof PlayerEntity ? false : bl;
+            } else {
+                return false;
+            }
         }
     }
 
@@ -1420,7 +1430,8 @@ public abstract class Entity implements CommandSource {
     }
 
     public void rideTick() {
-        if (this.isRiding() && this.getMount().removed) {
+        Entity entity = this.getMount();
+        if (this.isRiding() && entity.removed) {
             this.stopRiding();
         } else {
             this.velocityX = 0.0;
@@ -1428,47 +1439,7 @@ public abstract class Entity implements CommandSource {
             this.velocityZ = 0.0;
             this.tick();
             if (this.isRiding()) {
-                this.getMount().updateRiderPositon(this);
-                this.ridingEntityYawDelta = this.ridingEntityYawDelta + (this.getMount().yaw - this.getMount().lastYaw);
-                this.ridingEntityPitchDelta = this.ridingEntityPitchDelta + (this.getMount().pitch - this.getMount().lastPitch);
-
-                while (this.ridingEntityYawDelta >= 180.0) {
-                    this.ridingEntityYawDelta -= 360.0;
-                }
-
-                while (this.ridingEntityYawDelta < -180.0) {
-                    this.ridingEntityYawDelta += 360.0;
-                }
-
-                while (this.ridingEntityPitchDelta >= 180.0) {
-                    this.ridingEntityPitchDelta -= 360.0;
-                }
-
-                while (this.ridingEntityPitchDelta < -180.0) {
-                    this.ridingEntityPitchDelta += 360.0;
-                }
-
-                double d = this.ridingEntityYawDelta * 0.5;
-                double e = this.ridingEntityPitchDelta * 0.5;
-                float f = 10.0F;
-                if (d > f) {
-                    d = f;
-                }
-
-                if (d < -f) {
-                    d = -f;
-                }
-
-                if (e > f) {
-                    e = f;
-                }
-
-                if (e < -f) {
-                    e = -f;
-                }
-
-                this.ridingEntityYawDelta -= d;
-                this.ridingEntityPitchDelta -= e;
+                entity.updateRiderPositon(this);
             }
         }
     }
@@ -1503,8 +1474,6 @@ public abstract class Entity implements CommandSource {
 
             this.mount = entity;
             this.mount.addPassenger(this);
-            this.ridingEntityPitchDelta = 0.0;
-            this.ridingEntityYawDelta = 0.0;
             return true;
         } else {
             return false;
@@ -1512,7 +1481,7 @@ public abstract class Entity implements CommandSource {
     }
 
     protected boolean canRide(Entity entity) {
-        return true;
+        return this.boardingCooldown <= 0;
     }
 
     public void yeetPassengers() {
@@ -1534,7 +1503,6 @@ public abstract class Entity implements CommandSource {
             throw new IllegalStateException("Use x.startRiding(y), not y.addPassenger(x)");
         }
 
-        LOGGER.debug("Mounted " + entity + " to " + this);
         if (!this.world.isClient && entity instanceof PlayerEntity && !(this.getControllingPassenger() instanceof PlayerEntity)) {
             this.passengers.add(0, entity);
         } else {
@@ -1547,8 +1515,8 @@ public abstract class Entity implements CommandSource {
             throw new IllegalStateException("Use x.stopRiding(y), not y.removePassenger(x)");
         }
 
-        LOGGER.debug("Removed " + entity + " from " + this);
         this.passengers.remove(entity);
+        entity.boardingCooldown = 60;
     }
 
     protected boolean canAddPassenger(Entity entity) {

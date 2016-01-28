@@ -49,7 +49,7 @@ public class EntityPickupParticle extends Particle {
         r -= lerpCameraY;
         s -= lerpCameraZ;
         GlStateManager.enableLighting();
-        this.entityRenderDispatcher.render(this.entity, (float)q, (float)r, (float)s, this.entity.yaw, f);
+        this.entityRenderDispatcher.render(this.entity, q, r, s, this.entity.yaw, f, false);
     }
 
     @Override

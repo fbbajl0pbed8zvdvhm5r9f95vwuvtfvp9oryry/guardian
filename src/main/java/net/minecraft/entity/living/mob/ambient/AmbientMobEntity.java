@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.ambient;
 
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class AmbientMobEntity extends MobEntity implements SpawnableEntity {
@@ -10,7 +11,7 @@ public abstract class AmbientMobEntity extends MobEntity implements SpawnableEnt
     }
 
     @Override
-    public boolean isTameable() {
+    public boolean isTameable(PlayerEntity playerEntity) {
         return false;
     }
 }

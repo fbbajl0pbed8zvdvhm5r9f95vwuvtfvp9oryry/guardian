@@ -27,7 +27,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
-import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -120,6 +119,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (entity instanceof MinecartEntity) {
             this.minecraft.getSoundManager().play(new MinecartWithPlayerSoundInstance(this, (MinecartEntity)entity));
+        }
+
+        if (entity instanceof BoatEntity) {
+            this.lastYaw = entity.yaw;
+            this.yaw = entity.yaw;
+            this.setHeadYaw(entity.yaw);
         }
 
         return true;
@@ -740,8 +745,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.rowing = false;
         if (this.getMount() instanceof BoatEntity) {
             BoatEntity boatEntity = (BoatEntity)this.getMount();
-            this.rowing = this.rowing | boatEntity.m_0881437(Arm.LEFT, this.input.left);
-            this.rowing = this.rowing | boatEntity.m_0881437(Arm.RIGHT, this.input.right);
+            boatEntity.setInput(this.input.left, this.input.right, this.input.forward, this.input.backward);
+            this.rowing = this.rowing | (this.input.left || this.input.right || this.input.forward || this.input.backward);
         }
     }
 

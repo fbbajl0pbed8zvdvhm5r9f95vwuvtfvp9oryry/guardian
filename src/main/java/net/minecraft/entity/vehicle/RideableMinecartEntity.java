@@ -16,6 +16,10 @@ public class RideableMinecartEntity extends MinecartEntity {
 
     @Override
     public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+        if (playerEntity.isSneaking()) {
+            return false;
+        }
+
         if (this.hasPassengers()) {
             return true;
         }

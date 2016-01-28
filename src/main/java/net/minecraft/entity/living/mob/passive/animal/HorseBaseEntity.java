@@ -224,8 +224,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    public boolean isTameable() {
-        return !this.getType().isUndead() && super.isTameable();
+    public boolean isTameable(PlayerEntity playerEntity) {
+        return !this.getType().isUndead() && super.isTameable(playerEntity);
     }
 
     @Override

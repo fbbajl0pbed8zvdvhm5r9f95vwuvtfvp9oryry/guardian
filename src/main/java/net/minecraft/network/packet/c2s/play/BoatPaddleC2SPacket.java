@@ -6,38 +6,38 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class BoatPaddleC2SPacket implements Packet<ServerPlayPacketHandler> {
-    private float left;
-    private float right;
+    private boolean left;
+    private boolean right;
 
     public BoatPaddleC2SPacket() {
     }
 
-    public BoatPaddleC2SPacket(float f, float g) {
-        this.left = f;
-        this.right = g;
+    public BoatPaddleC2SPacket(boolean bl, boolean bl2) {
+        this.left = bl;
+        this.right = bl2;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.left = packetByteBuf.readFloat();
-        this.right = packetByteBuf.readFloat();
+        this.left = packetByteBuf.readBoolean();
+        this.right = packetByteBuf.readBoolean();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeFloat(this.left);
-        packetByteBuf.writeFloat(this.right);
+        packetByteBuf.writeBoolean(this.left);
+        packetByteBuf.writeBoolean(this.right);
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
         serverPlayPacketHandler.handleBoatPaddle(this);
     }
 
-    public float getLeft() {
+    public boolean getLeft() {
         return this.left;
     }
 
-    public float getRight() {
+    public boolean getRight() {
         return this.right;
     }
 }

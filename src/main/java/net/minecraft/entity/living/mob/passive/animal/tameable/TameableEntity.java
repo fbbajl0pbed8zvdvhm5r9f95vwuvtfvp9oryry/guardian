@@ -12,6 +12,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -73,6 +74,11 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         }
 
         this.setSitting(nbtCompound.getBoolean("Sitting"));
+    }
+
+    @Override
+    public boolean isTameable(PlayerEntity playerEntity) {
+        return this.isTamed() && this.isOwner(playerEntity);
     }
 
     protected void addTamingParticles(boolean bl) {

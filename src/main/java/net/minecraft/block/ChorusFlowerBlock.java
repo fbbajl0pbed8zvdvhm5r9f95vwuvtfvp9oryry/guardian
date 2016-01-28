@@ -38,7 +38,7 @@ public class ChorusFlowerBlock extends Block {
             world.breakBlock(blockPos, true);
         } else {
             BlockPos blockPos2 = blockPos.up();
-            if (world.isAir(blockPos2)) {
+            if (world.isAir(blockPos2) && blockPos2.getY() < 256) {
                 int i = blockState.get(AGE);
                 if (i < 5 && random.nextInt(1) == 0) {
                     boolean bl = false;

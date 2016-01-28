@@ -273,8 +273,8 @@ public class EntityRenderDispatcher {
         return this.renderHitboxes;
     }
 
-    public boolean render(Entity entity, float f) {
-        return this.render(entity, f, false);
+    public boolean shouldRenderSecondPass(Entity entity) {
+        return this.getRenderer(entity).hasSecondPass();
     }
 
     public boolean shouldRender(Entity entity, Culler culler, double d, double e, double f) {
@@ -282,7 +282,7 @@ public class EntityRenderDispatcher {
         return entityRenderer != null && entityRenderer.shouldRender(entity, culler, d, e, f);
     }
 
-    public boolean render(Entity entity, float f, boolean bl) {
+    public void render(Entity entity, float f, boolean bl) {
         if (entity.ticks == 0) {
             entity.prevX = entity.x;
             entity.prevY = entity.y;
@@ -302,14 +302,10 @@ public class EntityRenderDispatcher {
         int k = i / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        return this.render(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f, bl);
+        this.render(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f, bl);
     }
 
-    public boolean render(Entity entity, double d, double e, double f, float g, float h) {
-        return this.render(entity, d, e, f, g, h, false);
-    }
-
-    public boolean render(Entity entity, double d, double e, double f, float g, float h, boolean bl) {
+    public void render(Entity entity, double d, double e, double f, float g, float h, boolean bl) {
         EntityRenderer<Entity> entityRenderer = null;
 
         try {
@@ -337,11 +333,7 @@ public class EntityRenderDispatcher {
                         throw new CrashException(CrashReport.of(throwable3, "Rendering entity hitbox in world"));
                     }
                 }
-            } else if (this.textureManager != null) {
-                return false;
             }
-
-            return true;
         } catch (Throwable throwable4) {
             CrashReport crashReport = CrashReport.of(throwable4, "Rendering entity in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being rendered");
@@ -352,6 +344,32 @@ public class EntityRenderDispatcher {
             crashReportCategory2.add("Rotation", g);
             crashReportCategory2.add("Delta", h);
             throw new CrashException(crashReport);
+        }
+    }
+
+    public void renderSecondPass(Entity entity, float f) {
+        if (entity.ticks == 0) {
+            entity.prevX = entity.x;
+            entity.prevY = entity.y;
+            entity.prevZ = entity.z;
+        }
+
+        double d = entity.prevX + (entity.x - entity.prevX) * f;
+        double e = entity.prevY + (entity.y - entity.prevY) * f;
+        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
+        float h = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
+        int i = entity.getLightLevel(f);
+        if (entity.isOnFire()) {
+            i = 15728880;
+        }
+
+        int j = i % 65536;
+        int k = i / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        EntityRenderer<Entity> entityRenderer = this.getRenderer(entity);
+        if (entityRenderer != null && this.textureManager != null) {
+            entityRenderer.renderSecondPass(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f);
         }
     }
 

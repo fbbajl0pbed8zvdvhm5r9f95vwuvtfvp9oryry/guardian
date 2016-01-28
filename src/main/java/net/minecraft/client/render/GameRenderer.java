@@ -949,7 +949,8 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void takeScreenshotForServerIcon() {
-        if ((this.minecraft.worldRenderer.countRenderedChunks() > 10 || this.minecraft.worldRenderer.hasRenderedAllChunks())
+        if (this.minecraft.worldRenderer.countRenderedChunks() > 10
+            && this.minecraft.worldRenderer.hasRenderedAllChunks()
             && !this.minecraft.getServer().hasIcon()) {
             BufferedImage bufferedImage = Screenshot.take(this.minecraft.width, this.minecraft.height, this.minecraft.getRenderTarget());
             int i = bufferedImage.getWidth();
@@ -1101,25 +1102,15 @@ public class GameRenderer implements ResourceReloadListener {
             worldRenderer.renderEntities(entity, culler, f);
             Lighting.turnOff();
             this.disableLightMap();
-            GlStateManager.matrixMode(5888);
-            GlStateManager.popMatrix();
-            GlStateManager.pushMatrix();
-            if (this.minecraft.crosshairTarget != null && entity.isSubmergedIn(Material.WATER) && bl) {
-                PlayerEntity playerEntity = (PlayerEntity)entity;
-                GlStateManager.disableAlphaTest();
-                this.minecraft.profiler.swap("outline");
-                worldRenderer.renderBlockOutline(playerEntity, this.minecraft.crosshairTarget, 0, f);
-                GlStateManager.enableAlphaTest();
-            }
         }
 
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
         if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Material.WATER)) {
-            PlayerEntity playerEntity2 = (PlayerEntity)entity;
+            PlayerEntity playerEntity = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");
-            worldRenderer.renderBlockOutline(playerEntity2, this.minecraft.crosshairTarget, 0, f);
+            worldRenderer.renderBlockOutline(playerEntity, this.minecraft.crosshairTarget, 0, f);
             GlStateManager.enableAlphaTest();
         }
 

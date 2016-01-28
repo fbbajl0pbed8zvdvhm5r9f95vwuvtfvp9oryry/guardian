@@ -176,6 +176,10 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
         if (this.isRiding()) {
             blockPos = null;
+            float f = this.getMount().yaw;
+            this.yaw = f;
+            this.bodyYaw = f;
+            this.lastBodyYaw = f;
             this.teleportLerpTimer = 0;
         } else if (!this.world.isClient) {
             BlockState blockState = this.world.getBlockState(blockPos);
@@ -217,12 +221,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             }
         }
 
-        float f = this.getPeekAmount() * 0.01F;
+        float g = this.getPeekAmount() * 0.01F;
         this.prevOpenProgress = this.openProgress;
-        if (this.openProgress > f) {
-            this.openProgress = MathHelper.clamp(this.openProgress - 0.05F, f, 1.0F);
-        } else if (this.openProgress < f) {
-            this.openProgress = MathHelper.clamp(this.openProgress + 0.05F, 0.0F, f);
+        if (this.openProgress > g) {
+            this.openProgress = MathHelper.clamp(this.openProgress - 0.05F, g, 1.0F);
+        } else if (this.openProgress < g) {
+            this.openProgress = MathHelper.clamp(this.openProgress + 0.05F, 0.0F, g);
         }
 
         if (blockPos != null) {
@@ -239,44 +243,44 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.prevZ = this.lastZ = this.z = blockPos.getZ() + 0.5;
             double d = 0.5 - MathHelper.sin((0.5F + this.openProgress) * (float) Math.PI) * 0.5;
             double e = 0.5 - MathHelper.sin((0.5F + this.prevOpenProgress) * (float) Math.PI) * 0.5;
-            double g = d - e;
-            double h = 0.0;
+            double h = d - e;
             double k = 0.0;
             double l = 0.0;
+            double m = 0.0;
             Direction direction4 = this.getAttachedFace();
             switch (direction4) {
                 case DOWN:
                 default:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0 + d, this.z + 0.5));
-                    k = g;
+                    l = h;
                     break;
                 case UP:
                     this.setShape(new Box(this.x - 0.5, this.y - d, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    k = -g;
+                    l = -h;
                     break;
                 case NORTH:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5 + d));
-                    l = g;
+                    m = h;
                     break;
                 case SOUTH:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5 - d, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    l = -g;
+                    m = -h;
                     break;
                 case WEST:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5 + d, this.y + 1.0, this.z + 0.5));
-                    h = g;
+                    k = h;
                     break;
                 case EAST:
                     this.setShape(new Box(this.x - 0.5 - d, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    h = -g;
+                    k = -h;
             }
 
-            if (g > 0.0) {
+            if (h > 0.0) {
                 List<Entity> list = this.world.getEntities(this, this.getShape());
                 if (!list.isEmpty()) {
                     for (Entity entity : list) {
                         if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
-                            entity.move(h, k, l);
+                            entity.move(k, l, m);
                         }
                     }
                 }

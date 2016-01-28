@@ -117,17 +117,17 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
         for (Sound sound : fileSoundContainer.getSounds()) {
             final Identifier identifier2 = sound.getLocation();
-            SoundContainer<Sound> soundContainer2;
+            SoundContainer<Sound> soundContainer;
             switch (sound.getType()) {
                 case FILE:
                     if (!this.load(sound, identifier)) {
                         continue;
                     }
 
-                    soundContainer2 = sound;
+                    soundContainer = sound;
                     break;
                 case SOUND_EVENT:
-                    soundContainer2 = new SoundContainer<Sound>() {
+                    soundContainer = new SoundContainer<Sound>() {
                         @Override
                         public int getWeight() {
                             SoundPool soundPoolx = SoundManager.this.registry.get(identifier2);
@@ -144,7 +144,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                     throw new IllegalStateException("Unknown SoundEventRegistration type: " + sound.getType());
             }
 
-            soundPool.add(soundContainer2);
+            soundPool.add(soundContainer);
         }
     }
 

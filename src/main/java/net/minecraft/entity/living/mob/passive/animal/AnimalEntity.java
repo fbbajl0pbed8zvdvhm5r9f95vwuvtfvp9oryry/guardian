@@ -84,6 +84,11 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
+    public double getRideHeight() {
+        return 0.29;
+    }
+
+    @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.inLoveTimer = nbtCompound.getInt("InLove");

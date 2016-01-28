@@ -32,8 +32,12 @@ public class RealmsScreenProxy extends Screen {
         super.drawCenteredString(this.textRenderer, string, i, j, k);
     }
 
-    public void drawString(String string, int i, int j, int k) {
-        super.drawString(this.textRenderer, string, i, j, k);
+    public void drawString(String string, int i, int j, int k, boolean bl) {
+        if (bl) {
+            super.drawString(this.textRenderer, string, i, j, k);
+        } else {
+            this.textRenderer.draw(string, i, j, k);
+        }
     }
 
     @Override
