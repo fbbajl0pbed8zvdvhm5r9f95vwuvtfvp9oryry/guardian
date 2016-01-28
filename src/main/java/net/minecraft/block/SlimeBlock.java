@@ -6,6 +6,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -38,6 +39,9 @@ public class SlimeBlock extends TransparentBlock {
             super.beforeCollision(world, entity);
         } else if (entity.velocityY < 0.0) {
             entity.velocityY = -entity.velocityY;
+            if (!(entity instanceof LivingEntity)) {
+                entity.velocityY *= 0.8;
+            }
         }
     }
 

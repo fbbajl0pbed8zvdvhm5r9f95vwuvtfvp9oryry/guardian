@@ -53,7 +53,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 double d = 0.0;
                 double e = 0.0;
                 double v = 0.0;
-                this.parent.getDispatcher().render(entity, d, e, v, 0.0F, h);
+                this.parent.getDispatcher().render(entity, d, e, v, 0.0F, h, false);
                 GlStateManager.popMatrix();
             }
 

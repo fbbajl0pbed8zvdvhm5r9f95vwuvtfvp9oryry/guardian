@@ -183,13 +183,12 @@ public enum Direction implements StringSerializable {
         return byIdHorizontal(MathHelper.floor(d / 90.0 + 0.5) & 3);
     }
 
-    public static Direction pick(Random random) {
-        return values()[random.nextInt(values().length)];
+    public float getRotation() {
+        return (this.idHorizontal & 3) * 90;
     }
 
-    @Override
-    public String toString() {
-        return this.key;
+    public static Direction pick(Random random) {
+        return values()[random.nextInt(values().length)];
     }
 
     @Environment(EnvType.CLIENT)
@@ -209,6 +208,11 @@ public enum Direction implements StringSerializable {
     }
 
     @Override
+    public String toString() {
+        return this.key;
+    }
+
+    @Override
     public String serializeToString() {
         return this.key;
     }
@@ -223,11 +227,6 @@ public enum Direction implements StringSerializable {
         throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3i getNormal() {
-        return this.normal;
-    }
-
     static {
         for (Direction direction : values()) {
             ALL[direction.id] = direction;
@@ -237,6 +236,11 @@ public enum Direction implements StringSerializable {
 
             BY_KEY.put(direction.getKey().toLowerCase(), direction);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getNormal() {
+        return this.normal;
     }
 
     public enum Axis implements Predicate<Direction>, StringSerializable {

@@ -87,7 +87,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         entityRenderDispatcher.setCameraYaw(180.0F);
         entityRenderDispatcher.setRenderShadow(false);
-        entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F);
+        entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F, false);
         entityRenderDispatcher.setRenderShadow(true);
         livingEntity.bodyYaw = h;
         livingEntity.yaw = l;

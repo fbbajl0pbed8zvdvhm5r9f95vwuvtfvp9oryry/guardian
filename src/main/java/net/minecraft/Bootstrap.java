@@ -508,6 +508,7 @@ public class Bootstrap {
 
             BoatEntity boatEntity = new BoatEntity(world, d, e + g, f);
             boatEntity.setType(this.type);
+            boatEntity.yaw = direction.getOpposite().getRotation();
             world.addEntity(boatEntity);
             itemStack.split(1);
             return itemStack;

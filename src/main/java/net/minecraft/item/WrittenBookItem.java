@@ -93,15 +93,15 @@ public class WrittenBookItem extends Item {
                     for (int i = 0; i < nbtList.size(); i++) {
                         String string = nbtList.getString(i);
 
-                        Text text2;
+                        Text text;
                         try {
-                            text2 = Text.Serializer.fromJsonLenient(string);
-                            text2 = TextUtils.updateForEntity(playerEntity, text2, playerEntity);
+                            text = Text.Serializer.fromJsonLenient(string);
+                            text = TextUtils.updateForEntity(playerEntity, text, playerEntity);
                         } catch (Exception exception) {
-                            text2 = new LiteralText(string);
+                            text = new LiteralText(string);
                         }
 
-                        nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text2)));
+                        nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text)));
                     }
 
                     nbtCompound.put("pages", nbtList);

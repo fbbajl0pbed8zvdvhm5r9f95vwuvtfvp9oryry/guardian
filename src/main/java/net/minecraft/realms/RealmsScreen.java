@@ -44,7 +44,11 @@ public class RealmsScreen {
     }
 
     public void drawString(String string, int i, int j, int k) {
-        this.proxy.drawString(string, i, j, k);
+        this.drawString(string, i, j, k, true);
+    }
+
+    public void drawString(String string, int i, int j, int k, boolean bl) {
+        this.proxy.drawString(string, i, j, k, false);
     }
 
     public void drawTexture(int i, int j, int k, int l, int m, int n) {

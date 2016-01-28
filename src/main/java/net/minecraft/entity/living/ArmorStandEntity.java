@@ -551,6 +551,11 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
+    public double getRideHeight() {
+        return 0.1F;
+    }
+
+    @Override
     public void moveRelative(float f, float g) {
         if (!this.isNoGravity()) {
             super.moveRelative(f, g);
@@ -733,11 +738,6 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyRotation;
     }
 
-    @Override
-    public boolean hasCollision() {
-        return super.hasCollision() && !this.isMarker();
-    }
-
     @Environment(EnvType.CLIENT)
     public Rotation getLeftArmRotation() {
         return this.leftArmRotation;
@@ -758,15 +758,20 @@ public class ArmorStandEntity extends LivingEntity {
         return this.rightLegRotation;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Arm getMainArm() {
-        return Arm.RIGHT;
+    public boolean hasCollision() {
+        return super.hasCollision() && !this.isMarker();
     }
 
     @Override
     protected SoundEvent getFallSound(int i) {
         return SoundEvents.ENTITY_ARMORSTAND_FALL;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Arm getMainArm() {
+        return Arm.RIGHT;
     }
 
     @Override

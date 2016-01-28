@@ -1,9 +1,11 @@
 package net.minecraft.entity.vehicle;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -14,8 +16,9 @@ import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.living.Arm;
-import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -29,31 +32,40 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BoatEntity extends Entity {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_SIDE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Float> DAMAGE_WOBBLE_STRENGTH = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT);
     private static final DataAttribute<Integer> BOAT_TYPE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
-    private static final DataAttribute<Float>[] LEFT_PADDLE_MOVING = new DataAttribute[]{
-        SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT), SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT)
+    private static final DataAttribute<Boolean>[] LEFT_PADDLE_MOVING = new DataAttribute[]{
+        SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN), SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN)
     };
-    private final BoatEntity.C_67966905[] f_83852625 = new BoatEntity.C_67966905[]{new BoatEntity.C_67966905(), new BoatEntity.C_67966905()};
-    private float f_58323565;
-    private float f_32524362;
-    private float f_43151486;
-    private float f_41439879;
+    private float[] paddlePhases = new float[2];
+    private float velocityDecay;
+    private float ticksUnderwater;
+    private float yawVelocity;
     private int lerpSteps;
     private double lerpX;
     private double lerpY;
     private double lerpZ;
     private double lerpYaw;
     private double lerpPitch;
+    private boolean inputLeft;
+    private boolean inputRight;
+    private boolean inputUp;
+    private boolean inputDown;
+    private double waterLevel;
+    private float nearbySlipperiness;
+    private BoatEntity.Status location;
+    private BoatEntity.Status lastLocation;
+    private double fallVelocity;
 
     public BoatEntity(World world) {
         super(world);
         this.blocksBuilding = true;
-        this.setSize(1.375F, 0.455F);
+        this.setSize(1.375F, 0.5625F);
     }
 
     public BoatEntity(World world, double d, double e, double f) {
@@ -80,7 +92,7 @@ public class BoatEntity extends Entity {
         this.syncedData.register(BOAT_TYPE, BoatEntity.Type.OAK.ordinal());
 
         for (int i = 0; i < LEFT_PADDLE_MOVING.length; i++) {
-            this.syncedData.register(LEFT_PADDLE_MOVING[i], 0.0F);
+            this.syncedData.register(LEFT_PADDLE_MOVING[i], false);
         }
     }
 
@@ -101,7 +113,7 @@ public class BoatEntity extends Entity {
 
     @Override
     public double getMountHeight() {
-        return -0.3;
+        return -0.1;
     }
 
     @Override
@@ -137,6 +149,10 @@ public class BoatEntity extends Entity {
     @Override
     public void push(Entity entity) {
         if (entity instanceof BoatEntity) {
+            if (entity.getShape().minY < this.getShape().maxY) {
+                super.push(entity);
+            }
+        } else if (entity.getShape().minY <= this.getShape().minY) {
             super.push(entity);
         }
     }
@@ -195,6 +211,18 @@ public class BoatEntity extends Entity {
 
     @Override
     public void tick() {
+        this.lastLocation = this.location;
+        this.location = this.checkLocation();
+        if (this.location != BoatEntity.Status.UNDER_WATER && this.location != BoatEntity.Status.UNDER_FLOWING_WATER) {
+            this.ticksUnderwater = 0.0F;
+        } else {
+            this.ticksUnderwater++;
+        }
+
+        if (!this.world.isClient && this.ticksUnderwater >= 60.0F) {
+            this.yeetPassengers();
+        }
+
         if (this.getDamagedTimer() > 0) {
             this.setDamagedTimer(this.getDamagedTimer() - 1);
         }
@@ -206,8 +234,6 @@ public class BoatEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        this.m_68253188(Arm.LEFT).f_04816949 = this.m_60775344(Arm.LEFT);
-        this.m_68253188(Arm.RIGHT).f_04816949 = this.m_60775344(Arm.RIGHT);
         super.tick();
         if (this.isLogicalSideForUpdatingMovement()) {
             this.lerpSteps = 0;
@@ -215,28 +241,48 @@ public class BoatEntity extends Entity {
             this.updatePositionAndRotation();
         }
 
-        this.m_65515977();
-        this.m_70830755();
         if (this.isLogicalSideForUpdatingMovement()) {
+            if (this.getPassengers().size() == 0 || !(this.getPassengers().get(0) instanceof PlayerEntity)) {
+                this.setPaddleMovings(false, false);
+            }
+
+            this.updateVelocity();
             if (this.world.isClient) {
-                this.world.sendPacketToServer(new BoatPaddleC2SPacket(this.m_60775344(Arm.LEFT), this.m_60775344(Arm.RIGHT)));
+                this.updatePaddles();
+                this.world.sendPacketToServer(new BoatPaddleC2SPacket(this.getPaddleState(0), this.getPaddleState(1)));
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);
         }
 
+        for (int i = 0; i <= 1; i++) {
+            if (this.getPaddleState(i)) {
+                this.paddlePhases[i] = (float)(this.paddlePhases[i] + 0.01);
+            } else {
+                this.paddlePhases[i] = 0.0F;
+            }
+        }
+
         this.checkBlockCollisions();
-        List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, 0.05F, 0.2F), EntityFilter.canBePushedBy(this));
+        List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, -0.01F, 0.2F), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
             double d = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ + 5.0;
-            boolean bl = !this.world.isClient && d > 0.01F;
+            boolean bl = !this.world.isClient && !(this.getControllingPassenger() instanceof PlayerEntity);
 
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
-                if (bl && entity instanceof MobEntity && !entity.isRiding() && this.getPassengers().size() < 2) {
-                    entity.startRiding(this);
-                } else {
-                    this.push(entity);
+            for (int j = 0; j < list.size(); j++) {
+                Entity entity = list.get(j);
+                if (!entity.hasPassenger(this)) {
+                    if (bl
+                        && this.getPassengers().size() < 2
+                        && !entity.isRiding()
+                        && entity.width < this.width
+                        && entity instanceof LivingEntity
+                        && !(entity instanceof WaterMobEntity)
+                        && !(entity instanceof PlayerEntity)) {
+                        entity.startRiding(this);
+                    } else {
+                        this.push(entity);
+                    }
                 }
             }
         }
@@ -256,113 +302,264 @@ public class BoatEntity extends Entity {
         }
     }
 
-    private void m_65515977() {
-        Vec3d vec3d = new Vec3d(this.velocityX, 0.0, this.velocityZ);
-        float f = 1.0F + (float)vec3d.length() * 30.0F;
-        if (this.world.random.nextInt(30) == 0) {
-            f *= 10.0F;
-        }
+    public void setPaddleMovings(boolean bl, boolean bl2) {
+        this.syncedData.set(LEFT_PADDLE_MOVING[0], bl);
+        this.syncedData.set(LEFT_PADDLE_MOVING[1], bl2);
+    }
 
-        this.f_32524362 += 0.05F * f;
-        float g = 0.1F;
-        float h = 0.0F;
-        float i = 0.0F;
-        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        BlockState blockState2 = this.world.getBlockState(blockPos.up());
-        if (blockState.getMaterial() == Material.WATER && blockState2.getMaterial() != Material.WATER) {
-            i = (1.0F - ((float)this.y - blockPos.getY() - 0.85F)) * 0.9F + g;
-            h = 1.0F + MathHelper.sin(this.f_32524362) * 0.035F;
-            this.f_58323565 = 0.9F;
-            this.f_43151486 = 0.0F;
-        } else if (blockState.getMaterial() == Material.WATER && blockState2.getMaterial() == Material.WATER) {
-            i = 0.01F;
-            this.f_58323565 = 0.9F;
-            this.f_43151486++;
-        } else if (blockState.getMaterial() == Material.AIR) {
-            BlockState blockState3 = this.world.getBlockState(blockPos.down());
-            if (blockState3.getMaterial() == Material.WATER) {
-                this.f_58323565 = 0.9F;
-            } else if (blockState3.getMaterial().blocksMovement()) {
-                this.f_58323565 = 0.35F;
+    private BoatEntity.Status checkLocation() {
+        BoatEntity.Status status = this.getUnderwaterLocation();
+        if (status != null) {
+            this.waterLevel = this.getShape().maxY;
+            return status;
+        } else if (this.checkBoatInWater()) {
+            return BoatEntity.Status.IN_WATER;
+        } else {
+            float f = this.getNearbySlipperiness();
+            if (f > 0.0F) {
+                this.nearbySlipperiness = f;
+                return BoatEntity.Status.ON_LAND;
             } else {
-                this.f_58323565 = 1.0F;
+                return BoatEntity.Status.IN_AIR;
             }
-        }
-
-        this.velocityY -= 0.04F;
-        this.velocityX = this.velocityX * this.f_58323565;
-        this.velocityZ = this.velocityZ * this.f_58323565;
-        this.f_41439879 = this.f_41439879 * this.f_58323565;
-        if (i != 0.0F) {
-            this.velocityY *= 0.7F;
-            float j = (i - h - g) * 0.15F;
-            this.velocityY = Math.min(this.velocityY + 0.05F, j);
         }
     }
 
-    private void m_70830755() {
+    @Environment(EnvType.CLIENT)
+    public float interpolatePaddlePhase(int i, float f) {
+        return this.getPaddleState(i) ? (float)MathHelper.clampedLerp(this.paddlePhases[i] - 0.01, this.paddlePhases[i], f) : 0.0F;
+    }
+
+    public float getWaterHeightBelow() {
+        Box box = this.getShape();
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.ceil(box.maxX);
+        int k = MathHelper.floor(box.maxY);
+        int l = MathHelper.ceil(box.maxY - this.fallVelocity);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.ceil(box.maxZ);
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+
+        try {
+            label84:
+            for (int o = k; o < l; o++) {
+                float f = 0.0F;
+
+                for (int p = i; p < j; p++) {
+                    for (int q = m; q < n; q++) {
+                        pooledMutable.m_68581797(p, o, q);
+                        BlockState blockState = this.world.getBlockState(pooledMutable);
+                        if (blockState.getMaterial() == Material.WATER) {
+                            f = Math.max(f, m_84049960(blockState, this.world, pooledMutable));
+                        }
+
+                        if (f >= 1.0F) {
+                            continue label84;
+                        }
+                    }
+                }
+
+                if (f < 1.0F) {
+                    return pooledMutable.getY() + f;
+                }
+            }
+
+            return l + 1;
+        } finally {
+            pooledMutable.release();
+        }
+    }
+
+    public float getNearbySlipperiness() {
+        Box box = this.getShape();
+        Box box2 = new Box(box.minX, box.minY - 0.001, box.minZ, box.maxX, box.minY, box.maxZ);
+        int i = MathHelper.floor(box2.minX) - 1;
+        int j = MathHelper.ceil(box2.maxX) + 1;
+        int k = MathHelper.floor(box2.minY) - 1;
+        int l = MathHelper.ceil(box2.maxY) + 1;
+        int m = MathHelper.floor(box2.minZ) - 1;
+        int n = MathHelper.ceil(box2.maxZ) + 1;
+        List<Box> list = Lists.newArrayList();
+        float f = Float.MAX_VALUE;
+        int o = 0;
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+
+        try {
+            for (int p = i; p < j; p++) {
+                for (int q = m; q < n; q++) {
+                    int r = (p != i && p != j - 1 ? 0 : 1) + (q != m && q != n - 1 ? 0 : 1);
+                    if (r != 2) {
+                        for (int s = k; s < l; s++) {
+                            if (r <= 0 || s != k && s != l - 1) {
+                                pooledMutable.m_68581797(p, s, q);
+                                BlockState blockState = this.world.getBlockState(pooledMutable);
+                                blockState.addCollisions(this.world, pooledMutable, box2, list, this);
+                                if (!list.isEmpty()) {
+                                    f += Math.min(blockState.getBlock().slipperiness, f);
+                                    o++;
+                                }
+
+                                list.clear();
+                            }
+                        }
+                    }
+                }
+            }
+        } finally {
+            pooledMutable.release();
+        }
+
+        return f == Float.MAX_VALUE ? 0.0F : f / o;
+    }
+
+    private boolean checkBoatInWater() {
+        Box box = this.getShape();
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.ceil(box.maxX);
+        int k = MathHelper.floor(box.minY);
+        int l = MathHelper.ceil(box.minY + 0.001);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.ceil(box.maxZ);
+        boolean bl = false;
+        this.waterLevel = Double.MIN_VALUE;
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+
+        try {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        pooledMutable.m_68581797(o, p, q);
+                        BlockState blockState = this.world.getBlockState(pooledMutable);
+                        if (blockState.getMaterial() == Material.WATER) {
+                            float f = m_08161443(blockState, this.world, pooledMutable);
+                            this.waterLevel = Math.max(f, this.waterLevel);
+                            bl |= box.minY < f;
+                        }
+                    }
+                }
+            }
+        } finally {
+            pooledMutable.release();
+        }
+
+        return bl;
+    }
+
+    private BoatEntity.Status getUnderwaterLocation() {
+        Box box = this.getShape();
+        double d = box.maxY + 0.001;
+        int i = MathHelper.floor(box.minX);
+        int j = MathHelper.ceil(box.maxX);
+        int k = MathHelper.floor(box.maxY);
+        int l = MathHelper.ceil(d);
+        int m = MathHelper.floor(box.minZ);
+        int n = MathHelper.ceil(box.maxZ);
+        boolean bl = false;
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+
+        try {
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        pooledMutable.m_68581797(o, p, q);
+                        BlockState blockState = this.world.getBlockState(pooledMutable);
+                        if (blockState.getMaterial() == Material.WATER && d < m_08161443(blockState, this.world, pooledMutable)) {
+                            if (blockState.get(LiquidBlock.LEVEL) != 0) {
+                                return BoatEntity.Status.UNDER_FLOWING_WATER;
+                            }
+
+                            bl = true;
+                        }
+                    }
+                }
+            }
+        } finally {
+            pooledMutable.release();
+        }
+
+        return bl ? BoatEntity.Status.UNDER_WATER : null;
+    }
+
+    public static float m_84049960(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        int i = blockState.get(LiquidBlock.LEVEL);
+        return (i & 7) == 0 && worldView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - LiquidBlock.getHeightLoss(i);
+    }
+
+    public static float m_08161443(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockPos.getY() + m_84049960(blockState, worldView, blockPos);
+    }
+
+    private void updateVelocity() {
+        double d = -0.04F;
+        double e = d;
+        double f = 0.0;
+        this.velocityDecay = 0.05F;
+        if (this.lastLocation == BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.ON_LAND) {
+            this.waterLevel = this.getShape().minY + this.height;
+            this.setPosition(this.x, this.getWaterHeightBelow() - this.height + 0.101, this.z);
+            this.velocityY = 0.0;
+            this.fallVelocity = 0.0;
+            this.location = BoatEntity.Status.IN_WATER;
+        } else {
+            if (this.location == BoatEntity.Status.IN_WATER) {
+                f = (this.waterLevel - this.getShape().minY) / this.height;
+                this.velocityDecay = 0.9F;
+            } else if (this.location == BoatEntity.Status.UNDER_FLOWING_WATER) {
+                e = -7.0E-4;
+                this.velocityDecay = 0.9F;
+            } else if (this.location == BoatEntity.Status.UNDER_WATER) {
+                f = 0.01F;
+                this.velocityDecay = 0.45F;
+            } else if (this.location == BoatEntity.Status.IN_AIR) {
+                this.velocityDecay = 0.9F;
+            } else if (this.location == BoatEntity.Status.ON_LAND) {
+                this.velocityDecay = this.nearbySlipperiness;
+                if (this.getControllingPassenger() instanceof PlayerEntity) {
+                    this.nearbySlipperiness /= 2.0F;
+                }
+            }
+
+            this.velocityX = this.velocityX * this.velocityDecay;
+            this.velocityZ = this.velocityZ * this.velocityDecay;
+            this.yawVelocity = this.yawVelocity * this.velocityDecay;
+            this.velocityY += e;
+            if (f > 0.0) {
+                double g = 0.65;
+                this.velocityY += f * (-d / 0.65);
+                double h = 0.75;
+                this.velocityY *= 0.75;
+            }
+        }
+    }
+
+    private void updatePaddles() {
         if (this.hasPassengers()) {
-            if (this.f_43151486 >= 25.0F) {
-                this.yeetPassengers();
-            } else {
-                Vec3d vec3d = new Vec3d(3.0, 0.0, 0.0);
-                Vec3d vec3d2 = Vec3d.ZERO;
-                Vec3d vec3d3 = Vec3d.ZERO;
-                float f = this.m_56594162(Arm.LEFT);
-                float g = this.m_56594162(Arm.RIGHT);
-                if (f > 0.0F) {
-                    if (!this.m_01131979()) {
-                        Vec3d vec3d4 = new Vec3d(0.0, 0.0, f);
-                        vec3d2 = vec3d2.add(0.0, 0.0, f);
-                        vec3d3 = vec3d3.add(vec3d.scale(-1.0).cross(vec3d4));
-                    }
-
-                    this.m_48057385(Arm.LEFT, f);
-                }
-
-                if (g > 0.0F) {
-                    if (!this.m_01131979()) {
-                        Vec3d vec3d5 = new Vec3d(0.0, 0.0, g);
-                        vec3d2 = vec3d2.add(0.0, 0.0, g);
-                        vec3d3 = vec3d3.add(vec3d.cross(vec3d5));
-                    }
-
-                    this.m_48057385(Arm.RIGHT, g);
-                }
-
-                Vec3d vec3d6 = new Vec3d(this.velocityX, 0.0, this.velocityZ);
-                if (vec3d6.length() < 0.1F && vec3d3.m_65908990() > 0.0) {
-                    vec3d2 = vec3d2.scale(0.35F);
-                    vec3d3 = vec3d3.scale(1.6F);
-                }
-
-                this.f_41439879 = (float)(this.f_41439879 + vec3d3.y * 10.0);
-                this.yaw = this.yaw + this.f_41439879;
-                vec3d2 = vec3d2.rotateY((-this.yaw + 90.0F) * (float) (Math.PI / 180.0));
-                this.velocityX = this.velocityX + vec3d2.x;
-                this.velocityY = this.velocityY + vec3d2.y;
-                this.velocityZ = this.velocityZ + vec3d2.z;
+            float f = 0.0F;
+            if (this.inputLeft) {
+                this.yawVelocity += -1.0F;
             }
+
+            if (this.inputRight) {
+                this.yawVelocity++;
+            }
+
+            if (this.inputRight != this.inputLeft && !this.inputUp && !this.inputDown) {
+                f += 0.005F;
+            }
+
+            this.yaw = this.yaw + this.yawVelocity;
+            if (this.inputUp) {
+                f += 0.04F;
+            }
+
+            if (this.inputDown) {
+                f -= 0.005F;
+            }
+
+            this.velocityX = this.velocityX + MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0)) * f;
+            this.velocityZ = this.velocityZ + MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * f;
+            this.setPaddleMovings(this.inputRight || this.inputUp, this.inputLeft || this.inputUp);
         }
-    }
-
-    public boolean m_01131979() {
-        return this.f_58323565 >= 1.0F;
-    }
-
-    public float m_56594162(Arm arm) {
-        return 0.01375F * this.m_68253188(arm).f_13786645;
-    }
-
-    public void m_48057385(Arm arm, float f) {
-        float g = this.m_60775344(arm) + f;
-        float h = 1000.0F;
-        if (g > h) {
-            g -= h;
-        }
-
-        this.syncedData.set(LEFT_PADDLE_MOVING[arm.ordinal()], g);
     }
 
     @Override
@@ -377,34 +574,43 @@ public class BoatEntity extends Entity {
                 } else {
                     f = -0.6F;
                 }
+
+                if (entity instanceof AnimalEntity) {
+                    f = (float)(f + 0.2);
+                }
             }
 
-            Vec3d vec3d = new Vec3d(f, 0.0, 0.0).rotateY(-this.yaw * (float) (Math.PI / 180.0));
+            Vec3d vec3d = new Vec3d(f, 0.0, 0.0).rotateY(-this.yaw * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
             entity.setPosition(this.x + vec3d.x, this.y + g, this.z + vec3d.z);
-            entity.yaw = entity.yaw + this.f_41439879;
-            entity.setHeadYaw(entity.getHeadYaw() + this.f_41439879);
+            entity.yaw = entity.yaw + this.yawVelocity;
+            entity.setHeadYaw(entity.getHeadYaw() + this.yawVelocity);
             this.copyEntityData(entity);
+            if (entity instanceof AnimalEntity && this.getPassengers().size() > 1) {
+                int j = entity.getNetworkId() % 2 == 0 ? 90 : 270;
+                entity.setBodyYaw(((AnimalEntity)entity).bodyYaw + j);
+                entity.setHeadYaw(entity.getHeadYaw() + j);
+            }
         }
     }
 
     protected void copyEntityData(Entity entity) {
-        entity.setBodyYaw(this.yaw - 90.0F);
-        float f = MathHelper.wrapDegrees(entity.yaw - this.yaw + 90.0F);
-        float g = MathHelper.clamp(f, -90.0F, 90.0F);
+        entity.setBodyYaw(this.yaw);
+        float f = MathHelper.wrapDegrees(entity.yaw - this.yaw);
+        float g = MathHelper.clamp(f, -105.0F, 105.0F);
         entity.lastYaw += g - f;
         entity.yaw += g - f;
         entity.setHeadYaw(entity.yaw);
-    }
-
-    @Override
-    protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putString("Type", this.getType().getKey());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerLookAround(Entity entity) {
         this.copyEntityData(entity);
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putString("Type", this.getType().getKey());
     }
 
     @Override
@@ -416,7 +622,7 @@ public class BoatEntity extends Entity {
 
     @Override
     public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
-        if (!this.world.isClient) {
+        if (!this.world.isClient && !playerEntity.isSneaking() && this.ticksUnderwater < 60.0F) {
             playerEntity.startRiding(this);
         }
 
@@ -425,38 +631,39 @@ public class BoatEntity extends Entity {
 
     @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
-        if (bl) {
-            if (this.fallDistance > 3.0F) {
-                this.takeFallDamage(this.fallDistance, 1.0F);
-                if (!this.world.isClient && !this.removed) {
-                    this.remove();
-                    if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-                        for (int i = 0; i < 3; i++) {
-                            this.dropItem(new ItemStack(Item.byBlock(Blocks.PLANKS), 1, this.getType().getId()), 0.0F);
-                        }
+        this.fallVelocity = this.velocityY;
+        if (!this.isRiding()) {
+            if (bl) {
+                if (this.fallDistance > 3.0F) {
+                    if (this.location != BoatEntity.Status.ON_LAND) {
+                        this.fallDistance = 0.0F;
+                        return;
+                    }
 
-                        for (int j = 0; j < 2; j++) {
-                            this.dropItem(Items.STICK, 1, 0.0F);
+                    this.takeFallDamage(this.fallDistance, 1.0F);
+                    if (!this.world.isClient && !this.removed) {
+                        this.remove();
+                        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+                            for (int i = 0; i < 3; i++) {
+                                this.dropItem(new ItemStack(Item.byBlock(Blocks.PLANKS), 1, this.getType().getId()), 0.0F);
+                            }
+
+                            for (int j = 0; j < 2; j++) {
+                                this.dropItem(Items.STICK, 1, 0.0F);
+                            }
                         }
                     }
                 }
 
                 this.fallDistance = 0.0F;
+            } else if (this.world.getBlockState(new BlockPos(this).down()).getMaterial() != Material.WATER && d < 0.0) {
+                this.fallDistance = (float)(this.fallDistance - d);
             }
-        } else if (this.world.getBlockState(new BlockPos(this).down()).getMaterial() != Material.WATER && d < 0.0) {
-            this.fallDistance = (float)(this.fallDistance - d);
         }
     }
 
-    public float m_60775344(Arm arm) {
-        return this.syncedData.get(LEFT_PADDLE_MOVING[arm.ordinal()]);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float interpolatePaddlePhase(Arm arm, float f) {
-        float g = this.m_68253188(arm).f_04816949;
-        float h = this.m_60775344(arm);
-        return (float)MathHelper.clampedLerp(g, h, f);
+    public boolean getPaddleState(int i) {
+        return this.syncedData.get(LEFT_PADDLE_MOVING[i]) && this.getControllingPassenger() != null;
     }
 
     public void setDamage(float f) {
@@ -491,58 +698,9 @@ public class BoatEntity extends Entity {
         return BoatEntity.Type.byId(this.syncedData.get(BOAT_TYPE));
     }
 
-    public void setPaddleMovings(float f, float g) {
-        this.syncedData.set(LEFT_PADDLE_MOVING[0], f);
-        this.syncedData.set(LEFT_PADDLE_MOVING[1], g);
-    }
-
     @Override
     protected boolean canAddPassenger(Entity entity) {
         return this.getPassengers().size() < 2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean m_40618970(Arm arm, boolean bl) {
-        BoatEntity.C_67966905 c_67966905 = this.m_68253188(arm);
-        boolean bl2 = c_67966905.f_58050122 >= 0;
-        boolean bl3;
-        if (bl) {
-            if (bl2) {
-                int i = this.ticks - c_67966905.f_58050122;
-                if (i < 10) {
-                    c_67966905.f_13786645 = 1.5F;
-                } else {
-                    c_67966905.f_13786645 = Math.max(c_67966905.f_13786645 - 0.05F, 1.0F);
-                }
-            } else {
-                int j = this.ticks - c_67966905.f_13674652;
-                if (j < 10) {
-                    c_67966905.f_13786645 = Math.max(c_67966905.f_13786645 - 0.05F, 1.0F);
-                } else {
-                    c_67966905.f_13786645 = 1.5F;
-                }
-
-                this.syncedData.set(LEFT_PADDLE_MOVING[arm.ordinal()], 0.0F);
-                c_67966905.f_58050122 = this.ticks;
-            }
-
-            bl3 = true;
-        } else {
-            if (bl2) {
-                c_67966905.f_13674652 = c_67966905.f_58050122;
-                c_67966905.f_58050122 = -1;
-            }
-
-            if (c_67966905.f_13786645 > 0.01F) {
-                c_67966905.f_13786645 /= 2.0F;
-            } else {
-                c_67966905.f_13786645 = 0.0F;
-            }
-
-            bl3 = c_67966905.f_13674652 > this.ticks - 10;
-        }
-
-        return bl3;
     }
 
     @Override
@@ -551,20 +709,20 @@ public class BoatEntity extends Entity {
         return list.isEmpty() ? null : list.get(0);
     }
 
-    protected BoatEntity.C_67966905 m_68253188(Arm arm) {
-        return this.f_83852625[arm.ordinal()];
+    @Environment(EnvType.CLIENT)
+    public void setInput(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+        this.inputLeft = bl;
+        this.inputRight = bl2;
+        this.inputUp = bl3;
+        this.inputDown = bl4;
     }
 
-    public static class C_67966905 {
-        @Environment(EnvType.CLIENT)
-        private int f_13674652;
-        @Environment(EnvType.CLIENT)
-        private int f_58050122;
-        private float f_04816949;
-        private float f_13786645;
-
-        protected C_67966905() {
-        }
+    public enum Status {
+        IN_WATER,
+        UNDER_WATER,
+        UNDER_FLOWING_WATER,
+        ON_LAND,
+        IN_AIR;
     }
 
     public enum Type {

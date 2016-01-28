@@ -29,7 +29,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -1265,43 +1264,41 @@ public abstract class World implements WorldView {
 
         for (int n = 0; n < this.entities.size(); n++) {
             Entity entity3 = this.entities.get(n);
-            if (!(entity3 instanceof ServerPlayerEntity)) {
-                Entity entity4 = entity3.getMount();
-                if (entity4 != null) {
-                    if (!entity4.removed && entity4.hasPassenger(entity3)) {
-                        continue;
-                    }
-
-                    entity3.stopRiding();
+            Entity entity4 = entity3.getMount();
+            if (entity4 != null) {
+                if (!entity4.removed && entity4.hasPassenger(entity3)) {
+                    continue;
                 }
 
-                this.profiler.push("tick");
-                if (!entity3.removed) {
-                    try {
-                        this.tickEntity(entity3);
-                    } catch (Throwable throwable2) {
-                        CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking entity");
-                        CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Entity being ticked");
-                        entity3.populateCrashReport(crashReportCategory2);
-                        throw new CrashException(crashReport2);
-                    }
-                }
-
-                this.profiler.pop();
-                this.profiler.push("remove");
-                if (entity3.removed) {
-                    int o = entity3.chunkX;
-                    int p = entity3.chunkZ;
-                    if (entity3.inChunk && this.isChunkLoadedAt(o, p, true)) {
-                        this.getChunkAt(o, p).removeEntity(entity3);
-                    }
-
-                    this.entities.remove(n--);
-                    this.notifyEntityRemoved(entity3);
-                }
-
-                this.profiler.pop();
+                entity3.stopRiding();
             }
+
+            this.profiler.push("tick");
+            if (!entity3.removed) {
+                try {
+                    this.tickEntity(entity3);
+                } catch (Throwable throwable2) {
+                    CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking entity");
+                    CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Entity being ticked");
+                    entity3.populateCrashReport(crashReportCategory2);
+                    throw new CrashException(crashReport2);
+                }
+            }
+
+            this.profiler.pop();
+            this.profiler.push("remove");
+            if (entity3.removed) {
+                int o = entity3.chunkX;
+                int p = entity3.chunkZ;
+                if (entity3.inChunk && this.isChunkLoadedAt(o, p, true)) {
+                    this.getChunkAt(o, p).removeEntity(entity3);
+                }
+
+                this.entities.remove(n--);
+                this.notifyEntityRemoved(entity3);
+            }
+
+            this.profiler.pop();
         }
 
         this.profiler.swap("blockEntities");

@@ -27,7 +27,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeContainer;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -53,7 +52,6 @@ import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddMobS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddPaintingS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddPlayerS2CPacket;
-import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
@@ -136,7 +134,7 @@ public class TrackedEntity {
         }
 
         List<Entity> list2 = this.entity.getPassengers();
-        if (!list2.equals(this.passengers) || this.entity.hasPassengers() && this.ticks % 100 == 0) {
+        if (!list2.equals(this.passengers)) {
             this.passengers = list2;
             this.sendPacket(new EntityPassengersS2CPacket(this.entity));
         }
@@ -349,10 +347,6 @@ public class TrackedEntity {
                             .sendPacket(
                                 new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ)
                             );
-                    }
-
-                    if (this.entity instanceof MobEntity && ((MobEntity)this.entity).getLeashHolder() != null) {
-                        serverPlayerEntity.networkHandler.sendPacket(new AttachEntityS2CPacket(this.entity, ((MobEntity)this.entity).getLeashHolder()));
                     }
 
                     if (this.entity instanceof LivingEntity) {

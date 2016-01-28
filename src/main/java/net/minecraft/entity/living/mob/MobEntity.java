@@ -33,9 +33,9 @@ import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
-import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
@@ -270,7 +270,10 @@ public abstract class MobEntity extends LivingEntity {
         if (!this.world.isClient) {
             this.updateLeashStatus();
             if (this.ticks % 5 == 0) {
-                this.goalSelector.setControlFlag(7, !(this.getControllingPassenger() instanceof MobEntity));
+                boolean bl = !(this.getControllingPassenger() instanceof MobEntity);
+                boolean bl2 = !(this.getMount() instanceof BoatEntity);
+                this.goalSelector.setControlFlag(5, bl && bl2);
+                this.goalSelector.setControlFlag(2, bl);
             }
         }
     }
@@ -947,23 +950,13 @@ public abstract class MobEntity extends LivingEntity {
         if (this.isLeashed() && this.getLeashHolder() == playerEntity) {
             this.detachLeash(true, !playerEntity.abilities.creativeMode);
             return true;
+        } else if (itemStack != null && itemStack.getItem() == Items.LEAD && this.isTameable(playerEntity)) {
+            this.attachLeash(playerEntity, true);
+            itemStack.size--;
+            return true;
+        } else {
+            return this.interactMob(playerEntity, interactionHand, itemStack) ? true : super.interact(playerEntity, itemStack, interactionHand);
         }
-
-        if (itemStack != null && itemStack.getItem() == Items.LEAD && this.isTameable()) {
-            if (!(this instanceof TameableEntity) || !((TameableEntity)this).isTamed()) {
-                this.attachLeash(playerEntity, true);
-                itemStack.size--;
-                return true;
-            }
-
-            if (((TameableEntity)this).isOwner(playerEntity)) {
-                this.attachLeash(playerEntity, true);
-                itemStack.size--;
-                return true;
-            }
-        }
-
-        return this.interactMob(playerEntity, interactionHand, itemStack) ? true : super.interact(playerEntity, itemStack, interactionHand);
     }
 
     protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
@@ -1000,7 +993,7 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public boolean isTameable() {
+    public boolean isTameable(PlayerEntity playerEntity) {
         return !this.isLeashed() && !(this instanceof Monster);
     }
 
@@ -1018,6 +1011,20 @@ public abstract class MobEntity extends LivingEntity {
         if (!this.world.isClient && bl && this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(this, this.leashHolder));
         }
+
+        if (this.isRiding()) {
+            this.stopRiding();
+        }
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean bl) {
+        boolean bl2 = super.startRiding(entity, bl);
+        if (bl2 && this.isLeashed()) {
+            this.detachLeash(true, true);
+        }
+
+        return bl2;
     }
 
     private void readLeashNbt() {

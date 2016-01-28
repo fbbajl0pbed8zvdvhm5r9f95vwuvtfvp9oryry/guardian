@@ -193,7 +193,7 @@ public class TargetSelector {
             gameMode = WorldSettings.GameMode.byKeyOrDefault(string, WorldSettings.GameMode.NOT_SET);
         }
 
-        final WorldSettings.GameMode gameMode3 = gameMode;
+        final WorldSettings.GameMode gameMode2 = gameMode;
         list.add(new Predicate<Entity>() {
             public boolean apply(Entity entity) {
                 if (!(entity instanceof ServerPlayerEntity)) {
@@ -202,7 +202,7 @@ public class TargetSelector {
 
                 ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
                 WorldSettings.GameMode gameModex = serverPlayerEntity.interactionManager.getGameMode();
-                return bl ? gameModex != gameMode3 : gameModex == gameMode3;
+                return bl ? gameModex != gameMode2 : gameModex == gameMode2;
             }
         });
         return list;

@@ -63,7 +63,7 @@ public class MobAppearanceParticle extends Particle {
             GlStateManager.scalef(l, l, l);
             this.mob.yaw = this.mob.lastYaw = 0.0F;
             this.mob.headYaw = this.mob.lastHeadYaw = 0.0F;
-            entityRenderDispatcher.render(this.mob, 0.0, 0.0, 0.0, 0.0F, f);
+            entityRenderDispatcher.render(this.mob, 0.0, 0.0, 0.0, 0.0F, f, false);
             GlStateManager.popMatrix();
             GlStateManager.enableDepthTest();
         }

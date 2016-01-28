@@ -18,6 +18,7 @@ import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.living.ArmorStandEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
@@ -34,6 +35,8 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPassengersS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Int2ObjectHashMap;
@@ -233,10 +236,32 @@ public class EntityMap {
     }
 
     public void addPlayer(ServerPlayerEntity serverPlayerEntity, WorldChunk worldChunk) {
+        List<Entity> list = Lists.newArrayList();
+        List<Entity> list2 = Lists.newArrayList();
+
         for (TrackedEntity trackedEntity : this.entities) {
             Entity entity = trackedEntity.getEntity();
             if (entity != serverPlayerEntity && entity.chunkX == worldChunk.chunkX && entity.chunkZ == worldChunk.chunkZ) {
                 trackedEntity.updatePlayer(serverPlayerEntity);
+                if (entity instanceof MobEntity && ((MobEntity)entity).getLeashHolder() != null) {
+                    list.add(entity);
+                }
+
+                if (!entity.getPassengers().isEmpty()) {
+                    list2.add(entity);
+                }
+            }
+        }
+
+        if (!list.isEmpty()) {
+            for (Entity entity2 : list) {
+                serverPlayerEntity.networkHandler.sendPacket(new AttachEntityS2CPacket(entity2, ((MobEntity)entity2).getLeashHolder()));
+            }
+        }
+
+        if (!list2.isEmpty()) {
+            for (Entity entity3 : list2) {
+                serverPlayerEntity.networkHandler.sendPacket(new EntityPassengersS2CPacket(entity3));
             }
         }
     }

@@ -493,8 +493,8 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean isTameable() {
-        return !this.isAngry() && super.isTameable();
+    public boolean isTameable(PlayerEntity playerEntity) {
+        return !this.isAngry() && super.isTameable(playerEntity);
     }
 }
 

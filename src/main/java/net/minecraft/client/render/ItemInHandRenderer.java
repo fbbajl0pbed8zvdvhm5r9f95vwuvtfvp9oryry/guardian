@@ -529,6 +529,7 @@ public class ItemInHandRenderer {
         ItemStack itemStack2 = localClientPlayerEntity.getItemInOffHand();
         if (localClientPlayerEntity.isRowing()) {
             this.mainHandHeight = MathHelper.clamp(this.mainHandHeight - 0.4F, 0.0F, 1.0F);
+            this.offHandHeight = MathHelper.clamp(this.offHandHeight - 0.4F, 0.0F, 1.0F);
         } else {
             float f = localClientPlayerEntity.setAttackSpeed(1.0F);
             this.mainHandHeight = this.mainHandHeight

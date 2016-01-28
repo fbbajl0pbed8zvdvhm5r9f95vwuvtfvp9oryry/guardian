@@ -195,6 +195,8 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_IRONGOLEM_STEP;
     public static final SoundEvent BLOCK_IRON_DOOR_CLOSE;
     public static final SoundEvent BLOCK_IRON_DOOR_OPEN;
+    public static final SoundEvent BLOCK_IRON_TRAPDOOR_CLOSE;
+    public static final SoundEvent BLOCK_IRON_TRAPDOOR_OPEN;
     public static final SoundEvent ENTITY_ITEMFRAME_ADD_ITEM;
     public static final SoundEvent ENTITY_ITEMFRAME_BREAK;
     public static final SoundEvent ENTITY_ITEMFRAME_PLACE;
@@ -210,8 +212,8 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_LAVA_AMBIENT;
     public static final SoundEvent BLOCK_LAVA_EXTINGUISH;
     public static final SoundEvent BLOCK_LAVA_POP;
-    public static final SoundEvent ENTITY_LEASHKNOT_PLACE;
     public static final SoundEvent ENTITY_LEASHKNOT_BREAK;
+    public static final SoundEvent ENTITY_LEASHKNOT_PLACE;
     public static final SoundEvent BLOCK_LEVER_CLICK;
     public static final SoundEvent ENTITY_LIGHTNING_IMPACT;
     public static final SoundEvent ENTITY_LIGHTNING_THUNDER;
@@ -370,8 +372,6 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_STONE_STEP;
     public static final SoundEvent ENCHANT_THORNS_HIT;
     public static final SoundEvent ENTITY_TNT_PRIMED;
-    public static final SoundEvent BLOCK_WOODEN_TRAPDOOR_CLOSE;
-    public static final SoundEvent BLOCK_WOODEN_TRAPDOOR_OPEN;
     public static final SoundEvent BLOCK_TRIPWIRE_ATTACH;
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_OFF;
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_ON;
@@ -408,6 +408,8 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_WOLF_WHINE;
     public static final SoundEvent BLOCK_WOODEN_DOOR_CLOSE;
     public static final SoundEvent BLOCK_WOODEN_DOOR_OPEN;
+    public static final SoundEvent BLOCK_WOODEN_TRAPDOOR_CLOSE;
+    public static final SoundEvent BLOCK_WOODEN_TRAPDOOR_OPEN;
     public static final SoundEvent BLOCK_WOOD_BREAK;
     public static final SoundEvent BLOCK_WOOD_BUTTON_CLICK_OFF;
     public static final SoundEvent BLOCK_WOOD_BUTTON_CLICK_ON;
@@ -640,6 +642,8 @@ public class SoundEvents {
         ENTITY_IRONGOLEM_STEP = getOrThrow("entity.irongolem.step");
         BLOCK_IRON_DOOR_CLOSE = getOrThrow("block.iron_door.close");
         BLOCK_IRON_DOOR_OPEN = getOrThrow("block.iron_door.open");
+        BLOCK_IRON_TRAPDOOR_CLOSE = getOrThrow("block.iron_trapdoor.close");
+        BLOCK_IRON_TRAPDOOR_OPEN = getOrThrow("block.iron_trapdoor.open");
         ENTITY_ITEMFRAME_ADD_ITEM = getOrThrow("entity.itemframe.add_item");
         ENTITY_ITEMFRAME_BREAK = getOrThrow("entity.itemframe.break");
         ENTITY_ITEMFRAME_PLACE = getOrThrow("entity.itemframe.place");
@@ -655,8 +659,8 @@ public class SoundEvents {
         BLOCK_LAVA_AMBIENT = getOrThrow("block.lava.ambient");
         BLOCK_LAVA_EXTINGUISH = getOrThrow("block.lava.extinguish");
         BLOCK_LAVA_POP = getOrThrow("block.lava.pop");
-        ENTITY_LEASHKNOT_PLACE = getOrThrow("entity.leashknot.place");
         ENTITY_LEASHKNOT_BREAK = getOrThrow("entity.leashknot.break");
+        ENTITY_LEASHKNOT_PLACE = getOrThrow("entity.leashknot.place");
         BLOCK_LEVER_CLICK = getOrThrow("block.lever.click");
         ENTITY_LIGHTNING_IMPACT = getOrThrow("entity.lightning.impact");
         ENTITY_LIGHTNING_THUNDER = getOrThrow("entity.lightning.thunder");
@@ -815,8 +819,6 @@ public class SoundEvents {
         BLOCK_STONE_STEP = getOrThrow("block.stone.step");
         ENCHANT_THORNS_HIT = getOrThrow("enchant.thorns.hit");
         ENTITY_TNT_PRIMED = getOrThrow("entity.tnt.primed");
-        BLOCK_WOODEN_TRAPDOOR_CLOSE = getOrThrow("block.trapdoor.close");
-        BLOCK_WOODEN_TRAPDOOR_OPEN = getOrThrow("block.trapdoor.open");
         BLOCK_TRIPWIRE_ATTACH = getOrThrow("block.tripwire.attach");
         BLOCK_TRIPWIRE_CLICK_OFF = getOrThrow("block.tripwire.click_off");
         BLOCK_TRIPWIRE_CLICK_ON = getOrThrow("block.tripwire.click_on");
@@ -853,6 +855,8 @@ public class SoundEvents {
         ENTITY_WOLF_WHINE = getOrThrow("entity.wolf.whine");
         BLOCK_WOODEN_DOOR_CLOSE = getOrThrow("block.wooden_door.close");
         BLOCK_WOODEN_DOOR_OPEN = getOrThrow("block.wooden_door.open");
+        BLOCK_WOODEN_TRAPDOOR_CLOSE = getOrThrow("block.wooden_trapdoor.close");
+        BLOCK_WOODEN_TRAPDOOR_OPEN = getOrThrow("block.wooden_trapdoor.open");
         BLOCK_WOOD_BREAK = getOrThrow("block.wood.break");
         BLOCK_WOOD_BUTTON_CLICK_OFF = getOrThrow("block.wood_button.click_off");
         BLOCK_WOOD_BUTTON_CLICK_ON = getOrThrow("block.wood_button.click_on");

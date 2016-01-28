@@ -6,18 +6,15 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BoatModel extends Model {
+public class BoatModel extends Model implements WaterEffect {
     public ModelPart[] parts = new ModelPart[5];
     public ModelPart[] paddles = new ModelPart[2];
+    public ModelPart water;
     private int f_77194246 = MemoryTracker.getLists(1);
 
     public BoatModel() {
@@ -51,25 +48,15 @@ public class BoatModel extends Model {
         this.paddles[1].setPos(3.0F, -5.0F, -9.0F);
         this.paddles[1].rotationY = (float) Math.PI;
         this.paddles[0].rotationZ = this.paddles[1].rotationZ = (float) (Math.PI / 16);
-        this.m_62941647(k, m);
-    }
-
-    private void m_62941647(int i, int j) {
-        GlStateManager.newList(this.f_77194246, 4864);
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
-        int k = j / 2;
-        int l = (i - 4) / 2;
-        bufferBuilder.vertex(k / 16.0F, -0.1875, l / 16.0F).nextVertex();
-        bufferBuilder.vertex(-k / 16.0F, -0.1875, l / 16.0F).nextVertex();
-        bufferBuilder.vertex(-k / 16.0F, -0.1875, -l / 16.0F).nextVertex();
-        bufferBuilder.vertex(k / 16.0F, -0.1875, -l / 16.0F).nextVertex();
-        Tesselator.getInstance().end();
-        GlStateManager.endList();
+        this.water = new ModelPart(this, 0, 0).setTextureSize(128, 64);
+        this.water.addBox(-m / 2, -k / 2 + 1, -3.0F, m, k - 4, 3, 0.0F);
+        this.water.setPos(0.0F, l - 7, 1.0F);
+        this.water.rotationX = (float) (Math.PI / 2);
     }
 
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
         BoatEntity boatEntity = (BoatEntity)entity;
         this.setupAnimation(f, g, h, i, j, k, entity);
 
@@ -77,11 +64,16 @@ public class BoatModel extends Model {
             this.parts[l].render(k);
         }
 
+        this.animatePaddle(boatEntity, 0, k, f);
+        this.animatePaddle(boatEntity, 1, k, f);
+    }
+
+    @Override
+    public void renderSecondPass(Entity entity, float f, float g, float h, float i, float j, float k) {
+        GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.colorMask(false, false, false, false);
-        GlStateManager.callList(this.f_77194246);
+        this.water.render(k);
         GlStateManager.colorMask(true, true, true, true);
-        this.animatePaddle(boatEntity, Arm.LEFT, k, f);
-        this.animatePaddle(boatEntity, Arm.RIGHT, k, f);
     }
 
     @Override
@@ -99,13 +91,13 @@ public class BoatModel extends Model {
         return modelPart;
     }
 
-    void animatePaddle(BoatEntity boatEntity, Arm arm, float f, float g) {
+    void animatePaddle(BoatEntity boatEntity, int i, float f, float g) {
         float h = 40.0F;
-        float i = boatEntity.interpolatePaddlePhase(arm, g) * h;
-        ModelPart modelPart = this.paddles[arm.ordinal()];
-        modelPart.rotationX = (float)MathHelper.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (MathHelper.sin(-i) + 1.0F) / 2.0F);
-        modelPart.rotationY = (float)MathHelper.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (MathHelper.sin(-i + 1.0F) + 1.0F) / 2.0F);
-        if (arm == Arm.RIGHT) {
+        float j = boatEntity.interpolatePaddlePhase(i, g) * h;
+        ModelPart modelPart = this.paddles[i];
+        modelPart.rotationX = (float)MathHelper.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (MathHelper.sin(-j) + 1.0F) / 2.0F);
+        modelPart.rotationY = (float)MathHelper.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (MathHelper.sin(-j + 1.0F) + 1.0F) / 2.0F);
+        if (i == 1) {
             modelPart.rotationY = (float) Math.PI - modelPart.rotationY;
         }
 
