@@ -104,6 +104,11 @@ public class EndermiteEntity extends MonsterEntity {
         super.tick();
     }
 
+    @Override
+    public double getRideHeight() {
+        return 0.3;
+    }
+
     public boolean isPlayerSpawned() {
         return this.playerSpawned;
     }
