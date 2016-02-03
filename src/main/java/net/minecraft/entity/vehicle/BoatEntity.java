@@ -253,6 +253,10 @@ public class BoatEntity extends Entity {
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);
+        } else if (!this.world.isClient) {
+            this.velocityX = 0.0;
+            this.velocityY = 0.0;
+            this.velocityZ = 0.0;
         }
 
         for (int i = 0; i <= 1; i++) {
@@ -266,7 +270,6 @@ public class BoatEntity extends Entity {
         this.checkBlockCollisions();
         List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, -0.01F, 0.2F), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
-            double d = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ + 5.0;
             boolean bl = !this.world.isClient && !(this.getControllingPassenger() instanceof PlayerEntity);
 
             for (int j = 0; j < list.size(); j++) {
@@ -380,7 +383,7 @@ public class BoatEntity extends Entity {
         int m = MathHelper.floor(box2.minZ) - 1;
         int n = MathHelper.ceil(box2.maxZ) + 1;
         List<Box> list = Lists.newArrayList();
-        float f = Float.MAX_VALUE;
+        float f = 0.0F;
         int o = 0;
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
@@ -395,7 +398,7 @@ public class BoatEntity extends Entity {
                                 BlockState blockState = this.world.getBlockState(pooledMutable);
                                 blockState.addCollisions(this.world, pooledMutable, box2, list, this);
                                 if (!list.isEmpty()) {
-                                    f += Math.min(blockState.getBlock().slipperiness, f);
+                                    f += blockState.getBlock().slipperiness;
                                     o++;
                                 }
 
@@ -409,7 +412,7 @@ public class BoatEntity extends Entity {
             pooledMutable.release();
         }
 
-        return f == Float.MAX_VALUE ? 0.0F : f / o;
+        return f / o;
     }
 
     private boolean checkBoatInWater() {

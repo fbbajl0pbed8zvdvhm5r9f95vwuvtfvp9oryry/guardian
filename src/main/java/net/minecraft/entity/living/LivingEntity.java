@@ -317,9 +317,7 @@ public abstract class LivingEntity extends Entity {
         this.deathTicks++;
         if (this.deathTicks == 20) {
             if (!this.world.isClient
-                && (this.playerHitTimer > 0 || this.shouldDropXp())
-                && this.isGrownUp()
-                && this.world.getGameRules().getBoolean("doMobLoot")) {
+                && (this.shouldDropXp() || this.playerHitTimer > 0 && this.isGrownUp() && this.world.getGameRules().getBoolean("doMobLoot"))) {
                 int i = this.getXpDrop(this.attackingPlayer);
 
                 while (i > 0) {

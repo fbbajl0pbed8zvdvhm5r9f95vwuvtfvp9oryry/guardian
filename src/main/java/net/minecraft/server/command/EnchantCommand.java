@@ -3,7 +3,7 @@ package net.minecraft.server.command;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
@@ -36,7 +36,7 @@ public class EnchantCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.enchant.usage");
         }
 
-        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
+        LivingEntity livingEntity = parseEntity(minecraftServer, commandSource, strings[0], LivingEntity.class);
         commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
 
         Enchantment enchantment;
@@ -51,7 +51,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         int i = 1;
-        ItemStack itemStack = playerEntity.getItemInMainHand();
+        ItemStack itemStack = livingEntity.getItemInMainHand();
         if (itemStack == null) {
             throw new CommandException("commands.enchant.noItem");
         }
