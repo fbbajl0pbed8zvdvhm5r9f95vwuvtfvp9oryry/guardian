@@ -112,6 +112,7 @@ public class GameGui extends GuiElement {
         Window window = new Window(this.minecraft);
         int i = window.getWidth();
         int j = window.getHeight();
+        TextRenderer textRenderer = this.getTextRenderer();
         this.minecraft.gameRenderer.setupGuiState();
         GlStateManager.enableBlend();
         if (Minecraft.isFancyGraphicsEnabled()) {
@@ -228,7 +229,7 @@ public class GameGui extends GuiElement {
                     p = MathHelper.toRgb(n / 50.0F, 0.7F, 0.6F) & 16777215;
                 }
 
-                this.getTextRenderer().draw(this.overlayMessage, -this.getTextRenderer().getWidth(this.overlayMessage) / 2, -4, p + (o << 24 & 0xFF000000));
+                textRenderer.draw(this.overlayMessage, -textRenderer.getWidth(this.overlayMessage) / 2, -4, p + (o << 24 & 0xFF000000));
                 GlStateManager.disableBlend();
                 GlStateManager.popMatrix();
             }
@@ -265,11 +266,11 @@ public class GameGui extends GuiElement {
                 GlStateManager.pushMatrix();
                 GlStateManager.scalef(4.0F, 4.0F, 4.0F);
                 int u = r << 24 & 0xFF000000;
-                this.getTextRenderer().draw(this.title, -this.getTextRenderer().getWidth(this.title) / 2, -10.0F, 16777215 | u, true);
+                textRenderer.draw(this.title, -textRenderer.getWidth(this.title) / 2, -10.0F, 16777215 | u, true);
                 GlStateManager.popMatrix();
                 GlStateManager.pushMatrix();
                 GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-                this.getTextRenderer().draw(this.subtitle, -this.getTextRenderer().getWidth(this.subtitle) / 2, 5.0F, 16777215 | u, true);
+                textRenderer.draw(this.subtitle, -textRenderer.getWidth(this.subtitle) / 2, 5.0F, 16777215 | u, true);
                 GlStateManager.popMatrix();
                 GlStateManager.disableBlend();
                 GlStateManager.popMatrix();
@@ -321,6 +322,7 @@ public class GameGui extends GuiElement {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
         GlStateManager.enableAlphaTest();
+        String string = this.minecraft.getVersionType();
     }
 
     private void renderCrosshair(float f, Window window) {

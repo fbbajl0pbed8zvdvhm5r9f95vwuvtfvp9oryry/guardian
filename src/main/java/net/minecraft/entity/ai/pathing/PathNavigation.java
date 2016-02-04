@@ -251,9 +251,5 @@ public abstract class PathNavigation {
     public boolean isStableDestination(BlockPos blockPos) {
         return this.world.getBlockState(blockPos.down()).isOpaque();
     }
-
-    public NodeEvaluator m_2988518() {
-        return this.nodeEvaluator;
-    }
 }
 

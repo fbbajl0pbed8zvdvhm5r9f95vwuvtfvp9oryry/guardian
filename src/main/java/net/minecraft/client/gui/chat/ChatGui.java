@@ -48,7 +48,7 @@ public class ChatGui extends GuiElement {
                 float g = this.getChatScale();
                 int m = MathHelper.ceil(this.getWidth() / g);
                 GlStateManager.pushMatrix();
-                GlStateManager.translatef(2.0F, 20.0F, 0.0F);
+                GlStateManager.translatef(2.0F, 8.0F, 0.0F);
                 GlStateManager.scalef(g, g, 1.0F);
 
                 for (int n = 0; n + this.scroll < this.trimmedMessages.size() && n < j; n++) {
@@ -71,7 +71,7 @@ public class ChatGui extends GuiElement {
                             if (p > 3) {
                                 int q = 0;
                                 int r = -n * 9;
-                                fill(q, r - 9, q + m + 4, r, p / 2 << 24);
+                                fill(q - 2, r - 9, q + m + 4, r, p / 2 << 24);
                                 String string = chatMessage.getText().getFormattedString();
                                 GlStateManager.enableBlend();
                                 this.minecraft.textRenderer.drawWithShadow(string, q, r - 8, 16777215 + (p << 24));

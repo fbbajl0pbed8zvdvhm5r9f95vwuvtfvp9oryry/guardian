@@ -3,13 +3,13 @@ package net.minecraft.entity.living.mob.passive.animal;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.PlayerControlGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
@@ -30,6 +30,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -37,7 +38,9 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class PigEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> SADDLED = SyncedData.registerSerializer(PigEntity.class, DataSerializers.BOOLEAN);
     private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.CARROT, Items.POTATO, Items.BEETROOT);
-    private PlayerControlGoal playerControlGoal;
+    private boolean boosted;
+    private int boostedTime;
+    private int boostTime;
 
     public PigEntity(World world) {
         super(world);
@@ -48,7 +51,6 @@ public class PigEntity extends AnimalEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
-        this.goalSelector.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));
         this.goalSelector.addGoal(3, new AnimalBreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT_ON_A_STICK, false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, false, BREEDING_INGREDIENT));
@@ -66,12 +68,18 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
+    public Entity getControllingPassenger() {
+        return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+    }
+
+    @Override
     public boolean canBeControlledByRider() {
-        PlayerEntity playerEntity = (PlayerEntity)this.getControllingPassenger();
-        if (playerEntity == null) {
+        Entity entity = this.getControllingPassenger();
+        if (!(entity instanceof PlayerEntity)) {
             return false;
         }
 
+        PlayerEntity playerEntity = (PlayerEntity)entity;
         ItemStack itemStack = playerEntity.getItemInMainHand();
         if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
             return true;
@@ -185,6 +193,62 @@ public class PigEntity extends AnimalEntity {
         }
     }
 
+    @Override
+    public void moveRelative(float f, float g) {
+        Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+        if (this.hasPassengers() && this.canBeControlledByRider()) {
+            this.lastYaw = this.yaw = entity.yaw;
+            this.pitch = entity.pitch * 0.5F;
+            this.setRotation(this.yaw, this.pitch);
+            this.headYaw = this.bodyYaw = this.yaw;
+            this.stepHeight = 1.0F;
+            this.flyingSpeed = this.getSpeed() * 0.1F;
+            if (this.isLogicalSideForUpdatingMovement()) {
+                float h = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
+                if (this.boosted) {
+                    if (this.boostedTime++ > this.boostTime) {
+                        this.boosted = false;
+                    }
+
+                    h += h * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
+                }
+
+                this.setSpeed(h);
+                super.moveRelative(0.0F, 1.0F);
+            } else {
+                this.velocityX = 0.0;
+                this.velocityY = 0.0;
+                this.velocityZ = 0.0;
+            }
+
+            this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
+            double d = this.x - this.lastX;
+            double e = this.z - this.lastZ;
+            float i = MathHelper.sqrt(d * d + e * e) * 4.0F;
+            if (i > 1.0F) {
+                i = 1.0F;
+            }
+
+            this.walkAnimationSpeed = this.walkAnimationSpeed + (i - this.walkAnimationSpeed) * 0.4F;
+            this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
+        } else {
+            this.stepHeight = 0.5F;
+            this.flyingSpeed = 0.02F;
+            super.moveRelative(f, g);
+        }
+    }
+
+    public boolean boost() {
+        if (this.boosted) {
+            return false;
+        }
+
+        this.boosted = true;
+        this.boostedTime = 0;
+        this.boostTime = this.getRandom().nextInt(841) + 140;
+        return true;
+    }
+
     public PigEntity makeChild(PassiveEntity passiveEntity) {
         return new PigEntity(this.world);
     }
@@ -192,10 +256,6 @@ public class PigEntity extends AnimalEntity {
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
         return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
-    }
-
-    public PlayerControlGoal getPlayerControlGoal() {
-        return this.playerControlGoal;
     }
 }
 
