@@ -134,7 +134,7 @@ public class Explosion {
                         cb /= db;
                         double eb = this.world.getBlockDensity(vec3d, entity.getShape());
                         double fb = (1.0 - z) * eb;
-                        entity.takeDamage(DamageSource.explosion(this), (int)((fb * fb + fb) / 2.0 * 4.5 * r + 1.0));
+                        entity.takeDamage(DamageSource.explosion(this), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
                         double gb = 1.0;
                         if (entity instanceof LivingEntity) {
                             gb = ProtectionEnchantment.modifyExplosionDamage((LivingEntity)entity, fb);

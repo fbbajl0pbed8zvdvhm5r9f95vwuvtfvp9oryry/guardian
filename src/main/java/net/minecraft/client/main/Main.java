@@ -47,9 +47,10 @@ public class Main {
         OptionSpec<String> optionSpec17 = optionParser.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
         OptionSpec<String> optionSpec18 = optionParser.accepts("assetIndex").withRequiredArg();
         OptionSpec<String> optionSpec19 = optionParser.accepts("userType").withRequiredArg().defaultsTo("legacy");
-        OptionSpec<String> optionSpec20 = optionParser.nonOptions();
+        OptionSpec<String> optionSpec20 = optionParser.accepts("versionType").withRequiredArg().defaultsTo("release");
+        OptionSpec<String> optionSpec21 = optionParser.nonOptions();
         OptionSet optionSet = optionParser.parse(strings);
-        List<String> list = optionSet.valuesOf(optionSpec20);
+        List<String> list = optionSet.valuesOf(optionSpec21);
         if (!list.isEmpty()) {
             System.out.println("Completely ignored arguments: " + list);
         }
@@ -59,7 +60,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, optionSet.valueOf(optionSpec7)));
-            } catch (Exception var46) {
+            } catch (Exception var48) {
             }
         }
 
@@ -83,20 +84,21 @@ public class Main {
         Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
         PropertyMap propertyMap = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec16), PropertyMap.class);
         PropertyMap propertyMap2 = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec17), PropertyMap.class);
+        String string5 = optionSet.valueOf(optionSpec20);
         File file = optionSet.valueOf(optionSpec3);
         File file2 = optionSet.has(optionSpec4) ? optionSet.valueOf(optionSpec4) : new File(file, "assets/");
         File file3 = optionSet.has(optionSpec5) ? optionSet.valueOf(optionSpec5) : new File(file, "resourcepacks/");
-        String string5 = optionSet.has(optionSpec11) ? optionSpec11.value(optionSet) : optionSpec10.value(optionSet);
-        String string6 = optionSet.has(optionSpec18) ? optionSpec18.value(optionSet) : null;
-        String string7 = optionSet.valueOf(optionSpec);
+        String string6 = optionSet.has(optionSpec11) ? optionSpec11.value(optionSet) : optionSpec10.value(optionSet);
+        String string7 = optionSet.has(optionSpec18) ? optionSpec18.value(optionSet) : null;
+        String string8 = optionSet.valueOf(optionSpec);
         Integer integer = optionSet.valueOf(optionSpec2);
-        Session session = new Session(optionSpec10.value(optionSet), string5, optionSpec12.value(optionSet), optionSpec19.value(optionSet));
+        Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec19.value(optionSet));
         RunArgs runArgs = new RunArgs(
             new RunArgs.User(session, propertyMap, propertyMap2, proxy),
             new RunArgs.Display(i, j, bl, bl2),
-            new RunArgs.Directories(file, file3, file2, string6),
-            new RunArgs.Game(bl3, string4),
-            new RunArgs.Server(string7, integer)
+            new RunArgs.Directories(file, file3, file2, string7),
+            new RunArgs.Game(bl3, string4, string5),
+            new RunArgs.Server(string8, integer)
         );
         Runtime.getRuntime().addShutdownHook(new Thread("Client Shutdown Thread") {
             @Override

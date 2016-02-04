@@ -1285,7 +1285,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void moveRelative(float f, float g) {
-        if (this.isLocallyControlled()) {
+        if (this.isLocallyControlled() || this.isLogicalSideForUpdatingMovement()) {
             if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                     if (this.isFallFlying()) {
@@ -1632,7 +1632,7 @@ public abstract class LivingEntity extends Entity {
             this.jumpingCooldown--;
         }
 
-        if (this.lerpSteps > 0) {
+        if (this.lerpSteps > 0 && !this.isLogicalSideForUpdatingMovement()) {
             double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
             double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
             double f = this.z + (this.lerpZ - this.z) / this.lerpSteps;

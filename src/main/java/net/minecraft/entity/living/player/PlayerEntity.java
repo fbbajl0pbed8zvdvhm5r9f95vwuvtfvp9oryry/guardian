@@ -714,7 +714,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 159);
+        nbtCompound.putInt("DataVersion", 160);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -933,7 +933,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 float h = this.setAttackSpeed(0.5F);
-                f *= 0.5F + h * 0.5F;
+                f *= 0.2F + h * h * 0.8F;
                 g *= h;
                 this.resetLastAttackedTicks();
                 if (f > 0.0F || g > 0.0F) {

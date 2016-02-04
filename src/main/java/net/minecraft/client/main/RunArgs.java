@@ -63,10 +63,12 @@ public class RunArgs {
     public static class Game {
         public final boolean demo;
         public final String version;
+        public final String versionType;
 
-        public Game(boolean bl, String string) {
+        public Game(boolean bl, String string, String string2) {
             this.demo = bl;
             this.version = string;
+            this.versionType = string2;
         }
     }
 
