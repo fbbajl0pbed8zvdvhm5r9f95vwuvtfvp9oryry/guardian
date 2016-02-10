@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -41,7 +40,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     public void setEffects(ItemStack itemStack) {
         if (itemStack.getItem() == Items.TIPPED_ARROW) {
             this.potion = PotionUtils.getPotion(itemStack.getNbt());
-            Collection<StatusEffectInstance> collection = PotionUtils.getCustomPotionEffects(itemStack.getNbt());
+            Collection<StatusEffectInstance> collection = PotionUtils.getCustomPotionEffects(itemStack);
             if (!collection.isEmpty()) {
                 for (StatusEffectInstance statusEffectInstance : collection) {
                     this.effects.add(new StatusEffectInstance(statusEffectInstance));
@@ -78,24 +77,11 @@ public class ArrowEntity extends AbstractArrowEntity {
             } else {
                 this.spawnParticle(2);
             }
-        } else if (this.inGround && this.inGroundTicks != 0) {
-            if (!this.effects.isEmpty() && this.inGroundTicks >= 600) {
-                this.world.doEntityEvent(this, (byte)0);
-                this.potion = Potions.EMPTY;
-                this.effects.clear();
-                this.syncedData.set(COLOR, 0);
-            }
-        } else if (this.potion == Potions.EMPTY && this.effects.isEmpty()) {
-            for (AreaEffectCloudEntity areaEffectCloudEntity : this.world
-                .getEntitiesOfType(AreaEffectCloudEntity.class, this.getShape().expanded(-this.velocityX, -this.velocityY, -this.velocityZ))) {
-                Potion potion = areaEffectCloudEntity.m_19163550();
-                if (potion != Potions.EMPTY && areaEffectCloudEntity.m_16924556() && areaEffectCloudEntity.m_73113602().isEmpty()) {
-                    this.potion = potion;
-                    this.syncedData.set(COLOR, PotionUtils.getColor(this.potion));
-                    areaEffectCloudEntity.m_81046160();
-                    break;
-                }
-            }
+        } else if (this.inGround && this.inGroundTicks != 0 && !this.effects.isEmpty() && this.inGroundTicks >= 600) {
+            this.world.doEntityEvent(this, (byte)0);
+            this.potion = Potions.EMPTY;
+            this.effects.clear();
+            this.syncedData.set(COLOR, 0);
         }
     }
 

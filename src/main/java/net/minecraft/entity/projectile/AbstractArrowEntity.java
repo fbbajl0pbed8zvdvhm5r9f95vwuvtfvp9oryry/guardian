@@ -100,8 +100,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         if (!entity.onGround) {
             this.velocityY = this.velocityY + entity.velocityY;
         }
-
-        System.out.println("added speed " + entity.velocityX + ", " + entity.velocityY + ", " + entity.velocityZ);
     }
 
     @Override

@@ -11,15 +11,14 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.util.math.MathHelper;
 
 public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private UUID uuid;
     private int type;
-    private int x;
-    private int y;
-    private int z;
+    private double x;
+    private double y;
+    private double z;
     private int velocityX;
     private int velocityY;
     private int velocityZ;
@@ -36,9 +35,9 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.id = livingEntity.getNetworkId();
         this.uuid = livingEntity.getUuid();
         this.type = (byte)Entities.getId(livingEntity);
-        this.x = MathHelper.floor(livingEntity.x * 32.0);
-        this.y = MathHelper.floor(livingEntity.y * 32.0);
-        this.z = MathHelper.floor(livingEntity.z * 32.0);
+        this.x = livingEntity.x;
+        this.y = livingEntity.y;
+        this.z = livingEntity.z;
         this.yaw = (byte)(livingEntity.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(livingEntity.pitch * 256.0F / 360.0F);
         this.headYaw = (byte)(livingEntity.headYaw * 256.0F / 360.0F);
@@ -81,9 +80,9 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.id = packetByteBuf.readVarInt();
         this.uuid = packetByteBuf.readUuid();
         this.type = packetByteBuf.readByte() & 255;
-        this.x = packetByteBuf.readInt();
-        this.y = packetByteBuf.readInt();
-        this.z = packetByteBuf.readInt();
+        this.x = packetByteBuf.readDouble();
+        this.y = packetByteBuf.readDouble();
+        this.z = packetByteBuf.readDouble();
         this.yaw = packetByteBuf.readByte();
         this.pitch = packetByteBuf.readByte();
         this.headYaw = packetByteBuf.readByte();
@@ -98,9 +97,9 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeUuid(this.uuid);
         packetByteBuf.writeByte(this.type & 0xFF);
-        packetByteBuf.writeInt(this.x);
-        packetByteBuf.writeInt(this.y);
-        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeDouble(this.x);
+        packetByteBuf.writeDouble(this.y);
+        packetByteBuf.writeDouble(this.z);
         packetByteBuf.writeByte(this.yaw);
         packetByteBuf.writeByte(this.pitch);
         packetByteBuf.writeByte(this.headYaw);
@@ -139,17 +138,17 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
+    public double getX() {
         return this.x;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
+    public double getY() {
         return this.y;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getZ() {
+    public double getZ() {
         return this.z;
     }
 

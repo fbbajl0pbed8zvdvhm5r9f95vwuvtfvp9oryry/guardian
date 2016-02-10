@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.chat;
 
+import com.google.common.base.Joiner;
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
@@ -21,6 +23,8 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ChatGui extends GuiElement {
+    private static final Splitter f_42382816 = Splitter.on('\n');
+    private static final Joiner f_60480253 = Joiner.on("\\n");
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final List<String> recentMessages = Lists.newArrayList();
@@ -114,7 +118,7 @@ public class ChatGui extends GuiElement {
 
     public void addMessage(Text text, int i) {
         this.addMessage(text, i, this.minecraft.gui.getTicks(), false);
-        LOGGER.info("[CHAT] " + text.getString());
+        LOGGER.info("[CHAT] " + f_60480253.join(f_42382816.split(text.getString())));
     }
 
     private void addMessage(Text text, int i, int j, boolean bl) {
@@ -194,8 +198,8 @@ public class ChatGui extends GuiElement {
         Window window = new Window(this.minecraft);
         int k = window.getScale();
         float f = this.getChatScale();
-        int l = i / k - 3;
-        int m = j / k - 27;
+        int l = i / k - 2;
+        int m = j / k - 40;
         l = MathHelper.floor(l / f);
         m = MathHelper.floor(m / f);
         if (l >= 0 && m >= 0) {

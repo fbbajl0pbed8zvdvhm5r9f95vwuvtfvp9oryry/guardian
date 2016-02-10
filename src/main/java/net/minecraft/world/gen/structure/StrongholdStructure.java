@@ -53,11 +53,11 @@ public class StrongholdStructure extends StructureFeature {
             Random random = new Random();
             random.setSeed(this.world.getSeed());
             double d = random.nextDouble() * Math.PI * 2.0;
-            int k = 1;
+            int k = 0;
             int l = 0;
 
             for (int m = 0; m < this.positions.length; m++) {
-                double e = (1.25 * k + random.nextDouble()) * (this.distance * k);
+                double e = 4.0 * this.distance + this.distance * k * 6.0 + (random.nextDouble() - 0.5) * (this.distance * 2.5);
                 int n = (int)Math.round(Math.cos(d) * e);
                 int o = (int)Math.round(Math.sin(d) * e);
                 BlockPos blockPos = this.world.getBiomeSource().findBiome((n << 4) + 8, (o << 4) + 8, 112, this.validBiomes, random);
@@ -67,11 +67,13 @@ public class StrongholdStructure extends StructureFeature {
                 }
 
                 this.positions[m] = new ChunkPos(n, o);
-                d += (Math.PI * 2) * k / this.spread;
+                d += (Math.PI * 2) / this.spread;
                 if (++l == this.spread) {
                     k++;
                     l = 0;
-                    this.spread = this.spread + this.spread + random.nextInt(this.spread);
+                    this.spread = this.spread + 2 * this.spread / (k + 1);
+                    this.spread = Math.min(this.spread, this.positions.length - m);
+                    d += random.nextDouble() * Math.PI * 2.0;
                 }
             }
 

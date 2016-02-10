@@ -5,6 +5,8 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -43,6 +45,7 @@ import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -57,6 +60,17 @@ public class EntityMap {
     public EntityMap(ServerWorld serverWorld) {
         this.world = serverWorld;
         this.viewDistance = serverWorld.getServer().getPlayerManager().getViewDistance();
+    }
+
+    public static long packCoordinate(double d) {
+        return MathHelper.lfloor(d * 4096.0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void updatePosition(Entity entity, double d, double e, double f) {
+        entity.lastKnownX = packCoordinate(d);
+        entity.lastKnownY = packCoordinate(e);
+        entity.lastKnownZ = packCoordinate(f);
     }
 
     public void onEntityAdded(Entity entity) {

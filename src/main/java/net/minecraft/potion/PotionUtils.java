@@ -39,6 +39,10 @@ public class PotionUtils {
         return list;
     }
 
+    public static List<StatusEffectInstance> getCustomPotionEffects(ItemStack itemStack) {
+        return getCustomPotionEffects(itemStack.getNbt());
+    }
+
     public static List<StatusEffectInstance> getCustomPotionEffects(NbtCompound nbtCompound) {
         List<StatusEffectInstance> list = Lists.newArrayList();
         getPotionEffects(nbtCompound, list);
@@ -59,6 +63,7 @@ public class PotionUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     public static int getColor(Potion potion) {
         return getColor(potion.getEffects());
     }

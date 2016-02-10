@@ -207,6 +207,7 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
@@ -281,9 +282,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleAddEntity(AddEntityS2CPacket addEntityS2CPacket) {
         PacketUtils.ensureOnSameThread(addEntityS2CPacket, this, this.minecraft);
-        double d = addEntityS2CPacket.getX() / 32.0;
-        double e = addEntityS2CPacket.getY() / 32.0;
-        double f = addEntityS2CPacket.getZ() / 32.0;
+        double d = addEntityS2CPacket.getX();
+        double e = addEntityS2CPacket.getY();
+        double f = addEntityS2CPacket.getZ();
         Entity entity = null;
         if (addEntityS2CPacket.getType() == 10) {
             entity = MinecartEntity.create(this.world, d, e, f, MinecartEntity.Type.byIndex(addEntityS2CPacket.getData()));
@@ -301,9 +302,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 61) {
             entity = new SnowballEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 71) {
-            entity = new ItemFrameEntity(
-                this.world, new BlockPos(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)), Direction.byIdHorizontal(addEntityS2CPacket.getData())
-            );
+            entity = new ItemFrameEntity(this.world, new BlockPos(d, e, f), Direction.byIdHorizontal(addEntityS2CPacket.getData()));
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 77) {
             entity = new LeadKnotEntity(this.world, new BlockPos(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)));
@@ -395,9 +394,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (entity != null) {
-            entity.lastKnownX = addEntityS2CPacket.getX();
-            entity.lastKnownY = addEntityS2CPacket.getY();
-            entity.lastKnownZ = addEntityS2CPacket.getZ();
+            EntityMap.updatePosition(entity, d, e, f);
             entity.pitch = addEntityS2CPacket.getPitch() * 360 / 256.0F;
             entity.yaw = addEntityS2CPacket.getYaw() * 360 / 256.0F;
             Entity[] entitys = entity.getParts();
@@ -430,16 +427,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleAddExperienceOrb(AddExperienceOrbS2CPacket addExperienceOrbS2CPacket) {
         PacketUtils.ensureOnSameThread(addExperienceOrbS2CPacket, this, this.minecraft);
-        Entity entity = new ExperienceOrbEntity(
-            this.world,
-            addExperienceOrbS2CPacket.getX() / 32.0,
-            addExperienceOrbS2CPacket.getY() / 32.0,
-            addExperienceOrbS2CPacket.getZ() / 32.0,
-            addExperienceOrbS2CPacket.getXp()
-        );
-        entity.lastKnownX = addExperienceOrbS2CPacket.getX();
-        entity.lastKnownY = addExperienceOrbS2CPacket.getY();
-        entity.lastKnownZ = addExperienceOrbS2CPacket.getZ();
+        double d = addExperienceOrbS2CPacket.getX();
+        double e = addExperienceOrbS2CPacket.getY();
+        double f = addExperienceOrbS2CPacket.getZ();
+        Entity entity = new ExperienceOrbEntity(this.world, d, e, f, addExperienceOrbS2CPacket.getXp());
+        EntityMap.updatePosition(entity, d, e, f);
         entity.yaw = 0.0F;
         entity.pitch = 0.0F;
         entity.setNetworkId(addExperienceOrbS2CPacket.getId());
@@ -449,18 +441,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleAddGlobalEntity(AddGlobalEntityS2CPacket addGlobalEntityS2CPacket) {
         PacketUtils.ensureOnSameThread(addGlobalEntityS2CPacket, this, this.minecraft);
-        double d = addGlobalEntityS2CPacket.getX() / 32.0;
-        double e = addGlobalEntityS2CPacket.getY() / 32.0;
-        double f = addGlobalEntityS2CPacket.getZ() / 32.0;
+        double d = addGlobalEntityS2CPacket.getX();
+        double e = addGlobalEntityS2CPacket.getY();
+        double f = addGlobalEntityS2CPacket.getZ();
         Entity entity = null;
         if (addGlobalEntityS2CPacket.getType() == 1) {
             entity = new LightningBoltEntity(this.world, d, e, f, false);
         }
 
         if (entity != null) {
-            entity.lastKnownX = addGlobalEntityS2CPacket.getX();
-            entity.lastKnownY = addGlobalEntityS2CPacket.getY();
-            entity.lastKnownZ = addGlobalEntityS2CPacket.getZ();
+            EntityMap.updatePosition(entity, d, e, f);
             entity.yaw = 0.0F;
             entity.pitch = 0.0F;
             entity.setNetworkId(addGlobalEntityS2CPacket.getId());
@@ -503,17 +493,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleAddPlayer(AddPlayerS2CPacket addPlayerS2CPacket) {
         PacketUtils.ensureOnSameThread(addPlayerS2CPacket, this, this.minecraft);
-        double d = addPlayerS2CPacket.getX() / 32.0;
-        double e = addPlayerS2CPacket.getY() / 32.0;
-        double f = addPlayerS2CPacket.getZ() / 32.0;
+        double d = addPlayerS2CPacket.getX();
+        double e = addPlayerS2CPacket.getY();
+        double f = addPlayerS2CPacket.getZ();
         float g = addPlayerS2CPacket.getYaw() * 360 / 256.0F;
         float h = addPlayerS2CPacket.getPitch() * 360 / 256.0F;
         RemoteClientPlayerEntity remoteClientPlayerEntity = new RemoteClientPlayerEntity(
             this.minecraft.world, this.getOnlinePlayer(addPlayerS2CPacket.getUuid()).getProfile()
         );
-        remoteClientPlayerEntity.lastX = remoteClientPlayerEntity.prevX = remoteClientPlayerEntity.lastKnownX = addPlayerS2CPacket.getX();
-        remoteClientPlayerEntity.lastY = remoteClientPlayerEntity.prevY = remoteClientPlayerEntity.lastKnownY = addPlayerS2CPacket.getY();
-        remoteClientPlayerEntity.lastZ = remoteClientPlayerEntity.prevZ = remoteClientPlayerEntity.lastKnownZ = addPlayerS2CPacket.getZ();
+        remoteClientPlayerEntity.lastX = remoteClientPlayerEntity.prevX = d;
+        remoteClientPlayerEntity.lastY = remoteClientPlayerEntity.prevY = e;
+        remoteClientPlayerEntity.lastZ = remoteClientPlayerEntity.prevZ = f;
+        EntityMap.updatePosition(remoteClientPlayerEntity, d, e, f);
         remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
         this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
         List<SyncedData.Entry<?>> list = addPlayerS2CPacket.getDataEntries();
@@ -527,16 +518,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(entityTeleportS2CPacket, this, this.minecraft);
         Entity entity = this.world.getEntity(entityTeleportS2CPacket.getId());
         if (entity != null) {
-            entity.lastKnownX = entityTeleportS2CPacket.getX();
-            entity.lastKnownY = entityTeleportS2CPacket.getY();
-            entity.lastKnownZ = entityTeleportS2CPacket.getZ();
-            double d = entity.lastKnownX / 32.0;
-            double e = entity.lastKnownY / 32.0;
-            double f = entity.lastKnownZ / 32.0;
+            double d = entityTeleportS2CPacket.getX();
+            double e = entityTeleportS2CPacket.getY();
+            double f = entityTeleportS2CPacket.getZ();
+            EntityMap.updatePosition(entity, d, e, f);
             float g = entityTeleportS2CPacket.getYaw() * 360 / 256.0F;
             float h = entityTeleportS2CPacket.getPitch() * 360 / 256.0F;
             if (!(Math.abs(entity.x - d) >= 0.03125) && !(Math.abs(entity.y - e) >= 0.015625) && !(Math.abs(entity.z - f) >= 0.03125)) {
-                entity.lerpPositionAndAngles(entity.x, entity.y, entity.z, g, h, 3, true);
+                entity.lerpPositionAndAngles(entity.x, entity.y, entity.z, g, h, 0, true);
             } else {
                 entity.lerpPositionAndAngles(d, e, f, g, h, 3, true);
             }
@@ -561,9 +550,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity.lastKnownX = entity.lastKnownX + entityMoveS2CPacket.getDx();
             entity.lastKnownY = entity.lastKnownY + entityMoveS2CPacket.getDy();
             entity.lastKnownZ = entity.lastKnownZ + entityMoveS2CPacket.getDz();
-            double d = entity.lastKnownX / 32.0;
-            double e = entity.lastKnownY / 32.0;
-            double f = entity.lastKnownZ / 32.0;
+            double d = entity.lastKnownX / 4096.0;
+            double e = entity.lastKnownY / 4096.0;
+            double f = entity.lastKnownZ / 4096.0;
             float g = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getYaw() * 360 / 256.0F : entity.yaw;
             float h = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getPitch() * 360 / 256.0F : entity.pitch;
             entity.lerpPositionAndAngles(d, e, f, g, h, 3, false);
@@ -803,15 +792,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleAddMob(AddMobS2CPacket addMobS2CPacket) {
         PacketUtils.ensureOnSameThread(addMobS2CPacket, this, this.minecraft);
-        double d = addMobS2CPacket.getX() / 32.0;
-        double e = addMobS2CPacket.getY() / 32.0;
-        double f = addMobS2CPacket.getZ() / 32.0;
+        double d = addMobS2CPacket.getX();
+        double e = addMobS2CPacket.getY();
+        double f = addMobS2CPacket.getZ();
         float g = addMobS2CPacket.getYaw() * 360 / 256.0F;
         float h = addMobS2CPacket.getPitch() * 360 / 256.0F;
         LivingEntity livingEntity = (LivingEntity)Entities.create(addMobS2CPacket.getType(), this.minecraft.world);
-        livingEntity.lastKnownX = addMobS2CPacket.getX();
-        livingEntity.lastKnownY = addMobS2CPacket.getY();
-        livingEntity.lastKnownZ = addMobS2CPacket.getZ();
+        EntityMap.updatePosition(livingEntity, d, e, f);
         livingEntity.bodyYaw = livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
         Entity[] entitys = livingEntity.getParts();
         if (entitys != null) {

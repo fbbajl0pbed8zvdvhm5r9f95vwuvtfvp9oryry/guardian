@@ -101,7 +101,7 @@ public class PotionEntity extends ThrownEntity {
                         areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
                         areaEffectCloudEntity.setPotion(potion);
 
-                        for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(itemStack.getNbt())) {
+                        for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(itemStack)) {
                             areaEffectCloudEntity.addEffect(
                                 new StatusEffectInstance(
                                     statusEffectInstance.getEffect(), statusEffectInstance.getDuration(), statusEffectInstance.getAmplifier()
