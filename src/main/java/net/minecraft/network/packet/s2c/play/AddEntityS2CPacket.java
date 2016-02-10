@@ -8,14 +8,15 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private UUID uuid;
-    private int x;
-    private int y;
-    private int z;
+    private double x;
+    private double y;
+    private double z;
     private int velocityX;
     private int velocityY;
     private int velocityZ;
@@ -34,9 +35,9 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     public AddEntityS2CPacket(Entity entity, int i, int j) {
         this.id = entity.getNetworkId();
         this.uuid = entity.getUuid();
-        this.x = MathHelper.floor(entity.x * 32.0);
-        this.y = MathHelper.floor(entity.y * 32.0);
-        this.z = MathHelper.floor(entity.z * 32.0);
+        this.x = entity.x;
+        this.y = entity.y;
+        this.z = entity.z;
         this.pitch = MathHelper.floor(entity.pitch * 256.0F / 360.0F);
         this.yaw = MathHelper.floor(entity.yaw * 256.0F / 360.0F);
         this.type = i;
@@ -47,14 +48,21 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.velocityZ = (int)(MathHelper.clamp(entity.velocityZ, -3.9, 3.9) * 8000.0);
     }
 
+    public AddEntityS2CPacket(Entity entity, int i, int j, BlockPos blockPos) {
+        this(entity, i, j);
+        this.x = blockPos.getX();
+        this.y = blockPos.getY();
+        this.z = blockPos.getZ();
+    }
+
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
         this.uuid = packetByteBuf.readUuid();
         this.type = packetByteBuf.readByte();
-        this.x = packetByteBuf.readInt();
-        this.y = packetByteBuf.readInt();
-        this.z = packetByteBuf.readInt();
+        this.x = packetByteBuf.readDouble();
+        this.y = packetByteBuf.readDouble();
+        this.z = packetByteBuf.readDouble();
         this.pitch = packetByteBuf.readByte();
         this.yaw = packetByteBuf.readByte();
         this.data = packetByteBuf.readInt();
@@ -68,9 +76,9 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeUuid(this.uuid);
         packetByteBuf.writeByte(this.type);
-        packetByteBuf.writeInt(this.x);
-        packetByteBuf.writeInt(this.y);
-        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeDouble(this.x);
+        packetByteBuf.writeDouble(this.y);
+        packetByteBuf.writeDouble(this.z);
         packetByteBuf.writeByte(this.pitch);
         packetByteBuf.writeByte(this.yaw);
         packetByteBuf.writeInt(this.data);
@@ -94,17 +102,17 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
+    public double getX() {
         return this.x;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
+    public double getY() {
         return this.y;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getZ() {
+    public double getZ() {
         return this.z;
     }
 
@@ -141,18 +149,6 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public int getData() {
         return this.data;
-    }
-
-    public void setX(int i) {
-        this.x = i;
-    }
-
-    public void setY(int i) {
-        this.y = i;
-    }
-
-    public void setZ(int i) {
-        this.z = i;
     }
 
     public void setVelocityX(int i) {

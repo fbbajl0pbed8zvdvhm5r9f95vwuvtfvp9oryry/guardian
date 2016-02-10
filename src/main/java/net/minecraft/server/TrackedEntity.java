@@ -71,13 +71,14 @@ import org.apache.logging.log4j.Logger;
 
 public class TrackedEntity {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int f_6623401 = 1 << 16 - MathHelper.log2(4096) - 1;
     private Entity entity;
     private int trackingRange;
     private int viewDistance;
     private int updateInterval;
-    private int lastX;
-    private int lastY;
-    private int lastZ;
+    private long lastX;
+    private long lastY;
+    private long lastZ;
     private int lastYaw;
     private int lastPitch;
     private int lastHeadYaw;
@@ -103,9 +104,9 @@ public class TrackedEntity {
         this.viewDistance = j;
         this.updateInterval = k;
         this.syncVelocity = bl;
-        this.lastX = MathHelper.floor(entity.x * 32.0);
-        this.lastY = MathHelper.floor(entity.y * 32.0);
-        this.lastZ = MathHelper.floor(entity.z * 32.0);
+        this.lastX = EntityMap.packCoordinate(entity.x);
+        this.lastY = EntityMap.packCoordinate(entity.y);
+        this.lastZ = EntityMap.packCoordinate(entity.z);
         this.lastYaw = MathHelper.floor(entity.yaw * 256.0F / 360.0F);
         this.lastPitch = MathHelper.floor(entity.pitch * 256.0F / 360.0F);
         this.lastHeadYaw = MathHelper.floor(entity.getHeadYaw() * 256.0F / 360.0F);
@@ -161,43 +162,41 @@ public class TrackedEntity {
         if (this.ticks % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
             if (!this.entity.isRiding()) {
                 this.ticksWithoutVehicle++;
-                int i = MathHelper.floor(this.entity.x * 32.0);
-                int j = MathHelper.floor(this.entity.y * 32.0);
-                int k = MathHelper.floor(this.entity.z * 32.0);
-                int l = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
-                int m = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
-                int n = i - this.lastX;
-                int o = j - this.lastY;
-                int p = k - this.lastZ;
+                long l = EntityMap.packCoordinate(this.entity.x);
+                long m = EntityMap.packCoordinate(this.entity.y);
+                long n = EntityMap.packCoordinate(this.entity.z);
+                int i = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
+                int j = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
+                long o = l - this.lastX;
+                long p = m - this.lastY;
+                long q = n - this.lastZ;
                 Packet<?> packet2 = null;
-                boolean bl = Math.abs(n) >= 4 || Math.abs(o) >= 4 || Math.abs(p) >= 4 || this.ticks % 60 == 0;
-                boolean bl2 = Math.abs(l - this.lastYaw) >= 4 || Math.abs(m - this.lastPitch) >= 4;
+                boolean bl = o * o + p * p + q * q < 16777216L || this.ticks % 60 == 0;
+                boolean bl2 = Math.abs(i - this.lastYaw) >= 256 || Math.abs(j - this.lastPitch) >= 256;
                 if (this.ticks > 0 || this.entity instanceof AbstractArrowEntity) {
-                    if (n >= -128
-                        && n < 128
-                        && o >= -128
-                        && o < 128
-                        && p >= -128
-                        && p < 128
+                    if (o >= -f_6623401
+                        && o < f_6623401
+                        && p >= -f_6623401
+                        && p < f_6623401
+                        && q >= -f_6623401
+                        && q < f_6623401
                         && this.ticksWithoutVehicle <= 400
                         && !this.riding
                         && this.onGround == this.entity.onGround) {
                         if ((!bl || !bl2) && !(this.entity instanceof AbstractArrowEntity)) {
                             if (bl) {
-                                packet2 = new EntityMoveS2CPacket.Position(this.entity.getNetworkId(), (byte)n, (byte)o, (byte)p, this.entity.onGround);
+                                packet2 = new EntityMoveS2CPacket.Position(this.entity.getNetworkId(), o, p, q, this.entity.onGround);
                             } else if (bl2) {
-                                packet2 = new EntityMoveS2CPacket.Angles(this.entity.getNetworkId(), (byte)l, (byte)m, this.entity.onGround);
+                                packet2 = new EntityMoveS2CPacket.Angles(this.entity.getNetworkId(), (byte)i, (byte)j, this.entity.onGround);
                             }
                         } else {
-                            packet2 = new EntityMoveS2CPacket.PositionAndAngles(
-                                this.entity.getNetworkId(), (byte)n, (byte)o, (byte)p, (byte)l, (byte)m, this.entity.onGround
-                            );
+                            packet2 = new EntityMoveS2CPacket.PositionAndAngles(this.entity.getNetworkId(), o, p, q, (byte)i, (byte)j, this.entity.onGround);
                         }
                     } else {
                         this.onGround = this.entity.onGround;
                         this.ticksWithoutVehicle = 0;
                         this.onEntityTeleported();
-                        packet2 = new EntityTeleportS2CPacket(this.entity.getNetworkId(), i, j, k, (byte)l, (byte)m, this.entity.onGround);
+                        packet2 = new EntityTeleportS2CPacket(this.entity);
                     }
                 }
 
@@ -226,36 +225,36 @@ public class TrackedEntity {
 
                 this.sendDataAndAttributes();
                 if (bl) {
-                    this.lastX = i;
-                    this.lastY = j;
-                    this.lastZ = k;
+                    this.lastX = l;
+                    this.lastY = m;
+                    this.lastZ = n;
                 }
 
                 if (bl2) {
-                    this.lastYaw = l;
-                    this.lastPitch = m;
+                    this.lastYaw = i;
+                    this.lastPitch = j;
                 }
 
                 this.riding = false;
             } else {
-                int q = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
+                int k = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
                 int r = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
-                boolean bl4 = Math.abs(q - this.lastYaw) >= 4 || Math.abs(r - this.lastPitch) >= 4;
+                boolean bl4 = Math.abs(k - this.lastYaw) >= 256 || Math.abs(r - this.lastPitch) >= 256;
                 if (bl4) {
-                    this.sendPacket(new EntityMoveS2CPacket.Angles(this.entity.getNetworkId(), (byte)q, (byte)r, this.entity.onGround));
-                    this.lastYaw = q;
+                    this.sendPacket(new EntityMoveS2CPacket.Angles(this.entity.getNetworkId(), (byte)k, (byte)r, this.entity.onGround));
+                    this.lastYaw = k;
                     this.lastPitch = r;
                 }
 
-                this.lastX = MathHelper.floor(this.entity.x * 32.0);
-                this.lastY = MathHelper.floor(this.entity.y * 32.0);
-                this.lastZ = MathHelper.floor(this.entity.z * 32.0);
+                this.lastX = EntityMap.packCoordinate(this.entity.x);
+                this.lastY = EntityMap.packCoordinate(this.entity.y);
+                this.lastZ = EntityMap.packCoordinate(this.entity.z);
                 this.sendDataAndAttributes();
                 this.riding = true;
             }
 
             int s = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
-            if (Math.abs(s - this.lastHeadYaw) >= 4) {
+            if (Math.abs(s - this.lastHeadYaw) >= 256) {
                 this.sendPacket(new EntityHeadAnglesS2CPacket(this.entity, (byte)s));
                 this.lastHeadYaw = s;
             }
@@ -386,8 +385,8 @@ public class TrackedEntity {
     }
 
     public boolean broadcastTo(ServerPlayerEntity serverPlayerEntity) {
-        double d = serverPlayerEntity.x - this.lastX / 32;
-        double e = serverPlayerEntity.z - this.lastZ / 32;
+        double d = serverPlayerEntity.x - this.lastX / 4096.0;
+        double e = serverPlayerEntity.z - this.lastZ / 4096.0;
         int i = Math.min(this.trackingRange, this.viewDistance);
         return d >= -i && d <= i && e >= -i && e <= i && this.entity.broadcastTo(serverPlayerEntity);
     }
@@ -511,20 +510,10 @@ public class TrackedEntity {
             return new AddPaintingS2CPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.entity;
-            AddEntityS2CPacket addEntityS2CPacket3 = new AddEntityS2CPacket(this.entity, 71, itemFrameEntity.dir.getIdHorizontal());
-            BlockPos blockPos = itemFrameEntity.getBlockPos();
-            addEntityS2CPacket3.setX(MathHelper.floor(blockPos.getX() * 32));
-            addEntityS2CPacket3.setY(MathHelper.floor(blockPos.getY() * 32));
-            addEntityS2CPacket3.setZ(MathHelper.floor(blockPos.getZ() * 32));
-            return addEntityS2CPacket3;
+            return new AddEntityS2CPacket(this.entity, 71, itemFrameEntity.dir.getIdHorizontal(), itemFrameEntity.getBlockPos());
         } else if (this.entity instanceof LeadKnotEntity) {
             LeadKnotEntity leadKnotEntity = (LeadKnotEntity)this.entity;
-            AddEntityS2CPacket addEntityS2CPacket4 = new AddEntityS2CPacket(this.entity, 77);
-            BlockPos blockPos2 = leadKnotEntity.getBlockPos();
-            addEntityS2CPacket4.setX(MathHelper.floor(blockPos2.getX() * 32));
-            addEntityS2CPacket4.setY(MathHelper.floor(blockPos2.getY() * 32));
-            addEntityS2CPacket4.setZ(MathHelper.floor(blockPos2.getZ() * 32));
-            return addEntityS2CPacket4;
+            return new AddEntityS2CPacket(this.entity, 77, 0, leadKnotEntity.getBlockPos());
         } else if (this.entity instanceof ExperienceOrbEntity) {
             return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);
         } else if (this.entity instanceof AreaEffectCloudEntity) {

@@ -234,7 +234,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         for (int o = i; o < i + l; o++) {
             for (int p = j; p < j + m; p++) {
                 for (int q = k; q < k + n; q++) {
-                    PathBlockingType pathBlockingType2 = this.getPathBlockingType(worldView, o, p, q);
+                    PathBlockingType pathBlockingType2 = getPathBlockingType(worldView, o, p, q);
                     if (pathBlockingType2 == PathBlockingType.DOOR_WOOD_CLOSED && bl && bl2) {
                         pathBlockingType2 = PathBlockingType.WALKABLE;
                     }
@@ -307,7 +307,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         );
     }
 
-    private PathBlockingType getPathBlockingType(WorldView worldView, int i, int j, int k) {
+    public static PathBlockingType getPathBlockingType(WorldView worldView, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
@@ -359,7 +359,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
 
             if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
-                PathBlockingType pathBlockingType2 = this.getPathBlockingType(worldView, i, j - 1, k);
+                PathBlockingType pathBlockingType2 = getPathBlockingType(worldView, i, j - 1, k);
                 pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
                         && pathBlockingType2 != PathBlockingType.OPEN
                         && pathBlockingType2 != PathBlockingType.WATER

@@ -626,6 +626,13 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getCullingShape() {
+        Box box = this.getShape();
+        return this.hasCustomDisplayBlock() ? box.expand(Math.abs(this.getDisplayBlockOffset()) / 16.0) : box;
+    }
+
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         if (this.hasCustomDisplayBlock()) {

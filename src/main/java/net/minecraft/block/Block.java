@@ -1,7 +1,9 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -1252,10 +1254,19 @@ public class Block {
             }
         }
 
+        Set<Block> set = Sets.newHashSet(REGISTRY.get(new Identifier("tripwire")));
+
         for (Block block17 : REGISTRY) {
-            for (BlockState blockState : block17.stateDefinition().all()) {
-                int i = REGISTRY.getId(block17) << 4 | block17.getMetadataFromState(blockState);
-                STATE_REGISTRY.put(blockState, i);
+            if (set.contains(block17)) {
+                for (int i = 0; i < 15; i++) {
+                    int j = REGISTRY.getId(block17) << 4 | i;
+                    STATE_REGISTRY.put(block17.getStateFromMetadata(i), j);
+                }
+            } else {
+                for (BlockState blockState : block17.stateDefinition().all()) {
+                    int k = REGISTRY.getId(block17) << 4 | block17.getMetadataFromState(blockState);
+                    STATE_REGISTRY.put(blockState, k);
+                }
             }
         }
     }

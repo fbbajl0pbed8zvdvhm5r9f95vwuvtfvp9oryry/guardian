@@ -8,13 +8,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.util.math.MathHelper;
 
 public class AddGlobalEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
-    private int x;
-    private int y;
-    private int z;
+    private double x;
+    private double y;
+    private double z;
     private int type;
 
     public AddGlobalEntityS2CPacket() {
@@ -22,9 +21,9 @@ public class AddGlobalEntityS2CPacket implements Packet<ClientPlayPacketHandler>
 
     public AddGlobalEntityS2CPacket(Entity entity) {
         this.id = entity.getNetworkId();
-        this.x = MathHelper.floor(entity.x * 32.0);
-        this.y = MathHelper.floor(entity.y * 32.0);
-        this.z = MathHelper.floor(entity.z * 32.0);
+        this.x = entity.x;
+        this.y = entity.y;
+        this.z = entity.z;
         if (entity instanceof LightningBoltEntity) {
             this.type = 1;
         }
@@ -34,18 +33,18 @@ public class AddGlobalEntityS2CPacket implements Packet<ClientPlayPacketHandler>
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
         this.type = packetByteBuf.readByte();
-        this.x = packetByteBuf.readInt();
-        this.y = packetByteBuf.readInt();
-        this.z = packetByteBuf.readInt();
+        this.x = packetByteBuf.readDouble();
+        this.y = packetByteBuf.readDouble();
+        this.z = packetByteBuf.readDouble();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeByte(this.type);
-        packetByteBuf.writeInt(this.x);
-        packetByteBuf.writeInt(this.y);
-        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeDouble(this.x);
+        packetByteBuf.writeDouble(this.y);
+        packetByteBuf.writeDouble(this.z);
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -58,17 +57,17 @@ public class AddGlobalEntityS2CPacket implements Packet<ClientPlayPacketHandler>
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
+    public double getX() {
         return this.x;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
+    public double getY() {
         return this.y;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getZ() {
+    public double getZ() {
         return this.z;
     }
 

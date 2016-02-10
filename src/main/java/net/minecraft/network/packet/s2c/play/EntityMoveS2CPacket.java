@@ -11,9 +11,9 @@ import net.minecraft.world.World;
 
 public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     protected int id;
-    protected byte dx;
-    protected byte dy;
-    protected byte dz;
+    protected int dx;
+    protected int dy;
+    protected int dz;
     protected byte yaw;
     protected byte pitch;
     protected boolean onGround;
@@ -51,17 +51,17 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public byte getDx() {
+    public int getDx() {
         return this.dx;
     }
 
     @Environment(EnvType.CLIENT)
-    public byte getDy() {
+    public int getDy() {
         return this.dy;
     }
 
     @Environment(EnvType.CLIENT)
-    public byte getDz() {
+    public int getDz() {
         return this.dz;
     }
 
@@ -119,29 +119,29 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         public Position() {
         }
 
-        public Position(int i, byte b, byte c, byte d, boolean bl) {
+        public Position(int i, long l, long m, long n, boolean bl) {
             super(i);
-            this.dx = b;
-            this.dy = c;
-            this.dz = d;
+            this.dx = (int)l;
+            this.dy = (int)m;
+            this.dz = (int)n;
             this.onGround = bl;
         }
 
         @Override
         public void read(PacketByteBuf packetByteBuf) throws IOException {
             super.read(packetByteBuf);
-            this.dx = packetByteBuf.readByte();
-            this.dy = packetByteBuf.readByte();
-            this.dz = packetByteBuf.readByte();
+            this.dx = packetByteBuf.readShort();
+            this.dy = packetByteBuf.readShort();
+            this.dz = packetByteBuf.readShort();
             this.onGround = packetByteBuf.readBoolean();
         }
 
         @Override
         public void write(PacketByteBuf packetByteBuf) throws IOException {
             super.write(packetByteBuf);
-            packetByteBuf.writeByte(this.dx);
-            packetByteBuf.writeByte(this.dy);
-            packetByteBuf.writeByte(this.dz);
+            packetByteBuf.writeShort(this.dx);
+            packetByteBuf.writeShort(this.dy);
+            packetByteBuf.writeShort(this.dz);
             packetByteBuf.writeBoolean(this.onGround);
         }
     }
@@ -151,13 +151,13 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.hasAngles = true;
         }
 
-        public PositionAndAngles(int i, byte b, byte c, byte d, byte e, byte f, boolean bl) {
+        public PositionAndAngles(int i, long l, long m, long n, byte b, byte c, boolean bl) {
             super(i);
-            this.dx = b;
-            this.dy = c;
-            this.dz = d;
-            this.yaw = e;
-            this.pitch = f;
+            this.dx = (int)l;
+            this.dy = (int)m;
+            this.dz = (int)n;
+            this.yaw = b;
+            this.pitch = c;
             this.onGround = bl;
             this.hasAngles = true;
         }
@@ -165,9 +165,9 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         @Override
         public void read(PacketByteBuf packetByteBuf) throws IOException {
             super.read(packetByteBuf);
-            this.dx = packetByteBuf.readByte();
-            this.dy = packetByteBuf.readByte();
-            this.dz = packetByteBuf.readByte();
+            this.dx = packetByteBuf.readShort();
+            this.dy = packetByteBuf.readShort();
+            this.dz = packetByteBuf.readShort();
             this.yaw = packetByteBuf.readByte();
             this.pitch = packetByteBuf.readByte();
             this.onGround = packetByteBuf.readBoolean();
@@ -176,9 +176,9 @@ public class EntityMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         @Override
         public void write(PacketByteBuf packetByteBuf) throws IOException {
             super.write(packetByteBuf);
-            packetByteBuf.writeByte(this.dx);
-            packetByteBuf.writeByte(this.dy);
-            packetByteBuf.writeByte(this.dz);
+            packetByteBuf.writeShort(this.dx);
+            packetByteBuf.writeShort(this.dy);
+            packetByteBuf.writeShort(this.dz);
             packetByteBuf.writeByte(this.yaw);
             packetByteBuf.writeByte(this.pitch);
             packetByteBuf.writeBoolean(this.onGround);

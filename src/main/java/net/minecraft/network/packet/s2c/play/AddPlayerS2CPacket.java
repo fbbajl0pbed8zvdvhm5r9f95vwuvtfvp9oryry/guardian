@@ -10,14 +10,13 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.util.math.MathHelper;
 
 public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private UUID uuid;
-    private int x;
-    private int y;
-    private int z;
+    private double x;
+    private double y;
+    private double z;
     private byte yaw;
     private byte pitch;
     private SyncedData syncedData;
@@ -29,9 +28,9 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     public AddPlayerS2CPacket(PlayerEntity playerEntity) {
         this.id = playerEntity.getNetworkId();
         this.uuid = playerEntity.getGameProfile().getId();
-        this.x = MathHelper.floor(playerEntity.x * 32.0);
-        this.y = MathHelper.floor(playerEntity.y * 32.0);
-        this.z = MathHelper.floor(playerEntity.z * 32.0);
+        this.x = playerEntity.x;
+        this.y = playerEntity.y;
+        this.z = playerEntity.z;
         this.yaw = (byte)(playerEntity.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(playerEntity.pitch * 256.0F / 360.0F);
         this.syncedData = playerEntity.getSyncedData();
@@ -41,9 +40,9 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
         this.uuid = packetByteBuf.readUuid();
-        this.x = packetByteBuf.readInt();
-        this.y = packetByteBuf.readInt();
-        this.z = packetByteBuf.readInt();
+        this.x = packetByteBuf.readDouble();
+        this.y = packetByteBuf.readDouble();
+        this.z = packetByteBuf.readDouble();
         this.yaw = packetByteBuf.readByte();
         this.pitch = packetByteBuf.readByte();
         this.dataEntries = SyncedData.read(packetByteBuf);
@@ -53,9 +52,9 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeUuid(this.uuid);
-        packetByteBuf.writeInt(this.x);
-        packetByteBuf.writeInt(this.y);
-        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeDouble(this.x);
+        packetByteBuf.writeDouble(this.y);
+        packetByteBuf.writeDouble(this.z);
         packetByteBuf.writeByte(this.yaw);
         packetByteBuf.writeByte(this.pitch);
         this.syncedData.write(packetByteBuf);
@@ -85,17 +84,17 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
+    public double getX() {
         return this.x;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
+    public double getY() {
         return this.y;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getZ() {
+    public double getZ() {
         return this.z;
     }
 

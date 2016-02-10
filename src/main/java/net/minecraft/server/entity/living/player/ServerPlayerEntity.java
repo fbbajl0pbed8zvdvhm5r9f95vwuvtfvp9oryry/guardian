@@ -127,6 +127,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean chatColors = true;
     private long lastActionTime = System.currentTimeMillis();
     private Entity camera = null;
+    private boolean inTeleportationState;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -453,6 +454,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public Entity changeDimension(int i, BlockPos blockPos) {
+        this.inTeleportationState = true;
         if (this.dimension == 1 && i == 1) {
             this.incrementStat(Achievements.LEAVE_THE_END);
             this.world.removeEntity(this);
@@ -989,6 +991,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    protected void tickPortalCooldown() {
+        if (this.portalCooldown > 0 && !this.inTeleportationState) {
+            this.portalCooldown--;
+        }
+
+        if (this.portalCooldown <= 0) {
+            this.inTeleportationState = false;
+        }
+    }
+
+    @Override
     public void attack(Entity entity) {
         if (this.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR) {
             this.setCamera(entity);
@@ -1009,6 +1022,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void swingArm(InteractionHand interactionHand) {
         super.swingArm(interactionHand);
         this.resetLastAttackedTicks();
+    }
+
+    public boolean isInTeleportationState() {
+        return this.inTeleportationState;
+    }
+
+    public void onTeleportationDone() {
+        this.inTeleportationState = false;
     }
 }
 

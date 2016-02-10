@@ -29,7 +29,7 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
             return true;
         } else if (mobEntity.isLeashed() && mobEntity.getLeashHolder() != null) {
             Entity entity = mobEntity.getLeashHolder();
-            return culler.isVisible(entity.getShape());
+            return culler.isVisible(entity.getCullingShape());
         } else {
             return false;
         }

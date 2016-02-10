@@ -40,7 +40,7 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     public boolean shouldRender(T entity, Culler culler, double d, double e, double f) {
-        Box box = entity.getShape();
+        Box box = entity.getCullingShape().expand(0.5);
         if (box.isInvalid() || box.getAverageSideLength() == 0.0) {
             box = new Box(entity.x - 2.0, entity.y - 2.0, entity.z - 2.0, entity.x + 2.0, entity.y + 2.0, entity.z + 2.0);
         }

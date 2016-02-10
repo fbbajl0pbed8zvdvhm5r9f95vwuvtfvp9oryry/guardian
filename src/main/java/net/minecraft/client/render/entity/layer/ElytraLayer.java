@@ -27,6 +27,8 @@ public class ElytraLayer implements EntityRenderLayer<ClientPlayerEntity> {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {
                 this.renderer.bindTexture(clientPlayerEntity.getElytraTexture());
+            } else if (clientPlayerEntity.hasInfo() && clientPlayerEntity.getCapeTextureLocation() != null) {
+                this.renderer.bindTexture(clientPlayerEntity.getCapeTextureLocation());
             } else {
                 this.renderer.bindTexture(ELYTRA_LOCATION);
             }

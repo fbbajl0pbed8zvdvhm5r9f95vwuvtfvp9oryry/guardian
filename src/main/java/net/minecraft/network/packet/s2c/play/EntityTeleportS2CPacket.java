@@ -7,13 +7,12 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.util.math.MathHelper;
 
 public class EntityTeleportS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
-    private int x;
-    private int y;
-    private int z;
+    private double x;
+    private double y;
+    private double z;
     private byte yaw;
     private byte pitch;
     private boolean onGround;
@@ -23,30 +22,20 @@ public class EntityTeleportS2CPacket implements Packet<ClientPlayPacketHandler> 
 
     public EntityTeleportS2CPacket(Entity entity) {
         this.id = entity.getNetworkId();
-        this.x = MathHelper.floor(entity.x * 32.0);
-        this.y = MathHelper.floor(entity.y * 32.0);
-        this.z = MathHelper.floor(entity.z * 32.0);
+        this.x = entity.x;
+        this.y = entity.y;
+        this.z = entity.z;
         this.yaw = (byte)(entity.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(entity.pitch * 256.0F / 360.0F);
         this.onGround = entity.onGround;
     }
 
-    public EntityTeleportS2CPacket(int i, int j, int k, int l, byte b, byte c, boolean bl) {
-        this.id = i;
-        this.x = j;
-        this.y = k;
-        this.z = l;
-        this.yaw = b;
-        this.pitch = c;
-        this.onGround = bl;
-    }
-
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
-        this.x = packetByteBuf.readInt();
-        this.y = packetByteBuf.readInt();
-        this.z = packetByteBuf.readInt();
+        this.x = packetByteBuf.readDouble();
+        this.y = packetByteBuf.readDouble();
+        this.z = packetByteBuf.readDouble();
         this.yaw = packetByteBuf.readByte();
         this.pitch = packetByteBuf.readByte();
         this.onGround = packetByteBuf.readBoolean();
@@ -55,9 +44,9 @@ public class EntityTeleportS2CPacket implements Packet<ClientPlayPacketHandler> 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
-        packetByteBuf.writeInt(this.x);
-        packetByteBuf.writeInt(this.y);
-        packetByteBuf.writeInt(this.z);
+        packetByteBuf.writeDouble(this.x);
+        packetByteBuf.writeDouble(this.y);
+        packetByteBuf.writeDouble(this.z);
         packetByteBuf.writeByte(this.yaw);
         packetByteBuf.writeByte(this.pitch);
         packetByteBuf.writeBoolean(this.onGround);
@@ -73,17 +62,17 @@ public class EntityTeleportS2CPacket implements Packet<ClientPlayPacketHandler> 
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
+    public double getX() {
         return this.x;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
+    public double getY() {
         return this.y;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getZ() {
+    public double getZ() {
         return this.z;
     }
 

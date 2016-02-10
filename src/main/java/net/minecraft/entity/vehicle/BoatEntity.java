@@ -201,12 +201,7 @@ public class BoatEntity extends Entity {
         this.lerpZ = f;
         this.lerpYaw = g;
         this.lerpPitch = h;
-        this.lerpSteps = i;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
+        this.lerpSteps = 10;
     }
 
     @Override
@@ -235,12 +230,7 @@ public class BoatEntity extends Entity {
         this.lastY = this.y;
         this.lastZ = this.z;
         super.tick();
-        if (this.isLogicalSideForUpdatingMovement()) {
-            this.lerpSteps = 0;
-        } else {
-            this.updatePositionAndRotation();
-        }
-
+        this.updatePositionAndRotation();
         if (this.isLogicalSideForUpdatingMovement()) {
             if (this.getPassengers().size() == 0 || !(this.getPassengers().get(0) instanceof PlayerEntity)) {
                 this.setPaddleMovings(false, false);
@@ -292,7 +282,7 @@ public class BoatEntity extends Entity {
     }
 
     private void updatePositionAndRotation() {
-        if (this.lerpSteps > 0) {
+        if (this.lerpSteps > 0 && !this.isLogicalSideForUpdatingMovement()) {
             double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
             double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
             double f = this.z + (this.lerpZ - this.z) / this.lerpSteps;

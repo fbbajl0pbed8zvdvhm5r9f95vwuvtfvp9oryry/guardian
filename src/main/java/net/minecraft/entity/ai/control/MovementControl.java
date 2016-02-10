@@ -1,5 +1,7 @@
 package net.minecraft.entity.ai.control;
 
+import net.minecraft.entity.ai.pathing.PathBlockingType;
+import net.minecraft.entity.ai.pathing.WalkNodeEvaluator;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
@@ -53,7 +55,32 @@ public class MovementControl {
 
     public void tick() {
         if (this.operation == MovementControl.Operation.STRAFE) {
-            this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
+            float f = (float)this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
+            float g = (float)this.speed * f;
+            float h = this.strafeForward;
+            float i = this.strafeRight;
+            float j = MathHelper.sqrt(h * h + i * i);
+            if (j < 1.0F) {
+                j = 1.0F;
+            }
+
+            j = g / j;
+            h *= j;
+            i *= j;
+            float k = MathHelper.sin(this.mob.yaw * (float) (Math.PI / 180.0));
+            float l = MathHelper.cos(this.mob.yaw * (float) (Math.PI / 180.0));
+            float m = h * l - i * k;
+            float n = i * l + h * k;
+            if (WalkNodeEvaluator.getPathBlockingType(
+                    this.mob.world, MathHelper.floor(this.mob.x + m), MathHelper.floor(this.mob.y), MathHelper.floor(this.mob.z + n)
+                )
+                != PathBlockingType.WALKABLE) {
+                this.strafeForward = 1.0F;
+                this.strafeRight = 0.0F;
+                g = f;
+            }
+
+            this.mob.setSpeed(g);
             this.mob.setForwardsSpeed(this.strafeForward);
             this.mob.setSidewaysSpeed(this.strafeRight);
             this.operation = MovementControl.Operation.WAIT;
@@ -61,17 +88,17 @@ public class MovementControl {
             this.operation = MovementControl.Operation.WAIT;
             double d = this.x - this.mob.x;
             double e = this.z - this.mob.z;
-            double f = this.y - this.mob.y;
-            double g = d * d + f * f + e * e;
-            if (g < 2.5000003E-7F) {
+            double o = this.y - this.mob.y;
+            double p = d * d + o * o + e * e;
+            if (p < 2.5000003E-7F) {
                 this.mob.setForwardsSpeed(0.0F);
                 return;
             }
 
-            float h = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
-            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, h, 90.0F);
+            float q = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
+            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, q, 90.0F);
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
-            if (f > this.mob.stepHeight && d * d + e * e < 1.0) {
+            if (o > this.mob.stepHeight && d * d + e * e < 1.0) {
                 this.mob.getJumpControl().setActive();
             }
         } else {
