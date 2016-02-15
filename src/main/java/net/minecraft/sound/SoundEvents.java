@@ -423,19 +423,23 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ZOMBIE_ATTACK_DOOR_WOOD;
     public static final SoundEvent ENTITY_ZOMBIE_ATTACK_IRON_DOOR;
     public static final SoundEvent ENTITY_ZOMBIE_BREAK_DOOR_WOOD;
-    public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_CURE;
     public static final SoundEvent ENTITY_ZOMBIE_DEATH;
     public static final SoundEvent ENTITY_ZOMBIE_HORSE_AMBIENT;
     public static final SoundEvent ENTITY_ZOMBIE_HORSE_DEATH;
     public static final SoundEvent ENTITY_ZOMBIE_HORSE_HURT;
     public static final SoundEvent ENTITY_ZOMBIE_HURT;
-    public static final SoundEvent ENTITY_ZOMBIE_INFECT;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_AMBIENT;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_ANGRY;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_DEATH;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_HURT;
     public static final SoundEvent ENTITY_ZOMBIE_STEP;
+    public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_AMBIENT;
     public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_CONVERTED;
+    public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_CURE;
+    public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_DEATH;
+    public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_HURT;
+    public static final SoundEvent ENTITY_ZOMBIE_INFECT;
+    public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_STEP;
 
     private static SoundEvent getOrThrow(String string) {
         SoundEvent soundEvent = SoundEvent.REGISTRY.get(new Identifier(string));
@@ -748,8 +752,8 @@ public class SoundEvents {
         ENTITY_SHEEP_HURT = getOrThrow("entity.sheep.hurt");
         ENTITY_SHEEP_SHEAR = getOrThrow("entity.sheep.shear");
         ENTITY_SHEEP_STEP = getOrThrow("entity.sheep.step");
-        ITEM_SHIELD_BLOCK = getOrThrow("entity.shield.block");
-        ITEM_SHIELD_BREAK = getOrThrow("entity.shield.break");
+        ITEM_SHIELD_BLOCK = getOrThrow("item.shield.block");
+        ITEM_SHIELD_BREAK = getOrThrow("item.shield.break");
         ITEM_SHOVEL_FLATTEN = getOrThrow("item.shovel.flatten");
         ENTITY_SHULKER_AMBIENT = getOrThrow("entity.shulker.ambient");
         ENTITY_SHULKER_BULLET_HIT = getOrThrow("entity.shulker_bullet.hit");
@@ -870,19 +874,23 @@ public class SoundEvents {
         ENTITY_ZOMBIE_ATTACK_DOOR_WOOD = getOrThrow("entity.zombie.attack_door_wood");
         ENTITY_ZOMBIE_ATTACK_IRON_DOOR = getOrThrow("entity.zombie.attack_iron_door");
         ENTITY_ZOMBIE_BREAK_DOOR_WOOD = getOrThrow("entity.zombie.break_door_wood");
-        ENTITY_ZOMBIE_VILLAGER_CURE = getOrThrow("entity.zombie.cure");
         ENTITY_ZOMBIE_DEATH = getOrThrow("entity.zombie.death");
         ENTITY_ZOMBIE_HORSE_AMBIENT = getOrThrow("entity.zombie_horse.ambient");
         ENTITY_ZOMBIE_HORSE_DEATH = getOrThrow("entity.zombie_horse.death");
         ENTITY_ZOMBIE_HORSE_HURT = getOrThrow("entity.zombie_horse.hurt");
         ENTITY_ZOMBIE_HURT = getOrThrow("entity.zombie.hurt");
-        ENTITY_ZOMBIE_INFECT = getOrThrow("entity.zombie.infect");
         ENTITY_ZOMBIE_PIG_AMBIENT = getOrThrow("entity.zombie_pig.ambient");
         ENTITY_ZOMBIE_PIG_ANGRY = getOrThrow("entity.zombie_pig.angry");
         ENTITY_ZOMBIE_PIG_DEATH = getOrThrow("entity.zombie_pig.death");
         ENTITY_ZOMBIE_PIG_HURT = getOrThrow("entity.zombie_pig.hurt");
         ENTITY_ZOMBIE_STEP = getOrThrow("entity.zombie.step");
-        ENTITY_ZOMBIE_VILLAGER_CONVERTED = getOrThrow("entity.zombie.unfect");
+        ENTITY_ZOMBIE_VILLAGER_AMBIENT = getOrThrow("entity.zombie_villager.ambient");
+        ENTITY_ZOMBIE_VILLAGER_CONVERTED = getOrThrow("entity.zombie_villager.converted");
+        ENTITY_ZOMBIE_VILLAGER_CURE = getOrThrow("entity.zombie_villager.cure");
+        ENTITY_ZOMBIE_VILLAGER_DEATH = getOrThrow("entity.zombie_villager.death");
+        ENTITY_ZOMBIE_VILLAGER_HURT = getOrThrow("entity.zombie_villager.hurt");
+        ENTITY_ZOMBIE_INFECT = getOrThrow("entity.zombie.infect");
+        ENTITY_ZOMBIE_VILLAGER_STEP = getOrThrow("entity.zombie_villager.step");
     }
 }
 

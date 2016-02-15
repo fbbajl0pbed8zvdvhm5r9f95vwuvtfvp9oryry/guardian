@@ -24,8 +24,10 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -40,6 +42,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.BookAndQuillItem;
+import net.minecraft.item.ElytraItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
@@ -420,10 +423,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         }
 
                         if (!this.player.isInTeleportationState()) {
-                            if (q - p > 100.0F * r && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
-                                LOGGER.warn(this.player.getName() + " moved too quickly! " + m + "," + n + "," + o);
-                                this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
-                                return;
+                            if (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying()) {
+                                float s = this.player.isFallFlying() ? 300.0F : 100.0F;
+                                if (q - p > s * r && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
+                                    LOGGER.warn(this.player.getName() + " moved too quickly! " + m + "," + n + "," + o);
+                                    this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
+                                    return;
+                                }
                             }
                         } else {
                             this.player.onTeleportationDone();
@@ -439,7 +445,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                         this.player.move(m, n, o);
                         this.player.onGround = playerMoveC2SPacket.getOnGround();
-                        double s = n;
+                        double t = n;
                         m = h - this.player.x;
                         n = i - this.player.y;
                         if (n > -0.5 || n < 0.5) {
@@ -467,7 +473,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             }
                         }
 
-                        this.floating = s >= -0.03125;
+                        this.floating = t >= -0.03125;
                         this.floating = this.floating & (!this.server.isFlightEnabled() && !this.player.abilities.canFly);
                         this.floating = this.floating
                             & (
@@ -840,14 +846,32 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 this.player.wakeUp(false, true, true);
                 this.requestedTeleportPosition = new Vec3d(this.player.x, this.player.y, this.player.z);
                 break;
-            case RIDING_JUMP:
-                if (this.player.getMount() instanceof HorseBaseEntity) {
-                    ((HorseBaseEntity)this.player.getMount()).setJumpStrength(playerMovementActionC2SPacket.getData());
+            case START_RIDING_JUMP:
+                if (this.player.getMount() instanceof JumpingMount) {
+                    JumpingMount jumpingMount = (JumpingMount)this.player.getMount();
+                    int i = playerMovementActionC2SPacket.getData();
+                    if (jumpingMount.canJump() && i > 0) {
+                        jumpingMount.startJumping(i);
+                    }
+                }
+                break;
+            case STOP_RIDING_JUMP:
+                if (this.player.getMount() instanceof JumpingMount) {
+                    JumpingMount jumpingMount2 = (JumpingMount)this.player.getMount();
+                    jumpingMount2.stopJumping();
                 }
                 break;
             case OPEN_HORSE_INVENTORY:
                 if (this.player.getMount() instanceof HorseBaseEntity) {
                     ((HorseBaseEntity)this.player.getMount()).openInventory(this.player);
+                }
+                break;
+            case START_FALL_FLYING:
+                if (!this.player.onGround && this.player.velocityY < 0.0 && !this.player.isFallFlying()) {
+                    ItemStack itemStack = this.player.getEquipment(EquipmentSlot.CHEST);
+                    if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
+                        this.player.setFlying();
+                    }
                 }
                 break;
             default:

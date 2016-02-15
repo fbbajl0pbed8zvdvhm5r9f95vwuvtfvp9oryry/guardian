@@ -104,5 +104,9 @@ public class Locale {
             return "Format error: " + string2;
         }
     }
+
+    public boolean hasTranslation(String string) {
+        return this.translations.containsKey(string);
+    }
 }
 

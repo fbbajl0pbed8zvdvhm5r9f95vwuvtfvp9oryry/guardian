@@ -236,48 +236,47 @@ public class TargetSelector {
     }
 
     private static List<Predicate<Entity>> getScoreboardPredicates(final CommandSource commandSource, Map<String, String> map) {
-        List<Predicate<Entity>> list = Lists.newArrayList();
         final Map<String, Integer> map2 = parseScoreboardScores(map);
-        if (map2 != null && !map2.isEmpty()) {
-            list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
-                    Scoreboard scoreboard = commandSource.getServer().getWorld(0).getScoreboard();
+        return map2.isEmpty() ? Collections.emptyList() : Lists.newArrayList(new Predicate<Entity>() {
+            public boolean apply(Entity entity) {
+                if (entity == null) {
+                    return false;
+                }
 
-                    for (Entry<String, Integer> entry : map2.entrySet()) {
-                        String string = entry.getKey();
-                        boolean bl = false;
-                        if (string.endsWith("_min") && string.length() > 4) {
-                            bl = true;
-                            string = string.substring(0, string.length() - 4);
-                        }
+                Scoreboard scoreboard = commandSource.getServer().getWorld(0).getScoreboard();
 
-                        ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
-                        if (scoreboardObjective == null) {
-                            return false;
-                        }
-
-                        String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuid().toString();
-                        if (!scoreboard.hasScore(string2, scoreboardObjective)) {
-                            return false;
-                        }
-
-                        ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);
-                        int i = scoreboardScore.get();
-                        if (i < entry.getValue() && bl) {
-                            return false;
-                        }
-
-                        if (i > entry.getValue() && !bl) {
-                            return false;
-                        }
+                for (Entry<String, Integer> entry : map2.entrySet()) {
+                    String string = entry.getKey();
+                    boolean bl = false;
+                    if (string.endsWith("_min") && string.length() > 4) {
+                        bl = true;
+                        string = string.substring(0, string.length() - 4);
                     }
 
-                    return true;
-                }
-            });
-        }
+                    ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
+                    if (scoreboardObjective == null) {
+                        return false;
+                    }
 
-        return list;
+                    String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuid().toString();
+                    if (!scoreboard.hasScore(string2, scoreboardObjective)) {
+                        return false;
+                    }
+
+                    ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);
+                    int i = scoreboardScore.get();
+                    if (i < entry.getValue() && bl) {
+                        return false;
+                    }
+
+                    if (i > entry.getValue() && !bl) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        });
     }
 
     private static List<Predicate<Entity>> getNamePredicates(Map<String, String> map) {
@@ -292,7 +291,7 @@ public class TargetSelector {
         if (string != null) {
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
-                    return entity.getName().equals(string2) != bl;
+                    return entity != null && entity.getName().equals(string2) != bl;
                 }
             });
         }
@@ -312,7 +311,11 @@ public class TargetSelector {
             final String string2 = string;
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
-                    return "".equals(string2) ? entity.getCommandTags().isEmpty() != bl : entity.getCommandTags().contains(string2) != bl;
+                    if (entity == null) {
+                        return false;
+                    } else {
+                        return "".equals(string2) ? entity.getCommandTags().isEmpty() != bl : entity.getCommandTags().contains(string2) != bl;
+                    }
                 }
             });
         }
@@ -321,42 +324,55 @@ public class TargetSelector {
     }
 
     private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final BlockPos blockPos) {
-        List<Predicate<Entity>> list = Lists.newArrayList();
-        final int i = parseInt(map, "rm", -1);
-        final int j = parseInt(map, "r", -1);
-        if (blockPos != null && (i >= 0 || j >= 0)) {
-            final int k = i * i;
-            final int l = j * j;
-            list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
-                    int ix = (int)entity.getSquaredDistanceToCenter(blockPos);
-                    return (i < 0 || ix >= k) && (j < 0 || ix <= l);
-                }
-            });
+        int i = parseInt(map, "rm", -1);
+        int j = parseInt(map, "r", -1);
+        final boolean bl = i < 0;
+        final boolean bl2 = j < 0;
+        if (bl && bl2) {
+            return Collections.emptyList();
         }
 
-        return list;
+        final int k = i * i;
+        final int l = j * j;
+        return Lists.newArrayList(new Predicate<Entity>() {
+            public boolean apply(Entity entity) {
+                if (entity == null) {
+                    return false;
+                }
+
+                double d = entity.getSquaredDistanceToCenter(blockPos);
+                return (bl || d >= k) && (bl2 || d <= l);
+            }
+        });
     }
 
     private static List<Predicate<Entity>> getRotationPredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
         if (map.containsKey("rym") || map.containsKey("ry")) {
-            final int i = wrapDegrees(parseInt(map, "rym", 0));
-            final int j = wrapDegrees(parseInt(map, "ry", 359));
+            final int i = MathHelper.wrapDegrees(parseInt(map, "rym", 0));
+            final int j = MathHelper.wrapDegrees(parseInt(map, "ry", 359));
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
-                    int ix = TargetSelector.wrapDegrees((int)Math.floor(entity.yaw));
+                    if (entity == null) {
+                        return false;
+                    }
+
+                    int ix = MathHelper.wrapDegrees(MathHelper.floor(entity.yaw));
                     return i > j ? ix >= i || ix <= j : ix >= i && ix <= j;
                 }
             });
         }
 
         if (map.containsKey("rxm") || map.containsKey("rx")) {
-            final int k = wrapDegrees(parseInt(map, "rxm", 0));
-            final int l = wrapDegrees(parseInt(map, "rx", 359));
+            final int k = MathHelper.wrapDegrees(parseInt(map, "rxm", 0));
+            final int l = MathHelper.wrapDegrees(parseInt(map, "rx", 359));
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
-                    int i = TargetSelector.wrapDegrees((int)Math.floor(entity.pitch));
+                    if (entity == null) {
+                        return false;
+                    }
+
+                    int i = MathHelper.wrapDegrees(MathHelper.floor(entity.pitch));
                     return k > l ? i >= k || i <= l : i >= k && i <= l;
                 }
             });
@@ -379,39 +395,29 @@ public class TargetSelector {
         int l = parseInt(map, "r", -1);
         Predicate<Entity> predicate = Predicates.and(list);
         Predicate<Entity> predicate2 = Predicates.and(EntityFilter.ALIVE, predicate);
-        if (blockPos != null) {
-            int m = world.players.size();
-            int n = world.entities.size();
-            boolean bl3 = m < n / 16;
-            if (map.containsKey("dx") || map.containsKey("dy") || map.containsKey("dz")) {
-                final Box box = getBox(blockPos, i, j, k);
-                if (bl && bl3 && !bl2) {
-                    Predicate<Entity> predicate3 = new Predicate<Entity>() {
-                        public boolean apply(Entity entity) {
-                            return entity.x < box.minX || entity.y < box.minY || entity.z < box.minZ
-                                ? false
-                                : !(entity.x >= box.maxX) && !(entity.y >= box.maxY) && !(entity.z >= box.maxZ);
-                        }
-                    };
-                    list2.addAll(world.getPlayers(class_, Predicates.and(predicate2, predicate3)));
-                } else {
-                    list2.addAll(world.getEntitiesOfType(class_, box, predicate2));
-                }
-            } else if (l >= 0) {
-                Box box2 = new Box(
-                    blockPos.getX() - l, blockPos.getY() - l, blockPos.getZ() - l, blockPos.getX() + l + 1, blockPos.getY() + l + 1, blockPos.getZ() + l + 1
-                );
-                if (bl && bl3 && !bl2) {
-                    list2.addAll(world.getPlayers(class_, predicate2));
-                } else {
-                    list2.addAll(world.getEntitiesOfType(class_, box2, predicate2));
-                }
-            } else if (string.equals("a")) {
-                list2.addAll(world.getPlayers(class_, predicate));
-            } else if (!string.equals("p") && (!string.equals("r") || bl2)) {
-                list2.addAll(world.getEntities(class_, predicate2));
+        int m = world.players.size();
+        int n = world.entities.size();
+        boolean bl3 = m < n / 16;
+        if (map.containsKey("dx") || map.containsKey("dy") || map.containsKey("dz")) {
+            final Box box = getBox(blockPos, i, j, k);
+            if (bl && bl3 && !bl2) {
+                Predicate<Entity> predicate3 = new Predicate<Entity>() {
+                    public boolean apply(Entity entity) {
+                        return entity != null && box.intersects(entity.getShape());
+                    }
+                };
+                list2.addAll(world.getPlayers(class_, Predicates.and(predicate2, predicate3)));
             } else {
+                list2.addAll(world.getEntitiesOfType(class_, box, predicate2));
+            }
+        } else if (l >= 0) {
+            Box box2 = new Box(
+                blockPos.getX() - l, blockPos.getY() - l, blockPos.getZ() - l, blockPos.getX() + l + 1, blockPos.getY() + l + 1, blockPos.getZ() + l + 1
+            );
+            if (bl && bl3 && !bl2) {
                 list2.addAll(world.getPlayers(class_, predicate2));
+            } else {
+                list2.addAll(world.getEntitiesOfType(class_, box2, predicate2));
             }
         } else if (string.equals("a")) {
             list2.addAll(world.getPlayers(class_, predicate));
@@ -428,16 +434,14 @@ public class TargetSelector {
         List<T> list, Map<String, String> map, CommandSource commandSource, Class<? extends T> class_, String string, final BlockPos blockPos
     ) {
         int i = parseInt(map, "c", !string.equals("a") && !string.equals("e") ? 1 : 0);
-        if (!string.equals("p") && !string.equals("a") && !string.equals("e")) {
-            if (string.equals("r")) {
-                Collections.shuffle(list);
-            }
-        } else if (blockPos != null) {
+        if (string.equals("p") || string.equals("a") || string.equals("e")) {
             Collections.sort(list, new Comparator<Entity>() {
                 public int compare(Entity entity, Entity entity2) {
                     return ComparisonChain.start().compare(entity.getSquaredDistanceTo(blockPos), entity2.getSquaredDistanceTo(blockPos)).result();
                 }
             });
+        } else if (string.equals("r")) {
+            Collections.shuffle(list);
         }
 
         Entity entity = commandSource.asEntity();
@@ -467,19 +471,6 @@ public class TargetSelector {
         int p = blockPos.getY() + (bl2 ? 0 : j) + 1;
         int q = blockPos.getZ() + (bl3 ? 0 : k) + 1;
         return new Box(l, m, n, o, p, q);
-    }
-
-    public static int wrapDegrees(int i) {
-        i %= 360;
-        if (i >= 160) {
-            i -= 360;
-        }
-
-        if (i < 0) {
-            i += 360;
-        }
-
-        return i;
     }
 
     private static BlockPos parsePos(Map<String, String> map, BlockPos blockPos) {

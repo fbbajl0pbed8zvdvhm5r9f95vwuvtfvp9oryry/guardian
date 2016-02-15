@@ -23,6 +23,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
     protected static final Box SHAPE_Z = new Box(0.0, 0.0, 0.375, 1.0, 1.0, 0.625);
     protected static final Box SHAPE_X = new Box(0.375, 0.0, 0.0, 0.625, 1.0, 1.0);
+    protected static final Box IN_WALL_SHAPE_Z = new Box(0.0, 0.0, 0.375, 1.0, 0.8125, 0.625);
+    protected static final Box IN_WALL_SHAPE_X = new Box(0.375, 0.0, 0.0, 0.625, 0.8125, 1.0);
     protected static final Box COLLISION_SHAPE_Z = new Box(0.0, 0.0, 0.375, 1.0, 1.5, 0.625);
     protected static final Box COLLISION_SHAPE_X = new Box(0.375, 0.0, 0.0, 0.625, 1.5, 1.0);
 
@@ -34,7 +36,12 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.get(FACING).getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+        if (blockState.get(IN_WALL)) {
+            return blockState.get(FACING).getAxis() == Direction.Axis.X ? IN_WALL_SHAPE_X : IN_WALL_SHAPE_Z;
+        } else {
+            return blockState.get(FACING).getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+        }
     }
 
     @Override

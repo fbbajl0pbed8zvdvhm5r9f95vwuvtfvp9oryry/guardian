@@ -12,6 +12,7 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -54,7 +55,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
-public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
+public class HorseBaseEntity extends AnimalEntity implements InventoryListener, JumpingMount {
     private static final Predicate<Entity> BREED_FILTER = new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
@@ -847,7 +848,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.setHorseFlag(128, false);
         }
 
-        if (!this.world.isClient && this.angryTicks > 0 && ++this.angryTicks > 20) {
+        if (this.isLogicalSideForUpdatingMovement() && this.angryTicks > 0 && ++this.angryTicks > 20) {
             this.angryTicks = 0;
             this.setAngry(false);
         }
@@ -939,7 +940,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     private void updateAnger() {
-        if (!this.world.isClient) {
+        if (this.isLogicalSideForUpdatingMovement()) {
             this.angryTicks = 1;
             this.setAngry(true);
         }
@@ -1291,6 +1292,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * f;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
     public void setJumpStrength(int i) {
         if (this.isSaddled()) {
             if (i < 0) {
@@ -1306,6 +1309,21 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 this.jumpStrength = 0.4F + 0.4F * i / 90.0F;
             }
         }
+    }
+
+    @Override
+    public boolean canJump() {
+        return this.isSaddled();
+    }
+
+    @Override
+    public void startJumping(int i) {
+        this.jumping = true;
+        this.updateAnger();
+    }
+
+    @Override
+    public void stopJumping() {
     }
 
     @Override

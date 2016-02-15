@@ -24,7 +24,9 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -36,6 +38,7 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.MenuProvider;
+import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -58,6 +61,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.Trader;
@@ -304,7 +308,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     protected void startRidingJump() {
         this.networkHandler
-            .sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.RIDING_JUMP, (int)(this.getRidingJumpProgress() * 100.0F)));
+            .sendPacket(
+                new PlayerMovementActionC2SPacket(
+                    this, PlayerMovementActionC2SPacket.Action.START_RIDING_JUMP, MathHelper.floor(this.getRidingJumpProgress() * 100.0F)
+                )
+            );
     }
 
     public void openRidingInventory() {
@@ -480,7 +488,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public boolean isRidingRideableMob() {
-        return this.isRiding() && this.getMount() instanceof HorseBaseEntity && ((HorseBaseEntity)this.getMount()).isSaddled();
+        Entity entity = this.getMount();
+        return this.isRiding() && entity instanceof JumpingMount && ((JumpingMount)entity).canJump();
     }
 
     public float getRidingJumpProgress() {
@@ -694,6 +703,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             }
         }
 
+        if (this.input.jumping && !bl && !this.onGround && this.velocityY < 0.0 && !this.isFallFlying() && !this.abilities.flying) {
+            ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
+            if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_FALL_FLYING));
+            }
+        }
+
         if (this.abilities.flying && this.isCamera()) {
             if (this.input.sneaking) {
                 this.input.movementSideways = (float)(this.input.movementSideways / 0.3);
@@ -707,6 +723,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (this.isRidingRideableMob()) {
+            JumpingMount jumpingMount = (JumpingMount)this.getMount();
             if (this.horseJumpTimer < 0) {
                 this.horseJumpTimer++;
                 if (this.horseJumpTimer == 0) {
@@ -716,6 +733,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
             if (bl && !this.input.jumping) {
                 this.horseJumpTimer = -10;
+                jumpingMount.setJumpStrength(MathHelper.floor(this.getRidingJumpProgress() * 100.0F));
                 this.startRidingJump();
             } else if (!bl && this.input.jumping) {
                 this.horseJumpTimer = 0;

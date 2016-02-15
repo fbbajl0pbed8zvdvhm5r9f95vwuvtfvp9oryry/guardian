@@ -185,6 +185,19 @@ public class MathHelper {
         return d;
     }
 
+    public static int wrapDegrees(int i) {
+        i %= 360;
+        if (i >= 180) {
+            i -= 360;
+        }
+
+        if (i < -180) {
+            i += 360;
+        }
+
+        return i;
+    }
+
     public static int parseInt(String string, int i) {
         try {
             return Integer.parseInt(string);
@@ -249,6 +262,12 @@ public class MathHelper {
         return k == 0 ? i : i + j - k;
     }
 
+    public static UUID nextUuid(Random random) {
+        long l = random.nextLong() & -61441L | 16384L;
+        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+        return new UUID(l, m);
+    }
+
     @Environment(EnvType.CLIENT)
     public static int packRGB(float f, float g, float h) {
         return packRGB(floor(f * 255.0F), floor(g * 255.0F), floor(h * 255.0F));
@@ -289,12 +308,6 @@ public class MathHelper {
     public static long hashCode(int i, int j, int k) {
         long l = i * 3129871 ^ k * 116129781L ^ j;
         return l * l * 42317861L + l * 11L;
-    }
-
-    public static UUID nextUuid(Random random) {
-        long l = random.nextLong() & -61441L | 16384L;
-        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
-        return new UUID(l, m);
     }
 
     public static UUID nextUuid() {
@@ -362,14 +375,6 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -419,6 +424,14 @@ public class MathHelper {
         int r = clamp((int)(o * 255.0F), 0, 255);
         int s = clamp((int)(p * 255.0F), 0, 255);
         return q << 16 | r << 8 | s;
+    }
+
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
     }
 
     static {

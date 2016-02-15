@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
+import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.ElytraModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
@@ -27,7 +28,9 @@ public class ElytraLayer implements EntityRenderLayer<ClientPlayerEntity> {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {
                 this.renderer.bindTexture(clientPlayerEntity.getElytraTexture());
-            } else if (clientPlayerEntity.hasInfo() && clientPlayerEntity.getCapeTextureLocation() != null) {
+            } else if (clientPlayerEntity.hasInfo()
+                && clientPlayerEntity.getCapeTextureLocation() != null
+                && clientPlayerEntity.isModelPartVisible(PlayerModelPart.CAPE)) {
                 this.renderer.bindTexture(clientPlayerEntity.getCapeTextureLocation());
             } else {
                 this.renderer.bindTexture(ELYTRA_LOCATION);
