@@ -321,8 +321,8 @@ public class SoundEvent {
         register("entity.sheep.hurt");
         register("entity.sheep.shear");
         register("entity.sheep.step");
-        register("entity.shield.block");
-        register("entity.shield.break");
+        register("item.shield.block");
+        register("item.shield.break");
         register("entity.shulker.ambient");
         register("entity.shulker.close");
         register("entity.shulker.death");
@@ -400,12 +400,10 @@ public class SoundEvent {
         register("entity.zombie.attack_door_wood");
         register("entity.zombie.attack_iron_door");
         register("entity.zombie.break_door_wood");
-        register("entity.zombie.cure");
         register("entity.zombie.death");
         register("entity.zombie.hurt");
         register("entity.zombie.infect");
         register("entity.zombie.step");
-        register("entity.zombie.unfect");
         register("entity.zombie_horse.ambient");
         register("entity.zombie_horse.death");
         register("entity.zombie_horse.hurt");
@@ -413,6 +411,12 @@ public class SoundEvent {
         register("entity.zombie_pig.angry");
         register("entity.zombie_pig.death");
         register("entity.zombie_pig.hurt");
+        register("entity.zombie_villager.ambient");
+        register("entity.zombie_villager.converted");
+        register("entity.zombie_villager.cure");
+        register("entity.zombie_villager.death");
+        register("entity.zombie_villager.hurt");
+        register("entity.zombie_villager.step");
         register("item.armor.equip_chain");
         register("item.armor.equip_diamond");
         register("item.armor.equip_generic");

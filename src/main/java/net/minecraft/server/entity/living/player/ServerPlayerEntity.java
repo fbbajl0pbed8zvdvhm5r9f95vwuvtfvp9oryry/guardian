@@ -1031,5 +1031,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void onTeleportationDone() {
         this.inTeleportationState = false;
     }
+
+    public void setFlying() {
+        this.setFlag(7, true);
+    }
 }
 

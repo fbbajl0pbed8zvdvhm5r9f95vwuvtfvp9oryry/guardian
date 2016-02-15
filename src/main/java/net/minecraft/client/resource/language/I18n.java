@@ -14,5 +14,9 @@ public class I18n {
     public static String translate(String string, Object... objects) {
         return locale.translate(string, objects);
     }
+
+    public static boolean hasTranslation(String string) {
+        return locale.hasTranslation(string);
+    }
 }
 

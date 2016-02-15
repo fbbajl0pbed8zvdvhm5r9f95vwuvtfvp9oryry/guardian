@@ -1702,7 +1702,7 @@ public abstract class LivingEntity extends Entity {
 
     private void flyingTick() {
         boolean bl = this.getFlag(7);
-        if ((!this.onGround || bl && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.25) && this.fallDistance >= 1.0F) {
+        if (bl && !this.onGround) {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
             if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 bl = true;

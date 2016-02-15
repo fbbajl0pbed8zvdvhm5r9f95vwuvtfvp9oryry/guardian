@@ -13,17 +13,18 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
-public abstract class AbstractLeavesBlock extends TranslucentBlock {
+public abstract class AbstractLeavesBlock extends Block {
     public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
     public static final BooleanProperty CHECK_DECAY = BooleanProperty.of("check_decay");
+    protected boolean culling;
     int[] decayRegion;
-    @Environment(EnvType.CLIENT)
-    protected boolean renderCutout;
 
     public AbstractLeavesBlock() {
-        super(Material.LEAVES, false);
+        super(Material.LEAVES);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setStrength(0.2F);
@@ -208,16 +209,23 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
 
     @Environment(EnvType.CLIENT)
     public void setCulling(boolean bl) {
-        this.renderCutout = bl;
         this.culling = bl;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
-        return this.renderCutout ? BlockLayer.CUTOUT_MIPPED : BlockLayer.SOLID;
+        return this.culling ? BlockLayer.CUTOUT_MIPPED : BlockLayer.SOLID;
     }
 
     public abstract PlanksBlock.Variant getVariant(int i);
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return !this.culling && worldView.getBlockState(blockPos.offset(direction)).getBlock() == this
+            ? false
+            : super.shouldRenderFace(blockState, worldView, blockPos, direction);
+    }
 }
 

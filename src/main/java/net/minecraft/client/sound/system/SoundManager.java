@@ -14,6 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.Resource;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.sound.Sound;
@@ -27,6 +28,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -87,8 +89,18 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         }
 
         for (Identifier identifier : this.registry.keySet()) {
-            if (SoundEvent.REGISTRY.get(identifier) == null) {
-                LOGGER.debug("Not having sound event for: {}", new Object[]{identifier});
+            SoundPool soundPool = this.registry.get(identifier);
+            if (soundPool.getSubtitle() instanceof TranslatableText) {
+                String string2 = ((TranslatableText)soundPool.getSubtitle()).getKey();
+                if (!I18n.hasTranslation(string2)) {
+                    LOGGER.debug("Missing subtitle {} for event: {}", string2, identifier);
+                }
+            }
+        }
+
+        for (Identifier identifier2 : this.registry.keySet()) {
+            if (SoundEvent.REGISTRY.get(identifier2) == null) {
+                LOGGER.debug("Not having sound event for: {}", new Object[]{identifier2});
             }
         }
 

@@ -12,6 +12,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
 
 public abstract class PathNavigation {
+    private static int f_38177244 = 20;
     protected MobEntity mob;
     protected World world;
     protected Path path;
@@ -24,8 +25,9 @@ public abstract class PathNavigation {
     private long timeoutTimer = 0L;
     private long lastTimeoutCheck = 0L;
     private double timeoutLimit;
-    private int f_77256045 = 0;
     private float maxDistanceToWaypoint = 0.5F;
+    private boolean delayedRecomputation;
+    private long lastRecomputeTime;
     protected NodeEvaluator nodeEvaluator;
     private BlockPos target;
     private final PathFinder pathFinder;
@@ -48,10 +50,20 @@ public abstract class PathNavigation {
         return (float)this.followRange.get();
     }
 
+    public boolean hasDelayedRecomputation() {
+        return this.delayedRecomputation;
+    }
+
     public void recomputePath() {
-        if (this.target != null) {
-            this.path = null;
-            this.path = this.findPath(this.target);
+        if (this.world.getTime() - this.lastRecomputeTime > f_38177244) {
+            if (this.target != null) {
+                this.path = null;
+                this.path = this.findPath(this.target);
+                this.lastRecomputeTime = this.world.getTime();
+                this.delayedRecomputation = false;
+            }
+        } else {
+            this.delayedRecomputation = true;
         }
     }
 
@@ -138,6 +150,10 @@ public abstract class PathNavigation {
 
     public void tick() {
         this.ticks++;
+        if (this.delayedRecomputation) {
+            this.recomputePath();
+        }
+
         if (!this.isDone()) {
             if (this.canUpdatePath()) {
                 this.updatePath();

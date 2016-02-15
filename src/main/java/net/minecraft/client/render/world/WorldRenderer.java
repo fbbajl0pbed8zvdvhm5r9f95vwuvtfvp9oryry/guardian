@@ -84,6 +84,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vector3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldEventListener;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
@@ -668,14 +669,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     public String getEntityDebugInfo() {
-        return "E: "
-            + this.renderedEntityCount
-            + "/"
-            + this.entityCount
-            + ", B: "
-            + this.culledEntityCount
-            + ", I: "
-            + (this.entityCount - this.culledEntityCount - this.renderedEntityCount);
+        return "E: " + this.renderedEntityCount + "/" + this.entityCount + ", B: " + this.culledEntityCount;
     }
 
     public void setupRender(Entity entity, double d, Culler culler, int i, boolean bl) {
@@ -1864,7 +1858,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     @Override
-    public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+    public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();

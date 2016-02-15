@@ -2,6 +2,7 @@ package net.minecraft.text;
 
 import java.util.List;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.command.TargetSelector;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.EntityNotFoundException;
@@ -19,7 +20,12 @@ public class TextUtils {
                     throw new EntityNotFoundException();
                 }
 
-                string = list.get(0).getName();
+                Entity entity2 = list.get(0);
+                if (entity2 instanceof PlayerEntity) {
+                    string = entity2.getName();
+                } else {
+                    string = entity2.getUuid().toString();
+                }
             }
 
             text2 = entity != null && string.equals("*")

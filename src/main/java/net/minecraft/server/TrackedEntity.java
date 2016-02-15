@@ -71,7 +71,6 @@ import org.apache.logging.log4j.Logger;
 
 public class TrackedEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int f_81352650 = 1 << 16 - MathHelper.log2(4096) - 1;
     private Entity entity;
     private int trackingRange;
     private int viewDistance;
@@ -171,15 +170,15 @@ public class TrackedEntity {
                 long p = m - this.lastY;
                 long q = n - this.lastZ;
                 Packet<?> packet2 = null;
-                boolean bl = o * o + p * p + q * q < 16777216L || this.ticks % 60 == 0;
-                boolean bl2 = Math.abs(i - this.lastYaw) >= 256 || Math.abs(j - this.lastPitch) >= 256;
+                boolean bl = o * o + p * p + q * q >= 128L || this.ticks % 60 == 0;
+                boolean bl2 = Math.abs(i - this.lastYaw) >= 1 || Math.abs(j - this.lastPitch) >= 1;
                 if (this.ticks > 0 || this.entity instanceof AbstractArrowEntity) {
-                    if (o >= -f_81352650
-                        && o < f_81352650
-                        && p >= -f_81352650
-                        && p < f_81352650
-                        && q >= -f_81352650
-                        && q < f_81352650
+                    if (o >= -32768L
+                        && o < 32768L
+                        && p >= -32768L
+                        && p < 32768L
+                        && q >= -32768L
+                        && q < 32768L
                         && this.ticksWithoutVehicle <= 400
                         && !this.riding
                         && this.onGround == this.entity.onGround) {
@@ -239,7 +238,7 @@ public class TrackedEntity {
             } else {
                 int k = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
                 int r = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
-                boolean bl4 = Math.abs(k - this.lastYaw) >= 256 || Math.abs(r - this.lastPitch) >= 256;
+                boolean bl4 = Math.abs(k - this.lastYaw) >= 1 || Math.abs(r - this.lastPitch) >= 1;
                 if (bl4) {
                     this.sendPacket(new EntityMoveS2CPacket.Angles(this.entity.getNetworkId(), (byte)k, (byte)r, this.entity.onGround));
                     this.lastYaw = k;
@@ -254,7 +253,7 @@ public class TrackedEntity {
             }
 
             int s = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
-            if (Math.abs(s - this.lastHeadYaw) >= 256) {
+            if (Math.abs(s - this.lastHeadYaw) >= 1) {
                 this.sendPacket(new EntityHeadAnglesS2CPacket(this.entity, (byte)s));
                 this.lastHeadYaw = s;
             }

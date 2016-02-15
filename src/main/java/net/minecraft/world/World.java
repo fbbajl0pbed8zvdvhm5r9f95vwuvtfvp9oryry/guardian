@@ -306,7 +306,7 @@ public abstract class World implements WorldView {
 
     public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         for (int j = 0; j < this.eventListeners.size(); j++) {
-            this.eventListeners.get(j).notifyBlockChanged(blockPos, blockState, blockState2, i);
+            this.eventListeners.get(j).notifyBlockChanged(this, blockPos, blockState, blockState2, i);
         }
     }
 

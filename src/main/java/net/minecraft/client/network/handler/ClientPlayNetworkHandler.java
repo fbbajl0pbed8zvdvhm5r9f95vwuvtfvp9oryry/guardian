@@ -7,6 +7,8 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -522,15 +524,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double e = entityTeleportS2CPacket.getY();
             double f = entityTeleportS2CPacket.getZ();
             EntityMap.updatePosition(entity, d, e, f);
-            float g = entityTeleportS2CPacket.getYaw() * 360 / 256.0F;
-            float h = entityTeleportS2CPacket.getPitch() * 360 / 256.0F;
-            if (!(Math.abs(entity.x - d) >= 0.03125) && !(Math.abs(entity.y - e) >= 0.015625) && !(Math.abs(entity.z - f) >= 0.03125)) {
-                entity.lerpPositionAndAngles(entity.x, entity.y, entity.z, g, h, 0, true);
-            } else {
-                entity.lerpPositionAndAngles(d, e, f, g, h, 3, true);
-            }
+            if (!entity.isLogicalSideForUpdatingMovement()) {
+                float g = entityTeleportS2CPacket.getYaw() * 360 / 256.0F;
+                float h = entityTeleportS2CPacket.getPitch() * 360 / 256.0F;
+                if (!(Math.abs(entity.x - d) >= 0.03125) && !(Math.abs(entity.y - e) >= 0.015625) && !(Math.abs(entity.z - f) >= 0.03125)) {
+                    entity.lerpPositionAndAngles(entity.x, entity.y, entity.z, g, h, 0, true);
+                } else {
+                    entity.lerpPositionAndAngles(d, e, f, g, h, 3, true);
+                }
 
-            entity.onGround = entityTeleportS2CPacket.getOnGround();
+                entity.onGround = entityTeleportS2CPacket.getOnGround();
+            }
         }
     }
 
@@ -553,10 +557,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             double d = entity.lastKnownX / 4096.0;
             double e = entity.lastKnownY / 4096.0;
             double f = entity.lastKnownZ / 4096.0;
-            float g = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getYaw() * 360 / 256.0F : entity.yaw;
-            float h = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getPitch() * 360 / 256.0F : entity.pitch;
-            entity.lerpPositionAndAngles(d, e, f, g, h, 3, false);
-            entity.onGround = entityMoveS2CPacket.getOnGround();
+            if (!entity.isLogicalSideForUpdatingMovement()) {
+                float g = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getYaw() * 360 / 256.0F : entity.yaw;
+                float h = entityMoveS2CPacket.hasAngles() ? entityMoveS2CPacket.getPitch() * 360 / 256.0F : entity.pitch;
+                entity.lerpPositionAndAngles(d, e, f, g, h, 3, false);
+                entity.onGround = entityMoveS2CPacket.getOnGround();
+            }
         }
     }
 
@@ -1459,113 +1465,111 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket) {
         final String string = resourcePackS2CPacket.getUrl();
         final String string2 = resourcePackS2CPacket.getHash();
-        if (string.startsWith("level://")) {
-            String string3 = string.substring("level://".length());
-            File file = new File(this.minecraft.gameDir, "saves");
-            File file2 = new File(file, string3);
-            if (file2.isFile()) {
-                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
-                Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), new FutureCallback<Object>() {
-                    @Override
-                    public void onSuccess(Object object) {
-                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
-                    }
-
-                    @Override
-                    public void onFailure(Throwable throwable) {
-                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
-                    }
-                });
+        if (this.checkServerResourcePackUri(string, string2)) {
+            if (string.startsWith("level://")) {
+                String string3 = string.substring("level://".length());
+                File file = new File(this.minecraft.gameDir, "saves");
+                File file2 = new File(file, string3);
+                if (file2.isFile()) {
+                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                    Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), this.createServerResourcePackDownloadCallback(string2));
+                } else {
+                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                }
             } else {
-                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
-            }
-        } else {
-            if (this.minecraft.getCurrentServerEntry() != null
-                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
-                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
-                Futures.addCallback(this.minecraft.getResourcePacks().downloadServerPack(string, string2), new FutureCallback<Object>() {
-                    @Override
-                    public void onSuccess(Object object) {
-                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
-                    }
-
-                    @Override
-                    public void onFailure(Throwable throwable) {
-                        ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
-                    }
-                });
-            } else if (this.minecraft.getCurrentServerEntry() != null
-                && this.minecraft.getCurrentServerEntry().getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
-                this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
-            } else {
-                this.minecraft
-                    .executeTask(
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                ClientPlayNetworkHandler.this.minecraft
-                                    .openScreen(
-                                        new ConfirmScreen(
-                                            new ConfirmationListener() {
-                                                @Override
-                                                public void confirmResult(boolean bl, int i) {
-                                                    ClientPlayNetworkHandler.this.minecraft = Minecraft.getInstance();
-                                                    if (bl) {
-                                                        if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
-                                                            ClientPlayNetworkHandler.this.minecraft
-                                                                .getCurrentServerEntry()
-                                                                .setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
-                                                        }
-
-                                                        ClientPlayNetworkHandler.this.connection
-                                                            .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
-                                                        Futures.addCallback(
-                                                            ClientPlayNetworkHandler.this.minecraft.getResourcePacks().downloadServerPack(string, string2),
-                                                            new FutureCallback<Object>() {
-                                                                @Override
-                                                                public void onSuccess(Object object) {
-                                                                    ClientPlayNetworkHandler.this.connection
-                                                                        .send(
-                                                                            new ResourcePackC2SPacket(
-                                                                                string2, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED
-                                                                            )
-                                                                        );
-                                                                }
-
-                                                                @Override
-                                                                public void onFailure(Throwable throwable) {
-                                                                    ClientPlayNetworkHandler.this.connection
-                                                                        .send(
-                                                                            new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD)
-                                                                        );
-                                                                }
-                                                            }
-                                                        );
-                                                    } else {
-                                                        if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
-                                                            ClientPlayNetworkHandler.this.minecraft
-                                                                .getCurrentServerEntry()
-                                                                .setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
-                                                        }
-
-                                                        ClientPlayNetworkHandler.this.connection
-                                                            .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
-                                                    }
-
-                                                    ServerList.update(ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry());
-                                                    ClientPlayNetworkHandler.this.minecraft.openScreen(null);
-                                                }
-                                            },
-                                            I18n.translate("multiplayer.texturePrompt.line1"),
-                                            I18n.translate("multiplayer.texturePrompt.line2"),
-                                            0
-                                        )
-                                    );
-                            }
-                        }
+                if (this.minecraft.getCurrentServerEntry() != null
+                    && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
+                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                    Futures.addCallback(
+                        this.minecraft.getResourcePacks().downloadServerPack(string, string2), this.createServerResourcePackDownloadCallback(string2)
                     );
+                } else if (this.minecraft.getCurrentServerEntry() != null
+                    && this.minecraft.getCurrentServerEntry().getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
+                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
+                } else {
+                    this.minecraft
+                        .executeTask(
+                            new Runnable() {
+                                @Override
+                                public void run() {
+                                    ClientPlayNetworkHandler.this.minecraft
+                                        .openScreen(
+                                            new ConfirmScreen(
+                                                new ConfirmationListener() {
+                                                    @Override
+                                                    public void confirmResult(boolean bl, int i) {
+                                                        ClientPlayNetworkHandler.this.minecraft = Minecraft.getInstance();
+                                                        if (bl) {
+                                                            if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
+                                                                ClientPlayNetworkHandler.this.minecraft
+                                                                    .getCurrentServerEntry()
+                                                                    .setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
+                                                            }
+
+                                                            ClientPlayNetworkHandler.this.connection
+                                                                .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                                                            Futures.addCallback(
+                                                                ClientPlayNetworkHandler.this.minecraft.getResourcePacks().downloadServerPack(string, string2),
+                                                                ClientPlayNetworkHandler.this.createServerResourcePackDownloadCallback(string2)
+                                                            );
+                                                        } else {
+                                                            if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
+                                                                ClientPlayNetworkHandler.this.minecraft
+                                                                    .getCurrentServerEntry()
+                                                                    .setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
+                                                            }
+
+                                                            ClientPlayNetworkHandler.this.connection
+                                                                .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
+                                                        }
+
+                                                        ServerList.update(ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry());
+                                                        ClientPlayNetworkHandler.this.minecraft.openScreen(null);
+                                                    }
+                                                },
+                                                I18n.translate("multiplayer.texturePrompt.line1"),
+                                                I18n.translate("multiplayer.texturePrompt.line2"),
+                                                0
+                                            )
+                                        );
+                                }
+                            }
+                        );
+                }
             }
         }
+    }
+
+    private boolean checkServerResourcePackUri(String string, String string2) {
+        try {
+            URL uRL = new URL(string);
+            String string3 = uRL.getProtocol();
+            boolean bl = "level".equals(string3);
+            if (!"http".equals(string3) && !"https".equals(string3) && !bl) {
+                throw new MalformedURLException("Wrong protocol");
+            } else if (!bl || !string.contains("..") && string.endsWith("/resources.zip")) {
+                return true;
+            } else {
+                throw new MalformedURLException("Invalid levelstorage resourcepack path");
+            }
+        } catch (MalformedURLException malformedURLException) {
+            this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+            return false;
+        }
+    }
+
+    private FutureCallback<Object> createServerResourcePackDownloadCallback(final String string) {
+        return new FutureCallback<Object>() {
+            @Override
+            public void onSuccess(Object object) {
+                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
+            }
+
+            @Override
+            public void onFailure(Throwable throwable) {
+                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+            }
+        };
     }
 
     @Override

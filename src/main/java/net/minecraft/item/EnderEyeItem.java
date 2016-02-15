@@ -86,7 +86,7 @@ public class EnderEyeItem extends Item {
         if (!world.isClient) {
             BlockPos blockPos = ((ServerWorld)world).getChunkSource().findNearestStructure(world, "Stronghold", new BlockPos(playerEntity));
             if (blockPos != null) {
-                EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y, playerEntity.z);
+                EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y + playerEntity.height / 2.0F, playerEntity.z);
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);
                 world.playSound(

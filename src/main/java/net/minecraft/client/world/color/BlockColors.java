@@ -96,7 +96,7 @@ public class BlockColors {
         blockColors.register(new BlockColor() {
             @Override
             public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
-                return worldView != null && blockPos != null ? worldView.getBiome(blockPos).getGrassColor(blockPos) : -1;
+                return worldView != null && blockPos != null ? BiomeColors.getGrassColor(worldView, blockPos) : -1;
             }
         }, Blocks.REEDS);
         blockColors.register(new BlockColor() {
@@ -113,7 +113,7 @@ public class BlockColors {
             @Override
             public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
                 if (worldView != null && blockPos != null) {
-                    return worldView.getBiome(blockPos).getGrassColor(blockPos);
+                    return BiomeColors.getGrassColor(worldView, blockPos);
                 } else {
                     return blockState.get(TallPlantBlock.TYPE) == TallPlantBlock.Type.DEAD_BUSH ? 16777215 : GrassColors.getColor(0.5, 1.0);
                 }
@@ -122,7 +122,7 @@ public class BlockColors {
         blockColors.register(new BlockColor() {
             @Override
             public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
-                return worldView != null && blockPos != null ? worldView.getBiome(blockPos).getFoliageColor(blockPos) : FoliageColors.getDefaultColor();
+                return worldView != null && blockPos != null ? BiomeColors.getFoliageColor(worldView, blockPos) : FoliageColors.getDefaultColor();
             }
         }, Blocks.VINE);
         blockColors.register(new BlockColor() {

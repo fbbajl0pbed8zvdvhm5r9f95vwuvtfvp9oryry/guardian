@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 
 public class PathNavigationListener implements WorldEventListener {
     private static final Object f_35323074 = new Object();
@@ -20,24 +21,32 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        PathNavigation[] pathNavigations = this.f_46056016.keySet().toArray(new PathNavigation[0]);
+    public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+        if (this.blockShapeChanged(world, blockPos, blockState, blockState2)) {
+            PathNavigation[] pathNavigations = this.f_46056016.keySet().toArray(new PathNavigation[0]);
 
-        for (PathNavigation pathNavigation : pathNavigations) {
-            if (pathNavigation != null) {
-                Path path = pathNavigation.getPath();
-                if (path != null && !path.isDone() && path.length() != 0) {
-                    PathNode pathNode = pathNavigation.path.getTarget();
-                    double d = blockPos.squaredDistanceTo(
-                        (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
-                    );
-                    int l = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
-                    if (d < l) {
-                        pathNavigation.recomputePath();
+            for (PathNavigation pathNavigation : pathNavigations) {
+                if (pathNavigation != null && !pathNavigation.hasDelayedRecomputation()) {
+                    Path path = pathNavigation.getPath();
+                    if (path != null && !path.isDone() && path.length() != 0) {
+                        PathNode pathNode = pathNavigation.path.getTarget();
+                        double d = blockPos.squaredDistanceTo(
+                            (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
+                        );
+                        int l = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
+                        if (d < l) {
+                            pathNavigation.recomputePath();
+                        }
                     }
                 }
             }
         }
+    }
+
+    protected boolean blockShapeChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        Box box = blockState.getCollisionShape(world, blockPos);
+        Box box2 = blockState2.getCollisionShape(world, blockPos);
+        return box != box2 && (box == null || !box.equals(box2));
     }
 
     @Override
