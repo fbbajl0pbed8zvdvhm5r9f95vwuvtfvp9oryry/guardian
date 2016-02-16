@@ -207,9 +207,6 @@ public class Village {
                         .canWalkThrough(this.world, blockPos2.up().offset(direction, -1))) {
                     villageDoor = villageDoor2;
                     i = j;
-                    System.out.println("Using : " + villageDoor2);
-                } else {
-                    System.out.println("Not using : " + villageDoor2);
                 }
             }
         }

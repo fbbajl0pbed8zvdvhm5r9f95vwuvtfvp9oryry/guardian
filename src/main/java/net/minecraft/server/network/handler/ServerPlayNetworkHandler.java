@@ -313,7 +313,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                 boolean bl = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625)).isEmpty();
                 l = g - this.vehicleLastGoodX;
-                m = h - this.vehicleLastGoodY;
+                m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
                 entity.move(l, m, n);
                 double q = m;

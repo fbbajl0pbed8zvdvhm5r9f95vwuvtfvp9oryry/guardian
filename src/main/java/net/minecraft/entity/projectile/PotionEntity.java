@@ -92,7 +92,6 @@ public class PotionEntity extends ThrownEntity {
             } else {
                 if (!list.isEmpty()) {
                     if (this.isLingering()) {
-                        List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
                         AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
                         areaEffectCloudEntity.setOwner(this.getThrower());
                         areaEffectCloudEntity.setRadius(3.0F);
@@ -109,40 +108,28 @@ public class PotionEntity extends ThrownEntity {
                             );
                         }
 
+                        this.world.addEntity(areaEffectCloudEntity);
+                    } else {
+                        Box box = this.getShape().grown(4.0, 2.0, 4.0);
+                        List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
                         if (!list2.isEmpty()) {
                             for (LivingEntity livingEntity : list2) {
                                 if (livingEntity.isAffectedBySplashPotions()) {
                                     double d = this.squaredDistanceTo(livingEntity);
                                     if (d < 16.0) {
-                                        areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-
-                        this.world.addEntity(areaEffectCloudEntity);
-                    } else {
-                        Box box = this.getShape().grown(4.0, 2.0, 4.0);
-                        List<LivingEntity> list3 = this.world.getEntitiesOfType(LivingEntity.class, box);
-                        if (!list3.isEmpty()) {
-                            for (LivingEntity livingEntity2 : list3) {
-                                if (livingEntity2.isAffectedBySplashPotions()) {
-                                    double e = this.squaredDistanceTo(livingEntity2);
-                                    if (e < 16.0) {
-                                        double f = 1.0 - Math.sqrt(e) / 4.0;
-                                        if (livingEntity2 == hitResult.entity) {
-                                            f = 1.0;
+                                        double e = 1.0 - Math.sqrt(d) / 4.0;
+                                        if (livingEntity == hitResult.entity) {
+                                            e = 1.0;
                                         }
 
                                         for (StatusEffectInstance statusEffectInstance2 : list) {
                                             StatusEffect statusEffect = statusEffectInstance2.getEffect();
                                             if (statusEffect.isInstant()) {
-                                                statusEffect.affectHealth(this, this.getThrower(), livingEntity2, statusEffectInstance2.getAmplifier(), f);
+                                                statusEffect.affectHealth(this, this.getThrower(), livingEntity, statusEffectInstance2.getAmplifier(), e);
                                             } else {
-                                                int i = (int)(f * statusEffectInstance2.getDuration() + 0.5);
+                                                int i = (int)(e * statusEffectInstance2.getDuration() + 0.5);
                                                 if (i > 20) {
-                                                    livingEntity2.addStatusEffect(
+                                                    livingEntity.addStatusEffect(
                                                         new StatusEffectInstance(statusEffect, i, statusEffectInstance2.getAmplifier())
                                                     );
                                                 }

@@ -324,24 +324,24 @@ public class TargetSelector {
     }
 
     private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final BlockPos blockPos) {
-        int i = parseInt(map, "rm", -1);
-        int j = parseInt(map, "r", -1);
-        final boolean bl = i < 0;
-        final boolean bl2 = j < 0;
+        double d = parseInt(map, "rm", -1) + 0.25;
+        double e = parseInt(map, "r", -1) + 0.25;
+        final boolean bl = d <= 0.0;
+        final boolean bl2 = e <= 0.0;
         if (bl && bl2) {
             return Collections.emptyList();
         }
 
-        final int k = i * i;
-        final int l = j * j;
+        final double f = d * d;
+        final double g = e * e;
         return Lists.newArrayList(new Predicate<Entity>() {
             public boolean apply(Entity entity) {
                 if (entity == null) {
                     return false;
                 }
 
-                double d = entity.getSquaredDistanceToCenter(blockPos);
-                return (bl || d >= k) && (bl2 || d <= l);
+                double dx = entity.getSquaredDistanceToCenter(blockPos);
+                return (bl || dx >= f) && (bl2 || dx <= g);
             }
         });
     }

@@ -76,7 +76,13 @@ public class CarpetBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? true : super.shouldRenderFace(blockState, worldView, blockPos, direction);
+        if (direction == Direction.UP) {
+            return true;
+        } else {
+            return worldView.getBlockState(blockPos.offset(direction)).getBlock() == this
+                ? true
+                : super.shouldRenderFace(blockState, worldView, blockPos, direction);
+        }
     }
 
     @Override

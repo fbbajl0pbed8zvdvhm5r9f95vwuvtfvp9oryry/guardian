@@ -237,7 +237,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     }
 
     public boolean hasChest() {
-        return this.getHorseFlag(8);
+        return this.getType().hasChest() && this.getHorseFlag(8);
     }
 
     public HorseArmorTier getArmorTier() {

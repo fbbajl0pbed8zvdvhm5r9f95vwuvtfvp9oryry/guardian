@@ -1,9 +1,9 @@
 # Minecraft
 
-- Minecraft version: `16w07a`
+- Minecraft version: `16w07b`
 - Asset index: `https://piston-meta.mojang.com/v1/packages/06cc9a2c5ce504dc712ea2f699e4d645c48416dd/1.9.json`
 - Mapping type: `feather-gen2`
-- Mapping version: `16w07a+build.1`
+- Mapping version: `16w07b+build.1`
 - Decompiler: `org.vineflower:vineflower:1.13.0-a712f4c930`
 
 **DO NOT REDISTRIBUTE**

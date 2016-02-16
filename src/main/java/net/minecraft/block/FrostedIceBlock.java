@@ -23,6 +23,11 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(AGE, MathHelper.clamp(i, 0, 3));
+    }
+
+    @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if ((random.nextInt(3) == 0 || this.countNeighbors(world, blockPos) < 4)
             && world.getRawBrightness(blockPos) > 11 - blockState.get(AGE) - blockState.getOpacity()) {

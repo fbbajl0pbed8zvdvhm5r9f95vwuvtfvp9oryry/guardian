@@ -1042,7 +1042,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public double getSquaredDistanceToCenter(BlockPos blockPos) {
-        return blockPos.squaredDistanceToCenter(this.x, this.y, this.z);
+        return blockPos.squaredDistanceToCenter(this.x, this.y + 0.5, this.z);
     }
 
     public double distanceTo(double d, double e, double f) {
