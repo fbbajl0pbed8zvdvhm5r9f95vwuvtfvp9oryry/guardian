@@ -9,6 +9,7 @@ import net.minecraft.block.PortalBlock;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -143,7 +144,12 @@ public class PortalForcer {
             entity.velocityX = u * q + v * t;
             entity.velocityZ = u * s + v * r;
             entity.yaw = f - entity.getLastPortalFacing().getOpposite().getIdHorizontal() * 90 + match.getForward().getIdHorizontal() * 90;
-            entity.setPositionAndAngles(g, h, o, entity.yaw, entity.pitch);
+            if (entity instanceof ServerPlayerEntity) {
+                ((ServerPlayerEntity)entity).networkHandler.teleport(g, h, o, entity.yaw, entity.pitch);
+            } else {
+                entity.setPositionAndAngles(g, h, o, entity.yaw, entity.pitch);
+            }
+
             return true;
         } else {
             return false;

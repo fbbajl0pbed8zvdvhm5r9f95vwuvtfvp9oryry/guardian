@@ -19,22 +19,24 @@ public class FishingRodItem extends Item {
         this.setMaxDamage(64);
         this.setMaxStackSize(1);
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
-        this.addProperty(new Identifier("cast"), new ItemProperty() {
-            @Environment(EnvType.CLIENT)
-            @Override
-            public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
-                if (livingEntity == null) {
-                    return 0.0F;
-                } else {
-                    ItemStack itemStack2 = livingEntity.getItemInUse();
-                    if (itemStack2 != null && itemStack2.getItem() == Items.BOW) {
-                        return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber == null ? 0.0F : 1.0F;
-                    } else {
+        this.addProperty(
+            new Identifier("cast"),
+            new ItemProperty() {
+                @Environment(EnvType.CLIENT)
+                @Override
+                public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+                    if (livingEntity == null) {
                         return 0.0F;
+                    } else {
+                        return livingEntity.getItemInMainHand() == itemStack
+                                && livingEntity instanceof PlayerEntity
+                                && ((PlayerEntity)livingEntity).fishingBobber != null
+                            ? 1.0F
+                            : 0.0F;
                     }
                 }
             }
-        });
+        );
     }
 
     @Environment(EnvType.CLIENT)

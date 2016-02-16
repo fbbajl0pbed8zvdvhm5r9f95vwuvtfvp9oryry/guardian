@@ -39,7 +39,7 @@ public class AchievementCommand extends AbstractCommand {
         }
 
         final Stat stat = Stats.byKey(strings[1]);
-        if ((stat != null || strings[1].equals("*")) && stat.isAchievement()) {
+        if ((stat != null || strings[1].equals("*")) && (stat == null || stat.isAchievement())) {
             final ServerPlayerEntity serverPlayerEntity = strings.length >= 3
                 ? parsePlayer(minecraftServer, commandSource, strings[2])
                 : asPlayer(commandSource);

@@ -135,7 +135,14 @@ public class SnowLayerBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? true : super.shouldRenderFace(blockState, worldView, blockPos, direction);
+        if (direction == Direction.UP) {
+            return true;
+        }
+
+        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+        return blockState2.getBlock() == this && blockState2.get(LAYERS) >= blockState.get(LAYERS)
+            ? true
+            : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 
     @Override
