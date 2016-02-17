@@ -307,7 +307,7 @@ public class PistonBaseBlock extends FacingBlock {
         for (int l = list.size() - 1; l >= 0; l--) {
             BlockPos blockPos4 = list.get(l);
             BlockState blockState2 = world.getBlockState(blockPos4);
-            world.removeBlock(blockPos4);
+            world.setBlockState(blockPos4, Blocks.AIR.defaultState(), 4);
             blockPos4 = blockPos4.offset(direction2);
             world.setBlockState(blockPos4, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 4);
             world.setBlockEntity(blockPos4, MovingBlock.createMovingBlockEntity(list2.get(l), direction, bl, false));

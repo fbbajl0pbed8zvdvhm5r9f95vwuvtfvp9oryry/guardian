@@ -7,8 +7,8 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -1542,17 +1542,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     private boolean checkServerResourcePackUri(String string, String string2) {
         try {
-            URL uRL = new URL(string);
-            String string3 = uRL.getProtocol();
+            URI uRI = new URI(string);
+            String string3 = uRI.getScheme();
             boolean bl = "level".equals(string3);
             if (!"http".equals(string3) && !"https".equals(string3) && !bl) {
-                throw new MalformedURLException("Wrong protocol");
+                throw new URISyntaxException(string, "Wrong protocol");
             } else if (!bl || !string.contains("..") && string.endsWith("/resources.zip")) {
                 return true;
             } else {
-                throw new MalformedURLException("Invalid levelstorage resourcepack path");
+                throw new URISyntaxException(string, "Invalid levelstorage resourcepack path");
             }
-        } catch (MalformedURLException malformedURLException) {
+        } catch (URISyntaxException uRISyntaxException) {
             this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
             return false;
         }
