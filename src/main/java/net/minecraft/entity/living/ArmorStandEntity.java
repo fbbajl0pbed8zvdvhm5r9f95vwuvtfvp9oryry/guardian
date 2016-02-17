@@ -552,7 +552,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public double getRideHeight() {
-        return 0.1F;
+        return this.isMarker() ? 0.0 : 0.1F;
     }
 
     @Override

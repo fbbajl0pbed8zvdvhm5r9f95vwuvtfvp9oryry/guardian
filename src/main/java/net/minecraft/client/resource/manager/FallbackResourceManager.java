@@ -39,6 +39,7 @@ public class FallbackResourceManager implements ResourceManager {
 
     @Override
     public Resource getResource(Identifier identifier) throws IOException {
+        this.validateLocation(identifier);
         ResourcePack resourcePack = null;
         Identifier identifier2 = getMetadataLocation(identifier);
 
@@ -68,8 +69,15 @@ public class FallbackResourceManager implements ResourceManager {
         return LOGGER.isDebugEnabled() ? new FallbackResourceManager.WrappedResource(inputStream, identifier, resourcePack.getName()) : inputStream;
     }
 
+    private void validateLocation(Identifier identifier) throws IOException {
+        if (identifier.getPath().contains("..")) {
+            throw new IOException("Invalid relative path to resource: " + identifier);
+        }
+    }
+
     @Override
     public List<Resource> getResources(Identifier identifier) throws IOException {
+        this.validateLocation(identifier);
         List<Resource> list = Lists.newArrayList();
         Identifier identifier2 = getMetadataLocation(identifier);
 

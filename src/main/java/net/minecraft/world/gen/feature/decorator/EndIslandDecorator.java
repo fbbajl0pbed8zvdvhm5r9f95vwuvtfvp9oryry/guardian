@@ -56,7 +56,7 @@ public class EndIslandDecorator extends FeatureDecorator {
                 int l = list.get(i);
                 int m = 2 + l / 3;
                 int n = 76 + l * 3;
-                boolean bl = false;
+                boolean bl = l == 1 || l == 2;
                 instances[i] = new EndPillarFeature.Instance(j, k, m, n, bl);
             }
 
