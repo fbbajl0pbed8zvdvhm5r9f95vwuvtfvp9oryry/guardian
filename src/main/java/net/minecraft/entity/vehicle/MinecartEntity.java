@@ -227,7 +227,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                             j = -1;
                         }
 
-                        this.changeDimension(j, null);
+                        this.changeDimension(j);
                     }
 
                     this.inPortal = false;

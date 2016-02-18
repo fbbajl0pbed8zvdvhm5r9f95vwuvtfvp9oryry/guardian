@@ -453,7 +453,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public Entity changeDimension(int i, BlockPos blockPos) {
+    public Entity changeDimension(int i) {
         this.inTeleportationState = true;
         if (this.dimension == 1 && i == 1) {
             this.incrementStat(Achievements.LEAVE_THE_END);
@@ -465,17 +465,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         if (this.dimension == 0 && i == 1) {
             this.incrementStat(Achievements.ENTER_THE_END);
-            BlockPos blockPos2 = this.server.getWorld(i).getForcedSpawnPoint();
-            if (blockPos2 != null) {
-                this.networkHandler.teleport(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), 0.0F, 0.0F);
-            }
-
             i = 1;
         } else {
             this.incrementStat(Achievements.ENTER_THE_NETHER);
         }
 
-        this.server.getPlayerManager().changeDimension(this, i, blockPos);
+        this.server.getPlayerManager().changeDimension(this, i);
         this.networkHandler.sendPacket(new WorldEventS2CPacket(1032, BlockPos.ORIGIN, 0, false));
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
@@ -994,10 +989,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     protected void tickPortalCooldown() {
         if (this.portalCooldown > 0 && !this.inTeleportationState) {
             this.portalCooldown--;
-        }
-
-        if (this.portalCooldown <= 0) {
-            this.inTeleportationState = false;
         }
     }
 

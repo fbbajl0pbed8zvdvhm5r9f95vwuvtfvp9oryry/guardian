@@ -191,7 +191,7 @@ public class FallingBlockEntity extends Entity {
         Identifier identifier = Block.REGISTRY.getKey(block);
         nbtCompound.putString("Block", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("Data", (byte)block.getMetadataFromState(this.state));
-        nbtCompound.putByte("Time", (byte)this.fallingTicks);
+        nbtCompound.putInt("Time", this.fallingTicks);
         nbtCompound.putBoolean("DropItem", this.dropping);
         nbtCompound.putBoolean("HurtEntities", this.hurtingEntities);
         nbtCompound.putFloat("FallHurtAmount", this.fallHurtAmount);
@@ -212,7 +212,7 @@ public class FallingBlockEntity extends Entity {
             this.state = Block.byId(nbtCompound.getByte("Tile") & 255).getStateFromMetadata(i);
         }
 
-        this.fallingTicks = nbtCompound.getByte("Time") & 255;
+        this.fallingTicks = nbtCompound.getInt("Time");
         Block block = this.state.getBlock();
         if (nbtCompound.contains("HurtEntities", 99)) {
             this.hurtingEntities = nbtCompound.getBoolean("HurtEntities");

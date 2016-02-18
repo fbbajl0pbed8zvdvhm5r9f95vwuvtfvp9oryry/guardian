@@ -328,21 +328,23 @@ public abstract class Entity implements CommandSource {
         this.lastYaw = this.yaw;
         if (!this.world.isClient && this.world instanceof ServerWorld) {
             this.world.profiler.push("portal");
-            MinecraftServer minecraftServer = this.world.getServer();
-            int i = this.getMaxNetherPortalTime();
             if (this.inPortal) {
+                MinecraftServer minecraftServer = this.world.getServer();
                 if (minecraftServer.isNetherAllowed()) {
-                    if (!this.isRiding() && this.portalTime++ >= i) {
-                        this.portalTime = i;
-                        this.portalCooldown = this.getPortalCooldown();
-                        int j;
-                        if (this.world.dimension.getType().getId() == -1) {
-                            j = 0;
-                        } else {
-                            j = -1;
-                        }
+                    if (!this.isRiding()) {
+                        int i = this.getMaxNetherPortalTime();
+                        if (this.portalTime++ >= i) {
+                            this.portalTime = i;
+                            this.portalCooldown = this.getPortalCooldown();
+                            int j;
+                            if (this.world.dimension.getType().getId() == -1) {
+                                j = 0;
+                            } else {
+                                j = -1;
+                            }
 
-                        this.changeDimension(j, null);
+                            this.changeDimension(j);
+                        }
                     }
 
                     this.inPortal = false;
@@ -1833,7 +1835,7 @@ public abstract class Entity implements CommandSource {
         this.lastPortalFacing = entity.lastPortalFacing;
     }
 
-    public Entity changeDimension(int i, BlockPos blockPos) {
+    public Entity changeDimension(int i) {
         if (!this.world.isClient && !this.removed) {
             this.world.profiler.push("changeDimension");
             MinecraftServer minecraftServer = this.getServer();
@@ -1849,29 +1851,28 @@ public abstract class Entity implements CommandSource {
             this.world.removeEntity(this);
             this.removed = false;
             this.world.profiler.push("reposition");
-            if (blockPos == null) {
-                if (i == 1) {
-                    blockPos = serverWorld2.getForcedSpawnPoint();
-                } else {
-                    double d = this.x;
-                    double e = this.z;
-                    double f = 8.0;
-                    if (i == -1) {
-                        d = MathHelper.clamp(d / f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-                        e = MathHelper.clamp(e / f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
-                    } else if (i == 0) {
-                        d = MathHelper.clamp(d * f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-                        e = MathHelper.clamp(e * f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
-                    }
-
-                    d = MathHelper.clamp((int)d, -29999872, 29999872);
-                    e = MathHelper.clamp((int)e, -29999872, 29999872);
-                    float g = this.yaw;
-                    this.setPositionAndAngles(d, this.y, e, 90.0F, 0.0F);
-                    PortalForcer portalForcer = serverWorld2.getPortalForcer();
-                    portalForcer.findNetherPortal(this, g);
-                    blockPos = new BlockPos(this);
+            BlockPos blockPos;
+            if (i == 1) {
+                blockPos = serverWorld2.getForcedSpawnPoint();
+            } else {
+                double d = this.x;
+                double e = this.z;
+                double f = 8.0;
+                if (i == -1) {
+                    d = MathHelper.clamp(d / f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                    e = MathHelper.clamp(e / f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                } else if (i == 0) {
+                    d = MathHelper.clamp(d * f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                    e = MathHelper.clamp(e * f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
                 }
+
+                d = MathHelper.clamp((int)d, -29999872, 29999872);
+                e = MathHelper.clamp((int)e, -29999872, 29999872);
+                float g = this.yaw;
+                this.setPositionAndAngles(d, this.y, e, 90.0F, 0.0F);
+                PortalForcer portalForcer = serverWorld2.getPortalForcer();
+                portalForcer.findNetherPortal(this, g);
+                blockPos = new BlockPos(this);
             }
 
             serverWorld.tickEntity(this, false);
@@ -1880,8 +1881,8 @@ public abstract class Entity implements CommandSource {
             if (entity != null) {
                 entity.copyNbtFrom(this);
                 if (j == 1 && i == 1) {
-                    BlockPos blockPos2 = serverWorld2.getSurfaceHeight(serverWorld2.getSpawnPoint());
-                    entity.refreshPositionAndAngles(blockPos2, entity.yaw, entity.pitch);
+                    BlockPos blockPos3 = serverWorld2.getSurfaceHeight(serverWorld2.getSpawnPoint());
+                    entity.refreshPositionAndAngles(blockPos3, entity.yaw, entity.pitch);
                 } else {
                     entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
                 }

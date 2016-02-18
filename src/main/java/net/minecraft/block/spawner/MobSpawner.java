@@ -73,10 +73,16 @@ public abstract class MobSpawner {
                 boolean bl = false;
 
                 for (int i = 0; i < this.spawnCount; i++) {
-                    double g = blockPos.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
-                    double h = blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double j = blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
-                    Entity entity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), g, h, j, false);
+                    NbtCompound nbtCompound = this.spawnEntry.getProperties();
+                    NbtList nbtList = nbtCompound.getList("Pos", 6);
+                    double g = nbtCompound.getSize() >= 1
+                        ? nbtList.getDouble(0)
+                        : blockPos.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
+                    double h = nbtCompound.getSize() >= 2 ? nbtList.getDouble(1) : blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
+                    double j = nbtCompound.getSize() >= 3
+                        ? nbtList.getDouble(2)
+                        : blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
+                    Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, this.getWorld(), g, h, j, false);
                     if (entity == null) {
                         return;
                     }

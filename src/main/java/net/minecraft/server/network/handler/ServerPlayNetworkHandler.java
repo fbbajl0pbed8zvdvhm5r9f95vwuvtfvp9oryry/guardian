@@ -359,6 +359,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 .updatePositionAndAngles(
                     this.requestedTeleportPosition.x, this.requestedTeleportPosition.y, this.requestedTeleportPosition.z, this.player.yaw, this.player.pitch
                 );
+            if (this.player.isInTeleportationState()) {
+                this.lastGoodX = this.requestedTeleportPosition.x;
+                this.lastGoodY = this.requestedTeleportPosition.y;
+                this.lastGoodZ = this.requestedTeleportPosition.z;
+                this.player.onTeleportationDone();
+            }
+
             this.requestedTeleportPosition = null;
         }
     }
@@ -422,17 +429,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             r = 1;
                         }
 
-                        if (!this.player.isInTeleportationState()) {
-                            if (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying()) {
-                                float s = this.player.isFallFlying() ? 300.0F : 100.0F;
-                                if (q - p > s * r && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
-                                    LOGGER.warn(this.player.getName() + " moved too quickly! " + m + "," + n + "," + o);
-                                    this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
-                                    return;
-                                }
+                        if (!this.player.isInTeleportationState()
+                            && (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying())) {
+                            float s = this.player.isFallFlying() ? 300.0F : 100.0F;
+                            if (q - p > s * r && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
+                                LOGGER.warn(this.player.getName() + " moved too quickly! " + m + "," + n + "," + o);
+                                this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
+                                return;
                             }
-                        } else {
-                            this.player.onTeleportationDone();
                         }
 
                         boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625)).isEmpty();
@@ -455,7 +459,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         o = j - this.player.z;
                         q = m * m + n * n + o * o;
                         boolean bl2 = false;
-                        if (q > 0.0625
+                        if (!this.player.isInTeleportationState()
+                            && q > 0.0625
                             && !this.player.isSleeping()
                             && !this.player.interactionManager.isCreative()
                             && this.player.interactionManager.getGameMode() != WorldSettings.GameMode.SPECTATOR) {
@@ -498,27 +503,18 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     }
 
     public void teleport(double d, double e, double f, float g, float h, Set<PlayerMoveS2CPacket.Argument> set) {
-        this.requestedTeleportPosition = new Vec3d(d, e, f);
-        if (set.contains(PlayerMoveS2CPacket.Argument.X)) {
-            this.requestedTeleportPosition = this.requestedTeleportPosition.add(this.player.x, 0.0, 0.0);
-        }
-
-        if (set.contains(PlayerMoveS2CPacket.Argument.Y)) {
-            this.requestedTeleportPosition = this.requestedTeleportPosition.add(0.0, this.player.y, 0.0);
-        }
-
-        if (set.contains(PlayerMoveS2CPacket.Argument.Z)) {
-            this.requestedTeleportPosition = this.requestedTeleportPosition.add(0.0, 0.0, this.player.z);
-        }
-
-        float i = g;
-        float j = h;
+        double i = set.contains(PlayerMoveS2CPacket.Argument.X) ? this.player.x : 0.0;
+        double j = set.contains(PlayerMoveS2CPacket.Argument.Y) ? this.player.y : 0.0;
+        double k = set.contains(PlayerMoveS2CPacket.Argument.Z) ? this.player.z : 0.0;
+        this.requestedTeleportPosition = new Vec3d(d + i, e + j, f + k);
+        float l = g;
+        float m = h;
         if (set.contains(PlayerMoveS2CPacket.Argument.YAW)) {
-            i += this.player.yaw;
+            l += this.player.yaw;
         }
 
         if (set.contains(PlayerMoveS2CPacket.Argument.PITCH)) {
-            j += this.player.pitch;
+            m += this.player.pitch;
         }
 
         if (++this.requestedTeleportId == Integer.MAX_VALUE) {
@@ -526,7 +522,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         }
 
         this.requestedTeleportTime = this.ticks;
-        this.player.updatePositionAndAngles(this.requestedTeleportPosition.x, this.requestedTeleportPosition.y, this.requestedTeleportPosition.z, i, j);
+        this.player.updatePositionAndAngles(this.requestedTeleportPosition.x, this.requestedTeleportPosition.y, this.requestedTeleportPosition.z, l, m);
         this.player.networkHandler.sendPacket(new PlayerMoveS2CPacket(d, e, f, g, h, set, this.requestedTeleportId));
     }
 

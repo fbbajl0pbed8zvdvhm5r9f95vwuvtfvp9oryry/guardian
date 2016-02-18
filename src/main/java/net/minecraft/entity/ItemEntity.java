@@ -338,8 +338,8 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    public Entity changeDimension(int i, BlockPos blockPos) {
-        Entity entity = super.changeDimension(i, blockPos);
+    public Entity changeDimension(int i) {
+        Entity entity = super.changeDimension(i);
         if (!this.world.isClient && entity instanceof ItemEntity) {
             ((ItemEntity)entity).mergeWithNearbyItems();
         }

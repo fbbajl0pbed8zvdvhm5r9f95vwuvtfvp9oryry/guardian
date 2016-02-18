@@ -109,7 +109,7 @@ public class PlaySoundCommand extends AbstractCommand {
 
     @Override
     public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 1;
+        return i == 2;
     }
 }
 

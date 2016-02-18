@@ -488,7 +488,7 @@ public abstract class PlayerManager {
         this.updatePermissions(serverPlayerEntity, i);
     }
 
-    public void changeDimension(ServerPlayerEntity serverPlayerEntity, int i, BlockPos blockPos) {
+    public void changeDimension(ServerPlayerEntity serverPlayerEntity, int i) {
         int j = serverPlayerEntity.dimension;
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         serverPlayerEntity.dimension = i;
@@ -505,16 +505,7 @@ public abstract class PlayerManager {
         this.updatePermissions(serverPlayerEntity);
         serverWorld.removeEntityNow(serverPlayerEntity);
         serverPlayerEntity.removed = false;
-        if (blockPos == null) {
-            this.changeDimension(serverPlayerEntity, j, serverWorld, serverWorld2);
-        } else if (serverPlayerEntity.isAlive()) {
-            serverWorld.tickEntity(serverPlayerEntity, false);
-            serverPlayerEntity.refreshPositionAndAngles(blockPos, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
-            serverWorld2.addEntity(serverPlayerEntity);
-            serverWorld2.tickEntity(serverPlayerEntity, false);
-            serverPlayerEntity.setWorld(serverWorld2);
-        }
-
+        this.changeDimension(serverPlayerEntity, j, serverWorld, serverWorld2);
         this.onChangedDimension(serverPlayerEntity, serverWorld);
         serverPlayerEntity.networkHandler
             .teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);

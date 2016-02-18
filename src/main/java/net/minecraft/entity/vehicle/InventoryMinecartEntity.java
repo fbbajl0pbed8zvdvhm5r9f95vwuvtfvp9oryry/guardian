@@ -14,7 +14,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
@@ -109,9 +108,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public Entity changeDimension(int i, BlockPos blockPos) {
+    public Entity changeDimension(int i) {
         this.dropContents = false;
-        return super.changeDimension(i, blockPos);
+        return super.changeDimension(i);
     }
 
     @Override
