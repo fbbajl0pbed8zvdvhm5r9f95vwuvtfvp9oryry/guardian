@@ -66,7 +66,9 @@ public final class NaturalSpawner {
                 int r = serverWorld.getEntityCount(mobCategory.getType());
                 int s = mobCategory.getCap() * i / MOB_CAPACITY_CHUNK_AREA;
                 if (r <= s) {
-                    label133:
+                    BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+                    label134:
                     for (ChunkPos chunkPos2 : this.mobSpawningChunks) {
                         BlockPos blockPos2 = getRandomPosInChunk(serverWorld, chunkPos2.x, chunkPos2.z);
                         int t = blockPos2.getX();
@@ -83,24 +85,25 @@ public final class NaturalSpawner {
                                 int bb = 6;
                                 Biome.SpawnEntry spawnEntry = null;
                                 EntityData entityData = null;
+                                int cb = MathHelper.ceil(Math.random() * 4.0);
 
-                                for (int cb = 0; cb < 4; cb++) {
+                                for (int db = 0; db < cb; db++) {
                                     y += serverWorld.random.nextInt(bb) - serverWorld.random.nextInt(bb);
                                     z += serverWorld.random.nextInt(1) - serverWorld.random.nextInt(1);
                                     ab += serverWorld.random.nextInt(bb) - serverWorld.random.nextInt(bb);
-                                    BlockPos blockPos3 = new BlockPos(y, z, ab);
+                                    mutable.set(y, z, ab);
                                     float f = y + 0.5F;
                                     float g = ab + 0.5F;
                                     if (!serverWorld.isPlayerWithinRange(f, z, g, 24.0) && !(blockPos.squaredDistanceTo(f, z, g) < 576.0)) {
                                         if (spawnEntry == null) {
-                                            spawnEntry = serverWorld.pickSpawnEntry(mobCategory, blockPos3);
+                                            spawnEntry = serverWorld.pickSpawnEntry(mobCategory, mutable);
                                             if (spawnEntry == null) {
                                                 break;
                                             }
                                         }
 
-                                        if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, blockPos3)
-                                            && isValidSpawnPos(SpawnPlacement.getEnvironment(spawnEntry.type), serverWorld, blockPos3)) {
+                                        if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)
+                                            && isValidSpawnPos(SpawnPlacement.getEnvironment(spawnEntry.type), serverWorld, mutable)) {
                                             MobEntity mobEntity;
                                             try {
                                                 mobEntity = spawnEntry.type.getConstructor(World.class).newInstance(serverWorld);
@@ -115,10 +118,12 @@ public final class NaturalSpawner {
                                                 if (mobEntity.isUnobstructed()) {
                                                     w++;
                                                     serverWorld.addEntity(mobEntity);
+                                                } else {
+                                                    mobEntity.remove();
                                                 }
 
                                                 if (w >= mobEntity.getLimitPerChunk()) {
-                                                    continue label133;
+                                                    continue label134;
                                                 }
                                             }
 

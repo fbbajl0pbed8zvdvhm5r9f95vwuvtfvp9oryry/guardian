@@ -62,6 +62,7 @@ public class SoundEngine {
     private final Map<SoundInstance, Integer> delayedEvents = Maps.newHashMap();
     private final Map<String, Integer> soundBuffer = Maps.newHashMap();
     private final List<SoundEventListener> listeners = Lists.newArrayList();
+    private final List<String> channels = Lists.newArrayList();
 
     public SoundEngine(SoundManager soundManager, GameOptions gameOptions) {
         this.manager = soundManager;
@@ -363,17 +364,24 @@ public class SoundEngine {
     }
 
     public void pause() {
-        for (String string : this.eventsByChannel.keySet()) {
-            LOGGER.debug(MARKER, "Pausing channel {}", string);
-            this.system.pause(string);
+        for (Entry<String, SoundInstance> entry : this.eventsByChannel.entrySet()) {
+            String string = entry.getKey();
+            boolean bl = this.isPlaying(entry.getValue());
+            if (bl) {
+                LOGGER.debug(MARKER, "Pausing channel {}", string);
+                this.system.pause(string);
+                this.channels.add(string);
+            }
         }
     }
 
     public void resume() {
-        for (String string : this.eventsByChannel.keySet()) {
+        for (String string : this.channels) {
             LOGGER.debug(MARKER, "Resuming channel {}", string);
             this.system.play(string);
         }
+
+        this.channels.clear();
     }
 
     public void playLater(SoundInstance soundInstance, int i) {

@@ -68,7 +68,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
             && entity.canUsePortals()
             && !world.isClient
             && entity.getShape().intersects(blockState.getShape(world, blockPos).move(blockPos))) {
-            entity.changeDimension(1, null);
+            entity.changeDimension(1);
         }
     }
 
