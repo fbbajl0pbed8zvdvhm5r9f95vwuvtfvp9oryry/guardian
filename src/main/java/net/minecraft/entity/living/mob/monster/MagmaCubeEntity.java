@@ -64,7 +64,7 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     protected Identifier getDefaultLootTable() {
-        return this.getSize() > 1 ? BuiltInLootTables.MAGMA_CUBE : BuiltInLootTables.EMPTY;
+        return !this.isTiny() ? BuiltInLootTables.MAGMA_CUBE : BuiltInLootTables.EMPTY;
     }
 
     @Override
@@ -110,27 +110,22 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     protected SoundEvent getHurtSound() {
-        return this.getSize() > 1 ? SoundEvents.ENTITY_MAGMACUBE_HURT : SoundEvents.ENTITY_SMALL_MAGMACUBE_HURT;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_MAGMACUBE_HURT : SoundEvents.ENTITY_MAGMACUBE_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.getSize() > 1 ? SoundEvents.ENTITY_MAGMACUBE_DEATH : SoundEvents.ENTITY_SMALL_MAGMACUBE_DEATH;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_MAGMACUBE_DEATH : SoundEvents.ENTITY_MAGMACUBE_DEATH;
     }
 
     @Override
     protected SoundEvent getSoundName() {
-        return this.getSize() > 1 ? SoundEvents.ENTITY_MAGMACUBE_SQUISH : SoundEvents.ENTITY_SMALL_MAGMACUBE_SQUISH;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_MAGMACUBE_SQUISH : SoundEvents.ENTITY_MAGMACUBE_SQUISH;
     }
 
     @Override
     protected SoundEvent getJumpSound() {
         return SoundEvents.ENTITY_MAGMACUBE_JUMP;
-    }
-
-    @Override
-    protected boolean makesLandSound() {
-        return true;
     }
 }
 

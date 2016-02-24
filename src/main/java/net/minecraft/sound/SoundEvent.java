@@ -91,6 +91,7 @@ public class SoundEvent {
         register("block.note.bass");
         register("block.note.harp");
         register("block.note.hat");
+        register("block.note.pling");
         register("block.note.snare");
         register("block.piston.contract");
         register("block.piston.extend");
@@ -152,6 +153,7 @@ public class SoundEvent {
         register("entity.bat.ambient");
         register("entity.bat.death");
         register("entity.bat.hurt");
+        register("entity.bat.loop");
         register("entity.bat.takeoff");
         register("entity.blaze.ambient");
         register("entity.blaze.burn");
@@ -162,6 +164,7 @@ public class SoundEvent {
         register("entity.bobber.throw");
         register("entity.cat.ambient");
         register("entity.cat.death");
+        register("entity.cat.hiss");
         register("entity.cat.hurt");
         register("entity.cat.purr");
         register("entity.cat.purreow");
@@ -235,6 +238,7 @@ public class SoundEvent {
         register("entity.ghast.ambient");
         register("entity.ghast.death");
         register("entity.ghast.hurt");
+        register("entity.ghast.scream");
         register("entity.ghast.shoot");
         register("entity.ghast.warn");
         register("entity.guardian.ambient");
@@ -304,6 +308,7 @@ public class SoundEvent {
         register("entity.player.attack.sweep");
         register("entity.player.attack.weak");
         register("entity.player.big_fall");
+        register("entity.player.breath");
         register("entity.player.burp");
         register("entity.player.death");
         register("entity.player.hurt");
@@ -321,8 +326,6 @@ public class SoundEvent {
         register("entity.sheep.hurt");
         register("entity.sheep.shear");
         register("entity.sheep.step");
-        register("item.shield.block");
-        register("item.shield.break");
         register("entity.shulker.ambient");
         register("entity.shulker.close");
         register("entity.shulker.death");
@@ -355,6 +358,7 @@ public class SoundEvent {
         register("entity.small_magmacube.squish");
         register("entity.small_slime.death");
         register("entity.small_slime.hurt");
+        register("entity.small_slime.jump");
         register("entity.small_slime.squish");
         register("entity.snowball.throw");
         register("entity.snowman.ambient");
@@ -391,6 +395,7 @@ public class SoundEvent {
         register("entity.wolf.ambient");
         register("entity.wolf.death");
         register("entity.wolf.growl");
+        register("entity.wolf.howl");
         register("entity.wolf.hurt");
         register("entity.wolf.pant");
         register("entity.wolf.shake");
@@ -433,6 +438,8 @@ public class SoundEvent {
         register("item.firecharge.use");
         register("item.flintandsteel.use");
         register("item.hoe.till");
+        register("item.shield.block");
+        register("item.shield.break");
         register("item.shovel.flatten");
         register("music.creative");
         register("music.credits");

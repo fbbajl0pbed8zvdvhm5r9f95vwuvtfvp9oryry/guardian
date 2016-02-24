@@ -48,35 +48,35 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
+    public BlockPos findNearestPosition(World world, BlockPos blockPos) {
+        if (!this.positionsFound) {
+            this.generatePositions();
+            this.positionsFound = true;
+        }
+
+        BlockPos blockPos2 = null;
+        BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
+        double d = Double.MAX_VALUE;
+
+        for (ChunkPos chunkPos : this.positions) {
+            mutable.set((chunkPos.x << 4) + 8, 32, (chunkPos.z << 4) + 8);
+            double e = mutable.squaredDistanceTo(blockPos);
+            if (blockPos2 == null) {
+                blockPos2 = new BlockPos(mutable);
+                d = e;
+            } else if (e < d) {
+                blockPos2 = new BlockPos(mutable);
+                d = e;
+            }
+        }
+
+        return blockPos2;
+    }
+
+    @Override
     protected boolean isFeatureChunk(int i, int j) {
         if (!this.positionsFound) {
-            Random random = new Random();
-            random.setSeed(this.world.getSeed());
-            double d = random.nextDouble() * Math.PI * 2.0;
-            int k = 0;
-            int l = 0;
-
-            for (int m = 0; m < this.positions.length; m++) {
-                double e = 4.0 * this.distance + this.distance * k * 6.0 + (random.nextDouble() - 0.5) * (this.distance * 2.5);
-                int n = (int)Math.round(Math.cos(d) * e);
-                int o = (int)Math.round(Math.sin(d) * e);
-                BlockPos blockPos = this.world.getBiomeSource().findBiome((n << 4) + 8, (o << 4) + 8, 112, this.validBiomes, random);
-                if (blockPos != null) {
-                    n = blockPos.getX() >> 4;
-                    o = blockPos.getZ() >> 4;
-                }
-
-                this.positions[m] = new ChunkPos(n, o);
-                d += (Math.PI * 2) / this.spread;
-                if (++l == this.spread) {
-                    k++;
-                    l = 0;
-                    this.spread = this.spread + 2 * this.spread / (k + 1);
-                    this.spread = Math.min(this.spread, this.positions.length - m);
-                    d += random.nextDouble() * Math.PI * 2.0;
-                }
-            }
-
+            this.generatePositions();
             this.positionsFound = true;
         }
 
@@ -87,6 +87,49 @@ public class StrongholdStructure extends StructureFeature {
         }
 
         return false;
+    }
+
+    private void generatePositions() {
+        this.loadSavedData(this.world);
+        int i = 0;
+
+        for (StructureStart structureStart : this.structures.values()) {
+            if (i < this.positions.length) {
+                this.positions[i++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
+            }
+        }
+
+        Random random = new Random();
+        random.setSeed(this.world.getSeed());
+        double d = random.nextDouble() * Math.PI * 2.0;
+        int j = 0;
+        int k = 0;
+        int l = this.structures.size();
+        if (l < this.positions.length) {
+            for (int m = 0; m < this.positions.length; m++) {
+                double e = 4.0 * this.distance + this.distance * j * 6.0 + (random.nextDouble() - 0.5) * (this.distance * 2.5);
+                int n = (int)Math.round(Math.cos(d) * e);
+                int o = (int)Math.round(Math.sin(d) * e);
+                BlockPos blockPos = this.world.getBiomeSource().findBiome((n << 4) + 8, (o << 4) + 8, 112, this.validBiomes, random);
+                if (blockPos != null) {
+                    n = blockPos.getX() >> 4;
+                    o = blockPos.getZ() >> 4;
+                }
+
+                if (m >= l) {
+                    this.positions[m] = new ChunkPos(n, o);
+                }
+
+                d += (Math.PI * 2) / this.spread;
+                if (++k == this.spread) {
+                    j++;
+                    k = 0;
+                    this.spread = this.spread + 2 * this.spread / (j + 1);
+                    this.spread = Math.min(this.spread, this.positions.length - m);
+                    d += random.nextDouble() * Math.PI * 2.0;
+                }
+            }
+        }
     }
 
     @Override

@@ -243,7 +243,7 @@ public class BoatEntity extends Entity {
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-        } else if (!this.world.isClient) {
+        } else {
             this.velocityX = 0.0;
             this.velocityY = 0.0;
             this.velocityZ = 0.0;

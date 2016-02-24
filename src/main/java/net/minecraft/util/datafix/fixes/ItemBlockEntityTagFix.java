@@ -82,6 +82,7 @@ public class ItemBlockEntityTagFix implements Schema {
         map.put("minecraft:structure_block", "Structure");
         map.put("minecraft:end_portal", "Airportal");
         map.put("minecraft:end_gateway", "EndGateway");
+        map.put("minecraft:shield", "Shield");
     }
 }
 

@@ -20,7 +20,7 @@ public class LoginFailS2CPacket implements Packet<ClientLoginPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.reason = packetByteBuf.readText();
+        this.reason = Text.Serializer.fromJsonLenient(packetByteBuf.readString(32767));
     }
 
     @Override

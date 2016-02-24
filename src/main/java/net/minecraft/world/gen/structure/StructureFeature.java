@@ -161,7 +161,7 @@ public abstract class StructureFeature extends Generator {
         return null;
     }
 
-    private void loadSavedData(World world) {
+    protected void loadSavedData(World world) {
         if (this.savedData == null) {
             this.savedData = (SavedFeatureData)world.loadSavedData(SavedFeatureData.class, this.getName());
             if (this.savedData == null) {

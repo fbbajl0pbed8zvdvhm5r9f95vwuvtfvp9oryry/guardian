@@ -683,9 +683,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this.getShape(), this)
+        return !this.world.containsLiquid(this.getShape())
             && this.world.getCollisions(this, this.getShape()).isEmpty()
-            && !this.world.containsLiquid(this.getShape());
+            && this.world.isUnobstructed(this.getShape(), this);
     }
 
     public int getLimitPerChunk() {
@@ -1111,7 +1111,6 @@ public abstract class MobEntity extends LivingEntity {
         return (this.syncedData.get(SHARED_FLAGS) & 2) != 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Arm getMainArm() {
         return this.isLeftHanded() ? Arm.LEFT : Arm.RIGHT;

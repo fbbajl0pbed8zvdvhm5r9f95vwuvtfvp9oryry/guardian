@@ -115,7 +115,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
 
     public HorseBaseEntity(World world) {
         super(world);
-        this.setSize(1.4F, 1.6F);
+        this.setSize(1.3964844F, 1.6F);
         this.immuneToFire = false;
         this.setHasChest(false);
         this.updateInventory();

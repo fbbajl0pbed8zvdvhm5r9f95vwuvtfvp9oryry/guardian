@@ -29,6 +29,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BAT_AMBIENT;
     public static final SoundEvent ENTITY_BAT_DEATH;
     public static final SoundEvent ENTITY_BAT_HURT;
+    public static final SoundEvent ENTITY_BAT_LOOP;
     public static final SoundEvent ENTITY_BAT_TAKEOFF;
     public static final SoundEvent ENTITY_BLAZE_AMBIENT;
     public static final SoundEvent ENTITY_BLAZE_BURN;
@@ -46,6 +47,7 @@ public class SoundEvents {
     public static final SoundEvent ITEM_BUCKET_FILL_LAVA;
     public static final SoundEvent ENTITY_CAT_AMBIENT;
     public static final SoundEvent ENTITY_CAT_DEATH;
+    public static final SoundEvent ENTITY_CAT_HISS;
     public static final SoundEvent ENTITY_CAT_HURT;
     public static final SoundEvent ENTITY_CAT_PURR;
     public static final SoundEvent ENTITY_CAT_PURREOW;
@@ -144,6 +146,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_GHAST_AMBIENT;
     public static final SoundEvent ENTITY_GHAST_DEATH;
     public static final SoundEvent ENTITY_GHAST_HURT;
+    public static final SoundEvent ENTITY_GHAST_SCREAM;
     public static final SoundEvent ENTITY_GHAST_SHOOT;
     public static final SoundEvent ENTITY_GHAST_WARN;
     public static final SoundEvent BLOCK_GLASS_BREAK;
@@ -246,6 +249,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_NOTE_BASS;
     public static final SoundEvent BLOCK_NOTE_HARP;
     public static final SoundEvent BLOCK_NOTE_HAT;
+    public static final SoundEvent BLOCK_NOTE_PLING;
     public static final SoundEvent BLOCK_NOTE_SNARE;
     public static final SoundEvent ENTITY_PAINTING_BREAK;
     public static final SoundEvent ENTITY_PAINTING_PLACE;
@@ -263,6 +267,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PLAYER_ATTACK_SWEEP;
     public static final SoundEvent ENTITY_PLAYER_ATTACK_WEAK;
     public static final SoundEvent ENTITY_PLAYER_BIG_FALL;
+    public static final SoundEvent ENTITY_PLAYER_BREATH;
     public static final SoundEvent ENTITY_PLAYER_BURP;
     public static final SoundEvent ENTITY_PLAYER_DEATH;
     public static final SoundEvent ENTITY_PLAYER_HURT;
@@ -341,6 +346,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SMALL_MAGMACUBE_SQUISH;
     public static final SoundEvent ENTITY_SMALL_SLIME_DEATH;
     public static final SoundEvent ENTITY_SMALL_SLIME_HURT;
+    public static final SoundEvent ENTITY_SMALL_SLIME_JUMP;
     public static final SoundEvent ENTITY_SMALL_SLIME_SQUISH;
     public static final SoundEvent ENTITY_SNOWBALL_THROW;
     public static final SoundEvent ENTITY_SNOWMAN_AMBIENT;
@@ -401,6 +407,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_WOLF_AMBIENT;
     public static final SoundEvent ENTITY_WOLF_DEATH;
     public static final SoundEvent ENTITY_WOLF_GROWL;
+    public static final SoundEvent ENTITY_WOLF_HOWL;
     public static final SoundEvent ENTITY_WOLF_HURT;
     public static final SoundEvent ENTITY_WOLF_PANT;
     public static final SoundEvent ENTITY_WOLF_SHAKE;
@@ -428,6 +435,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ZOMBIE_HORSE_DEATH;
     public static final SoundEvent ENTITY_ZOMBIE_HORSE_HURT;
     public static final SoundEvent ENTITY_ZOMBIE_HURT;
+    public static final SoundEvent ENTITY_ZOMBIE_INFECT;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_AMBIENT;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_ANGRY;
     public static final SoundEvent ENTITY_ZOMBIE_PIG_DEATH;
@@ -438,7 +446,6 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_CURE;
     public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_DEATH;
     public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_HURT;
-    public static final SoundEvent ENTITY_ZOMBIE_INFECT;
     public static final SoundEvent ENTITY_ZOMBIE_VILLAGER_STEP;
 
     private static SoundEvent getOrThrow(String string) {
@@ -480,6 +487,7 @@ public class SoundEvents {
         ENTITY_BAT_AMBIENT = getOrThrow("entity.bat.ambient");
         ENTITY_BAT_DEATH = getOrThrow("entity.bat.death");
         ENTITY_BAT_HURT = getOrThrow("entity.bat.hurt");
+        ENTITY_BAT_LOOP = getOrThrow("entity.bat.loop");
         ENTITY_BAT_TAKEOFF = getOrThrow("entity.bat.takeoff");
         ENTITY_BLAZE_AMBIENT = getOrThrow("entity.blaze.ambient");
         ENTITY_BLAZE_BURN = getOrThrow("entity.blaze.burn");
@@ -497,6 +505,7 @@ public class SoundEvents {
         ITEM_BUCKET_FILL_LAVA = getOrThrow("item.bucket.fill_lava");
         ENTITY_CAT_AMBIENT = getOrThrow("entity.cat.ambient");
         ENTITY_CAT_DEATH = getOrThrow("entity.cat.death");
+        ENTITY_CAT_HISS = getOrThrow("entity.cat.hiss");
         ENTITY_CAT_HURT = getOrThrow("entity.cat.hurt");
         ENTITY_CAT_PURR = getOrThrow("entity.cat.purr");
         ENTITY_CAT_PURREOW = getOrThrow("entity.cat.purreow");
@@ -595,6 +604,7 @@ public class SoundEvents {
         ENTITY_GHAST_AMBIENT = getOrThrow("entity.ghast.ambient");
         ENTITY_GHAST_DEATH = getOrThrow("entity.ghast.death");
         ENTITY_GHAST_HURT = getOrThrow("entity.ghast.hurt");
+        ENTITY_GHAST_SCREAM = getOrThrow("entity.ghast.scream");
         ENTITY_GHAST_SHOOT = getOrThrow("entity.ghast.shoot");
         ENTITY_GHAST_WARN = getOrThrow("entity.ghast.warn");
         BLOCK_GLASS_BREAK = getOrThrow("block.glass.break");
@@ -697,6 +707,7 @@ public class SoundEvents {
         BLOCK_NOTE_BASS = getOrThrow("block.note.bass");
         BLOCK_NOTE_HARP = getOrThrow("block.note.harp");
         BLOCK_NOTE_HAT = getOrThrow("block.note.hat");
+        BLOCK_NOTE_PLING = getOrThrow("block.note.pling");
         BLOCK_NOTE_SNARE = getOrThrow("block.note.snare");
         ENTITY_PAINTING_BREAK = getOrThrow("entity.painting.break");
         ENTITY_PAINTING_PLACE = getOrThrow("entity.painting.place");
@@ -714,6 +725,7 @@ public class SoundEvents {
         ENTITY_PLAYER_ATTACK_SWEEP = getOrThrow("entity.player.attack.sweep");
         ENTITY_PLAYER_ATTACK_WEAK = getOrThrow("entity.player.attack.weak");
         ENTITY_PLAYER_BIG_FALL = getOrThrow("entity.player.big_fall");
+        ENTITY_PLAYER_BREATH = getOrThrow("entity.player.breath");
         ENTITY_PLAYER_BURP = getOrThrow("entity.player.burp");
         ENTITY_PLAYER_DEATH = getOrThrow("entity.player.death");
         ENTITY_PLAYER_HURT = getOrThrow("entity.player.hurt");
@@ -792,6 +804,7 @@ public class SoundEvents {
         ENTITY_SMALL_MAGMACUBE_SQUISH = getOrThrow("entity.small_magmacube.squish");
         ENTITY_SMALL_SLIME_DEATH = getOrThrow("entity.small_slime.death");
         ENTITY_SMALL_SLIME_HURT = getOrThrow("entity.small_slime.hurt");
+        ENTITY_SMALL_SLIME_JUMP = getOrThrow("entity.small_slime.jump");
         ENTITY_SMALL_SLIME_SQUISH = getOrThrow("entity.small_slime.squish");
         ENTITY_SNOWBALL_THROW = getOrThrow("entity.snowball.throw");
         ENTITY_SNOWMAN_AMBIENT = getOrThrow("entity.snowman.ambient");
@@ -852,6 +865,7 @@ public class SoundEvents {
         ENTITY_WOLF_AMBIENT = getOrThrow("entity.wolf.ambient");
         ENTITY_WOLF_DEATH = getOrThrow("entity.wolf.death");
         ENTITY_WOLF_GROWL = getOrThrow("entity.wolf.growl");
+        ENTITY_WOLF_HOWL = getOrThrow("entity.wolf.howl");
         ENTITY_WOLF_HURT = getOrThrow("entity.wolf.hurt");
         ENTITY_WOLF_PANT = getOrThrow("entity.wolf.pant");
         ENTITY_WOLF_SHAKE = getOrThrow("entity.wolf.shake");
@@ -879,6 +893,7 @@ public class SoundEvents {
         ENTITY_ZOMBIE_HORSE_DEATH = getOrThrow("entity.zombie_horse.death");
         ENTITY_ZOMBIE_HORSE_HURT = getOrThrow("entity.zombie_horse.hurt");
         ENTITY_ZOMBIE_HURT = getOrThrow("entity.zombie.hurt");
+        ENTITY_ZOMBIE_INFECT = getOrThrow("entity.zombie.infect");
         ENTITY_ZOMBIE_PIG_AMBIENT = getOrThrow("entity.zombie_pig.ambient");
         ENTITY_ZOMBIE_PIG_ANGRY = getOrThrow("entity.zombie_pig.angry");
         ENTITY_ZOMBIE_PIG_DEATH = getOrThrow("entity.zombie_pig.death");
@@ -889,7 +904,6 @@ public class SoundEvents {
         ENTITY_ZOMBIE_VILLAGER_CURE = getOrThrow("entity.zombie_villager.cure");
         ENTITY_ZOMBIE_VILLAGER_DEATH = getOrThrow("entity.zombie_villager.death");
         ENTITY_ZOMBIE_VILLAGER_HURT = getOrThrow("entity.zombie_villager.hurt");
-        ENTITY_ZOMBIE_INFECT = getOrThrow("entity.zombie.infect");
         ENTITY_ZOMBIE_VILLAGER_STEP = getOrThrow("entity.zombie_villager.step");
     }
 }

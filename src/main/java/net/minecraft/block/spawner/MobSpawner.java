@@ -75,39 +75,40 @@ public abstract class MobSpawner {
                 for (int i = 0; i < this.spawnCount; i++) {
                     NbtCompound nbtCompound = this.spawnEntry.getProperties();
                     NbtList nbtList = nbtCompound.getList("Pos", 6);
-                    double g = nbtCompound.getSize() >= 1
+                    World world = this.getWorld();
+                    int j = nbtList.size();
+                    double g = j >= 1
                         ? nbtList.getDouble(0)
-                        : blockPos.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
-                    double h = nbtCompound.getSize() >= 2 ? nbtList.getDouble(1) : blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double j = nbtCompound.getSize() >= 3
+                        : blockPos.getX() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
+                    double h = j >= 2 ? nbtList.getDouble(1) : blockPos.getY() + world.random.nextInt(3) - 1;
+                    double k = j >= 3
                         ? nbtList.getDouble(2)
-                        : blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
-                    Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, this.getWorld(), g, h, j, false);
+                        : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
+                    Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, g, h, k, false);
                     if (entity == null) {
                         return;
                     }
 
-                    int k = this.getWorld()
-                        .getEntitiesOfType(
+                    int l = world.getEntitiesOfType(
                             entity.getClass(),
                             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
                                 .expand(this.spawnRange)
                         )
                         .size();
-                    if (k >= this.maxNearbyEntities) {
+                    if (l >= this.maxNearbyEntities) {
                         this.delay();
                         return;
                     }
 
                     MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
-                    entity.setPositionAndAngles(entity.x, entity.y, entity.z, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
                     if (mobEntity == null || mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
                         if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
-                            ((MobEntity)entity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(entity)), null);
+                            ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
                         }
 
-                        AnvilChunkStorage.addEntityWithPassengers(entity, this.getWorld());
-                        this.getWorld().doEvent(2004, blockPos, 0);
+                        AnvilChunkStorage.addEntityWithPassengers(entity, world);
+                        world.doEvent(2004, blockPos, 0);
                         if (mobEntity != null) {
                             mobEntity.animateSpawn();
                         }

@@ -29,7 +29,7 @@ public abstract class LootPoolEntry {
     }
 
     public int getWeight(float f) {
-        return MathHelper.floor(this.weight + this.quality * f);
+        return Math.max(MathHelper.floor(this.weight + this.quality * f), 0);
     }
 
     public abstract void addItems(Collection<ItemStack> collection, Random random, LootContext lootContext);
