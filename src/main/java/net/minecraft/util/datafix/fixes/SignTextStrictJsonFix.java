@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.util.datafix.DataFix;
 
@@ -60,31 +61,39 @@ public class SignTextStrictJsonFix implements DataFix {
     private void fixLine(NbtCompound nbtCompound, String string) {
         String string2 = nbtCompound.getString(string);
         Text text = null;
+        if (!"null".equals(string2) && !StringUtils.isStringEmpty(string2)) {
+            if (string2.charAt(0) == '"' && string2.charAt(string2.length() - 1) == '"'
+                || string2.charAt(0) == '{' && string2.charAt(string2.length() - 1) == '}') {
+                try {
+                    text = GSON.fromJson(string2, Text.class);
+                    if (text == null) {
+                        text = new LiteralText("");
+                    }
+                } catch (JsonParseException var8) {
+                }
 
-        try {
-            text = GSON.fromJson(string2, Text.class);
-            if (text == null) {
-                text = new LiteralText("");
+                if (text == null) {
+                    try {
+                        text = Text.Serializer.fromJson(string2);
+                    } catch (JsonParseException var7) {
+                    }
+                }
+
+                if (text == null) {
+                    try {
+                        text = Text.Serializer.fromJsonLenient(string2);
+                    } catch (JsonParseException var6) {
+                    }
+                }
+
+                if (text == null) {
+                    text = new LiteralText(string2);
+                }
+            } else {
+                text = new LiteralText(string2);
             }
-        } catch (JsonParseException var8) {
-        }
-
-        if (text == null) {
-            try {
-                text = Text.Serializer.fromJson(string2);
-            } catch (JsonParseException var7) {
-            }
-        }
-
-        if (text == null) {
-            try {
-                text = Text.Serializer.fromJsonLenient(string2);
-            } catch (JsonParseException var6) {
-            }
-        }
-
-        if (text == null) {
-            text = new LiteralText(string2);
+        } else {
+            text = new LiteralText("");
         }
 
         nbtCompound.putString(string, Text.Serializer.toJson(text));

@@ -83,6 +83,10 @@ public class SlimeEntity extends MobEntity implements Monster {
         nbtCompound.putBoolean("wasOnGround", this.wasOnGround);
     }
 
+    public boolean isTiny() {
+        return this.getSize() <= 1;
+    }
+
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
@@ -123,10 +127,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 var10000.addParticle(var10001, var10002, this.getShape().minY, var10004, 0.0, 0.0, 0.0);
             }
 
-            if (this.makesLandSound()) {
-                this.playSound(this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
-            }
-
+            this.playSound(this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
             this.targetStretch = -0.5F;
         } else if (!this.onGround && this.wasOnGround) {
             this.targetStretch = 1.0F;
@@ -221,7 +222,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected boolean isBig() {
-        return this.getSize() > 1;
+        return !this.isTiny();
     }
 
     protected int getDamageAmount() {
@@ -230,16 +231,16 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     protected SoundEvent getHurtSound() {
-        return this.getSize() > 1 ? SoundEvents.ENTITY_SLIME_HURT : SoundEvents.ENTITY_SMALL_SLIME_HURT;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_SLIME_HURT : SoundEvents.ENTITY_SLIME_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.getSize() > 1 ? SoundEvents.ENTITY_SLIME_DEATH : SoundEvents.ENTITY_SMALL_SLIME_DEATH;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_SLIME_DEATH : SoundEvents.ENTITY_SLIME_DEATH;
     }
 
     protected SoundEvent getSoundName() {
-        return this.getSize() > 1 ? SoundEvents.ENTITY_SLIME_SQUISH : SoundEvents.ENTITY_SMALL_SLIME_SQUISH;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_SLIME_SQUISH : SoundEvents.ENTITY_SLIME_SQUISH;
     }
 
     @Override
@@ -293,10 +294,6 @@ public class SlimeEntity extends MobEntity implements Monster {
         return this.getSize() > 0;
     }
 
-    protected boolean makesLandSound() {
-        return this.getSize() > 2;
-    }
-
     @Override
     protected void jump() {
         this.velocityY = 0.42F;
@@ -316,7 +313,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected SoundEvent getJumpSound() {
-        return SoundEvents.ENTITY_SLIME_JUMP;
+        return this.isTiny() ? SoundEvents.ENTITY_SMALL_SLIME_JUMP : SoundEvents.ENTITY_SLIME_JUMP;
     }
 
     static class AttackGoal extends Goal {

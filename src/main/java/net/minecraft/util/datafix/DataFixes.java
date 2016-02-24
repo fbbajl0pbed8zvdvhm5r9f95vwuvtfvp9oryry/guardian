@@ -19,6 +19,7 @@ import net.minecraft.util.datafix.fixes.PotionIdFix;
 import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SpawnEggFix;
 import net.minecraft.util.datafix.fixes.StringUuidFix;
+import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 
 public class DataFixes {
     private static void addFixes(DataFixerUpper dataFixerUpper) {
@@ -36,10 +37,11 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new RedundantChanceNbtFix());
         dataFixerUpper.register(References.ENTITY, new EntityRidingToPassengersFix());
         dataFixerUpper.register(References.ENTITY, new ArmorStandSilentFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new WrittenBookPagesStrictJsonFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(165);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(167);
         dataFixerUpper.register(References.LEVEL, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {

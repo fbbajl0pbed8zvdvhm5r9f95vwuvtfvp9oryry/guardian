@@ -863,11 +863,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
                 break;
             case START_FALL_FLYING:
-                if (!this.player.onGround && this.player.velocityY < 0.0 && !this.player.isFallFlying()) {
+                if (!this.player.onGround && this.player.velocityY < 0.0 && !this.player.isFallFlying() && !this.player.isInWater()) {
                     ItemStack itemStack = this.player.getEquipment(EquipmentSlot.CHEST);
                     if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                         this.player.setFlying();
                     }
+                } else {
+                    this.player.clearFlying();
                 }
                 break;
             default:
@@ -920,6 +922,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         switch (status) {
             case PERFORM_RESPAWN:
                 if (this.player.leavingTheEnd) {
+                    this.player.leavingTheEnd = false;
                     this.player = this.server.getPlayerManager().respawn(this.player, 0, true);
                 } else {
                     if (this.player.getHealth() > 0.0F) {

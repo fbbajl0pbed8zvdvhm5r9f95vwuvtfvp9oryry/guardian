@@ -120,6 +120,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.PacketUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
@@ -1169,7 +1170,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (i == 3) {
             this.minecraft.interactionManager.setGameMode(WorldSettings.GameMode.byId(j));
         } else if (i == 4) {
-            this.minecraft.openScreen(new CreditsScreen());
+            if (j == 0) {
+                this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
+                this.minecraft.openScreen(new DownloadingTerrainScreen(this));
+            } else if (j == 1) {
+                this.minecraft.openScreen(new CreditsScreen());
+            }
         } else if (i == 5) {
             GameOptions gameOptions = this.minecraft.options;
             if (f == 0.0F) {
@@ -1542,7 +1548,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     private boolean checkServerResourcePackUri(String string, String string2) {
         try {
-            URI uRI = new URI(string);
+            URI uRI = new URI(string.replace(' ', '+'));
             String string3 = uRI.getScheme();
             boolean bl = "level".equals(string3);
             if (!"http".equals(string3) && !"https".equals(string3) && !bl) {

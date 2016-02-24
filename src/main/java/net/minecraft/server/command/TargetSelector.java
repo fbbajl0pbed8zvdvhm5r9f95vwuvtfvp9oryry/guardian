@@ -324,8 +324,8 @@ public class TargetSelector {
     }
 
     private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final BlockPos blockPos) {
-        double d = parseInt(map, "rm", -1) + 0.25;
-        double e = parseInt(map, "r", -1) + 0.25;
+        double d = parseInt(map, "rm", -1) + 0.015625;
+        double e = parseInt(map, "r", -1) + 0.015625;
         final boolean bl = d <= 0.0;
         final boolean bl2 = e <= 0.0;
         if (bl && bl2) {
@@ -340,7 +340,7 @@ public class TargetSelector {
                     return false;
                 }
 
-                double dx = entity.getSquaredDistanceToCenter(blockPos);
+                double dx = blockPos.squaredDistanceToCenter(entity.x, entity.y + 0.5, entity.z);
                 return (bl || dx >= f) && (bl2 || dx <= g);
             }
         });

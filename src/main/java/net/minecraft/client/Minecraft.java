@@ -501,7 +501,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.9-pre2");
+        Display.setTitle("Minecraft 1.9-pre3");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -783,6 +783,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.screen = screen;
         if (screen != null) {
             this.unlockMouse();
+            KeyBinding.releaseAll();
+
+            while (org.lwjgl.input.Mouse.next()) {
+            }
+
+            while (Keyboard.next()) {
+            }
+
             Window window = new Window(this);
             int i = window.getWidth();
             int j = window.getHeight();
@@ -1139,7 +1147,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public void unlockMouse() {
         if (this.focused) {
-            KeyBinding.releaseAll();
             this.focused = false;
             this.mouse.unlock();
         }
@@ -1839,7 +1846,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(104, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(105, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2556,7 +2563,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.9-pre2");
+        map.put("X-Minecraft-Version", "1.9-pre3");
         return map;
     }
 

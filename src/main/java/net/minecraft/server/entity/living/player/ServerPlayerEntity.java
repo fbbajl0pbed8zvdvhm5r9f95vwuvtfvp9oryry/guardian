@@ -82,6 +82,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Style;
@@ -456,26 +457,33 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public Entity changeDimension(int i) {
         this.inTeleportationState = true;
         if (this.dimension == 1 && i == 1) {
-            this.incrementStat(Achievements.LEAVE_THE_END);
             this.world.removeEntity(this);
-            this.leavingTheEnd = true;
-            this.networkHandler.sendPacket(new GameEventS2CPacket(4, 0.0F));
+            if (!this.leavingTheEnd) {
+                this.leavingTheEnd = true;
+                if (this.hasAchievement(Achievements.LEAVE_THE_END)) {
+                    this.networkHandler.sendPacket(new GameEventS2CPacket(4, 0.0F));
+                } else {
+                    this.incrementStat(Achievements.LEAVE_THE_END);
+                    this.networkHandler.sendPacket(new GameEventS2CPacket(4, 1.0F));
+                }
+            }
+
+            return this;
+        } else {
+            if (this.dimension == 0 && i == 1) {
+                this.incrementStat(Achievements.ENTER_THE_END);
+                i = 1;
+            } else {
+                this.incrementStat(Achievements.ENTER_THE_NETHER);
+            }
+
+            this.server.getPlayerManager().changeDimension(this, i);
+            this.networkHandler.sendPacket(new WorldEventS2CPacket(1032, BlockPos.ORIGIN, 0, false));
+            this.lastSentXp = -1;
+            this.lastHealth = -1.0F;
+            this.lastHungerLevel = -1;
             return this;
         }
-
-        if (this.dimension == 0 && i == 1) {
-            this.incrementStat(Achievements.ENTER_THE_END);
-            i = 1;
-        } else {
-            this.incrementStat(Achievements.ENTER_THE_NETHER);
-        }
-
-        this.server.getPlayerManager().changeDimension(this, i);
-        this.networkHandler.sendPacket(new WorldEventS2CPacket(1032, BlockPos.ORIGIN, 0, false));
-        this.lastSentXp = -1;
-        this.lastHealth = -1.0F;
-        this.lastHungerLevel = -1;
-        return this;
     }
 
     @Override
@@ -759,6 +767,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public boolean hasAchievement(AchievementStat achievementStat) {
+        return this.stats.hasAchievement(achievementStat);
+    }
+
+    @Override
     public void incrementStat(Stat stat, int i) {
         if (stat != null) {
             this.stats.increment(this, stat, i);
@@ -1025,6 +1038,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void setFlying() {
         this.setFlag(7, true);
+    }
+
+    public void clearFlying() {
+        this.setFlag(7, true);
+        this.setFlag(7, false);
     }
 }
 

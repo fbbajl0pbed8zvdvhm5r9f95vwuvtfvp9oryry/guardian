@@ -764,14 +764,13 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    protected SoundEvent getFallSound(int i) {
-        return SoundEvents.ENTITY_ARMORSTAND_FALL;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public Arm getMainArm() {
         return Arm.RIGHT;
+    }
+
+    @Override
+    protected SoundEvent getFallSound(int i) {
+        return SoundEvents.ENTITY_ARMORSTAND_FALL;
     }
 
     @Override

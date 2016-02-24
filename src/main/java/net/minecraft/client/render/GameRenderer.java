@@ -1249,7 +1249,7 @@ public class GameRenderer implements ResourceReloadListener {
                 }
             }
 
-            if (j > 0 && this.random.nextInt(40) < this.weatherSoundAttempts++) {
+            if (j > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (e > blockPos.getY() + 1 && world.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
