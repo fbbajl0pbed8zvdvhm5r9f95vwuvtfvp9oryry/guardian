@@ -16,7 +16,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.BrewingRecipes;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -162,8 +161,8 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     }
 
     @Override
-    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
-        super.readNbt(minecraftServer, nbtCompound);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
         NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
 

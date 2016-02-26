@@ -13,7 +13,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
@@ -96,8 +95,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     }
 
     @Override
-    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
-        super.readNbt(minecraftServer, nbtCompound);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
         this.inventory = new ItemStack[this.getSize()];
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");

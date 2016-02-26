@@ -31,6 +31,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 
@@ -74,6 +75,7 @@ public class TargetSelector {
 
             String string2 = matcher.group(1);
             BlockPos blockPos = parsePos(map, commandSource.getCommandSourceBlockPos());
+            Vec3d vec3d = parsePos(map, commandSource.getCommandSourcePos());
             List<World> list = getWorlds(commandSource, map);
             List<T> list2 = Lists.newArrayList();
 
@@ -87,7 +89,7 @@ public class TargetSelector {
                     list3.addAll(getScoreboardPredicates(commandSource, map));
                     list3.addAll(getNamePredicates(map));
                     list3.addAll(getNbtPredicates(map));
-                    list3.addAll(getDistancePredicates(map, blockPos));
+                    list3.addAll(getDistancePredicates(map, vec3d));
                     list3.addAll(getRotationPredicates(map));
                     list2.addAll(select(map, class_, list3, string2, world, blockPos));
                 }
@@ -323,25 +325,27 @@ public class TargetSelector {
         return list;
     }
 
-    private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final BlockPos blockPos) {
-        double d = parseInt(map, "rm", -1) + 0.015625;
-        double e = parseInt(map, "r", -1) + 0.015625;
-        final boolean bl = d <= 0.0;
-        final boolean bl2 = e <= 0.0;
+    private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final Vec3d vec3d) {
+        double d = parseInt(map, "rm", -1);
+        double e = parseInt(map, "r", -1);
+        final boolean bl = d < -0.5;
+        final boolean bl2 = e < -0.5;
         if (bl && bl2) {
             return Collections.emptyList();
         }
 
-        final double f = d * d;
-        final double g = e * e;
+        double f = Math.max(d, 1.0E-4);
+        final double g = f * f;
+        double h = Math.max(e, 1.0E-4);
+        final double i = h * h;
         return Lists.newArrayList(new Predicate<Entity>() {
             public boolean apply(Entity entity) {
                 if (entity == null) {
                     return false;
                 }
 
-                double dx = blockPos.squaredDistanceToCenter(entity.x, entity.y + 0.5, entity.z);
-                return (bl || dx >= f) && (bl2 || dx <= g);
+                double dx = vec3d.squaredDistanceTo(entity.x, entity.y, entity.z);
+                return (bl || dx >= g) && (bl2 || dx <= i);
             }
         });
     }
@@ -475,6 +479,14 @@ public class TargetSelector {
 
     private static BlockPos parsePos(Map<String, String> map, BlockPos blockPos) {
         return new BlockPos(parseInt(map, "x", blockPos.getX()), parseInt(map, "y", blockPos.getY()), parseInt(map, "z", blockPos.getZ()));
+    }
+
+    private static Vec3d parsePos(Map<String, String> map, Vec3d vec3d) {
+        return new Vec3d(parseDouble(map, "x", vec3d.x, true), parseDouble(map, "y", vec3d.y, false), parseDouble(map, "z", vec3d.z, true));
+    }
+
+    private static double parseDouble(Map<String, String> map, String string, double d, boolean bl) {
+        return map.containsKey(string) ? MathHelper.parseInt(map.get(string), MathHelper.floor(d)) + (bl ? 0.5 : 0.0) : d;
     }
 
     private static boolean hasPosArg(Map<String, String> map) {

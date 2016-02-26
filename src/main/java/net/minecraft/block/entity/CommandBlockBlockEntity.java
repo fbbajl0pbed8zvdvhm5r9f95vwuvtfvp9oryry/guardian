@@ -88,8 +88,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
-        super.readNbt(minecraftServer, nbtCompound);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
         this.setPowered(nbtCompound.getBoolean("powered"));
         this.markConditionMet(nbtCompound.getBoolean("conditionMet"));

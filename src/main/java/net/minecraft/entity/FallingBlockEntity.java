@@ -139,7 +139,7 @@ public class FallingBlockEntity extends Entity {
                                             }
                                         }
 
-                                        blockEntity.readNbt(this.world.getServer(), nbtCompound);
+                                        blockEntity.readNbt(nbtCompound);
                                         blockEntity.markDirty();
                                     }
                                 }

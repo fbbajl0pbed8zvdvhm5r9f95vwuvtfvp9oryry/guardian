@@ -29,6 +29,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -1274,7 +1275,7 @@ public abstract class World implements WorldView {
             }
 
             this.profiler.push("tick");
-            if (!entity3.removed) {
+            if (!entity3.removed && !(entity3 instanceof ServerPlayerEntity)) {
                 try {
                     this.tickEntity(entity3);
                 } catch (Throwable throwable2) {

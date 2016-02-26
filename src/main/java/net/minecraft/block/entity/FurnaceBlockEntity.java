@@ -24,7 +24,6 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -90,8 +89,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     @Override
-    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
-        super.readNbt(minecraftServer, nbtCompound);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
         NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
 
