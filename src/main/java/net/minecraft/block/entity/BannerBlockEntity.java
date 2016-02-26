@@ -13,7 +13,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.server.MinecraftServer;
 
 public class BannerBlockEntity extends BlockEntity {
     private int baseColor;
@@ -60,8 +59,8 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
-        super.readNbt(minecraftServer, nbtCompound);
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
         this.baseColor = nbtCompound.getInt("Base");
         this.patternsNbt = nbtCompound.getList("Patterns", 10);
         this.patterns = null;

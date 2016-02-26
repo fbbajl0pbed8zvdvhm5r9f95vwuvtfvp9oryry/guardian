@@ -98,7 +98,7 @@ public class SetBlockCommand extends AbstractCommand {
                 nbtCompound.putInt("x", blockPos.getX());
                 nbtCompound.putInt("y", blockPos.getY());
                 nbtCompound.putInt("z", blockPos.getZ());
-                blockEntity2.readNbt(minecraftServer, nbtCompound);
+                blockEntity2.readNbt(nbtCompound);
             }
         }
 

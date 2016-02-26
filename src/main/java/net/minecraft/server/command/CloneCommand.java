@@ -161,7 +161,7 @@ public class CloneCommand extends AbstractCommand {
                         clonedBlock3.nbt.putInt("x", clonedBlock3.dstPos.getX());
                         clonedBlock3.nbt.putInt("y", clonedBlock3.dstPos.getY());
                         clonedBlock3.nbt.putInt("z", clonedBlock3.dstPos.getZ());
-                        blockEntity4.readNbt(minecraftServer, clonedBlock3.nbt);
+                        blockEntity4.readNbt(clonedBlock3.nbt);
                         blockEntity4.markDirty();
                     }
 

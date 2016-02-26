@@ -181,7 +181,7 @@ public class StructureTemplate {
                                 structureBlock.nbt.putInt("x", blockPos2.getX());
                                 structureBlock.nbt.putInt("y", blockPos2.getY());
                                 structureBlock.nbt.putInt("z", blockPos2.getZ());
-                                blockEntity2.readNbt(world.getServer(), structureBlock.nbt);
+                                blockEntity2.readNbt(structureBlock.nbt);
                             }
                         }
                     }

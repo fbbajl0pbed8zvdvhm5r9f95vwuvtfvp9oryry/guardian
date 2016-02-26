@@ -49,7 +49,7 @@ public abstract class BlockEntity {
         return this.world != null;
     }
 
-    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+    public void readNbt(NbtCompound nbtCompound) {
         this.pos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
     }
 
@@ -80,7 +80,7 @@ public abstract class BlockEntity {
 
         if (blockEntity != null) {
             try {
-                blockEntity.readNbt(minecraftServer, nbtCompound);
+                blockEntity.readNbt(nbtCompound);
             } catch (Throwable throwable2) {
                 LOGGER.error("Failed to load data for block entity " + string, throwable2);
                 blockEntity = null;

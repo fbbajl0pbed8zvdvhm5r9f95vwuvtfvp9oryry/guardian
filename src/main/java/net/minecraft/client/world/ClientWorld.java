@@ -259,7 +259,7 @@ public class ClientWorld extends World {
             int l = k & 15;
             int m = k >> 8 & 15;
             int n = k >> 16 & 0xFF;
-            BlockPos blockPos = new BlockPos(l, n, m);
+            BlockPos blockPos = new BlockPos(l + i, n, m + j);
             BlockState blockState = worldChunk.getBlockState(blockPos);
             l += i;
             m += j;

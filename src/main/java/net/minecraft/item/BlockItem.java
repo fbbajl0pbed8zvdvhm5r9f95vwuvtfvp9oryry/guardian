@@ -102,7 +102,7 @@ public class BlockItem extends Item {
                 nbtCompound.putInt("y", blockPos.getY());
                 nbtCompound.putInt("z", blockPos.getZ());
                 if (!nbtCompound.equals(nbtCompound2)) {
-                    blockEntity.readNbt(minecraftServer, nbtCompound);
+                    blockEntity.readNbt(nbtCompound);
                     blockEntity.markDirty();
                     return true;
                 }
