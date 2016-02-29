@@ -53,7 +53,7 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(106, string, i, NetworkProtocol.LOGIN));
+                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(107, string, i, NetworkProtocol.LOGIN));
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
@@ -66,7 +66,6 @@ public class RealmsConnect {
                         }
 
                         RealmsConnect.LOGGER.error("Couldn't connect to world", unknownHostException);
-                        Minecraft.getInstance().getResourcePacks().removeServerPack();
                         Realms.setScreen(
                             new DisconnectedRealmsScreen(
                                 RealmsConnect.this.onlineScreen,
@@ -100,6 +99,10 @@ public class RealmsConnect {
 
     public void abort() {
         this.aborted = true;
+        if (this.connection != null && this.connection.isConnected()) {
+            this.connection.disconnect(new TranslatableText("disconnect.genericReason"));
+            this.connection.handleDisconnection();
+        }
     }
 
     public void tick() {
