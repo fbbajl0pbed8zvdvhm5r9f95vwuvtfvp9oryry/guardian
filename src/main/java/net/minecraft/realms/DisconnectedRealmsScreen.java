@@ -22,6 +22,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     @Override
     public void init() {
         Realms.setConnectedToRealms(false);
+        Realms.removeServerPack();
         this.clear();
         this.message = this.wrapLines(this.rawMessage.getFormattedString(), this.getWidth() - 50);
         this.messageHeight = this.message.size() * this.getFontHeight();

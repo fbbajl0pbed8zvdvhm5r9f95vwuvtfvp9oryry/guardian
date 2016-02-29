@@ -23,6 +23,8 @@ import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
+import net.minecraft.realms.DisconnectedRealmsScreen;
+import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
@@ -92,7 +94,11 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
 
     @Override
     public void onDisconnect(Text text) {
-        this.minecraft.openScreen(new DisconnectedScreen(this.screen, "connect.failed", text));
+        if (this.screen != null && this.screen instanceof RealmsScreenProxy) {
+            this.minecraft.openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.screen).getDelegate(), "connect.failed", text).getWrapped());
+        } else {
+            this.minecraft.openScreen(new DisconnectedScreen(this.screen, "connect.failed", text));
+        }
     }
 
     @Override
