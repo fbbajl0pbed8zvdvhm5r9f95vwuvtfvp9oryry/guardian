@@ -332,7 +332,7 @@ public abstract class StructurePiece {
             world.setBlockState(blockPos, Blocks.CHEST.updateFacing(world, blockPos, blockState), 2);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
-                ((ChestBlockEntity)blockEntity).m_55752100(identifier, random.nextLong());
+                ((ChestBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
             }
 
             return true;
@@ -342,14 +342,14 @@ public abstract class StructurePiece {
     }
 
     protected boolean placeDispenserWithLoot(
-        World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, List<LootEntry> list, int l
+        World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, Identifier identifier
     ) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.DISPENSER) {
             this.setBlockState(world, Blocks.DISPENSER.defaultState().set(DispenserBlock.FACING, direction), i, j, k, structureBox);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
-                LootEntry.addLoot(random, list, (DispenserBlockEntity)blockEntity, l);
+                ((DispenserBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
             }
 
             return true;

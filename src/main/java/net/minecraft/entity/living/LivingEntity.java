@@ -178,6 +178,7 @@ public abstract class LivingEntity extends Entity {
         this.getAttributes().register(EntityAttributes.KNOCKBACK_RESISTANCE);
         this.getAttributes().register(EntityAttributes.MOVEMENT_SPEED);
         this.getAttributes().register(EntityAttributes.ARMOR);
+        this.getAttributes().register(EntityAttributes.ARMOR_TOUGHNESS);
     }
 
     @Override
@@ -214,7 +215,10 @@ public abstract class LivingEntity extends Entity {
             } else if (bl && !this.world.getWorldBorder().contains(this.getShape())) {
                 double d = this.world.getWorldBorder().getDistanceFrom(this) + this.world.getWorldBorder().getSafeZone();
                 if (d < 0.0) {
-                    this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-d * this.world.getWorldBorder().getDamagePerBlock())));
+                    double e = this.world.getWorldBorder().getDamagePerBlock();
+                    if (e > 0.0) {
+                        this.takeDamage(DamageSource.IN_WALL, Math.max(1, MathHelper.floor(-d * e)));
+                    }
                 }
             }
         }
@@ -967,7 +971,7 @@ public abstract class LivingEntity extends Entity {
     protected float getDamageAfterArmor(DamageSource damageSource, float f) {
         if (!damageSource.bypassesArmor()) {
             this.damageArmor(f);
-            f = DamageHelper.getDamageAfterArmor(f, this.getArmorProtection());
+            f = DamageHelper.getDamageAfterArmor(f, this.getArmorProtection(), (float)this.getAttribute(EntityAttributes.ARMOR_TOUGHNESS).get());
         }
 
         return f;

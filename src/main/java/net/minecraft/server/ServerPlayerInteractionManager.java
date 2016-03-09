@@ -296,7 +296,7 @@ public class ServerPlayerInteractionManager {
                 Block block = world.getBlockState(blockPos).getBlock();
                 LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)blockEntity;
                 if (lockableMenuProvider instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    lockableMenuProvider = ((ChestBlock)block).getInventory(world, blockPos);
+                    lockableMenuProvider = ((ChestBlock)block).getMenuProvider(world, blockPos);
                 }
 
                 if (lockableMenuProvider != null) {

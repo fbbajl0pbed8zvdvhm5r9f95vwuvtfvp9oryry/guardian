@@ -443,12 +443,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
             LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error(blockPos.getClass().toString()));
         }
 
-        int k = 0;
         Material material = block.defaultState().getMaterial();
         if (this.doTicksImmediately && material != Material.AIR) {
             if (block.acceptsImmediateTicks()) {
-                int var8 = 8;
-                if (this.isAreaLoaded(blockPos.add(-var8, -var8, -var8), blockPos.add(var8, var8, var8))) {
+                if (this.isAreaLoaded(blockPos.add(-8, -8, -8), blockPos.add(8, 8, 8))) {
                     BlockState blockState = this.getBlockState(blockPos);
                     if (blockState.getMaterial() != Material.AIR && blockState.getBlock() == block) {
                         blockState.getBlock().tick(this, blockPos, blockState, this.random);
@@ -462,7 +460,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
 
         ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
-        if (this.isAreaLoaded(blockPos.add(-k, -k, -k), blockPos.add(k, k, k))) {
+        if (this.isChunkLoaded(blockPos)) {
             if (material != Material.AIR) {
                 scheduledTick.setTime(i + this.data.getTime());
                 scheduledTick.setPriority(j);
@@ -569,8 +567,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
             throw new IllegalStateException("TickNextTick list out of synch");
         }
 
-        if (i > 1000) {
-            i = 1000;
+        if (i > 65536) {
+            i = 65536;
         }
 
         this.profiler.push("cleaning");

@@ -50,6 +50,7 @@ public class ArmorItem extends Item {
     };
     public final EquipmentSlot slot;
     public final int protection;
+    public final float toughness;
     public final int material;
     private final ArmorItem.Tier tier;
 
@@ -84,6 +85,7 @@ public class ArmorItem extends Item {
         this.material = i;
         this.protection = tier.getProtection(equipmentSlot);
         this.setMaxDamage(tier.getDurability(equipmentSlot));
+        this.toughness = tier.getToughness();
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
         DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
@@ -184,30 +186,36 @@ public class ArmorItem extends Item {
             multimap.put(
                 EntityAttributes.ARMOR.getName(), new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor modifier", this.protection, 0)
             );
+            multimap.put(
+                EntityAttributes.ARMOR_TOUGHNESS.getName(),
+                new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor toughness", this.toughness, 0)
+            );
         }
 
         return multimap;
     }
 
     public enum Tier {
-        CLOTH("leather", 5, new int[]{1, 2, 3, 1}, 15, SoundEvents.ITEM_ARMOR_EQUIP_LEATHER),
-        CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN),
-        IRON("iron", 15, new int[]{2, 5, 6, 2}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON),
-        GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25, SoundEvents.ITEM_ARMOR_EQUIP_GOLD),
-        DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND);
+        CLOTH("leather", 5, new int[]{1, 2, 3, 1}, 15, SoundEvents.ITEM_ARMOR_EQUIP_LEATHER, 0.0F),
+        CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, 0.0F),
+        IRON("iron", 15, new int[]{2, 5, 6, 2}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.0F),
+        GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25, SoundEvents.ITEM_ARMOR_EQUIP_GOLD, 0.0F),
+        DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 2.0F);
 
         private final String key;
         private final int durability;
         private final int[] protection;
         private final int enchantability;
         private final SoundEvent equipSound;
+        private final float toughness;
 
-        Tier(String string, int i, int[] is, int j, SoundEvent soundEvent) {
+        Tier(String string, int i, int[] is, int j, SoundEvent soundEvent, float f) {
             this.key = string;
             this.durability = i;
             this.protection = is;
             this.enchantability = j;
             this.equipSound = soundEvent;
+            this.toughness = f;
         }
 
         public int getDurability(EquipmentSlot equipmentSlot) {
@@ -243,6 +251,10 @@ public class ArmorItem extends Item {
         @Environment(EnvType.CLIENT)
         public String getKey() {
             return this.key;
+        }
+
+        public float getToughness() {
+            return this.toughness;
         }
     }
 }

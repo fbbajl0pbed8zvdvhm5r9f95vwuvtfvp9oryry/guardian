@@ -316,7 +316,7 @@ public class EndCityPieces {
                 if (structureBox.contains(blockPos2)) {
                     BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                     if (blockEntity instanceof ChestBlockEntity) {
-                        ((ChestBlockEntity)blockEntity).m_55752100(BuiltInLootTables.END_CITY_TREASURE, random.nextLong());
+                        ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.END_CITY_TREASURE, random.nextLong());
                     }
                 }
             } else if (string.startsWith("Sentry")) {

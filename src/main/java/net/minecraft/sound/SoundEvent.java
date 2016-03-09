@@ -435,6 +435,7 @@ public class SoundEvent {
         register("item.bucket.fill");
         register("item.bucket.fill_lava");
         register("item.chorus_fruit.teleport");
+        register("item.elytra.flying");
         register("item.firecharge.use");
         register("item.flintandsteel.use");
         register("item.hoe.till");

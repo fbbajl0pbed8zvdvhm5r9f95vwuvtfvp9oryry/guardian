@@ -307,7 +307,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.sessionService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
         this.session = runArgs.user.session;
         LOGGER.info("Setting user: " + this.session.getUsername());
-        LOGGER.info("(Session ID is " + this.session.getSessionId() + ")");
+        LOGGER.debug("(Session ID is " + this.session.getSessionId() + ")");
         this.demo = runArgs.game.demo;
         this.width = runArgs.display.width > 0 ? runArgs.display.width : 1;
         this.height = runArgs.display.height > 0 ? runArgs.display.height : 1;
@@ -501,7 +501,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.9");
+        Display.setTitle("Minecraft 1.9.1-pre1");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1190,6 +1190,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             } else if (!this.player.isRowing()) {
                 switch (this.crosshairTarget.type) {
                     case ENTITY:
+                        if (this.player.setAttackSpeed(1.0F) < 0.75 && !this.options.enableWeakAttacks) {
+                            return;
+                        }
+
                         this.interactionManager.attackEntity(this.player, this.crosshairTarget.entity);
                         break;
                     case BLOCK:
@@ -1203,8 +1207,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         if (this.interactionManager.hasAttackCooldown()) {
                             this.attackCooldown = 10;
                         }
-
-                        this.player.resetLastAttackedTicks();
                 }
 
                 this.player.swingArm(InteractionHand.MAIN_HAND);
@@ -2216,6 +2218,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         snooper.putDynamic("display_type", this.fullscreen ? "fullscreen" : "windowed");
         snooper.putDynamic("run_time", (MinecraftServer.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
         snooper.putDynamic("current_action", this.getCurrentAction());
+        snooper.putDynamic("language", this.options.language == null ? "en_US" : this.options.language);
         String string = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
         snooper.putDynamic("endianness", string);
         snooper.putDynamic("subtitles", this.options.showSubtitles);
@@ -2563,7 +2566,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.9");
+        map.put("X-Minecraft-Version", "1.9.1-pre1");
         return map;
     }
 

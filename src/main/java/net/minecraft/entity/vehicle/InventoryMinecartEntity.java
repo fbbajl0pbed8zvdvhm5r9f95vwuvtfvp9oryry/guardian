@@ -98,11 +98,6 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.getCustomName() : "container.minecart";
-    }
-
-    @Override
     public int getMaxStackSize() {
         return 64;
     }

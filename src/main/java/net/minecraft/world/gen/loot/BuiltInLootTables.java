@@ -20,6 +20,7 @@ public class BuiltInLootTables {
     public static final Identifier STRONGHOLD_CORRIDOR = register("chests/stronghold_corridor");
     public static final Identifier DESERT_PYRAMID = register("chests/desert_pyramid");
     public static final Identifier JUNGLE_TEMPLE = register("chests/jungle_temple");
+    public static final Identifier JUNGLE_TEMPLE_DISPENSER = register("chests/jungle_temple_dispenser");
     public static final Identifier IGLOO = register("chests/igloo_chest");
     public static final Identifier WITCH = register("entities/witch");
     public static final Identifier BLAZE = register("entities/blaze");

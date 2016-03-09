@@ -34,7 +34,7 @@ public class BonusChestFeature extends Feature {
                 world.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
                 BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                 if (blockEntity instanceof ChestBlockEntity) {
-                    ((ChestBlockEntity)blockEntity).m_55752100(BuiltInLootTables.SPAWN_BONUS_CHEST, random.nextLong());
+                    ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.SPAWN_BONUS_CHEST, random.nextLong());
                 }
 
                 BlockPos blockPos3 = blockPos2.east();

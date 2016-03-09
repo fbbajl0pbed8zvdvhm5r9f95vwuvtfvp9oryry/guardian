@@ -37,7 +37,6 @@ public abstract class PathNavigation {
         this.world = world;
         this.followRange = mobEntity.getAttribute(EntityAttributes.FOLLOW_RANGE);
         this.pathFinder = this.createPathFinder();
-        this.world.m_55654331().m_38256086(this);
     }
 
     protected abstract PathFinder createPathFinder();

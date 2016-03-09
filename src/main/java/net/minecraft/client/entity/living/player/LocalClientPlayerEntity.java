@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.client.sound.instance.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.Entity;
@@ -707,6 +708,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
             if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_FALL_FLYING));
+                this.minecraft.getSoundManager().play(new ElytraOnPlayerSoundInstance(this));
             }
         }
 

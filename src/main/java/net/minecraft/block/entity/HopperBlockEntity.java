@@ -440,7 +440,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             if (blockEntity instanceof Inventory) {
                 inventory = (Inventory)blockEntity;
                 if (inventory instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    inventory = ((ChestBlock)block).getInventory(world, blockPos);
+                    inventory = ((ChestBlock)block).getCombinedMenuProvider(world, blockPos, true);
                 }
             }
         }
