@@ -12,7 +12,6 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
@@ -378,11 +377,6 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         for (int i = 0; i < this.inventory.length; i++) {
             this.inventory[i] = null;
         }
-    }
-
-    public void m_5484236(Identifier identifier, long l) {
-        this.lootTableId = identifier;
-        this.lootTableSeed = l;
     }
 }
 

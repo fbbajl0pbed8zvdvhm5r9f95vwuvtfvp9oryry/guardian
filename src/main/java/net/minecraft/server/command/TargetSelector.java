@@ -95,7 +95,7 @@ public class TargetSelector {
                 }
             }
 
-            return filterSelection(list2, map, commandSource, class_, string2, blockPos);
+            return filterSelection(list2, map, commandSource, class_, string2, vec3d);
         } else {
             return Collections.emptyList();
         }
@@ -435,15 +435,20 @@ public class TargetSelector {
     }
 
     private static <T extends Entity> List<T> filterSelection(
-        List<T> list, Map<String, String> map, CommandSource commandSource, Class<? extends T> class_, String string, final BlockPos blockPos
+        List<T> list, Map<String, String> map, CommandSource commandSource, Class<? extends T> class_, String string, final Vec3d vec3d
     ) {
         int i = parseInt(map, "c", !string.equals("a") && !string.equals("e") ? 1 : 0);
         if (string.equals("p") || string.equals("a") || string.equals("e")) {
-            Collections.sort(list, new Comparator<Entity>() {
-                public int compare(Entity entity, Entity entity2) {
-                    return ComparisonChain.start().compare(entity.getSquaredDistanceTo(blockPos), entity2.getSquaredDistanceTo(blockPos)).result();
+            Collections.sort(
+                list,
+                new Comparator<Entity>() {
+                    public int compare(Entity entity, Entity entity2) {
+                        return ComparisonChain.start()
+                            .compare(entity.squaredDistanceTo(vec3d.x, vec3d.y, vec3d.z), entity2.squaredDistanceTo(vec3d.x, vec3d.y, vec3d.z))
+                            .result();
+                    }
                 }
-            });
+            );
         } else if (string.equals("r")) {
             Collections.shuffle(list);
         }

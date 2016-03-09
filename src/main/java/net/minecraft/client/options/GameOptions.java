@@ -103,6 +103,7 @@ public class GameOptions {
     public boolean useNativeTransport = true;
     public boolean renderClouds = true;
     public int attackIndicator = 0;
+    public boolean enableWeakAttacks = false;
     public boolean showSubtitles = false;
     public boolean realmsNotifications = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
@@ -459,6 +460,8 @@ public class GameOptions {
                 return this.showSubtitles;
             case REALMS_NOTIFICATIONS:
                 return this.realmsNotifications;
+            case ENABLE_WEAK_ATTACKS:
+                return this.enableWeakAttacks;
             default:
                 return false;
         }
@@ -802,6 +805,10 @@ public class GameOptions {
                         this.realmsNotifications = strings[1].equals("true");
                     }
 
+                    if (strings[0].equals("enableWeakAttacks")) {
+                        this.enableWeakAttacks = strings[1].equals("true");
+                    }
+
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (strings[0].equals("key_" + keyBinding.getName())) {
                             keyBinding.setKeyCode(Integer.parseInt(strings[1]));
@@ -902,6 +909,7 @@ public class GameOptions {
             printWriter.println("attackIndicator:" + this.attackIndicator);
             printWriter.println("showSubtitles:" + this.showSubtitles);
             printWriter.println("realmsNotifications:" + this.realmsNotifications);
+            printWriter.println("enableWeakAttacks:" + this.enableWeakAttacks);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());
@@ -1016,6 +1024,7 @@ public class GameOptions {
         ENTITY_SHADOWS("options.entityShadows", false, true),
         MAIN_HAND("options.mainHand", false, false),
         ATTACK_INDICATOR("options.attackIndicator", false, false),
+        ENABLE_WEAK_ATTACKS("options.enableWeakAttacks", false, true),
         SHOW_SUBTITLES("options.showSubtitles", false, true),
         REALMS_NOTIFICATIONS("options.realmsNotifications", false, true);
 

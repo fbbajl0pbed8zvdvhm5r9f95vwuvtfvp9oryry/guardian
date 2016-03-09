@@ -206,7 +206,7 @@ public class SyncedData {
                 list = Lists.newArrayList();
             }
 
-            int j = packetByteBuf.readUnsignedByte();
+            int j = packetByteBuf.readVarInt();
             DataSerializer<?> dataSerializer = DataSerializers.get(j);
             if (dataSerializer == null) {
                 throw new DecoderException("Unknown serializer type " + j);

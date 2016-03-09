@@ -92,7 +92,7 @@ public class DungeonFeature extends Feature {
                             world.setBlockState(blockPos4, Blocks.CHEST.updateFacing(world, blockPos4, Blocks.CHEST.defaultState()), 2);
                             BlockEntity blockEntity = world.getBlockEntity(blockPos4);
                             if (blockEntity instanceof ChestBlockEntity) {
-                                ((ChestBlockEntity)blockEntity).m_5484236(BuiltInLootTables.SIMPLE_DUNGEON_CHEST, random.nextLong());
+                                ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.SIMPLE_DUNGEON_CHEST, random.nextLong());
                             }
                             break;
                         }

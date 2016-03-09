@@ -60,5 +60,10 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     public Identifier getLootTableId() {
         return this.lootTableId;
     }
+
+    public void setLootTable(Identifier identifier, long l) {
+        this.lootTableId = identifier;
+        this.lootTableSeed = l;
+    }
 }
 

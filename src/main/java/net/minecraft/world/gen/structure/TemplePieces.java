@@ -1,7 +1,5 @@
 package net.minecraft.world.gen.structure;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
@@ -25,7 +23,6 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -482,7 +479,7 @@ public class TemplePieces {
                         world.setBlockState(blockPos4, Blocks.AIR.defaultState(), 3);
                         BlockEntity blockEntity = world.getBlockEntity(blockPos4.down());
                         if (blockEntity instanceof ChestBlockEntity) {
-                            ((ChestBlockEntity)blockEntity).m_5484236(BuiltInLootTables.IGLOO, random.nextLong());
+                            ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.IGLOO, random.nextLong());
                         }
                     }
                 }
@@ -500,7 +497,6 @@ public class TemplePieces {
         private boolean hasHiddenChest;
         private boolean hasPrimaryTrap;
         private boolean hasSecondaryTrap;
-        private static final List<LootEntry> TREASURE_LOOT_ENTRIES = Lists.newArrayList(new LootEntry(Items.ARROW, 0, 2, 7, 30));
         private static TemplePieces.JungleTemple.CobblestonePicker COBBLESTONE_PICKER = new TemplePieces.JungleTemple.CobblestonePicker();
 
         public JungleTemple() {
@@ -663,7 +659,9 @@ public class TemplePieces {
             this.setBlockState(world, Blocks.REDSTONE_WIRE.defaultState(), 4, -3, 1, structureBox);
             this.setBlockState(world, Blocks.MOSSY_COBBLESTONE.defaultState(), 3, -3, 1, structureBox);
             if (!this.hasPrimaryTrap) {
-                this.hasPrimaryTrap = this.placeDispenserWithLoot(world, structureBox, random, 3, -2, 1, Direction.NORTH, TREASURE_LOOT_ENTRIES, 2);
+                this.hasPrimaryTrap = this.placeDispenserWithLoot(
+                    world, structureBox, random, 3, -2, 1, Direction.NORTH, BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER
+                );
             }
 
             this.setBlockState(world, Blocks.VINE.defaultState().set(VineBlock.SOUTH, true), 3, -2, 2, structureBox);
@@ -692,7 +690,9 @@ public class TemplePieces {
             this.setBlockState(world, Blocks.MOSSY_COBBLESTONE.defaultState(), 9, -3, 4, structureBox);
             this.setBlockState(world, Blocks.REDSTONE_WIRE.defaultState(), 9, -2, 4, structureBox);
             if (!this.hasSecondaryTrap) {
-                this.hasSecondaryTrap = this.placeDispenserWithLoot(world, structureBox, random, 9, -2, 3, Direction.WEST, TREASURE_LOOT_ENTRIES, 2);
+                this.hasSecondaryTrap = this.placeDispenserWithLoot(
+                    world, structureBox, random, 9, -2, 3, Direction.WEST, BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER
+                );
             }
 
             this.setBlockState(world, Blocks.VINE.defaultState().set(VineBlock.EAST, true), 8, -1, 3, structureBox);

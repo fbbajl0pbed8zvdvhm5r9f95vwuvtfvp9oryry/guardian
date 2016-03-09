@@ -330,7 +330,7 @@ public class ChestBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        LockableMenuProvider lockableMenuProvider = this.getInventory(world, blockPos);
+        LockableMenuProvider lockableMenuProvider = this.getMenuProvider(world, blockPos);
         if (lockableMenuProvider != null) {
             playerEntity.openChestMenu(lockableMenuProvider);
             if (this.type == ChestBlock.Type.BASIC) {
@@ -343,14 +343,18 @@ public class ChestBlock extends BlockWithBlockEntity {
         return true;
     }
 
-    public LockableMenuProvider getInventory(World world, BlockPos blockPos) {
+    public LockableMenuProvider getMenuProvider(World world, BlockPos blockPos) {
+        return this.getCombinedMenuProvider(world, blockPos, false);
+    }
+
+    public LockableMenuProvider getCombinedMenuProvider(World world, BlockPos blockPos, boolean bl) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (!(blockEntity instanceof ChestBlockEntity)) {
             return null;
         }
 
         LockableMenuProvider lockableMenuProvider = (ChestBlockEntity)blockEntity;
-        if (this.isLocked(world, blockPos)) {
+        if (!bl && this.isLocked(world, blockPos)) {
             return null;
         }
 
@@ -434,7 +438,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
-        return InventoryMenu.getAnalogSignal(this.getInventory(world, blockPos));
+        return InventoryMenu.getAnalogSignal(this.getMenuProvider(world, blockPos));
     }
 
     @Override

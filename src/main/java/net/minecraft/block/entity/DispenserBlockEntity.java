@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
-public class DispenserBlockEntity extends InventoryBlockEntity implements Inventory {
+public class DispenserBlockEntity extends LootInventoryBlockEntity implements Inventory {
     private static final Random RANDOM = new Random();
     private ItemStack[] inventory = new ItemStack[9];
     protected String customName;
@@ -23,11 +23,13 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public ItemStack getItem(int i) {
+        this.unpackLoot(null);
         return this.inventory[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
+        this.unpackLoot(null);
         ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
         if (itemStack != null) {
             this.markDirty();
@@ -38,10 +40,12 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public ItemStack removeItemQuietly(int i) {
+        this.unpackLoot(null);
         return InventoryHelper.remove(this.inventory, i);
     }
 
     public int pickNonEmptySlot() {
+        this.unpackLoot(null);
         int i = -1;
         int j = 1;
 
@@ -56,6 +60,7 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
+        this.unpackLoot(null);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -92,14 +97,16 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        NbtList nbtList = nbtCompound.getList("Items", 10);
-        this.inventory = new ItemStack[this.getSize()];
+        if (!this.readLootTable(nbtCompound)) {
+            NbtList nbtList = nbtCompound.getList("Items", 10);
+            this.inventory = new ItemStack[this.getSize()];
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            int j = nbtCompound2.getByte("Slot") & 255;
-            if (j >= 0 && j < this.inventory.length) {
-                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                int j = nbtCompound2.getByte("Slot") & 255;
+                if (j >= 0 && j < this.inventory.length) {
+                    this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+                }
             }
         }
 
@@ -111,18 +118,21 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        NbtList nbtList = new NbtList();
+        if (!this.writeLootTable(nbtCompound)) {
+            NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < this.inventory.length; i++) {
-            if (this.inventory[i] != null) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putByte("Slot", (byte)i);
-                this.inventory[i].writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
+            for (int i = 0; i < this.inventory.length; i++) {
+                if (this.inventory[i] != null) {
+                    NbtCompound nbtCompound2 = new NbtCompound();
+                    nbtCompound2.putByte("Slot", (byte)i);
+                    this.inventory[i].writeNbt(nbtCompound2);
+                    nbtList.addElement(nbtCompound2);
+                }
             }
+
+            nbtCompound.put("Items", nbtList);
         }
 
-        nbtCompound.put("Items", nbtList);
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
@@ -160,6 +170,7 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        this.unpackLoot(playerEntity);
         return new DispenserMenu(playerInventory, this);
     }
 
@@ -179,6 +190,8 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public void clear() {
+        this.unpackLoot(null);
+
         for (int i = 0; i < this.inventory.length; i++) {
             this.inventory[i] = null;
         }

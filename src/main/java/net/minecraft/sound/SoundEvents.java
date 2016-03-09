@@ -92,6 +92,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_DEATH_LAND;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_HURT;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_HURT_LAND;
+    public static final SoundEvent ITEM_ELYTRA_FLYING;
     public static final SoundEvent BLOCK_ENDERCHEST_CLOSE;
     public static final SoundEvent BLOCK_ENDERCHEST_OPEN;
     public static final SoundEvent ENTITY_ENDERDRAGON_AMBIENT;
@@ -550,6 +551,7 @@ public class SoundEvents {
         ENTITY_ELDER_GUARDIAN_DEATH_LAND = getOrThrow("entity.elder_guardian.death_land");
         ENTITY_ELDER_GUARDIAN_HURT = getOrThrow("entity.elder_guardian.hurt");
         ENTITY_ELDER_GUARDIAN_HURT_LAND = getOrThrow("entity.elder_guardian.hurt_land");
+        ITEM_ELYTRA_FLYING = getOrThrow("item.elytra.flying");
         BLOCK_ENDERCHEST_CLOSE = getOrThrow("block.enderchest.close");
         BLOCK_ENDERCHEST_OPEN = getOrThrow("block.enderchest.open");
         ENTITY_ENDERDRAGON_AMBIENT = getOrThrow("entity.enderdragon.ambient");
