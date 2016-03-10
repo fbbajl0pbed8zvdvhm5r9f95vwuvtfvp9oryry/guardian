@@ -37,7 +37,12 @@ public class PlaySoundCommand extends AbstractCommand {
 
         int i = 0;
         String string = strings[i++];
-        SoundCategory soundCategory = SoundCategory.byName(strings[i++]);
+        String string2 = strings[i++];
+        SoundCategory soundCategory = SoundCategory.byName(string2);
+        if (soundCategory == null) {
+            throw new CommandException("commands.playsound.unknownSoundSource", string2);
+        }
+
         ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[i++]);
         Vec3d vec3d = commandSource.getCommandSourcePos();
         double d = vec3d.x;
