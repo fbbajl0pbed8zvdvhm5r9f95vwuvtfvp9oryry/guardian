@@ -43,7 +43,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.hardcore = (i & 8) == 8;
         i &= -9;
         this.gameMode = WorldSettings.GameMode.byId(i);
-        this.dimension = packetByteBuf.readByte();
+        this.dimension = packetByteBuf.readInt();
         this.difficulty = Difficulty.byId(packetByteBuf.readUnsignedByte());
         this.maxPlayerCount = packetByteBuf.readUnsignedByte();
         this.generatorType = WorldGeneratorType.byKey(packetByteBuf.readString(16));
@@ -63,7 +63,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
         }
 
         packetByteBuf.writeByte(i);
-        packetByteBuf.writeByte(this.dimension);
+        packetByteBuf.writeInt(this.dimension);
         packetByteBuf.writeByte(this.difficulty.getId());
         packetByteBuf.writeByte(this.maxPlayerCount);
         packetByteBuf.writeString(this.generatorType.getKey());

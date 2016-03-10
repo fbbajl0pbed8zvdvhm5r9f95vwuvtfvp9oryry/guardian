@@ -715,7 +715,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 170);
+        nbtCompound.putInt("DataVersion", 171);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -799,7 +799,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     protected void damageShield(float f) {
-        if (f > 0.0F && this.itemInUse != null && this.itemInUse.getItem() == Items.SHIELD) {
+        if (f >= 3.0F && this.itemInUse != null && this.itemInUse.getItem() == Items.SHIELD) {
             int i = 1 + MathHelper.floor(f);
             this.itemInUse.takeDamageAndBreak(i, this);
             if (this.itemInUse.size <= 0) {

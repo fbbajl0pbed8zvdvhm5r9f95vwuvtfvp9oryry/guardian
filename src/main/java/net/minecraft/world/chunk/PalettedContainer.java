@@ -128,8 +128,7 @@ public class PalettedContainer implements PaletteResizer {
     }
 
     public int getSerializedSize() {
-        int i = this.storage.getSize();
-        return 1 + this.palette.getSerializedSize() + PacketByteBuf.getVarIntSizeBytes(i) + i * 8;
+        return 1 + this.palette.getSerializedSize() + PacketByteBuf.getVarIntSizeBytes(this.storage.getSize()) + this.storage.getRaw().length * 8;
     }
 }
 

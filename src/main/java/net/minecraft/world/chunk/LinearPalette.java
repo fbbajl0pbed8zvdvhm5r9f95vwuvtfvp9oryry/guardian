@@ -29,10 +29,6 @@ public class LinearPalette implements Palette {
         int j = this.size++;
         if (j < this.values.length) {
             this.values[j] = blockState;
-            if (j == 16) {
-                System.out.println("");
-            }
-
             return j;
         } else {
             return this.resizer.resize(this.bits + 1, blockState);
@@ -41,7 +37,7 @@ public class LinearPalette implements Palette {
 
     @Override
     public BlockState valueFor(int i) {
-        return i > 0 && i < this.size ? this.values[i] : null;
+        return i >= 0 && i < this.size ? this.values[i] : null;
     }
 
     @Environment(EnvType.CLIENT)

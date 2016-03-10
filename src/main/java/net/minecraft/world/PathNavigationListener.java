@@ -28,7 +28,8 @@ public class PathNavigationListener implements WorldEventListener {
     @Override
     public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         if (this.blockShapeChanged(world, blockPos, blockState, blockState2)) {
-            for (PathNavigation pathNavigation : f_84354487) {
+            for (int j = 0; j < f_84354487.size(); j++) {
+                PathNavigation pathNavigation = f_84354487.get(j);
                 if (pathNavigation != null && !pathNavigation.hasDelayedRecomputation()) {
                     Path path = pathNavigation.getPath();
                     if (path != null && !path.isDone() && path.length() != 0) {
@@ -36,8 +37,8 @@ public class PathNavigationListener implements WorldEventListener {
                         double d = blockPos.squaredDistanceTo(
                             (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
                         );
-                        int j = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
-                        if (d < j) {
+                        int k = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
+                        if (d < k) {
                             pathNavigation.recomputePath();
                         }
                     }
