@@ -26,9 +26,10 @@ public class LinearPalette implements Palette {
             }
         }
 
-        int j = this.size++;
+        int j = this.size;
         if (j < this.values.length) {
             this.values[j] = blockState;
+            this.size++;
             return j;
         } else {
             return this.resizer.resize(this.bits + 1, blockState);
