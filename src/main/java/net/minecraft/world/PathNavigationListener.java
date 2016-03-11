@@ -1,13 +1,11 @@
 package net.minecraft.world;
 
-import com.google.common.collect.Lists;
-import java.util.List;
+import java.util.WeakHashMap;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -15,21 +13,19 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
 public class PathNavigationListener implements WorldEventListener {
-    private static final List<PathNavigation> f_84354487 = Lists.newArrayList();
+    private static final Object f_83548150 = new Object();
+    private final WeakHashMap<PathNavigation, Object> f_58137769 = new WeakHashMap<>();
 
     public void m_38256086(PathNavigation pathNavigation) {
-        f_84354487.add(pathNavigation);
-    }
-
-    public void m_07943055(PathNavigation pathNavigation) {
-        f_84354487.remove(pathNavigation);
+        this.f_58137769.put(pathNavigation, f_83548150);
     }
 
     @Override
     public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         if (this.blockShapeChanged(world, blockPos, blockState, blockState2)) {
-            for (int j = 0; j < f_84354487.size(); j++) {
-                PathNavigation pathNavigation = f_84354487.get(j);
+            PathNavigation[] pathNavigations = this.f_58137769.keySet().toArray(new PathNavigation[0]);
+
+            for (PathNavigation pathNavigation : pathNavigations) {
                 if (pathNavigation != null && !pathNavigation.hasDelayedRecomputation()) {
                     Path path = pathNavigation.getPath();
                     if (path != null && !path.isDone() && path.length() != 0) {
@@ -37,8 +33,8 @@ public class PathNavigationListener implements WorldEventListener {
                         double d = blockPos.squaredDistanceTo(
                             (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
                         );
-                        int k = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
-                        if (d < k) {
+                        int l = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
+                        if (d < l) {
                             pathNavigation.recomputePath();
                         }
                     }
@@ -71,16 +67,10 @@ public class PathNavigationListener implements WorldEventListener {
 
     @Override
     public void notifyEntityAdded(Entity entity) {
-        if (entity instanceof PathFinderMobEntity) {
-            this.m_38256086(((PathFinderMobEntity)entity).getNavigation());
-        }
     }
 
     @Override
     public void notifyEntityRemoved(Entity entity) {
-        if (entity instanceof PathFinderMobEntity) {
-            this.m_07943055(((PathFinderMobEntity)entity).getNavigation());
-        }
     }
 
     @Override
