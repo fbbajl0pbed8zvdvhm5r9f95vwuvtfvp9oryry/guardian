@@ -45,7 +45,7 @@ public class PathFinder {
         PathNode pathNode3 = pathNode;
         int i = 0;
 
-        while (!this.heap.isEmpty() && ++i < 2000) {
+        while (!this.heap.isEmpty() && ++i < 200) {
             PathNode pathNode4 = this.heap.pop();
             if (pathNode4.equals(pathNode2)) {
                 pathNode3 = pathNode2;

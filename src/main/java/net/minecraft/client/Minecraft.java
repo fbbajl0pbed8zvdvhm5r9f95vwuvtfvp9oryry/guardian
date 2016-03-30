@@ -501,7 +501,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.9.1-pre3");
+        Display.setTitle("Minecraft 1.9.1");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1190,17 +1190,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             } else if (!this.player.isRowing()) {
                 switch (this.crosshairTarget.type) {
                     case ENTITY:
-                        if (this.player.setAttackSpeed(1.0F) < 0.75 && !this.options.enableWeakAttacks) {
-                            return;
-                        }
-
                         this.interactionManager.attackEntity(this.player, this.crosshairTarget.entity);
                         break;
                     case BLOCK:
                         BlockPos blockPos = this.crosshairTarget.getPos();
                         if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
                             this.interactionManager.startMiningBlock(blockPos, this.crosshairTarget.face);
-                            this.player.swingArm(InteractionHand.MAIN_HAND);
                             break;
                         }
                     case MISS:
@@ -1209,11 +1204,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             this.attackCooldown = 10;
                         }
 
-                        if (this.player.setAttackSpeed(1.0F) > 0.75) {
-                            this.player.resetLastAttackedTicks();
-                            this.player.swingArm(InteractionHand.MAIN_HAND);
-                        }
+                        this.player.resetLastAttackedTicks();
                 }
+
+                this.player.swingArm(InteractionHand.MAIN_HAND);
             }
         }
     }
@@ -2570,7 +2564,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.9.1-pre3");
+        map.put("X-Minecraft-Version", "1.9.1");
         return map;
     }
 
