@@ -102,7 +102,7 @@ public class GameOptions {
     private Map<SoundCategory, Float> soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public boolean useNativeTransport = true;
     public boolean renderClouds = true;
-    public int attackIndicator = 0;
+    public int attackIndicator = 1;
     public boolean enableWeakAttacks = false;
     public boolean showSubtitles = false;
     public boolean realmsNotifications = true;

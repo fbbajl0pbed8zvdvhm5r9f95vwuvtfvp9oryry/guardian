@@ -51,7 +51,16 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public byte[] readByteArray() {
-        byte[] bs = new byte[this.readVarInt()];
+        return this.readByteArray(this.readableBytes());
+    }
+
+    public byte[] readByteArray(int i) {
+        int j = this.readVarInt();
+        if (j > i) {
+            throw new DecoderException("ByteArray with size " + j + " is bigger than allowed " + i);
+        }
+
+        byte[] bs = new byte[j];
         this.readBytes(bs);
         return bs;
     }
@@ -67,10 +76,19 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public int[] readIntArray() {
-        int[] is = new int[this.readVarInt()];
+        return this.readIntArray(this.readableBytes() / 4);
+    }
 
-        for (int i = 0; i < is.length; i++) {
-            is[i] = this.readVarInt();
+    public int[] readIntArray(int i) {
+        int j = this.readVarInt();
+        if (j > i) {
+            throw new DecoderException("IntArray with size " + j + " is bigger than allowed " + i);
+        }
+
+        int[] is = new int[j];
+
+        for (int k = 0; k < is.length; k++) {
+            is[k] = this.readVarInt();
         }
 
         return is;
@@ -88,13 +106,22 @@ public class PacketByteBuf extends ByteBuf {
 
     @Environment(EnvType.CLIENT)
     public long[] readLongArray(long[] ls) {
-        int i = this.readVarInt();
-        if (ls == null || ls.length != i) {
-            ls = new long[i];
+        return this.readLongArray(ls, this.readableBytes() / 8);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long[] readLongArray(long[] ls, int i) {
+        int j = this.readVarInt();
+        if (ls == null || ls.length != j) {
+            if (j > i) {
+                throw new DecoderException("LongArray with size " + j + " is bigger than allowed " + i);
+            }
+
+            ls = new long[j];
         }
 
-        for (int j = 0; j < ls.length; j++) {
-            ls[j] = this.readLong();
+        for (int k = 0; k < ls.length; k++) {
+            ls[k] = this.readLong();
         }
 
         return ls;

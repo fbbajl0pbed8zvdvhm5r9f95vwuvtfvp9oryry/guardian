@@ -46,6 +46,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
@@ -244,6 +245,12 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             this.goalSelector.removeGoal(this.rangeAttackGoal);
             ItemStack itemStack = this.getItemInMainHand();
             if (itemStack != null && itemStack.getItem() == Items.BOW) {
+                int i = 20;
+                if (this.world.getDifficulty() != Difficulty.HARD) {
+                    i = 40;
+                }
+
+                this.rangeAttackGoal.setAttackInterval(i);
                 this.goalSelector.addGoal(4, this.rangeAttackGoal);
             } else {
                 this.goalSelector.addGoal(4, this.meleeAttackGoal);

@@ -9,7 +9,7 @@ import net.minecraft.world.InteractionHand;
 public class BowAttackGoal extends Goal {
     private final SkeletonEntity mobEntity;
     private final double speed;
-    private final int attackInterval;
+    private int attackInterval;
     private final float maxDistance;
     private int attackCountdown = -1;
     private int targetVisibleTicks;
@@ -23,6 +23,10 @@ public class BowAttackGoal extends Goal {
         this.attackInterval = i;
         this.maxDistance = f * f;
         this.setControls(3);
+    }
+
+    public void setAttackInterval(int i) {
+        this.attackInterval = i;
     }
 
     @Override
