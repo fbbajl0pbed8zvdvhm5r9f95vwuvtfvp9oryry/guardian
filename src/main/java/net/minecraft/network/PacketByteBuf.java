@@ -76,13 +76,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public int[] readIntArray() {
-        return this.readIntArray(this.readableBytes() / 4);
+        return this.readIntArray(this.readableBytes());
     }
 
     public int[] readIntArray(int i) {
         int j = this.readVarInt();
         if (j > i) {
-            throw new DecoderException("IntArray with size " + j + " is bigger than allowed " + i);
+            throw new DecoderException("VarIntArray with size " + j + " is bigger than allowed " + i);
         }
 
         int[] is = new int[j];
