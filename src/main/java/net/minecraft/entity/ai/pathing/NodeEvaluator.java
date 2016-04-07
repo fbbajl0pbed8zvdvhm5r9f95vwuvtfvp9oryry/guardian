@@ -26,6 +26,8 @@ public abstract class NodeEvaluator {
     }
 
     public void done() {
+        this.world = null;
+        this.mob = null;
     }
 
     protected PathNode getNode(int i, int j, int k) {

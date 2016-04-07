@@ -30,8 +30,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     @Override
     public void done() {
-        super.done();
         this.mob.setPathfindingPenalty(PathBlockingType.WATER, this.oldWaterWeight);
+        super.done();
     }
 
     @Override

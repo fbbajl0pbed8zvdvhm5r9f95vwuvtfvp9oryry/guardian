@@ -80,11 +80,11 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean markInWorldList() {
-        return this.isOutdated();
+        return this.isOutdated() || !this.versionSnapshot;
     }
 
     public boolean isOutdated() {
-        return this.versionId > 176;
+        return this.versionId > 177;
     }
 }
 

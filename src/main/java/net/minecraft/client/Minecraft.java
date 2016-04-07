@@ -501,7 +501,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.9.2");
+        Display.setTitle("Minecraft 16w14a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -2564,7 +2564,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.9.2");
+        map.put("X-Minecraft-Version", "16w14a");
         return map;
     }
 
