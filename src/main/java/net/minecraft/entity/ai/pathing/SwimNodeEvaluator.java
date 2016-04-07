@@ -10,16 +10,6 @@ import net.minecraft.world.WorldView;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     @Override
-    public void prepare(WorldView worldView, MobEntity mobEntity) {
-        super.prepare(worldView, mobEntity);
-    }
-
-    @Override
-    public void done() {
-        super.done();
-    }
-
-    @Override
     public PathNode getStart() {
         return this.getNode(
             MathHelper.floor(this.mob.getShape().minX), MathHelper.floor(this.mob.getShape().minY + 0.5), MathHelper.floor(this.mob.getShape().minZ)
