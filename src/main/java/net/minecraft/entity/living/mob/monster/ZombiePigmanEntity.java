@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EquipmentSlot;
@@ -38,7 +39,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public void setAttacker(LivingEntity livingEntity) {
+    public void setAttacker(@Nullable LivingEntity livingEntity) {
         super.setAttacker(livingEntity);
         if (livingEntity != null) {
             this.attackerUuid = livingEntity.getUuid();
@@ -173,13 +174,14 @@ public class ZombiePigmanEntity extends ZombieEntity {
         return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ZOMBIE_PIGMAN;
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         return false;
     }
 
@@ -188,8 +190,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         super.initialize(localDifficulty, entityData);
         this.m_5495393();
         return entityData;

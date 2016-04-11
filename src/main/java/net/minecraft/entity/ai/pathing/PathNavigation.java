@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.pathing;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -15,6 +16,7 @@ public abstract class PathNavigation {
     private static int f_3488372 = 20;
     protected MobEntity mob;
     protected World world;
+    @Nullable
     protected Path path;
     protected double speed;
     private final EntityAttributeInstance followRange;
@@ -67,10 +69,12 @@ public abstract class PathNavigation {
         }
     }
 
+    @Nullable
     public final Path findPath(double d, double e, double f) {
         return this.findPath(new BlockPos(MathHelper.floor(d), (int)e, MathHelper.floor(f)));
     }
 
+    @Nullable
     public Path findPath(BlockPos blockPos) {
         if (!this.canUpdatePath()) {
             return null;
@@ -91,6 +95,7 @@ public abstract class PathNavigation {
         return path;
     }
 
+    @Nullable
     public Path findPath(Entity entity) {
         if (!this.canUpdatePath()) {
             return null;
@@ -122,7 +127,7 @@ public abstract class PathNavigation {
         return path != null ? this.moveAlong(path, d) : false;
     }
 
-    public boolean moveAlong(Path path, double d) {
+    public boolean moveAlong(@Nullable Path path, double d) {
         if (path == null) {
             this.path = null;
             return false;
@@ -144,6 +149,7 @@ public abstract class PathNavigation {
         return true;
     }
 
+    @Nullable
     public Path getPath() {
         return this.path;
     }
@@ -266,6 +272,10 @@ public abstract class PathNavigation {
 
     public boolean isStableDestination(BlockPos blockPos) {
         return this.world.getBlockState(blockPos.down()).isOpaque();
+    }
+
+    public NodeEvaluator getNodeEvaluator() {
+        return this.nodeEvaluator;
     }
 }
 

@@ -7,6 +7,7 @@ import com.google.common.collect.Ordering;
 import java.util.Collection;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -591,7 +592,7 @@ public class GameGui extends GuiElement {
         Scoreboard scoreboard = scoreboardObjective.getScoreboard();
         Collection<ScoreboardScore> collection = scoreboard.getScores(scoreboardObjective);
         List<ScoreboardScore> list = Lists.newArrayList(Iterables.filter(collection, new Predicate<ScoreboardScore>() {
-            public boolean apply(ScoreboardScore scoreboardScore) {
+            public boolean apply(@Nullable ScoreboardScore scoreboardScore) {
                 return scoreboardScore.getOwner() != null && !scoreboardScore.getOwner().startsWith("#");
             }
         }));
@@ -980,7 +981,7 @@ public class GameGui extends GuiElement {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderItemSlot(int i, int j, float f, PlayerEntity playerEntity, ItemStack itemStack) {
+    private void renderItemSlot(int i, int j, float f, PlayerEntity playerEntity, @Nullable ItemStack itemStack) {
         if (itemStack != null) {
             float g = itemStack.popAnimationTime - f;
             if (g > 0.0F) {

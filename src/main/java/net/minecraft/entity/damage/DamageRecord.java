@@ -1,5 +1,6 @@
 package net.minecraft.entity.damage;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.text.Text;
 
@@ -32,10 +33,12 @@ public class DamageRecord {
         return this.source.getAttacker() instanceof LivingEntity;
     }
 
+    @Nullable
     public String getFallLocation() {
         return this.fallLocation;
     }
 
+    @Nullable
     public Text getAttackerName() {
         return this.getSource().getAttacker() == null ? null : this.getSource().getAttacker().getDisplayName();
     }

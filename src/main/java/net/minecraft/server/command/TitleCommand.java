@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import com.google.gson.JsonParseException;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -93,7 +94,7 @@ public class TitleCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {

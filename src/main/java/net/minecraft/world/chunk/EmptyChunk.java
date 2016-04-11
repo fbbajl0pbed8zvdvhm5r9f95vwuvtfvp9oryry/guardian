@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -79,6 +80,7 @@ public class EmptyChunk extends WorldChunk {
         return false;
     }
 
+    @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos, WorldChunk.BlockEntityCreationType blockEntityCreationType) {
         return null;
@@ -109,7 +111,7 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void getEntities(Entity entity, Box box, List<Entity> list, Predicate<? super Entity> predicate) {
+    public void getEntities(@Nullable Entity entity, Box box, List<Entity> list, Predicate<? super Entity> predicate) {
     }
 
     @Override

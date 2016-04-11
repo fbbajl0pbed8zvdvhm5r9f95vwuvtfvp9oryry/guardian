@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
@@ -35,7 +36,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty NODROP = BooleanProperty.of("nodrop");
     private static final Predicate<BlockPointer> WITHER_SKULL_PREDICATE = new Predicate<BlockPointer>() {
-        public boolean apply(BlockPointer blockPointer) {
+        public boolean apply(@Nullable BlockPointer blockPointer) {
             return blockPointer.getState() != null
                 && blockPointer.getState().getBlock() == Blocks.SKULL
                 && blockPointer.getBlockEntity() instanceof SkullBlockEntity
@@ -145,6 +146,7 @@ public class SkullBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SKULL;

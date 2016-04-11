@@ -1,6 +1,7 @@
 package net.minecraft.client.render.world;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -28,6 +29,7 @@ public class RenderChunkRegion extends WorldRegion {
         this.blocks = new BlockState[8000];
     }
 
+    @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         int i = (blockPos.getX() >> 4) - this.chunkX;

@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -115,7 +116,7 @@ public class TestForBlocksCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length > 0 && strings.length <= 3) {
             return suggestCoordinate(strings, 0, blockPos);
         } else if (strings.length > 3 && strings.length <= 6) {

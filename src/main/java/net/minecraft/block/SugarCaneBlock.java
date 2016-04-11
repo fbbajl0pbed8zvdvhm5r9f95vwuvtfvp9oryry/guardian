@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -97,11 +98,13 @@ public class SugarCaneBlock extends Block {
         return this.canBePlaced(world, blockPos);
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.REEDS;

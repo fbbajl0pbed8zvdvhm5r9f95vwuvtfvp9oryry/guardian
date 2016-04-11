@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -8,6 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 public interface Palette {
     int idFor(BlockState blockState);
 
+    @Nullable
     BlockState valueFor(int i);
 
     @Environment(EnvType.CLIENT)

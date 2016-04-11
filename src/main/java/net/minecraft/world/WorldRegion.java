@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -50,6 +51,7 @@ public class WorldRegion implements WorldView {
         return this.empty;
     }
 
+    @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         int i = (blockPos.getX() >> 4) - this.chunkX;

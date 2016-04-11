@@ -6,13 +6,15 @@ import com.google.common.collect.Iterables;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
 public abstract class AbstractBlockState implements BlockState {
     private static final Joiner ENTRY_JOINER = Joiner.on(',');
     private static final Function<Entry<Property<?>, Comparable<?>>, String> ENTRY_TO_STRING = new Function<Entry<Property<?>, Comparable<?>>, String>() {
-        public String apply(Entry<Property<?>, Comparable<?>> entry) {
+        @Nullable
+        public String apply(@Nullable Entry<Property<?>, Comparable<?>> entry) {
             if (entry == null) {
                 return "<NULL>";
             }

@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
@@ -42,7 +43,7 @@ public class PlayerMenu extends InventoryMenu {
                 }
 
                 @Override
-                public boolean isItemAllowed(ItemStack itemStack) {
+                public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                     if (itemStack == null) {
                         return false;
                     }
@@ -51,6 +52,7 @@ public class PlayerMenu extends InventoryMenu {
                     return equipmentSlotx == equipmentSlot;
                 }
 
+                @Nullable
                 @Environment(EnvType.CLIENT)
                 @Override
                 public String getTexture() {
@@ -71,10 +73,11 @@ public class PlayerMenu extends InventoryMenu {
 
         this.addSlot(new InventorySlot(playerInventory, 40, 77, 62) {
             @Override
-            public boolean isItemAllowed(ItemStack itemStack) {
+            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                 return super.isItemAllowed(itemStack);
             }
 
+            @Nullable
             @Environment(EnvType.CLIENT)
             @Override
             public String getTexture() {
@@ -108,6 +111,7 @@ public class PlayerMenu extends InventoryMenu {
         return true;
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

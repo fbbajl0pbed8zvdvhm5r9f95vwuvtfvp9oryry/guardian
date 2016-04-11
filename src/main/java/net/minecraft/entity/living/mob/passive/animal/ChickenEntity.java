@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -118,6 +119,7 @@ public class ChickenEntity extends AnimalEntity {
         this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 0.15F, 1.0F);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CHICKEN;
@@ -128,7 +130,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
     }
 

@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -112,6 +113,7 @@ public class Entities {
         SPAWN_EGG_DATA.put(string, new Entities.SpawnEggData(string, j, k));
     }
 
+    @Nullable
     public static Entity createSilently(String string, World world) {
         Entity entity = null;
 
@@ -127,6 +129,7 @@ public class Entities {
         return entity;
     }
 
+    @Nullable
     public static Entity create(NbtCompound nbtCompound, World world) {
         Entity entity = null;
 
@@ -148,6 +151,7 @@ public class Entities {
         return entity;
     }
 
+    @Nullable
     public static Entity create(int i, World world) {
         Entity entity = null;
 
@@ -167,6 +171,7 @@ public class Entities {
         return entity;
     }
 
+    @Nullable
     public static Entity m_3989684(String string, World world) {
         return create(getId(string), world);
     }
@@ -176,6 +181,7 @@ public class Entities {
         return integer == null ? 0 : integer;
     }
 
+    @Nullable
     public static Class<? extends Entity> getType(int i) {
         return ID_TO_TYPE.get(i);
     }

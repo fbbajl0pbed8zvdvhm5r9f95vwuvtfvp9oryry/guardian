@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -205,23 +206,26 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         nbtCompound.putByte("Fuel", (byte)this.fuel);
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return i >= 0 && i < this.inventory.length ? this.inventory[i] : null;
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.split(this.inventory, i, j);
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.length) {
             this.inventory[i] = itemStack;
         }

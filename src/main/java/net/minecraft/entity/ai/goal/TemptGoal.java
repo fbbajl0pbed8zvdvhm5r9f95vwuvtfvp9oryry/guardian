@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -48,7 +49,7 @@ public class TemptGoal extends Goal {
         }
     }
 
-    protected boolean isTempting(ItemStack itemStack) {
+    protected boolean isTempting(@Nullable ItemStack itemStack) {
         return itemStack == null ? false : this.temptingItems.contains(itemStack.getItem());
     }
 

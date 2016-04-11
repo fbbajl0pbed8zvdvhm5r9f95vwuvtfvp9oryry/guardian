@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
@@ -95,7 +96,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     public InteractionResult useBlock(
         PlayerEntity playerEntity,
         World world,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         InteractionHand interactionHand,
         BlockPos blockPos,
         Direction direction,

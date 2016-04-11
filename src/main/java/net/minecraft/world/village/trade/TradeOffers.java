@@ -2,6 +2,7 @@ package net.minecraft.world.village.trade;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -18,7 +19,8 @@ public class TradeOffers extends ArrayList<TradeOffer> {
         this.readNbt(nbtCompound);
     }
 
-    public TradeOffer get(ItemStack itemStack, ItemStack itemStack2, int i) {
+    @Nullable
+    public TradeOffer get(ItemStack itemStack, @Nullable ItemStack itemStack2, int i) {
         if (i > 0 && i < this.size()) {
             TradeOffer tradeOffer = this.get(i);
             return !this.acceptsPayment(itemStack, tradeOffer.getPrimaryPayment())

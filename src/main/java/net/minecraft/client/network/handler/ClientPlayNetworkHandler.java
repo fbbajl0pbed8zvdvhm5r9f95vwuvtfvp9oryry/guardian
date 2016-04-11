@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -1567,7 +1568,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private FutureCallback<Object> createServerResourcePackDownloadCallback(final String string) {
         return new FutureCallback<Object>() {
             @Override
-            public void onSuccess(Object object) {
+            public void onSuccess(@Nullable Object object) {
                 ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
             }
 
@@ -1836,6 +1837,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         return this.onlinePlayers.get(uUID);
     }
 
+    @Nullable
     public PlayerInfo getOnlinePlayer(String string) {
         for (PlayerInfo playerInfo : this.onlinePlayers.values()) {
             if (playerInfo.getProfile().getName().equals(string)) {

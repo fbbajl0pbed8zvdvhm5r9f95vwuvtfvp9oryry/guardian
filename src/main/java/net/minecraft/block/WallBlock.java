@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -87,6 +88,7 @@ public class WallBlock extends Block {
         return SHAPES[getShapeIndex(blockState)];
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         blockState = this.resolveVirtualProperties(blockState, world, blockPos);

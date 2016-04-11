@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -63,7 +64,7 @@ public class ChorusPlantBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         blockState = blockState.resolveVirtualProperties(world, blockPos);
         float f = 0.1875F;
         float g = 0.8125F;
@@ -105,6 +106,7 @@ public class ChorusPlantBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.CHORUS_FRUIT;

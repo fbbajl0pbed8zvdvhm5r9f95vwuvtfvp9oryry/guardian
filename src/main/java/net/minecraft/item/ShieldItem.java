@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -23,7 +24,7 @@ public class ShieldItem extends Item {
         this.addProperty(new Identifier("blocking"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             @Override
-            public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
                 return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F;
             }
         });

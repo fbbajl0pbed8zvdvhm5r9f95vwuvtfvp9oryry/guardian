@@ -1,5 +1,6 @@
 package net.minecraft.entity.damage;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -10,16 +11,18 @@ import net.minecraft.text.TranslatableText;
 public class ProjectileDamageSource extends EntityDamageSource {
     private final Entity shooter;
 
-    public ProjectileDamageSource(String string, Entity entity, Entity entity2) {
+    public ProjectileDamageSource(String string, Entity entity, @Nullable Entity entity2) {
         super(string, entity);
         this.shooter = entity2;
     }
 
+    @Nullable
     @Override
     public Entity getSource() {
         return this.source;
     }
 
+    @Nullable
     @Override
     public Entity getAttacker() {
         return this.shooter;

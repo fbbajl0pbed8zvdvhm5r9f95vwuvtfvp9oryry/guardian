@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -37,6 +38,7 @@ class TippedArrowRecipe implements Recipe {
         }
     }
 
+    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = craftingInventory.getItem(1, 1);
@@ -55,6 +57,7 @@ class TippedArrowRecipe implements Recipe {
         return 9;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult() {
         return null;

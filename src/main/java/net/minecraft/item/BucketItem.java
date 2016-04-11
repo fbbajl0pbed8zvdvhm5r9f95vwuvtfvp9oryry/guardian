@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
@@ -97,7 +98,7 @@ public class BucketItem extends Item {
         return itemStack;
     }
 
-    public boolean place(PlayerEntity playerEntity, World world, BlockPos blockPos) {
+    public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
         if (this.liquid == Blocks.AIR) {
             return false;
         }

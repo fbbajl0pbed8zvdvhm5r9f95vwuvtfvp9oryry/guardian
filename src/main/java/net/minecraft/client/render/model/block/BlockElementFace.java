@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
@@ -19,7 +20,7 @@ public class BlockElementFace {
     public final String texture;
     public final BlockElementTexture textureCoords;
 
-    public BlockElementFace(Direction direction, int i, String string, BlockElementTexture blockElementTexture) {
+    public BlockElementFace(@Nullable Direction direction, int i, String string, BlockElementTexture blockElementTexture) {
         this.cullFace = direction;
         this.tintIndex = i;
         this.texture = string;
@@ -45,6 +46,7 @@ public class BlockElementFace {
             return JsonUtils.getString(jsonObject, "texture");
         }
 
+        @Nullable
         private Direction deserializeCullFace(JsonObject jsonObject) {
             String string = JsonUtils.getStringOrDefault(jsonObject, "cullface", "");
             return Direction.byKey(string);

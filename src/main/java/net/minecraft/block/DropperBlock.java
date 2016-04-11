@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
@@ -17,7 +18,7 @@ public class DropperBlock extends DispenserBlock {
     private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
 
     @Override
-    protected DispenseBehavior getDispenseBehavior(ItemStack itemStack) {
+    protected DispenseBehavior getDispenseBehavior(@Nullable ItemStack itemStack) {
         return this.dispenseBehavior;
     }
 

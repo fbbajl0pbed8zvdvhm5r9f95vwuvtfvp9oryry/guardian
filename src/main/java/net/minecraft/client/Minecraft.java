@@ -34,6 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
+import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -226,6 +227,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private boolean paused;
     public TextRenderer textRenderer;
     public TextRenderer enchantingPhraseRenderer;
+    @Nullable
     public Screen screen;
     public ProgressRenderer progressRenderer;
     public GameRenderer gameRenderer;
@@ -501,7 +503,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 16w14a");
+        Display.setTitle("Minecraft 16w15a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -764,7 +766,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.worldStorageSource;
     }
 
-    public void openScreen(Screen screen) {
+    public void openScreen(@Nullable Screen screen) {
         if (this.screen != null) {
             this.screen.removed();
         }
@@ -1791,7 +1793,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             );
     }
 
-    public void startGame(String string, String string2, WorldSettings worldSettings) {
+    public void startGame(String string, String string2, @Nullable WorldSettings worldSettings) {
         this.setWorld(null);
         System.gc();
         WorldStorage worldStorage = this.worldStorageSource.get(string, false);
@@ -1855,7 +1857,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.setWorld(clientWorld, "");
     }
 
-    public void setWorld(ClientWorld clientWorld, String string) {
+    public void setWorld(@Nullable ClientWorld clientWorld, String string) {
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
@@ -2564,7 +2566,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "16w14a");
+        map.put("X-Minecraft-Version", "16w15a");
         return map;
     }
 

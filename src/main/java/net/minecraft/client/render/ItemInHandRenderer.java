@@ -1,6 +1,7 @@
 package net.minecraft.client.render;
 
 import com.google.common.base.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -79,7 +80,7 @@ public class ItemInHandRenderer {
         }
     }
 
-    private boolean isTranslucent(Block block) {
+    private boolean isTranslucent(@Nullable Block block) {
         return block != null && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
     }
 
@@ -309,7 +310,7 @@ public class ItemInHandRenderer {
     }
 
     public void renderHandInFirstPerson(
-        ClientPlayerEntity clientPlayerEntity, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i
+        ClientPlayerEntity clientPlayerEntity, float f, float g, InteractionHand interactionHand, float h, @Nullable ItemStack itemStack, float i
     ) {
         boolean bl = interactionHand == InteractionHand.MAIN_HAND;
         Arm arm = bl ? clientPlayerEntity.getMainArm() : clientPlayerEntity.getMainArm().opposite();

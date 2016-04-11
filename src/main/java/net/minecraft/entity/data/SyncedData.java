@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -135,6 +136,7 @@ public class SyncedData {
         packetByteBuf.writeByte(255);
     }
 
+    @Nullable
     public List<SyncedData.Entry<?>> collectDirty() {
         List<SyncedData.Entry<?>> list = null;
         if (this.dirty) {
@@ -169,6 +171,7 @@ public class SyncedData {
         packetByteBuf.writeByte(255);
     }
 
+    @Nullable
     public List<SyncedData.Entry<?>> getAll() {
         List<SyncedData.Entry<?>> list = null;
         this.lock.readLock().lock();
@@ -197,6 +200,7 @@ public class SyncedData {
         dataAttribute.getSerializer().write(packetByteBuf, entry.getValue());
     }
 
+    @Nullable
     public static List<SyncedData.Entry<?>> read(PacketByteBuf packetByteBuf) throws IOException {
         List<SyncedData.Entry<?>> list = null;
 

@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -64,6 +65,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
         return set;
     }
 
+    @Nullable
     @Override
     public AttributeModifier getModifier(UUID uUID) {
         return this.modifiersById.get(uUID);

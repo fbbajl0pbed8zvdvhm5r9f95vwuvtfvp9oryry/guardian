@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -30,6 +31,7 @@ public class StatusEffect {
     private double durationMultiplier;
     private boolean usable;
 
+    @Nullable
     public static StatusEffect byId(int i) {
         return REGISTRY.get(i);
     }
@@ -38,6 +40,7 @@ public class StatusEffect {
         return REGISTRY.getId(statusEffect);
     }
 
+    @Nullable
     public static StatusEffect get(String string) {
         return REGISTRY.get(new Identifier(string));
     }
@@ -86,7 +89,7 @@ public class StatusEffect {
         }
     }
 
-    public void affectHealth(Entity entity, Entity entity2, LivingEntity livingEntity, int i, double d) {
+    public void affectHealth(@Nullable Entity entity, @Nullable Entity entity2, LivingEntity livingEntity, int i, double d) {
         if ((this != StatusEffects.INSTANT_HEALTH || livingEntity.isAffectedBySmite())
             && (this != StatusEffects.INSTANT_DAMAGE || !livingEntity.isAffectedBySmite())) {
             if (this == StatusEffects.INSTANT_DAMAGE && !livingEntity.isAffectedBySmite()

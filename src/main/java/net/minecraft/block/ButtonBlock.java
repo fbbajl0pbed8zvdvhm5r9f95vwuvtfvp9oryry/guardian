@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -43,6 +44,7 @@ public abstract class ButtonBlock extends FacingBlock {
         this.wooden = bl;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -137,7 +139,7 @@ public abstract class ButtonBlock extends FacingBlock {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -155,7 +157,7 @@ public abstract class ButtonBlock extends FacingBlock {
         return true;
     }
 
-    protected abstract void playPressSound(PlayerEntity playerEntity, World world, BlockPos blockPos);
+    protected abstract void playPressSound(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos);
 
     protected abstract void playUnpressSound(World world, BlockPos blockPos);
 

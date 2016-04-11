@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster.boss;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -67,7 +68,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         )
         .setHasScreenEffects(true);
     private static final Predicate<Entity> UNDEAD_FILTER = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD;
         }
     };

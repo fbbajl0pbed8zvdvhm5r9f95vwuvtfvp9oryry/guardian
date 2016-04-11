@@ -2,6 +2,7 @@ package net.minecraft.entity.living.attribute;
 
 import java.util.Collection;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import org.apache.logging.log4j.LogManager;
@@ -95,6 +96,7 @@ public class EntityAttributes {
         }
     }
 
+    @Nullable
     public static AttributeModifier fromNbt(NbtCompound nbtCompound) {
         UUID uUID = nbtCompound.getUuid("UUID");
 

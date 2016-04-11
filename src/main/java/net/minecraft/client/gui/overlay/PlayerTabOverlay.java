@@ -5,6 +5,7 @@ import com.google.common.collect.Ordering;
 import com.mojang.authlib.GameProfile;
 import java.util.Comparator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -53,7 +54,7 @@ public class PlayerTabOverlay extends GuiElement {
         this.visible = bl;
     }
 
-    public void render(int i, Scoreboard scoreboard, ScoreboardObjective scoreboardObjective) {
+    public void render(int i, Scoreboard scoreboard, @Nullable ScoreboardObjective scoreboardObjective) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.player.networkHandler;
         List<PlayerInfo> list = PLAYER_ORDERING.sortedCopy(clientPlayNetworkHandler.getOnlinePlayers());
         int j = 0;
@@ -288,11 +289,11 @@ public class PlayerTabOverlay extends GuiElement {
         }
     }
 
-    public void setFooter(Text text) {
+    public void setFooter(@Nullable Text text) {
         this.footer = text;
     }
 
-    public void setHeader(Text text) {
+    public void setHeader(@Nullable Text text) {
         this.header = text;
     }
 

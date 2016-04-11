@@ -2,6 +2,7 @@ package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixer;
@@ -14,6 +15,7 @@ public class ItemBlockEntityTagFix implements Schema {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Map<String, String> OLD_IDS = Maps.newHashMap();
 
+    @Nullable
     private static String convert(String string) {
         return OLD_IDS.get(new Identifier(string).toString());
     }

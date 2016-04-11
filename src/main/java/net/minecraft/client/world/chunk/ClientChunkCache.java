@@ -3,6 +3,7 @@ package net.minecraft.client.world.chunk;
 import com.google.common.base.Objects;
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -37,6 +38,7 @@ public class ClientChunkCache implements ChunkSource {
         this.chunks.remove(worldChunk);
     }
 
+    @Nullable
     @Override
     public WorldChunk getLoadedChunk(int i, int j) {
         return this.chunksByPos.get(ChunkPos.toLong(i, j));

@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
@@ -46,7 +47,7 @@ public class StructureTemplate {
         return this.author;
     }
 
-    public void fill(World world, BlockPos blockPos, BlockPos blockPos2, boolean bl, Block block) {
+    public void fill(World world, BlockPos blockPos, BlockPos blockPos2, boolean bl, @Nullable Block block) {
         if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
             BlockPos blockPos3 = blockPos.add(blockPos2).add(-1, -1, -1);
             List<StructureTemplate.StructureBlock> list = Lists.newArrayList();
@@ -94,7 +95,7 @@ public class StructureTemplate {
 
     private void fillEntities(World world, BlockPos blockPos, BlockPos blockPos2) {
         List<Entity> list = world.getEntitiesOfType(Entity.class, new Box(blockPos, blockPos2), new Predicate<Entity>() {
-            public boolean apply(Entity entity) {
+            public boolean apply(@Nullable Entity entity) {
                 return !(entity instanceof PlayerEntity);
             }
         });
@@ -209,7 +210,7 @@ public class StructureTemplate {
         }
     }
 
-    private void placeEntities(World world, BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation, StructureBox structureBox) {
+    private void placeEntities(World world, BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation, @Nullable StructureBox structureBox) {
         for (StructureTemplate.StructureEntity structureEntity : this.entities) {
             BlockPos blockPos2 = transform(structureEntity.blockPos, blockMirror, blockRotation).add(blockPos);
             if (structureBox == null || structureBox.contains(blockPos2)) {
@@ -412,7 +413,7 @@ public class StructureTemplate {
         public final BlockState state;
         public final NbtCompound nbt;
 
-        private StructureBlock(BlockPos blockPos, BlockState blockState, NbtCompound nbtCompound) {
+        private StructureBlock(BlockPos blockPos, BlockState blockState, @Nullable NbtCompound nbtCompound) {
             this.pos = blockPos;
             this.state = blockState;
             this.nbt = nbtCompound;

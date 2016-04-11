@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -41,7 +42,7 @@ public class BedBlock extends HorizontalFacingBlock {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -97,6 +98,7 @@ public class BedBlock extends HorizontalFacingBlock {
         }
     }
 
+    @Nullable
     private PlayerEntity getOccupant(World world, BlockPos blockPos) {
         for (PlayerEntity playerEntity : world.players) {
             if (playerEntity.isSleeping() && playerEntity.sleepingPos.equals(blockPos)) {
@@ -132,6 +134,7 @@ public class BedBlock extends HorizontalFacingBlock {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return blockState.get(PART) == BedBlock.Part.HEAD ? null : Items.BED;
@@ -142,6 +145,7 @@ public class BedBlock extends HorizontalFacingBlock {
         return SHAPE;
     }
 
+    @Nullable
     public static BlockPos getSpawnPoint(World world, BlockPos blockPos, int i) {
         Direction direction = world.getBlockState(blockPos).get(FACING);
         int j = blockPos.getX();

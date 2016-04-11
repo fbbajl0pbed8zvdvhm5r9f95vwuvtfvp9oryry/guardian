@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import javax.annotation.Nullable;
 
 public class IterableBuilder {
     public static <T> Iterable<T[]> iterableIterableToArrayIterable(Class<T> class_, Iterable<? extends Iterable<? extends T>> iterable) {
@@ -135,7 +136,7 @@ public class IterableBuilder {
         private ArrayToListFunction() {
         }
 
-        public List<T> apply(Object[] objects) {
+        public List<T> apply(@Nullable Object[] objects) {
             return Arrays.asList((T[])objects);
         }
     }

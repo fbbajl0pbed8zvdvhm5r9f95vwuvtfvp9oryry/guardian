@@ -1,5 +1,6 @@
 package net.minecraft.inventory.slot;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -11,7 +12,7 @@ public class FurnaceFuelSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(ItemStack itemStack) {
+    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
         return FurnaceBlockEntity.isFuel(itemStack) || isBucket(itemStack);
     }
 

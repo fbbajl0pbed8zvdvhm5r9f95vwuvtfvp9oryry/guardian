@@ -1,5 +1,6 @@
 package net.minecraft.server.command.source;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
@@ -22,12 +23,14 @@ public interface CommandSource {
 
     World getCommandSourceWorld();
 
+    @Nullable
     Entity asEntity();
 
     boolean sendCommandSuccessToOps();
 
     void addResult(CommandResults.Type type, int i);
 
+    @Nullable
     MinecraftServer getServer();
 }
 

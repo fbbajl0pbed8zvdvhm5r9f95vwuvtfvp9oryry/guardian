@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ButtonBlock;
 import net.minecraft.block.DoorBlock;
@@ -94,7 +95,14 @@ public class StrongholdPieces {
     }
 
     private static StrongholdPieces.StrongholdPiece createPiece(
-        Class<? extends StrongholdPieces.StrongholdPiece> class_, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
+        Class<? extends StrongholdPieces.StrongholdPiece> class_,
+        List<StructurePiece> list,
+        Random random,
+        int i,
+        int j,
+        int k,
+        @Nullable Direction direction,
+        int l
     ) {
         StrongholdPieces.StrongholdPiece strongholdPiece = null;
         if (class_ == StrongholdPieces.StraightCorridor.class) {
@@ -171,7 +179,7 @@ public class StrongholdPieces {
     }
 
     private static StructurePiece tryGenerateNextPiece(
-        StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
+        StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l
     ) {
         if (l > 50) {
             return null;

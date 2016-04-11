@@ -1,12 +1,14 @@
 package net.minecraft.entity.living.attribute;
 
+import javax.annotation.Nullable;
+
 public abstract class BaseEntityAttribute implements EntityAttribute {
     private final EntityAttribute parent;
     private final String name;
     private final double defaultValue;
     private boolean trackable;
 
-    protected BaseEntityAttribute(EntityAttribute entityAttribute, String string, double d) {
+    protected BaseEntityAttribute(@Nullable EntityAttribute entityAttribute, String string, double d) {
         this.parent = entityAttribute;
         this.name = string;
         this.defaultValue = d;
@@ -35,6 +37,7 @@ public abstract class BaseEntityAttribute implements EntityAttribute {
         return this;
     }
 
+    @Nullable
     @Override
     public EntityAttribute getParent() {
         return this.parent;

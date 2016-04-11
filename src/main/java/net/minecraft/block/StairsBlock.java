@@ -3,6 +3,7 @@ package net.minecraft.block;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -65,7 +66,7 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         blockState = this.resolveVirtualProperties(blockState, world, blockPos);
 
         for (Box box2 : getCollisionShapes(blockState)) {
@@ -238,7 +239,7 @@ public class StairsBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -271,6 +272,7 @@ public class StairsBlock extends Block {
             : blockState.set(HALF, StairsBlock.Half.TOP);
     }
 
+    @Nullable
     @Override
     public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         List<HitResult> list = Lists.newArrayList();

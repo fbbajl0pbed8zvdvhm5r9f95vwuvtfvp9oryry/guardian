@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import com.google.common.base.Predicate;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -85,7 +86,7 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
         this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, AnimalEntity.class, false, new Predicate<Entity>() {
-            public boolean apply(Entity entity) {
+            public boolean apply(@Nullable Entity entity) {
                 return entity instanceof SheepEntity || entity instanceof RabbitEntity;
             }
         }));
@@ -106,7 +107,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public void setAttackTarget(LivingEntity livingEntity) {
+    public void setAttackTarget(@Nullable LivingEntity livingEntity) {
         super.setAttackTarget(livingEntity);
         if (livingEntity == null) {
             this.setAngry(false);
@@ -175,6 +176,7 @@ public class WolfEntity extends TameableEntity {
         return 0.4F;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.WOLF;
@@ -315,7 +317,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (this.isTamed()) {
             if (itemStack != null) {
                 if (itemStack.getItem() instanceof FoodItem) {
@@ -396,7 +398,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return false;
         } else {

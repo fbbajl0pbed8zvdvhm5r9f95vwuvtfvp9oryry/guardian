@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -37,6 +38,7 @@ public class BannerTextures {
             this.basePatternName = string2;
         }
 
+        @Nullable
         public Identifier get(String string, List<BannerBlockEntity.Pattern> list, List<DyeColor> list2) {
             if (string.isEmpty()) {
                 return null;

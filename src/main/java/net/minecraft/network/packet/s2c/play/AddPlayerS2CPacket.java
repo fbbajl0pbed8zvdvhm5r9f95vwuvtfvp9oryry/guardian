@@ -3,6 +3,7 @@ package net.minecraft.network.packet.s2c.play;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -64,6 +65,7 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
         clientPlayPacketHandler.handleAddPlayer(this);
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public List<SyncedData.Entry<?>> getDataEntries() {
         if (this.dataEntries == null) {

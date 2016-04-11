@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -106,6 +107,7 @@ public class SheepEntity extends AnimalEntity {
         this.syncedData.register(COLOR, (byte)0);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         if (this.isSheared()) {
@@ -181,7 +183,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setSheared(true);
@@ -288,8 +290,9 @@ public class SheepEntity extends AnimalEntity {
         }
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         this.setColor(pickColor(this.world.random));
         return entityData;

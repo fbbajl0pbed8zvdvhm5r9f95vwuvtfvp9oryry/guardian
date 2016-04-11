@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.water;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.Goal;
@@ -76,6 +77,7 @@ public class SquidEntity extends WaterMobEntity {
         return false;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SQUID;

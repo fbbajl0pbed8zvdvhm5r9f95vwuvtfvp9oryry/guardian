@@ -1,7 +1,9 @@
 package net.minecraft.inventory;
 
+import javax.annotation.concurrent.Immutable;
 import net.minecraft.nbt.NbtCompound;
 
+@Immutable
 public class InventoryLock {
     public static final InventoryLock NONE = new InventoryLock("");
     private final String key;

@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -31,6 +32,7 @@ public class FoodItem extends Item {
         this(i, 0.6F, bl);
     }
 
+    @Nullable
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         itemStack.size--;

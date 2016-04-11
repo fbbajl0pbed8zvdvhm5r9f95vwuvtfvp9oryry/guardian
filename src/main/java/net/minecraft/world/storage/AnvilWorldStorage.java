@@ -1,6 +1,7 @@
 package net.minecraft.world.storage;
 
 import java.io.File;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
@@ -34,7 +35,7 @@ public class AnvilWorldStorage extends AlphaWorldStorage {
     }
 
     @Override
-    public void saveData(WorldData worldData, NbtCompound nbtCompound) {
+    public void saveData(WorldData worldData, @Nullable NbtCompound nbtCompound) {
         worldData.setVersion(19133);
         super.saveData(worldData, nbtCompound);
     }

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -51,7 +52,7 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         blockState = this.resolveVirtualProperties(blockState, world, blockPos);
         addCollision(blockPos, box, list, SHAPES[0]);
         if (blockState.get(NORTH)) {
@@ -110,6 +111,7 @@ public class PaneBlock extends Block {
             .set(EAST, this.shouldConnectTo(worldView.getBlockState(blockPos.east()).getBlock()));
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return !this.hasDrops ? null : super.getDropItem(blockState, random, i);

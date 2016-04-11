@@ -2,6 +2,7 @@ package net.minecraft.entity.data;
 
 import com.google.common.base.Optional;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemStack;
@@ -214,6 +215,7 @@ public class DataSerializers {
         SERIALIZERS.add(dataSerializer);
     }
 
+    @Nullable
     public static DataSerializer<?> get(int i) {
         return SERIALIZERS.get(i);
     }

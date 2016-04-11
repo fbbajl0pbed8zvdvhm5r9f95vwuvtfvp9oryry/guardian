@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -564,6 +565,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return Lists.newArrayList();
     }
 
+    @Nullable
     public ItemEntity dropItem(boolean bl) {
         return this.dropItem(
             this.inventory.removeItem(this.inventory.selectedSlot, bl && this.inventory.getSelectedItem() != null ? this.inventory.getSelectedItem().size : 1),
@@ -572,11 +574,13 @@ public abstract class PlayerEntity extends LivingEntity {
         );
     }
 
-    public ItemEntity dropItem(ItemStack itemStack, boolean bl) {
+    @Nullable
+    public ItemEntity dropItem(@Nullable ItemStack itemStack, boolean bl) {
         return this.dropItem(itemStack, false, false);
     }
 
-    public ItemEntity dropItem(ItemStack itemStack, boolean bl, boolean bl2) {
+    @Nullable
+    public ItemEntity dropItem(@Nullable ItemStack itemStack, boolean bl, boolean bl2) {
         if (itemStack == null) {
             return null;
         }
@@ -622,6 +626,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return itemEntity;
     }
 
+    @Nullable
     protected ItemStack spawnItem(ItemEntity itemEntity) {
         this.world.addEntity(itemEntity);
         return itemEntity.getItem();
@@ -715,7 +720,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 177);
+        nbtCompound.putInt("DataVersion", 178);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -872,7 +877,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
     }
 
-    public InteractionResult interact(Entity entity, ItemStack itemStack, InteractionHand interactionHand) {
+    public InteractionResult interact(Entity entity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (this.isSpectator()) {
             if (entity instanceof Inventory) {
                 this.openChestMenu((Inventory)entity);
@@ -1278,6 +1283,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.world.getBlockState(this.sleepingPos).getBlock() == Blocks.BED;
     }
 
+    @Nullable
     public static BlockPos loadSpawnPoint(World world, BlockPos blockPos, boolean bl) {
         Block block = world.getBlockState(blockPos).getBlock();
         if (block != Blocks.BED) {
@@ -1584,7 +1590,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.abilities.canModifyWorld;
     }
 
-    public boolean canUseItemOn(BlockPos blockPos, Direction direction, ItemStack itemStack) {
+    public boolean canUseItemOn(BlockPos blockPos, Direction direction, @Nullable ItemStack itemStack) {
         if (this.abilities.canModifyWorld) {
             return true;
         }
@@ -1664,6 +1670,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.enderchest;
     }
 
+    @Nullable
     @Override
     public ItemStack getEquipment(EquipmentSlot equipmentSlot) {
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
@@ -1676,7 +1683,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
             this.playEquipSound(itemStack);
             this.inventory.items[this.inventory.selectedSlot] = itemStack;

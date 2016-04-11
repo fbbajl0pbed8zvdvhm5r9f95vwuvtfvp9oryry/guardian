@@ -1,5 +1,6 @@
 package net.minecraft.client.sound.instance;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.Sound;
@@ -12,6 +13,7 @@ import net.minecraft.sound.SoundEvent;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
     protected Sound sound;
+    @Nullable
     private SoundPool pool;
     protected SoundCategory category;
     protected Identifier location;

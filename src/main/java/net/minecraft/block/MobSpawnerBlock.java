@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -24,6 +25,7 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
         return new MobSpawnerBlockEntity();
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
@@ -57,6 +59,7 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
+    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return null;

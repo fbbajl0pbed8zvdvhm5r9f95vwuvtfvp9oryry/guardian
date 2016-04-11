@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.pathing;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -42,6 +43,12 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return PathBlockingType.WATER;
     }
 
+    @Override
+    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
+        return PathBlockingType.WATER;
+    }
+
+    @Nullable
     private PathNode getValidNode(int i, int j, int k) {
         PathBlockingType pathBlockingType = this.getBlockingType(i, j, k);
         return pathBlockingType == PathBlockingType.WATER ? this.getNode(i, j, k) : null;

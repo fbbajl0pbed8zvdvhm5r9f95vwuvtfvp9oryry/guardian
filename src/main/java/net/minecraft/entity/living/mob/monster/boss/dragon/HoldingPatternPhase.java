@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
@@ -38,6 +39,7 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
         this.target = null;
     }
 
+    @Nullable
     @Override
     public Vec3d getTarget() {
         return this.target;
@@ -120,7 +122,7 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
     }
 
     @Override
-    public void onCrystalDestroyed(EnderCrystalEntity enderCrystalEntity, BlockPos blockPos, DamageSource damageSource, PlayerEntity playerEntity) {
+    public void onCrystalDestroyed(EnderCrystalEntity enderCrystalEntity, BlockPos blockPos, DamageSource damageSource, @Nullable PlayerEntity playerEntity) {
         if (playerEntity != null) {
             this.strafePlayer(playerEntity);
         }

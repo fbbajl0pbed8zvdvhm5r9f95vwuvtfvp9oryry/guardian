@@ -2,6 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -15,6 +16,7 @@ public class ShapelessRecipe implements Recipe {
         this.ingredients = list;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult() {
         return this.result;
@@ -63,6 +65,7 @@ public class ShapelessRecipe implements Recipe {
         return list.isEmpty();
     }
 
+    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         return this.result.copy();

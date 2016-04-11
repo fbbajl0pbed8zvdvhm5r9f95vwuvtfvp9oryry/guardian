@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -20,7 +21,7 @@ import net.minecraft.world.World;
 public class Leaves2Block extends AbstractLeavesBlock {
     public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
         "variant", PlanksBlock.Variant.class, new Predicate<PlanksBlock.Variant>() {
-            public boolean apply(PlanksBlock.Variant variant) {
+            public boolean apply(@Nullable PlanksBlock.Variant variant) {
                 return variant.getId() >= 4;
             }
         }
@@ -91,7 +92,7 @@ public class Leaves2Block extends AbstractLeavesBlock {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
     ) {
         if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.blockMined(this));

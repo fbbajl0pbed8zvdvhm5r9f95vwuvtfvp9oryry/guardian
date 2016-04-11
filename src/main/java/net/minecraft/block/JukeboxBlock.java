@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -35,7 +36,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -165,7 +166,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
             return this.record;
         }
 
-        public void setRecord(ItemStack itemStack) {
+        public void setRecord(@Nullable ItemStack itemStack) {
             this.record = itemStack;
             this.markDirty();
         }

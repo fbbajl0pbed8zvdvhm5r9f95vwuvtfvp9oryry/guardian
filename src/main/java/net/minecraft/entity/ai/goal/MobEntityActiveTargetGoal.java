@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -28,7 +29,7 @@ public class MobEntityActiveTargetGoal extends Goal {
         }
 
         this.targetFilter = new Predicate<LivingEntity>() {
-            public boolean apply(LivingEntity livingEntity) {
+            public boolean apply(@Nullable LivingEntity livingEntity) {
                 double d = MobEntityActiveTargetGoal.this.getFollowRange();
                 if (livingEntity.isSneaking()) {
                     d *= 0.8F;

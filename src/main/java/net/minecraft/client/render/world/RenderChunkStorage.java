@@ -1,5 +1,6 @@
 package net.minecraft.client.render.world;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.BlockPos;
@@ -118,6 +119,7 @@ public class RenderChunkStorage {
         }
     }
 
+    @Nullable
     protected RenderChunk getChunk(BlockPos blockPos) {
         int i = MathHelper.floorDiv(blockPos.getX(), 16);
         int j = MathHelper.floorDiv(blockPos.getY(), 16);

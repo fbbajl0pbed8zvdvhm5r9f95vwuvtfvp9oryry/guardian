@@ -2,6 +2,7 @@ package net.minecraft.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -41,11 +42,13 @@ public class SimpleInventory implements Inventory {
         this.listeners.remove(inventoryListener);
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return i >= 0 && i < this.items.length ? this.items[i] : null;
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         ItemStack itemStack = InventoryHelper.split(this.items, i, j);
@@ -56,6 +59,7 @@ public class SimpleInventory implements Inventory {
         return itemStack;
     }
 
+    @Nullable
     public ItemStack addItem(ItemStack itemStack) {
         ItemStack itemStack2 = itemStack.copy();
 
@@ -88,6 +92,7 @@ public class SimpleInventory implements Inventory {
         return itemStack2;
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         if (this.items[i] != null) {
@@ -100,7 +105,7 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.items[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();

@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -810,6 +811,7 @@ public abstract class Entity implements CommandSource {
         }
     }
 
+    @Nullable
     public Box getCollisionShape() {
         return null;
     }
@@ -1151,6 +1153,7 @@ public abstract class Entity implements CommandSource {
         return new Vec3d(d, e, g);
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public HitResult rayTrace(double d, float f) {
         Vec3d vec3d = this.getEyePosition(f);
@@ -1426,10 +1429,11 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         return false;
     }
 
+    @Nullable
     public Box getCollisionAgainstShape(Entity entity) {
         return null;
     }
@@ -1596,7 +1600,7 @@ public abstract class Entity implements CommandSource {
         return Iterables.concat(this.getItemsInHands(), this.getArmor());
     }
 
-    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
     }
 
     public boolean isOnFire() {
@@ -1655,6 +1659,7 @@ public abstract class Entity implements CommandSource {
             : this.isInvisible();
     }
 
+    @Nullable
     public AbstractTeam getTeam() {
         return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
     }
@@ -1835,6 +1840,7 @@ public abstract class Entity implements CommandSource {
         this.lastPortalFacing = entity.lastPortalFacing;
     }
 
+    @Nullable
     public Entity changeDimension(int i) {
         if (!this.world.isClient && !this.removed) {
             this.world.profiler.push("changeDimension");
@@ -2125,6 +2131,7 @@ public abstract class Entity implements CommandSource {
         }
     }
 
+    @Nullable
     @Override
     public MinecraftServer getServer() {
         return this.world.getServer();
@@ -2138,7 +2145,7 @@ public abstract class Entity implements CommandSource {
         this.commandResults.copy(entity.getCommandResults());
     }
 
-    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, ItemStack itemStack, InteractionHand interactionHand) {
+    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         return InteractionResult.PASS;
     }
 
@@ -2196,6 +2203,7 @@ public abstract class Entity implements CommandSource {
         return bl;
     }
 
+    @Nullable
     public Entity getControllingPassenger() {
         return null;
     }
@@ -2269,6 +2277,7 @@ public abstract class Entity implements CommandSource {
         return entity instanceof PlayerEntity ? ((PlayerEntity)entity).isLocal() : !this.world.isClient;
     }
 
+    @Nullable
     public Entity getMount() {
         return this.mount;
     }

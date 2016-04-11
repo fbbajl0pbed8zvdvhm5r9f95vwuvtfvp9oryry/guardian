@@ -1,5 +1,6 @@
 package net.minecraft.inventory.slot;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -41,10 +42,11 @@ public class InventorySlot {
         this.markDirty();
     }
 
-    public boolean isItemAllowed(ItemStack itemStack) {
+    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
         return true;
     }
 
+    @Nullable
     public ItemStack getItem() {
         return this.inventory.getItem(this.id);
     }
@@ -53,7 +55,7 @@ public class InventorySlot {
         return this.getItem() != null;
     }
 
-    public void setItem(ItemStack itemStack) {
+    public void setItem(@Nullable ItemStack itemStack) {
         this.inventory.setItem(this.id, itemStack);
         this.markDirty();
     }
@@ -70,6 +72,7 @@ public class InventorySlot {
         return this.getMaxStackSize();
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public String getTexture() {
         return null;

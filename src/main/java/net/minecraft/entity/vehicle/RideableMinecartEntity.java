@@ -1,5 +1,6 @@
 package net.minecraft.entity.vehicle;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.InteractionHand;
@@ -15,7 +16,7 @@ public class RideableMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (playerEntity.isSneaking()) {
             return false;
         }

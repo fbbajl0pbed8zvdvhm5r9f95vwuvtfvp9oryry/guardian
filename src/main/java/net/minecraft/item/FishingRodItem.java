@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.FishingBobberEntity;
@@ -24,7 +25,7 @@ public class FishingRodItem extends Item {
             new ItemProperty() {
                 @Environment(EnvType.CLIENT)
                 @Override
-                public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+                public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
                     if (livingEntity == null) {
                         return 0.0F;
                     } else {

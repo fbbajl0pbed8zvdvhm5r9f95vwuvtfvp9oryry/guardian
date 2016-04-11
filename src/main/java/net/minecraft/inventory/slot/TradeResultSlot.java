@@ -1,5 +1,6 @@
 package net.minecraft.inventory.slot;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
@@ -21,7 +22,7 @@ public class TradeResultSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(ItemStack itemStack) {
+    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
         return false;
     }
 

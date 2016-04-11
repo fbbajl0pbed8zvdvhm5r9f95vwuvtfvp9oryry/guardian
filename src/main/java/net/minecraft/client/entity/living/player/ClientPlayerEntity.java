@@ -1,6 +1,7 @@
 package net.minecraft.client.entity.living.player;
 
 import com.mojang.authlib.GameProfile;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -46,6 +47,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return this.getInfo() != null;
     }
 
+    @Nullable
     protected PlayerInfo getInfo() {
         if (this.player == null) {
             this.player = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getUuid());
@@ -64,6 +66,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return playerInfo == null ? DefaultSkinUtils.getDefaultSkin(this.getUuid()) : playerInfo.getSkinTexture();
     }
 
+    @Nullable
     public Identifier getCapeTextureLocation() {
         PlayerInfo playerInfo = this.getInfo();
         return playerInfo == null ? null : playerInfo.getCapeTexture();
@@ -73,6 +76,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return this.getInfo() != null;
     }
 
+    @Nullable
     public Identifier getElytraTexture() {
         PlayerInfo playerInfo = this.getInfo();
         return playerInfo == null ? null : playerInfo.getElytraTexture();

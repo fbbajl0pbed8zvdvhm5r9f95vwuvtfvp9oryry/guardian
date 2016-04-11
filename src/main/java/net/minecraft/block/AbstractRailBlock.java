@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -37,6 +38,7 @@ public abstract class AbstractRailBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -220,6 +222,7 @@ public abstract class AbstractRailBlock extends Block {
                 || AbstractRailBlock.isRail(this.world, blockPos.down());
         }
 
+        @Nullable
         private AbstractRailBlock.RailNode getNeighborRail(BlockPos blockPos) {
             BlockPos blockPos2 = blockPos;
             BlockState blockState = this.world.getBlockState(blockPos2);

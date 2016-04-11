@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -57,6 +58,7 @@ public class SnowLayerBlock extends Block {
         return blockState.get(LAYERS) == 7;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         int i = blockState.get(LAYERS) - 1;
@@ -107,13 +109,14 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
     ) {
         dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, blockState.get(LAYERS) + 1, 0));
         world.removeBlock(blockPos);
         playerEntity.incrementStat(Stats.blockMined(this));
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SNOWBALL;

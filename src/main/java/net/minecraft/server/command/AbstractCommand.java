@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -75,7 +76,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         return Collections.emptyList();
     }
 
@@ -441,7 +442,7 @@ public abstract class AbstractCommand implements Command {
         return listArgs(collection.toArray(new String[collection.size()]));
     }
 
-    public static List<String> suggestCoordinate(String[] strings, int i, BlockPos blockPos) {
+    public static List<String> suggestCoordinate(String[] strings, int i, @Nullable BlockPos blockPos) {
         if (blockPos == null) {
             return Lists.newArrayList("~");
         }
@@ -463,7 +464,8 @@ public abstract class AbstractCommand implements Command {
         return Lists.newArrayList(string);
     }
 
-    public static List<String> suggestHorizontalCoordinate(String[] strings, int i, BlockPos blockPos) {
+    @Nullable
+    public static List<String> suggestHorizontalCoordinate(String[] strings, int i, @Nullable BlockPos blockPos) {
         if (blockPos == null) {
             return Lists.newArrayList("~");
         }

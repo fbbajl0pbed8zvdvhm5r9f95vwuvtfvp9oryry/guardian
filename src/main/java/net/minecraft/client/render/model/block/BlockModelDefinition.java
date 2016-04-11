@@ -1,5 +1,6 @@
 package net.minecraft.client.render.model.block;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.Gson;
@@ -16,12 +17,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelDefinition {
+    @VisibleForTesting
     static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(BlockModelDefinition.class, new BlockModelDefinition.Serializer())
         .registerTypeAdapter(Variant.class, new Variant.Serializer())
@@ -141,6 +144,7 @@ public class BlockModelDefinition {
             return map;
         }
 
+        @Nullable
         protected MultiPart deserializeMultiPart(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {
             if (!jsonObject.has("multipart")) {
                 return null;

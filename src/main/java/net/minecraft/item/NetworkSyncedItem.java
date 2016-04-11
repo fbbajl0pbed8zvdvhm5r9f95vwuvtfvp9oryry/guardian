@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
@@ -13,6 +14,7 @@ public class NetworkSyncedItem extends Item {
         return true;
     }
 
+    @Nullable
     public Packet<?> getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         return null;
     }

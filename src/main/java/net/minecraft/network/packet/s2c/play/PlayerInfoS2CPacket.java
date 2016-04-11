@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import java.io.IOException;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -196,7 +197,7 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
         private final GameProfile profile;
         private final Text displayName;
 
-        public Entry(GameProfile gameProfile, int i, WorldSettings.GameMode gameMode, Text text) {
+        public Entry(GameProfile gameProfile, int i, WorldSettings.GameMode gameMode, @Nullable Text text) {
             this.profile = gameProfile;
             this.ping = i;
             this.gameMode = gameMode;
@@ -215,6 +216,7 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
             return this.gameMode;
         }
 
+        @Nullable
         public Text getDisplayName() {
             return this.displayName;
         }

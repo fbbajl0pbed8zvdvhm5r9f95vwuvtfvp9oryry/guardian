@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,14 +21,18 @@ import org.apache.logging.log4j.Logger;
 public class HttpTexture extends SimpleTexture {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final AtomicInteger threadIdCounter = new AtomicInteger(0);
+    @Nullable
     private final File fle;
     private final String url;
+    @Nullable
     private final HttpImageProcessor processor;
+    @Nullable
     private BufferedImage image;
+    @Nullable
     private Thread downloader;
     private boolean uploaded;
 
-    public HttpTexture(File file, String string, Identifier identifier, HttpImageProcessor httpImageProcessor) {
+    public HttpTexture(@Nullable File file, String string, Identifier identifier, @Nullable HttpImageProcessor httpImageProcessor) {
         super(identifier);
         this.fle = file;
         this.url = string;

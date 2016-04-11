@@ -4,6 +4,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.BufferUtils;
@@ -396,7 +397,7 @@ public class GlStateManager {
         }
     }
 
-    public static void texImage2D(int i, int j, int k, int l, int m, int n, int o, int p, IntBuffer intBuffer) {
+    public static void texImage2D(int i, int j, int k, int l, int m, int n, int o, int p, @Nullable IntBuffer intBuffer) {
         GL11.glTexImage2D(i, j, k, l, m, n, o, p, intBuffer);
     }
 

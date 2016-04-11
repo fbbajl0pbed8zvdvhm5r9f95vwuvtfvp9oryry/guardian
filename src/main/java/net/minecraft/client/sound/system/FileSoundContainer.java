@@ -1,6 +1,7 @@
 package net.minecraft.client.sound.system;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.Sound;
@@ -25,6 +26,7 @@ public class FileSoundContainer {
         return this.replacable;
     }
 
+    @Nullable
     public String getSubtitle() {
         return this.subtitle;
     }

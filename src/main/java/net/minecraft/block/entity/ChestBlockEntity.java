@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -45,12 +46,14 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         return 27;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         this.unpackLoot(null);
         return this.inventory[i];
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         this.unpackLoot(null);
@@ -62,6 +65,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         return itemStack;
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         this.unpackLoot(null);
@@ -69,7 +73,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.unpackLoot(null);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
@@ -193,6 +197,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         }
     }
 
+    @Nullable
     protected ChestBlockEntity findNeighborChest(Direction direction) {
         BlockPos blockPos = this.pos.offset(direction);
         if (this.isChestOfSameType(blockPos)) {

@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
@@ -17,7 +18,7 @@ public interface Command extends Comparable<Command> {
 
     boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource);
 
-    List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos);
+    List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos);
 
     boolean hasTargetSelectorAt(String[] strings, int i);
 }

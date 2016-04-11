@@ -3,6 +3,7 @@ package net.minecraft.world.biome.source;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 
@@ -29,7 +30,7 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l) {
+    public Biome[] getBiomes(@Nullable Biome[] biomes, int i, int j, int k, int l) {
         if (biomes == null || biomes.length < k * l) {
             biomes = new Biome[k * l];
         }
@@ -39,10 +40,11 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l, boolean bl) {
+    public Biome[] getBiomes(@Nullable Biome[] biomes, int i, int j, int k, int l, boolean bl) {
         return this.getBiomes(biomes, i, j, k, l);
     }
 
+    @Nullable
     @Override
     public BlockPos findBiome(int i, int j, int k, List<Biome> list, Random random) {
         return list.contains(this.biome) ? new BlockPos(i - k + random.nextInt(k * 2 + 1), 0, j - k + random.nextInt(k * 2 + 1)) : null;

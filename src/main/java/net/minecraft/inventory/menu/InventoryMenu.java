@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -78,6 +79,7 @@ public abstract class InventoryMenu {
         return false;
     }
 
+    @Nullable
     public InventorySlot getSlot(Inventory inventory, int i) {
         for (int j = 0; j < this.slots.size(); j++) {
             InventorySlot inventorySlot = this.slots.get(j);
@@ -93,11 +95,13 @@ public abstract class InventoryMenu {
         return this.slots.get(i);
     }
 
+    @Nullable
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         InventorySlot inventorySlot = this.slots.get(i);
         return inventorySlot != null ? inventorySlot.getItem() : null;
     }
 
+    @Nullable
     public ItemStack onClickSlot(int i, int j, ActionType actionType, PlayerEntity playerEntity) {
         ItemStack itemStack = null;
         PlayerInventory playerInventory = playerEntity.inventory;
@@ -562,11 +566,11 @@ public abstract class InventoryMenu {
         return true;
     }
 
-    public static int getAnalogSignal(BlockEntity blockEntity) {
+    public static int getAnalogSignal(@Nullable BlockEntity blockEntity) {
         return blockEntity instanceof Inventory ? getAnalogSignal((Inventory)blockEntity) : 0;
     }
 
-    public static int getAnalogSignal(Inventory inventory) {
+    public static int getAnalogSignal(@Nullable Inventory inventory) {
         if (inventory == null) {
             return 0;
         }

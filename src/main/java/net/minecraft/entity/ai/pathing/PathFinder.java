@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 import java.util.HashSet;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -17,14 +18,17 @@ public class PathFinder {
         this.nodeEvaluator = nodeEvaluator;
     }
 
+    @Nullable
     public Path findPath(WorldView worldView, MobEntity mobEntity, Entity entity, float f) {
         return this.findPath(worldView, mobEntity, entity.x, entity.getShape().minY, entity.z, f);
     }
 
+    @Nullable
     public Path findPath(WorldView worldView, MobEntity mobEntity, BlockPos blockPos, float f) {
         return this.findPath(worldView, mobEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, f);
     }
 
+    @Nullable
     private Path findPath(WorldView worldView, MobEntity mobEntity, double d, double e, double f, float g) {
         this.heap.clear();
         this.nodeEvaluator.prepare(worldView, mobEntity);
@@ -35,6 +39,7 @@ public class PathFinder {
         return path;
     }
 
+    @Nullable
     private Path buildPath(PathNode pathNode, PathNode pathNode2, float f) {
         pathNode.distanceFromStart = 0.0F;
         pathNode.distanceToTarget = pathNode.manhattanDistanceTo(pathNode2);

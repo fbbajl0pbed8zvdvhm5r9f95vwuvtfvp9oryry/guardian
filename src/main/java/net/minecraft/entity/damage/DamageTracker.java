@@ -2,6 +2,7 @@ package net.minecraft.entity.damage;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -94,6 +95,7 @@ public class DamageTracker {
         return text3;
     }
 
+    @Nullable
     public LivingEntity getInitialAttacker() {
         LivingEntity livingEntity = null;
         PlayerEntity playerEntity = null;
@@ -115,6 +117,7 @@ public class DamageTracker {
         return playerEntity != null && g >= f / 3.0F ? playerEntity : livingEntity;
     }
 
+    @Nullable
     private DamageRecord getDamageBeforeLargestFall() {
         DamageRecord damageRecord = null;
         DamageRecord damageRecord2 = null;

@@ -4,6 +4,7 @@ import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -30,7 +31,7 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
         return this.pick(l).getQuads(blockState, direction, l);
     }
 

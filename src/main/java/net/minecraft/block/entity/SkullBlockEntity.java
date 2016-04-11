@@ -4,6 +4,7 @@ import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -78,10 +79,12 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         return this.isAnimating ? this.animationTicks + f : this.animationTicks;
     }
 
+    @Nullable
     public GameProfile getProfile() {
         return this.profile;
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -94,7 +97,7 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         this.profile = null;
     }
 
-    public void setProfile(GameProfile gameProfile) {
+    public void setProfile(@Nullable GameProfile gameProfile) {
         this.skullType = 3;
         this.profile = gameProfile;
         this.updateProfile();

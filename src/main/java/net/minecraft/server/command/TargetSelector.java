@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -41,15 +42,18 @@ public class TargetSelector {
     private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?[\\w-]*)(?:$|,)");
     private static final Set<String> POS_ARGS = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
 
+    @Nullable
     public static ServerPlayerEntity selectFirstPlayer(CommandSource commandSource, String string) {
         return selectFirst(commandSource, string, ServerPlayerEntity.class);
     }
 
+    @Nullable
     public static <T extends Entity> T selectFirst(CommandSource commandSource, String string, Class<? extends T> class_) {
         List<T> list = select(commandSource, string, class_);
         return list.size() == 1 ? list.get(0) : null;
     }
 
+    @Nullable
     public static Text getSelectionAsText(CommandSource commandSource, String string) {
         List<Entity> list = select(commandSource, string, Entity.class);
         if (list.isEmpty()) {
@@ -139,14 +143,14 @@ public class TargetSelector {
         if ((string2 == null || !string.equals("e")) && !bl3) {
             if (bl2) {
                 list.add(new Predicate<Entity>() {
-                    public boolean apply(Entity entity) {
+                    public boolean apply(@Nullable Entity entity) {
                         return entity instanceof PlayerEntity;
                     }
                 });
             }
         } else {
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     return Entities.is(entity, string3) != bl;
                 }
             });
@@ -161,7 +165,7 @@ public class TargetSelector {
         final int j = parseInt(map, "l", -1);
         if (i > -1 || j > -1) {
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     if (!(entity instanceof ServerPlayerEntity)) {
                         return false;
                     }
@@ -197,7 +201,7 @@ public class TargetSelector {
 
         final WorldSettings.GameMode gameMode2 = gameMode;
         list.add(new Predicate<Entity>() {
-            public boolean apply(Entity entity) {
+            public boolean apply(@Nullable Entity entity) {
                 if (!(entity instanceof ServerPlayerEntity)) {
                     return false;
                 }
@@ -221,7 +225,7 @@ public class TargetSelector {
         final String string2 = string;
         if (string != null) {
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     if (!(entity instanceof LivingEntity)) {
                         return false;
                     }
@@ -240,7 +244,7 @@ public class TargetSelector {
     private static List<Predicate<Entity>> getScoreboardPredicates(final CommandSource commandSource, Map<String, String> map) {
         final Map<String, Integer> map2 = parseScoreboardScores(map);
         return map2.isEmpty() ? Collections.emptyList() : Lists.newArrayList(new Predicate<Entity>() {
-            public boolean apply(Entity entity) {
+            public boolean apply(@Nullable Entity entity) {
                 if (entity == null) {
                     return false;
                 }
@@ -292,7 +296,7 @@ public class TargetSelector {
         final String string2 = string;
         if (string != null) {
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     return entity != null && entity.getName().equals(string2) != bl;
                 }
             });
@@ -312,7 +316,7 @@ public class TargetSelector {
         if (string != null) {
             final String string2 = string;
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     if (entity == null) {
                         return false;
                     } else {
@@ -339,7 +343,7 @@ public class TargetSelector {
         double h = Math.max(e, 1.0E-4);
         final double i = h * h;
         return Lists.newArrayList(new Predicate<Entity>() {
-            public boolean apply(Entity entity) {
+            public boolean apply(@Nullable Entity entity) {
                 if (entity == null) {
                     return false;
                 }
@@ -356,7 +360,7 @@ public class TargetSelector {
             final int i = MathHelper.wrapDegrees(parseInt(map, "rym", 0));
             final int j = MathHelper.wrapDegrees(parseInt(map, "ry", 359));
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     if (entity == null) {
                         return false;
                     }
@@ -371,7 +375,7 @@ public class TargetSelector {
             final int k = MathHelper.wrapDegrees(parseInt(map, "rxm", 0));
             final int l = MathHelper.wrapDegrees(parseInt(map, "rx", 359));
             list.add(new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     if (entity == null) {
                         return false;
                     }
@@ -406,7 +410,7 @@ public class TargetSelector {
             final Box box = getBox(blockPos, i, j, k);
             if (bl && bl3 && !bl2) {
                 Predicate<Entity> predicate3 = new Predicate<Entity>() {
-                    public boolean apply(Entity entity) {
+                    public boolean apply(@Nullable Entity entity) {
                         return entity != null && box.intersects(entity.getShape());
                     }
                 };
@@ -508,6 +512,7 @@ public class TargetSelector {
         return map.containsKey(string) ? MathHelper.parseInt(map.get(string), i) : i;
     }
 
+    @Nullable
     private static String getArg(Map<String, String> map, String string) {
         return map.get(string);
     }
@@ -540,7 +545,7 @@ public class TargetSelector {
         return TARGET_SELECTOR_PATTERN.matcher(string).matches();
     }
 
-    private static Map<String, String> parseArgs(String string) {
+    private static Map<String, String> parseArgs(@Nullable String string) {
         Map<String, String> map = Maps.newHashMap();
         if (string == null) {
             return map;

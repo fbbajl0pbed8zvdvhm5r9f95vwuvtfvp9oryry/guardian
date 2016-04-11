@@ -1,5 +1,6 @@
 package net.minecraft.inventory.slot;
 
+import javax.annotation.Nullable;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -19,7 +20,7 @@ public class FurnaceResultSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(ItemStack itemStack) {
+    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
         return false;
     }
 

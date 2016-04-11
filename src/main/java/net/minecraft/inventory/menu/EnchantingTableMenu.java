@@ -2,6 +2,7 @@ package net.minecraft.inventory.menu;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -52,7 +53,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         this.seed = playerInventory.player.getEnchantingSeed();
         this.addSlot(new InventorySlot(this.inventory, 0, 15, 47) {
             @Override
-            public boolean isItemAllowed(ItemStack itemStack) {
+            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                 return true;
             }
 
@@ -63,7 +64,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         });
         this.addSlot(new InventorySlot(this.inventory, 1, 35, 47) {
             @Override
-            public boolean isItemAllowed(ItemStack itemStack) {
+            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                 return itemStack.getItem() == Items.DYE && DyeColor.byMetadata(itemStack.getMetadata()) == DyeColor.BLUE;
             }
         });
@@ -284,6 +285,7 @@ public class EnchantingTableMenu extends InventoryMenu {
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

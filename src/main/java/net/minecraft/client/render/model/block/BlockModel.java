@@ -1,5 +1,6 @@
 package net.minecraft.client.render.model.block;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
@@ -28,6 +30,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class BlockModel {
     private static final Logger LOGGER = LogManager.getLogger();
+    @VisibleForTesting
     static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(BlockModel.class, new BlockModel.Serializer())
         .registerTypeAdapter(BlockElement.class, new BlockElement.Serializer())
@@ -43,8 +46,11 @@ public class BlockModel {
     private ModelTransformations transformations;
     private final List<ItemOverride> overrides;
     public String name = "";
+    @VisibleForTesting
     protected final Map<String, String> textures;
+    @VisibleForTesting
     protected BlockModel parent;
+    @VisibleForTesting
     protected Identifier parentLocation;
 
     public static BlockModel fromJson(Reader reader) {
@@ -56,7 +62,7 @@ public class BlockModel {
     }
 
     public BlockModel(
-        Identifier identifier,
+        @Nullable Identifier identifier,
         List<BlockElement> list,
         Map<String, String> map,
         boolean bl,
@@ -156,6 +162,7 @@ public class BlockModel {
         return string.charAt(0) == '#';
     }
 
+    @Nullable
     public Identifier getParentLocation() {
         return this.parentLocation;
     }

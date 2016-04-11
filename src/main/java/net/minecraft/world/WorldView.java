@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -10,6 +11,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public interface WorldView {
+    @Nullable
     BlockEntity getBlockEntity(BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)

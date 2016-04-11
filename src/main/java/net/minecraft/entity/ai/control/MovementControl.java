@@ -1,7 +1,8 @@
 package net.minecraft.entity.ai.control;
 
+import net.minecraft.entity.ai.pathing.NodeEvaluator;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
-import net.minecraft.entity.ai.pathing.WalkNodeEvaluator;
+import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
@@ -71,13 +72,18 @@ public class MovementControl {
             float l = MathHelper.cos(this.mob.yaw * (float) (Math.PI / 180.0));
             float m = h * l - i * k;
             float n = i * l + h * k;
-            if (WalkNodeEvaluator.getPathBlockingType(
-                    this.mob.world, MathHelper.floor(this.mob.x + m), MathHelper.floor(this.mob.y), MathHelper.floor(this.mob.z + n)
-                )
-                != PathBlockingType.WALKABLE) {
-                this.strafeForward = 1.0F;
-                this.strafeRight = 0.0F;
-                g = f;
+            PathNavigation pathNavigation = this.mob.getNavigation();
+            if (pathNavigation != null) {
+                NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
+                if (nodeEvaluator != null
+                    && nodeEvaluator.getBlockingType(
+                            this.mob.world, MathHelper.floor(this.mob.x + m), MathHelper.floor(this.mob.y), MathHelper.floor(this.mob.z + n)
+                        )
+                        != PathBlockingType.WALKABLE) {
+                    this.strafeForward = 1.0F;
+                    this.strafeRight = 0.0F;
+                    g = f;
+                }
             }
 
             this.mob.setSpeed(g);

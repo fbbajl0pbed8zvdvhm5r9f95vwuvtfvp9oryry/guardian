@@ -1,6 +1,7 @@
 package net.minecraft.inventory.menu;
 
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
@@ -53,7 +54,7 @@ public class AnvilMenu extends InventoryMenu {
         this.addSlot(
             new InventorySlot(this.resultInventory, 2, 134, 47) {
                 @Override
-                public boolean isItemAllowed(ItemStack itemStack) {
+                public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                     return false;
                 }
 
@@ -309,6 +310,7 @@ public class AnvilMenu extends InventoryMenu {
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

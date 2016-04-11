@@ -2,6 +2,7 @@ package net.minecraft.entity.living.player;
 
 import java.util.Arrays;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -34,6 +35,7 @@ public class PlayerInventory implements Inventory {
         this.player = playerEntity;
     }
 
+    @Nullable
     public ItemStack getSelectedItem() {
         return isValidSlot(this.selectedSlot) ? this.items[this.selectedSlot] : null;
     }
@@ -42,7 +44,7 @@ public class PlayerInventory implements Inventory {
         return 9;
     }
 
-    private boolean canCombineItems(ItemStack itemStack, ItemStack itemStack2) {
+    private boolean canCombineItems(@Nullable ItemStack itemStack, ItemStack itemStack2) {
         return itemStack != null
             && this.areItemsTheSame(itemStack, itemStack2)
             && itemStack.isStackable()
@@ -128,7 +130,7 @@ public class PlayerInventory implements Inventory {
         return this.selectedSlot;
     }
 
-    public int removeAll(Item item, int i, int j, NbtCompound nbtCompound) {
+    public int removeAll(@Nullable Item item, int i, int j, @Nullable NbtCompound nbtCompound) {
         int k = 0;
 
         for (int l = 0; l < this.getSize(); l++) {
@@ -274,7 +276,7 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public boolean addItem(final ItemStack itemStack) {
+    public boolean addItem(@Nullable final ItemStack itemStack) {
         if (itemStack != null && itemStack.size != 0 && itemStack.getItem() != null) {
             try {
                 if (itemStack.isDamaged()) {
@@ -321,6 +323,7 @@ public class PlayerInventory implements Inventory {
         }
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         ItemStack[] itemStacks = null;
@@ -348,6 +351,7 @@ public class PlayerInventory implements Inventory {
         }
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         ItemStack[] itemStacks = null;
@@ -371,7 +375,7 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         ItemStack[] itemStacks = null;
 
         for (ItemStack[] itemStacks3 : this.compartments) {
@@ -454,6 +458,7 @@ public class PlayerInventory implements Inventory {
         return this.items.length + this.armor.length + this.offhand.length;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         ItemStack[] itemStacks = null;
@@ -536,10 +541,11 @@ public class PlayerInventory implements Inventory {
         this.dirty = true;
     }
 
-    public void setCursorItem(ItemStack itemStack) {
+    public void setCursorItem(@Nullable ItemStack itemStack) {
         this.cursorItem = itemStack;
     }
 
+    @Nullable
     public ItemStack getCursorItem() {
         return this.cursorItem;
     }

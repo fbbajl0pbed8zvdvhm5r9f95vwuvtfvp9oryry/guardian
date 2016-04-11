@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.world;
 import com.google.common.base.Predicate;
 import com.google.common.primitives.Floats;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
@@ -39,7 +40,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     private int queuedButtonId = 0;
     private boolean skipNextClick = false;
     private Predicate<String> floatValidator = new Predicate<String>() {
-        public boolean apply(String string) {
+        public boolean apply(@Nullable String string) {
             Float float_ = Floats.tryParse(string);
             return string.isEmpty() || float_ != null && Floats.isFinite(float_) && float_ >= 0.0F;
         }

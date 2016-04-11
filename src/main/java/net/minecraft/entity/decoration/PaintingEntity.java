@@ -2,6 +2,7 @@ package net.minecraft.entity.decoration;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -88,7 +89,7 @@ public class PaintingEntity extends DecorationEntity {
     }
 
     @Override
-    public void onAttack(Entity entity) {
+    public void onAttack(@Nullable Entity entity) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.playSound(SoundEvents.ENTITY_PAINTING_BREAK, 1.0F, 1.0F);
             if (entity instanceof PlayerEntity) {

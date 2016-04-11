@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.world;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmationListener;
@@ -107,7 +108,7 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
         this.tooltip = string;
     }
 
-    public void updateButtons(WorldSelectionEntry worldSelectionEntry) {
+    public void updateButtons(@Nullable WorldSelectionEntry worldSelectionEntry) {
         boolean bl = worldSelectionEntry != null;
         this.playSelectedWorldButton.active = bl;
         this.deleteWorldButton.active = bl;

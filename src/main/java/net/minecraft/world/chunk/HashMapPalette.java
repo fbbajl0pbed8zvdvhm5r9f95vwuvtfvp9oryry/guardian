@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -31,6 +32,7 @@ public class HashMapPalette implements Palette {
         return i;
     }
 
+    @Nullable
     @Override
     public BlockState valueFor(int i) {
         return this.values.get(i);

@@ -2,6 +2,7 @@ package net.minecraft.world.gen.chunk;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
@@ -363,6 +364,7 @@ public class NetherChunkGenerator implements ChunkGenerator {
         return biome.getSpawnEntries(mobCategory);
     }
 
+    @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         return null;

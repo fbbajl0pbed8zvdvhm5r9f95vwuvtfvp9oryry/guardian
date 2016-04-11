@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.attribute;
 
+import javax.annotation.Nullable;
+
 public interface EntityAttribute {
     String getName();
 
@@ -9,6 +11,7 @@ public interface EntityAttribute {
 
     boolean isTrackable();
 
+    @Nullable
     EntityAttribute getParent();
 }
 

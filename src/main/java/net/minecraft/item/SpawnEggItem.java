@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -102,7 +103,7 @@ public class SpawnEggItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    public static void updateEntityNbt(World world, PlayerEntity playerEntity, ItemStack itemStack, Entity entity) {
+    public static void updateEntityNbt(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, @Nullable Entity entity) {
         MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer != null && entity != null) {
             NbtCompound nbtCompound = itemStack.getNbt();
@@ -161,7 +162,8 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    public static Entity spawnEntity(World world, String string, double d, double e, double f) {
+    @Nullable
+    public static Entity spawnEntity(World world, @Nullable String string, double d, double e, double f) {
         if (string != null && Entities.SPAWN_EGG_DATA.containsKey(string)) {
             Entity entity = null;
 
@@ -203,6 +205,7 @@ public class SpawnEggItem extends Item {
         itemStack.setNbt(nbtCompound);
     }
 
+    @Nullable
     public static String readTypeFromNbt(ItemStack itemStack) {
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound == null) {

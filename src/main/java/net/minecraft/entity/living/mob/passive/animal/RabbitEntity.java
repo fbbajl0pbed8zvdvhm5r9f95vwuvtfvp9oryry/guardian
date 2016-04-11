@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -293,6 +294,7 @@ public class RabbitEntity extends AnimalEntity {
         return this.isInvulnerable(damageSource) ? false : super.takeDamage(damageSource, f);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.RABBIT;
@@ -318,7 +320,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         return itemStack != null && this.isTempting(itemStack.getItem());
     }
 
@@ -341,8 +343,9 @@ public class RabbitEntity extends AnimalEntity {
         this.syncedData.set(RABBIT_TYPE, i);
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         int i = this.getTypeFromPos();
         boolean bl = false;

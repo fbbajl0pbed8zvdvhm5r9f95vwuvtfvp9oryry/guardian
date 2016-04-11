@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -30,6 +31,7 @@ public class GiantEntity extends MonsterEntity {
         return this.world.getBrightness(blockPos) - 0.5F;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.GIANT;

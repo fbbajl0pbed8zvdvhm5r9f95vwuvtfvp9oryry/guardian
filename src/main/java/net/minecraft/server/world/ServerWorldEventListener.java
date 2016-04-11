@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -45,7 +46,9 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h) {
+    public void playSound(
+        @Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h
+    ) {
         this.server
             .getPlayerManager()
             .sendPacket(

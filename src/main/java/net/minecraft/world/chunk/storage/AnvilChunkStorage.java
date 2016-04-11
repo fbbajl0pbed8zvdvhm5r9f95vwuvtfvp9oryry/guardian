@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entities;
@@ -45,6 +46,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         this.dfu = dataFixerUpper;
     }
 
+    @Nullable
     @Override
     public WorldChunk loadChunk(World world, int i, int j) throws IOException {
         ChunkPos chunkPos = new ChunkPos(i, j);
@@ -106,7 +108,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 177);
+            nbtCompound.putInt("DataVersion", 178);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -339,6 +341,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         return worldChunk;
     }
 
+    @Nullable
     public static Entity loadEntity(NbtCompound nbtCompound, World world, WorldChunk worldChunk) {
         Entity entity = createEntity(nbtCompound, world);
         if (entity == null) {
@@ -360,6 +363,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         return entity;
     }
 
+    @Nullable
     public static Entity loadEntity(NbtCompound nbtCompound, World world, double d, double e, double f, boolean bl) {
         Entity entity = createEntity(nbtCompound, world);
         if (entity == null) {
@@ -385,6 +389,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         return entity;
     }
 
+    @Nullable
     protected static Entity createEntity(NbtCompound nbtCompound, World world) {
         try {
             return Entities.create(nbtCompound, world);
@@ -401,6 +406,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
     }
 
+    @Nullable
     public static Entity loadEntity(NbtCompound nbtCompound, World world, boolean bl) {
         Entity entity = createEntity(nbtCompound, world);
         if (entity == null) {

@@ -2,6 +2,7 @@ package net.minecraft.enchantment;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
@@ -19,6 +20,7 @@ public abstract class Enchantment {
     public EnchantmentCategory category;
     protected String key;
 
+    @Nullable
     public static Enchantment byId(int i) {
         return REGISTRY.get(i);
     }
@@ -27,6 +29,7 @@ public abstract class Enchantment {
         return REGISTRY.getId(enchantment);
     }
 
+    @Nullable
     public static Enchantment byKey(String string) {
         return REGISTRY.get(new Identifier(string));
     }
@@ -37,6 +40,7 @@ public abstract class Enchantment {
         this.slots = equipmentSlots;
     }
 
+    @Nullable
     public Iterable<ItemStack> getEquipment(LivingEntity livingEntity) {
         List<ItemStack> list = Lists.newArrayList();
 

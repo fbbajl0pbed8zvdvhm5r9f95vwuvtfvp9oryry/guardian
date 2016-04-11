@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CommandBlock;
@@ -282,7 +283,7 @@ public class ServerPlayerInteractionManager {
     public InteractionResult useBlock(
         PlayerEntity playerEntity,
         World world,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         InteractionHand interactionHand,
         BlockPos blockPos,
         Direction direction,

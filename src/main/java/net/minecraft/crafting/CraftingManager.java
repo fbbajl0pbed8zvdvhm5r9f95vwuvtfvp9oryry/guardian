@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PlanksBlock;
@@ -443,6 +444,7 @@ public class CraftingManager {
         this.recipes.add(recipe);
     }
 
+    @Nullable
     public ItemStack getResult(CraftingInventory craftingInventory, World world) {
         for (Recipe recipe : this.recipes) {
             if (recipe.matches(craftingInventory, world)) {

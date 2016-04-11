@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob;
 
 import com.google.common.base.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -63,7 +64,7 @@ public class IronGolemEntity extends GolemEntity {
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, new Predicate<MobEntity>() {
-            public boolean apply(MobEntity mobEntity) {
+            public boolean apply(@Nullable MobEntity mobEntity) {
                 return mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.apply(mobEntity) && !(mobEntity instanceof CreeperEntity);
             }
         }));
@@ -222,6 +223,7 @@ public class IronGolemEntity extends GolemEntity {
         this.playSound(SoundEvents.ENTITY_IRONGOLEM_STEP, 1.0F, 1.0F);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.IRON_GOLEM;

@@ -8,6 +8,7 @@ import com.google.common.base.Predicates;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -48,7 +49,8 @@ public class SinglePropertyCondition implements Condition {
             predicate = this.ofValue(property, string);
         } else {
             predicate = Predicates.or(Iterables.transform(list, new Function<String, Predicate<BlockState>>() {
-                public Predicate<BlockState> apply(String string) {
+                @Nullable
+                public Predicate<BlockState> apply(@Nullable String string) {
                     return SinglePropertyCondition.this.ofValue(property, string);
                 }
             }));
@@ -63,7 +65,7 @@ public class SinglePropertyCondition implements Condition {
             throw new RuntimeException(this.toString() + ": has an unknown value: " + this.value);
         } else {
             return new Predicate<BlockState>() {
-                public boolean apply(BlockState blockState) {
+                public boolean apply(@Nullable BlockState blockState) {
                     return blockState != null && blockState.get(property).equals(optional.get());
                 }
             };

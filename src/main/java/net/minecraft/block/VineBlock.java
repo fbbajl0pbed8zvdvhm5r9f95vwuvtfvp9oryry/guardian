@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -42,6 +43,7 @@ public class VineBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -255,6 +257,7 @@ public class VineBlock extends Block {
         return direction.getAxis().isHorizontal() ? blockState.set(getPropertyForDirection(direction.getOpposite()), true) : blockState;
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
@@ -267,7 +270,7 @@ public class VineBlock extends Block {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
     ) {
         if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.blockMined(this));

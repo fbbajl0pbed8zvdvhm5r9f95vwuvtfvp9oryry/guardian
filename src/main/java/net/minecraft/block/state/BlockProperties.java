@@ -1,6 +1,7 @@
 package net.minecraft.block.state;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockMirror;
@@ -79,9 +80,10 @@ public interface BlockProperties {
     @Environment(EnvType.CLIENT)
     boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction);
 
+    @Nullable
     Box getCollisionShape(World world, BlockPos blockPos);
 
-    void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, Entity entity);
+    void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity);
 
     Box getShape(WorldView worldView, BlockPos blockPos);
 

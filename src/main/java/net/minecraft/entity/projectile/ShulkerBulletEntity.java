@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -28,13 +29,16 @@ import net.minecraft.world.World;
 public class ShulkerBulletEntity extends Entity {
     private LivingEntity owner;
     private Entity target;
+    @Nullable
     private Direction direction;
     private int steps;
     private double targetXDelta;
     private double targetYDelta;
     private double targetZDelta;
+    @Nullable
     private UUID ownerUuid;
     private BlockPos ownerPos;
+    @Nullable
     private UUID targetUuid;
     private BlockPos targetPos;
 
@@ -128,11 +132,11 @@ public class ShulkerBulletEntity extends Entity {
     protected void registerSyncedData() {
     }
 
-    private void setDirection(Direction direction) {
+    private void setDirection(@Nullable Direction direction) {
         this.direction = direction;
     }
 
-    private void chooseDirectionAxis(Direction.Axis axis) {
+    private void chooseDirectionAxis(@Nullable Direction.Axis axis) {
         double d = 0.5;
         BlockPos blockPos;
         if (this.target == null) {

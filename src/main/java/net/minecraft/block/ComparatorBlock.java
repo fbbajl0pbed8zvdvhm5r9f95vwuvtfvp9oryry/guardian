@@ -3,6 +3,7 @@ package net.minecraft.block;
 import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
@@ -44,6 +45,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         return I18n.translate("item.comparator.name");
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.COMPARATOR;
@@ -132,12 +134,13 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         return i;
     }
 
+    @Nullable
     private ItemFrameEntity getItemFrame(World world, final Direction direction, BlockPos blockPos) {
         List<ItemFrameEntity> list = world.getEntitiesOfType(
             ItemFrameEntity.class,
             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
             new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
+                public boolean apply(@Nullable Entity entity) {
                     return entity != null && entity.getHorizontalFacing() == direction;
                 }
             }
@@ -152,7 +155,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
@@ -84,6 +85,7 @@ public class StructureBlockEntity extends BlockEntity {
         this.ignoreEntities = nbtCompound.getBoolean("ignoreEntities");
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -163,7 +165,7 @@ public class StructureBlockEntity extends BlockEntity {
         Iterable<StructureBlockEntity> iterable = Iterables.filter(
             list,
             new Predicate<StructureBlockEntity>() {
-                public boolean apply(StructureBlockEntity structureBlockEntity) {
+                public boolean apply(@Nullable StructureBlockEntity structureBlockEntity) {
                     return structureBlockEntity.mode == StructureBlockEntity.Mode.CORNER
                         && StructureBlockEntity.this.structureName.equals(structureBlockEntity.structureName);
                 }

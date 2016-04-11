@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.TargetFinder;
@@ -13,7 +14,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal<T extends Entity> extends Goal {
     private final Predicate<Entity> entityFilter = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity);
         }
     };

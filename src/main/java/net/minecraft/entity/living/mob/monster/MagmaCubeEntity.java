@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -62,6 +63,7 @@ public class MagmaCubeEntity extends SlimeEntity {
         return new MagmaCubeEntity(this.world);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return !this.isTiny() ? BuiltInLootTables.MAGMA_CUBE : BuiltInLootTables.EMPTY;

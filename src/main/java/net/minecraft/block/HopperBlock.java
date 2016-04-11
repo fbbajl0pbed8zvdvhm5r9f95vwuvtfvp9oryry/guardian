@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -31,7 +32,7 @@ import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
-        public boolean apply(Direction direction) {
+        public boolean apply(@Nullable Direction direction) {
             return direction != Direction.UP;
         }
     });
@@ -54,7 +55,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         addCollision(blockPos, box, list, DOWN_SHAPE);
         addCollision(blockPos, box, list, WEST_SHAPE);
         addCollision(blockPos, box, list, EAST_SHAPE);
@@ -105,7 +106,7 @@ public class HopperBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

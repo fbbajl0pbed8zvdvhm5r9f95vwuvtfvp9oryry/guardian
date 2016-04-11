@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.spawner.MobSpawnerEntry;
@@ -55,6 +56,7 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         this.spawner.tick();
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();

@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -84,6 +85,7 @@ public class NbtCompound extends NbtElement {
         this.putLong(string + "Least", uUID.getLeastSignificantBits());
     }
 
+    @Nullable
     public UUID getUuid(String string) {
         return new UUID(this.getLong(string + "Most"), this.getLong(string + "Least"));
     }

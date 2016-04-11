@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
@@ -107,7 +108,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public void saveData(WorldData worldData, NbtCompound nbtCompound) {
+    public void saveData(WorldData worldData, @Nullable NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = worldData.toNbt(nbtCompound);
         NbtCompound nbtCompound3 = new NbtCompound();
         nbtCompound3.put("Data", nbtCompound2);

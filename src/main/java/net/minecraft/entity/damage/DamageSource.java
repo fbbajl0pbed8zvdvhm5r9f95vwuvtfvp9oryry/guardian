@@ -1,5 +1,6 @@
 package net.minecraft.entity.damage;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -52,21 +53,21 @@ public class DamageSource {
         return new EntityDamageSource("player", playerEntity);
     }
 
-    public static DamageSource arrow(AbstractArrowEntity abstractArrowEntity, Entity entity) {
+    public static DamageSource arrow(AbstractArrowEntity abstractArrowEntity, @Nullable Entity entity) {
         return new ProjectileDamageSource("arrow", abstractArrowEntity, entity).setProjectile();
     }
 
-    public static DamageSource fireball(ProjectileEntity projectileEntity, Entity entity) {
+    public static DamageSource fireball(ProjectileEntity projectileEntity, @Nullable Entity entity) {
         return entity == null
             ? new ProjectileDamageSource("onFire", projectileEntity, projectileEntity).setFire().setProjectile()
             : new ProjectileDamageSource("fireball", projectileEntity, entity).setFire().setProjectile();
     }
 
-    public static DamageSource thrown(Entity entity, Entity entity2) {
+    public static DamageSource thrown(Entity entity, @Nullable Entity entity2) {
         return new ProjectileDamageSource("thrown", entity, entity2).setProjectile();
     }
 
-    public static DamageSource magic(Entity entity, Entity entity2) {
+    public static DamageSource magic(Entity entity, @Nullable Entity entity2) {
         return new ProjectileDamageSource("indirectMagic", entity, entity2).setBypassesArmor().isMagic();
     }
 
@@ -74,13 +75,13 @@ public class DamageSource {
         return new EntityDamageSource("thorns", entity).setThorns().isMagic();
     }
 
-    public static DamageSource explosion(Explosion explosion) {
+    public static DamageSource explosion(@Nullable Explosion explosion) {
         return explosion != null && explosion.getSource() != null
             ? new EntityDamageSource("explosion.player", explosion.getSource()).setScaledWithDifficulty().setExplosive()
             : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
     }
 
-    public static DamageSource explosion(LivingEntity livingEntity) {
+    public static DamageSource explosion(@Nullable LivingEntity livingEntity) {
         return livingEntity != null
             ? new EntityDamageSource("explosion.player", livingEntity).setScaledWithDifficulty().setExplosive()
             : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
@@ -124,10 +125,12 @@ public class DamageSource {
         this.name = string;
     }
 
+    @Nullable
     public Entity getSource() {
         return this.getAttacker();
     }
 
+    @Nullable
     public Entity getAttacker() {
         return null;
     }
@@ -194,6 +197,7 @@ public class DamageSource {
         return entity instanceof PlayerEntity && ((PlayerEntity)entity).abilities.creativeMode;
     }
 
+    @Nullable
     public Vec3d getPos() {
         return null;
     }

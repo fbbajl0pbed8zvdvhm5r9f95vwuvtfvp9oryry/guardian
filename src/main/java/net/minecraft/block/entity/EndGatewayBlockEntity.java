@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -89,6 +90,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
         return this.teleportCooldown > 0;
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -201,6 +203,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
         return world.getChunkAt(MathHelper.floor(vec3d.x / 16.0), MathHelper.floor(vec3d.z / 16.0));
     }
 
+    @Nullable
     private static BlockPos findValidExitPos(WorldChunk worldChunk) {
         BlockPos blockPos = new BlockPos(worldChunk.chunkX * 16, 30, worldChunk.chunkZ * 16);
         int i = worldChunk.getHighestSectionOffset() + 16 - 1;

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -42,7 +43,8 @@ import net.minecraft.world.WorldView;
 public class StateDefinition {
     private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
     private static final Function<Property<?>, String> PROPERTY_TO_STRING = new Function<Property<?>, String>() {
-        public String apply(Property<?> property) {
+        @Nullable
+        public String apply(@Nullable Property<?> property) {
             return property == null ? "<NULL>" : property.getName();
         }
     };
@@ -127,6 +129,7 @@ public class StateDefinition {
             .toString();
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public Property<?> getProperty(String string) {
         return this.properties.get(string);
@@ -355,13 +358,14 @@ public class StateDefinition {
             return this.block.shouldRenderFace(this, worldView, blockPos, direction);
         }
 
+        @Nullable
         @Override
         public Box getCollisionShape(World world, BlockPos blockPos) {
             return this.block.getCollisionShape(this, world, blockPos);
         }
 
         @Override
-        public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
             this.block.addCollisions(this, world, blockPos, box, list, entity);
         }
 

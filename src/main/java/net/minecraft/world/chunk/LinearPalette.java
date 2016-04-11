@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -36,6 +37,7 @@ public class LinearPalette implements Palette {
         }
     }
 
+    @Nullable
     @Override
     public BlockState valueFor(int i) {
         return i >= 0 && i < this.size ? this.values[i] : null;

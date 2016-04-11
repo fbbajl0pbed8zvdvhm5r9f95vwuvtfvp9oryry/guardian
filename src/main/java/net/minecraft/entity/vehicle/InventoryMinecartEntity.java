@@ -1,6 +1,7 @@
 package net.minecraft.entity.vehicle;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -42,18 +43,21 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         }
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         this.generateInventoryLoot(null);
         return this.items[i];
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         this.generateInventoryLoot(null);
         return InventoryHelper.split(this.items, i, j);
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         this.generateInventoryLoot(null);
@@ -67,7 +71,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.generateInventoryLoot(null);
         this.items[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
@@ -102,6 +106,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         return 64;
     }
 
+    @Nullable
     @Override
     public Entity changeDimension(int i) {
         this.dropContents = false;
@@ -167,7 +172,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (!this.world.isClient) {
             playerEntity.openChestMenu(this);
         }
@@ -216,7 +221,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         return InventoryLock.NONE;
     }
 
-    public void generateInventoryLoot(PlayerEntity playerEntity) {
+    public void generateInventoryLoot(@Nullable PlayerEntity playerEntity) {
         if (this.lootTableId != null) {
             LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
             this.lootTableId = null;

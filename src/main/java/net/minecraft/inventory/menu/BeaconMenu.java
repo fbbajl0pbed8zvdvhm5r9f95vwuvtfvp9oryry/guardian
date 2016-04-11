@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -61,6 +62,7 @@ public class BeaconMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;
@@ -112,7 +114,7 @@ public class BeaconMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(ItemStack itemStack) {
+        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
             return itemStack == null
                 ? false
                 : itemStack.getItem() == Items.EMERALD

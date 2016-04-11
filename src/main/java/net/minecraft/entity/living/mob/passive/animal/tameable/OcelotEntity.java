@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -119,6 +120,7 @@ public class OcelotEntity extends TameableEntity {
         this.setCatVariant(nbtCompound.getInt("CatType"));
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         if (this.isTamed()) {
@@ -165,13 +167,14 @@ public class OcelotEntity extends TameableEntity {
         return super.takeDamage(damageSource, f);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.OCELOT;
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (this.isTamed()) {
             if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
@@ -216,7 +219,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         return itemStack != null && itemStack.getItem() == Items.FISH;
     }
 
@@ -297,8 +300,9 @@ public class OcelotEntity extends TameableEntity {
         }
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         if (this.world.random.nextInt(7) == 0) {
             for (int i = 0; i < 2; i++) {

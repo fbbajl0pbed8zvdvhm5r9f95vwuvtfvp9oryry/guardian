@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.util.math.BlockPos;
@@ -72,7 +73,7 @@ public class EndPillarFeature extends Feature {
         return true;
     }
 
-    public void setCrystalBeamTarget(BlockPos blockPos) {
+    public void setCrystalBeamTarget(@Nullable BlockPos blockPos) {
         this.crystalBeamTarget = blockPos;
     }
 

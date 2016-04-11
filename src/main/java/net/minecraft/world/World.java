@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -148,6 +149,7 @@ public abstract class World implements WorldView {
         this.data.setInitialized(true);
     }
 
+    @Nullable
     public MinecraftServer getServer() {
         return null;
     }
@@ -503,6 +505,7 @@ public abstract class World implements WorldView {
         return new BlockPos(blockPos.getX(), j, blockPos.getZ());
     }
 
+    @Deprecated
     public int getLowestHeight(int i, int j) {
         if (i >= -30000000 && j >= -30000000 && i < 30000000 && j < 30000000) {
             if (!this.isChunkLoadedAt(i >> 4, j >> 4, true)) {
@@ -626,14 +629,17 @@ public abstract class World implements WorldView {
         return this.ambientDarkness < 4;
     }
 
+    @Nullable
     public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2) {
         return this.rayTrace(vec3d, vec3d2, false, false, false);
     }
 
+    @Nullable
     public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, boolean bl) {
         return this.rayTrace(vec3d, vec3d2, bl, false, false);
     }
 
+    @Nullable
     public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, boolean bl, boolean bl2, boolean bl3) {
         if (Double.isNaN(vec3d.x) || Double.isNaN(vec3d.y) || Double.isNaN(vec3d.z)) {
             return null;
@@ -764,11 +770,13 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void playSound(PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+    public void playSound(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
         this.playSound(playerEntity, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, soundCategory, f, g);
     }
 
-    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h) {
+    public void playSound(
+        @Nullable PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h
+    ) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
             this.eventListeners.get(i).playSound(playerEntity, soundEvent, soundCategory, d, e, f, g, h);
         }
@@ -777,7 +785,7 @@ public abstract class World implements WorldView {
     public void playSound(double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h, boolean bl) {
     }
 
-    public void playGlobalSound(BlockPos blockPos, SoundEvent soundEvent) {
+    public void playGlobalSound(BlockPos blockPos, @Nullable SoundEvent soundEvent) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
             this.eventListeners.get(i).playGlobalSound(soundEvent, blockPos);
         }
@@ -887,7 +895,7 @@ public abstract class World implements WorldView {
         this.eventListeners.remove(worldEventListener);
     }
 
-    public List<Box> getCollisions(Entity entity, Box box) {
+    public List<Box> getCollisions(@Nullable Entity entity, Box box) {
         List<Box> list = Lists.newArrayList();
         int i = MathHelper.floor(box.minX) - 1;
         int j = MathHelper.ceil(box.maxX) + 1;
@@ -1463,7 +1471,7 @@ public abstract class World implements WorldView {
         return this.isUnobstructed(box, null);
     }
 
-    public boolean isUnobstructed(Box box, Entity entity) {
+    public boolean isUnobstructed(Box box, @Nullable Entity entity) {
         List<Entity> list = this.getEntities(null, box);
 
         for (int i = 0; i < list.size(); i++) {
@@ -1655,11 +1663,11 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public Explosion explode(Entity entity, double d, double e, double f, float g, boolean bl) {
+    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl) {
         return this.explode(entity, d, e, f, g, false, bl);
     }
 
-    public Explosion explode(Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
+    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
         Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
         explosion.damageEntities();
         explosion.damageBlocks(true);
@@ -1697,7 +1705,7 @@ public abstract class World implements WorldView {
         }
     }
 
-    public boolean extinguishFire(PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {
+    public boolean extinguishFire(@Nullable PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {
         blockPos = blockPos.offset(direction);
         if (this.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
             this.doEvent(playerEntity, 1009, blockPos, 0);
@@ -1718,6 +1726,7 @@ public abstract class World implements WorldView {
         return this.chunkSource.getDebugInfo();
     }
 
+    @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         if (!this.contains(blockPos)) {
@@ -1752,7 +1761,7 @@ public abstract class World implements WorldView {
         return blockEntity;
     }
 
-    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
+    public void setBlockEntity(BlockPos blockPos, @Nullable BlockEntity blockEntity) {
         if (blockEntity != null && !blockEntity.isRemoved()) {
             if (this.isTickingBlockEntities) {
                 blockEntity.setPos(blockPos);
@@ -2133,19 +2142,21 @@ public abstract class World implements WorldView {
         return false;
     }
 
+    @Nullable
     public List<ScheduledTick> getScheduledTicks(WorldChunk worldChunk, boolean bl) {
         return null;
     }
 
+    @Nullable
     public List<ScheduledTick> getScheduledTicks(StructureBox structureBox, boolean bl) {
         return null;
     }
 
-    public List<Entity> getEntities(Entity entity, Box box) {
+    public List<Entity> getEntities(@Nullable Entity entity, Box box) {
         return this.getEntities(entity, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    public List<Entity> getEntities(Entity entity, Box box, Predicate<? super Entity> predicate) {
+    public List<Entity> getEntities(@Nullable Entity entity, Box box, @Nullable Predicate<? super Entity> predicate) {
         List<Entity> list = Lists.newArrayList();
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
         int j = MathHelper.floor((box.maxX + 2.0) / 16.0);
@@ -2191,7 +2202,7 @@ public abstract class World implements WorldView {
         return this.getEntitiesOfType(class_, box, EntityFilter.NOT_SPECTATOR);
     }
 
-    public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> class_, Box box, Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> class_, Box box, @Nullable Predicate<? super T> predicate) {
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
         int j = MathHelper.ceil((box.maxX + 2.0) / 16.0);
         int k = MathHelper.floor((box.minZ - 2.0) / 16.0);
@@ -2209,6 +2220,7 @@ public abstract class World implements WorldView {
         return list;
     }
 
+    @Nullable
     public <T extends Entity> T getNearestEntity(Class<? extends T> class_, Box box, T entity) {
         List<T> list = this.getEntitiesOfType(class_, box);
         T entity2 = null;
@@ -2228,6 +2240,7 @@ public abstract class World implements WorldView {
         return entity2;
     }
 
+    @Nullable
     public Entity getEntity(int i) {
         return this.entitiesById.get(i);
     }
@@ -2267,7 +2280,7 @@ public abstract class World implements WorldView {
         this.entitiesToRemove.addAll(collection);
     }
 
-    public boolean canPlace(Block block, BlockPos blockPos, boolean bl, Direction direction, Entity entity, ItemStack itemStack) {
+    public boolean canPlace(Block block, BlockPos blockPos, boolean bl, Direction direction, @Nullable Entity entity, @Nullable ItemStack itemStack) {
         BlockState blockState = this.getBlockState(blockPos);
         Box box = bl ? null : block.defaultState().getCollisionShape(this, blockPos);
         if (box != Block.EMPTY_BLOCK_SHAPE && !this.isUnobstructed(box.move(blockPos), entity)) {
@@ -2368,14 +2381,17 @@ public abstract class World implements WorldView {
         return i;
     }
 
+    @Nullable
     public PlayerEntity getNearestPlayer(Entity entity, double d) {
         return this.getNearestPlayer(entity.x, entity.y, entity.z, d, false);
     }
 
+    @Nullable
     public PlayerEntity getNearestNonCreativePlayer(Entity entity, double d) {
         return this.getNearestPlayer(entity.x, entity.y, entity.z, d, true);
     }
 
+    @Nullable
     public PlayerEntity getNearestPlayer(double d, double e, double f, double g, boolean bl) {
         double h = -1.0;
         PlayerEntity playerEntity = null;
@@ -2408,16 +2424,19 @@ public abstract class World implements WorldView {
         return false;
     }
 
+    @Nullable
     public PlayerEntity getNearestPlayer(Entity entity, double d, double e) {
         return this.getNearestPlayer(entity.x, entity.y, entity.z, d, e, null, null);
     }
 
+    @Nullable
     public PlayerEntity getNearestPlayer(BlockPos blockPos, double d, double e) {
         return this.getNearestPlayer(blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, d, e, null, null);
     }
 
+    @Nullable
     public PlayerEntity getNearestPlayer(
-        double d, double e, double f, double g, double h, Function<PlayerEntity, Double> function, Predicate<PlayerEntity> predicate
+        double d, double e, double f, double g, double h, @Nullable Function<PlayerEntity, Double> function, @Nullable Predicate<PlayerEntity> predicate
     ) {
         double i = -1.0;
         PlayerEntity playerEntity = null;
@@ -2457,6 +2476,7 @@ public abstract class World implements WorldView {
         return playerEntity;
     }
 
+    @Nullable
     public PlayerEntity getPlayer(String string) {
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity = this.players.get(i);
@@ -2468,6 +2488,7 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Nullable
     public PlayerEntity getPlayer(UUID uUID) {
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity = this.players.get(i);
@@ -2618,6 +2639,7 @@ public abstract class World implements WorldView {
         return biome.isHumid();
     }
 
+    @Nullable
     public SavedDataStorage getSavedDataStorage() {
         return this.savedDataStorage;
     }
@@ -2626,6 +2648,7 @@ public abstract class World implements WorldView {
         this.savedDataStorage.set(string, savedData);
     }
 
+    @Nullable
     public SavedData loadSavedData(Class<? extends SavedData> class_, String string) {
         return this.savedDataStorage.load(class_, string);
     }
@@ -2644,7 +2667,7 @@ public abstract class World implements WorldView {
         this.doEvent(null, i, blockPos, j);
     }
 
-    public void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+    public void doEvent(@Nullable PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
         try {
             for (int k = 0; k < this.eventListeners.size(); k++) {
                 this.eventListeners.get(k).doEvent(playerEntity, i, blockPos, j);
@@ -2728,7 +2751,7 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
+    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
     }
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {

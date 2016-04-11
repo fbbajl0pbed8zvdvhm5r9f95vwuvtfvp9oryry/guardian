@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.ambient;
 
 import java.util.Calendar;
+import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -43,6 +44,7 @@ public class BatEntity extends AmbientMobEntity {
         return super.getSoundPitch() * 0.95F;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return this.isRoosting() && this.random.nextInt(4) != 0 ? null : SoundEvents.ENTITY_BAT_AMBIENT;
@@ -219,6 +221,7 @@ public class BatEntity extends AmbientMobEntity {
         return this.height / 2.0F;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.BAT;

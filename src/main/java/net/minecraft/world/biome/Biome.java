@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -78,6 +79,7 @@ public abstract class Biome {
     private final int waterFogColor;
     private final boolean snowy;
     private final boolean rainy;
+    @Nullable
     private final String parent;
     public BlockState surfaceBlock = Blocks.GRASS.defaultState();
     public BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
@@ -91,10 +93,12 @@ public abstract class Biome {
         return REGISTRY.getId(biome);
     }
 
+    @Nullable
     public static Biome get(int i) {
         return REGISTRY.get(i);
     }
 
+    @Nullable
     public static Biome getMutatedVariant(Biome biome) {
         return MUTATED_BIOMES.get(getId(biome));
     }
@@ -284,6 +288,7 @@ public abstract class Biome {
         }
     }
 
+    @Nullable
     public static Biome byId(int i) {
         return byId(i, null);
     }
@@ -618,6 +623,7 @@ public abstract class Biome {
         private int waterColor = 16777215;
         private boolean snowy;
         private boolean hasRain = true;
+        @Nullable
         private String parent;
 
         public Settings(String string) {

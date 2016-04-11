@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -57,7 +58,7 @@ import net.minecraft.world.World;
 
 public class HorseBaseEntity extends AnimalEntity implements InventoryListener, JumpingMount {
     private static final Predicate<Entity> BREED_FILTER = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
         }
     };
@@ -191,11 +192,12 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         return this.isOldEnoughForBreeding();
     }
 
+    @Nullable
     public UUID getOwnerUuid() {
         return this.syncedData.get(OWNER).orNull();
     }
 
-    public void setOwnerName(UUID uUID) {
+    public void setOwnerName(@Nullable UUID uUID) {
         this.syncedData.set(OWNER, Optional.fromNullable(uUID));
     }
 
@@ -487,6 +489,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         return this.getType().getAmbientSound();
     }
 
+    @Nullable
     protected SoundEvent getAngreType() {
         this.setEating();
         this.updateAnger();
@@ -628,7 +631,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
             return super.interactMob(playerEntity, interactionHand, itemStack);
         }
@@ -781,7 +784,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         return false;
     }
 
@@ -1222,8 +1225,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         return horseBaseEntity2;
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         HorseType horseType = HorseType.HORSE;
         int i = 0;
@@ -1429,7 +1433,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     }
 
     @Override
-    public boolean replaceItem(int i, ItemStack itemStack) {
+    public boolean replaceItem(int i, @Nullable ItemStack itemStack) {
         if (i == 499 && this.getType().hasChest()) {
             if (itemStack == null && this.hasChest()) {
                 this.setHasChest(false);
@@ -1466,6 +1470,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         }
     }
 
+    @Nullable
     @Override
     public Entity getControllingPassenger() {
         return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
@@ -1476,6 +1481,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         return this.getType().isUndead() ? MobType.UNDEAD : MobType.UNDEFINED;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return this.getType().getLootTable();

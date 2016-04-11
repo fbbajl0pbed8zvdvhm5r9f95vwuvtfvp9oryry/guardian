@@ -1,6 +1,7 @@
 package net.minecraft.text;
 
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -20,7 +21,7 @@ public class StringUtils {
         return PATTERN.matcher(string).replaceAll("");
     }
 
-    public static boolean isStringEmpty(String string) {
+    public static boolean isStringEmpty(@Nullable String string) {
         return org.apache.commons.lang3.StringUtils.isEmpty(string);
     }
 }

@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -75,7 +76,7 @@ public class EndermanEntity extends MonsterEntity {
         this.targetSelector.addGoal(1, new EndermanEntity.LookAtPlayerGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, new Predicate<EndermiteEntity>() {
-            public boolean apply(EndermiteEntity endermiteEntity) {
+            public boolean apply(@Nullable EndermiteEntity endermiteEntity) {
                 return endermiteEntity.isPlayerSpawned();
             }
         }));
@@ -91,7 +92,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    public void setAttackTarget(LivingEntity livingEntity) {
+    public void setAttackTarget(@Nullable LivingEntity livingEntity) {
         super.setAttackTarget(livingEntity);
         EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
         if (livingEntity == null) {
@@ -270,15 +271,17 @@ public class EndermanEntity extends MonsterEntity {
         }
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ENDERMAN;
     }
 
-    public void setCarriedBlock(BlockState blockState) {
+    public void setCarriedBlock(@Nullable BlockState blockState) {
         this.syncedData.set(CARRIED_BLOCK, Optional.fromNullable(blockState));
     }
 
+    @Nullable
     public BlockState getCarriedBlock() {
         return this.syncedData.get(CARRIED_BLOCK).orNull();
     }
@@ -345,7 +348,7 @@ public class EndermanEntity extends MonsterEntity {
             this.pendingTarget = this.enderman
                 .world
                 .getNearestPlayer(this.enderman.x, this.enderman.y, this.enderman.z, d, d, null, new Predicate<PlayerEntity>() {
-                    public boolean apply(PlayerEntity playerEntity) {
+                    public boolean apply(@Nullable PlayerEntity playerEntity) {
                         return playerEntity != null && LookAtPlayerGoal.this.enderman.isLookedAtBy(playerEntity);
                     }
                 });

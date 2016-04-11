@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -19,7 +20,7 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public NbtCompound toNbt(NbtCompound nbtCompound) {
+    public NbtCompound toNbt(@Nullable NbtCompound nbtCompound) {
         return this.properties.toNbt(nbtCompound);
     }
 

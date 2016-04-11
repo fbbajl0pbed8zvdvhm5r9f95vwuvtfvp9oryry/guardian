@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
@@ -25,7 +26,9 @@ public class BlockElement {
     public final BlockElementRotation rotation;
     public final boolean shade;
 
-    public BlockElement(Vector3f vector3f, Vector3f vector3f2, Map<Direction, BlockElementFace> map, BlockElementRotation blockElementRotation, boolean bl) {
+    public BlockElement(
+        Vector3f vector3f, Vector3f vector3f2, Map<Direction, BlockElementFace> map, @Nullable BlockElementRotation blockElementRotation, boolean bl
+    ) {
         this.from = vector3f;
         this.to = vector3f2;
         this.faces = map;
@@ -75,6 +78,7 @@ public class BlockElement {
             return new BlockElement(vector3f, vector3f2, map, blockElementRotation, bl);
         }
 
+        @Nullable
         private BlockElementRotation deserializeRotation(JsonObject jsonObject) {
             BlockElementRotation blockElementRotation = null;
             if (jsonObject.has("rotation")) {

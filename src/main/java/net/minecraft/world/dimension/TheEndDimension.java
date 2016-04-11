@@ -1,5 +1,6 @@
 package net.minecraft.world.dimension;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -120,6 +121,7 @@ public class TheEndDimension extends Dimension {
         }
     }
 
+    @Nullable
     public DragonFight getDragonFight() {
         return this.dragonFight;
     }

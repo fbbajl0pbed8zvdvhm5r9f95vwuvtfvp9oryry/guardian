@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
@@ -122,7 +123,7 @@ public abstract class CommandRegistry implements CommandHandler {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String string, BlockPos blockPos) {
+    public List<String> getSuggestions(CommandSource commandSource, String string, @Nullable BlockPos blockPos) {
         String[] strings = string.split(" ", -1);
         String string2 = strings[0];
         if (strings.length == 1) {

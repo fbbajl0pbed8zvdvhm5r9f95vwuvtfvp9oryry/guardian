@@ -1,12 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 
 public class GravelBlock extends FallingBlock {
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         if (i > 3) {

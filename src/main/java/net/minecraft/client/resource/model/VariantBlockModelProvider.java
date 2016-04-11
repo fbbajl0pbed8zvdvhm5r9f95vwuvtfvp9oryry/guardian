@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -18,7 +19,7 @@ public class VariantBlockModelProvider extends AbstractBlockModelProvider {
     private final String variant;
     private final List<Property<?>> unusedProperties;
 
-    private VariantBlockModelProvider(Property<?> property, String string, List<Property<?>> list) {
+    private VariantBlockModelProvider(@Nullable Property<?> property, @Nullable String string, List<Property<?>> list) {
         this.property = property;
         this.variant = string;
         this.unusedProperties = list;

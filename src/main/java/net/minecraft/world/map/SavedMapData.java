@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -181,6 +182,7 @@ public class SavedMapData extends SavedData {
         this.decorations.put(string, new MapDecoration((byte)i, b, c, l));
     }
 
+    @Nullable
     public Packet<?> createUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         SavedMapData.Holder holder = this.holdersByPlayer.get(playerEntity);
         return holder == null ? null : holder.createUpdatePacket(itemStack);

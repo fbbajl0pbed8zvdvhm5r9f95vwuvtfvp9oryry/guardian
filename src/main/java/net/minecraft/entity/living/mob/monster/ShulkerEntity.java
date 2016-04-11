@@ -4,6 +4,7 @@ import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -64,8 +65,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.xpDrop = 5;
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         this.bodyYaw = 180.0F;
         this.lastBodyYaw = 180.0F;
         this.yaw = 180.0F;
@@ -399,6 +401,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return this.getPeekAmount() == 0;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape() {
         return this.isAlive() ? this.getShape() : null;
@@ -408,11 +411,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return this.syncedData.get(ATTACH_FACE);
     }
 
+    @Nullable
     public BlockPos getShulkerPos() {
         return this.syncedData.get(POSITION).orNull();
     }
 
-    public void setShulkerPos(BlockPos blockPos) {
+    public void setShulkerPos(@Nullable BlockPos blockPos) {
         this.syncedData.set(POSITION, Optional.fromNullable(blockPos));
     }
 
@@ -473,6 +477,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return 0.0F;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SHULKER;
@@ -584,7 +589,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     static class TargetOtherTeamGoal extends ActiveTargetGoal<LivingEntity> {
         public TargetOtherTeamGoal(ShulkerEntity shulkerEntity) {
             super(shulkerEntity, LivingEntity.class, 10, true, false, new Predicate<LivingEntity>() {
-                public boolean apply(LivingEntity livingEntity) {
+                public boolean apply(@Nullable LivingEntity livingEntity) {
                     return livingEntity instanceof Monster;
                 }
             });

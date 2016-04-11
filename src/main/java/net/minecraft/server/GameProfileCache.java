@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import org.apache.commons.io.IOUtils;
 
@@ -131,6 +132,7 @@ public class GameProfileCache {
         this.save();
     }
 
+    @Nullable
     public GameProfile get(String string) {
         String string2 = string.toLowerCase(Locale.ROOT);
         GameProfileCache.Entry entry = this.profilesByName.get(string2);
@@ -162,6 +164,7 @@ public class GameProfileCache {
         return list.toArray(new String[list.size()]);
     }
 
+    @Nullable
     public GameProfile get(UUID uUID) {
         GameProfileCache.Entry entry = this.profilesByUuid.get(uUID);
         return entry == null ? null : entry.getProfile();

@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -37,6 +38,7 @@ public class HorseRenderer extends MobRenderer<HorseBaseEntity> {
         return !horseBaseEntity.hasArmor() ? horseBaseEntity.getType().getTexture() : this.getArmoredTextureLocation(horseBaseEntity);
     }
 
+    @Nullable
     private Identifier getArmoredTextureLocation(HorseBaseEntity horseBaseEntity) {
         String string = horseBaseEntity.getBaseTexturePath();
         if (!horseBaseEntity.hasArmoredTexture()) {

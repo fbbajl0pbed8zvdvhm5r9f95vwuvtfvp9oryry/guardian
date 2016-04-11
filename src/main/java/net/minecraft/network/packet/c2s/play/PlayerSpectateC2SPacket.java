@@ -2,6 +2,7 @@ package net.minecraft.network.packet.c2s.play;
 
 import java.io.IOException;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -32,6 +33,7 @@ public class PlayerSpectateC2SPacket implements Packet<ServerPlayPacketHandler> 
         serverPlayPacketHandler.handlePlayerSpectate(this);
     }
 
+    @Nullable
     public Entity getSpectateTarget(ServerWorld serverWorld) {
         return serverWorld.getEntity(this.targetUuid);
     }

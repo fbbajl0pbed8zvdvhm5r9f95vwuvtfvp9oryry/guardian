@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -187,6 +188,7 @@ public class FlatChunkGenerator implements ChunkGenerator {
         return biome.getSpawnEntries(mobCategory);
     }
 
+    @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         if ("Stronghold".equals(string)) {

@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -78,6 +79,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         return world.getBlockState(blockPos.down()).getMaterial().isSolid() ? super.canBePlaced(world, blockPos) : false;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         if (blockState.get(OPEN)) {
@@ -114,7 +116,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

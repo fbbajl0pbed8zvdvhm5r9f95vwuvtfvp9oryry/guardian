@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -21,7 +22,7 @@ public class MooshroomEntity extends CowEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.BOWL && this.getBreedingAge() >= 0 && !playerEntity.abilities.creativeMode) {
             if (--itemStack.size == 0) {
                 playerEntity.setItemInHand(interactionHand, new ItemStack(Items.MUSHROOM_STEW));
@@ -62,6 +63,7 @@ public class MooshroomEntity extends CowEntity {
         return new MooshroomEntity(this.world);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.MUSHROOM_COW;

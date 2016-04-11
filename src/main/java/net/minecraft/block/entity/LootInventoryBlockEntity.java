@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -36,7 +37,7 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         }
     }
 
-    protected void unpackLoot(PlayerEntity playerEntity) {
+    protected void unpackLoot(@Nullable PlayerEntity playerEntity) {
         if (this.lootTableId != null) {
             LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
             this.lootTableId = null;

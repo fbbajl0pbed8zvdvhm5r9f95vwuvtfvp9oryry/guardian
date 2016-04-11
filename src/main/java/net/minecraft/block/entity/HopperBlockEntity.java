@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
@@ -81,18 +82,21 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return this.inventory.length;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         this.unpackLoot(null);
         return this.inventory[i];
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         this.unpackLoot(null);
         return InventoryHelper.split(this.inventory, i, j);
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         this.unpackLoot(null);
@@ -100,7 +104,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.unpackLoot(null);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
@@ -349,7 +353,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return bl;
     }
 
-    public static ItemStack pushItem(Inventory inventory, ItemStack itemStack, Direction direction) {
+    public static ItemStack pushItem(Inventory inventory, ItemStack itemStack, @Nullable Direction direction) {
         if (inventory instanceof SidedInventory && direction != null) {
             SidedInventory sidedInventory = (SidedInventory)inventory;
             int[] is = sidedInventory.getSlots(direction);

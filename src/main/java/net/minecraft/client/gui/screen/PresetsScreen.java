@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -125,11 +126,11 @@ public class PresetsScreen extends Screen {
         addFlatWorldPreset(string, item, 0, biome, null, flatWorldLayers);
     }
 
-    private static void addFlatWorldPreset(String string, Item item, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
+    private static void addFlatWorldPreset(String string, Item item, Biome biome, @Nullable List<String> list, FlatWorldLayer... flatWorldLayers) {
         addFlatWorldPreset(string, item, 0, biome, list, flatWorldLayers);
     }
 
-    private static void addFlatWorldPreset(String string, Item item, int i, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
+    private static void addFlatWorldPreset(String string, Item item, int i, Biome biome, @Nullable List<String> list, FlatWorldLayer... flatWorldLayers) {
         FlatWorldGeneratorSettings flatWorldGeneratorSettings = new FlatWorldGeneratorSettings();
 
         for (int j = flatWorldLayers.length - 1; j >= 0; j--) {

@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.crafting.CraftingManager;
@@ -55,6 +56,7 @@ public class ShieldRecipes {
             return itemStack != null && itemStack2 != null;
         }
 
+        @Nullable
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
             ItemStack itemStack = null;
@@ -87,6 +89,7 @@ public class ShieldRecipes {
             return 2;
         }
 
+        @Nullable
         @Override
         public ItemStack getResult() {
             return null;

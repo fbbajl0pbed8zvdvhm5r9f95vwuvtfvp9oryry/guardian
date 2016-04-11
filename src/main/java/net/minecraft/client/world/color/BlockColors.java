@@ -1,5 +1,6 @@
 package net.minecraft.client.world.color;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -28,7 +29,7 @@ public class BlockColors {
         blockColors.register(
             new BlockColor() {
                 @Override
-                public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+                public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                     DoublePlantBlock.Variant variant = blockState.get(DoublePlantBlock.VARIANT);
                     return worldView == null || blockPos == null || variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN
                         ? -1
@@ -39,7 +40,7 @@ public class BlockColors {
         );
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 if (worldView != null && blockPos != null) {
                     BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
                     if (blockEntity instanceof FlowerPotBlockEntity) {
@@ -58,13 +59,13 @@ public class BlockColors {
         }, Blocks.FLOWER_POT);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? BiomeColors.getGrassColor(worldView, blockPos) : GrassColors.getColor(0.5, 1.0);
             }
         }, Blocks.GRASS);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 PlanksBlock.Variant variant = blockState.get(LeavesBlock.VARIANT);
                 if (variant == PlanksBlock.Variant.SPRUCE) {
                     return FoliageColors.getSpruceColor();
@@ -77,31 +78,31 @@ public class BlockColors {
         }, Blocks.LEAVES);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? BiomeColors.getFoliageColor(worldView, blockPos) : FoliageColors.getDefaultColor();
             }
         }, Blocks.LEAVES2);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? BiomeColors.getWaterFogColor(worldView, blockPos) : -1;
             }
         }, Blocks.WATER, Blocks.FLOWING_WATER);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return RedstoneWireBlock.getColorForPower(blockState.get(RedstoneWireBlock.POWER));
             }
         }, Blocks.REDSTONE_WIRE);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? BiomeColors.getGrassColor(worldView, blockPos) : -1;
             }
         }, Blocks.REEDS);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 int j = blockState.get(StemBlock.AGE);
                 int k = j * 32;
                 int l = 255 - j * 8;
@@ -111,7 +112,7 @@ public class BlockColors {
         }, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 if (worldView != null && blockPos != null) {
                     return BiomeColors.getGrassColor(worldView, blockPos);
                 } else {
@@ -121,20 +122,20 @@ public class BlockColors {
         }, Blocks.TALLGRASS);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? BiomeColors.getFoliageColor(worldView, blockPos) : FoliageColors.getDefaultColor();
             }
         }, Blocks.VINE);
         blockColors.register(new BlockColor() {
             @Override
-            public int getColor(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? 2129968 : 7455580;
             }
         }, Blocks.LILY_PAD);
         return blockColors;
     }
 
-    public int get(BlockState blockState, WorldView worldView, BlockPos blockPos, int i) {
+    public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
         BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
         return blockColor == null ? -1 : blockColor.getColor(blockState, worldView, blockPos, i);
     }

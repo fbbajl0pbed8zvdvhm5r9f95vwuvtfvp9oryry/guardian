@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -52,7 +53,7 @@ public class RedstoneOreBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -76,6 +77,7 @@ public class RedstoneOreBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.REDSTONE;
@@ -151,6 +153,7 @@ public class RedstoneOreBlock extends Block {
         return new ItemStack(Blocks.REDSTONE_ORE);
     }
 
+    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Item.byBlock(Blocks.REDSTONE_ORE), 1, this.getDropItemMetadata(blockState));

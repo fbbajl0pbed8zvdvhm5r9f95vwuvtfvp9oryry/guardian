@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -67,6 +68,7 @@ public class PigEntity extends AnimalEntity {
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
+    @Nullable
     @Override
     public Entity getControllingPassenger() {
         return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
@@ -128,7 +130,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (!super.interactMob(playerEntity, interactionHand, itemStack)) {
             if (this.isSaddled() && !this.world.isClient && !this.hasPassengers()) {
                 playerEntity.startRiding(this);
@@ -149,6 +151,7 @@ public class PigEntity extends AnimalEntity {
         }
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PIG;
@@ -254,7 +257,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
     }
 }

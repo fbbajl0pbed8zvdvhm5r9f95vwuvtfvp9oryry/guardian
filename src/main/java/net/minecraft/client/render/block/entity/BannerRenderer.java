@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -65,6 +66,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
         GlStateManager.popMatrix();
     }
 
+    @Nullable
     private Identifier getTexture(BannerBlockEntity bannerBlockEntity) {
         return BannerTextures.BANNER_CACHE.get(bannerBlockEntity.getTexture(), bannerBlockEntity.getPatterns(), bannerBlockEntity.getColors());
     }

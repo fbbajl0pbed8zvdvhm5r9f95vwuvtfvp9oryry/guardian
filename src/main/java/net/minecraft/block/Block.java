@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -90,6 +91,7 @@ public class Block {
         return item instanceof BlockItem ? ((BlockItem)item).getBlock() : null;
     }
 
+    @Nullable
     public static Block byKey(String string) {
         Identifier identifier = new Identifier(string);
         if (REGISTRY.containsKey(identifier)) {
@@ -103,39 +105,48 @@ public class Block {
         }
     }
 
+    @Deprecated
     public boolean isFullBlock(BlockState blockState) {
         return blockState.getMaterial().isSolidBlocking() && blockState.isCube();
     }
 
+    @Deprecated
     public boolean isOpaque(BlockState blockState) {
         return this.opaqueCube;
     }
 
+    @Deprecated
     public int getOpacity(BlockState blockState) {
         return this.opacity;
     }
 
+    @Deprecated
     @Environment(EnvType.CLIENT)
     public boolean isTranslucent(BlockState blockState) {
         return this.isTranslucent;
     }
 
+    @Deprecated
     public int getLight(BlockState blockState) {
         return this.light;
     }
 
+    @Deprecated
     public boolean usesNeighborLight(BlockState blockState) {
         return this.useNeighborLight;
     }
 
+    @Deprecated
     public Material getMaterial(BlockState blockState) {
         return this.material;
     }
 
+    @Deprecated
     public MapColor getMapColor(BlockState blockState) {
         return this.mapColor;
     }
 
+    @Deprecated
     public BlockState getStateFromMetadata(int i) {
         return this.defaultState();
     }
@@ -148,14 +159,17 @@ public class Block {
         }
     }
 
+    @Deprecated
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState;
     }
 
+    @Deprecated
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
         return blockState;
     }
 
+    @Deprecated
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         return blockState;
     }
@@ -194,10 +208,12 @@ public class Block {
         return this;
     }
 
+    @Deprecated
     public boolean blocksAmbientLight(BlockState blockState) {
         return blockState.getMaterial().blocksMovement() && blockState.isCube();
     }
 
+    @Deprecated
     public boolean isSolid(BlockState blockState) {
         return blockState.getMaterial().isSolidBlocking() && blockState.isCube() && !blockState.isSignalSource();
     }
@@ -206,6 +222,7 @@ public class Block {
         return this.material.blocksMovement() && this.defaultState().isCube();
     }
 
+    @Deprecated
     public boolean isCube(BlockState blockState) {
         return true;
     }
@@ -214,6 +231,7 @@ public class Block {
         return !this.material.blocksMovement();
     }
 
+    @Deprecated
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
     }
@@ -236,6 +254,7 @@ public class Block {
         return this;
     }
 
+    @Deprecated
     public float getMiningTime(BlockState blockState, World world, BlockPos blockPos) {
         return this.miningTime;
     }
@@ -253,6 +272,7 @@ public class Block {
         return this.hasBlockEntity;
     }
 
+    @Deprecated
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return FULL_BLOCK_SHAPE;
     }
@@ -261,6 +281,7 @@ public class Block {
         return worldView.getBlockState(blockPos).getMaterial().isSolid();
     }
 
+    @Deprecated
     @Environment(EnvType.CLIENT)
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = worldView.getLightColor(blockPos, blockState.getLight());
@@ -273,6 +294,7 @@ public class Block {
         }
     }
 
+    @Deprecated
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         Box box = blockState.getShape(worldView, blockPos);
@@ -311,16 +333,18 @@ public class Block {
         return !worldView.getBlockState(blockPos.offset(direction)).isSolidRender();
     }
 
+    @Deprecated
     @Environment(EnvType.CLIENT)
     public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
         return blockState.getShape(world, blockPos).move(blockPos);
     }
 
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    @Deprecated
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         addCollision(blockPos, box, list, blockState.getCollisionShape(world, blockPos));
     }
 
-    protected static void addCollision(BlockPos blockPos, Box box, List<Box> list, Box box2) {
+    protected static void addCollision(BlockPos blockPos, Box box, List<Box> list, @Nullable Box box2) {
         if (box2 != EMPTY_BLOCK_SHAPE) {
             Box box3 = box2.move(blockPos);
             if (box.intersects(box3)) {
@@ -329,10 +353,13 @@ public class Block {
         }
     }
 
+    @Deprecated
+    @Nullable
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return blockState.getShape(world, blockPos);
     }
 
+    @Deprecated
     public boolean isSolidRender(BlockState blockState) {
         return true;
     }
@@ -376,10 +403,12 @@ public class Block {
         return 1;
     }
 
+    @Nullable
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(this);
     }
 
+    @Deprecated
     public float getMiningSpeed(BlockState blockState, PlayerEntity playerEntity, World world, BlockPos blockPos) {
         float f = blockState.getMiningSpeed(world, blockPos);
         if (f < 0.0F) {
@@ -440,10 +469,13 @@ public class Block {
         return this.blastResistance / 5.0F;
     }
 
+    @Deprecated
+    @Nullable
     public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         return this.rayTrace(blockPos, vec3d, vec3d2, blockState.getShape(world, blockPos));
     }
 
+    @Nullable
     protected HitResult rayTrace(BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2, Box box) {
         Vec3d vec3d3 = vec3d.subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         Vec3d vec3d4 = vec3d2.subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
@@ -454,7 +486,7 @@ public class Block {
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
     }
 
-    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction, ItemStack itemStack) {
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction, @Nullable ItemStack itemStack) {
         return this.canBePlaced(world, blockPos, direction);
     }
 
@@ -477,7 +509,7 @@ public class Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -500,10 +532,12 @@ public class Block {
         return vec3d;
     }
 
+    @Deprecated
     public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
+    @Deprecated
     public boolean isSignalSource(BlockState blockState) {
         return false;
     }
@@ -511,12 +545,13 @@ public class Block {
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
     }
 
+    @Deprecated
     public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
     ) {
         playerEntity.incrementStat(Stats.blockMined(this));
         playerEntity.addFatigue(0.025F);
@@ -535,6 +570,7 @@ public class Block {
         return this.defaultState().isCube() && !this.hasBlockEntity;
     }
 
+    @Nullable
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
         Item item = Item.byBlock(this);
         if (item == null) {
@@ -586,10 +622,12 @@ public class Block {
         return this;
     }
 
+    @Deprecated
     public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
         return this.material.getPistonMoveBehavior();
     }
 
+    @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
@@ -603,6 +641,7 @@ public class Block {
         entity.velocityY = 0.0;
     }
 
+    @Nullable
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Item.byBlock(this), 1, this.getDropItemMetadata(blockState));
     }
@@ -648,10 +687,12 @@ public class Block {
         }
     }
 
+    @Deprecated
     public boolean isAnalogSignalSource(BlockState blockState) {
         return false;
     }
 
+    @Deprecated
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return 0;
     }

@@ -2,6 +2,7 @@ package net.minecraft.client.command;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -54,6 +55,7 @@ public abstract class CommandSuggestions {
         }
     }
 
+    @Nullable
     public abstract BlockPos getTargetPos();
 
     public void acceptSuggestions(String[] strings) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.village;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -136,6 +137,7 @@ public class VillageSiege {
         return true;
     }
 
+    @Nullable
     private Vec3d findSpawnPos(BlockPos blockPos) {
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);

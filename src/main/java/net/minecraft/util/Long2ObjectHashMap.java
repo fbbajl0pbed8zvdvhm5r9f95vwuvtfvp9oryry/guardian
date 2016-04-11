@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import javax.annotation.Nullable;
 import net.minecraft.util.math.MathHelper;
 
 public class Long2ObjectHashMap<V> {
@@ -27,6 +28,7 @@ public class Long2ObjectHashMap<V> {
         return this.size;
     }
 
+    @Nullable
     public V get(long l) {
         int i = hash(l);
 
@@ -43,6 +45,7 @@ public class Long2ObjectHashMap<V> {
         return this.getNode(l) != null;
     }
 
+    @Nullable
     final Long2ObjectHashMap.Node<V> getNode(long l) {
         int i = hash(l);
 
@@ -106,11 +109,13 @@ public class Long2ObjectHashMap<V> {
         }
     }
 
+    @Nullable
     public V remove(long l) {
         Long2ObjectHashMap.Node<V> node = this.removeNode(l);
         return node == null ? null : node.value;
     }
 
+    @Nullable
     final Long2ObjectHashMap.Node<V> removeNode(long l) {
         int i = hash(l);
         int j = index(i, this.cap);
@@ -137,7 +142,7 @@ public class Long2ObjectHashMap<V> {
         return node2;
     }
 
-    private void insertNode(int i, long l, V object, int j) {
+    private void insertNode(int i, long l, @Nullable V object, int j) {
         Long2ObjectHashMap.Node<V> node = this.nodes[j];
         this.nodes[j] = new Long2ObjectHashMap.Node<>(i, l, object, node);
         if (this.size++ >= this.threshold) {
@@ -151,7 +156,7 @@ public class Long2ObjectHashMap<V> {
         Long2ObjectHashMap.Node<V> next;
         final int hash;
 
-        Node(int i, long l, V object, Long2ObjectHashMap.Node<V> node) {
+        Node(int i, long l, @Nullable V object, Long2ObjectHashMap.Node<V> node) {
             this.value = object;
             this.next = node;
             this.key = l;
@@ -162,6 +167,7 @@ public class Long2ObjectHashMap<V> {
             return this.key;
         }
 
+        @Nullable
         public final V getValue() {
             return this.value;
         }

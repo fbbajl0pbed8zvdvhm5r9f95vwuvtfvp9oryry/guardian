@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -112,6 +113,7 @@ public class SignBlockEntity extends BlockEntity {
         this.commandResults.readNbt(nbtCompound);
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         Text[] texts = new Text[4];

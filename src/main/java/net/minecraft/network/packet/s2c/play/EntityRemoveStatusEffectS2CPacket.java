@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -38,11 +39,13 @@ public class EntityRemoveStatusEffectS2CPacket implements Packet<ClientPlayPacke
         clientPlayPacketHandler.handleEntityRemoveStatusEffect(this);
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public Entity getEntity(World world) {
         return world.getEntity(this.id);
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public StatusEffect getEffect() {
         return this.effect;

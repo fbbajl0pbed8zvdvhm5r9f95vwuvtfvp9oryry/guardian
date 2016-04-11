@@ -5,6 +5,7 @@ import com.google.common.base.Predicate;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
@@ -44,6 +45,7 @@ public class BlockPattern {
         return this.height;
     }
 
+    @Nullable
     private BlockPattern.Match matches(BlockPos blockPos, Direction direction, Direction direction2, LoadingCache<BlockPos, BlockPointer> loadingCache) {
         for (int i = 0; i < this.height; i++) {
             for (int j = 0; j < this.width; j++) {
@@ -58,6 +60,7 @@ public class BlockPattern {
         return new BlockPattern.Match(blockPos, direction, direction2, loadingCache, this.height, this.width, this.depth);
     }
 
+    @Nullable
     public BlockPattern.Match find(World world, BlockPos blockPos) {
         LoadingCache<BlockPos, BlockPointer> loadingCache = createBlockCache(world, false);
         int i = Math.max(Math.max(this.height, this.width), this.depth);

@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
@@ -105,6 +106,7 @@ public class SpiderEntity extends MonsterEntity {
         this.playSound(SoundEvents.ENTITY_SPIDER_STEP, 0.15F, 1.0F);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SPIDER;
@@ -144,8 +146,9 @@ public class SpiderEntity extends MonsterEntity {
         this.syncedData.set(SPIDER_FLAGS, b);
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         if (this.world.random.nextInt(100) == 0) {
             SkeletonEntity skeletonEntity = new SkeletonEntity(this.world);

@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -15,7 +16,7 @@ public class AttachEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     public AttachEntityS2CPacket() {
     }
 
-    public AttachEntityS2CPacket(Entity entity, Entity entity2) {
+    public AttachEntityS2CPacket(Entity entity, @Nullable Entity entity2) {
         this.id = entity.getNetworkId();
         this.leashHolderId = entity2 != null ? entity2.getNetworkId() : -1;
     }

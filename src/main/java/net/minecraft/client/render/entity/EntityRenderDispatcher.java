@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -215,6 +216,7 @@ public class EntityRenderDispatcher {
         return (EntityRenderer<T>)entityRenderer;
     }
 
+    @Nullable
     public <T extends Entity> EntityRenderer<T> getRenderer(Entity entity) {
         if (entity instanceof ClientPlayerEntity) {
             String string = ((ClientPlayerEntity)entity).getModelType();
@@ -411,7 +413,7 @@ public class EntityRenderDispatcher {
         GlStateManager.depthMask(true);
     }
 
-    public void setWorld(World world) {
+    public void setWorld(@Nullable World world) {
         this.world = world;
         if (world == null) {
             this.camera = null;

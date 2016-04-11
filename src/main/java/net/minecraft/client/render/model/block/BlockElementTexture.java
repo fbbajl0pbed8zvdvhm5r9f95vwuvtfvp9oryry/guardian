@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
@@ -16,7 +17,7 @@ public class BlockElementTexture {
     public float[] coordinates;
     public final int rotation;
 
-    public BlockElementTexture(float[] fs, int i) {
+    public BlockElementTexture(@Nullable float[] fs, int i) {
         this.coordinates = fs;
         this.rotation = i;
     }
@@ -71,6 +72,7 @@ public class BlockElementTexture {
             }
         }
 
+        @Nullable
         private float[] deserializeCoordinates(JsonObject jsonObject) {
             if (!jsonObject.has("uv")) {
                 return null;

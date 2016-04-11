@@ -9,6 +9,7 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
@@ -33,7 +34,7 @@ public class ItemOverride {
         return this.model;
     }
 
-    boolean test(ItemStack itemStack, World world, LivingEntity livingEntity) {
+    boolean test(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
         Item item = itemStack.getItem();
 
         for (Entry<Identifier, Float> entry : this.predicates.entrySet()) {

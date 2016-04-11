@@ -6,6 +6,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -15,12 +16,22 @@ public class LootContext {
     private final float luck;
     private final ServerWorld world;
     private final LootTables lootTables;
+    @Nullable
     private final Entity thisEntity;
+    @Nullable
     private final PlayerEntity killerPlayer;
+    @Nullable
     private final DamageSource damageSource;
     private final Set<LootTable> visitedLootTables = Sets.newLinkedHashSet();
 
-    public LootContext(float f, ServerWorld serverWorld, LootTables lootTables, Entity entity, PlayerEntity playerEntity, DamageSource damageSource) {
+    public LootContext(
+        float f,
+        ServerWorld serverWorld,
+        LootTables lootTables,
+        @Nullable Entity entity,
+        @Nullable PlayerEntity playerEntity,
+        @Nullable DamageSource damageSource
+    ) {
         this.luck = f;
         this.world = serverWorld;
         this.lootTables = lootTables;
@@ -29,14 +40,17 @@ public class LootContext {
         this.damageSource = damageSource;
     }
 
+    @Nullable
     public Entity getThis() {
         return this.thisEntity;
     }
 
+    @Nullable
     public Entity getKillerPlayer() {
         return this.killerPlayer;
     }
 
+    @Nullable
     public Entity getKiller() {
         return this.damageSource == null ? null : this.damageSource.getAttacker();
     }
@@ -57,6 +71,7 @@ public class LootContext {
         return this.luck;
     }
 
+    @Nullable
     public Entity getTarget(LootContext.EntityTarget entityTarget) {
         switch (entityTarget) {
             case THIS:

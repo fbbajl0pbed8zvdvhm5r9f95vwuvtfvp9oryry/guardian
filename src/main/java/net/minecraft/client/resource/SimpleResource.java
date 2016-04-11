@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
@@ -56,6 +57,7 @@ public class SimpleResource implements Resource, Closeable {
         return this.metadata != null;
     }
 
+    @Nullable
     @Override
     public <T extends ResourceMetadataSection> T getMetadata(String string) {
         if (!this.hasMetadata()) {

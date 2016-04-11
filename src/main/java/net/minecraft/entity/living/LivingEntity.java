@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -381,7 +382,7 @@ public abstract class LivingEntity extends Entity {
         return this.lastAttackedTime;
     }
 
-    public void setAttacker(LivingEntity livingEntity) {
+    public void setAttacker(@Nullable LivingEntity livingEntity) {
         this.attacker = livingEntity;
         this.lastAttackedTime = this.ticks;
     }
@@ -408,7 +409,7 @@ public abstract class LivingEntity extends Entity {
         return this.farFromPlayerTicks;
     }
 
-    protected void playEquipSound(ItemStack itemStack) {
+    protected void playEquipSound(@Nullable ItemStack itemStack) {
         if (itemStack != null) {
             SoundEvent soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
             Item item = itemStack.getItem();
@@ -591,6 +592,7 @@ public abstract class LivingEntity extends Entity {
         return this.statusEffects.containsKey(statusEffect);
     }
 
+    @Nullable
     public StatusEffectInstance getEffectInstance(StatusEffect statusEffect) {
         return this.statusEffects.get(statusEffect);
     }
@@ -623,7 +625,8 @@ public abstract class LivingEntity extends Entity {
         return this.getMobType() == MobType.UNDEAD;
     }
 
-    public StatusEffectInstance removeEffect(StatusEffect statusEffect) {
+    @Nullable
+    public StatusEffectInstance removeEffect(@Nullable StatusEffect statusEffect) {
         return this.statusEffects.remove(statusEffect);
     }
 
@@ -885,10 +888,12 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    @Nullable
     protected SoundEvent getHurtSound() {
         return SoundEvents.ENTITY_GENERIC_HURT;
     }
 
+    @Nullable
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_GENERIC_DEATH;
     }
@@ -1136,14 +1141,17 @@ public abstract class LivingEntity extends Entity {
         return MobType.UNDEFINED;
     }
 
+    @Nullable
     public ItemStack getItemInMainHand() {
         return this.getEquipment(EquipmentSlot.MAIN_HAND);
     }
 
+    @Nullable
     public ItemStack getItemInOffHand() {
         return this.getEquipment(EquipmentSlot.OFF_HAND);
     }
 
+    @Nullable
     public ItemStack getItemInHand(InteractionHand interactionHand) {
         if (interactionHand == InteractionHand.MAIN_HAND) {
             return this.getEquipment(EquipmentSlot.MAIN_HAND);
@@ -1154,7 +1162,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public void setItemInHand(InteractionHand interactionHand, ItemStack itemStack) {
+    public void setItemInHand(InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (interactionHand == InteractionHand.MAIN_HAND) {
             this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
         } else {
@@ -1169,10 +1177,11 @@ public abstract class LivingEntity extends Entity {
     @Override
     public abstract Iterable<ItemStack> getArmor();
 
+    @Nullable
     public abstract ItemStack getEquipment(EquipmentSlot equipmentSlot);
 
     @Override
-    public abstract void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack);
+    public abstract void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack);
 
     @Override
     public void setSprinting(boolean bl) {
@@ -1954,7 +1963,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected void addItemUseParticles(ItemStack itemStack, int i) {
+    protected void addItemUseParticles(@Nullable ItemStack itemStack, int i) {
         if (itemStack != null && this.isUsingItem()) {
             if (itemStack.getUseAction() == UseAction.DRINK) {
                 this.playSound(SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
@@ -2011,6 +2020,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    @Nullable
     public ItemStack getItemInUse() {
         return this.itemInUse;
     }

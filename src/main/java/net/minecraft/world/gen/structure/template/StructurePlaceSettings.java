@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure.template;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
@@ -19,7 +20,7 @@ public class StructurePlaceSettings {
         this(BlockMirror.NONE, BlockRotation.NONE, false, null, null);
     }
 
-    public StructurePlaceSettings(BlockMirror blockMirror, BlockRotation blockRotation, boolean bl, Block block, StructureBox structureBox) {
+    public StructurePlaceSettings(BlockMirror blockMirror, BlockRotation blockRotation, boolean bl, @Nullable Block block, @Nullable StructureBox structureBox) {
         this.rotation = blockRotation;
         this.mirror = blockMirror;
         this.ignoreEntities = bl;
@@ -86,6 +87,7 @@ public class StructurePlaceSettings {
         return this.ignoredBlock;
     }
 
+    @Nullable
     public StructureBox getBox() {
         if (this.box == null && this.pos != null) {
             this.updateBox();
@@ -102,7 +104,8 @@ public class StructurePlaceSettings {
         this.box = this.findBox(this.pos);
     }
 
-    private StructureBox findBox(ChunkPos chunkPos) {
+    @Nullable
+    private StructureBox findBox(@Nullable ChunkPos chunkPos) {
         if (chunkPos == null) {
             return null;
         }

@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -21,6 +22,7 @@ public class Scoreboard {
     private final Map<String, Team> teamsByMember = Maps.newHashMap();
     private static String[] displayLocations = null;
 
+    @Nullable
     public ScoreboardObjective getObjective(String string) {
         return this.objectivesByName.get(string);
     }
@@ -172,6 +174,7 @@ public class Scoreboard {
         this.displayObjectives[i] = scoreboardObjective;
     }
 
+    @Nullable
     public ScoreboardObjective getDisplayObjective(int i) {
         return this.displayObjectives[i];
     }
@@ -252,6 +255,7 @@ public class Scoreboard {
         return this.teamsByName.values();
     }
 
+    @Nullable
     public Team getTeamOfMember(String string) {
         return this.teamsByMember.get(string);
     }
