@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -19,6 +20,7 @@ public class ShapedRecipe implements Recipe {
         this.result = itemStack;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult() {
         return this.result;
@@ -89,6 +91,7 @@ public class ShapedRecipe implements Recipe {
         return true;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = this.getResult().copy();

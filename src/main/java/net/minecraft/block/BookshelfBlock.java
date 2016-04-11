@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
@@ -18,6 +19,7 @@ public class BookshelfBlock extends Block {
         return 3;
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.BOOK;

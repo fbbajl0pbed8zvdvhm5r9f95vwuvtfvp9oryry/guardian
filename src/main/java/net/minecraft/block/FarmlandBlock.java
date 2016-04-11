@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -34,6 +35,7 @@ public class FarmlandBlock extends Block {
         return SHAPE;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return FULL_BLOCK_SHAPE;
@@ -117,6 +119,7 @@ public class FarmlandBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT), random, i);

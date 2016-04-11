@@ -1,5 +1,6 @@
 package net.minecraft.util.math;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -94,6 +95,7 @@ public class Vec3d {
         return MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }
 
+    @Nullable
     public Vec3d intermediateWithX(Vec3d vec3d, double d) {
         double e = vec3d.x - this.x;
         double f = vec3d.y - this.y;
@@ -106,6 +108,7 @@ public class Vec3d {
         return !(h < 0.0) && !(h > 1.0) ? new Vec3d(this.x + e * h, this.y + f * h, this.z + g * h) : null;
     }
 
+    @Nullable
     public Vec3d intermediateWithY(Vec3d vec3d, double d) {
         double e = vec3d.x - this.x;
         double f = vec3d.y - this.y;
@@ -118,6 +121,7 @@ public class Vec3d {
         return !(h < 0.0) && !(h > 1.0) ? new Vec3d(this.x + e * h, this.y + f * h, this.z + g * h) : null;
     }
 
+    @Nullable
     public Vec3d intermediateWithZ(Vec3d vec3d, double d) {
         double e = vec3d.x - this.x;
         double f = vec3d.y - this.y;

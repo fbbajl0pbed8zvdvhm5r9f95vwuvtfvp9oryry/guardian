@@ -2,6 +2,7 @@ package net.minecraft.potion;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -16,6 +17,7 @@ public class Potion {
     private final String name;
     private final ImmutableList<StatusEffectInstance> effects;
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static Potion get(int i) {
         return REGISTRY.get(i);
@@ -25,6 +27,7 @@ public class Potion {
         return REGISTRY.getId(potion);
     }
 
+    @Nullable
     public static Potion get(String string) {
         return REGISTRY.get(new Identifier(string));
     }
@@ -33,7 +36,7 @@ public class Potion {
         this(null, statusEffectInstances);
     }
 
-    public Potion(String string, StatusEffectInstance... statusEffectInstances) {
+    public Potion(@Nullable String string, StatusEffectInstance... statusEffectInstances) {
         this.name = string;
         this.effects = ImmutableList.copyOf(statusEffectInstances);
     }

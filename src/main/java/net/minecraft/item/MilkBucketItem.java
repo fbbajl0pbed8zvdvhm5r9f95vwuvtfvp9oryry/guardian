@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
@@ -14,6 +15,7 @@ public class MilkBucketItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
+    @Nullable
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         if (livingEntity instanceof PlayerEntity && !((PlayerEntity)livingEntity).abilities.creativeMode) {

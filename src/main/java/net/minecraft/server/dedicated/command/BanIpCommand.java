@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.minecraft.server.IpBanEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
@@ -61,11 +62,11 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
     }
 
-    protected void banIp(MinecraftServer minecraftServer, CommandSource commandSource, String string, String string2) {
+    protected void banIp(MinecraftServer minecraftServer, CommandSource commandSource, String string, @Nullable String string2) {
         IpBanEntry ipBanEntry = new IpBanEntry(string, null, commandSource.getName(), null, string2);
         minecraftServer.getPlayerManager().getIpBans().add(ipBanEntry);
         List<ServerPlayerEntity> list = minecraftServer.getPlayerManager().getAtIp(string);

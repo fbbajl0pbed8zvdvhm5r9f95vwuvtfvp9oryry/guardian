@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Calendar;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -202,6 +203,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         }
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return this.getType() == 1 ? BuiltInLootTables.WITHER_SKELETON : BuiltInLootTables.SKELETON;
@@ -213,8 +215,9 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.BOW));
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
             this.goalSelector.addGoal(4, this.meleeAttackGoal);
@@ -321,7 +324,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
         super.setEquipment(equipmentSlot, itemStack);
         if (!this.world.isClient && equipmentSlot == EquipmentSlot.MAIN_HAND) {
             this.updateAttackType();

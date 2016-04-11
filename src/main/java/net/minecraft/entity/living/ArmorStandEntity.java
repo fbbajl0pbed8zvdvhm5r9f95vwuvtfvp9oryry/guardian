@@ -3,6 +3,7 @@ package net.minecraft.entity.living;
 import com.google.common.base.Predicate;
 import java.util.Arrays;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -50,7 +51,7 @@ public class ArmorStandEntity extends LivingEntity {
     public static final DataAttribute<Rotation> LEFT_LEG_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
     public static final DataAttribute<Rotation> RIGHT_LEG_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
     private static final Predicate<Entity> RIDEABLE_MINECART_FILTER = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity instanceof MinecartEntity && ((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.RIDEABLE;
         }
     };
@@ -105,6 +106,7 @@ public class ArmorStandEntity extends LivingEntity {
         return Arrays.asList(this.armor);
     }
 
+    @Nullable
     @Override
     public ItemStack getEquipment(EquipmentSlot equipmentSlot) {
         ItemStack itemStack = null;
@@ -120,7 +122,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
         switch (equipmentSlot.getType()) {
             case HAND:
                 this.playEquipSound(itemStack);
@@ -133,7 +135,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public boolean replaceItem(int i, ItemStack itemStack) {
+    public boolean replaceItem(int i, @Nullable ItemStack itemStack) {
         EquipmentSlot equipmentSlot;
         if (i == 98) {
             equipmentSlot = EquipmentSlot.MAIN_HAND;
@@ -303,7 +305,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, ItemStack itemStack, InteractionHand interactionHand) {
+    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (this.isMarker()) {
             return InteractionResult.PASS;
         }
@@ -365,7 +367,7 @@ public class ArmorStandEntity extends LivingEntity {
         return (this.getDisabledSlots & 1 << equipmentSlot.getFilter()) != 0;
     }
 
-    private void swapItem(PlayerEntity playerEntity, EquipmentSlot equipmentSlot, ItemStack itemStack, InteractionHand interactionHand) {
+    private void swapItem(PlayerEntity playerEntity, EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         ItemStack itemStack2 = this.getEquipment(equipmentSlot);
         if (itemStack2 == null || (this.getDisabledSlots & 1 << equipmentSlot.getFilter() + 8) == 0) {
             if (itemStack2 != null || (this.getDisabledSlots & 1 << equipmentSlot.getFilter() + 16) == 0) {
@@ -773,11 +775,13 @@ public class ArmorStandEntity extends LivingEntity {
         return SoundEvents.ENTITY_ARMORSTAND_FALL;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getHurtSound() {
         return SoundEvents.ENTITY_ARMORSTAND_HIT;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_ARMORSTAND_BREAK;

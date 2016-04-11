@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
@@ -14,6 +15,7 @@ public class ResultInventory implements Inventory {
         return 1;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return this.items[0];
@@ -34,18 +36,20 @@ public class ResultInventory implements Inventory {
         return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.remove(this.items, 0);
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, 0);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.items[0] = itemStack;
     }
 

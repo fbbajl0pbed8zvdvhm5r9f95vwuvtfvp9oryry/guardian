@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import java.util.List;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -110,7 +111,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.render(bakedModel, i, null);
     }
 
-    private void render(BakedModel bakedModel, int i, ItemStack itemStack) {
+    private void render(BakedModel bakedModel, int i, @Nullable ItemStack itemStack) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
@@ -182,7 +183,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.applyNormal(bufferBuilder, bakedQuad);
     }
 
-    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack) {
+    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, @Nullable ItemStack itemStack) {
         boolean bl = i == -1 && itemStack != null;
         int j = 0;
 
@@ -214,7 +215,7 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    public BakedModel getModel(ItemStack itemStack, World world, LivingEntity livingEntity) {
+    public BakedModel getModel(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
         BakedModel bakedModel = this.modelShaper.getModel(itemStack);
         Item item = itemStack.getItem();
         if (item != null && item.hasProperties()) {
@@ -308,7 +309,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.renderGuiItem(Minecraft.getInstance().player, itemStack, i, j);
     }
 
-    public void renderGuiItem(LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {
+    public void renderGuiItem(@Nullable LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {
         if (itemStack != null && itemStack.getItem() != null) {
             this.zOffset += 50.0F;
 
@@ -348,7 +349,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.renderGuiItemDecorations(textRenderer, itemStack, i, j, null);
     }
 
-    public void renderGuiItemDecorations(TextRenderer textRenderer, ItemStack itemStack, int i, int j, String string) {
+    public void renderGuiItemDecorations(TextRenderer textRenderer, ItemStack itemStack, int i, int j, @Nullable String string) {
         if (itemStack != null) {
             if (itemStack.size != 1 || string != null) {
                 String string2 = string == null ? String.valueOf(itemStack.size) : string;

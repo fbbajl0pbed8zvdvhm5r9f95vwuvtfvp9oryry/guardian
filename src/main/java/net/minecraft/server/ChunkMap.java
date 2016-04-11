@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -21,12 +22,12 @@ import net.minecraft.world.dimension.Dimension;
 
 public class ChunkMap {
     private static final Predicate<ServerPlayerEntity> TICKS_CHUNKS = new Predicate<ServerPlayerEntity>() {
-        public boolean apply(ServerPlayerEntity serverPlayerEntity) {
+        public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity != null && !serverPlayerEntity.isSpectator();
         }
     };
     private static final Predicate<ServerPlayerEntity> GENERATES_CHUNKS = new Predicate<ServerPlayerEntity>() {
-        public boolean apply(ServerPlayerEntity serverPlayerEntity) {
+        public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity != null
                 && (!serverPlayerEntity.isSpectator() || serverPlayerEntity.getServerWorld().getGameRules().getBoolean("spectatorsGenerateChunks"));
         }
@@ -178,6 +179,7 @@ public class ChunkMap {
         return this.chunksByPos.get(l) != null;
     }
 
+    @Nullable
     public ChunkHolder getChunk(int i, int j) {
         return this.chunksByPos.get(chunkPosToLong(i, j));
     }

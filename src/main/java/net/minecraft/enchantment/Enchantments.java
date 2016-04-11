@@ -1,5 +1,6 @@
 package net.minecraft.enchantment;
 
+import javax.annotation.Nullable;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
 
@@ -32,6 +33,7 @@ public class Enchantments {
     public static final Enchantment LURE = getOrThrow("lure");
     public static final Enchantment MENDING = getOrThrow("mending");
 
+    @Nullable
     private static Enchantment getOrThrow(String string) {
         Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(string));
         if (enchantment == null) {

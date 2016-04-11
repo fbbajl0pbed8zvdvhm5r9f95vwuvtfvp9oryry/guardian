@@ -1,5 +1,6 @@
 package net.minecraft.entity.damage;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -27,6 +28,7 @@ public class EntityDamageSource extends DamageSource {
         return this.thorns;
     }
 
+    @Nullable
     @Override
     public Entity getAttacker() {
         return this.source;
@@ -47,6 +49,7 @@ public class EntityDamageSource extends DamageSource {
         return this.source != null && this.source instanceof LivingEntity && !(this.source instanceof PlayerEntity);
     }
 
+    @Nullable
     @Override
     public Vec3d getPos() {
         return new Vec3d(this.source.x, this.source.y, this.source.z);

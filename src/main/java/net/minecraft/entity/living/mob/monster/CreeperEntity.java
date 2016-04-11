@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -186,6 +187,7 @@ public class CreeperEntity extends MonsterEntity {
         return (this.lastFuse + (this.fuse - this.lastFuse) * f) / (this.fuseTime - 2);
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CREEPER;
@@ -206,7 +208,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.FLINT_AND_STEEL) {
             this.world
                 .playSound(

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -15,7 +16,7 @@ import net.minecraft.item.ItemStack;
 public class Log2Block extends AbstractLogBlock {
     public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
         "variant", PlanksBlock.Variant.class, new Predicate<PlanksBlock.Variant>() {
-            public boolean apply(PlanksBlock.Variant variant) {
+            public boolean apply(@Nullable PlanksBlock.Variant variant) {
                 return variant.getId() >= 4;
             }
         }

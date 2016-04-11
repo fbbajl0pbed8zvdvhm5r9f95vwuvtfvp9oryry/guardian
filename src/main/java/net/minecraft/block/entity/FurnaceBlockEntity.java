@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -44,23 +45,26 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         return this.inventory.length;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return this.inventory[i];
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.split(this.inventory, i, j);
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         boolean bl = itemStack != null && itemStack.matchesItem(this.inventory[i]) && ItemStack.matchesNbt(itemStack, this.inventory[i]);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
@@ -198,7 +202,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         }
     }
 
-    public int getTotalCookTime(ItemStack itemStack) {
+    public int getTotalCookTime(@Nullable ItemStack itemStack) {
         return 200;
     }
 

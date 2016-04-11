@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.Goal;
@@ -248,6 +249,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         return this.getSize() == 1 ? Items.SLIME_BALL : null;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return this.getSize() == 1 ? BuiltInLootTables.SLIME : BuiltInLootTables.EMPTY;
@@ -300,8 +302,9 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.velocityDirty = true;
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         int i = this.random.nextInt(3);
         if (i < 2 && this.random.nextFloat() < 0.5F * localDifficulty.getMultiplier()) {
             i++;

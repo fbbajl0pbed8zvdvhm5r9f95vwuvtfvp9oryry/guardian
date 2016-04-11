@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.BlockPos;
@@ -70,6 +71,7 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
         this.target = new Vec3d(vec3d.x, d, vec3d.z);
     }
 
+    @Nullable
     @Override
     public Vec3d getTarget() {
         return this.target;

@@ -1,5 +1,7 @@
 package net.minecraft.util;
 
+import javax.annotation.Nullable;
+
 public class Int2ObjectHashMap<V> {
     private transient Int2ObjectHashMap.Node<V>[] nodes;
     private transient int size;
@@ -20,6 +22,7 @@ public class Int2ObjectHashMap<V> {
         return i & j - 1;
     }
 
+    @Nullable
     public V get(int i) {
         int j = hash(i);
 
@@ -36,6 +39,7 @@ public class Int2ObjectHashMap<V> {
         return this.getNode(i) != null;
     }
 
+    @Nullable
     final Int2ObjectHashMap.Node<V> getNode(int i) {
         int j = hash(i);
 
@@ -98,11 +102,13 @@ public class Int2ObjectHashMap<V> {
         }
     }
 
+    @Nullable
     public V remove(int i) {
         Int2ObjectHashMap.Node<V> node = this.removeNode(i);
         return node == null ? null : node.value;
     }
 
+    @Nullable
     final Int2ObjectHashMap.Node<V> removeNode(int i) {
         int j = hash(i);
         int k = index(j, this.nodes.length);

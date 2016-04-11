@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.FenceBlock;
@@ -69,7 +70,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public void onAttack(Entity entity) {
+    public void onAttack(@Nullable Entity entity) {
         this.playSound(SoundEvents.ENTITY_LEASHKNOT_BREAK, 1.0F, 1.0F);
     }
 
@@ -87,7 +88,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (this.world.isClient) {
             return true;
         }

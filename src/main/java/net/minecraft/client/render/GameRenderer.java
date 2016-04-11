@@ -11,6 +11,7 @@ import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -342,7 +343,7 @@ public class GameRenderer implements ResourceReloadListener {
                         entity,
                         entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(g, g, g),
                         Predicates.and(EntityFilter.NOT_SPECTATOR, new Predicate<Entity>() {
-                            public boolean apply(Entity entity) {
+                            public boolean apply(@Nullable Entity entity) {
                                 return entity != null && entity.hasCollision();
                             }
                         })

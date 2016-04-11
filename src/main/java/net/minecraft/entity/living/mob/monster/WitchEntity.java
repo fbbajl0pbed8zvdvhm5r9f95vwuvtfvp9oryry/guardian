@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -188,6 +189,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         return f;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.WITCH;

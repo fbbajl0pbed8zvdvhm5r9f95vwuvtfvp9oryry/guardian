@@ -2,6 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
@@ -39,6 +40,7 @@ public class DyeArmorRecipe implements Recipe {
         return itemStack != null && !list.isEmpty();
     }
 
+    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = null;
@@ -111,6 +113,7 @@ public class DyeArmorRecipe implements Recipe {
         return 10;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult() {
         return null;

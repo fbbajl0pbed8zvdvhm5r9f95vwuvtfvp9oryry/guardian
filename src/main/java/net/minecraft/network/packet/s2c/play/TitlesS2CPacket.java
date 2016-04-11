@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -26,7 +27,7 @@ public class TitlesS2CPacket implements Packet<ClientPlayPacketHandler> {
         this(TitlesS2CPacket.Type.TIMES, null, i, j, k);
     }
 
-    public TitlesS2CPacket(TitlesS2CPacket.Type type, Text text, int i, int j, int k) {
+    public TitlesS2CPacket(TitlesS2CPacket.Type type, @Nullable Text text, int i, int j, int k) {
         this.type = type;
         this.text = text;
         this.fadeIn = i;

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -63,7 +64,7 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         addCollision(blockPos, box, list, blockState.getShape(world, blockPos));
         addCollision(blockPos, box, list, this.getArmShape(blockState));
     }
@@ -159,6 +160,7 @@ public class PistonHeadBlock extends FacingBlock {
         return true;
     }
 
+    @Nullable
     public static Direction getFacing(int i) {
         int j = i & 7;
         return j > 5 ? null : Direction.byId(j);

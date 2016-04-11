@@ -8,6 +8,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureUtil;
@@ -40,6 +41,7 @@ public class BuiltInResourcePack implements ResourcePack {
         }
     }
 
+    @Nullable
     public InputStream getAsset(Identifier identifier) throws FileNotFoundException {
         File file = this.assets.getFile(identifier);
         return file != null && file.isFile() ? new FileInputStream(file) : null;

@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -118,12 +119,12 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         return 1 + this.world.random.nextInt(3);
     }
 
-    public boolean isBreedingItem(ItemStack itemStack) {
+    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
         return itemStack == null ? false : itemStack.getItem() == Items.WHEAT;
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null) {
             if (this.isBreedingItem(itemStack) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
                 this.eat(playerEntity, itemStack);

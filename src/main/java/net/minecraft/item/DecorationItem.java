@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -48,6 +49,7 @@ public class DecorationItem extends Item {
         }
     }
 
+    @Nullable
     private DecorationEntity place(World world, BlockPos blockPos, Direction direction) {
         if (this.type == PaintingEntity.class) {
             return new PaintingEntity(world, blockPos, direction);

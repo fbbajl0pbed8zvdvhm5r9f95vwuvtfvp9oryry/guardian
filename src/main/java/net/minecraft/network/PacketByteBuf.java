@@ -17,6 +17,7 @@ import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
@@ -105,12 +106,12 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Environment(EnvType.CLIENT)
-    public long[] readLongArray(long[] ls) {
+    public long[] readLongArray(@Nullable long[] ls) {
         return this.readLongArray(ls, this.readableBytes() / 8);
     }
 
     @Environment(EnvType.CLIENT)
-    public long[] readLongArray(long[] ls, int i) {
+    public long[] readLongArray(@Nullable long[] ls, int i) {
         int j = this.readVarInt();
         if (ls == null || ls.length != j) {
             if (j > i) {
@@ -214,7 +215,7 @@ public class PacketByteBuf extends ByteBuf {
         return this;
     }
 
-    public PacketByteBuf writeNbtCompound(NbtCompound nbtCompound) {
+    public PacketByteBuf writeNbtCompound(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound == null) {
             this.writeByte(0);
         } else {
@@ -228,6 +229,7 @@ public class PacketByteBuf extends ByteBuf {
         return this;
     }
 
+    @Nullable
     public NbtCompound readNbtCompound() {
         int i = this.readerIndex();
         byte b = this.readByte();
@@ -244,7 +246,7 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
-    public PacketByteBuf writeItem(ItemStack itemStack) {
+    public PacketByteBuf writeItem(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             this.writeShort(-1);
         } else {
@@ -262,6 +264,7 @@ public class PacketByteBuf extends ByteBuf {
         return this;
     }
 
+    @Nullable
     public ItemStack readItem() {
         ItemStack itemStack = null;
         int i = this.readShort();

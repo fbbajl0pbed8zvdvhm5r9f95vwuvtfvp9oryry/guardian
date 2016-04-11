@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -218,6 +219,7 @@ public class ClientWorld extends World {
         this.entitiesById.put(i, entity);
     }
 
+    @Nullable
     @Override
     public Entity getEntity(int i) {
         return i == this.minecraft.player.getNetworkId() ? this.minecraft.player : super.getEntity(i);
@@ -233,6 +235,7 @@ public class ClientWorld extends World {
         return entity;
     }
 
+    @Deprecated
     public boolean setBlockStateFromPacket(BlockPos blockPos, BlockState blockState) {
         int i = blockPos.getX();
         int j = blockPos.getY();
@@ -370,7 +373,9 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h) {
+    public void playSound(
+        @Nullable PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, SoundCategory soundCategory, float g, float h
+    ) {
         if (playerEntity == this.minecraft.player) {
             this.playSound(d, e, f, soundEvent, soundCategory, g, h, false);
         }
@@ -393,7 +398,7 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
+    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
         this.minecraft.particleManager.add(new FireworksParticles.Starter(this, d, e, f, g, h, i, this.minecraft.particleManager, nbtCompound));
     }
 

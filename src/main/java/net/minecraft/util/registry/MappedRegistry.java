@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,8 +21,9 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
         return Maps.newHashMap();
     }
 
+    @Nullable
     @Override
-    public V get(K object) {
+    public V get(@Nullable K object) {
         return this.entries.get(object);
     }
 
@@ -42,6 +44,7 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
         return Collections.unmodifiableSet(this.entries.keySet());
     }
 
+    @Nullable
     public V getRandom(Random random) {
         if (this.randomCache == null) {
             Collection<?> collection = this.entries.values();

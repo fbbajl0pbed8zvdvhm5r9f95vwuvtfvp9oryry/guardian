@@ -1,5 +1,6 @@
 package net.minecraft.client.sound.instance;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.Sound;
@@ -12,6 +13,7 @@ import net.minecraft.sound.SoundCategory;
 public interface SoundInstance {
     Identifier getLocation();
 
+    @Nullable
     SoundPool resolve(SoundManager soundManager);
 
     Sound getSound();

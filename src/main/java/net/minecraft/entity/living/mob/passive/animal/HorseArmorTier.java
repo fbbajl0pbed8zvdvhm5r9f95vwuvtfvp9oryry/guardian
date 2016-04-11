@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
@@ -45,16 +46,17 @@ public enum HorseArmorTier {
         return values()[i];
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public String getTexturePath() {
         return this.texturePath;
     }
 
-    public static HorseArmorTier byItem(ItemStack itemStack) {
+    public static HorseArmorTier byItem(@Nullable ItemStack itemStack) {
         return itemStack == null ? NONE : byItem(itemStack.getItem());
     }
 
-    public static HorseArmorTier byItem(Item item) {
+    public static HorseArmorTier byItem(@Nullable Item item) {
         if (item == Items.IRON_HORSE_ARMOR) {
             return IRON;
         } else if (item == Items.GOLDEN_HORSE_ARMOR) {
@@ -64,7 +66,7 @@ public enum HorseArmorTier {
         }
     }
 
-    public static boolean isArmor(Item item) {
+    public static boolean isArmor(@Nullable Item item) {
         return byItem(item) != NONE;
     }
 }

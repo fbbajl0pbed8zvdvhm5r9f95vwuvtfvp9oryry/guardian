@@ -1,6 +1,7 @@
 package net.minecraft.entity;
 
 import com.google.common.base.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -337,6 +338,7 @@ public class ItemEntity extends Entity {
         return false;
     }
 
+    @Nullable
     @Override
     public Entity changeDimension(int i) {
         Entity entity = super.changeDimension(i);
@@ -360,7 +362,7 @@ public class ItemEntity extends Entity {
         }
     }
 
-    public void setItem(ItemStack itemStack) {
+    public void setItem(@Nullable ItemStack itemStack) {
         this.getSyncedData().set(ITEM, Optional.fromNullable(itemStack));
         this.getSyncedData().markDirty(ITEM);
     }

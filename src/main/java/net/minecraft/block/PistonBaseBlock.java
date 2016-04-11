@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
@@ -72,7 +73,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         addCollision(blockPos, box, list, blockState.getShape(world, blockPos));
     }
 
@@ -216,6 +217,7 @@ public class PistonBaseBlock extends FacingBlock {
         return false;
     }
 
+    @Nullable
     public static Direction getFacing(int i) {
         int j = i & 7;
         return j > 5 ? null : Direction.byId(j);

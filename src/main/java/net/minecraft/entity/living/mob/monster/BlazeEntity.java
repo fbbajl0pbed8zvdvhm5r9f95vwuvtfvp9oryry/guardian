@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -161,6 +162,7 @@ public class BlazeEntity extends MonsterEntity {
         return this.isFireActive();
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.BLAZE;

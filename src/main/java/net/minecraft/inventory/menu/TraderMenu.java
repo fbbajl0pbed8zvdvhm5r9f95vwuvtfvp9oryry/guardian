@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -70,6 +71,7 @@ public class TraderMenu extends InventoryMenu {
         return this.trader.getCustomer() == playerEntity;
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

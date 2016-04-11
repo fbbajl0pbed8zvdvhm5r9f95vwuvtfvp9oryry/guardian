@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
@@ -57,6 +58,7 @@ public class AssetIndex {
         }
     }
 
+    @Nullable
     public File getFile(Identifier identifier) {
         String string = identifier.toString();
         return this.index.get(string);

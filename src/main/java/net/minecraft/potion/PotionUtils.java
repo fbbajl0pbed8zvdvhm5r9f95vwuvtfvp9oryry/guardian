@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -32,7 +33,7 @@ public class PotionUtils {
         return list;
     }
 
-    public static List<StatusEffectInstance> getPotionEffects(NbtCompound nbtCompound) {
+    public static List<StatusEffectInstance> getPotionEffects(@Nullable NbtCompound nbtCompound) {
         List<StatusEffectInstance> list = Lists.newArrayList();
         list.addAll(getPotion(nbtCompound).getEffects());
         getPotionEffects(nbtCompound, list);
@@ -43,13 +44,13 @@ public class PotionUtils {
         return getCustomPotionEffects(itemStack.getNbt());
     }
 
-    public static List<StatusEffectInstance> getCustomPotionEffects(NbtCompound nbtCompound) {
+    public static List<StatusEffectInstance> getCustomPotionEffects(@Nullable NbtCompound nbtCompound) {
         List<StatusEffectInstance> list = Lists.newArrayList();
         getPotionEffects(nbtCompound, list);
         return list;
     }
 
-    public static void getPotionEffects(NbtCompound nbtCompound, List<StatusEffectInstance> list) {
+    public static void getPotionEffects(@Nullable NbtCompound nbtCompound, List<StatusEffectInstance> list) {
         if (nbtCompound != null && nbtCompound.contains("CustomPotionEffects", 9)) {
             NbtList nbtList = nbtCompound.getList("CustomPotionEffects", 10);
 
@@ -104,7 +105,7 @@ public class PotionUtils {
         return getPotion(itemStack.getNbt());
     }
 
-    public static Potion getPotion(NbtCompound nbtCompound) {
+    public static Potion getPotion(@Nullable NbtCompound nbtCompound) {
         return nbtCompound == null ? Potions.WATER : Potion.get(nbtCompound.getString("Potion"));
     }
 

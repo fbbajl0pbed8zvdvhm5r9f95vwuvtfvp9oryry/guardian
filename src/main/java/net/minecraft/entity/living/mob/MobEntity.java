@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -154,11 +155,12 @@ public abstract class MobEntity extends LivingEntity {
         return this.mobVisibilityCache;
     }
 
+    @Nullable
     public LivingEntity getAttackTarget() {
         return this.attackTarget;
     }
 
-    public void setAttackTarget(LivingEntity livingEntity) {
+    public void setAttackTarget(@Nullable LivingEntity livingEntity) {
         this.attackTarget = livingEntity;
     }
 
@@ -284,10 +286,12 @@ public abstract class MobEntity extends LivingEntity {
         return g;
     }
 
+    @Nullable
     protected SoundEvent getAmbientSound() {
         return null;
     }
 
+    @Nullable
     protected Item getDropItem() {
         return null;
     }
@@ -433,6 +437,7 @@ public abstract class MobEntity extends LivingEntity {
         this.setNoAi(nbtCompound.getBoolean("NoAI"));
     }
 
+    @Nullable
     protected Identifier getDefaultLootTable() {
         return null;
     }
@@ -722,6 +727,7 @@ public abstract class MobEntity extends LivingEntity {
         return Arrays.asList(this.armor);
     }
 
+    @Nullable
     @Override
     public ItemStack getEquipment(EquipmentSlot equipmentSlot) {
         ItemStack itemStack = null;
@@ -737,7 +743,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
         switch (equipmentSlot.getType()) {
             case HAND:
                 this.itemsInHands[equipmentSlot.getId()] = itemStack;
@@ -904,7 +910,8 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    @Nullable
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
         if (this.random.nextFloat() < 0.05F) {
             this.setLeftHanded(true);
@@ -946,7 +953,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public final boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public final boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (this.isLeashed() && this.getLeashHolder() == playerEntity) {
             this.detachLeash(true, !playerEntity.abilities.creativeMode);
             return true;
@@ -959,7 +966,7 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         return false;
     }
 
@@ -1055,7 +1062,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public boolean replaceItem(int i, ItemStack itemStack) {
+    public boolean replaceItem(int i, @Nullable ItemStack itemStack) {
         EquipmentSlot equipmentSlot;
         if (i == 98) {
             equipmentSlot = EquipmentSlot.MAIN_HAND;

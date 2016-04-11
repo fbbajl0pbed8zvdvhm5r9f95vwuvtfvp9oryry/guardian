@@ -4,6 +4,7 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
 import java.util.Arrays;
 import java.util.Iterator;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
@@ -27,6 +28,7 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
         return this.getValue(this.indexOf(object, this.hash(object)));
     }
 
+    @Nullable
     public K get(int i) {
         return i >= 0 && i < this.byId.length ? this.byId[i] : null;
     }

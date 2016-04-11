@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -34,6 +35,7 @@ public class HopperMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

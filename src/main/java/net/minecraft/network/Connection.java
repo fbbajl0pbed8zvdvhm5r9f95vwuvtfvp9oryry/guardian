@@ -30,6 +30,7 @@ import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -171,7 +172,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    private void doSend(final Packet<?> packet, final GenericFutureListener<? extends Future<? super Void>>[] genericFutureListeners) {
+    private void doSend(final Packet<?> packet, @Nullable final GenericFutureListener<? extends Future<? super Void>>[] genericFutureListeners) {
         final NetworkProtocol networkProtocol = NetworkProtocol.byPacket(packet);
         final NetworkProtocol networkProtocol2 = this.channel.attr(PROTOCOL).get();
         if (networkProtocol2 != networkProtocol) {

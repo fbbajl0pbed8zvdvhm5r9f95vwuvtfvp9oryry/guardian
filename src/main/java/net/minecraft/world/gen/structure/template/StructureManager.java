@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resource.Identifier;
@@ -26,7 +27,7 @@ public class StructureManager {
         this.dir = string;
     }
 
-    public StructureTemplate getStructure(MinecraftServer minecraftServer, Identifier identifier) {
+    public StructureTemplate getStructure(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
         String string = identifier.getPath();
         if (this.templates.containsKey(string)) {
             return this.templates.get(string);

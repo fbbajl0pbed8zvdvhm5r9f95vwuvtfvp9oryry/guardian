@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import com.google.common.base.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -368,7 +369,7 @@ public class GuardianEntity extends MonsterEntity {
                 StatusEffect statusEffect = StatusEffects.MINING_FATIGUE;
 
                 for (ServerPlayerEntity serverPlayerEntity : this.world.getPlayers(ServerPlayerEntity.class, new Predicate<ServerPlayerEntity>() {
-                    public boolean apply(ServerPlayerEntity serverPlayerEntity) {
+                    public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
                         return GuardianEntity.this.squaredDistanceTo(serverPlayerEntity) < 2500.0 && serverPlayerEntity.interactionManager.isSurvival();
                     }
                 })) {
@@ -387,6 +388,7 @@ public class GuardianEntity extends MonsterEntity {
         }
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return this.isElder() ? BuiltInLootTables.ELDER_GUARDIAN : BuiltInLootTables.GUARDIAN;
@@ -577,7 +579,7 @@ public class GuardianEntity extends MonsterEntity {
             this.guardianEntity = guardianEntity;
         }
 
-        public boolean apply(LivingEntity livingEntity) {
+        public boolean apply(@Nullable LivingEntity livingEntity) {
             return (livingEntity instanceof PlayerEntity || livingEntity instanceof SquidEntity) && livingEntity.squaredDistanceTo(this.guardianEntity) > 9.0;
         }
     }

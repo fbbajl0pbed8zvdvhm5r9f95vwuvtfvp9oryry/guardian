@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.material.MapColor;
@@ -37,7 +38,7 @@ public class StructureBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -50,6 +51,7 @@ public class StructureBlock extends BlockWithBlockEntity {
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
     }
 
+    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return null;

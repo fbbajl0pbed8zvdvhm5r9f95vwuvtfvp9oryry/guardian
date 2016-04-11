@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
@@ -28,6 +29,7 @@ public class SignBlock extends BlockWithBlockEntity {
         return SHAPE;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -58,6 +60,7 @@ public class SignBlock extends BlockWithBlockEntity {
         return new SignBlockEntity();
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SIGN;
@@ -75,7 +78,7 @@ public class SignBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

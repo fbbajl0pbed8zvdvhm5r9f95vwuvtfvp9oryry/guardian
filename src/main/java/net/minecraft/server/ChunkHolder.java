@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
@@ -23,6 +24,7 @@ public class ChunkHolder {
     private final List<ServerPlayerEntity> players = Lists.newArrayList();
     private final ChunkPos pos;
     private final short[] dirtyBlocks = new short[64];
+    @Nullable
     private WorldChunk chunk;
     private int blocksChanged;
     private int dirtySections;
@@ -219,7 +221,7 @@ public class ChunkHolder {
         }
     }
 
-    private void sendBlockEntityUpdate(BlockEntity blockEntity) {
+    private void sendBlockEntityUpdate(@Nullable BlockEntity blockEntity) {
         if (blockEntity != null) {
             Packet<?> packet = blockEntity.createUpdatePacket();
             if (packet != null) {
@@ -253,6 +255,7 @@ public class ChunkHolder {
         return this.populated;
     }
 
+    @Nullable
     public WorldChunk getChunk() {
         return this.chunk;
     }

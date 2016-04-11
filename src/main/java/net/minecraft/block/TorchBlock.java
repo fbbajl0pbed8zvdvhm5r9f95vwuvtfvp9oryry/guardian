@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -20,7 +21,7 @@ import net.minecraft.world.WorldView;
 
 public class TorchBlock extends Block {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
-        public boolean apply(Direction direction) {
+        public boolean apply(@Nullable Direction direction) {
             return direction != Direction.DOWN;
         }
     });
@@ -53,6 +54,7 @@ public class TorchBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;

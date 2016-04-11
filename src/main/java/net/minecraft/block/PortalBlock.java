@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.cache.LoadingCache;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -72,6 +73,7 @@ public class PortalBlock extends TransparentBlock {
         }
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -211,6 +213,7 @@ public class PortalBlock extends TransparentBlock {
         }
     }
 
+    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return null;

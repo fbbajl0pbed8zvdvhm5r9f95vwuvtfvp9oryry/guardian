@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import io.netty.buffer.ByteBuf;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -96,6 +97,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
         this.setAuto(nbtCompound.getBoolean("auto"));
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         if (this.isSynced()) {

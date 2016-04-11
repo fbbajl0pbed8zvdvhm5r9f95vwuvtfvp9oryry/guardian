@@ -31,6 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
+import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -411,7 +412,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("16w14a", 109));
+                this.status.setVersion(new ServerStatus.Version("16w15a", 109));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -768,7 +769,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "16w14a";
+        return "16w15a";
     }
 
     public int getPlayerCount() {
@@ -833,7 +834,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return crashReport;
     }
 
-    public List<String> getCommandSuggestions(CommandSource commandSource, String string, BlockPos blockPos, boolean bl) {
+    public List<String> getCommandSuggestions(CommandSource commandSource, String string, @Nullable BlockPos blockPos, boolean bl) {
         List<String> list = Lists.newArrayList();
         boolean bl2 = string.startsWith("/");
         if (bl2) {
@@ -1230,6 +1231,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.lastPlayerSampleUpdate = 0L;
     }
 
+    @Nullable
     public Entity getEntity(UUID uUID) {
         for (ServerWorld serverWorld : this.worlds) {
             if (serverWorld != null) {
@@ -1307,7 +1309,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.thread;
     }
 
-    public int getSpawnRadius(ServerWorld serverWorld) {
+    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
         return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
     }
 }

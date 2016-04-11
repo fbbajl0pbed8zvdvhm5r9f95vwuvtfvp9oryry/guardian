@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -58,7 +59,7 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "survival", "creative", "adventure", "spectator");
         } else {

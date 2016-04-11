@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Objects;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -52,6 +53,7 @@ public class TripwireHookBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -111,7 +113,7 @@ public class TripwireHookBlock extends Block {
         }
     }
 
-    public void updateState(World world, BlockPos blockPos, BlockState blockState, boolean bl, boolean bl2, int i, BlockState blockState2) {
+    public void updateState(World world, BlockPos blockPos, BlockState blockState, boolean bl, boolean bl2, int i, @Nullable BlockState blockState2) {
         Direction direction = blockState.get(FACING);
         boolean bl3 = blockState.get(ATTACHED);
         boolean bl4 = blockState.get(POWERED);

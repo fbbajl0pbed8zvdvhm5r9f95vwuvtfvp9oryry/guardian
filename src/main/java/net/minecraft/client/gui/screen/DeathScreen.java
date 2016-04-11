@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -14,7 +15,7 @@ public class DeathScreen extends Screen implements ConfirmationListener {
     private int ticksSinceDeath;
     private final Text text;
 
-    public DeathScreen(Text text) {
+    public DeathScreen(@Nullable Text text) {
         this.text = text;
     }
 
@@ -117,6 +118,7 @@ public class DeathScreen extends Screen implements ConfirmationListener {
         super.render(i, j, f);
     }
 
+    @Nullable
     public Text getHoverText(int i) {
         if (this.text == null) {
             return null;

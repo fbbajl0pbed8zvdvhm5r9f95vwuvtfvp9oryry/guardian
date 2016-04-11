@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -78,7 +79,7 @@ public class BlockItem extends Item {
         }
     }
 
-    public static boolean setBlockNbt(World world, PlayerEntity playerEntity, BlockPos blockPos, ItemStack itemStack) {
+    public static boolean setBlockNbt(World world, @Nullable PlayerEntity playerEntity, BlockPos blockPos, ItemStack itemStack) {
         MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer == null) {
             return false;

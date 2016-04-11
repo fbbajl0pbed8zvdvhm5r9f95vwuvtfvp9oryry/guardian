@@ -10,6 +10,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.item.ItemStack;
@@ -24,9 +25,10 @@ import org.apache.logging.log4j.Logger;
 
 public class EnchantRandomlyFunction extends LootItemFunction {
     private static final Logger LOGGER = LogManager.getLogger();
+    @Nullable
     private final List<Enchantment> enchantments;
 
-    public EnchantRandomlyFunction(LootItemCondition[] lootItemConditions, List<Enchantment> list) {
+    public EnchantRandomlyFunction(LootItemCondition[] lootItemConditions, @Nullable List<Enchantment> list) {
         super(lootItemConditions);
         this.enchantments = list;
     }

@@ -18,6 +18,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -130,6 +131,7 @@ public class ResourcePacks {
         this.availablePacks = list;
     }
 
+    @Nullable
     public ResourcePacks.Entry getServerResourcePack() {
         if (this.serverPack != null) {
             ResourcePacks.Entry entry = new ResourcePacks.Entry(this.serverPack);
@@ -204,7 +206,7 @@ public class ResourcePacks {
             this.serverPackFuture = HttpUtil.downloadServerResourcePack(file, string, map, 52428800, progressScreen, minecraft.getNetworkProxy());
             Futures.addCallback(this.serverPackFuture, new FutureCallback<Object>() {
                 @Override
-                public void onSuccess(Object object) {
+                public void onSuccess(@Nullable Object object) {
                     ResourcePacks.this.applyServerPack(file);
                     settableFuture.set(null);
                 }

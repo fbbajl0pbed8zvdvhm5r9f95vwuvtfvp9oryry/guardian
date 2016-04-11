@@ -3,6 +3,7 @@ package net.minecraft.client.main;
 import com.mojang.authlib.properties.PropertyMap;
 import java.io.File;
 import java.net.Proxy;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Session;
@@ -32,7 +33,7 @@ public class RunArgs {
         public final File assetsDir;
         public final String assetIndex;
 
-        public Directories(File file, File file2, File file3, String string) {
+        public Directories(File file, File file2, File file3, @Nullable String string) {
             this.gameDir = file;
             this.resourcePacksDir = file2;
             this.assetsDir = file3;

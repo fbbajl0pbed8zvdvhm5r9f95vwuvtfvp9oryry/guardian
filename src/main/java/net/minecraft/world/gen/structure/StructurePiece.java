@@ -2,6 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
@@ -20,6 +21,7 @@ import net.minecraft.world.World;
 
 public abstract class StructurePiece {
     protected StructureBox bounds;
+    @Nullable
     private Direction facing;
     private BlockMirror mirror;
     private BlockRotation rotation;
@@ -369,11 +371,12 @@ public abstract class StructurePiece {
         this.bounds.move(i, j, k);
     }
 
+    @Nullable
     public Direction getFacing() {
         return this.facing;
     }
 
-    public void setFacing(Direction direction) {
+    public void setFacing(@Nullable Direction direction) {
         this.facing = direction;
         if (direction == null) {
             this.rotation = BlockRotation.NONE;

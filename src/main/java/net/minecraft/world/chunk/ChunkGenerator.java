@@ -1,6 +1,7 @@
 package net.minecraft.world.chunk;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -15,6 +16,7 @@ public interface ChunkGenerator {
 
     List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
 
+    @Nullable
     BlockPos findNearestStructure(World world, String string, BlockPos blockPos);
 
     void placeStructures(WorldChunk worldChunk, int i, int j);

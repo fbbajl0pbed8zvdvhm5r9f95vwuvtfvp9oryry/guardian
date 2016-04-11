@@ -1,6 +1,7 @@
 package net.minecraft.client;
 
 import io.netty.buffer.Unpooled;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -295,7 +296,7 @@ public class ClientPlayerInteractionManager {
     public InteractionResult useBlock(
         LocalClientPlayerEntity localClientPlayerEntity,
         ClientWorld clientWorld,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         BlockPos blockPos,
         Direction direction,
         Vec3d vec3d,
@@ -388,14 +389,14 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    public InteractionResult interactEntity(PlayerEntity playerEntity, Entity entity, ItemStack itemStack, InteractionHand interactionHand) {
+    public InteractionResult interactEntity(PlayerEntity playerEntity, Entity entity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(entity, interactionHand));
         return this.gameMode == WorldSettings.GameMode.SPECTATOR ? InteractionResult.PASS : playerEntity.interact(entity, itemStack, interactionHand);
     }
 
     public InteractionResult interactEntityAt(
-        PlayerEntity playerEntity, Entity entity, HitResult hitResult, ItemStack itemStack, InteractionHand interactionHand
+        PlayerEntity playerEntity, Entity entity, HitResult hitResult, @Nullable ItemStack itemStack, InteractionHand interactionHand
     ) {
         this.updateSelectedHotbarSlot();
         Vec3d vec3d = new Vec3d(hitResult.facePos.x - entity.x, hitResult.facePos.y - entity.y, hitResult.facePos.z - entity.z);

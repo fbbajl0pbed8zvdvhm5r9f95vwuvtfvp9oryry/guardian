@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -113,6 +114,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         }
     }
 
+    @Nullable
     protected Item getSeedsItem() {
         if (this.plant == Blocks.PUMPKIN) {
             return Items.PUMPKIN_SEEDS;
@@ -121,11 +123,13 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
     }
 
+    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         Item item = this.getSeedsItem();

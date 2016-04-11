@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -243,7 +244,7 @@ public class WorldData {
         this.borderWarningBlocks = worldData.borderWarningBlocks;
     }
 
-    public NbtCompound toNbt(NbtCompound nbtCompound) {
+    public NbtCompound toNbt(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound == null) {
             nbtCompound = this.playerData;
         }
@@ -255,11 +256,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "16w14a");
-        nbtCompound3.putInt("Id", 177);
+        nbtCompound3.putString("Name", "16w15a");
+        nbtCompound3.putInt("Id", 178);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 177);
+        nbtCompound.putInt("DataVersion", 178);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());

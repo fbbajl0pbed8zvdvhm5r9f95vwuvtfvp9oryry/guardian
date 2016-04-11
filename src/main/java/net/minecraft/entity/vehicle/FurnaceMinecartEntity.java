@@ -1,5 +1,6 @@
 package net.minecraft.entity.vehicle;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
@@ -115,7 +116,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (itemStack != null && itemStack.getItem() == Items.COAL && this.fuel + 3600 <= 32000) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;

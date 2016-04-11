@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.chunk;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializationContext;
@@ -176,6 +177,7 @@ public class OverworldGeneratorOptions {
     }
 
     public static class Builder {
+        @VisibleForTesting
         static final Gson GSON = new GsonBuilder()
             .registerTypeAdapter(OverworldGeneratorOptions.Builder.class, new OverworldGeneratorOptions.Serializer())
             .create();

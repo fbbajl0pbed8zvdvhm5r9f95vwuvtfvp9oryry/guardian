@@ -2,6 +2,7 @@ package net.minecraft.client.render.model.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
@@ -23,7 +24,8 @@ public class ItemOverrides {
         }
     }
 
-    public Identifier resolve(ItemStack itemStack, World world, LivingEntity livingEntity) {
+    @Nullable
+    public Identifier resolve(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
         if (!this.overrides.isEmpty()) {
             for (ItemOverride itemOverride : this.overrides) {
                 if (itemOverride.test(itemStack, world, livingEntity)) {

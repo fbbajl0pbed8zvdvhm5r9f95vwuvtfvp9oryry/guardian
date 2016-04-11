@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.layer;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
@@ -79,6 +80,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         }
     }
 
+    @Nullable
     public ItemStack getArmor(LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
         return livingEntity.getEquipment(equipmentSlot);
     }

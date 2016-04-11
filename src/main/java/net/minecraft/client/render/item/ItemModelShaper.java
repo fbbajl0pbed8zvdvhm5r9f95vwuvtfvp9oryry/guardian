@@ -3,6 +3,7 @@ package net.minecraft.client.render.item;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -53,6 +54,7 @@ public class ItemModelShaper {
         return itemStack.getMaxDamage() > 0 ? 0 : itemStack.getMetadata();
     }
 
+    @Nullable
     protected BakedModel getModel(Item item, int i) {
         return this.modelCache.get(this.index(item, i));
     }

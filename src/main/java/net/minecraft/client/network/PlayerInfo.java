@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -76,16 +77,19 @@ public class PlayerInfo {
         return (Identifier)Objects.firstNonNull(this.TEXTURE_TYPES.get(Type.SKIN), DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
     }
 
+    @Nullable
     public Identifier getCapeTexture() {
         this.registerTextures();
         return this.TEXTURE_TYPES.get(Type.CAPE);
     }
 
+    @Nullable
     public Identifier getElytraTexture() {
         this.registerTextures();
         return this.TEXTURE_TYPES.get(Type.ELYTRA);
     }
 
+    @Nullable
     public Team getTeam() {
         return Minecraft.getInstance().world.getScoreboard().getTeamOfMember(this.getProfile().getName());
     }
@@ -117,10 +121,11 @@ public class PlayerInfo {
         }
     }
 
-    public void setDisplayName(Text text) {
+    public void setDisplayName(@Nullable Text text) {
         this.displayName = text;
     }
 
+    @Nullable
     public Text getDisplayName() {
         return this.displayName;
     }

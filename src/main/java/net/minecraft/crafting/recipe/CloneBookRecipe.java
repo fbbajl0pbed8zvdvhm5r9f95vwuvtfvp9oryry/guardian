@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -35,6 +36,7 @@ public class CloneBookRecipe implements Recipe {
         return itemStack != null && i > 0;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         int i = 0;
@@ -78,6 +80,7 @@ public class CloneBookRecipe implements Recipe {
         return 9;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult() {
         return null;

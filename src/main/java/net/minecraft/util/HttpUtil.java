@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.io.FileUtils;
@@ -64,11 +65,11 @@ public class HttpUtil {
         return stringBuilder.toString();
     }
 
-    public static String post(URL uRL, Map<String, Object> map, boolean bl, Proxy proxy) {
+    public static String post(URL uRL, Map<String, Object> map, boolean bl, @Nullable Proxy proxy) {
         return post(uRL, buildString(map), bl, proxy);
     }
 
-    private static String post(URL uRL, String string, boolean bl, Proxy proxy) {
+    private static String post(URL uRL, String string, boolean bl, @Nullable Proxy proxy) {
         try {
             if (proxy == null) {
                 proxy = Proxy.NO_PROXY;
@@ -108,7 +109,7 @@ public class HttpUtil {
 
     @Environment(EnvType.CLIENT)
     public static ListenableFuture<Object> downloadServerResourcePack(
-        final File file, final String string, final Map<String, String> map, final int i, final ProgressListener progressListener, final Proxy proxy
+        final File file, final String string, final Map<String, String> map, final int i, @Nullable final ProgressListener progressListener, final Proxy proxy
     ) {
         return (ListenableFuture<Object>)DOWNLOAD_THREAD_FACTORY.submit(new Runnable() {
             @Override

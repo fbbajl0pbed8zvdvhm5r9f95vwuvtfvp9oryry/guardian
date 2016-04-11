@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -35,7 +36,7 @@ import net.minecraft.world.World;
 
 public abstract class AbstractArrowEntity extends Entity implements Dispensable {
     private static final Predicate<Entity> TARGETS = Predicates.and(EntityFilter.NOT_SPECTATOR, EntityFilter.ALIVE, new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity.hasCollision();
         }
     });
@@ -383,6 +384,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     protected void onHit(LivingEntity livingEntity) {
     }
 
+    @Nullable
     protected Entity getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
         Entity entity = null;
         List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0), TARGETS);

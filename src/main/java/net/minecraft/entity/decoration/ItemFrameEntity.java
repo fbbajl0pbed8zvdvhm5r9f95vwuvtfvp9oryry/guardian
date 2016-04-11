@@ -1,6 +1,7 @@
 package net.minecraft.entity.decoration;
 
 import com.google.common.base.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -84,7 +85,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
-    public void onAttack(Entity entity) {
+    public void onAttack(@Nullable Entity entity) {
         this.playSound(SoundEvents.ENTITY_ITEMFRAME_BREAK, 1.0F, 1.0F);
         this.dropItemOrItemFrame(entity, true);
     }
@@ -94,7 +95,7 @@ public class ItemFrameEntity extends DecorationEntity {
         this.playSound(SoundEvents.ENTITY_ITEMFRAME_PLACE, 1.0F, 1.0F);
     }
 
-    public void dropItemOrItemFrame(Entity entity, boolean bl) {
+    public void dropItemOrItemFrame(@Nullable Entity entity, boolean bl) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = this.getDisplayItem();
             if (entity instanceof PlayerEntity) {
@@ -128,15 +129,16 @@ public class ItemFrameEntity extends DecorationEntity {
         }
     }
 
+    @Nullable
     public ItemStack getDisplayItem() {
         return this.getSyncedData().get(STACK).orNull();
     }
 
-    public void setDisplayItem(ItemStack itemStack) {
+    public void setDisplayItem(@Nullable ItemStack itemStack) {
         this.setDisplayItem(itemStack, true);
     }
 
-    private void setDisplayItem(ItemStack itemStack, boolean bl) {
+    private void setDisplayItem(@Nullable ItemStack itemStack, boolean bl) {
         if (itemStack != null) {
             itemStack = itemStack.copy();
             itemStack.size = 1;
@@ -205,7 +207,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (this.getDisplayItem() == null) {
             if (itemStack != null && !this.world.isClient) {
                 this.setDisplayItem(itemStack);

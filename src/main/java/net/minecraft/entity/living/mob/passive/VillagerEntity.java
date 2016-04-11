@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -401,7 +402,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         boolean bl = itemStack != null && itemStack.getItem() == Items.SPAWN_EGG;
         if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isClient && (this.traderOffers == null || !this.traderOffers.isEmpty())) {
@@ -517,7 +518,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public void setAttacker(LivingEntity livingEntity) {
+    public void setAttacker(@Nullable LivingEntity livingEntity) {
         super.setAttacker(livingEntity);
         if (this.village != null && livingEntity != null) {
             this.village.addOrUpdateAttacker(livingEntity);
@@ -783,8 +784,9 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         this.setProfession(this.world.random.nextInt(5));
         this.registerAgeDependentGoals();
@@ -904,7 +906,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public boolean replaceItem(int i, ItemStack itemStack) {
+    public boolean replaceItem(int i, @Nullable ItemStack itemStack) {
         if (super.replaceItem(i, itemStack)) {
             return true;
         } else {

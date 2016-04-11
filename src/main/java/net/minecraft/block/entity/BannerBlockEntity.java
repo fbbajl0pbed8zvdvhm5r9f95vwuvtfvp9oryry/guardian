@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -51,7 +52,7 @@ public class BannerBlockEntity extends BlockEntity {
         writeNbt(nbtCompound, this.baseColor, this.patternsNbt);
     }
 
-    public static void writeNbt(NbtCompound nbtCompound, int i, NbtList nbtList) {
+    public static void writeNbt(NbtCompound nbtCompound, int i, @Nullable NbtList nbtList) {
         nbtCompound.putInt("Base", i);
         if (nbtList != null) {
             nbtCompound.put("Patterns", nbtList);
@@ -69,6 +70,7 @@ public class BannerBlockEntity extends BlockEntity {
         this.hasPatternData = true;
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -248,6 +250,7 @@ public class BannerBlockEntity extends BlockEntity {
             return this.item;
         }
 
+        @Nullable
         @Environment(EnvType.CLIENT)
         public static BannerBlockEntity.Pattern byHash(String string) {
             for (BannerBlockEntity.Pattern pattern : values()) {

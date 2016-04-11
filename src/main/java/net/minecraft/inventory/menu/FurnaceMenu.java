@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
@@ -82,6 +83,7 @@ public class FurnaceMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

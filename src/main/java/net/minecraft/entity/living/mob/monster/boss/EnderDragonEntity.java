@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster.boss;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -647,7 +648,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return i;
     }
 
-    public Path findPath(int i, int j, PathNode pathNode) {
+    @Nullable
+    public Path findPath(int i, int j, @Nullable PathNode pathNode) {
         for (int k = 0; k < 24; k++) {
             PathNode pathNode2 = this.pathNodes[k];
             pathNode2.visited = false;
@@ -874,6 +876,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return this.phaseManager;
     }
 
+    @Nullable
     public DragonFight getFight() {
         return this.fight;
     }

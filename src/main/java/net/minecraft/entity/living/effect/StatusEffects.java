@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.effect;
 
+import javax.annotation.Nullable;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
 
@@ -32,6 +33,7 @@ public class StatusEffects {
     public static final StatusEffect LUCK;
     public static final StatusEffect UNLUCK;
 
+    @Nullable
     private static StatusEffect getOrThrow(String string) {
         StatusEffect statusEffect = StatusEffect.REGISTRY.get(new Identifier(string));
         if (statusEffect == null) {

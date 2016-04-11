@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
@@ -26,11 +27,13 @@ public class CraftingInventory implements Inventory {
         return this.items.length;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return i >= this.getSize() ? null : this.items[i];
     }
 
+    @Nullable
     public ItemStack getItem(int i, int j) {
         return i >= 0 && i < this.size && j >= 0 && j <= this.height ? this.getItem(i + j * this.size) : null;
     }
@@ -50,11 +53,13 @@ public class CraftingInventory implements Inventory {
         return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, i);
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         ItemStack itemStack = InventoryHelper.split(this.items, i, j);
@@ -66,7 +71,7 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.items[i] = itemStack;
         this.menu.onContentsChanged(this);
     }

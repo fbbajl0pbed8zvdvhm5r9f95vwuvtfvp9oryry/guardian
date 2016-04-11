@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.DataAttribute;
@@ -30,7 +31,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public abstract PassiveEntity makeChild(PassiveEntity passiveEntity);
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
                 Class<? extends Entity> class_ = Entities.getType(Entities.getId(SpawnEggItem.readTypeFromNbt(itemStack)));

@@ -6,6 +6,7 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.List;
 import java.util.concurrent.CancellationException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -28,7 +29,7 @@ public class ChunkRenderWorker implements Runnable {
         this(chunkRenderDispatcher, null);
     }
 
-    public ChunkRenderWorker(ChunkRenderDispatcher chunkRenderDispatcher, ChunkBufferBuilders chunkBufferBuilders) {
+    public ChunkRenderWorker(ChunkRenderDispatcher chunkRenderDispatcher, @Nullable ChunkBufferBuilders chunkBufferBuilders) {
         this.dispatcher = chunkRenderDispatcher;
         this.fixedBuffers = chunkBufferBuilders;
     }
@@ -155,7 +156,7 @@ public class ChunkRenderWorker implements Runnable {
             Futures.addCallback(
                 listenableFuture,
                 new FutureCallback<List<Object>>() {
-                    public void onSuccess(List<Object> list) {
+                    public void onSuccess(@Nullable List<Object> list) {
                         ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
                         chunkCompileTask.getLock().lock();
 

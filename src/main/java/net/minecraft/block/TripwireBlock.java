@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -60,6 +61,7 @@ public class TripwireBlock extends Block {
             .set(WEST, shouldConnectTo(worldView, blockPos, blockState, Direction.WEST));
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -81,6 +83,7 @@ public class TripwireBlock extends Block {
         return BlockLayer.TRANSLUCENT;
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.STRING;

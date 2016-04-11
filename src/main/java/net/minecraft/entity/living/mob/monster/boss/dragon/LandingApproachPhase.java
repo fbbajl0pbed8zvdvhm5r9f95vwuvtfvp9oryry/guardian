@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -35,6 +36,7 @@ public class LandingApproachPhase extends AbstractEnderDragonPhaseInstance {
         }
     }
 
+    @Nullable
     @Override
     public Vec3d getTarget() {
         return this.target;

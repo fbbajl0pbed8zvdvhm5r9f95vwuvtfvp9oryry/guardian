@@ -1,6 +1,7 @@
 package net.minecraft.entity.decoration;
 
 import com.google.common.base.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.DiodeBlock;
@@ -20,12 +21,13 @@ import org.apache.commons.lang3.Validate;
 
 public abstract class DecorationEntity extends Entity {
     private static final Predicate<Entity> HANGING_ENTITY = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity instanceof DecorationEntity;
         }
     };
     private int ticksSinceValidation;
     protected BlockPos pos;
+    @Nullable
     public Direction dir;
 
     public DecorationEntity(World world) {
@@ -191,7 +193,7 @@ public abstract class DecorationEntity extends Entity {
 
     public abstract int getHeight();
 
-    public abstract void onAttack(Entity entity);
+    public abstract void onAttack(@Nullable Entity entity);
 
     public abstract void playPlacementSound();
 

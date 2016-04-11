@@ -3,6 +3,7 @@ package net.minecraft.entity.particle;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 public enum ParticleType {
     EXPLOSION_NORMAL("explode", 0, true),
@@ -90,10 +91,12 @@ public enum ParticleType {
         return this.ignoreDistance;
     }
 
+    @Nullable
     public static ParticleType byId(int i) {
         return BY_ID.get(i);
     }
 
+    @Nullable
     public static ParticleType byName(String string) {
         return BY_NAME.get(string);
     }

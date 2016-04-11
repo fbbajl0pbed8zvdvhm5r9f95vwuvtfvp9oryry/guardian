@@ -9,6 +9,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
@@ -26,6 +27,7 @@ public class SavedDataStorage {
         this.loadIdCounts();
     }
 
+    @Nullable
     public SavedData load(Class<? extends SavedData> class_, String string) {
         SavedData savedData = this.savedDataById.get(string);
         if (savedData != null) {

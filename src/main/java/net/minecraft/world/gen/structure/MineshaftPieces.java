@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.RailBlock;
@@ -28,7 +29,7 @@ public class MineshaftPieces {
         StructureRegistry.registerPiece(MineshaftPieces.Stairs.class, "MSStairs");
     }
 
-    private static StructurePiece createPiece(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l) {
+    private static StructurePiece createPiece(List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l) {
         int m = random.nextInt(100);
         if (m >= 80) {
             StructureBox structureBox = MineshaftPieces.Crossing.findSize(list, random, i, j, k, direction);
@@ -417,7 +418,7 @@ public class MineshaftPieces {
             this.direction = Direction.byIdHorizontal(nbtCompound.getInt("D"));
         }
 
-        public Crossing(int i, Random random, StructureBox structureBox, Direction direction) {
+        public Crossing(int i, Random random, StructureBox structureBox, @Nullable Direction direction) {
             super(i);
             this.direction = direction;
             this.bounds = structureBox;

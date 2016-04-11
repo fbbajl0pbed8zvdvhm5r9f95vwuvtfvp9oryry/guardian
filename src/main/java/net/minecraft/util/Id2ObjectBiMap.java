@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public class Id2ObjectBiMap<T> implements IdObjectIterable<T> {
     private final IdentityHashMap<T, Integer> ids;
@@ -35,6 +36,7 @@ public class Id2ObjectBiMap<T> implements IdObjectIterable<T> {
         return integer == null ? -1 : integer;
     }
 
+    @Nullable
     public final T get(int i) {
         return i >= 0 && i < this.values.size() ? this.values.get(i) : null;
     }

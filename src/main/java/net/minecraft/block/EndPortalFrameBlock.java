@@ -3,6 +3,7 @@ package net.minecraft.block;
 import com.google.common.base.Predicates;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
@@ -45,13 +46,14 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
         addCollision(blockPos, box, list, SHAPE);
         if (world.getBlockState(blockPos).get(EYE)) {
             addCollision(blockPos, box, list, EYE_SHAPE);
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;

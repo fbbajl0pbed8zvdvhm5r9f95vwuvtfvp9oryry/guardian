@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.LivingEntity;
@@ -46,8 +47,9 @@ public class CaveSpiderEntity extends SpiderEntity {
         }
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         return entityData;
     }
 
@@ -56,6 +58,7 @@ public class CaveSpiderEntity extends SpiderEntity {
         return 0.45F;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CAVE_SPIDER;

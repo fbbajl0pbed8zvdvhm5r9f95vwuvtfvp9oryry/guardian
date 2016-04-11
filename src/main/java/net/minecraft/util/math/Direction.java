@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringSerializable;
@@ -170,6 +171,7 @@ public enum Direction implements StringSerializable {
         return ALL[MathHelper.abs(i % ALL.length)];
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static Direction byKey(String string) {
         return string == null ? null : BY_KEY.get(string.toLowerCase());
@@ -257,6 +259,7 @@ public enum Direction implements StringSerializable {
             this.plane = plane;
         }
 
+        @Nullable
         @Environment(EnvType.CLIENT)
         public static Direction.Axis byName(String string) {
             return string == null ? null : BY_NAME.get(string.toLowerCase());
@@ -279,7 +282,7 @@ public enum Direction implements StringSerializable {
             return this.name;
         }
 
-        public boolean apply(Direction direction) {
+        public boolean apply(@Nullable Direction direction) {
             return direction != null && direction.getAxis() == this;
         }
 
@@ -341,7 +344,7 @@ public enum Direction implements StringSerializable {
             return directions[random.nextInt(directions.length)];
         }
 
-        public boolean apply(Direction direction) {
+        public boolean apply(@Nullable Direction direction) {
             return direction != null && direction.getAxis().getPlane() == this;
         }
 

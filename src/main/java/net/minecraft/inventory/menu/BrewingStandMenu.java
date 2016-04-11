@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -75,6 +76,7 @@ public class BrewingStandMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;
@@ -136,11 +138,11 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(ItemStack itemStack) {
+        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
             return isFuel(itemStack);
         }
 
-        public static boolean isFuel(ItemStack itemStack) {
+        public static boolean isFuel(@Nullable ItemStack itemStack) {
             return itemStack != null && itemStack.getItem() == Items.BLAZE_POWDER;
         }
 
@@ -156,7 +158,7 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(ItemStack itemStack) {
+        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
             return itemStack != null && BrewingRecipes.isIngredient(itemStack);
         }
 
@@ -175,7 +177,7 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(ItemStack itemStack) {
+        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
             return matches(itemStack);
         }
 
@@ -193,7 +195,7 @@ public class BrewingStandMenu extends InventoryMenu {
             super.onItemRemoved(playerEntity, itemStack);
         }
 
-        public static boolean matches(ItemStack itemStack) {
+        public static boolean matches(@Nullable ItemStack itemStack) {
             if (itemStack == null) {
                 return false;
             }

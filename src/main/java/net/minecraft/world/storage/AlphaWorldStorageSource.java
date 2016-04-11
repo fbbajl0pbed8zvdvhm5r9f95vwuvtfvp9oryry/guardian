@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -77,6 +78,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         return file2.exists() ? readData(file2, this.datafixer) : null;
     }
 
+    @Nullable
     public static WorldData readData(File file, DataFixerUpper dataFixerUpper) {
         try {
             NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));

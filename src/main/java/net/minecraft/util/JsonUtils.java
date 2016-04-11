@@ -12,6 +12,7 @@ import com.google.gson.stream.JsonReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
@@ -190,11 +191,13 @@ public class JsonUtils {
     }
 
     @Environment(EnvType.CLIENT)
-    public static JsonArray getJsonArrayOrDefault(JsonObject jsonObject, String string, JsonArray jsonArray) {
+    public static JsonArray getJsonArrayOrDefault(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
         return jsonObject.has(string) ? asJsonArray(jsonObject.get(string), string) : jsonArray;
     }
 
-    public static <T> T deserialize(JsonElement jsonElement, String string, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_) {
+    public static <T> T deserialize(
+        @Nullable JsonElement jsonElement, String string, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_
+    ) {
         if (jsonElement != null) {
             return jsonDeserializationContext.deserialize(jsonElement, class_);
         } else {

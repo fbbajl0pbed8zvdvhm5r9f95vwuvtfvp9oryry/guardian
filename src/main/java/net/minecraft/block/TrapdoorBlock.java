@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -89,7 +90,7 @@ public class TrapdoorBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -105,7 +106,7 @@ public class TrapdoorBlock extends Block {
         return true;
     }
 
-    protected void doWorldEvent(PlayerEntity playerEntity, World world, BlockPos blockPos, boolean bl) {
+    protected void doWorldEvent(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos, boolean bl) {
         if (bl) {
             int i = this.material == Material.IRON ? 1037 : 1007;
             world.doEvent(playerEntity, i, blockPos, 0);

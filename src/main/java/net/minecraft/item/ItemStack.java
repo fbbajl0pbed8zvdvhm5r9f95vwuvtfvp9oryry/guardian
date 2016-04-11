@@ -7,6 +7,7 @@ import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Random;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -125,6 +126,7 @@ public final class ItemStack {
         return this.getItem().startUsing(this, world, playerEntity, interactionHand);
     }
 
+    @Nullable
     public ItemStack finishUsing(World world, LivingEntity livingEntity) {
         return this.getItem().finishUsing(this, world, livingEntity);
     }
@@ -277,7 +279,7 @@ public final class ItemStack {
         return itemStack;
     }
 
-    public static boolean matchesNbt(ItemStack itemStack, ItemStack itemStack2) {
+    public static boolean matchesNbt(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
         if (itemStack == null && itemStack2 == null) {
             return true;
         } else if (itemStack == null || itemStack2 == null) {
@@ -287,7 +289,7 @@ public final class ItemStack {
         }
     }
 
-    public static boolean matches(ItemStack itemStack, ItemStack itemStack2) {
+    public static boolean matches(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
         if (itemStack == null && itemStack2 == null) {
             return true;
         } else {
@@ -307,7 +309,7 @@ public final class ItemStack {
         }
     }
 
-    public static boolean matchesItem(ItemStack itemStack, ItemStack itemStack2) {
+    public static boolean matchesItem(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
         if (itemStack == itemStack2) {
             return true;
         } else {
@@ -315,7 +317,7 @@ public final class ItemStack {
         }
     }
 
-    public static boolean matchesItemIgnoreDamage(ItemStack itemStack, ItemStack itemStack2) {
+    public static boolean matchesItemIgnoreDamage(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
         if (itemStack == itemStack2) {
             return true;
         } else {
@@ -323,11 +325,11 @@ public final class ItemStack {
         }
     }
 
-    public boolean matchesItem(ItemStack itemStack) {
+    public boolean matchesItem(@Nullable ItemStack itemStack) {
         return itemStack != null && this.item == itemStack.item && this.metadata == itemStack.metadata;
     }
 
-    public boolean matchesItemIgnoreDamage(ItemStack itemStack) {
+    public boolean matchesItemIgnoreDamage(@Nullable ItemStack itemStack) {
         return !this.isDamageable() ? this.matchesItem(itemStack) : itemStack != null && this.item == itemStack.item;
     }
 
@@ -375,6 +377,7 @@ public final class ItemStack {
         return this.nbt != null;
     }
 
+    @Nullable
     public NbtCompound getNbt() {
         return this.nbt;
     }
@@ -684,6 +687,7 @@ public final class ItemStack {
         this.itemFrame = itemFrameEntity;
     }
 
+    @Nullable
     public ItemFrameEntity getItemFrame() {
         return this.itemFrame;
     }
@@ -742,6 +746,7 @@ public final class ItemStack {
         nbtList.addElement(nbtCompound);
     }
 
+    @Deprecated
     public void setItem(Item item) {
         this.item = item;
     }

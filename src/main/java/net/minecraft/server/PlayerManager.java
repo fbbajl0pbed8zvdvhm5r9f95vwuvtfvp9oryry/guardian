@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -706,6 +707,7 @@ public abstract class PlayerManager {
             || this.allowCommands;
     }
 
+    @Nullable
     public ServerPlayerEntity get(String string) {
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
             if (serverPlayerEntity.getName().equalsIgnoreCase(string)) {
@@ -716,7 +718,7 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public void sendPacket(PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet<?> packet) {
+    public void sendPacket(@Nullable PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet<?> packet) {
         for (int j = 0; j < this.players.size(); j++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(j);
             if (serverPlayerEntity != playerEntity && serverPlayerEntity.dimension == i) {

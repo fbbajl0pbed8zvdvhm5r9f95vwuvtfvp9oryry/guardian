@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -93,6 +94,7 @@ public class PalettedContainer implements PaletteResizer {
         packetByteBuf.writeLongArray(this.storage.getRaw());
     }
 
+    @Nullable
     public ChunkNibbleStorage write(byte[] bs, ChunkNibbleStorage chunkNibbleStorage) {
         ChunkNibbleStorage chunkNibbleStorage2 = null;
 
@@ -116,7 +118,7 @@ public class PalettedContainer implements PaletteResizer {
         return chunkNibbleStorage2;
     }
 
-    public void read(byte[] bs, ChunkNibbleStorage chunkNibbleStorage, ChunkNibbleStorage chunkNibbleStorage2) {
+    public void read(byte[] bs, ChunkNibbleStorage chunkNibbleStorage, @Nullable ChunkNibbleStorage chunkNibbleStorage2) {
         for (int i = 0; i < 4096; i++) {
             int j = i & 15;
             int k = i >> 8 & 15;

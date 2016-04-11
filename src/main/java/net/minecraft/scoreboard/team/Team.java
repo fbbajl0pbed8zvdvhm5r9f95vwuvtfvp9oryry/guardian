@@ -3,6 +3,7 @@ package net.minecraft.scoreboard.team;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.Scoreboard;
@@ -78,7 +79,7 @@ public class Team extends AbstractTeam {
         return this.getPrefix() + string + this.getSuffix();
     }
 
-    public static String getMemberDisplayName(AbstractTeam abstractTeam, String string) {
+    public static String getMemberDisplayName(@Nullable AbstractTeam abstractTeam, String string) {
         return abstractTeam == null ? string : abstractTeam.getMemberDisplayName(string);
     }
 

@@ -5,6 +5,7 @@ import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -84,7 +85,7 @@ public class AchievementCommand extends AbstractCommand {
                             }
 
                             List<AchievementStat> list2 = Lists.newArrayList(Iterators.filter(Achievements.ALL.iterator(), new Predicate<AchievementStat>() {
-                                public boolean apply(AchievementStat achievementStat) {
+                                public boolean apply(@Nullable AchievementStat achievementStat) {
                                     return serverPlayerEntity.getStats().hasAchievement(achievementStat) && achievementStat != stat;
                                 }
                             }));
@@ -130,7 +131,7 @@ public class AchievementCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "give", "take");
         }

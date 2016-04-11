@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.HorseArmorTier;
@@ -22,13 +23,13 @@ public class HorseMenu extends InventoryMenu {
         int j = (i - 4) * 18;
         this.addSlot(new InventorySlot(inventory2, 0, 8, 18) {
             @Override
-            public boolean isItemAllowed(ItemStack itemStack) {
+            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                 return super.isItemAllowed(itemStack) && itemStack.getItem() == Items.SADDLE && !this.hasItem();
             }
         });
         this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
             @Override
-            public boolean isItemAllowed(ItemStack itemStack) {
+            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
                 return super.isItemAllowed(itemStack) && horseBaseEntity.getType().setHasChest() && HorseArmorTier.isArmor(itemStack.getItem());
             }
 
@@ -62,6 +63,7 @@ public class HorseMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity) && this.horse.isAlive() && this.horse.distanceTo(playerEntity) < 8.0F;
     }
 
+    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
         ItemStack itemStack = null;

@@ -1,6 +1,7 @@
 package net.minecraft.entity.vehicle;
 
 import io.netty.buffer.ByteBuf;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -122,7 +123,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         this.executor.openScreen(playerEntity);
         return false;
     }

@@ -1,5 +1,6 @@
 package net.minecraft.inventory.slot;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -25,7 +26,7 @@ public class CraftingResultSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(ItemStack itemStack) {
+    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
         return false;
     }
 

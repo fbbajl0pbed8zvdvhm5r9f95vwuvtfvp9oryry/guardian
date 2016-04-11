@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -20,7 +21,7 @@ public class ClockItem extends Item {
 
             @Environment(EnvType.CLIENT)
             @Override
-            public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
                 boolean bl = livingEntity != null;
                 Entity entity = bl ? livingEntity : itemStack.getItemFrame();
                 if (world == null && entity != null) {

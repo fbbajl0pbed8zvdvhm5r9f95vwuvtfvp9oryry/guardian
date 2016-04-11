@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -294,11 +295,12 @@ public class AreaEffectCloudEntity extends Entity {
         this.waitTime = i;
     }
 
-    public void setOwner(LivingEntity livingEntity) {
+    public void setOwner(@Nullable LivingEntity livingEntity) {
         this.owner = livingEntity;
         this.ownerUuid = livingEntity == null ? null : livingEntity.getUuid();
     }
 
+    @Nullable
     public LivingEntity getOwner() {
         if (this.owner == null && this.ownerUuid != null && this.world instanceof ServerWorld) {
             Entity entity = ((ServerWorld)this.world).getEntity(this.ownerUuid);

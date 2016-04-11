@@ -2,6 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
@@ -104,11 +105,13 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.syncedData.register(CUSTOM_BLOCK_PRESENT, false);
     }
 
+    @Nullable
     @Override
     public Box getCollisionAgainstShape(Entity entity) {
         return entity.isPushable() ? entity.getShape() : null;
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape() {
         return null;

@@ -5,6 +5,7 @@ import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -149,7 +150,8 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
     }
 
-    private GuiElement createElement(OverworldGeneratorOptionsWidget.GeneratorOption generatorOption, int i, boolean bl) {
+    @Nullable
+    private GuiElement createElement(@Nullable OverworldGeneratorOptionsWidget.GeneratorOption generatorOption, int i, boolean bl) {
         if (generatorOption instanceof OverworldGeneratorOptionsWidget.NumberOption) {
             return this.createSlider(this.width / 2 - 155 + i, 0, (OverworldGeneratorOptionsWidget.NumberOption)generatorOption);
         } else if (generatorOption instanceof OverworldGeneratorOptionsWidget.ToggleOption) {
@@ -352,7 +354,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         private final GuiElement right;
         private GuiElement selected;
 
-        public GeneratorOptionsEntry(GuiElement guiElement, GuiElement guiElement2) {
+        public GeneratorOptionsEntry(@Nullable GuiElement guiElement, @Nullable GuiElement guiElement2) {
             this.left = guiElement;
             this.right = guiElement2;
         }

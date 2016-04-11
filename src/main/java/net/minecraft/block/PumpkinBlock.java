@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.google.common.base.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
@@ -24,7 +25,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     private BlockPattern ironGolemBodyPattern;
     private BlockPattern ironGolemPattern;
     private static final Predicate<BlockState> IS_GOLEM_BLOCK = new Predicate<BlockState>() {
-        public boolean apply(BlockState blockState) {
+        public boolean apply(@Nullable BlockState blockState) {
             return blockState != null && (blockState.getBlock() == Blocks.PUMPKIN || blockState.getBlock() == Blocks.LIT_PUMPKIN);
         }
     };

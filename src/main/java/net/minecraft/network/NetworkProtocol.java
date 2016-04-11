@@ -4,6 +4,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
@@ -287,6 +288,7 @@ public enum NetworkProtocol {
         return this.packets.get(packetFlow).inverse().get(packet.getClass());
     }
 
+    @Nullable
     public Packet<?> createPacket(PacketFlow packetFlow, int i) throws IllegalAccessException, InstantiationException {
         Class<? extends Packet<?>> class_ = this.packets.get(packetFlow).get(i);
         return (Packet<?>)(class_ == null ? null : class_.newInstance());

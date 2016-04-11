@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Resource;
@@ -80,7 +81,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     public void reload(List<ResourcePack> list) {
         this.clear();
         LOGGER.info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(list, new Function<ResourcePack, String>() {
-            public String apply(ResourcePack resourcePack) {
+            public String apply(@Nullable ResourcePack resourcePack) {
                 return resourcePack == null ? "<NULL>" : resourcePack.getName();
             }
         })));

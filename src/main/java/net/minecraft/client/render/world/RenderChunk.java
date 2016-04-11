@@ -6,6 +6,7 @@ import java.nio.FloatBuffer;
 import java.util.EnumMap;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -212,6 +213,7 @@ public class RenderChunk {
         }
     }
 
+    @Nullable
     public ChunkCompileTask startResortTransparency() {
         this.taskLock.lock();
 

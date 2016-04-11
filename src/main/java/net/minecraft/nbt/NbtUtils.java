@@ -1,12 +1,15 @@
 package net.minecraft.nbt;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 
 public final class NbtUtils {
+    @Nullable
     public static GameProfile readProfile(NbtCompound nbtCompound) {
         String string = null;
         String string2 = null;
@@ -85,6 +88,7 @@ public final class NbtUtils {
         return nbtCompound;
     }
 
+    @VisibleForTesting
     public static boolean matches(NbtElement nbtElement, NbtElement nbtElement2, boolean bl) {
         if (nbtElement == nbtElement2) {
             return true;

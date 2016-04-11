@@ -15,6 +15,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -204,6 +205,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.doBlockEvents();
     }
 
+    @Nullable
     public Biome.SpawnEntry pickSpawnEntry(MobCategory mobCategory, BlockPos blockPos) {
         List<Biome.SpawnEntry> list = this.getChunkSource().getSpawnEntries(mobCategory, blockPos);
         return list != null && !list.isEmpty() ? WeightedPicker.pick(this.random, list) : null;
@@ -404,7 +406,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         BlockPos blockPos2 = this.getPrecipitationHeight(blockPos);
         Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
         List<LivingEntity> list = this.getEntitiesOfType(LivingEntity.class, box, new Predicate<LivingEntity>() {
-            public boolean apply(LivingEntity livingEntity) {
+            public boolean apply(@Nullable LivingEntity livingEntity) {
                 return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasSkyAccess(livingEntity.getCommandSourceBlockPos());
             }
         });
@@ -614,6 +616,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return !this.scheduledTicksInOrder.isEmpty();
     }
 
+    @Nullable
     @Override
     public List<ScheduledTick> getScheduledTicks(WorldChunk worldChunk, boolean bl) {
         ChunkPos chunkPos = worldChunk.getPos();
@@ -624,6 +627,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return this.getScheduledTicks(new StructureBox(i, 0, k, j, 256, l), bl);
     }
 
+    @Nullable
     @Override
     public List<ScheduledTick> getScheduledTicks(StructureBox structureBox, boolean bl) {
         List<ScheduledTick> list = null;
@@ -804,7 +808,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return this.dimension.getForcedSpawnPoint();
     }
 
-    public void save(boolean bl, ProgressListener progressListener) throws SessionLockException {
+    public void save(boolean bl, @Nullable ProgressListener progressListener) throws SessionLockException {
         ServerChunkCache serverChunkCache = this.getChunkSource();
         if (serverChunkCache.shouldSave()) {
             if (progressListener != null) {
@@ -944,7 +948,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    public Explosion explode(Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
+    public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
         Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, bl2);
         explosion.damageEntities();
         explosion.damageBlocks(false);
@@ -1036,6 +1040,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
     }
 
+    @Nullable
     @Override
     public MinecraftServer getServer() {
         return this.server;
@@ -1098,6 +1103,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
     }
 
+    @Nullable
     public Entity getEntity(UUID uUID) {
         return this.entitiesByUuid.get(uUID);
     }

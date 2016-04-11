@@ -2,6 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -96,11 +97,13 @@ public class BoatEntity extends Entity {
         }
     }
 
+    @Nullable
     @Override
     public Box getCollisionAgainstShape(Entity entity) {
         return entity.getShape();
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape() {
         return this.getShape();
@@ -438,6 +441,7 @@ public class BoatEntity extends Entity {
         return bl;
     }
 
+    @Nullable
     private BoatEntity.Status getUnderwaterLocation() {
         Box box = this.getShape();
         double d = box.maxY + 0.001;
@@ -614,7 +618,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
         if (!this.world.isClient && !playerEntity.isSneaking() && this.ticksUnderwater < 60.0F) {
             playerEntity.startRiding(this);
         }
@@ -696,6 +700,7 @@ public class BoatEntity extends Entity {
         return this.getPassengers().size() < 2;
     }
 
+    @Nullable
     @Override
     public Entity getControllingPassenger() {
         List<Entity> list = this.getPassengers();

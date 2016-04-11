@@ -10,6 +10,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
@@ -180,6 +181,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         return true;
     }
 
+    @Nullable
     public SoundPool get(Identifier identifier) {
         return this.registry.get(identifier);
     }

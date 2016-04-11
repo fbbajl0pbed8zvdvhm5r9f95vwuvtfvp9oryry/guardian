@@ -1,5 +1,6 @@
 package net.minecraft.client.render.model.block;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Function;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
@@ -11,6 +12,7 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -67,12 +69,14 @@ public class Selector {
     @Environment(EnvType.CLIENT)
     public static class Serializer implements JsonDeserializer<Selector> {
         private static final Function<JsonElement, Condition> OR_CONDITION_SERIALIZER = new Function<JsonElement, Condition>() {
-            public Condition apply(JsonElement jsonElement) {
+            @Nullable
+            public Condition apply(@Nullable JsonElement jsonElement) {
                 return jsonElement == null ? null : Selector.Serializer.deserializeConditionOrThrow(jsonElement.getAsJsonObject());
             }
         };
         private static final Function<Entry<String, JsonElement>, Condition> AND_CONDITION_SERIALIZER = new Function<Entry<String, JsonElement>, Condition>() {
-            public Condition apply(Entry<String, JsonElement> entry) {
+            @Nullable
+            public Condition apply(@Nullable Entry<String, JsonElement> entry) {
                 return entry == null ? null : Selector.Serializer.createCondition(entry);
             }
         };
@@ -86,6 +90,7 @@ public class Selector {
             return jsonObject.has("when") ? deserializeConditionOrThrow(JsonUtils.getJsonObject(jsonObject, "when")) : Condition.TRUE;
         }
 
+        @VisibleForTesting
         static Condition deserializeConditionOrThrow(JsonObject jsonObject) {
             Set<Entry<String, JsonElement>> set = jsonObject.entrySet();
             if (set.isEmpty()) {

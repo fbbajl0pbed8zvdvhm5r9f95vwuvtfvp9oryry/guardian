@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen;
 
 import io.netty.buffer.Unpooled;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.command.CommandSuggestions;
@@ -53,6 +54,7 @@ public class CommandBlockMinecartScreen extends Screen implements CommandSuggest
         this.updateToggleOutputButton();
         this.doneButton.active = !this.input.getText().trim().isEmpty();
         this.suggestions = new CommandSuggestions(this.input, true) {
+            @Nullable
             @Override
             public BlockPos getTargetPos() {
                 return CommandBlockMinecartScreen.this.executor.getCommandSourceBlockPos();

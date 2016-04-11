@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -61,6 +62,7 @@ public class EscapeSunlightGoal extends Goal {
         this.entity.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 
+    @Nullable
     private Vec3d getShadedLocationPos() {
         Random random = this.entity.getRandom();
         BlockPos blockPos = new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z);

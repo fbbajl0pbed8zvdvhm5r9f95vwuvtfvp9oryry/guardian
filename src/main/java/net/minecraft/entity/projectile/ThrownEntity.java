@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -295,6 +296,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.thrower = this.getThrower();
     }
 
+    @Nullable
     public LivingEntity getThrower() {
         if (this.thrower == null && this.throwerName != null && !this.throwerName.isEmpty()) {
             this.thrower = this.world.getPlayer(this.throwerName);

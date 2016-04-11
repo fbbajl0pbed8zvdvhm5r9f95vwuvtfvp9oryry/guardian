@@ -5,6 +5,7 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -53,7 +54,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         INSTANCE = this;
     }
 
-    public void render(float f, float g, float h, Direction direction, float i, int j, GameProfile gameProfile, int k, float l) {
+    public void render(float f, float g, float h, Direction direction, float i, int j, @Nullable GameProfile gameProfile, int k, float l) {
         Model model = this.model;
         if (k >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[k]);

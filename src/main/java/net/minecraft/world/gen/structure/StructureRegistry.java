@@ -2,6 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -32,6 +33,7 @@ public class StructureRegistry {
         return PIECE_TO_ID.get(structurePiece.getClass());
     }
 
+    @Nullable
     public static StructureStart getStartFromNbt(NbtCompound nbtCompound, World world) {
         StructureStart structureStart = null;
 

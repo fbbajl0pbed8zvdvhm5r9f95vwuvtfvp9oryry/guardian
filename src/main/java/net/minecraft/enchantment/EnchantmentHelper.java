@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
@@ -28,7 +29,7 @@ public class EnchantmentHelper {
     private static final EnchantmentHelper.ProtectionWildcard PROTECTION_WILDCARD = new EnchantmentHelper.ProtectionWildcard();
     private static final EnchantmentHelper.DamageWildcard DAMAGE_WILDCARD = new EnchantmentHelper.DamageWildcard();
 
-    public static int getLevel(Enchantment enchantment, ItemStack itemStack) {
+    public static int getLevel(Enchantment enchantment, @Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return 0;
         }
@@ -202,6 +203,7 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.AQUA_AFFINITY, livingEntity) > 0;
     }
 
+    @Nullable
     public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
         Iterable<ItemStack> iterable = enchantment.getEquipment(livingEntity);
         if (iterable == null) {

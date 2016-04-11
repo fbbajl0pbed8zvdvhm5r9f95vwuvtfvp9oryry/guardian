@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
@@ -320,7 +321,7 @@ public class ChestBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -343,10 +344,12 @@ public class ChestBlock extends BlockWithBlockEntity {
         return true;
     }
 
+    @Nullable
     public LockableMenuProvider getMenuProvider(World world, BlockPos blockPos) {
         return this.getCombinedMenuProvider(world, blockPos, false);
     }
 
+    @Nullable
     public LockableMenuProvider getCombinedMenuProvider(World world, BlockPos blockPos, boolean bl) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (!(blockEntity instanceof ChestBlockEntity)) {

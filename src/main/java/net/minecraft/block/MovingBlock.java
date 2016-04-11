@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
@@ -85,7 +86,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -99,6 +100,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return null;
@@ -127,6 +129,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
@@ -139,11 +142,13 @@ public class MovingBlock extends BlockWithBlockEntity {
         return movingBlockEntity != null ? movingBlockEntity.getShape(worldView, blockPos) : FULL_BLOCK_SHAPE;
     }
 
+    @Nullable
     private MovingBlockEntity getMovingBlockEntity(WorldView worldView, BlockPos blockPos) {
         BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
         return blockEntity instanceof MovingBlockEntity ? (MovingBlockEntity)blockEntity : null;
     }
 
+    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return null;

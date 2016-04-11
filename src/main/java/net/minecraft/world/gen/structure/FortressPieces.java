@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
@@ -630,7 +631,7 @@ public class FortressPieces {
         }
 
         private StructurePiece generateNextPiece(
-            FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l, boolean bl
+            FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l, boolean bl
         ) {
             if (Math.abs(i - start.getBounds().minX) <= 112 && Math.abs(k - start.getBounds().minZ) <= 112) {
                 List<FortressPieces.FortressPieceWeight> list2 = start.bridgePieces;

@@ -3,6 +3,7 @@ package net.minecraft.util;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.Logger;
@@ -26,6 +27,7 @@ public class Utils {
         }
     }
 
+    @Nullable
     public static <V> V run(FutureTask<V> futureTask, Logger logger) {
         try {
             futureTask.run();

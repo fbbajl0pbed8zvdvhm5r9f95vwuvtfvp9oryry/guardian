@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -40,7 +41,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         this(string, null);
     }
 
-    public TextureAtlas(String string, SpriteSource spriteSource) {
+    public TextureAtlas(String string, @Nullable SpriteSource spriteSource) {
         this.path = string;
         this.spriteSource = spriteSource;
     }

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -152,6 +153,7 @@ public class ParticleManager {
         this.emitters.add(new EmitterParticle(this.world, entity, particleType));
     }
 
+    @Nullable
     public Particle addParticle(int i, double d, double e, double f, double g, double h, double j, int... is) {
         ParticleFactory particleFactory = this.factories.get(i);
         if (particleFactory != null) {
@@ -349,7 +351,7 @@ public class ParticleManager {
         }
     }
 
-    public void setWorld(World world) {
+    public void setWorld(@Nullable World world) {
         this.world = world;
 
         for (int i = 0; i < 4; i++) {

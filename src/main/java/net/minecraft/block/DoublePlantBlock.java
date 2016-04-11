@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -100,6 +101,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return blockState2.getBlock() == this && super.canSurvive(world, blockPos, blockState2);
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
@@ -135,7 +137,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
     ) {
         if (world.isClient
             || itemStack == null

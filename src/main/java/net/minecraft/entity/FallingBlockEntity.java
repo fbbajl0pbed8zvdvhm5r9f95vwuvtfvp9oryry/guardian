@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
@@ -260,6 +261,7 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
+    @Nullable
     public BlockState getBlock() {
         return this.state;
     }

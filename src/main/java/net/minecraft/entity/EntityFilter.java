@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -13,32 +14,32 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 
 public final class EntityFilter {
     public static final Predicate<Entity> ALIVE = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity.isAlive();
         }
     };
     public static final Predicate<Entity> NOT_RIDING = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity.isAlive() && !entity.hasPassengers() && !entity.isRiding();
         }
     };
     public static final Predicate<Entity> INVENTORY = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity instanceof Inventory && entity.isAlive();
         }
     };
     public static final Predicate<Entity> NOT_SPECTATOR_NOT_CREATIVE = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator() && !((PlayerEntity)entity).isCreative();
         }
     };
     public static final Predicate<Entity> NOT_SPECTATOR = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();
         }
     };
     public static final Predicate<Entity> SHULKER = new Predicate<Entity>() {
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             return entity instanceof ShulkerEntity && entity.isAlive();
         }
     };
@@ -46,7 +47,7 @@ public final class EntityFilter {
     public static <T extends Entity> Predicate<T> withinRange(final double d, final double e, final double f, double g) {
         final double h = g * g;
         return new Predicate<T>() {
-            public boolean apply(T entity) {
+            public boolean apply(@Nullable T entity) {
                 return entity != null && entity.squaredDistanceTo(d, e, f) <= h;
             }
         };
@@ -60,7 +61,7 @@ public final class EntityFilter {
             : Predicates.and(
                 NOT_SPECTATOR,
                 new Predicate<Entity>() {
-                    public boolean apply(Entity entityx) {
+                    public boolean apply(@Nullable Entity entityx) {
                         if (!entity.isPushable()) {
                             return false;
                         }
@@ -99,7 +100,7 @@ public final class EntityFilter {
             this.item = itemStack;
         }
 
-        public boolean apply(Entity entity) {
+        public boolean apply(@Nullable Entity entity) {
             if (!entity.isAlive()) {
                 return false;
             } else if (!(entity instanceof LivingEntity)) {

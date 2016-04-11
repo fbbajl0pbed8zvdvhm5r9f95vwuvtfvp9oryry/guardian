@@ -9,6 +9,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import java.util.Random;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.item.ItemStack;
@@ -51,10 +52,11 @@ public class SetAttributesFunction extends LootItemFunction {
         private final String attribute;
         private final int operation;
         private final RandomNumberBounds amount;
+        @Nullable
         private final UUID id;
         private final EquipmentSlot[] slots;
 
-        private Modifier(String string, String string2, int i, RandomNumberBounds randomNumberBounds, EquipmentSlot[] equipmentSlots, UUID uUID) {
+        private Modifier(String string, String string2, int i, RandomNumberBounds randomNumberBounds, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
             this.name = string;
             this.attribute = string2;
             this.operation = i;

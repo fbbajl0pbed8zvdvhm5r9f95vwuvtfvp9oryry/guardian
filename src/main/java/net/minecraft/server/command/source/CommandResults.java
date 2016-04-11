@@ -1,5 +1,6 @@
 package net.minecraft.server.command.source;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
@@ -133,7 +134,7 @@ public class CommandResults {
         }
     }
 
-    public static void updateSourceAndObjective(CommandResults commandResults, CommandResults.Type type, String string, String string2) {
+    public static void updateSourceAndObjective(CommandResults commandResults, CommandResults.Type type, @Nullable String string, @Nullable String string2) {
         if (string != null && !string.isEmpty() && string2 != null && !string2.isEmpty()) {
             if (commandResults.lastSourceByType == EMPTY || commandResults.lastObjectiveByType == EMPTY) {
                 commandResults.lastSourceByType = new String[TYPE_COUNT];
@@ -207,6 +208,7 @@ public class CommandResults {
             return strings;
         }
 
+        @Nullable
         public static CommandResults.Type byName(String string) {
             for (CommandResults.Type type : values()) {
                 if (type.getName().equals(string)) {

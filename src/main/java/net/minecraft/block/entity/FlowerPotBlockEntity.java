@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -39,6 +40,7 @@ public class FlowerPotBlockEntity extends BlockEntity {
         this.metadata = nbtCompound.getInt("Data");
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -53,10 +55,12 @@ public class FlowerPotBlockEntity extends BlockEntity {
         this.metadata = i;
     }
 
+    @Nullable
     public ItemStack getPickItem() {
         return this.plant == null ? null : new ItemStack(this.plant, 1, this.metadata);
     }
 
+    @Nullable
     public Item getPlant() {
         return this.plant;
     }

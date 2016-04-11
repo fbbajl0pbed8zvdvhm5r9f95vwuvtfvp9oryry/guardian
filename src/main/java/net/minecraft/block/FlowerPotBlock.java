@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -69,7 +70,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        ItemStack itemStack,
+        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -104,7 +105,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         }
     }
 
-    private boolean isPottablePlant(Block block, int i) {
+    private boolean isPottablePlant(@Nullable Block block, int i) {
         return block == Blocks.YELLOW_FLOWER
                 || block == Blocks.RED_FLOWER
                 || block == Blocks.CACTUS
@@ -163,11 +164,13 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.FLOWER_POT;
     }
 
+    @Nullable
     private FlowerPotBlockEntity getFlowerPotBlockEntity(World world, BlockPos blockPos) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         return blockEntity instanceof FlowerPotBlockEntity ? (FlowerPotBlockEntity)blockEntity : null;

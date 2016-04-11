@@ -2,6 +2,7 @@ package net.minecraft.client.render.block;
 
 import java.util.BitSet;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -168,7 +169,7 @@ public class BlockModelRenderer {
         }
     }
 
-    private void computeFaceShape(BlockState blockState, int[] is, Direction direction, float[] fs, BitSet bitSet) {
+    private void computeFaceShape(BlockState blockState, int[] is, Direction direction, @Nullable float[] fs, BitSet bitSet) {
         float f = 32.0F;
         float g = 32.0F;
         float h = 32.0F;

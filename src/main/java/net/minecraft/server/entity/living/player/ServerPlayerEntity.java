@@ -7,6 +7,7 @@ import io.netty.buffer.Unpooled;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
@@ -453,6 +454,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.server.isPvpEnabled();
     }
 
+    @Nullable
     @Override
     public Entity changeDimension(int i) {
         this.inTeleportationState = true;
@@ -1023,6 +1025,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.lastActionTime;
     }
 
+    @Nullable
     public Text getPlayerListName() {
         return null;
     }

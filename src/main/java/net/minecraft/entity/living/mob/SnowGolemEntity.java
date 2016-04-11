@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -91,6 +92,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         }
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SNOWMAN;
@@ -115,7 +117,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.world.isClient) {
             this.setSheared(true);
             itemStack.takeDamageAndBreak(1, playerEntity);
@@ -137,16 +139,19 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         }
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_SNOWMAN_AMBIENT;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getHurtSound() {
         return SoundEvents.ENTITY_SNOWMAN_HURT;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SNOWMAN_DEATH;

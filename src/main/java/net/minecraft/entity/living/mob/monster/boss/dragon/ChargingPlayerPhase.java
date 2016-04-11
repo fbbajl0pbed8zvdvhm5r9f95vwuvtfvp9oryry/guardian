@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.Vec3d;
 import org.apache.logging.log4j.LogManager;
@@ -44,6 +45,7 @@ public class ChargingPlayerPhase extends AbstractEnderDragonPhaseInstance {
         return 3.0F;
     }
 
+    @Nullable
     @Override
     public Vec3d getTarget() {
         return this.target;

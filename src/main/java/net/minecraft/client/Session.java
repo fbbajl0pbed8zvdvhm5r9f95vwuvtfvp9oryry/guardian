@@ -5,6 +5,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -59,6 +60,7 @@ public class Session {
             this.id = string;
         }
 
+        @Nullable
         public static Session.Type byId(String string) {
             return BY_ID.get(string.toLowerCase());
         }

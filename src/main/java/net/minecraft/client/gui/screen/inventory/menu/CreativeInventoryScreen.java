@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.StatsScreen;
@@ -644,7 +645,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         @Override
-        public boolean isItemAllowed(ItemStack itemStack) {
+        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
             return this.slot.isItemAllowed(itemStack);
         }
 
@@ -659,7 +660,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         @Override
-        public void setItem(ItemStack itemStack) {
+        public void setItem(@Nullable ItemStack itemStack) {
             this.slot.setItem(itemStack);
         }
 
@@ -678,6 +679,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             return this.slot.getMaxStackSize(itemStack);
         }
 
+        @Nullable
         @Override
         public String getTexture() {
             return this.slot.getTexture();
@@ -761,6 +763,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         protected void clickSlot(int i, int j, boolean bl, PlayerEntity playerEntity) {
         }
 
+        @Nullable
         @Override
         public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
             if (i >= this.slots.size() - 9 && i < this.slots.size()) {

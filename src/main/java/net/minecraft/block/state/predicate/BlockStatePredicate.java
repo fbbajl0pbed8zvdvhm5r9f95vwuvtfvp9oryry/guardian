@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -11,7 +12,7 @@ import net.minecraft.block.state.property.Property;
 
 public class BlockStatePredicate implements Predicate<BlockState> {
     public static final Predicate<BlockState> ALWAYS = new Predicate<BlockState>() {
-        public boolean apply(BlockState blockState) {
+        public boolean apply(@Nullable BlockState blockState) {
             return true;
         }
     };
@@ -26,7 +27,7 @@ public class BlockStatePredicate implements Predicate<BlockState> {
         return new BlockStatePredicate(block.stateDefinition());
     }
 
-    public boolean apply(BlockState blockState) {
+    public boolean apply(@Nullable BlockState blockState) {
         if (blockState != null && blockState.getBlock().equals(this.stateDefinition.getBlock())) {
             for (Entry<Property<?>, Predicate<?>> entry : this.properties.entrySet()) {
                 if (!this.apply(blockState, entry.getKey(), entry.getValue())) {

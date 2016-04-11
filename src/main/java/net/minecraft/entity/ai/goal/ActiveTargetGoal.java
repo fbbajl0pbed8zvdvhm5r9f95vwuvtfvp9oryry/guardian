@@ -5,6 +5,7 @@ import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EquipmentSlot;
@@ -34,14 +35,16 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         this(pathFinderMobEntity, class_, 10, bl, bl2, null);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate) {
+    public ActiveTargetGoal(
+        PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable final Predicate<? super T> predicate
+    ) {
         super(pathFinderMobEntity, bl, bl2);
         this.targetType = class_;
         this.chanceToStartGoal = i;
         this.comparator = new ActiveTargetGoal.EntityDistanceComparator(pathFinderMobEntity);
         this.setControls(1);
         this.targetFilter = new Predicate<T>() {
-            public boolean apply(T livingEntity) {
+            public boolean apply(@Nullable T livingEntity) {
                 if (livingEntity == null) {
                     return false;
                 } else if (predicate != null && !predicate.apply(livingEntity)) {
@@ -78,7 +81,8 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                     this.getFollowRange(),
                     this.getFollowRange(),
                     new Function<PlayerEntity, Double>() {
-                        public Double apply(PlayerEntity playerEntity) {
+                        @Nullable
+                        public Double apply(@Nullable PlayerEntity playerEntity) {
                             ItemStack itemStack = playerEntity.getEquipment(EquipmentSlot.HEAD);
                             if (itemStack != null && itemStack.getItem() == Items.SKULL) {
                                 int i = itemStack.getDamage();

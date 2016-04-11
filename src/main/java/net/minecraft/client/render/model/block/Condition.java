@@ -1,6 +1,7 @@
 package net.minecraft.client.render.model.block;
 
 import com.google.common.base.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -12,7 +13,7 @@ public interface Condition {
         @Override
         public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
             return new Predicate<BlockState>() {
-                public boolean apply(BlockState blockState) {
+                public boolean apply(@Nullable BlockState blockState) {
                     return true;
                 }
             };
@@ -22,7 +23,7 @@ public interface Condition {
         @Override
         public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
             return new Predicate<BlockState>() {
-                public boolean apply(BlockState blockState) {
+                public boolean apply(@Nullable BlockState blockState) {
                     return false;
                 }
             };

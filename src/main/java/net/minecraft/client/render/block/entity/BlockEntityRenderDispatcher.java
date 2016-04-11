@@ -2,6 +2,7 @@ package net.minecraft.client.render.block.entity;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -74,7 +75,8 @@ public class BlockEntityRenderDispatcher {
         return (BlockEntityRenderer<T>)blockEntityRenderer;
     }
 
-    public <T extends BlockEntity> BlockEntityRenderer<T> getRenderer(BlockEntity blockEntity) {
+    @Nullable
+    public <T extends BlockEntity> BlockEntityRenderer<T> getRenderer(@Nullable BlockEntity blockEntity) {
         return blockEntity == null ? null : this.getRenderer((Class<? extends BlockEntity>)blockEntity.getClass());
     }
 
@@ -123,7 +125,7 @@ public class BlockEntityRenderDispatcher {
         }
     }
 
-    public void setWorld(World world) {
+    public void setWorld(@Nullable World world) {
         this.world = world;
         if (world == null) {
             this.camera = null;

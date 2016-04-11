@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.crafting.CraftingManager;
@@ -56,6 +57,7 @@ public class BannerRecipes {
             return !bl ? false : this.getPattern(craftingInventory) != null;
         }
 
+        @Nullable
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
             ItemStack itemStack = null;
@@ -104,6 +106,7 @@ public class BannerRecipes {
             return 10;
         }
 
+        @Nullable
         @Override
         public ItemStack getResult() {
             return null;
@@ -123,6 +126,7 @@ public class BannerRecipes {
             return itemStacks;
         }
 
+        @Nullable
         private BannerBlockEntity.Pattern getPattern(CraftingInventory craftingInventory) {
             for (BannerBlockEntity.Pattern pattern : BannerBlockEntity.Pattern.values()) {
                 if (pattern.hasPattern()) {
@@ -251,6 +255,7 @@ public class BannerRecipes {
             return itemStack != null && itemStack2 != null;
         }
 
+        @Nullable
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
             for (int i = 0; i < craftingInventory.getSize(); i++) {
@@ -270,6 +275,7 @@ public class BannerRecipes {
             return 2;
         }
 
+        @Nullable
         @Override
         public ItemStack getResult() {
             return null;

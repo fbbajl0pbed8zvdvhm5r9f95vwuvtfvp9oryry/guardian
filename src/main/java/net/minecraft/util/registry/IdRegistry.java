@@ -4,6 +4,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import java.util.Iterator;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.IdObjectIterable;
 
@@ -21,11 +22,13 @@ public class IdRegistry<K, V> extends MappedRegistry<K, V> implements IdObjectIt
         return HashBiMap.create();
     }
 
+    @Nullable
     @Override
-    public V get(K object) {
+    public V get(@Nullable K object) {
         return super.get(object);
     }
 
+    @Nullable
     public K getKey(V object) {
         return this.keys.get(object);
     }
@@ -39,6 +42,7 @@ public class IdRegistry<K, V> extends MappedRegistry<K, V> implements IdObjectIt
         return this.ids.getId(object);
     }
 
+    @Nullable
     public V get(int i) {
         return this.ids.get(i);
     }

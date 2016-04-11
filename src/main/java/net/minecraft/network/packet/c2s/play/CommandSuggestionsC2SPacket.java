@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
@@ -12,13 +13,14 @@ import org.apache.commons.lang3.StringUtils;
 public class CommandSuggestionsC2SPacket implements Packet<ServerPlayPacketHandler> {
     private String command;
     private boolean requireLeadingSlash;
+    @Nullable
     private BlockPos pos;
 
     public CommandSuggestionsC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public CommandSuggestionsC2SPacket(String string, BlockPos blockPos, boolean bl) {
+    public CommandSuggestionsC2SPacket(String string, @Nullable BlockPos blockPos, boolean bl) {
         this.command = string;
         this.pos = blockPos;
         this.requireLeadingSlash = bl;
@@ -53,6 +55,7 @@ public class CommandSuggestionsC2SPacket implements Packet<ServerPlayPacketHandl
         return this.command;
     }
 
+    @Nullable
     public BlockPos getPos() {
         return this.pos;
     }

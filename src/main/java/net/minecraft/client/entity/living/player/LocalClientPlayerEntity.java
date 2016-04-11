@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.living.player;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -221,6 +222,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
     }
 
+    @Nullable
     @Override
     public ItemEntity dropItem(boolean bl) {
         PlayerHandActionC2SPacket.Action action = bl ? PlayerHandActionC2SPacket.Action.DROP_ALL_ITEMS : PlayerHandActionC2SPacket.Action.DROP_ITEM;
@@ -228,6 +230,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return null;
     }
 
+    @Nullable
     @Override
     protected ItemStack spawnItem(ItemEntity itemEntity) {
         return null;
@@ -774,8 +777,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return this.rowing;
     }
 
+    @Nullable
     @Override
-    public StatusEffectInstance removeEffect(StatusEffect statusEffect) {
+    public StatusEffectInstance removeEffect(@Nullable StatusEffect statusEffect) {
         if (statusEffect == StatusEffects.NAUSEA) {
             this.lastPortalTime = 0.0F;
             this.portalTime = 0.0F;

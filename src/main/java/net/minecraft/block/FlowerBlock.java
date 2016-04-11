@@ -5,6 +5,7 @@ import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -50,7 +51,7 @@ public abstract class FlowerBlock extends PlantBlock {
     public Property<FlowerBlock.Type> getTypeProperty() {
         if (this.type == null) {
             this.type = EnumProperty.of("type", FlowerBlock.Type.class, new Predicate<FlowerBlock.Type>() {
-                public boolean apply(FlowerBlock.Type type) {
+                public boolean apply(@Nullable FlowerBlock.Type type) {
                     return type.getGroup() == FlowerBlock.this.getFlowerGroup();
                 }
             });
@@ -152,7 +153,7 @@ public abstract class FlowerBlock extends PlantBlock {
         static {
             for (final FlowerBlock.Group group : FlowerBlock.Group.values()) {
                 Collection<FlowerBlock.Type> collection = Collections2.filter(Lists.newArrayList(values()), new Predicate<FlowerBlock.Type>() {
-                    public boolean apply(FlowerBlock.Type type) {
+                    public boolean apply(@Nullable FlowerBlock.Type type) {
                         return type.getGroup() == group;
                     }
                 });

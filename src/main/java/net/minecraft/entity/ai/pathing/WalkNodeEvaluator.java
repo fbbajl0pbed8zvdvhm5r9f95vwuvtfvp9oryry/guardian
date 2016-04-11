@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -156,6 +157,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return i;
     }
 
+    @Nullable
     private PathNode getValidNode(int i, int j, int k, int l, double d, Direction direction) {
         PathNode pathNode = null;
         BlockPos blockPos = new BlockPos(i, j, k);
@@ -234,7 +236,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         for (int o = i; o < i + l; o++) {
             for (int p = j; p < j + m; p++) {
                 for (int q = k; q < k + n; q++) {
-                    PathBlockingType pathBlockingType2 = getPathBlockingType(worldView, o, p, q);
+                    PathBlockingType pathBlockingType2 = this.getBlockingType(worldView, o, p, q);
                     if (pathBlockingType2 == PathBlockingType.DOOR_WOOD_CLOSED && bl && bl2) {
                         pathBlockingType2 = PathBlockingType.WALKABLE;
                     }
@@ -307,12 +309,48 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         );
     }
 
-    public static PathBlockingType getPathBlockingType(WorldView worldView, int i, int j, int k) {
+    @Override
+    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
+        PathBlockingType pathBlockingType = this.getPathBlockingType(worldView, i, j, k);
+        if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
+            PathBlockingType pathBlockingType2 = this.getPathBlockingType(worldView, i, j - 1, k);
+            pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
+                    && pathBlockingType2 != PathBlockingType.OPEN
+                    && pathBlockingType2 != PathBlockingType.WATER
+                    && pathBlockingType2 != PathBlockingType.LAVA
+                ? PathBlockingType.WALKABLE
+                : PathBlockingType.OPEN;
+        }
+
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+        if (pathBlockingType == PathBlockingType.WALKABLE) {
+            for (int l = -1; l <= 1; l++) {
+                for (int m = -1; m <= 1; m++) {
+                    if (l != 0 || m != 0) {
+                        Block block = worldView.getBlockState(pooledMutable.m_68581797(l + i, j, m + k)).getBlock();
+                        if (block == Blocks.CACTUS) {
+                            pathBlockingType = PathBlockingType.DANGER_CACTUS;
+                        } else if (block == Blocks.FIRE) {
+                            pathBlockingType = PathBlockingType.DANGER_FIRE;
+                        }
+                    }
+                }
+            }
+        }
+
+        pooledMutable.release();
+        return pathBlockingType;
+    }
+
+    private PathBlockingType getPathBlockingType(WorldView worldView, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
-        PathBlockingType pathBlockingType = PathBlockingType.BLOCKED;
+        if (material == Material.AIR) {
+            return PathBlockingType.OPEN;
+        }
+
         if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR || block == Blocks.LILY_PAD) {
             return PathBlockingType.TRAPDOOR;
         }
@@ -342,48 +380,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (!(block instanceof FenceBlock) && !(block instanceof WallBlock) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-            if (material == Material.AIR) {
-                pathBlockingType = PathBlockingType.OPEN;
+            if (material == Material.WATER) {
+                return PathBlockingType.WATER;
+            } else if (material == Material.LAVA) {
+                return PathBlockingType.LAVA;
             } else {
-                if (material == Material.WATER) {
-                    return PathBlockingType.WATER;
-                }
-
-                if (material == Material.LAVA) {
-                    return PathBlockingType.LAVA;
-                }
+                return block.canWalkThrough(worldView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;
             }
-
-            if (block.canWalkThrough(worldView, blockPos) && pathBlockingType == PathBlockingType.BLOCKED) {
-                pathBlockingType = PathBlockingType.OPEN;
-            }
-
-            if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
-                PathBlockingType pathBlockingType2 = getPathBlockingType(worldView, i, j - 1, k);
-                pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
-                        && pathBlockingType2 != PathBlockingType.OPEN
-                        && pathBlockingType2 != PathBlockingType.WATER
-                        && pathBlockingType2 != PathBlockingType.LAVA
-                    ? PathBlockingType.WALKABLE
-                    : PathBlockingType.OPEN;
-            }
-
-            if (pathBlockingType == PathBlockingType.WALKABLE) {
-                for (int l = i - 1; l <= i + 1; l++) {
-                    for (int m = k - 1; m <= k + 1; m++) {
-                        if (l != i || m != k) {
-                            Block block2 = worldView.getBlockState(new BlockPos(l, j, m)).getBlock();
-                            if (block2 == Blocks.CACTUS) {
-                                pathBlockingType = PathBlockingType.DANGER_CACTUS;
-                            } else if (block2 == Blocks.FIRE) {
-                                pathBlockingType = PathBlockingType.DANGER_FIRE;
-                            }
-                        }
-                    }
-                }
-            }
-
-            return pathBlockingType;
         } else {
             return PathBlockingType.FENCE;
         }

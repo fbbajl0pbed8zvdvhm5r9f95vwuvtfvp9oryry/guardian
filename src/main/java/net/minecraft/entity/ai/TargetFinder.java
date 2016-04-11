@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -10,21 +11,25 @@ import net.minecraft.util.math.Vec3d;
 public class TargetFinder {
     private static Vec3d startOffset = Vec3d.ZERO;
 
+    @Nullable
     public static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j) {
         return getTarget(pathFinderMobEntity, i, j, null);
     }
 
+    @Nullable
     public static Vec3d getTargetAwayFromPosition(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
         startOffset = vec3d.subtract(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z);
         return getTarget(pathFinderMobEntity, i, j, startOffset);
     }
 
+    @Nullable
     public static Vec3d getTargetAwayFromEntity(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
         startOffset = new Vec3d(pathFinderMobEntity.x, pathFinderMobEntity.y, pathFinderMobEntity.z).subtract(vec3d);
         return getTarget(pathFinderMobEntity, i, j, startOffset);
     }
 
-    private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
+    @Nullable
+    private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, @Nullable Vec3d vec3d) {
         PathNavigation pathNavigation = pathFinderMobEntity.getNavigation();
         Random random = pathFinderMobEntity.getRandom();
         boolean bl = false;

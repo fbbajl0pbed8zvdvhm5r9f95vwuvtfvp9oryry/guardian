@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.Calendar;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -316,6 +317,7 @@ public class ZombieEntity extends MonsterEntity {
         return MobType.UNDEAD;
     }
 
+    @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ZOMBIE;
@@ -413,8 +415,9 @@ public class ZombieEntity extends MonsterEntity {
         return itemStack.getItem() == Items.EGG && this.isBaby() && this.isRiding() ? false : super.canHoldItem(itemStack);
     }
 
+    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
         float f = localDifficulty.getMultiplier();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * f);
@@ -475,7 +478,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null
             && itemStack.getItem() == Items.GOLDEN_APPLE
             && itemStack.getMetadata() == 0

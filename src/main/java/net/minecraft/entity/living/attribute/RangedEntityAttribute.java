@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.attribute;
 
+import javax.annotation.Nullable;
 import net.minecraft.util.math.MathHelper;
 
 public class RangedEntityAttribute extends BaseEntityAttribute {
@@ -7,7 +8,7 @@ public class RangedEntityAttribute extends BaseEntityAttribute {
     private final double max;
     private String displayName;
 
-    public RangedEntityAttribute(EntityAttribute entityAttribute, String string, double d, double e, double f) {
+    public RangedEntityAttribute(@Nullable EntityAttribute entityAttribute, String string, double d, double e, double f) {
         super(entityAttribute, string, d);
         this.min = e;
         this.max = f;

@@ -5,6 +5,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -190,6 +191,7 @@ public class ChatGui extends GuiElement {
         }
     }
 
+    @Nullable
     public Text getMessageAt(int i, int j) {
         if (!this.isChatFocused()) {
             return null;

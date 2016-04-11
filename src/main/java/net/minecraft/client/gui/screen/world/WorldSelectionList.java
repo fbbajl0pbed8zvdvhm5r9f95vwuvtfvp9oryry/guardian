@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.world;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -75,6 +76,7 @@ public class WorldSelectionList extends EntryListWidget {
         return i == this.selected;
     }
 
+    @Nullable
     public WorldSelectionEntry getSelected() {
         return this.selected >= 0 && this.selected < this.size() ? this.getEntry(this.selected) : null;
     }

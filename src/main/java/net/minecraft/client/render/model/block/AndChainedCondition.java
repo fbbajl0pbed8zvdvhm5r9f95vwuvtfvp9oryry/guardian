@@ -4,6 +4,7 @@ import com.google.common.base.Function;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Iterables;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -20,7 +21,8 @@ public class AndChainedCondition implements Condition {
     @Override
     public Predicate<BlockState> getPredicate(final StateDefinition stateDefinition) {
         return Predicates.and(Iterables.transform(this.conditions, new Function<Condition, Predicate<BlockState>>() {
-            public Predicate<BlockState> apply(Condition condition) {
+            @Nullable
+            public Predicate<BlockState> apply(@Nullable Condition condition) {
                 return condition == null ? null : condition.getPredicate(stateDefinition);
             }
         }));

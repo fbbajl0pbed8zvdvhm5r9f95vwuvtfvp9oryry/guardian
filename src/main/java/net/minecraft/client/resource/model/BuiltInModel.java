@@ -2,6 +2,7 @@ package net.minecraft.client.resource.model;
 
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -21,7 +22,7 @@ public class BuiltInModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
         return Collections.emptyList();
     }
 

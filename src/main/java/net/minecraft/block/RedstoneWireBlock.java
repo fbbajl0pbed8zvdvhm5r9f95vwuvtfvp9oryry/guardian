@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -127,6 +128,7 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
@@ -297,6 +299,7 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.REDSTONE;
@@ -361,7 +364,7 @@ public class RedstoneWireBlock extends Block {
         return shouldConnectTo(blockState, null);
     }
 
-    protected static boolean shouldConnectTo(BlockState blockState, Direction direction) {
+    protected static boolean shouldConnectTo(BlockState blockState, @Nullable Direction direction) {
         Block block = blockState.getBlock();
         if (block == Blocks.REDSTONE_WIRE) {
             return true;

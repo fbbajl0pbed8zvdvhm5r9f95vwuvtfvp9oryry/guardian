@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -50,6 +51,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
         return savedMapData == null ? false : savedMapData.scale < 4;
     }
 
+    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = null;

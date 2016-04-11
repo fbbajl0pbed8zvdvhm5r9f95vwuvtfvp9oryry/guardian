@@ -3,6 +3,7 @@ package net.minecraft.block;
 import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -25,7 +26,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         "shape",
         AbstractRailBlock.Shape.class,
         new Predicate<AbstractRailBlock.Shape>() {
-            public boolean apply(AbstractRailBlock.Shape shape) {
+            public boolean apply(@Nullable AbstractRailBlock.Shape shape) {
                 return shape != AbstractRailBlock.Shape.NORTH_EAST
                     && shape != AbstractRailBlock.Shape.NORTH_WEST
                     && shape != AbstractRailBlock.Shape.SOUTH_EAST

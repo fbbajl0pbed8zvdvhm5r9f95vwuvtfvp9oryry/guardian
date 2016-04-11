@@ -1,5 +1,6 @@
 package net.minecraft.world.village.trade;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -25,11 +26,13 @@ public class TraderInventory implements Inventory {
         return this.items.length;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return this.items[i];
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         if (i == 2 && this.items[i] != null) {
@@ -48,13 +51,14 @@ public class TraderInventory implements Inventory {
         return i == 0 || i == 1;
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, i);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         this.items[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();

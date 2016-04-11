@@ -3,6 +3,7 @@ package net.minecraft.world.biome.source;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -79,11 +80,11 @@ public class BiomeSource {
         }
     }
 
-    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l) {
+    public Biome[] getBiomes(@Nullable Biome[] biomes, int i, int j, int k, int l) {
         return this.getBiomes(biomes, i, j, k, l, true);
     }
 
-    public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l, boolean bl) {
+    public Biome[] getBiomes(@Nullable Biome[] biomes, int i, int j, int k, int l, boolean bl) {
         IntCache.pop();
         if (biomes == null || biomes.length < k * l) {
             biomes = new Biome[k * l];
@@ -135,6 +136,7 @@ public class BiomeSource {
         }
     }
 
+    @Nullable
     public BlockPos findBiome(int i, int j, int k, List<Biome> list, Random random) {
         IntCache.pop();
         int l = i - k >> 2;

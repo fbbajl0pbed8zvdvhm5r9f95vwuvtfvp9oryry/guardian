@@ -1,6 +1,7 @@
 package net.minecraft.entity;
 
 import com.google.common.base.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -122,10 +123,11 @@ public class EnderCrystalEntity extends Entity {
         }
     }
 
-    public void setBeamTarget(BlockPos blockPos) {
+    public void setBeamTarget(@Nullable BlockPos blockPos) {
         this.getSyncedData().set(BEAM_TARGET, Optional.fromNullable(blockPos));
     }
 
+    @Nullable
     public BlockPos getBeamTarget() {
         return this.getSyncedData().get(BEAM_TARGET).orNull();
     }

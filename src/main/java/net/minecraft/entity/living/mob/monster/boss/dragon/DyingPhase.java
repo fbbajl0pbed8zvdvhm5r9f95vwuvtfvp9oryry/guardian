@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
@@ -51,6 +52,7 @@ public class DyingPhase extends AbstractEnderDragonPhaseInstance {
         return 3.0F;
     }
 
+    @Nullable
     @Override
     public Vec3d getTarget() {
         return this.target;

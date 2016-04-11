@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import com.google.common.base.Optional;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.ItemEntity;
@@ -38,7 +39,7 @@ public class PotionEntity extends ThrownEntity {
         this.setItem(itemStack);
     }
 
-    public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
+    public PotionEntity(World world, double d, double e, double f, @Nullable ItemStack itemStack) {
         super(world, d, e, f);
         if (itemStack != null) {
             this.setItem(itemStack);
@@ -63,7 +64,7 @@ public class PotionEntity extends ThrownEntity {
         }
     }
 
-    public void setItem(ItemStack itemStack) {
+    public void setItem(@Nullable ItemStack itemStack) {
         this.getSyncedData().set(ITEM, Optional.fromNullable(itemStack));
         this.getSyncedData().markDirty(ITEM);
     }

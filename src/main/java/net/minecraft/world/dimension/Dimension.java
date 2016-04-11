@@ -1,5 +1,6 @@
 package net.minecraft.world.dimension;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -101,6 +102,7 @@ public abstract class Dimension {
         return true;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public float[] getSunriseColor(float f, float g) {
         float h = 0.4F;

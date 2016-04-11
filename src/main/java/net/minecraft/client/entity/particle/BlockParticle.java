@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.particle;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -46,7 +47,7 @@ public class BlockParticle extends Particle {
         return this;
     }
 
-    protected void setRgb(BlockPos blockPos) {
+    protected void setRgb(@Nullable BlockPos blockPos) {
         int i = Minecraft.getInstance().getBlockColors().get(this.state, this.world, blockPos, 0);
         this.red *= (i >> 16 & 0xFF) / 255.0F;
         this.green *= (i >> 8 & 0xFF) / 255.0F;

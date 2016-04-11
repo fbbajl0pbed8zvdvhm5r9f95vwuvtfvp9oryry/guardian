@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
@@ -21,7 +22,7 @@ public class ElytraItem extends Item {
         this.addProperty(new Identifier("broken"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             @Override
-            public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            public float apply(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
                 return ElytraItem.canFly(itemStack) ? 0.0F : 1.0F;
             }
         });

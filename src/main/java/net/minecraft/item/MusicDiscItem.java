@@ -3,6 +3,7 @@ package net.minecraft.item;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -74,6 +75,7 @@ public class MusicDiscItem extends Item {
         return Rarity.RARE;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static MusicDiscItem getByName(SoundEvent soundEvent) {
         return RECORD_TYPES.get(soundEvent);

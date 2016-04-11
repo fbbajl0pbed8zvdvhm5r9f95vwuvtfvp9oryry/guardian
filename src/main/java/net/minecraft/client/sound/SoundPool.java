@@ -3,6 +3,7 @@ package net.minecraft.client.sound;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.system.SoundManager;
@@ -17,7 +18,7 @@ public class SoundPool implements SoundContainer<Sound> {
     private final Identifier location;
     private final Text subtitle;
 
-    public SoundPool(Identifier identifier, String string) {
+    public SoundPool(Identifier identifier, @Nullable String string) {
         this.location = identifier;
         this.subtitle = string == null ? null : new TranslatableText(string);
     }
@@ -59,6 +60,7 @@ public class SoundPool implements SoundContainer<Sound> {
         return this.location;
     }
 
+    @Nullable
     public Text getSubtitle() {
         return this.subtitle;
     }

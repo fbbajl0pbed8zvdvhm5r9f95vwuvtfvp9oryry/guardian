@@ -3,12 +3,13 @@ package net.minecraft.scoreboard.team;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.Formatting;
 
 public abstract class AbstractTeam {
-    public boolean isAlliedTo(AbstractTeam abstractTeam) {
+    public boolean isAlliedTo(@Nullable AbstractTeam abstractTeam) {
         return abstractTeam == null ? false : this == abstractTeam;
     }
 

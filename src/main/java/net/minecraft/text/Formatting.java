@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 
 public enum Formatting {
     BLACK("BLACK", '0', 0),
@@ -80,14 +81,17 @@ public enum Formatting {
         return this.key;
     }
 
-    public static String strip(String string) {
+    @Nullable
+    public static String strip(@Nullable String string) {
         return string == null ? null : CODE_PATTERN.matcher(string).replaceAll("");
     }
 
-    public static Formatting byName(String string) {
+    @Nullable
+    public static Formatting byName(@Nullable String string) {
         return string == null ? null : BY_NAME.get(condenseName(string));
     }
 
+    @Nullable
     public static Formatting byId(int i) {
         if (i < 0) {
             return RESET;

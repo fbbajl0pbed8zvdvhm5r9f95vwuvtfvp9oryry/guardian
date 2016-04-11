@@ -12,6 +12,7 @@ import com.google.gson.JsonSyntaxException;
 import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
@@ -35,7 +36,7 @@ public class LootItemConditions {
         SERIALIZERS_BY_TYPE.put(class_, serializer);
     }
 
-    public static boolean test(LootItemCondition[] lootItemConditions, Random random, LootContext lootContext) {
+    public static boolean test(@Nullable LootItemCondition[] lootItemConditions, Random random, LootContext lootContext) {
         if (lootItemConditions == null) {
             return true;
         }

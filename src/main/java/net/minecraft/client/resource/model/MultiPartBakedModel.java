@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -34,7 +35,7 @@ public class MultiPartBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
         List<BakedQuad> list = Lists.newArrayList();
         if (blockState != null) {
             for (Entry<Predicate<BlockState>, BakedModel> entry : this.selectors.entrySet()) {

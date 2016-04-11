@@ -5,6 +5,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -187,6 +188,7 @@ public class FilledMapItem extends NetworkSyncedItem {
         }
     }
 
+    @Nullable
     @Override
     public Packet<?> getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         return this.getSavedMapData(itemStack, world).createUpdatePacket(itemStack, world, playerEntity);

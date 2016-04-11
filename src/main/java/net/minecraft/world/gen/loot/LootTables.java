@@ -11,6 +11,7 @@ import com.google.gson.JsonParseException;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import net.minecraft.world.gen.loot.conditions.LootItemConditions;
@@ -74,6 +75,7 @@ public class LootTables {
             return lootTable;
         }
 
+        @Nullable
         private LootTable loadFromDir(Identifier identifier) {
             File file = new File(new File(LootTables.this.dir, identifier.getNamespace()), identifier.getPath() + ".json");
             if (file.exists()) {
@@ -101,6 +103,7 @@ public class LootTables {
             }
         }
 
+        @Nullable
         private LootTable loadFromAssets(Identifier identifier) {
             URL uRL = LootTables.class.getResource("/assets/" + identifier.getNamespace() + "/loot_tables/" + identifier.getPath() + ".json");
             if (uRL != null) {

@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import java.util.WeakHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
@@ -58,7 +59,9 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h) {
+    public void playSound(
+        @Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h
+    ) {
     }
 
     @Override

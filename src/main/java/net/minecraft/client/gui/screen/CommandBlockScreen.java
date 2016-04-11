@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen;
 
 import io.netty.buffer.Unpooled;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -70,6 +71,7 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
         this.toggleConditionalButton.active = false;
         this.toggleRedstoneTriggeredButton.active = false;
         this.suggestions = new CommandSuggestions(this.input, true) {
+            @Nullable
             @Override
             public BlockPos getTargetPos() {
                 return commandExecutor.getCommandSourceBlockPos();

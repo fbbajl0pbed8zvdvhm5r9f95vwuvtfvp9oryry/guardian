@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
@@ -237,6 +238,7 @@ public class DragonFight {
         return false;
     }
 
+    @Nullable
     private BlockPattern.Match findExitPortal() {
         for (int i = -8; i <= 8; i++) {
             for (int j = -8; j <= 8; j++) {

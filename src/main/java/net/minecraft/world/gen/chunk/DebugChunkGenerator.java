@@ -2,6 +2,7 @@ package net.minecraft.world.gen.chunk;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -86,6 +87,7 @@ public class DebugChunkGenerator implements ChunkGenerator {
         return biome.getSpawnEntries(mobCategory);
     }
 
+    @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         return null;

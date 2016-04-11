@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -113,6 +114,7 @@ public class WorldChunk {
         return this.heightMap[j << 4 | i];
     }
 
+    @Nullable
     private WorldChunkSection getTopSection() {
         for (int i = this.sections.length - 1; i >= 0; i--) {
             if (this.sections[i] != EMPTY) {
@@ -392,6 +394,7 @@ public class WorldChunk {
         }
     }
 
+    @Nullable
     public BlockState setBlockState(BlockPos blockPos, BlockState blockState) {
         int i = blockPos.getX() & 15;
         int j = blockPos.getY();
@@ -579,6 +582,7 @@ public class WorldChunk {
         return j >= this.heightMap[k << 4 | i];
     }
 
+    @Nullable
     private BlockEntity createBlockEntity(BlockPos blockPos) {
         BlockState blockState = this.getBlockState(blockPos);
         Block block = blockState.getBlock();
@@ -587,6 +591,7 @@ public class WorldChunk {
             : ((BlockEntityProvider)block).createBlockEntity(this.world, blockState.getBlock().getMetadataFromState(blockState));
     }
 
+    @Nullable
     public BlockEntity getBlockEntity(BlockPos blockPos, WorldChunk.BlockEntityCreationType blockEntityCreationType) {
         BlockEntity blockEntity = this.blockEntities.get(blockPos);
         if (blockEntity == null) {
@@ -662,7 +667,7 @@ public class WorldChunk {
         this.dirty = true;
     }
 
-    public void getEntities(Entity entity, Box box, List<Entity> list, Predicate<? super Entity> predicate) {
+    public void getEntities(@Nullable Entity entity, Box box, List<Entity> list, Predicate<? super Entity> predicate) {
         int i = MathHelper.floor((box.minY - 2.0) / 16.0);
         int j = MathHelper.floor((box.maxY + 2.0) / 16.0);
         i = MathHelper.clamp(i, 0, this.entities.length - 1);

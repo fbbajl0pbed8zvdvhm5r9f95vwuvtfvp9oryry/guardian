@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -55,6 +56,7 @@ public class ServerChunkCache implements ChunkSource {
         }
     }
 
+    @Nullable
     @Override
     public WorldChunk getLoadedChunk(int i, int j) {
         long l = ChunkPos.toLong(i, j);
@@ -63,6 +65,7 @@ public class ServerChunkCache implements ChunkSource {
         return worldChunk;
     }
 
+    @Nullable
     public WorldChunk getGeneratedChunk(int i, int j) {
         WorldChunk worldChunk = this.getLoadedChunk(i, j);
         if (worldChunk == null) {
@@ -106,6 +109,7 @@ public class ServerChunkCache implements ChunkSource {
         return worldChunk;
     }
 
+    @Nullable
     private WorldChunk loadChunkFromStorage(int i, int j) {
         try {
             WorldChunk worldChunk = this.storage.loadChunk(this.world, i, j);
@@ -204,6 +208,7 @@ public class ServerChunkCache implements ChunkSource {
         return this.generator.getSpawnEntries(mobCategory, blockPos);
     }
 
+    @Nullable
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
         return this.generator.findNearestStructure(world, string, blockPos);
     }

@@ -1,5 +1,7 @@
 package net.minecraft.util.math;
 
+import com.google.common.annotations.VisibleForTesting;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.HitResult;
@@ -225,6 +227,7 @@ public class Box {
         return this.expand(-d);
     }
 
+    @Nullable
     public HitResult clip(Vec3d vec3d, Vec3d vec3d2) {
         Vec3d vec3d3 = this.clipX(this.minX, vec3d, vec3d2);
         Direction direction = Direction.WEST;
@@ -261,33 +264,43 @@ public class Box {
         return vec3d3 == null ? null : new HitResult(vec3d3, direction);
     }
 
-    boolean isNearer(Vec3d vec3d, Vec3d vec3d2, Vec3d vec3d3) {
+    @VisibleForTesting
+    boolean isNearer(Vec3d vec3d, @Nullable Vec3d vec3d2, Vec3d vec3d3) {
         return vec3d2 == null || vec3d.squaredDistanceTo(vec3d3) < vec3d.squaredDistanceTo(vec3d2);
     }
 
+    @Nullable
+    @VisibleForTesting
     Vec3d clipX(double d, Vec3d vec3d, Vec3d vec3d2) {
         Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, d);
         return vec3d3 != null && this.containsYZ(vec3d3) ? vec3d3 : null;
     }
 
+    @Nullable
+    @VisibleForTesting
     Vec3d clipY(double d, Vec3d vec3d, Vec3d vec3d2) {
         Vec3d vec3d3 = vec3d.intermediateWithY(vec3d2, d);
         return vec3d3 != null && this.containsXZ(vec3d3) ? vec3d3 : null;
     }
 
+    @Nullable
+    @VisibleForTesting
     Vec3d clipZ(double d, Vec3d vec3d, Vec3d vec3d2) {
         Vec3d vec3d3 = vec3d.intermediateWithZ(vec3d2, d);
         return vec3d3 != null && this.containsXY(vec3d3) ? vec3d3 : null;
     }
 
+    @VisibleForTesting
     public boolean containsYZ(Vec3d vec3d) {
         return vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
     }
 
+    @VisibleForTesting
     public boolean containsXZ(Vec3d vec3d) {
         return vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
     }
 
+    @VisibleForTesting
     public boolean containsXY(Vec3d vec3d) {
         return vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
     }

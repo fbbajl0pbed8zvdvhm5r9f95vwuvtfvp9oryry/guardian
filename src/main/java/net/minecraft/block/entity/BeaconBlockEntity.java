@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -49,7 +50,9 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     private float beamAngle;
     private boolean active;
     private int levels = -1;
+    @Nullable
     private StatusEffect primaryEffect;
+    @Nullable
     private StatusEffect secondaryEffect;
     private ItemStack inventory;
     private String customName;
@@ -208,6 +211,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return this.beamAngle;
     }
 
+    @Nullable
     @Override
     public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -215,6 +219,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
     }
 
+    @Nullable
     private static StatusEffect getBeaconEffect(int i) {
         StatusEffect statusEffect = StatusEffect.byId(i);
         return VALID_EFFECTS.contains(statusEffect) ? statusEffect : null;
@@ -247,11 +252,13 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return 1;
     }
 
+    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return i == 0 ? this.inventory : null;
     }
 
+    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         if (i != 0 || this.inventory == null) {
@@ -266,6 +273,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
     }
 
+    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         if (i == 0) {
@@ -278,7 +286,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
+    public void setItem(int i, @Nullable ItemStack itemStack) {
         if (i == 0) {
             this.inventory = itemStack;
         }

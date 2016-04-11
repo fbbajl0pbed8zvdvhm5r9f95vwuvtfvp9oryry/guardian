@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -164,7 +165,7 @@ public abstract class CommandExecutor implements CommandSource {
     @Environment(EnvType.CLIENT)
     public abstract void writeInfo(ByteBuf byteBuf);
 
-    public void setLastOutput(Text text) {
+    public void setLastOutput(@Nullable Text text) {
         this.lastOutput = text;
     }
 

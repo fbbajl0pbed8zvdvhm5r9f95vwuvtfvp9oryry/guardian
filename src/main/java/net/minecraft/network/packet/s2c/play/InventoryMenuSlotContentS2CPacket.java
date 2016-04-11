@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -16,7 +17,7 @@ public class InventoryMenuSlotContentS2CPacket implements Packet<ClientPlayPacke
     public InventoryMenuSlotContentS2CPacket() {
     }
 
-    public InventoryMenuSlotContentS2CPacket(int i, int j, ItemStack itemStack) {
+    public InventoryMenuSlotContentS2CPacket(int i, int j, @Nullable ItemStack itemStack) {
         this.menuId = i;
         this.slot = j;
         this.item = itemStack == null ? null : itemStack.copy();
@@ -50,6 +51,7 @@ public class InventoryMenuSlotContentS2CPacket implements Packet<ClientPlayPacke
         return this.slot;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public ItemStack getItem() {
         return this.item;

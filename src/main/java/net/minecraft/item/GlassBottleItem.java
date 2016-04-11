@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import com.google.common.base.Predicate;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -25,7 +26,7 @@ public class GlassBottleItem extends Item {
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         List<AreaEffectCloudEntity> list = world.getEntitiesOfType(
             AreaEffectCloudEntity.class, playerEntity.getShape().expand(2.0), new Predicate<AreaEffectCloudEntity>() {
-                public boolean apply(AreaEffectCloudEntity areaEffectCloudEntity) {
+                public boolean apply(@Nullable AreaEffectCloudEntity areaEffectCloudEntity) {
                     return areaEffectCloudEntity != null && areaEffectCloudEntity.isAlive() && areaEffectCloudEntity.getOwner() instanceof EnderDragonEntity;
                 }
             }

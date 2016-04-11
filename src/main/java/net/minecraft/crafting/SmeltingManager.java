@@ -3,6 +3,7 @@ package net.minecraft.crafting;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StonebrickBlock;
@@ -71,6 +72,7 @@ public class SmeltingManager {
         this.xpResults.put(itemStack2, f);
     }
 
+    @Nullable
     public ItemStack getResult(ItemStack itemStack) {
         for (Entry<ItemStack, ItemStack> entry : this.recipes.entrySet()) {
             if (this.matchesInput(itemStack, entry.getKey())) {

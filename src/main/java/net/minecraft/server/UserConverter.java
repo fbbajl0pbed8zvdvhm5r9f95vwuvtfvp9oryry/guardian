@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -82,7 +83,7 @@ public class UserConverter {
 
     private static void findProfiles(MinecraftServer minecraftServer, Collection<String> collection, ProfileLookupCallback profileLookupCallback) {
         String[] strings = Iterators.toArray(Iterators.filter(collection.iterator(), new Predicate<String>() {
-            public boolean apply(String string) {
+            public boolean apply(@Nullable String string) {
                 return !StringUtils.isStringEmpty(string);
             }
         }), String.class);

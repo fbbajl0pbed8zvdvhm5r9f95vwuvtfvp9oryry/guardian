@@ -1,6 +1,7 @@
 package net.minecraft.entity;
 
 import com.google.common.base.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.DataAttribute;
@@ -35,7 +36,7 @@ public class FireworksEntity extends Entity {
         return d < 4096.0;
     }
 
-    public FireworksEntity(World world, double d, double e, double f, ItemStack itemStack) {
+    public FireworksEntity(World world, double d, double e, double f, @Nullable ItemStack itemStack) {
         super(world);
         this.age = 0;
         this.setSize(0.25F, 0.25F);

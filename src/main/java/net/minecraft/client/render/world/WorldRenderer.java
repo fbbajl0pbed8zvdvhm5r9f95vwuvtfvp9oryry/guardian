@@ -14,6 +14,7 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -390,7 +391,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
     }
 
-    public void setWorld(ClientWorld clientWorld) {
+    public void setWorld(@Nullable ClientWorld clientWorld) {
         if (this.world != null) {
             this.world.removeEventListener(this);
         }
@@ -840,6 +841,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         return chunkOcclusionGraph.getFaces(blockPos);
     }
 
+    @Nullable
     private RenderChunk getNeighborChunk(BlockPos blockPos, RenderChunk renderChunk, Direction direction) {
         BlockPos blockPos2 = renderChunk.getRelativeOrigin(direction);
         if (MathHelper.abs(blockPos.getX() - blockPos2.getX()) > this.lastViewDistance * 16) {
@@ -1876,7 +1878,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     @Override
-    public void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos) {
+    public void playGlobalSound(@Nullable SoundEvent soundEvent, BlockPos blockPos) {
         SoundInstance soundInstance = this.playingSongs.get(blockPos);
         if (soundInstance != null) {
             this.minecraft.getSoundManager().stop(soundInstance);
@@ -1896,7 +1898,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h) {
+    public void playSound(
+        @Nullable PlayerEntity playerEntity, SoundEvent soundEvent, SoundCategory soundCategory, double d, double e, double f, float g, float h
+    ) {
     }
 
     @Override
@@ -1924,6 +1928,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.addParticle(particleType.getId(), particleType.ignoreDistance(), d, e, f, g, h, i, is);
     }
 
+    @Nullable
     private Particle tryAddParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
         Entity entity = this.minecraft.getCamera();
         if (this.minecraft != null && entity != null && this.minecraft.particleManager != null) {
@@ -2379,7 +2384,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         final Set<Direction> culling = EnumSet.noneOf(Direction.class);
         final int step;
 
-        private RenderChunkInfo(RenderChunk renderChunk, Direction direction, int i) {
+        private RenderChunkInfo(RenderChunk renderChunk, Direction direction, @Nullable int i) {
             this.chunk = renderChunk;
             this.sourceDir = direction;
             this.step = i;

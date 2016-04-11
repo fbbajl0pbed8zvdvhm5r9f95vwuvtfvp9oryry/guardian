@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -196,6 +197,7 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
             }
         }
 
+        @Nullable
         @Override
         public BlockPos getTargetPos() {
             BlockPos blockPos = null;

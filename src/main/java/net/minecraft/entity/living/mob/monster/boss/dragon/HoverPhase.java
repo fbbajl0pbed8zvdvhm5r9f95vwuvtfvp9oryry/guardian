@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.Vec3d;
 
@@ -32,6 +33,7 @@ public class HoverPhase extends AbstractEnderDragonPhaseInstance {
         return 1.0F;
     }
 
+    @Nullable
     @Override
     public Vec3d getTarget() {
         return this.target;

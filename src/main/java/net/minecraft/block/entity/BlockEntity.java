@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -137,6 +138,7 @@ public abstract class BlockEntity {
         return this.block;
     }
 
+    @Nullable
     public Packet<?> createUpdatePacket() {
         return null;
     }

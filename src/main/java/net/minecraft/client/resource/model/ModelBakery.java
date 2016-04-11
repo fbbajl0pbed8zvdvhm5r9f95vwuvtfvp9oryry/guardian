@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -131,7 +132,7 @@ public class ModelBakery {
                         Collection<ModelIdentifier> collection = Sets.newHashSet(map.values());
                         blockModelDefinition.getMultiPart().setDefinition(block.stateDefinition());
                         this.f_70647539.put(blockModelDefinition, Lists.newArrayList(Iterables.filter(collection, new Predicate<ModelIdentifier>() {
-                            public boolean apply(ModelIdentifier modelIdentifier) {
+                            public boolean apply(@Nullable ModelIdentifier modelIdentifier) {
                                 return identifier.equals(modelIdentifier);
                             }
                         })));
@@ -574,6 +575,7 @@ public class ModelBakery {
         }
     }
 
+    @Nullable
     private BakedModel m_78854359(MultiVariant multiVariant, String string) {
         if (multiVariant.getVariants().isEmpty()) {
             return null;
@@ -668,6 +670,7 @@ public class ModelBakery {
         return set;
     }
 
+    @Nullable
     private BakedModel bake(BlockModel blockModel, ModelRotation modelRotation, boolean bl) {
         TextureAtlasSprite textureAtlasSprite = this.sprites.get(new Identifier(blockModel.getTexture("particle")));
         BasicBakedModel.Builder builder = new BasicBakedModel.Builder(blockModel, blockModel.getItemOverrides()).particleIcon(textureAtlasSprite);
@@ -778,6 +781,7 @@ public class ModelBakery {
         return list;
     }
 
+    @Nullable
     private Identifier findParentBlockModel(Identifier identifier) {
         for (Entry<Identifier, BlockModel> entry : this.blockModels.entrySet()) {
             BlockModel blockModel = entry.getValue();
@@ -845,11 +849,11 @@ public class ModelBakery {
         return set;
     }
 
-    private boolean isGeneration(BlockModel blockModel) {
+    private boolean isGeneration(@Nullable BlockModel blockModel) {
         return blockModel == null ? false : blockModel.getRoot() == GENERATION_MARKER;
     }
 
-    private boolean isBlockEntity(BlockModel blockModel) {
+    private boolean isBlockEntity(@Nullable BlockModel blockModel) {
         if (blockModel == null) {
             return false;
         }

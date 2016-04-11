@@ -51,6 +51,8 @@ public abstract class NodeEvaluator {
         WorldView worldView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2
     );
 
+    public abstract PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k);
+
     public void setCanPassThroughDoors(boolean bl) {
         this.canPassThroughDoors = bl;
     }

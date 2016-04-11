@@ -1,5 +1,6 @@
 package net.minecraft.client.render.model.block;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockFace;
@@ -50,7 +51,7 @@ public class FaceBakery {
         TextureAtlasSprite textureAtlasSprite,
         Direction direction,
         ModelRotation modelRotation,
-        BlockElementRotation blockElementRotation,
+        @Nullable BlockElementRotation blockElementRotation,
         boolean bl,
         boolean bl2
     ) {
@@ -80,7 +81,7 @@ public class FaceBakery {
         Direction direction,
         float[] fs,
         ModelRotation modelRotation,
-        BlockElementRotation blockElementRotation,
+        @Nullable BlockElementRotation blockElementRotation,
         boolean bl
     ) {
         int[] is = new int[28];
@@ -134,7 +135,7 @@ public class FaceBakery {
         float[] fs,
         TextureAtlasSprite textureAtlasSprite,
         ModelRotation modelRotation,
-        BlockElementRotation blockElementRotation,
+        @Nullable BlockElementRotation blockElementRotation,
         boolean bl
     ) {
         Direction direction2 = modelRotation.clockwise(direction);
@@ -156,7 +157,7 @@ public class FaceBakery {
         is[l + 4 + 1] = Float.floatToRawIntBits(textureAtlasSprite.getV(blockElementTexture.getV(j)));
     }
 
-    private void applyElementRotation(Vector3f vector3f, BlockElementRotation blockElementRotation) {
+    private void applyElementRotation(Vector3f vector3f, @Nullable BlockElementRotation blockElementRotation) {
         if (blockElementRotation != null) {
             Matrix4f matrix4f = this.identityMatrix();
             Vector3f vector3f2 = new Vector3f(0.0F, 0.0F, 0.0F);
