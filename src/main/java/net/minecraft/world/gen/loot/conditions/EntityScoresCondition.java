@@ -51,7 +51,7 @@ public class EntityScoresCondition implements LootItemCondition {
             return false;
         }
 
-        String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuid().toString();
+        String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuidString();
         return !scoreboard.hasScore(string2, scoreboardObjective)
             ? false
             : randomNumberBounds.contains(scoreboard.getScore(string2, scoreboardObjective).get());

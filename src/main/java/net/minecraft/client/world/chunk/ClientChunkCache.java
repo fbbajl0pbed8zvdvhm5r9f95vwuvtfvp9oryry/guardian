@@ -1,12 +1,11 @@
 package net.minecraft.client.world.chunk;
 
 import com.google.common.base.Objects;
-import com.google.common.collect.Lists;
-import java.util.List;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSource;
@@ -19,8 +18,7 @@ import org.apache.logging.log4j.Logger;
 public class ClientChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private final WorldChunk empty;
-    private final Long2ObjectHashMap<WorldChunk> chunksByPos = new Long2ObjectHashMap<>();
-    private final List<WorldChunk> chunks = Lists.newArrayList();
+    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<>();
     private final World world;
 
     public ClientChunkCache(World world) {
@@ -34,20 +32,18 @@ public class ClientChunkCache implements ChunkSource {
             worldChunk.unload();
         }
 
-        this.chunksByPos.remove(ChunkPos.toLong(i, j));
-        this.chunks.remove(worldChunk);
+        this.chunks.remove(ChunkPos.toLong(i, j));
     }
 
     @Nullable
     @Override
     public WorldChunk getLoadedChunk(int i, int j) {
-        return this.chunksByPos.get(ChunkPos.toLong(i, j));
+        return this.chunks.get(ChunkPos.toLong(i, j));
     }
 
     public WorldChunk loadChunk(int i, int j) {
         WorldChunk worldChunk = new WorldChunk(this.world, i, j);
-        this.chunksByPos.put(ChunkPos.toLong(i, j), worldChunk);
-        this.chunks.add(worldChunk);
+        this.chunks.put(ChunkPos.toLong(i, j), worldChunk);
         worldChunk.setLoaded(true);
         return worldChunk;
     }
@@ -61,7 +57,7 @@ public class ClientChunkCache implements ChunkSource {
     public boolean tick() {
         long l = System.currentTimeMillis();
 
-        for (WorldChunk worldChunk : this.chunks) {
+        for (WorldChunk worldChunk : this.chunks.values()) {
             worldChunk.tick(System.currentTimeMillis() - l > 5L);
         }
 
@@ -74,7 +70,7 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public String getDebugInfo() {
-        return "MultiplayerChunkCache: " + this.chunksByPos.size() + ", " + this.chunks.size();
+        return "MultiplayerChunkCache: " + this.chunks.size() + ", " + this.chunks.size();
     }
 }
 

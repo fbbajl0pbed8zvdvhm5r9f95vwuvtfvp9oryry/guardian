@@ -8,11 +8,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 
 public class NbtCompound extends NbtElement {
     private Map<String, NbtElement> elements = Maps.newHashMap();
@@ -301,12 +301,12 @@ public class NbtCompound extends NbtElement {
     private CrashReport createCrashReport(final String string, final int i, ClassCastException classCastException) {
         CrashReport crashReport = CrashReport.of(classCastException, "Reading NBT data");
         CrashReportCategory crashReportCategory = crashReport.addCategory("Corrupt NBT tag", 1);
-        crashReportCategory.add("Tag type found", new Callable<String>() {
+        crashReportCategory.add("Tag type found", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return NbtElement.TYPE_NAMES[NbtCompound.this.elements.get(string).getType()];
             }
         });
-        crashReportCategory.add("Tag type expected", new Callable<String>() {
+        crashReportCategory.add("Tag type expected", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return NbtElement.TYPE_NAMES[i];
             }

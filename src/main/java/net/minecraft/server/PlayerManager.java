@@ -634,7 +634,7 @@ public abstract class PlayerManager {
 
             string = string + list.get(i).getName();
             if (bl) {
-                string = string + " (" + list.get(i).getUuid().toString() + ")";
+                string = string + " (" + list.get(i).getUuidString() + ")";
             }
         }
 

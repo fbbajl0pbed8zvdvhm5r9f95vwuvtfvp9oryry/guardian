@@ -3,13 +3,13 @@ package net.minecraft.world;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -256,11 +256,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "16w15a");
-        nbtCompound3.putInt("Id", 178);
+        nbtCompound3.putString("Name", "16w15b");
+        nbtCompound3.putInt("Id", 179);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 178);
+        nbtCompound.putInt("DataVersion", 179);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -579,14 +579,14 @@ public class WorldData {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Level seed", new Callable<String>() {
+        crashReportCategory.add("Level seed", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return String.valueOf(WorldData.this.getSeed());
             }
         });
         crashReportCategory.add(
             "Level generator",
-            new Callable<String>() {
+            new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return String.format(
                         "ID %02d - %s, ver %d. Features enabled: %b",
@@ -598,27 +598,27 @@ public class WorldData {
                 }
             }
         );
-        crashReportCategory.add("Level generator options", new Callable<String>() {
+        crashReportCategory.add("Level generator options", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return WorldData.this.generatorOptions;
             }
         });
-        crashReportCategory.add("Level spawn location", new Callable<String>() {
+        crashReportCategory.add("Level spawn location", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return CrashReportCategory.formatPosition(WorldData.this.spawnX, WorldData.this.spawnY, WorldData.this.spawnZ);
             }
         });
-        crashReportCategory.add("Level time", new Callable<String>() {
+        crashReportCategory.add("Level time", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return String.format("%d game time, %d day time", WorldData.this.time, WorldData.this.timeOfDay);
             }
         });
-        crashReportCategory.add("Level dimension", new Callable<String>() {
+        crashReportCategory.add("Level dimension", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return String.valueOf(WorldData.this.dimension);
             }
         });
-        crashReportCategory.add("Level storage version", new Callable<String>() {
+        crashReportCategory.add("Level storage version", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 String string = "Unknown?";
 
@@ -638,7 +638,7 @@ public class WorldData {
         });
         crashReportCategory.add(
             "Level weather",
-            new Callable<String>() {
+            new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return String.format(
                         "Rain time: %d (now: %b), thunder time: %d (now: %b)",
@@ -652,7 +652,7 @@ public class WorldData {
         );
         crashReportCategory.add(
             "Level game mode",
-            new Callable<String>() {
+            new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return String.format(
                         "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b",

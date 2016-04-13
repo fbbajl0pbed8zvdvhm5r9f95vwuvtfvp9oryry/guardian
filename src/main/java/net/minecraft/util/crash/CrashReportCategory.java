@@ -2,7 +2,6 @@ package net.minecraft.util.crash;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -78,9 +77,9 @@ public class CrashReportCategory {
         return stringBuilder.toString();
     }
 
-    public void add(String string, Callable<String> callable) {
+    public void add(String string, CrashReportDetail<String> crashReportDetail) {
         try {
-            this.add(string, callable.call());
+            this.add(string, crashReportDetail.call());
         } catch (Throwable throwable) {
             this.add(string, throwable);
         }
@@ -163,7 +162,7 @@ public class CrashReportCategory {
 
     public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, final Block block, final int i) {
         final int j = Block.getId(block);
-        crashReportCategory.add("Block type", new Callable<String>() {
+        crashReportCategory.add("Block type", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 try {
                     return String.format("ID #%d (%s // %s)", j, block.getTranslationKey(), block.getClass().getCanonicalName());
@@ -172,7 +171,7 @@ public class CrashReportCategory {
                 }
             }
         });
-        crashReportCategory.add("Block data value", new Callable<String>() {
+        crashReportCategory.add("Block data value", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 if (i < 0) {
                     return "Unknown? (Got " + i + ")";
@@ -182,7 +181,7 @@ public class CrashReportCategory {
                 return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
             }
         });
-        crashReportCategory.add("Block location", new Callable<String>() {
+        crashReportCategory.add("Block location", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return CrashReportCategory.formatPosition(blockPos);
             }
@@ -190,12 +189,12 @@ public class CrashReportCategory {
     }
 
     public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, final BlockState blockState) {
-        crashReportCategory.add("Block", new Callable<String>() {
+        crashReportCategory.add("Block", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return blockState.toString();
             }
         });
-        crashReportCategory.add("Block location", new Callable<String>() {
+        crashReportCategory.add("Block location", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return CrashReportCategory.formatPosition(blockPos);
             }

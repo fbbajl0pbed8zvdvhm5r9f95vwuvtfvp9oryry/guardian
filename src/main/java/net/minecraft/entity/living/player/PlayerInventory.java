@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.player;
 
 import java.util.Arrays;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,6 +19,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 
 public class PlayerInventory implements Inventory {
     public final ItemStack[] items = new ItemStack[36];
@@ -311,7 +311,7 @@ public class PlayerInventory implements Inventory {
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being added");
                 crashReportCategory.add("Item ID", Item.getId(itemStack.getItem()));
                 crashReportCategory.add("Item data", itemStack.getMetadata());
-                crashReportCategory.add("Item name", new Callable<String>() {
+                crashReportCategory.add("Item name", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return itemStack.getHoverName();
                     }

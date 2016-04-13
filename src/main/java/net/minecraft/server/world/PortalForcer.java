@@ -1,8 +1,8 @@
 package net.minecraft.server.world;
 
-import com.google.common.collect.Lists;
-import java.util.Iterator;
-import java.util.List;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PortalBlock;
@@ -10,7 +10,6 @@ import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -19,8 +18,7 @@ import net.minecraft.util.math.MathHelper;
 public class PortalForcer {
     private final ServerWorld world;
     private final Random random;
-    private final Long2ObjectHashMap<PortalForcer.PortalPos> portalCache = new Long2ObjectHashMap<>();
-    private final List<Long> portalCacheKeys = Lists.newArrayList();
+    private final Long2ObjectMap<PortalForcer.PortalPos> portalCache = new Long2ObjectOpenHashMap<>();
 
     public PortalForcer(ServerWorld serverWorld) {
         this.world = serverWorld;
@@ -65,7 +63,7 @@ public class PortalForcer {
         boolean bl = true;
         BlockPos blockPos = BlockPos.ORIGIN;
         long l = ChunkPos.toLong(j, k);
-        if (this.portalCache.contains(l)) {
+        if (this.portalCache.containsKey(l)) {
             PortalForcer.PortalPos portalPos = this.portalCache.get(l);
             d = 0.0;
             blockPos = portalPos;
@@ -101,7 +99,6 @@ public class PortalForcer {
         if (d >= 0.0) {
             if (bl) {
                 this.portalCache.put(l, new PortalForcer.PortalPos(blockPos, this.world.getTime()));
-                this.portalCacheKeys.add(l);
             }
 
             double g = blockPos.getX() + 0.5;
@@ -322,15 +319,13 @@ public class PortalForcer {
 
     public void tick(long l) {
         if (l % 100L == 0L) {
-            Iterator<Long> iterator = this.portalCacheKeys.iterator();
             long m = l - 300L;
+            ObjectIterator<PortalForcer.PortalPos> objectIterator = this.portalCache.values().iterator();
 
-            while (iterator.hasNext()) {
-                Long long_ = iterator.next();
-                PortalForcer.PortalPos portalPos = this.portalCache.get(long_);
+            while (objectIterator.hasNext()) {
+                PortalForcer.PortalPos portalPos = objectIterator.next();
                 if (portalPos == null || portalPos.lastUseTime < m) {
-                    iterator.remove();
-                    this.portalCache.remove(long_);
+                    objectIterator.remove();
                 }
             }
         }

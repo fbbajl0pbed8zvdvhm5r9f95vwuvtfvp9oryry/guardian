@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -63,6 +62,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -158,6 +158,7 @@ public abstract class Entity implements CommandSource {
     protected Direction lastPortalFacing;
     private boolean invulnerable;
     protected UUID uuid;
+    protected String uuidString;
     private final CommandResults commandResults;
     private final List<ItemStack> EMPTY_LIST;
     protected boolean isGlowing;
@@ -175,6 +176,7 @@ public abstract class Entity implements CommandSource {
         this.safeOnFireTime = 1;
         this.firstTick = true;
         this.uuid = MathHelper.nextUuid(this.random);
+        this.uuidString = this.uuid.toString();
         this.commandResults = new CommandResults();
         this.EMPTY_LIST = Lists.newArrayList();
         this.commandTags = Sets.newHashSet();
@@ -1313,6 +1315,7 @@ public abstract class Entity implements CommandSource {
             this.portalCooldown = nbtCompound.getInt("PortalCooldown");
             if (nbtCompound.hasUuid("UUID")) {
                 this.uuid = nbtCompound.getUuid("UUID");
+                this.uuidString = this.uuid.toString();
             }
 
             this.setPosition(this.x, this.y, this.z);
@@ -1661,7 +1664,7 @@ public abstract class Entity implements CommandSource {
 
     @Nullable
     public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
+        return this.world.getScoreboard().getTeamOfMember(this.getUuidString());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1940,13 +1943,13 @@ public abstract class Entity implements CommandSource {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Entity Type", new Callable<String>() {
+        crashReportCategory.add("Entity Type", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Entities.getKey(Entity.this) + " (" + Entity.this.getClass().getCanonicalName() + ")";
             }
         });
         crashReportCategory.add("Entity ID", this.networkId);
-        crashReportCategory.add("Entity Name", new Callable<String>() {
+        crashReportCategory.add("Entity Name", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Entity.this.getName();
             }
@@ -1956,12 +1959,12 @@ public abstract class Entity implements CommandSource {
             "Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
         );
         crashReportCategory.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
-        crashReportCategory.add("Entity's Passengers", new Callable<String>() {
+        crashReportCategory.add("Entity's Passengers", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Entity.this.getPassengers().toString();
             }
         });
-        crashReportCategory.add("Entity's Vehicle", new Callable<String>() {
+        crashReportCategory.add("Entity's Vehicle", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Entity.this.getMount().toString();
             }
@@ -1975,22 +1978,19 @@ public abstract class Entity implements CommandSource {
 
     public void setUuid(UUID uUID) {
         this.uuid = uUID;
+        this.uuidString = this.uuid.toString();
     }
 
     public UUID getUuid() {
         return this.uuid;
     }
 
-    public boolean hasLiquidCollision() {
-        return true;
+    public String getUuidString() {
+        return this.uuidString;
     }
 
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuid().toString());
-        return literalText;
+    public boolean hasLiquidCollision() {
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2001,6 +2001,14 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuidString());
+        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -2029,12 +2037,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2048,7 +2056,7 @@ public abstract class Entity implements CommandSource {
     protected HoverEvent getHoverEvent() {
         NbtCompound nbtCompound = new NbtCompound();
         String string = Entities.getKey(this);
-        nbtCompound.putString("id", this.getUuid().toString());
+        nbtCompound.putString("id", this.getUuidString());
         if (string != null) {
             nbtCompound.putString("type", string);
         }
@@ -2065,13 +2073,13 @@ public abstract class Entity implements CommandSource {
         return this.shape;
     }
 
+    public void setShape(Box box) {
+        this.shape = box;
+    }
+
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
-    }
-
-    public void setShape(Box box) {
-        this.shape = box;
     }
 
     public float getEyeHeight() {

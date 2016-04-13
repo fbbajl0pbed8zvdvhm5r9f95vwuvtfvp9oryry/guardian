@@ -264,7 +264,7 @@ public class TargetSelector {
                         return false;
                     }
 
-                    String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuid().toString();
+                    String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuidString();
                     if (!scoreboard.hasScore(string2, scoreboardObjective)) {
                         return false;
                     }

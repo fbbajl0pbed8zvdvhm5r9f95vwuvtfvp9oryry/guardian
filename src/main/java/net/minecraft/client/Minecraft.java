@@ -158,6 +158,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
@@ -503,7 +504,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 16w15a");
+        Display.setTitle("Minecraft 16w15b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1391,7 +1392,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Updating screen events");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen");
-                crashReportCategory.add("Screen name", new Callable<String>() {
+                crashReportCategory.add("Screen name", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return Minecraft.this.screen.getClass().getCanonicalName();
                     }
@@ -1405,7 +1406,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 } catch (Throwable throwable2) {
                     CrashReport crashReport2 = CrashReport.of(throwable2, "Ticking screen");
                     CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Affected screen");
-                    crashReportCategory2.add("Screen name", new Callable<String>() {
+                    crashReportCategory2.add("Screen name", new CrashReportDetail<String>() {
                         public String call() throws Exception {
                             return Minecraft.this.screen.getClass().getCanonicalName();
                         }
@@ -2111,27 +2112,27 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
-        crashReport.getSystemDetails().add("Launched Version", new Callable<String>() {
+        crashReport.getSystemDetails().add("Launched Version", new CrashReportDetail<String>() {
             public String call() {
                 return Minecraft.this.gameVersion;
             }
         });
-        crashReport.getSystemDetails().add("LWJGL", new Callable<String>() {
+        crashReport.getSystemDetails().add("LWJGL", new CrashReportDetail<String>() {
             public String call() {
                 return Sys.getVersion();
             }
         });
-        crashReport.getSystemDetails().add("OpenGL", new Callable<String>() {
+        crashReport.getSystemDetails().add("OpenGL", new CrashReportDetail<String>() {
             public String call() {
                 return GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936);
             }
         });
-        crashReport.getSystemDetails().add("GL Caps", new Callable<String>() {
+        crashReport.getSystemDetails().add("GL Caps", new CrashReportDetail<String>() {
             public String call() {
                 return GLX.getGlCapsInfo();
             }
         });
-        crashReport.getSystemDetails().add("Using VBOs", new Callable<String>() {
+        crashReport.getSystemDetails().add("Using VBOs", new CrashReportDetail<String>() {
             public String call() {
                 return Minecraft.this.options.useVbo ? "Yes" : "No";
             }
@@ -2139,7 +2140,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         crashReport.getSystemDetails()
             .add(
                 "Is Modded",
-                new Callable<String>() {
+                new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         String string = ClientBrandRetriever.getClientModName();
                         if (!string.equals("vanilla")) {
@@ -2152,12 +2153,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     }
                 }
             );
-        crashReport.getSystemDetails().add("Type", new Callable<String>() {
+        crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return "Client (map_client.txt)";
             }
         });
-        crashReport.getSystemDetails().add("Resource Packs", new Callable<String>() {
+        crashReport.getSystemDetails().add("Resource Packs", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 StringBuilder stringBuilder = new StringBuilder();
 
@@ -2175,12 +2176,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 return stringBuilder.toString();
             }
         });
-        crashReport.getSystemDetails().add("Current Language", new Callable<String>() {
+        crashReport.getSystemDetails().add("Current Language", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Minecraft.this.languageManager.getLanguage().toString();
             }
         });
-        crashReport.getSystemDetails().add("Profiler Position", new Callable<String>() {
+        crashReport.getSystemDetails().add("Profiler Position", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Minecraft.this.profiler.profiling ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
             }
@@ -2566,7 +2567,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "16w15a");
+        map.put("X-Minecraft-Version", "16w15b");
         return map;
     }
 

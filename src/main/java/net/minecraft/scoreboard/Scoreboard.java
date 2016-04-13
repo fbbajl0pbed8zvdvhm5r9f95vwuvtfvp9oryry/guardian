@@ -345,7 +345,7 @@ public class Scoreboard {
 
     public void onEntityRemoved(Entity entity) {
         if (entity != null && !(entity instanceof PlayerEntity) && !entity.isAlive()) {
-            String string = entity.getUuid().toString();
+            String string = entity.getUuidString();
             this.removeScore(string, null);
             this.removeMemberFromTeam(string);
         }

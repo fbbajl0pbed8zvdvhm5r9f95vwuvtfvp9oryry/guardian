@@ -146,8 +146,8 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             playerEntity.writeNbtWithoutId(nbtCompound);
-            File file = new File(this.playerDataDir, playerEntity.getUuid().toString() + ".dat.tmp");
-            File file2 = new File(this.playerDataDir, playerEntity.getUuid().toString() + ".dat");
+            File file = new File(this.playerDataDir, playerEntity.getUuidString() + ".dat.tmp");
+            File file2 = new File(this.playerDataDir, playerEntity.getUuidString() + ".dat");
             NbtIo.writeCompressed(nbtCompound, new FileOutputStream(file));
             if (file2.exists()) {
                 file2.delete();
@@ -164,7 +164,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         NbtCompound nbtCompound = null;
 
         try {
-            File file = new File(this.playerDataDir, playerEntity.getUuid().toString() + ".dat");
+            File file = new File(this.playerDataDir, playerEntity.getUuidString() + ".dat");
             if (file.exists() && file.isFile()) {
                 nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
             }

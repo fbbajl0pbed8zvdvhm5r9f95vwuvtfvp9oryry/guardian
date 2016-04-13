@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tickable;
@@ -16,6 +15,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -65,7 +65,7 @@ public class TextureManager implements Tickable, ResourceReloadListener {
             CrashReportCategory crashReportCategory = crashReport.addCategory("Resource location being registered");
             final Texture texture2 = texture;
             crashReportCategory.add("Resource location", identifier);
-            crashReportCategory.add("Texture object class", new Callable<String>() {
+            crashReportCategory.add("Texture object class", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return texture2.getClass().getName();
                 }

@@ -57,6 +57,7 @@ dependencies {
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")
     implementation("org.apache.httpcomponents:httpcore:4.3.2")
+    implementation("it.unimi.dsi:fastutil:7.0.12_mojang")
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
     implementation("net.java.jinput:jinput-platform:2.0.5")

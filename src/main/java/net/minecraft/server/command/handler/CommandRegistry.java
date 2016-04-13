@@ -53,7 +53,7 @@ public abstract class CommandRegistry implements CommandHandler {
                 commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list.size());
 
                 for (Entity entity : list) {
-                    strings[i] = entity.getUuid().toString();
+                    strings[i] = entity.getUuidString();
                     if (this.run(commandSource, strings, command, string)) {
                         j++;
                     }

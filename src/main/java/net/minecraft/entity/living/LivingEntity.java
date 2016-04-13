@@ -486,7 +486,7 @@ public abstract class LivingEntity extends Entity {
         this.lastAttackedTime = nbtCompound.getInt("HurtByTimestamp");
         if (nbtCompound.contains("Team", 8)) {
             String string = nbtCompound.getString("Team");
-            this.world.getScoreboard().addMemberToTeam(this.getUuid().toString(), string);
+            this.world.getScoreboard().addMemberToTeam(this.getUuidString(), string);
         }
     }
 

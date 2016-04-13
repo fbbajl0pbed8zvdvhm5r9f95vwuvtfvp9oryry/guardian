@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Callable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
@@ -105,6 +104,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -757,7 +757,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Sending packet");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");
-            crashReportCategory.add("Packet class", new Callable<String>() {
+            crashReportCategory.add("Packet class", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return packet.getClass().getCanonicalName();
                 }

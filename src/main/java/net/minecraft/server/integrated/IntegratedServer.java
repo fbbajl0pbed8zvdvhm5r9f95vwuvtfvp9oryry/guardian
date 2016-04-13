@@ -7,7 +7,6 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
-import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientBrandRetriever;
@@ -25,6 +24,7 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
@@ -126,7 +126,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 16w15a");
+        LOGGER.info("Starting integrated minecraft server version 16w15b");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -241,7 +241,7 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public CrashReport populateCrashReport(CrashReport crashReport) {
         crashReport = super.populateCrashReport(crashReport);
-        crashReport.getSystemDetails().add("Type", new Callable<String>() {
+        crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return "Integrated Server (map_client.txt)";
             }
@@ -249,7 +249,7 @@ public class IntegratedServer extends MinecraftServer {
         crashReport.getSystemDetails()
             .add(
                 "Is Modded",
-                new Callable<String>() {
+                new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         String string = ClientBrandRetriever.getClientModName();
                         if (!string.equals("vanilla")) {

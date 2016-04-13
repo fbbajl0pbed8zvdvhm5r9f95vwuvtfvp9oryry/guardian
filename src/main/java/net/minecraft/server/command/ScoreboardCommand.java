@@ -489,7 +489,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 String string3 = strings[i++];
                 if (string3.startsWith("@")) {
                     for (Entity entity : parseEntities(minecraftServer, commandSource, string3)) {
-                        String string4 = parseEntityName(minecraftServer, commandSource, entity.getUuid().toString());
+                        String string4 = parseEntityName(minecraftServer, commandSource, entity.getUuidString());
                         if (scoreboard.addMemberToTeam(string4, string)) {
                             set.add(string4);
                         } else {
@@ -533,7 +533,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 String string2 = strings[i++];
                 if (string2.startsWith("@")) {
                     for (Entity entity : parseEntities(minecraftServer, commandSource, string2)) {
-                        String string3 = parseEntityName(minecraftServer, commandSource, entity.getUuid().toString());
+                        String string3 = parseEntityName(minecraftServer, commandSource, entity.getUuidString());
                         if (scoreboard.removeMemberFromTeam(string3)) {
                             set.add(string3);
                         } else {

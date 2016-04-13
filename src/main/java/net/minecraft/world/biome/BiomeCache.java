@@ -1,15 +1,16 @@
 package net.minecraft.world.biome;
 
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.world.biome.source.BiomeSource;
 
 public class BiomeCache {
     private final BiomeSource source;
     private long timeOfLastCleanUp;
-    private final Long2ObjectHashMap<BiomeCache.Entry> entriesByChunkPos = new Long2ObjectHashMap<>();
+    private final Long2ObjectMap<BiomeCache.Entry> entriesByChunkPos = new Long2ObjectOpenHashMap<>();
     private final List<BiomeCache.Entry> entries = Lists.newArrayList();
 
     public BiomeCache(BiomeSource biomeSource) {

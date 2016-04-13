@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -78,6 +77,7 @@ import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -1915,7 +1915,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 crashReportCategory.add("Parameters", is);
             }
 
-            crashReportCategory.add("Position", new Callable<String>() {
+            crashReportCategory.add("Position", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return CrashReportCategory.formatPosition(d, e, f);
                 }

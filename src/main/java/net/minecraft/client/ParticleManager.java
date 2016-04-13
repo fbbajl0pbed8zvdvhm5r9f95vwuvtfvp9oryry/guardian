@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -65,6 +64,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -235,12 +235,12 @@ public class ParticleManager {
             CrashReport crashReport = CrashReport.of(throwable, "Ticking Particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being ticked");
             final int i = particle.getAtlasType();
-            crashReportCategory.add("Particle", new Callable<String>() {
+            crashReportCategory.add("Particle", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return particle.toString();
                 }
             });
-            crashReportCategory.add("Particle Type", new Callable<String>() {
+            crashReportCategory.add("Particle Type", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     if (i == 0) {
                         return "MISC_TEXTURE";
@@ -300,12 +300,12 @@ public class ParticleManager {
                             CrashReport crashReport = CrashReport.of(throwable, "Rendering Particle");
                             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
                             final int n = l;
-                            crashReportCategory.add("Particle", new Callable<String>() {
+                            crashReportCategory.add("Particle", new CrashReportDetail<String>() {
                                 public String call() throws Exception {
                                     return particle.toString();
                                 }
                             });
-                            crashReportCategory.add("Particle Type", new Callable<String>() {
+                            crashReportCategory.add("Particle Type", new CrashReportDetail<String>() {
                                 public String call() throws Exception {
                                     if (n == 0) {
                                         return "MISC_TEXTURE";
