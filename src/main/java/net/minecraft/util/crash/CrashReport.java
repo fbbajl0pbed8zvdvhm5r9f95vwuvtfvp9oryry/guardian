@@ -10,7 +10,6 @@ import java.lang.management.RuntimeMXBean;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.biome.IntCache;
@@ -36,27 +35,27 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.systemDetails.add("Minecraft Version", new Callable<String>() {
+        this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
             public String call() {
-                return "16w15a";
+                return "16w15b";
             }
         });
-        this.systemDetails.add("Operating System", new Callable<String>() {
+        this.systemDetails.add("Operating System", new CrashReportDetail<String>() {
             public String call() {
                 return System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version");
             }
         });
-        this.systemDetails.add("Java Version", new Callable<String>() {
+        this.systemDetails.add("Java Version", new CrashReportDetail<String>() {
             public String call() {
                 return System.getProperty("java.version") + ", " + System.getProperty("java.vendor");
             }
         });
-        this.systemDetails.add("Java VM Version", new Callable<String>() {
+        this.systemDetails.add("Java VM Version", new CrashReportDetail<String>() {
             public String call() {
                 return System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor");
             }
         });
-        this.systemDetails.add("Memory", new Callable<String>() {
+        this.systemDetails.add("Memory", new CrashReportDetail<String>() {
             public String call() {
                 Runtime runtime = Runtime.getRuntime();
                 long l = runtime.maxMemory();
@@ -68,7 +67,7 @@ public class CrashReport {
                 return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
             }
         });
-        this.systemDetails.add("JVM Flags", new Callable<String>() {
+        this.systemDetails.add("JVM Flags", new CrashReportDetail<String>() {
             public String call() {
                 RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
                 List<String> list = runtimeMXBean.getInputArguments();
@@ -88,7 +87,7 @@ public class CrashReport {
                 return String.format("%d total; %s", i, stringBuilder.toString());
             }
         });
-        this.systemDetails.add("IntCache", new Callable<String>() {
+        this.systemDetails.add("IntCache", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return IntCache.getDebugInfo();
             }

@@ -141,7 +141,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public PlayerEntity(World world, GameProfile gameProfile) {
         super(world);
-        this.uuid = getUuid(gameProfile);
+        this.setUuid(getUuid(gameProfile));
         this.profile = gameProfile;
         this.playerMenu = new PlayerMenu(this.inventory, !world.isClient, this);
         this.menu = this.playerMenu;
@@ -542,7 +542,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private Collection<ScoreboardObjective> handleTeamKill(Entity entity) {
-        String string = entity instanceof PlayerEntity ? entity.getName() : entity.getUuid().toString();
+        String string = entity instanceof PlayerEntity ? entity.getName() : entity.getUuidString();
         Team team = this.getScoreboard().getTeamOfMember(this.getName());
         if (team != null) {
             int i = team.getColor().getId();
@@ -684,7 +684,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.uuid = getUuid(this.profile);
+        this.setUuid(getUuid(this.profile));
         NbtList nbtList = nbtCompound.getList("Inventory", 10);
         this.inventory.readNbt(nbtList);
         this.inventory.selectedSlot = nbtCompound.getInt("SelectedItemSlot");
@@ -720,7 +720,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 178);
+        nbtCompound.putInt("DataVersion", 179);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

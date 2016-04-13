@@ -27,7 +27,6 @@ import java.net.SocketAddress;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Connection;
@@ -45,6 +44,7 @@ import net.minecraft.util.LazySupplier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -169,7 +169,7 @@ public class ConnectionListener {
                             if (connection.isLocal()) {
                                 CrashReport crashReport = CrashReport.of(exception, "Ticking memory connection");
                                 CrashReportCategory crashReportCategory = crashReport.addCategory("Ticking connection");
-                                crashReportCategory.add("Connection", new Callable<String>() {
+                                crashReportCategory.add("Connection", new CrashReportDetail<String>() {
                                     public String call() throws Exception {
                                         return connection.toString();
                                     }

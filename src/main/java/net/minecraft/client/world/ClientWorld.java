@@ -3,7 +3,6 @@ package net.minecraft.client.world;
 import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,6 +31,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -349,22 +349,22 @@ public class ClientWorld extends World {
     @Override
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = super.populateCrashReport(crashReport);
-        crashReportCategory.add("Forced entities", new Callable<String>() {
+        crashReportCategory.add("Forced entities", new CrashReportDetail<String>() {
             public String call() {
                 return ClientWorld.this.forcedEntities.size() + " total; " + ClientWorld.this.forcedEntities.toString();
             }
         });
-        crashReportCategory.add("Retry entities", new Callable<String>() {
+        crashReportCategory.add("Retry entities", new CrashReportDetail<String>() {
             public String call() {
                 return ClientWorld.this.pendingEntities.size() + " total; " + ClientWorld.this.pendingEntities.toString();
             }
         });
-        crashReportCategory.add("Server brand", new Callable<String>() {
+        crashReportCategory.add("Server brand", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return ClientWorld.this.minecraft.player.getServerBrand();
             }
         });
-        crashReportCategory.add("Server type", new Callable<String>() {
+        crashReportCategory.add("Server type", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return ClientWorld.this.minecraft.getServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server";
             }

@@ -10,7 +10,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -39,6 +38,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -127,7 +127,7 @@ public abstract class World implements WorldView {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Getting biome");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Coordinates of biome request");
-                crashReportCategory.add("Location", new Callable<String>() {
+                crashReportCategory.add("Location", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return CrashReportCategory.formatPosition(blockPos);
                     }
@@ -170,12 +170,15 @@ public abstract class World implements WorldView {
     }
 
     private boolean contains(BlockPos blockPos) {
-        return blockPos.getX() >= -30000000
+        return !this.isOutsideWorldHeight(blockPos)
+            && blockPos.getX() >= -30000000
             && blockPos.getZ() >= -30000000
             && blockPos.getX() < 30000000
-            && blockPos.getZ() < 30000000
-            && blockPos.getY() >= 0
-            && blockPos.getY() < 256;
+            && blockPos.getZ() < 30000000;
+    }
+
+    private boolean isOutsideWorldHeight(BlockPos blockPos) {
+        return blockPos.getY() < 0 || blockPos.getY() >= 256;
     }
 
     @Override
@@ -188,7 +191,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean isChunkLoaded(BlockPos blockPos, boolean bl) {
-        return !this.contains(blockPos) ? false : this.isChunkLoadedAt(blockPos.getX() >> 4, blockPos.getZ() >> 4, bl);
+        return this.isChunkLoadedAt(blockPos.getX() >> 4, blockPos.getZ() >> 4, bl);
     }
 
     public boolean isAreaLoaded(BlockPos blockPos, int i) {
@@ -249,7 +252,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
-        if (!this.contains(blockPos)) {
+        if (this.isOutsideWorldHeight(blockPos)) {
             return false;
         }
 
@@ -389,7 +392,7 @@ public abstract class World implements WorldView {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Exception while updating neighbours");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
-                crashReportCategory.add("Source block type", new Callable<String>() {
+                crashReportCategory.add("Source block type", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         try {
                             return String.format("ID #%d (%s // %s)", Block.getId(block), block.getTranslationKey(), block.getClass().getCanonicalName());
@@ -519,23 +522,6 @@ public abstract class World implements WorldView {
         }
     }
 
-    public int getLight(LightType lightType, BlockPos blockPos) {
-        if (blockPos.getY() < 0) {
-            blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
-        }
-
-        if (!this.contains(blockPos)) {
-            return lightType.defaultValue;
-        }
-
-        if (!this.isChunkLoaded(blockPos)) {
-            return lightType.defaultValue;
-        }
-
-        WorldChunk worldChunk = this.getChunk(blockPos);
-        return worldChunk.getLight(lightType, blockPos);
-    }
-
     @Environment(EnvType.CLIENT)
     public int getBrightness(LightType lightType, BlockPos blockPos) {
         if (this.dimension.hasNoSky() && lightType == LightType.SKY) {
@@ -583,6 +569,23 @@ public abstract class World implements WorldView {
         }
     }
 
+    public int getLight(LightType lightType, BlockPos blockPos) {
+        if (blockPos.getY() < 0) {
+            blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
+        }
+
+        if (!this.contains(blockPos)) {
+            return lightType.defaultValue;
+        }
+
+        if (!this.isChunkLoaded(blockPos)) {
+            return lightType.defaultValue;
+        }
+
+        WorldChunk worldChunk = this.getChunk(blockPos);
+        return worldChunk.getLight(lightType, blockPos);
+    }
+
     public void setLight(LightType lightType, BlockPos blockPos, int i) {
         if (this.contains(blockPos)) {
             if (this.isChunkLoaded(blockPos)) {
@@ -599,6 +602,10 @@ public abstract class World implements WorldView {
         }
     }
 
+    public float getBrightness(BlockPos blockPos) {
+        return this.dimension.getBrightnessTable()[this.getRawBrightness(blockPos)];
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockPos blockPos, int i) {
@@ -611,13 +618,9 @@ public abstract class World implements WorldView {
         return j << 20 | k << 4;
     }
 
-    public float getBrightness(BlockPos blockPos) {
-        return this.dimension.getBrightnessTable()[this.getRawBrightness(blockPos)];
-    }
-
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        if (!this.contains(blockPos)) {
+        if (this.isOutsideWorldHeight(blockPos)) {
             return Blocks.AIR.defaultState();
         }
 
@@ -795,15 +798,15 @@ public abstract class World implements WorldView {
         this.addParticle(particleType.getId(), particleType.ignoreDistance(), d, e, f, g, h, i, is);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, double g, double h, double i, int... is) {
+        this.addParticle(particleType.getId(), particleType.ignoreDistance() | bl, d, e, f, g, h, i, is);
+    }
+
     private void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             this.eventListeners.get(k).addParticle(i, bl, d, e, f, g, h, j, is);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, double g, double h, double i, int... is) {
-        this.addParticle(particleType.getId(), particleType.ignoreDistance() | bl, d, e, f, g, h, i, is);
     }
 
     public boolean addGlobalEntity(Entity entity) {
@@ -880,10 +883,6 @@ public abstract class World implements WorldView {
 
         this.entities.remove(entity);
         this.notifyEntityRemoved(entity);
-    }
-
-    public PathNavigationListener m_7943600() {
-        return this.navigationListener;
     }
 
     public void addEventListener(WorldEventListener worldEventListener) {
@@ -1729,19 +1728,13 @@ public abstract class World implements WorldView {
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
-        if (!this.contains(blockPos)) {
+        if (this.isOutsideWorldHeight(blockPos)) {
             return null;
         }
 
         BlockEntity blockEntity = null;
         if (this.isTickingBlockEntities) {
-            for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
-                BlockEntity blockEntity2 = this.pendingBlockEntities.get(i);
-                if (!blockEntity2.isRemoved() && blockEntity2.getPos().equals(blockPos)) {
-                    blockEntity = blockEntity2;
-                    break;
-                }
-            }
+            blockEntity = this.getPendingBlockEntity(blockPos);
         }
 
         if (blockEntity == null) {
@@ -1749,36 +1742,44 @@ public abstract class World implements WorldView {
         }
 
         if (blockEntity == null) {
-            for (int j = 0; j < this.pendingBlockEntities.size(); j++) {
-                BlockEntity blockEntity3 = this.pendingBlockEntities.get(j);
-                if (!blockEntity3.isRemoved() && blockEntity3.getPos().equals(blockPos)) {
-                    blockEntity = blockEntity3;
-                    break;
-                }
-            }
+            blockEntity = this.getPendingBlockEntity(blockPos);
         }
 
         return blockEntity;
     }
 
+    @Nullable
+    private BlockEntity getPendingBlockEntity(BlockPos blockPos) {
+        for (int i = 0; i < this.pendingBlockEntities.size(); i++) {
+            BlockEntity blockEntity = this.pendingBlockEntities.get(i);
+            if (!blockEntity.isRemoved() && blockEntity.getPos().equals(blockPos)) {
+                return blockEntity;
+            }
+        }
+
+        return null;
+    }
+
     public void setBlockEntity(BlockPos blockPos, @Nullable BlockEntity blockEntity) {
-        if (blockEntity != null && !blockEntity.isRemoved()) {
-            if (this.isTickingBlockEntities) {
-                blockEntity.setPos(blockPos);
-                Iterator<BlockEntity> iterator = this.pendingBlockEntities.iterator();
+        if (!this.isOutsideWorldHeight(blockPos)) {
+            if (blockEntity != null && !blockEntity.isRemoved()) {
+                if (this.isTickingBlockEntities) {
+                    blockEntity.setPos(blockPos);
+                    Iterator<BlockEntity> iterator = this.pendingBlockEntities.iterator();
 
-                while (iterator.hasNext()) {
-                    BlockEntity blockEntity2 = iterator.next();
-                    if (blockEntity2.getPos().equals(blockPos)) {
-                        blockEntity2.markRemoved();
-                        iterator.remove();
+                    while (iterator.hasNext()) {
+                        BlockEntity blockEntity2 = iterator.next();
+                        if (blockEntity2.getPos().equals(blockPos)) {
+                            blockEntity2.markRemoved();
+                            iterator.remove();
+                        }
                     }
-                }
 
-                this.pendingBlockEntities.add(blockEntity);
-            } else {
-                this.addBlockEntity(blockEntity);
-                this.getChunk(blockPos).setBlockEntity(blockPos, blockEntity);
+                    this.pendingBlockEntities.add(blockEntity);
+                } else {
+                    this.addBlockEntity(blockEntity);
+                    this.getChunk(blockPos).setBlockEntity(blockPos, blockEntity);
+                }
             }
         }
     }
@@ -1809,8 +1810,8 @@ public abstract class World implements WorldView {
     }
 
     public boolean isSolidBlockingCube(BlockPos blockPos, boolean bl) {
-        if (!this.contains(blockPos)) {
-            return bl;
+        if (this.isOutsideWorldHeight(blockPos)) {
+            return false;
         } else {
             WorldChunk worldChunk = this.chunkSource.getLoadedChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
             if (worldChunk != null && !worldChunk.isEmpty()) {
@@ -1905,12 +1906,12 @@ public abstract class World implements WorldView {
         }
     }
 
-    protected void tickChunks() {
-    }
-
     @Environment(EnvType.CLIENT)
     protected void tickAmbienceAndLight(int i, int j, WorldChunk worldChunk) {
         worldChunk.checkBorderLight();
+    }
+
+    protected void tickChunks() {
     }
 
     public void tickBlockNow(Block block, BlockPos blockPos, Random random) {
@@ -2245,15 +2246,15 @@ public abstract class World implements WorldView {
         return this.entitiesById.get(i);
     }
 
-    @Environment(EnvType.CLIENT)
-    public List<Entity> getEntities() {
-        return this.entities;
-    }
-
     public void notifyBlockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {
         if (this.isChunkLoaded(blockPos)) {
             this.getChunk(blockPos).markDirty();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List<Entity> getEntities() {
+        return this.entities;
     }
 
     public int getEntityCount(Class<?> class_) {
@@ -2500,21 +2501,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void checkSessionLock() throws SessionLockException {
         this.storage.checkSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long l) {
         this.data.setTime(l);
-    }
-
-    public long getSeed() {
-        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2542,6 +2543,10 @@ public abstract class World implements WorldView {
         this.data.setSpawnPoint(blockPos);
     }
 
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -2557,10 +2562,6 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(entity)) {
             this.entities.add(entity);
         }
-    }
-
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
     }
 
     public void doEntityEvent(Entity entity, byte b) {
@@ -2593,24 +2594,24 @@ public abstract class World implements WorldView {
         return (this.prevThunder + (this.thunder - this.prevThunder) * f) * this.getRain(f);
     }
 
-    public float getRain(float f) {
-        return this.prevRain + (this.rain - this.prevRain) * f;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRain(float f) {
-        this.prevRain = f;
-        this.rain = f;
+    public float getRain(float f) {
+        return this.prevRain + (this.rain - this.prevRain) * f;
     }
 
     public boolean isThundering() {
         return this.getThunder(1.0F) > 0.9;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
@@ -2697,26 +2698,15 @@ public abstract class World implements WorldView {
         return this.random;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
-        crashReportCategory.add("All players", new Callable<String>() {
+        crashReportCategory.add("All players", new CrashReportDetail<String>() {
             public String call() {
                 return World.this.players.size() + " total; " + World.this.players.toString();
             }
         });
-        crashReportCategory.add("Chunk stats", new Callable<String>() {
+        crashReportCategory.add("Chunk stats", new CrashReportDetail<String>() {
             public String call() {
                 return World.this.chunkSource.getDebugInfo();
             }
@@ -2729,6 +2719,17 @@ public abstract class World implements WorldView {
         }
 
         return crashReportCategory;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
@@ -2746,12 +2747,12 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
@@ -2795,13 +2796,13 @@ public abstract class World implements WorldView {
         this.ambientDarkness = i;
     }
 
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
+    }
+
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     public SavedVillageData getVillages() {

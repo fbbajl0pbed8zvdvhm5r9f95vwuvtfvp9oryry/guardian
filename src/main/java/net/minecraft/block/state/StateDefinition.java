@@ -152,23 +152,36 @@ public class StateDefinition {
 
         @Override
         public <T extends Comparable<T>> T get(Property<T> property) {
-            if (!this.values.containsKey(property)) {
+            Comparable<?> comparable = this.values.get(property);
+            if (comparable == null) {
                 throw new IllegalArgumentException("Cannot get property " + property + " as it does not exist in " + this.block.stateDefinition());
             } else {
-                return property.getType().cast(this.values.get(property));
+                return property.getType().cast(comparable);
             }
         }
 
         @Override
         public <T extends Comparable<T>, V extends T> BlockState set(Property<T> property, V comparable) {
-            if (!this.values.containsKey(property)) {
+            Comparable<?> comparable2 = this.values.get(property);
+            if (comparable2 == null) {
                 throw new IllegalArgumentException("Cannot set property " + property + " as it does not exist in " + this.block.stateDefinition());
-            } else if (!property.values().contains(comparable)) {
-                throw new IllegalArgumentException(
-                    "Cannot set property " + property + " to " + comparable + " on block " + Block.REGISTRY.getKey(this.block) + ", it is not an allowed value"
-                );
+            } else if (comparable2 == comparable) {
+                return this;
             } else {
-                return this.values.get(property) == comparable ? this : (BlockState)this.neighbors.get(property, comparable);
+                BlockState blockState = (BlockState)this.neighbors.get(property, comparable);
+                if (blockState == null) {
+                    throw new IllegalArgumentException(
+                        "Cannot set property "
+                            + property
+                            + " to "
+                            + comparable
+                            + " on block "
+                            + Block.REGISTRY.getKey(this.block)
+                            + ", it is not an allowed value"
+                    );
+                } else {
+                    return blockState;
+                }
             }
         }
 

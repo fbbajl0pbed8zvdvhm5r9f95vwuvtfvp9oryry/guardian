@@ -249,7 +249,7 @@ public abstract class AbstractCommand implements Command {
             return parsePlayer(minecraftServer, commandSource, string).getName();
         } catch (PlayerNotFoundException playerNotFoundException) {
             try {
-                return parseEntity(minecraftServer, commandSource, string).getUuid().toString();
+                return parseEntity(minecraftServer, commandSource, string).getUuidString();
             } catch (EntityNotFoundException entityNotFoundException) {
                 if (string != null && !string.startsWith("@")) {
                     return string;

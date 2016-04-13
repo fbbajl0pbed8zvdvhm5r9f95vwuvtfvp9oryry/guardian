@@ -24,7 +24,7 @@ public class TextUtils {
                 if (entity2 instanceof PlayerEntity) {
                     string = entity2.getName();
                 } else {
-                    string = entity2.getUuid().toString();
+                    string = entity2.getUuidString();
                 }
             }
 

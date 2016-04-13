@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
-import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.PngInfo;
@@ -15,6 +14,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite {
@@ -250,7 +250,7 @@ public class TextureAtlasSprite {
                     CrashReport crashReport = CrashReport.of(throwable, "Generating mipmaps for frame");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
                     crashReportCategory.add("Frame index", j);
-                    crashReportCategory.add("Frame sizes", new Callable<String>() {
+                    crashReportCategory.add("Frame sizes", new CrashReportDetail<String>() {
                         public String call() throws Exception {
                             StringBuilder stringBuilder = new StringBuilder();
 

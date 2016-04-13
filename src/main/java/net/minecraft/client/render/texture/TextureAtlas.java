@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +18,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -193,17 +193,17 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Applying mipmap");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Sprite being mipmapped");
-            crashReportCategory.add("Sprite name", new Callable<String>() {
+            crashReportCategory.add("Sprite name", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return textureAtlasSprite.getName();
                 }
             });
-            crashReportCategory.add("Sprite size", new Callable<String>() {
+            crashReportCategory.add("Sprite size", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return textureAtlasSprite.getWidth() + " x " + textureAtlasSprite.getHeight();
                 }
             });
-            crashReportCategory.add("Sprite frames", new Callable<String>() {
+            crashReportCategory.add("Sprite frames", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return textureAtlasSprite.getFrameCount() + " frames";
                 }

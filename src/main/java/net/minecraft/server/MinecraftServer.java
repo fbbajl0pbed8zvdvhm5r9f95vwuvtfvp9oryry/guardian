@@ -60,6 +60,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
@@ -412,7 +413,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("16w15a", 109));
+                this.status.setVersion(new ServerStatus.Version("16w15b", 109));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -769,7 +770,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "16w15a";
+        return "16w15b";
     }
 
     public int getPlayerCount() {
@@ -810,7 +811,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
-        crashReport.getSystemDetails().add("Profiler Position", new Callable<String>() {
+        crashReport.getSystemDetails().add("Profiler Position", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return MinecraftServer.this.profiler.profiling ? MinecraftServer.this.profiler.getCurrentLocation() : "N/A (disabled)";
             }
@@ -819,7 +820,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
             crashReport.getSystemDetails()
                 .add(
                     "Player Count",
-                    new Callable<String>() {
+                    new CrashReportDetail<String>() {
                         public String call() {
                             return MinecraftServer.this.playerManager.getCount()
                                 + " / "

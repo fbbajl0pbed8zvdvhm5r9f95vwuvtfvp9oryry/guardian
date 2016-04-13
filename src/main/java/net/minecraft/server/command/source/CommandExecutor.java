@@ -3,7 +3,6 @@ package net.minecraft.server.command.source;
 import io.netty.buffer.ByteBuf;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.world.World;
 
 public abstract class CommandExecutor implements CommandSource {
@@ -106,12 +106,12 @@ public abstract class CommandExecutor implements CommandSource {
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
-                    crashReportCategory.add("Command", new Callable<String>() {
+                    crashReportCategory.add("Command", new CrashReportDetail<String>() {
                         public String call() throws Exception {
                             return CommandExecutor.this.getCommand();
                         }
                     });
-                    crashReportCategory.add("Name", new Callable<String>() {
+                    crashReportCategory.add("Name", new CrashReportDetail<String>() {
                         public String call() throws Exception {
                             return CommandExecutor.this.getName();
                         }

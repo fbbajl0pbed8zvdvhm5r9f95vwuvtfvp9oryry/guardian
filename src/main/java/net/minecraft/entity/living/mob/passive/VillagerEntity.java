@@ -688,7 +688,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         if (string != null && !string.isEmpty()) {
             LiteralText literalText = new LiteralText(Team.getMemberDisplayName(abstractTeam, string));
             literalText.getStyle().setHoverEvent(this.getHoverEvent());
-            literalText.getStyle().setInsertion(this.getUuid().toString());
+            literalText.getStyle().setInsertion(this.getUuidString());
             return literalText;
         }
 
@@ -735,7 +735,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         if (string2 != null) {
             TranslatableText translatableText = new TranslatableText("entity.Villager." + string2);
             translatableText.getStyle().setHoverEvent(this.getHoverEvent());
-            translatableText.getStyle().setInsertion(this.getUuid().toString());
+            translatableText.getStyle().setInsertion(this.getUuidString());
             if (abstractTeam != null) {
                 translatableText.getStyle().setColor(abstractTeam.getColor());
             }

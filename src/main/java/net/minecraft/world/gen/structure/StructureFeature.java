@@ -4,12 +4,12 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.Callable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -40,18 +40,18 @@ public abstract class StructureFeature extends Generator {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Exception preparing structure feature");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Feature being prepared");
-                crashReportCategory.add("Is feature chunk", new Callable<String>() {
+                crashReportCategory.add("Is feature chunk", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return StructureFeature.this.isFeatureChunk(i, j) ? "True" : "False";
                     }
                 });
                 crashReportCategory.add("Chunk location", String.format("%d,%d", i, j));
-                crashReportCategory.add("Chunk pos hash", new Callable<String>() {
+                crashReportCategory.add("Chunk pos hash", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return String.valueOf(ChunkPos.toLong(i, j));
                     }
                 });
-                crashReportCategory.add("Structure type", new Callable<String>() {
+                crashReportCategory.add("Structure type", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return StructureFeature.this.getClass().getCanonicalName();
                     }

@@ -824,7 +824,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
             for (WorldChunk worldChunk : Lists.newArrayList(serverChunkCache.getLoadedChunks())) {
                 if (worldChunk != null && !this.chunkMap.hasChunk(worldChunk.chunkX, worldChunk.chunkZ)) {
-                    serverChunkCache.unloadChunk(worldChunk.chunkX, worldChunk.chunkZ);
+                    serverChunkCache.unloadChunk(worldChunk);
                 }
             }
         }

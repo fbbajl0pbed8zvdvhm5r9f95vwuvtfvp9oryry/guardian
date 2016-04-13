@@ -13,7 +13,6 @@ import java.net.Proxy;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,6 +30,7 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -100,7 +100,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 16w15a");
+        LOGGER.info("Starting minecraft server version 16w15b");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -303,13 +303,13 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public CrashReport populateCrashReport(CrashReport crashReport) {
         crashReport = super.populateCrashReport(crashReport);
-        crashReport.getSystemDetails().add("Is Modded", new Callable<String>() {
+        crashReport.getSystemDetails().add("Is Modded", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 String string = DedicatedServer.this.getServerModName();
                 return !string.equals("vanilla") ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
             }
         });
-        crashReport.getSystemDetails().add("Type", new Callable<String>() {
+        crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return "Dedicated Server (map_server.txt)";
             }

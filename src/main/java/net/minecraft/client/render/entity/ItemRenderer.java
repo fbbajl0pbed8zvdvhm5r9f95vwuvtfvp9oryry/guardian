@@ -1,7 +1,6 @@
 package net.minecraft.client.render.entity;
 
 import java.util.List;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -58,6 +57,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -318,22 +318,22 @@ public class ItemRenderer implements ResourceReloadListener {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
-                crashReportCategory.add("Item Type", new Callable<String>() {
+                crashReportCategory.add("Item Type", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return String.valueOf(itemStack.getItem());
                     }
                 });
-                crashReportCategory.add("Item Aux", new Callable<String>() {
+                crashReportCategory.add("Item Aux", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return String.valueOf(itemStack.getMetadata());
                     }
                 });
-                crashReportCategory.add("Item NBT", new Callable<String>() {
+                crashReportCategory.add("Item NBT", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return String.valueOf(itemStack.getNbt());
                     }
                 });
-                crashReportCategory.add("Item Foil", new Callable<String>() {
+                crashReportCategory.add("Item Foil", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return String.valueOf(itemStack.hasEnchantmentGlint());
                     }

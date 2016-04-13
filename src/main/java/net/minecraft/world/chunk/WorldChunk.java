@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -24,6 +23,7 @@ import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -64,6 +64,7 @@ public class WorldChunk {
     private long inhabitedTime;
     private int nextBorderLightCheck = 4096;
     private ConcurrentLinkedQueue<BlockPos> blockEntitiesToCreate = Queues.newConcurrentLinkedQueue();
+    public boolean removed;
 
     public WorldChunk(World world, int i, int j) {
         this.entities = new TypeInstanceMultiMap[16];
@@ -384,7 +385,7 @@ public class WorldChunk {
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Getting block state");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
-                crashReportCategory.add("Location", new Callable<String>() {
+                crashReportCategory.add("Location", new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         return CrashReportCategory.formatPosition(i, j, k);
                     }

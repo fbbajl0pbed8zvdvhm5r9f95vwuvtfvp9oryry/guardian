@@ -10,7 +10,6 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -59,6 +58,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -918,19 +918,19 @@ public class GameRenderer implements ResourceReloadListener {
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Rendering screen");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Screen render details");
-                    crashReportCategory.add("Screen name", new Callable<String>() {
+                    crashReportCategory.add("Screen name", new CrashReportDetail<String>() {
                         public String call() throws Exception {
                             return GameRenderer.this.minecraft.screen.getClass().getCanonicalName();
                         }
                     });
-                    crashReportCategory.add("Mouse location", new Callable<String>() {
+                    crashReportCategory.add("Mouse location", new CrashReportDetail<String>() {
                         public String call() throws Exception {
                             return String.format("Scaled: (%d, %d). Absolute: (%d, %d)", p, q, Mouse.getX(), Mouse.getY());
                         }
                     });
                     crashReportCategory.add(
                         "Screen size",
-                        new Callable<String>() {
+                        new CrashReportDetail<String>() {
                             public String call() throws Exception {
                                 return String.format(
                                     "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %d",

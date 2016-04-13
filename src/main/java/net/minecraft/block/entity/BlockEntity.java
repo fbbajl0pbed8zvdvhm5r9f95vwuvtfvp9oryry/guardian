@@ -2,7 +2,6 @@ package net.minecraft.block.entity;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.concurrent.Callable;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -165,14 +165,14 @@ public abstract class BlockEntity {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Name", new Callable<String>() {
+        crashReportCategory.add("Name", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return BlockEntity.TYPE_TO_ID.get(BlockEntity.this.getClass()) + " // " + BlockEntity.this.getClass().getCanonicalName();
             }
         });
         if (this.world != null) {
             CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.getBlock(), this.getBlockMetadata());
-            crashReportCategory.add("Actual block type", new Callable<String>() {
+            crashReportCategory.add("Actual block type", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     int i = Block.getId(BlockEntity.this.world.getBlockState(BlockEntity.this.pos).getBlock());
 
@@ -183,7 +183,7 @@ public abstract class BlockEntity {
                     }
                 }
             });
-            crashReportCategory.add("Actual block data value", new Callable<String>() {
+            crashReportCategory.add("Actual block data value", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     BlockState blockState = BlockEntity.this.world.getBlockState(BlockEntity.this.pos);
                     int i = blockState.getBlock().getMetadataFromState(blockState);

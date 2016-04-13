@@ -1,15 +1,17 @@
 package net.minecraft.server.world.chunk;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
-import java.util.Collections;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -27,11 +29,10 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Set<Long> chunksToUnload = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private final Set<Long> chunksToUnload = Sets.newHashSet();
     private final ChunkGenerator generator;
     private final ChunkStorage storage;
-    private final Long2ObjectHashMap<WorldChunk> chunksByPos = new Long2ObjectHashMap<>();
-    private final List<WorldChunk> chunks = Lists.newArrayList();
+    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<>();
     private final ServerWorld world;
 
     public ServerChunkCache(ServerWorld serverWorld, ChunkStorage chunkStorage, ChunkGenerator chunkGenerator) {
@@ -40,19 +41,20 @@ public class ServerChunkCache implements ChunkSource {
         this.generator = chunkGenerator;
     }
 
-    public List<WorldChunk> getLoadedChunks() {
-        return this.chunks;
+    public Collection<WorldChunk> getLoadedChunks() {
+        return this.chunks.values();
     }
 
-    public void unloadChunk(int i, int j) {
-        if (this.world.dimension.canChunkUnload(i, j)) {
-            this.chunksToUnload.add(ChunkPos.toLong(i, j));
+    public void unloadChunk(WorldChunk worldChunk) {
+        if (this.world.dimension.canChunkUnload(worldChunk.chunkX, worldChunk.chunkZ)) {
+            this.chunksToUnload.add(ChunkPos.toLong(worldChunk.chunkX, worldChunk.chunkZ));
+            worldChunk.removed = true;
         }
     }
 
     public void unloadAllChunks() {
-        for (WorldChunk worldChunk : this.chunks) {
-            this.unloadChunk(worldChunk.chunkX, worldChunk.chunkZ);
+        for (WorldChunk worldChunk : this.chunks.values()) {
+            this.unloadChunk(worldChunk);
         }
     }
 
@@ -60,8 +62,11 @@ public class ServerChunkCache implements ChunkSource {
     @Override
     public WorldChunk getLoadedChunk(int i, int j) {
         long l = ChunkPos.toLong(i, j);
-        WorldChunk worldChunk = this.chunksByPos.get(l);
-        this.chunksToUnload.remove(l);
+        WorldChunk worldChunk = this.chunks.get(l);
+        if (worldChunk != null) {
+            worldChunk.removed = false;
+        }
+
         return worldChunk;
     }
 
@@ -71,8 +76,7 @@ public class ServerChunkCache implements ChunkSource {
         if (worldChunk == null) {
             worldChunk = this.loadChunkFromStorage(i, j);
             if (worldChunk != null) {
-                this.chunksByPos.put(ChunkPos.toLong(i, j), worldChunk);
-                this.chunks.add(worldChunk);
+                this.chunks.put(ChunkPos.toLong(i, j), worldChunk);
                 worldChunk.load();
                 worldChunk.populate(this, this.generator);
             }
@@ -86,22 +90,19 @@ public class ServerChunkCache implements ChunkSource {
         WorldChunk worldChunk = this.getGeneratedChunk(i, j);
         if (worldChunk == null) {
             long l = ChunkPos.toLong(i, j);
-            worldChunk = this.loadChunkFromStorage(i, j);
-            if (worldChunk == null) {
-                try {
-                    worldChunk = this.generator.generateChunk(i, j);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Exception generating new chunk");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk to be generated");
-                    crashReportCategory.add("Location", String.format("%d,%d", i, j));
-                    crashReportCategory.add("Position hash", l);
-                    crashReportCategory.add("Generator", this.generator);
-                    throw new CrashException(crashReport);
-                }
+
+            try {
+                worldChunk = this.generator.generateChunk(i, j);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Exception generating new chunk");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk to be generated");
+                crashReportCategory.add("Location", String.format("%d,%d", i, j));
+                crashReportCategory.add("Position hash", l);
+                crashReportCategory.add("Generator", this.generator);
+                throw new CrashException(crashReport);
             }
 
-            this.chunksByPos.put(l, worldChunk);
-            this.chunks.add(worldChunk);
+            this.chunks.put(l, worldChunk);
             worldChunk.load();
             worldChunk.populate(this, this.generator);
         }
@@ -146,7 +147,7 @@ public class ServerChunkCache implements ChunkSource {
 
     public boolean save(boolean bl) {
         int i = 0;
-        List<WorldChunk> list = Lists.newArrayList(this.chunks);
+        List<WorldChunk> list = Lists.newArrayList(this.chunks.values());
 
         for (int j = 0; j < list.size(); j++) {
             WorldChunk worldChunk = list.get(j);
@@ -173,19 +174,19 @@ public class ServerChunkCache implements ChunkSource {
     @Override
     public boolean tick() {
         if (!this.world.savingDisabled) {
-            for (int i = 0; i < 100; i++) {
-                if (!this.chunksToUnload.isEmpty()) {
-                    Long long_ = this.chunksToUnload.iterator().next();
-                    WorldChunk worldChunk = this.chunksByPos.get(long_);
-                    if (worldChunk != null) {
+            if (!this.chunksToUnload.isEmpty()) {
+                Iterator<Long> iterator = this.chunksToUnload.iterator();
+
+                for (int i = 0; i < 100 && iterator.hasNext(); iterator.remove()) {
+                    Long long_ = iterator.next();
+                    WorldChunk worldChunk = this.chunks.get(long_);
+                    if (worldChunk != null && worldChunk.removed) {
                         worldChunk.unload();
                         this.saveChunk(worldChunk);
                         this.saveEntities(worldChunk);
-                        this.chunksByPos.remove(long_);
-                        this.chunks.remove(worldChunk);
+                        this.chunks.remove(long_);
+                        i++;
                     }
-
-                    this.chunksToUnload.remove(long_);
                 }
             }
 
@@ -201,7 +202,7 @@ public class ServerChunkCache implements ChunkSource {
 
     @Override
     public String getDebugInfo() {
-        return "ServerChunkCache: " + this.chunksByPos.size() + " Drop: " + this.chunksToUnload.size();
+        return "ServerChunkCache: " + this.chunks.size() + " Drop: " + this.chunksToUnload.size();
     }
 
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
@@ -214,11 +215,11 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     public int size() {
-        return this.chunksByPos.size();
+        return this.chunks.size();
     }
 
     public boolean isChunkLoaded(int i, int j) {
-        return this.chunksByPos.contains(ChunkPos.toLong(i, j));
+        return this.chunks.containsKey(ChunkPos.toLong(i, j));
     }
 }
 

@@ -1,12 +1,14 @@
 package net.minecraft.world;
 
-import java.util.WeakHashMap;
+import com.google.common.collect.Lists;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -14,19 +16,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
 public class PathNavigationListener implements WorldEventListener {
-    private static final Object f_8591738 = new Object();
-    private final WeakHashMap<PathNavigation, Object> f_5768165 = new WeakHashMap<>();
-
-    public void m_2090822(PathNavigation pathNavigation) {
-        this.f_5768165.put(pathNavigation, f_8591738);
-    }
+    private final List<PathNavigation> navigations = Lists.newArrayList();
 
     @Override
     public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         if (this.blockShapeChanged(world, blockPos, blockState, blockState2)) {
-            PathNavigation[] pathNavigations = this.f_5768165.keySet().toArray(new PathNavigation[0]);
+            int j = 0;
 
-            for (PathNavigation pathNavigation : pathNavigations) {
+            for (int k = this.navigations.size(); j < k; j++) {
+                PathNavigation pathNavigation = this.navigations.get(j);
                 if (pathNavigation != null && !pathNavigation.hasDelayedRecomputation()) {
                     Path path = pathNavigation.getPath();
                     if (path != null && !path.isDone() && path.length() != 0) {
@@ -70,10 +68,16 @@ public class PathNavigationListener implements WorldEventListener {
 
     @Override
     public void notifyEntityAdded(Entity entity) {
+        if (entity instanceof MobEntity) {
+            this.navigations.add(((MobEntity)entity).getNavigation());
+        }
     }
 
     @Override
     public void notifyEntityRemoved(Entity entity) {
+        if (entity instanceof MobEntity) {
+            this.navigations.remove(((MobEntity)entity).getNavigation());
+        }
     }
 
     @Override
