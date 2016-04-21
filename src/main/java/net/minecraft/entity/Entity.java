@@ -752,7 +752,7 @@ public abstract class Entity implements CommandSource {
             for (int i = pooledMutable.getX(); i <= pooledMutable2.getX(); i++) {
                 for (int j = pooledMutable.getY(); j <= pooledMutable2.getY(); j++) {
                     for (int k = pooledMutable.getZ(); k <= pooledMutable2.getZ(); k++) {
-                        pooledMutable3.m_3506749(i, j, k);
+                        pooledMutable3.set(i, j, k);
                         BlockState blockState = this.world.getBlockState(pooledMutable3);
 
                         try {
@@ -841,7 +841,7 @@ public abstract class Entity implements CommandSource {
             return true;
         } else {
             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.y, this.z);
-            if (!this.world.isRaining(pooledMutable) && !this.world.isRaining(pooledMutable.m_4932858(this.x, this.y + this.height, this.z))) {
+            if (!this.world.isRaining(pooledMutable) && !this.world.isRaining(pooledMutable.set(this.x, this.y + this.height, this.z))) {
                 pooledMutable.release();
                 return false;
             } else {
@@ -1420,7 +1420,7 @@ public abstract class Entity implements CommandSource {
             int k = MathHelper.floor(this.x + ((i >> 1) % 2 - 0.5F) * this.width * 0.8F);
             int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
             if (pooledMutable.getX() != k || pooledMutable.getY() != j || pooledMutable.getZ() != l) {
-                pooledMutable.m_3506749(k, j, l);
+                pooledMutable.set(k, j, l);
                 if (this.world.getBlockState(pooledMutable).getBlock().isViewBlocking()) {
                     pooledMutable.release();
                     return true;

@@ -68,7 +68,7 @@ public class TpCommand extends AbstractCommand {
             if (entity2.world != null) {
                 int j = i;
                 AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(entity2.x, strings[j++], true);
-                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(entity2.y, strings[j++], 0, 0, false);
+                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(entity2.y, strings[j++], -512, 512, false);
                 AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(entity2.z, strings[j++], true);
                 AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(entity2.yaw, strings.length > j ? strings[j++] : "~", false);
                 AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(entity2.pitch, strings.length > j ? strings[j] : "~", false);

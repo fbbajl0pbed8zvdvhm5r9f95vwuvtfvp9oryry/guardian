@@ -8,7 +8,7 @@ import net.minecraft.SharedConstants;
 public class RealmsSharedConstants {
     public static int NETWORK_PROTOCOL_VERSION = 109;
     public static int TICKS_PER_SECOND = 20;
-    public static String VERSION_STRING = "16w15b";
+    public static String VERSION_STRING = "1.9.3-pre1";
     public static char[] ILLEGAL_FILE_CHARACTERS = SharedConstants.INVALID_FILE_CHARS;
 }
 

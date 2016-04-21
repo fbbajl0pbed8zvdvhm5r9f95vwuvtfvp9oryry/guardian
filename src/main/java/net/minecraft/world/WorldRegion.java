@@ -90,7 +90,9 @@ public class WorldRegion implements WorldView {
     @Environment(EnvType.CLIENT)
     @Override
     public Biome getBiome(BlockPos blockPos) {
-        return this.world.getBiome(blockPos);
+        int i = (blockPos.getX() >> 4) - this.chunkX;
+        int j = (blockPos.getZ() >> 4) - this.chunkZ;
+        return this.chunks[i][j].getBiome(blockPos, this.world.getBiomeSource());
     }
 
     @Environment(EnvType.CLIENT)

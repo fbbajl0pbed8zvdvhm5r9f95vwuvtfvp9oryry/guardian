@@ -119,6 +119,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         this.setSize(1.3964844F, 1.6F);
         this.immuneToFire = false;
         this.setHasChest(false);
+        this.stepHeight = 1.0F;
         this.updateInventory();
     }
 
@@ -1018,7 +1019,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
                 this.jumpStrength = 0.0F;
             }
 
-            this.stepHeight = 1.0F;
             this.flyingSpeed = this.getSpeed() * 0.1F;
             if (this.isLogicalSideForUpdatingMovement()) {
                 this.setSpeed((float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
@@ -1045,7 +1045,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
             this.walkAnimationSpeed = this.walkAnimationSpeed + (j - this.walkAnimationSpeed) * 0.4F;
             this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         } else {
-            this.stepHeight = 0.5F;
             this.flyingSpeed = 0.02F;
             super.moveRelative(f, g);
         }

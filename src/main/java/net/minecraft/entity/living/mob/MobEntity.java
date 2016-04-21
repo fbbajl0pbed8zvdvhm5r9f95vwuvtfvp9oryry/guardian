@@ -124,7 +124,8 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public float getPathfindingPenalty(PathBlockingType pathBlockingType) {
-        return this.pathfindingPenalties.containsKey(pathBlockingType) ? this.pathfindingPenalties.get(pathBlockingType) : pathBlockingType.getPenalty();
+        Float float_ = this.pathfindingPenalties.get(pathBlockingType);
+        return float_ == null ? pathBlockingType.getPenalty() : float_;
     }
 
     public void setPathfindingPenalty(PathBlockingType pathBlockingType, float f) {

@@ -10,7 +10,7 @@ import net.minecraft.world.biome.source.BiomeSource;
 public class BiomeCache {
     private final BiomeSource source;
     private long timeOfLastCleanUp;
-    private final Long2ObjectMap<BiomeCache.Entry> entriesByChunkPos = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<BiomeCache.Entry> entriesByChunkPos = new Long2ObjectOpenHashMap<>(4096);
     private final List<BiomeCache.Entry> entries = Lists.newArrayList();
 
     public BiomeCache(BiomeSource biomeSource) {

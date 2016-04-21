@@ -32,8 +32,8 @@ public class RenderChunkStorage {
             for (int l = 0; l < this.sizeY; l++) {
                 for (int m = 0; m < this.sizeZ; m++) {
                     int n = (m * this.sizeY + l) * this.sizeX + k;
-                    BlockPos blockPos = new BlockPos(k * 16, l * 16, m * 16);
-                    this.chunks[n] = renderChunkFactory.createChunk(this.world, this.renderer, blockPos, j++);
+                    this.chunks[n] = renderChunkFactory.createChunk(this.world, this.renderer, j++);
+                    this.chunks[n].setOrigin(k * 16, l * 16, m * 16);
                 }
             }
         }
@@ -66,10 +66,7 @@ public class RenderChunkStorage {
                 for (int p = 0; p < this.sizeY; p++) {
                     int q = p * 16;
                     RenderChunk renderChunk = this.chunks[(n * this.sizeY + p) * this.sizeX + l];
-                    BlockPos blockPos = new BlockPos(m, q, o);
-                    if (!blockPos.equals(renderChunk.getOrigin())) {
-                        renderChunk.setOrigin(blockPos);
-                    }
+                    renderChunk.setOrigin(m, q, o);
                 }
             }
         }

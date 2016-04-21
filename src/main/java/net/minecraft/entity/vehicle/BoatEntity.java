@@ -343,7 +343,7 @@ public class BoatEntity extends Entity {
 
                 for (int p = i; p < j; p++) {
                     for (int q = m; q < n; q++) {
-                        pooledMutable.m_3506749(p, o, q);
+                        pooledMutable.set(p, o, q);
                         BlockState blockState = this.world.getBlockState(pooledMutable);
                         if (blockState.getMaterial() == Material.WATER) {
                             f = Math.max(f, m_8612847(blockState, this.world, pooledMutable));
@@ -387,7 +387,7 @@ public class BoatEntity extends Entity {
                     if (r != 2) {
                         for (int s = k; s < l; s++) {
                             if (r <= 0 || s != k && s != l - 1) {
-                                pooledMutable.m_3506749(p, s, q);
+                                pooledMutable.set(p, s, q);
                                 BlockState blockState = this.world.getBlockState(pooledMutable);
                                 blockState.addCollisions(this.world, pooledMutable, box2, list, this);
                                 if (!list.isEmpty()) {
@@ -424,7 +424,7 @@ public class BoatEntity extends Entity {
             for (int o = i; o < j; o++) {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
-                        pooledMutable.m_3506749(o, p, q);
+                        pooledMutable.set(o, p, q);
                         BlockState blockState = this.world.getBlockState(pooledMutable);
                         if (blockState.getMaterial() == Material.WATER) {
                             float f = m_8352054(blockState, this.world, pooledMutable);
@@ -458,7 +458,7 @@ public class BoatEntity extends Entity {
             for (int o = i; o < j; o++) {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
-                        pooledMutable.m_3506749(o, p, q);
+                        pooledMutable.set(o, p, q);
                         BlockState blockState = this.world.getBlockState(pooledMutable);
                         if (blockState.getMaterial() == Material.WATER && d < m_8352054(blockState, this.world, pooledMutable)) {
                             if (blockState.get(LiquidBlock.LEVEL) != 0) {

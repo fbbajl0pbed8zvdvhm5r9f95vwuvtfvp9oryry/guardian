@@ -1,9 +1,7 @@
 package net.minecraft.client.render.world;
 
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.nio.FloatBuffer;
-import java.util.EnumMap;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.annotation.Nullable;
@@ -29,6 +27,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldRegion;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
@@ -36,7 +35,6 @@ public class RenderChunk {
     private World world;
     private final WorldRenderer renderer;
     public static int updateCounter;
-    private BlockPos origin;
     public CompiledChunk compiled = CompiledChunk.UNCOMPILED;
     private final ReentrantLock taskLock = new ReentrantLock();
     private final ReentrantLock compileLock = new ReentrantLock();
@@ -48,20 +46,23 @@ public class RenderChunk {
     public Box bounds;
     private int lastFrame = -1;
     private boolean dirty = true;
-    private EnumMap<Direction, BlockPos> relativeOrigins = Maps.newEnumMap(Direction.class);
-    private boolean playerChanged = false;
+    private BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
+    private BlockPos.Mutable[] relativeOrigins = new BlockPos.Mutable[6];
+    private boolean playerChanged;
+    private WorldView region;
 
-    public RenderChunk(World world, WorldRenderer worldRenderer, BlockPos blockPos, int i) {
+    public RenderChunk(World world, WorldRenderer worldRenderer, int i) {
+        for (int j = 0; j < this.relativeOrigins.length; j++) {
+            this.relativeOrigins[j] = new BlockPos.Mutable();
+        }
+
+        this.playerChanged = false;
         this.world = world;
         this.renderer = worldRenderer;
         this.index = i;
-        if (!blockPos.equals(this.getOrigin())) {
-            this.setOrigin(blockPos);
-        }
-
         if (GLX.useVbo()) {
-            for (int j = 0; j < BlockLayer.values().length; j++) {
-                this.buffers[j] = new VertexBuffer(DefaultVertexFormat.BLOCK);
+            for (int k = 0; k < BlockLayer.values().length; k++) {
+                this.buffers[k] = new VertexBuffer(DefaultVertexFormat.BLOCK);
             }
         }
     }
@@ -79,16 +80,18 @@ public class RenderChunk {
         return this.buffers[i];
     }
 
-    public void setOrigin(BlockPos blockPos) {
-        this.reset();
-        this.origin = blockPos;
-        this.bounds = new Box(blockPos, blockPos.add(16, 16, 16));
+    public void setOrigin(int i, int j, int k) {
+        if (i != this.origin.getX() || j != this.origin.getY() || k != this.origin.getZ()) {
+            this.reset();
+            this.origin.set(i, j, k);
+            this.bounds = new Box(i, j, k, i + 16, j + 16, k + 16);
 
-        for (Direction direction : Direction.values()) {
-            this.relativeOrigins.put(direction, blockPos.offset(direction, 16));
+            for (Direction direction : Direction.values()) {
+                this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
+            }
+
+            this.glTransform();
         }
-
-        this.glTransform();
     }
 
     public void rebuildTranslucent(float f, float g, float h, ChunkCompileTask chunkCompileTask) {
@@ -107,13 +110,11 @@ public class RenderChunk {
         BlockPos blockPos2 = blockPos.add(15, 15, 15);
         chunkCompileTask.getLock().lock();
 
-        WorldView worldView;
         try {
             if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
                 return;
             }
 
-            worldView = new RenderChunkRegion(this.world, blockPos.add(-1, -1, -1), blockPos2.add(1, 1, 1), 1);
             chunkCompileTask.setCompiledChunk(compiledChunk);
         } finally {
             chunkCompileTask.getLock().unlock();
@@ -121,20 +122,20 @@ public class RenderChunk {
 
         ChunkOcclusionGraph chunkOcclusionGraph = new ChunkOcclusionGraph();
         Set<BlockEntity> set = Sets.newHashSet();
-        if (!worldView.isEmpty()) {
+        if (!this.region.isEmpty()) {
             updateCounter++;
             boolean[] bls = new boolean[BlockLayer.values().length];
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
-                BlockState blockState = worldView.getBlockState(mutable);
+                BlockState blockState = this.region.getBlockState(mutable);
                 Block block = blockState.getBlock();
                 if (blockState.isSolidRender()) {
                     chunkOcclusionGraph.close(mutable);
                 }
 
                 if (block.hasBlockEntity()) {
-                    BlockEntity blockEntity = worldView.getBlockEntity(new BlockPos(mutable));
+                    BlockEntity blockEntity = this.region.getBlockEntity(new BlockPos(mutable));
                     BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
                     if (blockEntity != null && blockEntityRenderer != null) {
                         compiledChunk.addRenderableBlockEntity(blockEntity);
@@ -153,7 +154,7 @@ public class RenderChunk {
                         this.beginLayer(bufferBuilder, blockPos);
                     }
 
-                    bls[j] |= blockRenderDispatcher.render(blockState, mutable, worldView, bufferBuilder);
+                    bls[j] |= blockRenderDispatcher.render(blockState, mutable, this.region, bufferBuilder);
                 }
             }
 
@@ -207,10 +208,16 @@ public class RenderChunk {
         try {
             this.cancelCompile();
             this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.REBUILD_CHUNK, this.squaredDistanceToPlayer());
+            this.createRegion();
             return this.pendingTask;
         } finally {
             this.taskLock.unlock();
         }
+    }
+
+    private void createRegion() {
+        int i = 1;
+        this.region = new WorldRegion(this.world, this.origin.add(-1, -1, -1), this.origin.add(16, 16, 16), 1);
     }
 
     @Nullable
@@ -329,7 +336,7 @@ public class RenderChunk {
     }
 
     public BlockPos getRelativeOrigin(Direction direction) {
-        return this.relativeOrigins.get(direction);
+        return this.relativeOrigins[direction.ordinal()];
     }
 
     public World getWorld() {

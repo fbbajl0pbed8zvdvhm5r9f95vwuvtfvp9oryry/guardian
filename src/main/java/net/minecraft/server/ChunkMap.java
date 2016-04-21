@@ -35,7 +35,7 @@ public class ChunkMap {
     };
     private final ServerWorld world;
     private final List<ServerPlayerEntity> players = Lists.newArrayList();
-    private final Long2ObjectMap<ChunkHolder> chunksByPos = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<ChunkHolder> chunksByPos = new Long2ObjectOpenHashMap<>(4096);
     private final Set<ChunkHolder> dirty = Sets.newHashSet();
     private final List<ChunkHolder> populating = Lists.newLinkedList();
     private final List<ChunkHolder> loading = Lists.newLinkedList();

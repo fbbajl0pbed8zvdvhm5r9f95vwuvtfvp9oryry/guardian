@@ -1378,7 +1378,7 @@ public abstract class LivingEntity extends Entity {
                         this.updateVelocity(f, g, w);
                         u = 0.91F;
                         if (this.onGround) {
-                            u = this.world.getBlockState(pooledMutable.m_4932858(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
+                            u = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
                         }
 
                         if (this.isClimbing()) {
@@ -1405,7 +1405,7 @@ public abstract class LivingEntity extends Entity {
                             this.velocityY = this.velocityY
                                 + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
                         } else {
-                            pooledMutable.m_4932858(this.x, 0.0, this.z);
+                            pooledMutable.set(this.x, 0.0, this.z);
                             if (this.world.isClient && (!this.world.isChunkLoaded(pooledMutable) || !this.world.getChunk(pooledMutable).isLoaded())) {
                                 if (this.y > 0.0) {
                                     this.velocityY = -0.1;

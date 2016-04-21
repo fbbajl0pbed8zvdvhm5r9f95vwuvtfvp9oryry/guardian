@@ -2,11 +2,11 @@ package net.minecraft.client.render.world;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.util.Collection;
-import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -518,6 +518,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.world.profiler.swap("entities");
             List<Entity> list2 = Lists.newArrayList();
             List<Entity> list3 = Lists.newArrayList();
+            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
                 WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
@@ -528,7 +529,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         if (bl) {
                             boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
                             if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
-                                && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(new BlockPos(entity4)))) {
+                                && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
                                 this.renderedEntityCount++;
                                 this.entityRenderDispatcher.render(entity4, f, false);
                                 if (this.shouldRenderEntity(entity4, entity2, culler)) {
@@ -544,6 +545,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
+            pooledMutable.release();
             if (!list3.isEmpty()) {
                 for (Entity entity5 : list3) {
                     this.entityRenderDispatcher.renderSecondPass(entity5, f);
@@ -728,7 +730,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (!bl2 && this.viewChanged) {
             this.viewChanged = false;
             this.compiledChunks = Lists.newArrayList();
-            Queue<WorldRenderer.RenderChunkInfo> queue = Lists.newLinkedList();
+            Queue<WorldRenderer.RenderChunkInfo> queue = Queues.newArrayDeque();
             Entity.setViewDistanceScaling(MathHelper.clamp(this.minecraft.options.viewDistance / 8.0, 1.0, 2.5));
             boolean bl3 = this.minecraft.smartCull;
             if (renderChunk != null) {
@@ -780,14 +782,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 for (Direction direction3 : Direction.values()) {
                     RenderChunk renderChunk4 = this.getNeighborChunk(blockPos2, renderChunk3, direction3);
-                    if ((!bl3 || !renderChunkInfo2.culling.contains(direction3.getOpposite()))
+                    if ((!bl3 || !renderChunkInfo2.hasDirection(direction3.getOpposite()))
                         && (!bl3 || direction2 == null || renderChunk3.getCompiledChunk().isVisible(direction2.getOpposite(), direction3))
                         && renderChunk4 != null
                         && renderChunk4.setFrame(i)
                         && culler.isVisible(renderChunk4.bounds)) {
                         WorldRenderer.RenderChunkInfo renderChunkInfo3 = new WorldRenderer.RenderChunkInfo(renderChunk4, direction3, renderChunkInfo2.step + 1);
-                        renderChunkInfo3.culling.addAll(renderChunkInfo2.culling);
-                        renderChunkInfo3.culling.add(direction3);
+                        renderChunkInfo3.setDirection(renderChunkInfo2.directions, direction3);
                         queue.add(renderChunkInfo3);
                     }
                 }
@@ -2381,13 +2382,21 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     class RenderChunkInfo {
         final RenderChunk chunk;
         final Direction sourceDir;
-        final Set<Direction> culling = EnumSet.noneOf(Direction.class);
+        byte directions;
         final int step;
 
         private RenderChunkInfo(RenderChunk renderChunk, Direction direction, @Nullable int i) {
             this.chunk = renderChunk;
             this.sourceDir = direction;
             this.step = i;
+        }
+
+        public void setDirection(byte b, Direction direction) {
+            this.directions = (byte)(this.directions | b | 1 << direction.ordinal());
+        }
+
+        public boolean hasDirection(Direction direction) {
+            return (this.directions & 1 << direction.ordinal()) > 0;
         }
     }
 }

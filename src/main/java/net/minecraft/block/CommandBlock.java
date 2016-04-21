@@ -222,7 +222,7 @@ public class CommandBlock extends BlockWithBlockEntity {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == Blocks.COMMAND_BLOCK || blockState.getBlock() == Blocks.REPEATING_COMMAND_BLOCK) {
             BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
-            mutable.m_4854229(blockState.get(FACING));
+            mutable.move(blockState.get(FACING));
 
             for (BlockEntity blockEntity = world.getBlockEntity(mutable);
                 blockEntity instanceof CommandBlockBlockEntity;
@@ -240,7 +240,7 @@ public class CommandBlock extends BlockWithBlockEntity {
                 }
 
                 world.scheduleTick(new BlockPos(mutable), block, this.getTickRate(world));
-                mutable.m_4854229(blockState2.get(FACING));
+                mutable.move(blockState2.get(FACING));
             }
         }
     }

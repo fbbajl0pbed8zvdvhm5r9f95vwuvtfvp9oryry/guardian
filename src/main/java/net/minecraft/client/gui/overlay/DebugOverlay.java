@@ -101,7 +101,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 16w15b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.9.3-pre1 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -130,7 +130,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 16w15b ("
+            "Minecraft 1.9.3-pre1 ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -157,7 +157,7 @@ public class DebugOverlay extends GuiElement {
         );
         if (this.minecraft.world != null) {
             WorldChunk worldChunk = this.minecraft.world.getChunk(blockPos);
-            if (!this.minecraft.world.isChunkLoaded(blockPos)) {
+            if (!this.minecraft.world.isChunkLoaded(blockPos) || blockPos.getY() < 0 || blockPos.getY() >= 256) {
                 list.add("Outside of world...");
             } else if (!worldChunk.isEmpty()) {
                 list.add("Biome: " + worldChunk.getBiome(blockPos, this.minecraft.world.getBiomeSource()).getName());
@@ -241,9 +241,9 @@ public class DebugOverlay extends GuiElement {
                 Property<T> property = (Property<T>)entry.getKey();
                 T comparable = (T)entry.getValue();
                 String string = property.getName(comparable);
-                if (comparable == Boolean.TRUE) {
+                if (Boolean.TRUE.equals(comparable)) {
                     string = Formatting.GREEN + string;
-                } else if (comparable == Boolean.FALSE) {
+                } else if (Boolean.FALSE.equals(comparable)) {
                     string = Formatting.RED + string;
                 }
 

@@ -911,10 +911,10 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = m; p < n; p++) {
                 int q = (o != i && o != j - 1 ? 0 : 1) + (p != m && p != n - 1 ? 0 : 1);
-                if (q != 2 && this.isChunkLoaded(pooledMutable.m_3506749(o, 64, p))) {
+                if (q != 2 && this.isChunkLoaded(pooledMutable.set(o, 64, p))) {
                     for (int r = k; r < l; r++) {
                         if (q <= 0 || r != k && r != l - 1) {
-                            pooledMutable.m_3506749(o, r, p);
+                            pooledMutable.set(o, r, p);
                             if (entity != null) {
                                 if (bl && bl2) {
                                     entity.setOutsideWorldBorder(false);
@@ -991,10 +991,10 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = m; p < n; p++) {
                 int q = (o != i && o != j - 1 ? 0 : 1) + (p != m && p != n - 1 ? 0 : 1);
-                if (q != 2 && this.isChunkLoaded(pooledMutable.m_3506749(o, 64, p))) {
+                if (q != 2 && this.isChunkLoaded(pooledMutable.set(o, 64, p))) {
                     for (int r = k; r < l; r++) {
                         if (q <= 0 || r != k && r != l - 1) {
-                            pooledMutable.m_3506749(o, r, p);
+                            pooledMutable.set(o, r, p);
                             BlockState blockState2;
                             if (o >= -30000000 && o < 30000000 && p >= -30000000 && p < 30000000) {
                                 blockState2 = this.getBlockState(pooledMutable);
@@ -1027,10 +1027,10 @@ public abstract class World implements WorldView {
             for (int o = i; o < j; o++) {
                 for (int p = m; p < n; p++) {
                     int q = (o != i && o != j - 1 ? 0 : 1) + (p != m && p != n - 1 ? 0 : 1);
-                    if (q != 2 && this.isChunkLoaded(pooledMutable.m_3506749(o, 64, p))) {
+                    if (q != 2 && this.isChunkLoaded(pooledMutable.set(o, 64, p))) {
                         for (int r = k; r < l; r++) {
                             if (q <= 0 || r != k && r != l - 1) {
-                                pooledMutable.m_3506749(o, r, p);
+                                pooledMutable.set(o, r, p);
                                 if (o < -30000000 || o >= 30000000 || p < -30000000 || p >= 30000000) {
                                     return true;
                                 }
@@ -1495,7 +1495,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    BlockState blockState = this.getBlockState(pooledMutable.m_3506749(o, p, q));
+                    BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
                     if (blockState.getMaterial() != Material.AIR) {
                         pooledMutable.release();
                         return true;
@@ -1520,7 +1520,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    BlockState blockState = this.getBlockState(pooledMutable.m_3506749(o, p, q));
+                    BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
                     if (blockState.getMaterial().isLiquid()) {
                         pooledMutable.release();
                         return true;
@@ -1546,7 +1546,7 @@ public abstract class World implements WorldView {
             for (int o = i; o < j; o++) {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
-                        Block block = this.getBlockState(pooledMutable.m_3506749(o, p, q)).getBlock();
+                        Block block = this.getBlockState(pooledMutable.set(o, p, q)).getBlock();
                         if (block == Blocks.FIRE || block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
                             pooledMutable.release();
                             return true;
@@ -1579,7 +1579,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    pooledMutable.m_3506749(o, p, q);
+                    pooledMutable.set(o, p, q);
                     BlockState blockState = this.getBlockState(pooledMutable);
                     Block block = blockState.getBlock();
                     if (blockState.getMaterial() == material) {
@@ -1617,7 +1617,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    if (this.getBlockState(pooledMutable.m_3506749(o, p, q)).getMaterial() == material) {
+                    if (this.getBlockState(pooledMutable.set(o, p, q)).getMaterial() == material) {
                         pooledMutable.release();
                         return true;
                     }
@@ -1641,7 +1641,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    BlockState blockState = this.getBlockState(pooledMutable.m_3506749(o, p, q));
+                    BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
                     if (blockState.getMaterial() == material) {
                         int r = blockState.get(LiquidBlock.LEVEL);
                         double d = p + 1;
@@ -2017,7 +2017,7 @@ public abstract class World implements WorldView {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (Direction direction : Direction.values()) {
-            pooledMutable.m_0458728(blockPos).m_5330452(direction);
+            pooledMutable.set(blockPos).move(direction);
             int m = this.getLight(lightType, pooledMutable) - j;
             if (m > i) {
                 i = m;
@@ -2071,7 +2071,7 @@ public abstract class World implements WorldView {
                                 int ab = q + direction.getOffsetX();
                                 int bb = r + direction.getOffsetY();
                                 int cb = s + direction.getOffsetZ();
-                                pooledMutable.m_3506749(ab, bb, cb);
+                                pooledMutable.set(ab, bb, cb);
                                 int db = Math.max(1, this.getBlockState(pooledMutable).getOpacity());
                                 u = this.getLight(lightType, pooledMutable);
                                 if (u == t - db && j < this.lightPropagation.length) {

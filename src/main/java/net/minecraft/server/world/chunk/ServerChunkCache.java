@@ -32,7 +32,7 @@ public class ServerChunkCache implements ChunkSource {
     private final Set<Long> chunksToUnload = Sets.newHashSet();
     private final ChunkGenerator generator;
     private final ChunkStorage storage;
-    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<>(8192);
     private final ServerWorld world;
 
     public ServerChunkCache(ServerWorld serverWorld, ChunkStorage chunkStorage, ChunkGenerator chunkGenerator) {

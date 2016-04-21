@@ -18,7 +18,7 @@ import net.minecraft.util.math.MathHelper;
 public class PortalForcer {
     private final ServerWorld world;
     private final Random random;
-    private final Long2ObjectMap<PortalForcer.PortalPos> portalCache = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<PortalForcer.PortalPos> portalCache = new Long2ObjectOpenHashMap<>(4096);
 
     public PortalForcer(ServerWorld serverWorld) {
         this.world = serverWorld;
