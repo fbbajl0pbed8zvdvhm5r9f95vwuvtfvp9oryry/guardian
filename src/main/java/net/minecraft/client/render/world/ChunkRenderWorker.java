@@ -14,6 +14,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -70,11 +71,10 @@ public class ChunkRenderWorker implements Runnable {
             if (blockPos2.add(8, 8, 8).squaredDistanceTo(blockPos) > 576.0) {
                 World world = chunkCompileTask.getChunk().getWorld();
                 BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos2);
-                boolean bl = this.exists(mutable.set(blockPos2.getX() - 1, blockPos2.getY(), blockPos2.getZ()), world);
-                boolean bl2 = this.exists(mutable.set(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ() - 1), world);
-                boolean bl3 = this.exists(mutable.set(blockPos2.getX() + 16, blockPos2.getY(), blockPos2.getZ()), world);
-                boolean bl4 = this.exists(mutable.set(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ() + 16), world);
-                if (!bl || !bl2 || !bl3 || !bl4) {
+                if (!this.exists(mutable.set(blockPos2).move(Direction.WEST, 16), world)
+                    || !this.exists(mutable.set(blockPos2).move(Direction.NORTH, 16), world)
+                    || !this.exists(mutable.set(blockPos2).move(Direction.EAST, 16), world)
+                    || !this.exists(mutable.set(blockPos2).move(Direction.SOUTH, 16), world)) {
                     return;
                 }
             }

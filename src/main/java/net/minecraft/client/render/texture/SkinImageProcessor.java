@@ -41,29 +41,13 @@ public class SkinImageProcessor implements HttpImageProcessor {
         graphics.dispose();
         this.data = ((DataBufferInt)bufferedImage2.getRaster().getDataBuffer()).getData();
         this.setOpaque(0, 0, 32, 16);
-        this.setTransparent(32, 0, 64, 32);
         this.setOpaque(0, 16, 64, 32);
-        this.setTransparent(0, 32, 16, 48);
-        this.setTransparent(16, 32, 40, 48);
-        this.setTransparent(40, 32, 56, 48);
-        this.setTransparent(0, 48, 16, 64);
         this.setOpaque(16, 48, 48, 64);
-        this.setTransparent(48, 48, 64, 64);
         return bufferedImage2;
     }
 
     @Override
     public void onTextureDownloaded() {
-    }
-
-    private void setTransparent(int i, int j, int k, int l) {
-        if (!this.hasTransperancy(i, j, k, l)) {
-            for (int m = i; m < k; m++) {
-                for (int n = j; n < l; n++) {
-                    this.data[m + n * this.width] = this.data[m + n * this.width] & 16777215;
-                }
-            }
-        }
     }
 
     private void setOpaque(int i, int j, int k, int l) {
@@ -72,19 +56,6 @@ public class SkinImageProcessor implements HttpImageProcessor {
                 this.data[m + n * this.width] = this.data[m + n * this.width] | 0xFF000000;
             }
         }
-    }
-
-    private boolean hasTransperancy(int i, int j, int k, int l) {
-        for (int m = i; m < k; m++) {
-            for (int n = j; n < l; n++) {
-                int o = this.data[m + n * this.width];
-                if ((o >> 24 & 0xFF) < 128) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 }
 

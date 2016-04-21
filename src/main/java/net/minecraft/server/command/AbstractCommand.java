@@ -328,17 +328,18 @@ public abstract class AbstractCommand implements Command {
             }
         }
 
+        double f = e + (bl2 ? d : 0.0);
         if (i != 0 || j != 0) {
-            if (e < i) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", e, i);
+            if (f < i) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", f, i);
             }
 
-            if (e > j) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", e, j);
+            if (f > j) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", f, j);
             }
         }
 
-        return new AbstractCommand.Coordinate(e + (bl2 ? d : 0.0), e, bl2);
+        return new AbstractCommand.Coordinate(f, e, bl2);
     }
 
     public static double parseCoordinate(double d, String string, boolean bl) throws InvalidNumberException {

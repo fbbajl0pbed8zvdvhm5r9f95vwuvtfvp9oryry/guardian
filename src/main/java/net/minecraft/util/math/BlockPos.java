@@ -237,10 +237,10 @@ public class BlockPos extends Vec3i {
         };
     }
 
-    public static final class Mutable extends BlockPos {
-        private int posX;
-        private int posY;
-        private int posZ;
+    public static class Mutable extends BlockPos {
+        protected int posX;
+        protected int posY;
+        protected int posZ;
 
         public Mutable() {
             this(0, 0, 0);
@@ -279,10 +279,25 @@ public class BlockPos extends Vec3i {
             return this;
         }
 
-        public void m_54531644(Direction direction) {
-            this.posX = this.posX + direction.getOffsetX();
-            this.posY = this.posY + direction.getOffsetY();
-            this.posZ = this.posZ + direction.getOffsetZ();
+        @Environment(EnvType.CLIENT)
+        public BlockPos.Mutable set(Entity entity) {
+            return this.set(entity.x, entity.y, entity.z);
+        }
+
+        public BlockPos.Mutable set(double d, double e, double f) {
+            return this.set(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+        }
+
+        public BlockPos.Mutable set(Vec3i vec3i) {
+            return this.set(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        }
+
+        public BlockPos.Mutable move(Direction direction) {
+            return this.move(direction, 1);
+        }
+
+        public BlockPos.Mutable move(Direction direction, int i) {
+            return this.set(this.posX + direction.getOffsetX() * i, this.posY + direction.getOffsetY() * i, this.posZ + direction.getOffsetZ() * i);
         }
 
         public void setY(int i) {
@@ -295,18 +310,12 @@ public class BlockPos extends Vec3i {
         }
     }
 
-    public static final class PooledMutable extends BlockPos {
-        private int f_17483214;
-        private int f_27383586;
-        private int f_43864066;
+    public static final class PooledMutable extends BlockPos.Mutable {
         private boolean released;
         private static final List<BlockPos.PooledMutable> POOL = Lists.newArrayList();
 
         private PooledMutable(int i, int j, int k) {
-            super(0, 0, 0);
-            this.f_17483214 = i;
-            this.f_27383586 = j;
-            this.f_43864066 = k;
+            super(i, j, k);
         }
 
         public static BlockPos.PooledMutable origin() {
@@ -328,7 +337,7 @@ public class BlockPos extends Vec3i {
                     BlockPos.PooledMutable pooledMutable = POOL.remove(POOL.size() - 1);
                     if (pooledMutable != null && pooledMutable.released) {
                         pooledMutable.released = false;
-                        pooledMutable.m_68581797(i, j, k);
+                        pooledMutable.set(i, j, k);
                         return pooledMutable;
                     }
                 }
@@ -347,43 +356,34 @@ public class BlockPos extends Vec3i {
             }
         }
 
-        @Override
-        public int getX() {
-            return this.f_17483214;
-        }
-
-        @Override
-        public int getY() {
-            return this.f_27383586;
-        }
-
-        @Override
-        public int getZ() {
-            return this.f_43864066;
-        }
-
-        public BlockPos.PooledMutable m_68581797(int i, int j, int k) {
+        public BlockPos.PooledMutable set(int i, int j, int k) {
             if (this.released) {
                 BlockPos.LOGGER.error("PooledMutableBlockPosition modified after it was released.", new Throwable());
                 this.released = false;
             }
 
-            this.f_17483214 = i;
-            this.f_27383586 = j;
-            this.f_43864066 = k;
-            return this;
+            return (BlockPos.PooledMutable)super.set(i, j, k);
         }
 
-        public BlockPos.PooledMutable m_44491138(double d, double e, double f) {
-            return this.m_68581797(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+        public BlockPos.PooledMutable set(double d, double e, double f) {
+            return (BlockPos.PooledMutable)super.set(d, e, f);
         }
 
-        public BlockPos.PooledMutable m_68908930(Vec3i vec3i) {
-            return this.m_68581797(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        @Environment(EnvType.CLIENT)
+        public BlockPos.PooledMutable set(Entity entity) {
+            return (BlockPos.PooledMutable)super.set(entity);
         }
 
-        public BlockPos.PooledMutable m_12314202(Direction direction) {
-            return this.m_68581797(this.f_17483214 + direction.getOffsetX(), this.f_27383586 + direction.getOffsetY(), this.f_43864066 + direction.getOffsetZ());
+        public BlockPos.PooledMutable set(Vec3i vec3i) {
+            return (BlockPos.PooledMutable)super.set(vec3i);
+        }
+
+        public BlockPos.PooledMutable move(Direction direction) {
+            return (BlockPos.PooledMutable)super.move(direction);
+        }
+
+        public BlockPos.PooledMutable move(Direction direction, int i) {
+            return (BlockPos.PooledMutable)super.move(direction, i);
         }
     }
 }

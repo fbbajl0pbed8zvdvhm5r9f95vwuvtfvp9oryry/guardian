@@ -140,7 +140,7 @@ public abstract class LiquidBlock extends Block {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            pooledMutable.m_68908930(blockPos).m_12314202(direction);
+            pooledMutable.set(blockPos).move(direction);
             int j = this.getLiquidDepth(worldView, pooledMutable);
             if (j < 0) {
                 if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
@@ -163,7 +163,7 @@ public abstract class LiquidBlock extends Block {
         Vec3d vec3d = new Vec3d(d, e, f);
         if (worldView.getBlockState(blockPos).get(LEVEL) >= 8) {
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                pooledMutable.m_68908930(blockPos).m_12314202(direction2);
+                pooledMutable.set(blockPos).move(direction2);
                 if (this.isFaceSolid(worldView, pooledMutable, direction2) || this.isFaceSolid(worldView, pooledMutable.up(), direction2)) {
                     vec3d = vec3d.normalize().add(0.0, -6.0, 0.0);
                     break;

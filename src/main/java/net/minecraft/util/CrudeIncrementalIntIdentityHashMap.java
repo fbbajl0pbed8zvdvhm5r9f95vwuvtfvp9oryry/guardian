@@ -118,22 +118,16 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
     }
 
     private int findEmpty(int i) {
-        StringBuilder stringBuilder = new StringBuilder("");
-
         for (int j = i; j < this.keys.length; j++) {
             if (this.keys[j] == NULL) {
                 return j;
             }
-
-            stringBuilder.append(j).append(' ');
         }
 
         for (int k = 0; k < i; k++) {
             if (this.keys[k] == NULL) {
                 return k;
             }
-
-            stringBuilder.append(k).append(' ');
         }
 
         throw new RuntimeException("Overflowed :(");

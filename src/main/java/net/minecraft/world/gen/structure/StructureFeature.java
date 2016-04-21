@@ -1,8 +1,8 @@
 package net.minecraft.world.gen.structure;
 
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -19,7 +19,7 @@ import net.minecraft.world.gen.feature.SavedFeatureData;
 
 public abstract class StructureFeature extends Generator {
     private SavedFeatureData savedData;
-    protected Map<Long, StructureStart> structures = Maps.newHashMap();
+    protected Long2ObjectMap<StructureStart> structures = new Long2ObjectOpenHashMap<>(1024);
 
     public abstract String getName();
 

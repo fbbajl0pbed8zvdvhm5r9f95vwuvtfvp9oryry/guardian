@@ -204,7 +204,7 @@ public abstract class PathNavigation {
         }
 
         int k = MathHelper.ceil(this.mob.width);
-        int l = (int)this.mob.height + 1;
+        int l = MathHelper.ceil(this.mob.height);
         int m = k;
 
         for (int n = i - 1; n >= this.path.getCurrentIndex(); n--) {

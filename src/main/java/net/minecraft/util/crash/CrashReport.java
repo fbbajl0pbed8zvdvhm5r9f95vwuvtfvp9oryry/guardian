@@ -37,7 +37,7 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
             public String call() {
-                return "16w15b";
+                return "1.9.3-pre1";
             }
         });
         this.systemDetails.add("Operating System", new CrashReportDetail<String>() {

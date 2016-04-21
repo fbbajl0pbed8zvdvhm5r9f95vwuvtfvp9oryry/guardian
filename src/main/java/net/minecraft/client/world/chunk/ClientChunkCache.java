@@ -18,7 +18,14 @@ import org.apache.logging.log4j.Logger;
 public class ClientChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private final WorldChunk empty;
-    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<WorldChunk>(8192) {
+        @Override
+        protected void rehash(int i) {
+            if (i > this.key.length) {
+                super.rehash(i);
+            }
+        }
+    };
     private final World world;
 
     public ClientChunkCache(World world) {
