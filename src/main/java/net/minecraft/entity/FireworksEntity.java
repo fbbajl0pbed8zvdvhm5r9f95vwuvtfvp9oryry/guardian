@@ -146,8 +146,7 @@ public class FireworksEntity extends Entity {
         nbtCompound.putInt("LifeTime", this.maxAge);
         ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM).orNull();
         if (itemStack != null) {
-            NbtCompound nbtCompound2 = new NbtCompound();
-            itemStack.writeNbt(nbtCompound2);
+            NbtCompound nbtCompound2 = itemStack.writeNbt(new NbtCompound());
             nbtCompound.put("FireworksItem", nbtCompound2);
         }
     }

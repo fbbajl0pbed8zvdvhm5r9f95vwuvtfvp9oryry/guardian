@@ -134,7 +134,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
         boolean bl = blockState.get(POWERED);
         boolean bl2 = world.hasNeighborSignal(blockPos)
             || this.isPoweredByConnectedRails(world, blockPos, blockState, true, 0)

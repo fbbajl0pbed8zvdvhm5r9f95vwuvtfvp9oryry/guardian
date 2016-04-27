@@ -14,13 +14,13 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!world.getBlockState(blockPos.down()).getMaterial().isSolid()) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
 
-        super.neighborChanged(world, blockPos, blockState, block);
+        super.neighborChanged(blockState, world, blockPos, block);
     }
 
     @Override

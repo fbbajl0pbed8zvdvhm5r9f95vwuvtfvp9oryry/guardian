@@ -120,7 +120,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
@@ -140,6 +140,8 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
+
+        return nbtCompound;
     }
 
     @Override

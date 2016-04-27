@@ -94,9 +94,8 @@ public class BlockItem extends Item {
                     return false;
                 }
 
-                NbtCompound nbtCompound = new NbtCompound();
+                NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
                 NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
-                blockEntity.writeNbt(nbtCompound);
                 NbtCompound nbtCompound3 = (NbtCompound)itemStack.getNbt().get("BlockEntityTag");
                 nbtCompound.merge(nbtCompound3);
                 nbtCompound.putInt("x", blockPos.getX());

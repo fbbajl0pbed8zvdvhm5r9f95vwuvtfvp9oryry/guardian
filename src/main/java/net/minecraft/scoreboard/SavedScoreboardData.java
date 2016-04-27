@@ -153,14 +153,16 @@ public class SavedScoreboardData extends SavedData {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         if (this.scoreboard == null) {
             LOGGER.warn("Tried to save scoreboard without having a scoreboard...");
+            return nbtCompound;
         } else {
             nbtCompound.put("Objectives", this.objectivesToNbt());
             nbtCompound.put("PlayerScores", this.scoresToNbt());
             nbtCompound.put("Teams", this.teamsToNbt());
             this.writeDisplaySlots(nbtCompound);
+            return nbtCompound;
         }
     }
 

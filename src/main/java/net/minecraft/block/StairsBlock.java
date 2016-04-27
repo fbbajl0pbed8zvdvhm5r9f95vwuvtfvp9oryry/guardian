@@ -213,7 +213,7 @@ public class StairsBlock extends Block {
 
     @Override
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.neighborChanged(world, blockPos, this.baseState, Blocks.AIR);
+        this.baseState.neighborChanged(world, blockPos, Blocks.AIR);
         this.baseBlock.onAdded(world, blockPos, this.baseState);
     }
 

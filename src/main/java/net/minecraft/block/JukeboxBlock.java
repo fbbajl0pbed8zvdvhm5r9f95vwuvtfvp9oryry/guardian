@@ -155,13 +155,16 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         }
 
         @Override
-        public void writeNbt(NbtCompound nbtCompound) {
+        public NbtCompound writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
             if (this.getRecord() != null) {
                 nbtCompound.put("RecordItem", this.getRecord().writeNbt(new NbtCompound()));
             }
+
+            return nbtCompound;
         }
 
+        @Nullable
         public ItemStack getRecord() {
             return this.record;
         }

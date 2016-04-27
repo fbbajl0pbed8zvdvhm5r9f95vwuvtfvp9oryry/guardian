@@ -295,8 +295,8 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        super.neighborChanged(world, blockPos, blockState, block);
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+        super.neighborChanged(blockState, world, blockPos, block);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ChestBlockEntity) {
             blockEntity.clearBlockCache();

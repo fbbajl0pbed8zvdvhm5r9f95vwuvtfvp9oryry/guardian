@@ -51,8 +51,7 @@ public class BlockDataCommand extends AbstractCommand {
             throw new CommandException("commands.blockdata.notValid");
         }
 
-        NbtCompound nbtCompound = new NbtCompound();
-        blockEntity.writeNbt(nbtCompound);
+        NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
         NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
 
         NbtCompound nbtCompound3;

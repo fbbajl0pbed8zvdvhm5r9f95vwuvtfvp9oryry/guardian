@@ -12,7 +12,6 @@ import net.minecraft.block.StructureBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -38,7 +37,7 @@ public class StructureBlockEntity extends BlockEntity {
     private boolean ignoreEntities;
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putString("name", this.structureName);
         nbtCompound.putString("author", this.author);
@@ -53,6 +52,7 @@ public class StructureBlockEntity extends BlockEntity {
         nbtCompound.putString("mirror", this.mirror.toString());
         nbtCompound.putString("mode", this.mode.toString());
         nbtCompound.putBoolean("ignoreEntities", this.ignoreEntities);
+        return nbtCompound;
     }
 
     @Override
@@ -87,10 +87,13 @@ public class StructureBlockEntity extends BlockEntity {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        return new BlockEntityUpdateS2CPacket(this.pos, 7, nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 7, this.toNbt());
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     public void setStructureName(String string) {

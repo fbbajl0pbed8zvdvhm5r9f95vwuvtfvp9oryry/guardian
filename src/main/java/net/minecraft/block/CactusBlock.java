@@ -44,7 +44,7 @@ public class CactusBlock extends Block {
                     world.setBlockState(blockPos2, this.defaultState());
                     BlockState blockState2 = blockState.set(AGE, 0);
                     world.setBlockState(blockPos, blockState2, 4);
-                    this.neighborChanged(world, blockPos2, blockState2, this);
+                    blockState2.neighborChanged(world, blockPos2, this);
                 } else {
                     world.setBlockState(blockPos, blockState.set(AGE, j + 1), 4);
                 }
@@ -79,7 +79,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!this.canSurvive(world, blockPos)) {
             world.breakBlock(blockPos, true);
         }

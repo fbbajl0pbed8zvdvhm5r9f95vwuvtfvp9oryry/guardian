@@ -20,7 +20,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
@@ -694,20 +693,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return new ServerChunkCache(this, chunkStorage, this.dimension.createChunkGenerator());
     }
 
-    public List<BlockEntity> getBlockEntities(int i, int j, int k, int l, int m, int n) {
-        List<BlockEntity> list = Lists.newArrayList();
-
-        for (int o = 0; o < this.blockEntities.size(); o++) {
-            BlockEntity blockEntity = this.blockEntities.get(o);
-            BlockPos blockPos = blockEntity.getPos();
-            if (blockPos.getX() >= i && blockPos.getY() >= j && blockPos.getZ() >= k && blockPos.getX() < l && blockPos.getY() < m && blockPos.getZ() < n) {
-                list.add(blockEntity);
-            }
-        }
-
-        return list;
-    }
-
     @Override
     public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
         return !this.server.isSpawnProtected(this, blockPos, playerEntity) && this.getWorldBorder().contains(blockPos);
@@ -1008,7 +993,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private boolean doBlockEvent(BlockEvent blockEvent) {
         BlockState blockState = this.getBlockState(blockEvent.getPos());
         return blockState.getBlock() == blockEvent.getBlock()
-            ? blockState.getBlock().doEvent(this, blockEvent.getPos(), blockState, blockEvent.getType(), blockEvent.getData())
+            ? blockState.doEvent(this, blockEvent.getPos(), blockEvent.getType(), blockEvent.getData())
             : false;
     }
 

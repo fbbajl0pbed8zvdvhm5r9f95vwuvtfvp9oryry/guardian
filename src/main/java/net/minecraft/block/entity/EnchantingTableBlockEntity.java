@@ -28,11 +28,13 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     private String customName;
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
+
+        return nbtCompound;
     }
 
     @Override

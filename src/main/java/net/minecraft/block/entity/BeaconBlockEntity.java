@@ -27,7 +27,6 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.Tickable;
@@ -213,22 +212,25 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 3, this.toNbt());
     }
 
-    @Nullable
-    private static StatusEffect getBeaconEffect(int i) {
-        StatusEffect statusEffect = StatusEffect.byId(i);
-        return VALID_EFFECTS.contains(statusEffect) ? statusEffect : null;
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public double getSquaredViewDistance() {
         return 65536.0;
+    }
+
+    @Nullable
+    private static StatusEffect getBeaconEffect(int i) {
+        StatusEffect statusEffect = StatusEffect.byId(i);
+        return VALID_EFFECTS.contains(statusEffect) ? statusEffect : null;
     }
 
     @Override
@@ -240,11 +242,12 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putInt("Primary", StatusEffect.getId(this.primaryEffect));
         nbtCompound.putInt("Secondary", StatusEffect.getId(this.secondaryEffect));
         nbtCompound.putInt("Levels", this.levels);
+        return nbtCompound;
     }
 
     @Override

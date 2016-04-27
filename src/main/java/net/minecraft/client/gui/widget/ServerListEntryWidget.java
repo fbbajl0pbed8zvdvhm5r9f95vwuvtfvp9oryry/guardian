@@ -58,24 +58,29 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             this.entry.ping = -2L;
             this.entry.motd = "";
             this.entry.status = "";
-            EXECUTOR.submit(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        ServerListEntryWidget.this.screen.getServerListPinger().add(ServerListEntryWidget.this.entry);
-                    } catch (UnknownHostException unknownHostException) {
-                        ServerListEntryWidget.this.entry.ping = -1L;
-                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't resolve hostname";
-                    } catch (Exception exception) {
-                        ServerListEntryWidget.this.entry.ping = -1L;
-                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
+            if (this.minecraft.m_04230098(this.entry.ip)) {
+                this.entry.ping = -1L;
+                this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
+            } else {
+                EXECUTOR.submit(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            ServerListEntryWidget.this.screen.getServerListPinger().add(ServerListEntryWidget.this.entry);
+                        } catch (UnknownHostException unknownHostException) {
+                            ServerListEntryWidget.this.entry.ping = -1L;
+                            ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't resolve hostname";
+                        } catch (Exception exception) {
+                            ServerListEntryWidget.this.entry.ping = -1L;
+                            ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
+                        }
                     }
-                }
-            });
+                });
+            }
         }
 
-        boolean bl2 = this.entry.protocol > 109;
-        boolean bl3 = this.entry.protocol < 109;
+        boolean bl2 = this.entry.protocol > 110;
+        boolean bl3 = this.entry.protocol < 110;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);

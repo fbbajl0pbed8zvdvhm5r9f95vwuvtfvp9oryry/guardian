@@ -16,8 +16,9 @@ public class SavedFeatureData extends SavedData {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         nbtCompound.put("Features", this.features);
+        return nbtCompound;
     }
 
     public void put(NbtCompound nbtCompound, int i, int j) {

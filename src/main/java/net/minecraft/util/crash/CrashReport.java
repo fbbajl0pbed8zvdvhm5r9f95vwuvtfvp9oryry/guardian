@@ -37,7 +37,7 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
             public String call() {
-                return "1.9.3-pre1";
+                return "1.9.3-pre2";
             }
         });
         this.systemDetails.add("Operating System", new CrashReportDetail<String>() {
@@ -109,6 +109,7 @@ public class CrashReport {
 
         if (this.stackTrace != null && this.stackTrace.length > 0) {
             stringBuilder.append("-- Head --\n");
+            stringBuilder.append("Thread: ").append(Thread.currentThread().getName()).append("\n");
             stringBuilder.append("Stacktrace:\n");
 
             for (StackTraceElement stackTraceElement : this.stackTrace) {

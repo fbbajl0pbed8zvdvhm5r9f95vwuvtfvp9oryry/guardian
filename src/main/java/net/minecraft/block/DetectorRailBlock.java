@@ -123,7 +123,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         for (BlockPos blockPos2 : railNode.getConnections()) {
             BlockState blockState2 = world.getBlockState(blockPos2);
             if (blockState2 != null) {
-                blockState2.getBlock().neighborChanged(world, blockPos2, blockState2, blockState2.getBlock());
+                blockState2.neighborChanged(world, blockPos2, blockState2.getBlock());
             }
         }
     }

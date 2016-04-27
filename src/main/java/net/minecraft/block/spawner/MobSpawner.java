@@ -175,28 +175,31 @@ public abstract class MobSpawner {
         }
     }
 
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         String string = this.getType();
-        if (!StringUtils.isStringEmpty(string)) {
-            nbtCompound.putShort("Delay", (short)this.delay);
-            nbtCompound.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-            nbtCompound.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-            nbtCompound.putShort("SpawnCount", (short)this.spawnCount);
-            nbtCompound.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-            nbtCompound.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-            nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
-            nbtCompound.put("SpawnData", this.spawnEntry.getProperties().copy());
-            NbtList nbtList = new NbtList();
-            if (!this.spawnPotentials.isEmpty()) {
-                for (MobSpawnerEntry mobSpawnerEntry : this.spawnPotentials) {
-                    nbtList.addElement(mobSpawnerEntry.toNbt());
-                }
-            } else {
-                nbtList.addElement(this.spawnEntry.toNbt());
-            }
-
-            nbtCompound.put("SpawnPotentials", nbtList);
+        if (StringUtils.isStringEmpty(string)) {
+            return nbtCompound;
         }
+
+        nbtCompound.putShort("Delay", (short)this.delay);
+        nbtCompound.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        nbtCompound.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        nbtCompound.putShort("SpawnCount", (short)this.spawnCount);
+        nbtCompound.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        nbtCompound.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
+        nbtCompound.put("SpawnData", this.spawnEntry.getProperties().copy());
+        NbtList nbtList = new NbtList();
+        if (!this.spawnPotentials.isEmpty()) {
+            for (MobSpawnerEntry mobSpawnerEntry : this.spawnPotentials) {
+                nbtList.addElement(mobSpawnerEntry.toNbt());
+            }
+        } else {
+            nbtList.addElement(this.spawnEntry.toNbt());
+        }
+
+        nbtCompound.put("SpawnPotentials", nbtList);
+        return nbtCompound;
     }
 
     @Environment(EnvType.CLIENT)

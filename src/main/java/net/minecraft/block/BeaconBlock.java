@@ -88,7 +88,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BeaconBlockEntity) {
             ((BeaconBlockEntity)blockEntity).update();

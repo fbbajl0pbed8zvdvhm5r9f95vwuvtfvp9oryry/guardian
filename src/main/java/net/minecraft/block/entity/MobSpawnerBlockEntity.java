@@ -6,7 +6,6 @@ import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.spawner.MobSpawnerEntry;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
@@ -46,9 +45,10 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         this.spawner.writeNbt(nbtCompound);
+        return nbtCompound;
     }
 
     @Override
@@ -58,11 +58,15 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 1, this.toNbt());
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        NbtCompound nbtCompound = this.writeNbt(new NbtCompound());
         nbtCompound.remove("SpawnPotentials");
-        return new BlockEntityUpdateS2CPacket(this.pos, 1, nbtCompound);
+        return nbtCompound;
     }
 
     @Override

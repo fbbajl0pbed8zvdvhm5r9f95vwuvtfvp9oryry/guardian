@@ -10,7 +10,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
@@ -34,7 +33,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
     private boolean exactTeleport;
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putLong("Age", this.age);
         if (this.exitPos != null) {
@@ -44,6 +43,8 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
         if (this.exactTeleport) {
             nbtCompound.putBoolean("ExactTeleport", this.exactTeleport);
         }
+
+        return nbtCompound;
     }
 
     @Override
@@ -92,10 +93,8 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        return new BlockEntityUpdateS2CPacket(this.pos, 8, nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 8, this.toNbt());
     }
 
     @Environment(EnvType.CLIENT)
@@ -106,6 +105,11 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
     @Environment(EnvType.CLIENT)
     public float getBeamAngle() {
         return 1.0F - MathHelper.clamp(this.teleportCooldown / 20.0F, 0.0F, 1.0F);
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     public void startCooldown() {

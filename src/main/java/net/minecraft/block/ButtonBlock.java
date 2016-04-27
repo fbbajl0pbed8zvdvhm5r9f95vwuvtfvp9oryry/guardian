@@ -94,7 +94,7 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING).getOpposite())) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);

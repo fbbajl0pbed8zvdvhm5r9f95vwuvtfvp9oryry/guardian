@@ -160,14 +160,14 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (blockState.get(HALF) == DoorBlock.Half.UPPER) {
             BlockPos blockPos2 = blockPos.down();
             BlockState blockState2 = world.getBlockState(blockPos2);
             if (blockState2.getBlock() != this) {
                 world.removeBlock(blockPos);
             } else if (block != this) {
-                this.neighborChanged(world, blockPos2, blockState2, block);
+                blockState2.neighborChanged(world, blockPos2, block);
             }
         } else {
             boolean bl = false;

@@ -20,8 +20,7 @@ public class IntegratedPlayerManager extends PlayerManager {
     @Override
     protected void save(ServerPlayerEntity serverPlayerEntity) {
         if (serverPlayerEntity.getName().equals(this.getServer().getUsername())) {
-            this.playerData = new NbtCompound();
-            serverPlayerEntity.writeNbtWithoutId(this.playerData);
+            this.playerData = serverPlayerEntity.writeNbtWithoutId(new NbtCompound());
         }
 
         super.save(serverPlayerEntity);

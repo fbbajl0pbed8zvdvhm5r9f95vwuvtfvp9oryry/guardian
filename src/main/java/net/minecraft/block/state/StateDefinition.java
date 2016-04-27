@@ -396,6 +396,16 @@ public class StateDefinition {
         public boolean isFullBlock() {
             return this.block.isFullBlock(this);
         }
+
+        @Override
+        public boolean doEvent(World world, BlockPos blockPos, int i, int j) {
+            return this.block.doEvent(this, world, blockPos, i, j);
+        }
+
+        @Override
+        public void neighborChanged(World world, BlockPos blockPos, Block block) {
+            this.block.neighborChanged(this, world, blockPos, block);
+        }
     }
 }
 

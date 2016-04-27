@@ -91,7 +91,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!world.isClient) {
             this.checkExtended(world, blockPos, blockState);
         }
@@ -144,7 +144,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean doEvent(World world, BlockPos blockPos, BlockState blockState, int i, int j) {
+    public boolean doEvent(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
         Direction direction = blockState.get(FACING);
         if (!world.isClient) {
             boolean bl = this.shouldExtend(world, blockPos, direction);

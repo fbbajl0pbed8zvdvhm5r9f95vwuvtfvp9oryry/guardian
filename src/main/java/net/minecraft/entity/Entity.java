@@ -1213,7 +1213,7 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public void writeNbtWithoutId(NbtCompound nbtCompound) {
+    public NbtCompound writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
             nbtCompound.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
@@ -1268,6 +1268,8 @@ public abstract class Entity implements CommandSource {
                     nbtCompound.put("Passengers", nbtList2);
                 }
             }
+
+            return nbtCompound;
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Saving entity NBT");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being saved");
@@ -1833,8 +1835,7 @@ public abstract class Entity implements CommandSource {
     }
 
     private void copyNbtFrom(Entity entity) {
-        NbtCompound nbtCompound = new NbtCompound();
-        entity.writeNbtWithoutId(nbtCompound);
+        NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
         nbtCompound.remove("Dimension");
         this.readNbt(nbtCompound);
         this.portalCooldown = entity.portalCooldown;

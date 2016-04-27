@@ -116,6 +116,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.PacketUtils;
@@ -190,7 +191,6 @@ import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
-import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
@@ -678,6 +678,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (!worldChunkS2CPacket.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
             worldChunk.resetBorderLightChecks();
         }
+
+        for (NbtCompound nbtCompound : worldChunkS2CPacket.getBlockEntities()) {
+            BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
+            BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+            if (blockEntity != null) {
+                blockEntity.readNbt(nbtCompound);
+            }
+        }
     }
 
     @Override
@@ -1057,35 +1065,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleSignBlockEntityUpdate(SignUpdateS2CPacket signUpdateS2CPacket) {
-        PacketUtils.ensureOnSameThread(signUpdateS2CPacket, this, this.minecraft);
-        boolean bl = false;
-        if (this.minecraft.world.isChunkLoaded(signUpdateS2CPacket.getPos())) {
-            BlockEntity blockEntity = this.minecraft.world.getBlockEntity(signUpdateS2CPacket.getPos());
-            if (blockEntity instanceof SignBlockEntity) {
-                SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
-                if (signBlockEntity.isEditable()) {
-                    System.arraycopy(signUpdateS2CPacket.getLines(), 0, signBlockEntity.lines, 0, 4);
-                    signBlockEntity.markDirty();
-                }
-
-                bl = true;
-            }
-        }
-
-        if (!bl && this.minecraft.player != null) {
-            LOGGER.debug(
-                "Unable to locate sign at "
-                    + signUpdateS2CPacket.getPos().getX()
-                    + ", "
-                    + signUpdateS2CPacket.getPos().getY()
-                    + ", "
-                    + signUpdateS2CPacket.getPos().getZ()
-            );
-        }
-    }
-
-    @Override
     public void handleBlockEntityUpdate(BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket) {
         PacketUtils.ensureOnSameThread(blockEntityUpdateS2CPacket, this, this.minecraft);
         if (this.minecraft.world.isChunkLoaded(blockEntityUpdateS2CPacket.getPos())) {
@@ -1099,7 +1078,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 5 && blockEntity instanceof FlowerPotBlockEntity
                 || i == 6 && blockEntity instanceof BannerBlockEntity
                 || i == 7 && blockEntity instanceof StructureBlockEntity
-                || i == 8 && blockEntity instanceof EndGatewayBlockEntity) {
+                || i == 8 && blockEntity instanceof EndGatewayBlockEntity
+                || i == 9 && blockEntity instanceof SignBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
 
@@ -1646,6 +1626,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             float f = packetByteBuf2.readFloat();
             Path path = Path.fromPacket(packetByteBuf2);
             this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
+        } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
+            PacketByteBuf packetByteBuf3 = customPayloadS2CPacket.getData();
+            String string = packetByteBuf3.readString(32767);
+            String string2 = packetByteBuf3.readString(256);
+            this.minecraft.getSoundManager().stop(string2, SoundCategory.byName(string));
         }
     }
 

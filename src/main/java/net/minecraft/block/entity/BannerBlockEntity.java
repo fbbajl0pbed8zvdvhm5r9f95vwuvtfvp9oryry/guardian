@@ -12,7 +12,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 
 public class BannerBlockEntity extends BlockEntity {
@@ -47,9 +46,10 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         writeNbt(nbtCompound, this.baseColor, this.patternsNbt);
+        return nbtCompound;
     }
 
     public static void writeNbt(NbtCompound nbtCompound, int i, @Nullable NbtList nbtList) {
@@ -72,10 +72,13 @@ public class BannerBlockEntity extends BlockEntity {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        return new BlockEntityUpdateS2CPacket(this.pos, 6, nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 6, this.toNbt());
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     public int getBase() {

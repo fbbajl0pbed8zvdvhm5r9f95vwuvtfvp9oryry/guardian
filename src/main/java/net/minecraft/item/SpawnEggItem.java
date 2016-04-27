@@ -114,8 +114,7 @@ public class SpawnEggItem extends Item {
                     return;
                 }
 
-                NbtCompound nbtCompound2 = new NbtCompound();
-                entity.writeNbtWithoutId(nbtCompound2);
+                NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
                 UUID uUID = entity.getUuid();
                 nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
                 entity.setUuid(uUID);

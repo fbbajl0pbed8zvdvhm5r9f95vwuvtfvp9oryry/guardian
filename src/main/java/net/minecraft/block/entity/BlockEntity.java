@@ -10,8 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
@@ -54,7 +53,11 @@ public abstract class BlockEntity {
         this.pos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
     }
 
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
+        return this.writeMetadata(nbtCompound);
+    }
+
+    private NbtCompound writeMetadata(NbtCompound nbtCompound) {
         String string = TYPE_TO_ID.get(this.getClass());
         if (string == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
@@ -64,9 +67,10 @@ public abstract class BlockEntity {
         nbtCompound.putInt("x", this.pos.getX());
         nbtCompound.putInt("y", this.pos.getY());
         nbtCompound.putInt("z", this.pos.getZ());
+        return nbtCompound;
     }
 
-    public static BlockEntity fromNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+    public static BlockEntity fromNbt(NbtCompound nbtCompound) {
         BlockEntity blockEntity = null;
         String string = nbtCompound.getString("id");
 
@@ -139,8 +143,12 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public Packet<?> createUpdatePacket() {
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
         return null;
+    }
+
+    public NbtCompound toNbt() {
+        return this.writeMetadata(new NbtCompound());
     }
 
     public boolean isRemoved() {

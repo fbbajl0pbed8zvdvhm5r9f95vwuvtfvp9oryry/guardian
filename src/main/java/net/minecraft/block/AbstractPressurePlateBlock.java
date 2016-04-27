@@ -72,7 +72,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!this.canSitOnTop(world, blockPos.down())) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);

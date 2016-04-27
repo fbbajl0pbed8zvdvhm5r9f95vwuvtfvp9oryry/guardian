@@ -119,7 +119,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
@@ -139,6 +139,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
+
+        return nbtCompound;
     }
 
     @Override

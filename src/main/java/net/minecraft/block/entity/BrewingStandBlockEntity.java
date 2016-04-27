@@ -184,7 +184,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putShort("BrewTime", (short)this.timer);
         NbtList nbtList = new NbtList();
@@ -204,6 +204,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         }
 
         nbtCompound.putByte("Fuel", (byte)this.fuel);
+        return nbtCompound;
     }
 
     @Nullable

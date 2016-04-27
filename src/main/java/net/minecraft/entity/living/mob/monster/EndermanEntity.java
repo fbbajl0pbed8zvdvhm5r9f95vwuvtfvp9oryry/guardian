@@ -169,7 +169,7 @@ public class EndermanEntity extends MonsterEntity {
 
         Vec3d vec3d = playerEntity.getRotationVec(1.0F).normalize();
         Vec3d vec3d2 = new Vec3d(
-            this.x - playerEntity.x, this.getShape().minY + this.height / 2.0F - (playerEntity.y + playerEntity.getEyeHeight()), this.z - playerEntity.z
+            this.x - playerEntity.x, this.getShape().minY + this.getEyeHeight() - (playerEntity.y + playerEntity.getEyeHeight()), this.z - playerEntity.z
         );
         double d = vec3d2.length();
         vec3d2 = vec3d2.normalize();

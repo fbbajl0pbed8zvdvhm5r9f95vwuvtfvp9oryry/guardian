@@ -12,10 +12,11 @@ public class NoteBlockBlockEntity extends BlockEntity {
     public boolean powered;
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putByte("note", this.note);
         nbtCompound.putBoolean("powered", this.powered);
+        return nbtCompound;
     }
 
     @Override
