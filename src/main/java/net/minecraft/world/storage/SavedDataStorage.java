@@ -87,11 +87,9 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(savedData.id);
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
-                    savedData.writeNbt(nbtCompound);
-                    NbtCompound nbtCompound2 = new NbtCompound();
-                    nbtCompound2.put("data", nbtCompound);
+                    nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
-                    NbtIo.writeCompressed(nbtCompound2, fileOutputStream);
+                    NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();
                 }
             } catch (Exception exception) {

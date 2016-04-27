@@ -35,6 +35,7 @@ import net.minecraft.server.command.SetWorldSpawnCommand;
 import net.minecraft.server.command.SpawnPointCommand;
 import net.minecraft.server.command.SpreadPlayersCommand;
 import net.minecraft.server.command.StatsCommand;
+import net.minecraft.server.command.StopSoundCommand;
 import net.minecraft.server.command.SummonCommand;
 import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TellRawCommand;
@@ -118,6 +119,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new WorldBorderCommand());
         this.register(new TitleCommand());
         this.register(new EntityDataCommand());
+        this.register(new StopSoundCommand());
         if (minecraftServer.isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

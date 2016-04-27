@@ -6,9 +6,10 @@ public class ComparatorBlockEntity extends BlockEntity {
     private int outputSignal;
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putInt("OutputSignal", this.outputSignal);
+        return nbtCompound;
     }
 
     @Override

@@ -54,7 +54,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
@@ -75,6 +75,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
+
+        return nbtCompound;
     }
 
     @Override

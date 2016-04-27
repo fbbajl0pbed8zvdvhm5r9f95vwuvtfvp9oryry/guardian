@@ -94,8 +94,8 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        super.neighborChanged(world, blockPos, blockState, block);
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+        super.neighborChanged(blockState, world, blockPos, block);
         if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
             world.setBlockState(blockPos, Blocks.DIRT.defaultState());
         }

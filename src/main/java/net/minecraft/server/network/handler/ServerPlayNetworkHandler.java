@@ -1026,8 +1026,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
                     BlockEntity blockEntity = this.player.world.getBlockEntity(blockPos);
                     if (blockEntity != null) {
-                        NbtCompound nbtCompound2 = new NbtCompound();
-                        blockEntity.writeNbt(nbtCompound2);
+                        NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
                         nbtCompound2.remove("x");
                         nbtCompound2.remove("y");
                         nbtCompound2.remove("z");

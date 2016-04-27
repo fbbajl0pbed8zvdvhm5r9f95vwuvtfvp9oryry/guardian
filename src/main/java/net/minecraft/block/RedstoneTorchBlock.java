@@ -126,7 +126,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!this.tryBreak(world, blockPos, blockState)) {
             if (this.lit == this.hasNeighborSignal(world, blockPos, blockState)) {
                 world.scheduleTick(blockPos, this, this.getTickRate(world));

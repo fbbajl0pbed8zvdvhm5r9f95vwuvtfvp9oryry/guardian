@@ -77,8 +77,7 @@ public class BannerBlock extends BlockWithBlockEntity {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BannerBlockEntity) {
             ItemStack itemStack = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
-            NbtCompound nbtCompound = new NbtCompound();
-            blockEntity.writeNbt(nbtCompound);
+            NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
             nbtCompound.remove("x");
             nbtCompound.remove("y");
             nbtCompound.remove("z");
@@ -148,13 +147,13 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
 
         @Override
-        public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
             if (!world.getBlockState(blockPos.down()).getMaterial().isSolid()) {
                 this.dropItems(world, blockPos, blockState, 0);
                 world.removeBlock(blockPos);
             }
 
-            super.neighborChanged(world, blockPos, blockState, block);
+            super.neighborChanged(blockState, world, blockPos, block);
         }
 
         @Override
@@ -209,14 +208,14 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
 
         @Override
-        public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+        public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
             Direction direction = blockState.get(FACING);
             if (!world.getBlockState(blockPos.offset(direction.getOpposite())).getMaterial().isSolid()) {
                 this.dropItems(world, blockPos, blockState, 0);
                 world.removeBlock(blockPos);
             }
 
-            super.neighborChanged(world, blockPos, blockState, block);
+            super.neighborChanged(blockState, world, blockPos, block);
         }
 
         @Override

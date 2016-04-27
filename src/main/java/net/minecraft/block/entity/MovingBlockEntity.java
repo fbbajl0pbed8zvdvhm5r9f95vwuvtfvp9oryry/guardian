@@ -196,13 +196,14 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putInt("blockId", Block.getId(this.movedState.getBlock()));
         nbtCompound.putInt("blockData", this.movedState.getBlock().getMetadataFromState(this.movedState));
         nbtCompound.putInt("facing", this.facing.getId());
         nbtCompound.putFloat("progress", this.lastProgress);
         nbtCompound.putBoolean("extending", this.extending);
+        return nbtCompound;
     }
 }
 

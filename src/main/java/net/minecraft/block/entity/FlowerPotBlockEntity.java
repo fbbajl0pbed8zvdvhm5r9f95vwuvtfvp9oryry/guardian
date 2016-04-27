@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
 
@@ -21,11 +20,12 @@ public class FlowerPotBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         Identifier identifier = Item.REGISTRY.getKey(this.plant);
         nbtCompound.putString("Item", identifier == null ? "" : identifier.toString());
         nbtCompound.putInt("Data", this.metadata);
+        return nbtCompound;
     }
 
     @Override
@@ -42,12 +42,13 @@ public class FlowerPotBlockEntity extends BlockEntity {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        nbtCompound.remove("Item");
-        nbtCompound.putInt("Item", Item.getId(this.plant));
-        return new BlockEntityUpdateS2CPacket(this.pos, 5, nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 5, this.toNbt());
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     public void setPlant(Item item, int i) {

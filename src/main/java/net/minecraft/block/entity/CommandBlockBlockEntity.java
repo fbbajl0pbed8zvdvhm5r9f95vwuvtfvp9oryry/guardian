@@ -10,7 +10,6 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -80,12 +79,13 @@ public class CommandBlockBlockEntity extends BlockEntity {
     };
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         this.executor.writeNbt(nbtCompound);
         nbtCompound.putBoolean("powered", this.isPowered());
         nbtCompound.putBoolean("conditionMet", this.wasConditionMet());
         nbtCompound.putBoolean("auto", this.isAuto());
+        return nbtCompound;
     }
 
     @Override
@@ -99,11 +99,10 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
         if (this.isSynced()) {
             this.setSynced(false);
-            NbtCompound nbtCompound = new NbtCompound();
-            this.writeNbt(nbtCompound);
+            NbtCompound nbtCompound = this.writeNbt(new NbtCompound());
             return new BlockEntityUpdateS2CPacket(this.pos, 2, nbtCompound);
         } else {
             return null;

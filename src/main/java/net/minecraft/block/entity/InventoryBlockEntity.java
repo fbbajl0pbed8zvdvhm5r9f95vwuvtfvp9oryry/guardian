@@ -18,11 +18,13 @@ public abstract class InventoryBlockEntity extends BlockEntity implements MenuPr
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (this.lock != null) {
             this.lock.writeNbt(nbtCompound);
         }
+
+        return nbtCompound;
     }
 
     @Override

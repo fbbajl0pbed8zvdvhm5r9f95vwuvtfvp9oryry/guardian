@@ -437,6 +437,29 @@ public class SoundEngine {
         }
     }
 
+    public void stop(String string, SoundCategory soundCategory) {
+        if (soundCategory != null) {
+            for (String string2 : this.channelsByCategory.get(soundCategory)) {
+                SoundInstance soundInstance = this.eventsByChannel.get(string2);
+                if (!string.isEmpty()) {
+                    if (soundInstance.getLocation().equals(new Identifier(string))) {
+                        this.stop(soundInstance);
+                    }
+                } else {
+                    this.stop(soundInstance);
+                }
+            }
+        } else if (!string.isEmpty()) {
+            for (SoundInstance soundInstance2 : this.eventsByChannel.values()) {
+                if (soundInstance2.getLocation().equals(new Identifier(string))) {
+                    this.stop(soundInstance2);
+                }
+            }
+        } else {
+            this.stop();
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     class System extends SoundSystem {
         private System() {

@@ -759,8 +759,7 @@ public final class ItemStack {
 
         Text text = new LiteralText("[").append(literalText).append("]");
         if (this.item != null) {
-            NbtCompound nbtCompound = new NbtCompound();
-            this.writeNbt(nbtCompound);
+            NbtCompound nbtCompound = this.writeNbt(new NbtCompound());
             text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new LiteralText(nbtCompound.toString())));
             text.getStyle().setColor(this.getRarity().formatting);
         }

@@ -67,8 +67,7 @@ public class StructureTemplate {
                 if (block == null || block != blockState.getBlock()) {
                     BlockEntity blockEntity = world.getBlockEntity(mutable);
                     if (blockEntity != null) {
-                        NbtCompound nbtCompound = new NbtCompound();
-                        blockEntity.writeNbt(nbtCompound);
+                        NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
                         nbtCompound.remove("x");
                         nbtCompound.remove("y");
                         nbtCompound.remove("z");
@@ -315,7 +314,7 @@ public class StructureTemplate {
         }
     }
 
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         NbtList nbtList = new NbtList();
 
         for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
@@ -347,6 +346,7 @@ public class StructureTemplate {
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putInt("version", 1);
         nbtCompound.putString("author", this.author);
+        return nbtCompound;
     }
 
     public void readNbt(NbtCompound nbtCompound) {

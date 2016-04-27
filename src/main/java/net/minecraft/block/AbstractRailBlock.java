@@ -70,13 +70,13 @@ public abstract class AbstractRailBlock extends Block {
         if (!world.isClient) {
             blockState = this.updateShape(world, blockPos, blockState, true);
             if (this.alwaysStraight) {
-                this.neighborChanged(world, blockPos, blockState, this);
+                blockState.neighborChanged(world, blockPos, this);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!world.isClient) {
             AbstractRailBlock.Shape shape = blockState.get(this.getShapeProperty());
             boolean bl = false;
@@ -98,12 +98,12 @@ public abstract class AbstractRailBlock extends Block {
                 this.dropItems(world, blockPos, blockState, 0);
                 world.removeBlock(blockPos);
             } else {
-                this.updateState(world, blockPos, blockState, block);
+                this.updateState(blockState, world, blockPos, block);
             }
         }
     }
 
-    protected void updateState(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
     }
 
     protected BlockState updateShape(World world, BlockPos blockPos, BlockState blockState, boolean bl) {

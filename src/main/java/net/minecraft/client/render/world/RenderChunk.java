@@ -136,11 +136,13 @@ public class RenderChunk {
 
                 if (block.hasBlockEntity()) {
                     BlockEntity blockEntity = this.region.getBlockEntity(new BlockPos(mutable));
-                    BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
-                    if (blockEntity != null && blockEntityRenderer != null) {
-                        compiledChunk.addRenderableBlockEntity(blockEntity);
-                        if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
-                            set.add(blockEntity);
+                    if (blockEntity != null) {
+                        BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
+                        if (blockEntityRenderer != null) {
+                            compiledChunk.addRenderableBlockEntity(blockEntity);
+                            if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
+                                set.add(blockEntity);
+                            }
                         }
                     }
                 }

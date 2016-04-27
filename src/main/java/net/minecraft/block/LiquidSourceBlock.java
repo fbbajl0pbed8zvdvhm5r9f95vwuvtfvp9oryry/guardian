@@ -17,7 +17,7 @@ public class LiquidSourceBlock extends LiquidBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!this.checkSpreadCollisions(world, blockPos, blockState)) {
             this.convertToFlowing(world, blockPos, blockState);
         }

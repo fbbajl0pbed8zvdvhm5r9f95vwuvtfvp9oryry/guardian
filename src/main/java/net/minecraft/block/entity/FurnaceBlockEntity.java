@@ -116,7 +116,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putShort("BurnTime", (short)this.fuelTime);
         nbtCompound.putShort("CookTime", (short)this.cookTime);
@@ -136,6 +136,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
+
+        return nbtCompound;
     }
 
     @Override

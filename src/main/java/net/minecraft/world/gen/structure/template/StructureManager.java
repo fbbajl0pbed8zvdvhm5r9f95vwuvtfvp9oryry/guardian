@@ -110,12 +110,11 @@ public class StructureManager {
         }
 
         File file2 = new File(file, string + ".nbt");
-        NbtCompound nbtCompound = new NbtCompound();
         StructureTemplate structureTemplate = this.templates.get(string);
         OutputStream outputStream = null;
 
         try {
-            structureTemplate.writeNbt(nbtCompound);
+            NbtCompound nbtCompound = structureTemplate.writeNbt(new NbtCompound());
             outputStream = new FileOutputStream(file2);
             NbtIo.writeCompressed(nbtCompound, outputStream);
         } catch (Throwable throwable) {

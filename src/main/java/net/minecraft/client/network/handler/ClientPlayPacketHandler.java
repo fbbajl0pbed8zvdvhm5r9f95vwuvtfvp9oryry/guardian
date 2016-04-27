@@ -63,7 +63,6 @@ import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
-import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
@@ -190,8 +189,6 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleSpawnPoint(SpawnPointS2CPacket spawnPointS2CPacket);
 
     void handleWorldTime(WorldTimeS2CPacket worldTimeS2CPacket);
-
-    void handleSignBlockEntityUpdate(SignUpdateS2CPacket signUpdateS2CPacket);
 
     void handleSoundEvent(SoundEventS2CPacket soundEventS2CPacket);
 

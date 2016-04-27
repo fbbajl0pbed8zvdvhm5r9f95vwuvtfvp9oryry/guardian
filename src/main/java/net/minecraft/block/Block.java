@@ -386,7 +386,8 @@ public class Block {
     public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    @Deprecated
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
     }
 
     public int getTickRate(World world) {
@@ -609,7 +610,8 @@ public class Block {
         return "tile." + this.key;
     }
 
-    public boolean doEvent(World world, BlockPos blockPos, BlockState blockState, int i, int j) {
+    @Deprecated
+    public boolean doEvent(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
         return false;
     }
 

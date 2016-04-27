@@ -49,8 +49,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     protected static NbtCompound getEntityNbt(Entity entity) {
-        NbtCompound nbtCompound = new NbtCompound();
-        entity.writeNbtWithoutId(nbtCompound);
+        NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
         if (entity instanceof PlayerEntity) {
             ItemStack itemStack = ((PlayerEntity)entity).inventory.getSelectedItem();
             if (itemStack != null && itemStack.getItem() != null) {

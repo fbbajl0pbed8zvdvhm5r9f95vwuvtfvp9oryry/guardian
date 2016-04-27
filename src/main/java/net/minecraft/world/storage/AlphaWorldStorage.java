@@ -144,8 +144,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     @Override
     public void savePlayerData(PlayerEntity playerEntity) {
         try {
-            NbtCompound nbtCompound = new NbtCompound();
-            playerEntity.writeNbtWithoutId(nbtCompound);
+            NbtCompound nbtCompound = playerEntity.writeNbtWithoutId(new NbtCompound());
             File file = new File(this.playerDataDir, playerEntity.getUuidString() + ".dat.tmp");
             File file2 = new File(this.playerDataDir, playerEntity.getUuidString() + ".dat");
             NbtIo.writeCompressed(nbtCompound, new FileOutputStream(file));

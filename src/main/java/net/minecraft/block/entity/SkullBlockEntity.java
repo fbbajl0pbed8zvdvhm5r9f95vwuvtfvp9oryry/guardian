@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.text.StringUtils;
@@ -33,7 +32,7 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putByte("SkullType", (byte)(this.skullType & 0xFF));
         nbtCompound.putByte("Rot", (byte)(this.rotation & 0xFF));
@@ -42,6 +41,8 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
             NbtUtils.writeProfile(nbtCompound2, this.profile);
             nbtCompound.put("Owner", nbtCompound2);
         }
+
+        return nbtCompound;
     }
 
     @Override
@@ -86,10 +87,13 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        return new BlockEntityUpdateS2CPacket(this.pos, 4, nbtCompound);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 4, this.toNbt());
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     public void setSkullType(int i) {
@@ -138,13 +142,13 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         return this.skullType;
     }
 
-    public void setRotation(int i) {
-        this.rotation = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getRotation() {
         return this.rotation;
+    }
+
+    public void setRotation(int i) {
+        this.rotation = i;
     }
 }
 

@@ -7,6 +7,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
@@ -99,21 +100,10 @@ public class ChunkHolder {
         this.blocksChanged = 0;
         this.dirtySections = 0;
         this.populated = true;
-        List<BlockEntity> list = Lists.newArrayList(
-            this.chunkMap.getWorld().getBlockEntities(this.pos.x * 16, 0, this.pos.z * 16, this.pos.x * 16 + 16, 256, this.pos.z * 16 + 16)
-        );
-        WorldChunkS2CPacket worldChunkS2CPacket = new WorldChunkS2CPacket(this.chunk, true, 65535);
+        WorldChunkS2CPacket worldChunkS2CPacket = new WorldChunkS2CPacket(this.chunk, 65535);
 
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
             serverPlayerEntity.networkHandler.sendPacket(worldChunkS2CPacket);
-
-            for (BlockEntity blockEntity : list) {
-                Packet<?> packet = blockEntity.createUpdatePacket();
-                if (packet != null) {
-                    serverPlayerEntity.networkHandler.sendPacket(packet);
-                }
-            }
-
             this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
         }
 
@@ -122,17 +112,7 @@ public class ChunkHolder {
 
     public void sendChunk(ServerPlayerEntity serverPlayerEntity) {
         if (this.populated) {
-            serverPlayerEntity.networkHandler.sendPacket(new WorldChunkS2CPacket(this.chunk, true, 65535));
-
-            for (BlockEntity blockEntity : this.chunkMap
-                .getWorld()
-                .getBlockEntities(this.pos.x * 16, 0, this.pos.z * 16, this.pos.x * 16 + 16, 256, this.pos.z * 16 + 16)) {
-                Packet<?> packet = blockEntity.createUpdatePacket();
-                if (packet != null) {
-                    serverPlayerEntity.networkHandler.sendPacket(packet);
-                }
-            }
-
+            serverPlayerEntity.networkHandler.sendPacket(new WorldChunkS2CPacket(this.chunk, 65535));
             this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
         }
     }
@@ -187,28 +167,15 @@ public class ChunkHolder {
                         this.sendBlockEntityUpdate(this.chunkMap.getWorld().getBlockEntity(blockPos));
                     }
                 } else if (this.blocksChanged == 64) {
-                    int l = this.pos.x * 16;
-                    int m = this.pos.z * 16;
-                    this.sendPacket(new WorldChunkS2CPacket(this.chunk, false, this.dirtySections));
-
-                    for (int n = 0; n < 16; n++) {
-                        if ((this.dirtySections & 1 << n) != 0) {
-                            int o = n << 4;
-                            List<BlockEntity> list = this.chunkMap.getWorld().getBlockEntities(l, o, m, l + 16, o + 16, m + 16);
-
-                            for (int p = 0; p < list.size(); p++) {
-                                this.sendBlockEntityUpdate(list.get(p));
-                            }
-                        }
-                    }
+                    this.sendPacket(new WorldChunkS2CPacket(this.chunk, this.dirtySections));
                 } else {
                     this.sendPacket(new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, this.chunk));
 
-                    for (int q = 0; q < this.blocksChanged; q++) {
-                        int r = (this.dirtyBlocks[q] >> 12 & 15) + this.pos.x * 16;
-                        int s = this.dirtyBlocks[q] & 255;
-                        int t = (this.dirtyBlocks[q] >> 8 & 15) + this.pos.z * 16;
-                        BlockPos blockPos2 = new BlockPos(r, s, t);
+                    for (int l = 0; l < this.blocksChanged; l++) {
+                        int m = (this.dirtyBlocks[l] >> 12 & 15) + this.pos.x * 16;
+                        int n = this.dirtyBlocks[l] & 255;
+                        int o = (this.dirtyBlocks[l] >> 8 & 15) + this.pos.z * 16;
+                        BlockPos blockPos2 = new BlockPos(m, n, o);
                         if (this.chunkMap.getWorld().getBlockState(blockPos2).getBlock().hasBlockEntity()) {
                             this.sendBlockEntityUpdate(this.chunkMap.getWorld().getBlockEntity(blockPos2));
                         }
@@ -223,9 +190,9 @@ public class ChunkHolder {
 
     private void sendBlockEntityUpdate(@Nullable BlockEntity blockEntity) {
         if (blockEntity != null) {
-            Packet<?> packet = blockEntity.createUpdatePacket();
-            if (packet != null) {
-                this.sendPacket(packet);
+            BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket = blockEntity.createUpdatePacket();
+            if (blockEntityUpdateS2CPacket != null) {
+                this.sendPacket(blockEntityUpdateS2CPacket);
             }
         }
     }

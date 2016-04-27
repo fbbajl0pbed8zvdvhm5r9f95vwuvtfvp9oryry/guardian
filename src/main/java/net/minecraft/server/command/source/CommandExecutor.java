@@ -39,7 +39,7 @@ public abstract class CommandExecutor implements CommandSource {
         return this.lastOutput == null ? new LiteralText("") : this.lastOutput;
     }
 
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         nbtCompound.putString("Command", this.command);
         nbtCompound.putInt("SuccessCount", this.successCount);
         nbtCompound.putString("CustomName", this.name);
@@ -49,6 +49,7 @@ public abstract class CommandExecutor implements CommandSource {
         }
 
         this.results.writeNbt(nbtCompound);
+        return nbtCompound;
     }
 
     public void readNbt(NbtCompound nbtCompound) {

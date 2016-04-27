@@ -289,7 +289,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!world.getBlockState(blockPos.down()).isFullBlock() && !this.hasFlammableNeighbor(world, blockPos)) {
             world.removeBlock(blockPos);
         }

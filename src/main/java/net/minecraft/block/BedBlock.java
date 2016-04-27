@@ -120,7 +120,7 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         Direction direction = blockState.get(FACING);
         if (blockState.get(PART) == BedBlock.Part.HEAD) {
             if (world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock() != this) {

@@ -76,13 +76,11 @@ public class TestForBlocksCommand extends AbstractCommand {
                                     BlockEntity blockEntity = world.getBlockEntity(mutable);
                                     BlockEntity blockEntity2 = world.getBlockEntity(mutable2);
                                     if (blockEntity != null && blockEntity2 != null) {
-                                        NbtCompound nbtCompound = new NbtCompound();
-                                        blockEntity.writeNbt(nbtCompound);
+                                        NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
                                         nbtCompound.remove("x");
                                         nbtCompound.remove("y");
                                         nbtCompound.remove("z");
-                                        NbtCompound nbtCompound2 = new NbtCompound();
-                                        blockEntity2.writeNbt(nbtCompound2);
+                                        NbtCompound nbtCompound2 = blockEntity2.writeNbt(new NbtCompound());
                                         nbtCompound2.remove("x");
                                         nbtCompound2.remove("y");
                                         nbtCompound2.remove("z");

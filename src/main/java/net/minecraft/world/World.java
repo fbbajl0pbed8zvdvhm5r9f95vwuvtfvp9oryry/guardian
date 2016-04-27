@@ -388,7 +388,7 @@ public abstract class World implements WorldView {
             BlockState blockState = this.getBlockState(blockPos);
 
             try {
-                blockState.getBlock().neighborChanged(this, blockPos, blockState, block);
+                blockState.neighborChanged(this, blockPos, block);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Exception while updating neighbours");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
@@ -2572,7 +2572,7 @@ public abstract class World implements WorldView {
     }
 
     public void addBlockEvent(BlockPos blockPos, Block block, int i, int j) {
-        block.doEvent(this, blockPos, this.getBlockState(blockPos), i, j);
+        this.getBlockState(blockPos).doEvent(this, blockPos, i, j);
     }
 
     public WorldStorage getStorage() {
@@ -2761,12 +2761,12 @@ public abstract class World implements WorldView {
             if (this.isChunkLoaded(blockPos2)) {
                 BlockState blockState = this.getBlockState(blockPos2);
                 if (Blocks.COMPARATOR.isSameDiode(blockState)) {
-                    blockState.getBlock().neighborChanged(this, blockPos2, blockState, block);
+                    blockState.neighborChanged(this, blockPos2, block);
                 } else if (blockState.isSolid()) {
                     blockPos2 = blockPos2.offset(direction);
                     blockState = this.getBlockState(blockPos2);
                     if (Blocks.COMPARATOR.isSameDiode(blockState)) {
-                        blockState.getBlock().neighborChanged(this, blockPos2, blockState, block);
+                        blockState.neighborChanged(this, blockPos2, block);
                     }
                 }
             }

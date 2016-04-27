@@ -133,7 +133,7 @@ public class ChorusPlantBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!this.canSurviveAt(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
         }

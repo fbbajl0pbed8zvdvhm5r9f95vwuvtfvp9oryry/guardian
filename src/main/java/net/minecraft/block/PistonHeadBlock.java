@@ -143,14 +143,14 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() != Blocks.PISTON && blockState2.getBlock() != Blocks.STICKY_PISTON) {
             world.removeBlock(blockPos);
         } else {
-            blockState2.getBlock().neighborChanged(world, blockPos2, blockState2, block);
+            blockState2.neighborChanged(world, blockPos2, block);
         }
     }
 

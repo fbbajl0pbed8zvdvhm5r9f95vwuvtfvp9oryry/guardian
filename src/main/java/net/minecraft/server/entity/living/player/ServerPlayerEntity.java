@@ -45,6 +45,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
@@ -499,9 +500,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     private void updateBlockEntity(BlockEntity blockEntity) {
         if (blockEntity != null) {
-            Packet<?> packet = blockEntity.createUpdatePacket();
-            if (packet != null) {
-                this.networkHandler.sendPacket(packet);
+            BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket = blockEntity.createUpdatePacket();
+            if (blockEntityUpdateS2CPacket != null) {
+                this.networkHandler.sendPacket(blockEntityUpdateS2CPacket);
             }
         }
     }

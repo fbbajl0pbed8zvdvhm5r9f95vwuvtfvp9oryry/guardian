@@ -104,7 +104,6 @@ import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
-import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
@@ -198,7 +197,6 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, SpawnPointS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, WorldTimeS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, TitlesS2CPacket.class);
-            this.register(PacketFlow.CLIENTBOUND, SignUpdateS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, SoundEventS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityPickupS2CPacket.class);

@@ -39,7 +39,7 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (block == this) {
             int i = this.countNeighbors(world, blockPos);
             if (i < 2) {

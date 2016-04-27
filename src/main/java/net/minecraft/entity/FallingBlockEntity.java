@@ -130,8 +130,7 @@ public class FallingBlockEntity extends Entity {
                                 if (this.nbt != null && block instanceof BlockEntityProvider) {
                                     BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
                                     if (blockEntity != null) {
-                                        NbtCompound nbtCompound = new NbtCompound();
-                                        blockEntity.writeNbt(nbtCompound);
+                                        NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
 
                                         for (String string : this.nbt.getKeys()) {
                                             NbtElement nbtElement = this.nbt.get(string);

@@ -5,7 +5,7 @@ import java.util.Collection;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
-public interface BlockState extends BlockProperties {
+public interface BlockState extends BlockBehaviors, BlockProperties {
     Collection<Property<?>> properties();
 
     <T extends Comparable<T>> T get(Property<T> property);

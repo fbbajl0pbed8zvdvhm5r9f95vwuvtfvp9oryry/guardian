@@ -43,8 +43,8 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public boolean doEvent(World world, BlockPos blockPos, BlockState blockState, int i, int j) {
-        super.doEvent(world, blockPos, blockState, i, j);
+    public boolean doEvent(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
+        super.doEvent(blockState, world, blockPos, i, j);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         return blockEntity == null ? false : blockEntity.doEvent(i, j);
     }

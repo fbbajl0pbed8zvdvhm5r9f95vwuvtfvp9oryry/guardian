@@ -1,5 +1,6 @@
 package net.minecraft.client.render.texture;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -23,7 +24,10 @@ public class SkinImageProcessor implements HttpImageProcessor {
         BufferedImage bufferedImage2 = new BufferedImage(this.width, this.height, 2);
         Graphics graphics = bufferedImage2.getGraphics();
         graphics.drawImage(bufferedImage, 0, 0, null);
-        if (bufferedImage.getHeight() == 32) {
+        boolean bl = bufferedImage.getHeight() == 32;
+        if (bl) {
+            graphics.setColor(new Color(0, 0, 0, 0));
+            graphics.fillRect(0, 32, 64, 32);
             graphics.drawImage(bufferedImage2, 24, 48, 20, 52, 4, 16, 8, 20, null);
             graphics.drawImage(bufferedImage2, 28, 48, 24, 52, 8, 16, 12, 20, null);
             graphics.drawImage(bufferedImage2, 20, 52, 16, 64, 8, 20, 12, 32, null);
@@ -41,6 +45,10 @@ public class SkinImageProcessor implements HttpImageProcessor {
         graphics.dispose();
         this.data = ((DataBufferInt)bufferedImage2.getRaster().getDataBuffer()).getData();
         this.setOpaque(0, 0, 32, 16);
+        if (bl) {
+            this.doLegacyTransparencyHack(32, 0, 64, 32);
+        }
+
         this.setOpaque(0, 16, 64, 32);
         this.setOpaque(16, 48, 48, 64);
         return bufferedImage2;
@@ -48,6 +56,23 @@ public class SkinImageProcessor implements HttpImageProcessor {
 
     @Override
     public void onTextureDownloaded() {
+    }
+
+    private void doLegacyTransparencyHack(int i, int j, int k, int l) {
+        for (int m = i; m < k; m++) {
+            for (int n = j; n < l; n++) {
+                int o = this.data[m + n * this.width];
+                if ((o >> 24 & 0xFF) < 128) {
+                    return;
+                }
+            }
+        }
+
+        for (int p = i; p < k; p++) {
+            for (int q = j; q < l; q++) {
+                this.data[p + q * this.width] = this.data[p + q * this.width] & 16777215;
+            }
+        }
     }
 
     private void setOpaque(int i, int j, int k, int l) {

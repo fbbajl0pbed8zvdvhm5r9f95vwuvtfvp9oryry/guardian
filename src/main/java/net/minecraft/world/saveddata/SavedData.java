@@ -12,7 +12,7 @@ public abstract class SavedData {
 
     public abstract void readNbt(NbtCompound nbtCompound);
 
-    public abstract void writeNbt(NbtCompound nbtCompound);
+    public abstract NbtCompound writeNbt(NbtCompound nbtCompound);
 
     public void markDirty() {
         this.setDirty(true);

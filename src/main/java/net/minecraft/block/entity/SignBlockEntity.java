@@ -6,8 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandResults;
@@ -29,7 +28,7 @@ public class SignBlockEntity extends BlockEntity {
     private final CommandResults commandResults = new CommandResults();
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
 
         for (int i = 0; i < 4; i++) {
@@ -38,6 +37,7 @@ public class SignBlockEntity extends BlockEntity {
         }
 
         this.commandResults.writeNbt(nbtCompound);
+        return nbtCompound;
     }
 
     @Override
@@ -115,10 +115,13 @@ public class SignBlockEntity extends BlockEntity {
 
     @Nullable
     @Override
-    public Packet<?> createUpdatePacket() {
-        Text[] texts = new Text[4];
-        System.arraycopy(this.lines, 0, texts, 0, 4);
-        return new SignUpdateS2CPacket(this.world, this.pos, texts);
+    public BlockEntityUpdateS2CPacket createUpdatePacket() {
+        return new BlockEntityUpdateS2CPacket(this.pos, 9, this.toNbt());
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     @Override

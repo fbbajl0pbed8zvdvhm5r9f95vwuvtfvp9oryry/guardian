@@ -212,7 +212,7 @@ public class SavedVillageData extends SavedData {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Tick", this.ticks);
         NbtList nbtList = new NbtList();
 
@@ -223,6 +223,7 @@ public class SavedVillageData extends SavedData {
         }
 
         nbtCompound.put("Villages", nbtList);
+        return nbtCompound;
     }
 
     public static String getId(Dimension dimension) {

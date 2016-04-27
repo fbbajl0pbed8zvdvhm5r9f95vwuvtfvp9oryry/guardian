@@ -78,7 +78,7 @@ public class SavedMapData extends SavedData {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbtCompound) {
+    public NbtCompound writeNbt(NbtCompound nbtCompound) {
         nbtCompound.putByte("dimension", this.dimension);
         nbtCompound.putInt("xCenter", this.centerX);
         nbtCompound.putInt("zCenter", this.centerZ);
@@ -87,6 +87,7 @@ public class SavedMapData extends SavedData {
         nbtCompound.putShort("height", (short)128);
         nbtCompound.putByteArray("colors", this.colors);
         nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
+        return nbtCompound;
     }
 
     public void tickHolder(PlayerEntity playerEntity, ItemStack itemStack) {

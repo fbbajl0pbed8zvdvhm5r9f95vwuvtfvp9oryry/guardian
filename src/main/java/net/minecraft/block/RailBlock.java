@@ -16,7 +16,7 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (block.defaultState().isSignalSource() && new AbstractRailBlock.RailNode(world, blockPos, blockState).countConnections() == 3) {
             this.updateShape(world, blockPos, blockState, false);
         }

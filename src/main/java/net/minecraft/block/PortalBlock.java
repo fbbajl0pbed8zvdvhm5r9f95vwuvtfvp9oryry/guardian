@@ -109,7 +109,7 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         Direction.Axis axis = blockState.get(AXIS);
         if (axis == Direction.Axis.X) {
             PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.X);

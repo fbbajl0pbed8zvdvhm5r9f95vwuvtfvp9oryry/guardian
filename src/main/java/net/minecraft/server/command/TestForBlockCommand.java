@@ -92,8 +92,7 @@ public class TestForBlockCommand extends AbstractCommand {
                 throw new CommandException("commands.testforblock.failed.tileEntity", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }
 
-            NbtCompound nbtCompound2 = new NbtCompound();
-            blockEntity.writeNbt(nbtCompound2);
+            NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
             if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
                 throw new CommandException("commands.testforblock.failed.nbt", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }

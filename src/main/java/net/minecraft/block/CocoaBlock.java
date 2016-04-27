@@ -117,7 +117,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         if (!this.isSupported(world, blockPos, blockState)) {
             this.breakCocao(world, blockPos, blockState);
         }
