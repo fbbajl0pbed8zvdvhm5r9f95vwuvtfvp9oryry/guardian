@@ -56,12 +56,12 @@ public abstract class LiquidBlock extends Block {
         return (i + 1) / 9.0F;
     }
 
-    protected int getLiquidState(WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos).getMaterial() == this.material ? worldView.getBlockState(blockPos).get(LEVEL) : -1;
+    protected int getLiquidState(BlockState blockState) {
+        return blockState.getMaterial() == this.material ? blockState.get(LEVEL) : -1;
     }
 
-    protected int getLiquidDepth(WorldView worldView, BlockPos blockPos) {
-        int i = this.getLiquidState(worldView, blockPos);
+    protected int getLiquidDepth(BlockState blockState) {
+        int i = this.getLiquidState(blockState);
         return i >= 8 ? 0 : i;
     }
 
@@ -132,19 +132,19 @@ public abstract class LiquidBlock extends Block {
         return 0;
     }
 
-    protected Vec3d getFlow(WorldView worldView, BlockPos blockPos) {
+    protected Vec3d getFlow(WorldView worldView, BlockPos blockPos, BlockState blockState) {
         double d = 0.0;
         double e = 0.0;
         double f = 0.0;
-        int i = this.getLiquidDepth(worldView, blockPos);
+        int i = this.getLiquidDepth(blockState);
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             pooledMutable.set(blockPos).move(direction);
-            int j = this.getLiquidDepth(worldView, pooledMutable);
+            int j = this.getLiquidDepth(worldView.getBlockState(pooledMutable));
             if (j < 0) {
                 if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
-                    j = this.getLiquidDepth(worldView, pooledMutable.down());
+                    j = this.getLiquidDepth(worldView.getBlockState(pooledMutable.down()));
                     if (j >= 0) {
                         int k = j - (i - 8);
                         d += direction.getOffsetX() * k;
@@ -161,7 +161,7 @@ public abstract class LiquidBlock extends Block {
         }
 
         Vec3d vec3d = new Vec3d(d, e, f);
-        if (worldView.getBlockState(blockPos).get(LEVEL) >= 8) {
+        if (blockState.get(LEVEL) >= 8) {
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
                 pooledMutable.set(blockPos).move(direction2);
                 if (this.isFaceSolid(worldView, pooledMutable, direction2) || this.isFaceSolid(worldView, pooledMutable.up(), direction2)) {
@@ -177,7 +177,7 @@ public abstract class LiquidBlock extends Block {
 
     @Override
     public Vec3d applyMaterialDrag(World world, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        return vec3d.add(this.getFlow(world, blockPos));
+        return vec3d.add(this.getFlow(world, blockPos, world.getBlockState(blockPos)));
     }
 
     @Override
@@ -271,8 +271,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material) {
-        Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos);
+    public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material, BlockState blockState) {
+        Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos, blockState);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
     }
 

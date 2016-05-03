@@ -42,8 +42,8 @@ public class FlowingLiquidBlock extends LiquidBlock {
                 m = -1;
             }
 
-            if (this.getLiquidState(world, blockPos.up()) >= 0) {
-                int n = this.getLiquidState(world, blockPos.up());
+            int n = this.getLiquidState(world.getBlockState(blockPos.up()));
+            if (n >= 0) {
                 if (n >= 8) {
                     m = n;
                 } else {
@@ -193,7 +193,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
     }
 
     protected int getLowestDepth(World world, BlockPos blockPos, int i) {
-        int j = this.getLiquidState(world, blockPos);
+        int j = this.getLiquidState(world.getBlockState(blockPos));
         if (j < 0) {
             return i;
         }

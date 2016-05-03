@@ -249,8 +249,7 @@ public class GameGui extends GuiElement {
             }
 
             if (this.titleTime <= this.titleFadeOutTime) {
-                float t = q;
-                r = (int)(t * 255.0F / this.titleFadeOutTime);
+                r = (int)(q * 255.0F / this.titleFadeOutTime);
             }
 
             r = MathHelper.clamp(r, 0, 255);
@@ -266,12 +265,12 @@ public class GameGui extends GuiElement {
                 );
                 GlStateManager.pushMatrix();
                 GlStateManager.scalef(4.0F, 4.0F, 4.0F);
-                int u = r << 24 & 0xFF000000;
-                textRenderer.draw(this.title, -textRenderer.getWidth(this.title) / 2, -10.0F, 16777215 | u, true);
+                int t = r << 24 & 0xFF000000;
+                textRenderer.draw(this.title, -textRenderer.getWidth(this.title) / 2, -10.0F, 16777215 | t, true);
                 GlStateManager.popMatrix();
                 GlStateManager.pushMatrix();
                 GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-                textRenderer.draw(this.subtitle, -textRenderer.getWidth(this.subtitle) / 2, 5.0F, 16777215 | u, true);
+                textRenderer.draw(this.subtitle, -textRenderer.getWidth(this.subtitle) / 2, 5.0F, 16777215 | t, true);
                 GlStateManager.popMatrix();
                 GlStateManager.disableBlend();
                 GlStateManager.popMatrix();
@@ -284,9 +283,9 @@ public class GameGui extends GuiElement {
         ScoreboardObjective scoreboardObjective = null;
         Team team = scoreboard.getTeamOfMember(this.minecraft.player.getName());
         if (team != null) {
-            int v = team.getColor().getId();
-            if (v >= 0) {
-                scoreboardObjective = scoreboard.getDisplayObjective(3 + v);
+            int u = team.getColor().getId();
+            if (u >= 0) {
+                scoreboardObjective = scoreboard.getDisplayObjective(3 + u);
             }
         }
 

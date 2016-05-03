@@ -74,7 +74,7 @@ public class LiquidRenderer {
         float s = 0.001F;
         if (bl2) {
             bl4 = true;
-            float t = LiquidBlock.getFlowAngle(worldView, blockPos, material);
+            float t = LiquidBlock.getFlowAngle(worldView, blockPos, material, blockState);
             TextureAtlasSprite textureAtlasSprite = t > -999.0F ? textureAtlasSprites[1] : textureAtlasSprites[0];
             n -= s;
             o -= s;

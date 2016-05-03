@@ -9,14 +9,13 @@ import net.minecraft.world.World;
 public class EndIslandFeature extends Feature {
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
-        int i = random.nextInt(3) + 4;
-        float f = i;
+        float f = random.nextInt(3) + 4;
 
-        for (int j = 0; f > 0.5F; j--) {
-            for (int k = MathHelper.floor(-f); k <= MathHelper.ceil(f); k++) {
-                for (int l = MathHelper.floor(-f); l <= MathHelper.ceil(f); l++) {
-                    if (k * k + l * l <= (f + 1.0F) * (f + 1.0F)) {
-                        this.setBlockState(world, blockPos.add(k, j, l), Blocks.END_STONE.defaultState());
+        for (int i = 0; f > 0.5F; i--) {
+            for (int j = MathHelper.floor(-f); j <= MathHelper.ceil(f); j++) {
+                for (int k = MathHelper.floor(-f); k <= MathHelper.ceil(f); k++) {
+                    if (j * j + k * k <= (f + 1.0F) * (f + 1.0F)) {
+                        this.setBlockState(world, blockPos.add(j, i, k), Blocks.END_STONE.defaultState());
                     }
                 }
             }

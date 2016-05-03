@@ -1914,9 +1914,9 @@ public abstract class World implements WorldView {
     protected void tickChunks() {
     }
 
-    public void tickBlockNow(Block block, BlockPos blockPos, Random random) {
+    public void tickBlockNow(BlockPos blockPos, BlockState blockState, Random random) {
         this.doTicksImmediately = true;
-        block.tick(this, blockPos, this.getBlockState(blockPos), random);
+        blockState.getBlock().tick(this, blockPos, blockState, random);
         this.doTicksImmediately = false;
     }
 

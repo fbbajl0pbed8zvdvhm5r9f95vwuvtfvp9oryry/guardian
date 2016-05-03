@@ -23,8 +23,7 @@ public class MagmaCubeRenderer extends MobRenderer<MagmaCubeEntity> {
         int i = magmaCubeEntity.getSize();
         float g = (magmaCubeEntity.lastStretch + (magmaCubeEntity.stretch - magmaCubeEntity.lastStretch) * f) / (i * 0.5F + 1.0F);
         float h = 1.0F / (g + 1.0F);
-        float j = i;
-        GlStateManager.scalef(h * j, 1.0F / h * j, h * j);
+        GlStateManager.scalef(h * i, 1.0F / h * i, h * i);
     }
 }
 

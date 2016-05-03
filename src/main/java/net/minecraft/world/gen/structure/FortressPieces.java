@@ -471,10 +471,11 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 6, 0, 6, structureBox);
-            this.setBlockState(world, Blocks.FLOWING_LAVA.defaultState(), 6, 5, 6, structureBox);
+            BlockState blockState = Blocks.FLOWING_LAVA.defaultState();
+            this.setBlockState(world, blockState, 6, 5, 6, structureBox);
             BlockPos blockPos = new BlockPos(this.transformX(6, 6), this.transformY(5), this.transformZ(6, 6));
             if (structureBox.contains(blockPos)) {
-                world.tickBlockNow(Blocks.FLOWING_LAVA, blockPos, random);
+                world.tickBlockNow(blockPos, blockState, random);
             }
 
             return true;

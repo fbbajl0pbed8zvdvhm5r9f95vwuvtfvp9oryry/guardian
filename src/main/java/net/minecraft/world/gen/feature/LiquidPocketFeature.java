@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -69,8 +70,9 @@ public class LiquidPocketFeature extends Feature {
         }
 
         if (!this.canBeExposedToAir && i == 4 && j == 1 || i == 5) {
-            world.setBlockState(blockPos, this.liquid.defaultState(), 2);
-            world.tickBlockNow(this.liquid, blockPos, random);
+            BlockState blockState = this.liquid.defaultState();
+            world.setBlockState(blockPos, blockState, 2);
+            world.tickBlockNow(blockPos, blockState, random);
         }
 
         return true;

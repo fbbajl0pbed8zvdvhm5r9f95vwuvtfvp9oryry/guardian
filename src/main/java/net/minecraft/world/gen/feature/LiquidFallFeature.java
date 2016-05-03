@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -24,7 +25,8 @@ public class LiquidFallFeature extends Feature {
             return false;
         }
 
-        if (world.getBlockState(blockPos).getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.STONE) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getMaterial() != Material.AIR && blockState.getBlock() != Blocks.STONE) {
             return false;
         }
 
@@ -63,8 +65,9 @@ public class LiquidFallFeature extends Feature {
         }
 
         if (i == 3 && j == 1) {
-            world.setBlockState(blockPos, this.liquid.defaultState(), 2);
-            world.tickBlockNow(this.liquid, blockPos, random);
+            BlockState blockState2 = this.liquid.defaultState();
+            world.setBlockState(blockPos, blockState2, 2);
+            world.tickBlockNow(blockPos, blockState2, random);
         }
 
         return true;
