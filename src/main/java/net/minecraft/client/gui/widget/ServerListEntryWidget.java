@@ -58,25 +58,20 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             this.entry.ping = -2L;
             this.entry.motd = "";
             this.entry.status = "";
-            if (this.minecraft.m_6153878(this.entry.ip)) {
-                this.entry.ping = -1L;
-                this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
-            } else {
-                EXECUTOR.submit(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            ServerListEntryWidget.this.screen.getServerListPinger().add(ServerListEntryWidget.this.entry);
-                        } catch (UnknownHostException unknownHostException) {
-                            ServerListEntryWidget.this.entry.ping = -1L;
-                            ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't resolve hostname";
-                        } catch (Exception exception) {
-                            ServerListEntryWidget.this.entry.ping = -1L;
-                            ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
-                        }
+            EXECUTOR.submit(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        ServerListEntryWidget.this.screen.getServerListPinger().add(ServerListEntryWidget.this.entry);
+                    } catch (UnknownHostException unknownHostException) {
+                        ServerListEntryWidget.this.entry.ping = -1L;
+                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't resolve hostname";
+                    } catch (Exception exception) {
+                        ServerListEntryWidget.this.entry.ping = -1L;
+                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
                     }
-                });
-            }
+                }
+            });
         }
 
         boolean bl2 = this.entry.protocol > 110;

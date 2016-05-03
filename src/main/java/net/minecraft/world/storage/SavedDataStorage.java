@@ -115,9 +115,8 @@ public class SavedDataStorage {
                     NbtElement nbtElement = nbtCompound.get(string);
                     if (nbtElement instanceof NbtShort) {
                         NbtShort nbtShort = (NbtShort)nbtElement;
-                        String string2 = string;
                         short s = nbtShort.getShort();
-                        this.idCounts.put(string2, s);
+                        this.idCounts.put(string, s);
                     }
                 }
             }

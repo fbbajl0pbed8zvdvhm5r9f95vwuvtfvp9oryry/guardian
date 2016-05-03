@@ -1,13 +1,9 @@
 package net.minecraft.client;
 
-import com.google.common.base.Charsets;
-import com.google.common.base.Joiner;
-import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
-import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -22,7 +18,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.Proxy;
 import java.net.SocketAddress;
-import java.net.URL;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -31,7 +26,6 @@ import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -202,8 +196,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
     public static final boolean IS_MAC = Utils.getOS() == Utils.OS.MACOS;
-    private static final Joiner f_3101948 = Joiner.on('.');
-    private static final Splitter f_6155548 = Splitter.on('.');
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static final List<DisplayMode> DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePacksDir;
@@ -292,7 +284,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
-    private final Set<String> f_2429450 = Sets.newConcurrentHashSet();
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     public boolean f_1395113 = false;
@@ -334,24 +325,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         ImageIO.setUseCache(false);
-        new Thread(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            Minecraft.this.f_2429450
-                                .addAll(
-                                    IOUtils.readLines(
-                                        new URL("https://sessionserver.mojang.com/blockedservers").openConnection(Minecraft.this.proxy).getInputStream()
-                                    )
-                                );
-                        } catch (IOException var2) {
-                        }
-                    }
-                },
-                "Blocklist Thread"
-            )
-            .start();
         Bootstrap.init();
     }
 
@@ -531,7 +504,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.9.3-pre2");
+        Display.setTitle("Minecraft 1.9.3-pre3");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -2593,7 +2566,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.9.3-pre2");
+        map.put("X-Minecraft-Version", "1.9.3-pre3");
         return map;
     }
 
@@ -2615,56 +2588,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public BlockColors getBlockColors() {
         return this.blockColors;
-    }
-
-    public boolean m_6153878(String string) {
-        String string2 = string.trim().toLowerCase();
-        if (this.m_8982301(string2)) {
-            return true;
-        }
-
-        List<String> list;
-        boolean bl;
-        list = Lists.newArrayList(f_6155548.split(string2));
-        bl = list.size() == 4;
-        label53:
-        if (bl) {
-            Iterator iterator = list.iterator();
-
-            while (true) {
-                if (!iterator.hasNext()) {
-                    break label53;
-                }
-
-                String string3 = (String)iterator.next();
-
-                try {
-                    int i = Integer.parseInt(string3);
-                    if (i < 0 || i > 255) {
-                        break;
-                    }
-                } catch (NumberFormatException var8) {
-                    break;
-                }
-            }
-
-            bl = false;
-        }
-
-        while (list.size() > 1) {
-            list.remove(bl ? list.size() - 1 : 0);
-            String string4 = bl ? f_3101948.join(list) + ".*" : "*." + f_3101948.join(list);
-            System.out.println(string4);
-            if (this.m_8982301(string4)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private boolean m_8982301(String string) {
-        return this.f_2429450.contains(Hashing.sha1().hashBytes(string.getBytes(Charsets.ISO_8859_1)).toString());
     }
 }
 

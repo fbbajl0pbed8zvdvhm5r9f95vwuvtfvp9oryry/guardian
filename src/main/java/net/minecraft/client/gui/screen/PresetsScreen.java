@@ -114,8 +114,7 @@ public class PresetsScreen extends Screen {
     }
 
     public void activateSelectButtonIfPresetSelected() {
-        boolean bl = this.isPresetSelected();
-        this.selectButton.active = bl;
+        this.selectButton.active = this.isPresetSelected();
     }
 
     private boolean isPresetSelected() {

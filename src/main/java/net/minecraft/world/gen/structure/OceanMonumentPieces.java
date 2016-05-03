@@ -199,10 +199,9 @@ public class OceanMonumentPieces {
 
         @Override
         public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            OceanMonumentPieces.PieceDefinition pieceDefinition2 = pieceDefinition;
-            pieceDefinition2.claimed = true;
-            pieceDefinition2.connections[Direction.UP.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleHeightRoom(direction, pieceDefinition2, random);
+            pieceDefinition.claimed = true;
+            pieceDefinition.connections[Direction.UP.getId()].claimed = true;
+            return new OceanMonumentPieces.DoubleHeightRoom(direction, pieceDefinition, random);
         }
     }
 
@@ -567,10 +566,9 @@ public class OceanMonumentPieces {
 
         @Override
         public OceanMonumentPieces.OceanMonumentPiece create(Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, Random random) {
-            OceanMonumentPieces.PieceDefinition pieceDefinition2 = pieceDefinition;
-            pieceDefinition2.claimed = true;
-            pieceDefinition2.connections[Direction.EAST.getId()].claimed = true;
-            return new OceanMonumentPieces.DoubleWidthXRoom(direction, pieceDefinition2, random);
+            pieceDefinition.claimed = true;
+            pieceDefinition.connections[Direction.EAST.getId()].claimed = true;
+            return new OceanMonumentPieces.DoubleWidthXRoom(direction, pieceDefinition, random);
         }
     }
 

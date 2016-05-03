@@ -69,9 +69,8 @@ public class GameRules {
 
     public void readNbt(NbtCompound nbtCompound) {
         for (String string : nbtCompound.getKeys()) {
-            String string2 = string;
-            String string3 = nbtCompound.getString(string);
-            this.set(string2, string3);
+            String string2 = nbtCompound.getString(string);
+            this.set(string, string2);
         }
     }
 

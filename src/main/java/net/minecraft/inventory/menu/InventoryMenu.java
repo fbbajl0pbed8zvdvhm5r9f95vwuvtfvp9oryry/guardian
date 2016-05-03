@@ -301,10 +301,9 @@ public abstract class InventoryMenu {
             if (itemStack8 != null || itemStack9 != null) {
                 if (itemStack8 == null) {
                     if (inventorySlot5.canPickUp(playerEntity)) {
-                        ItemStack itemStack10 = itemStack9;
-                        playerInventory.setItem(j, itemStack10);
+                        playerInventory.setItem(j, itemStack9);
                         inventorySlot5.setItem(null);
-                        inventorySlot5.onItemRemoved(playerEntity, itemStack10);
+                        inventorySlot5.onItemRemoved(playerEntity, itemStack9);
                     }
                 } else if (itemStack9 == null) {
                     if (inventorySlot5.isItemAllowed(itemStack8)) {
@@ -335,9 +334,9 @@ public abstract class InventoryMenu {
             InventorySlot inventorySlot6 = this.slots.get(i);
             if (inventorySlot6 != null && inventorySlot6.hasItem()) {
                 if (inventorySlot6.getItem().size > 0) {
-                    ItemStack itemStack11 = inventorySlot6.getItem().copy();
-                    itemStack11.size = itemStack11.getMaxSize();
-                    playerInventory.setCursorItem(itemStack11);
+                    ItemStack itemStack10 = inventorySlot6.getItem().copy();
+                    itemStack10.size = itemStack10.getMaxSize();
+                    playerInventory.setCursorItem(itemStack10);
                 } else {
                     inventorySlot6.setItem(null);
                 }
@@ -345,33 +344,33 @@ public abstract class InventoryMenu {
         } else if (actionType == ActionType.THROW && playerInventory.getCursorItem() == null && i >= 0) {
             InventorySlot inventorySlot7 = this.slots.get(i);
             if (inventorySlot7 != null && inventorySlot7.hasItem() && inventorySlot7.canPickUp(playerEntity)) {
-                ItemStack itemStack12 = inventorySlot7.removeItem(j == 0 ? 1 : inventorySlot7.getItem().size);
-                inventorySlot7.onItemRemoved(playerEntity, itemStack12);
-                playerEntity.dropItem(itemStack12, true);
+                ItemStack itemStack11 = inventorySlot7.removeItem(j == 0 ? 1 : inventorySlot7.getItem().size);
+                inventorySlot7.onItemRemoved(playerEntity, itemStack11);
+                playerEntity.dropItem(itemStack11, true);
             }
         } else if (actionType == ActionType.PICKUP_ALL && i >= 0) {
             InventorySlot inventorySlot8 = this.slots.get(i);
-            ItemStack itemStack13 = playerInventory.getCursorItem();
-            if (itemStack13 != null && (inventorySlot8 == null || !inventorySlot8.hasItem() || !inventorySlot8.canPickUp(playerEntity))) {
+            ItemStack itemStack12 = playerInventory.getCursorItem();
+            if (itemStack12 != null && (inventorySlot8 == null || !inventorySlot8.hasItem() || !inventorySlot8.canPickUp(playerEntity))) {
                 int t = j == 0 ? 0 : this.slots.size() - 1;
                 int u = j == 0 ? 1 : -1;
 
                 for (int v = 0; v < 2; v++) {
-                    for (int w = t; w >= 0 && w < this.slots.size() && itemStack13.size < itemStack13.getMaxSize(); w += u) {
+                    for (int w = t; w >= 0 && w < this.slots.size() && itemStack12.size < itemStack12.getMaxSize(); w += u) {
                         InventorySlot inventorySlot9 = this.slots.get(w);
                         if (inventorySlot9.hasItem()
-                            && canClickDragInto(inventorySlot9, itemStack13, true)
+                            && canClickDragInto(inventorySlot9, itemStack12, true)
                             && inventorySlot9.canPickUp(playerEntity)
-                            && this.canRemoveForPickupAll(itemStack13, inventorySlot9)
+                            && this.canRemoveForPickupAll(itemStack12, inventorySlot9)
                             && (v != 0 || inventorySlot9.getItem().size != inventorySlot9.getItem().getMaxSize())) {
-                            int x = Math.min(itemStack13.getMaxSize() - itemStack13.size, inventorySlot9.getItem().size);
-                            ItemStack itemStack14 = inventorySlot9.removeItem(x);
-                            itemStack13.size += x;
-                            if (itemStack14.size <= 0) {
+                            int x = Math.min(itemStack12.getMaxSize() - itemStack12.size, inventorySlot9.getItem().size);
+                            ItemStack itemStack13 = inventorySlot9.removeItem(x);
+                            itemStack12.size += x;
+                            if (itemStack13.size <= 0) {
                                 inventorySlot9.setItem(null);
                             }
 
-                            inventorySlot9.onItemRemoved(playerEntity, itemStack14);
+                            inventorySlot9.onItemRemoved(playerEntity, itemStack13);
                         }
                     }
                 }
