@@ -31,7 +31,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.y = (int)(e * 8.0);
         this.z = (int)(f * 8.0);
         this.volume = g;
-        this.pitch = (int)(h * 63.5F);
+        this.pitch = (int)(h * 63.0F);
         h = MathHelper.clamp(h, 0.0F, 255.0F);
     }
 
@@ -89,7 +89,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Environment(EnvType.CLIENT)
     public float getPitch() {
-        return this.pitch / 63.5F;
+        return this.pitch / 63.0F;
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
