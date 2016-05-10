@@ -34,7 +34,7 @@ public class DirectConnectScreen extends Screen {
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
         this.serverField.setText(this.client.options.lastServer);
-        this.buttons.get(0).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
+        this.buttons.get(0).active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
     }
 
     @Override
@@ -59,7 +59,7 @@ public class DirectConnectScreen extends Screen {
     @Override
     protected void keyPressed(char id, int code) {
         if (this.serverField.keyPressed(id, code)) {
-            this.buttons.get(0).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
+            this.buttons.get(0).active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
         } else if (code == 28 || code == 156) {
             this.buttonClicked(this.buttons.get(0));
         }

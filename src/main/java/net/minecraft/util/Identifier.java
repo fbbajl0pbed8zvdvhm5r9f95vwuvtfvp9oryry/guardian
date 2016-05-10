@@ -1,7 +1,5 @@
 package net.minecraft.util;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -22,13 +20,12 @@ public class Identifier {
         this(0, method_10737(string));
     }
 
-    @Environment(EnvType.CLIENT)
     public Identifier(String string, String string2) {
         this(0, string, string2);
     }
 
     protected static String[] method_10737(String path) {
-        String[] strings = new String[]{null, path};
+        String[] strings = new String[]{"minecraft", path};
         int i = path.indexOf(58);
         if (i >= 0) {
             strings[1] = path.substring(i + 1, path.length());
@@ -44,7 +41,6 @@ public class Identifier {
         return this.path;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getNamespace() {
         return this.namespace;
     }

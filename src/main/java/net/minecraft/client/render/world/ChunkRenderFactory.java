@@ -4,11 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.world.BuiltChunk;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public interface ChunkRenderFactory {
-    BuiltChunk get(World world, WorldRenderer worldRenderer, BlockPos blockPos, int i);
+    BuiltChunk method_10175(World world, WorldRenderer worldRenderer, int i);
 }
 

@@ -1,6 +1,9 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfileRepository;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -10,11 +13,12 @@ import java.net.Proxy;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.command.CommandSource;
+import net.minecraft.datafixer.DataFixerUpper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.server.MinecraftServer;
@@ -23,6 +27,8 @@ import net.minecraft.server.command.Console;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
+import net.minecraft.util.UserCache;
+import net.minecraft.util.crash.CrashCallable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -39,6 +45,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<PendingServerCommand> commandQueue = Collections.synchronizedList(Lists.newArrayList());
     private QueryResponseHandler queryResponseHandler;
+    private final Console field_13846 = new Console(this);
     private RconServer rconServer;
     private AbstractPropertiesHandler abstractPropertiesHandler;
     private EulaReader eulaReader;
@@ -46,8 +53,15 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private LevelInfo.GameMode defaultGameMode;
     private boolean hasGui;
 
-    public MinecraftDedicatedServer(File file) {
-        super(file, Proxy.NO_PROXY, USER_CACHE_FILE);
+    public MinecraftDedicatedServer(
+        File file,
+        DataFixerUpper dataFixerUpper,
+        YggdrasilAuthenticationService yggdrasilAuthenticationService,
+        MinecraftSessionService minecraftSessionService,
+        GameProfileRepository gameProfileRepository,
+        UserCache userCache
+    ) {
+        super(file, Proxy.NO_PROXY, dataFixerUpper, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, userCache);
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
@@ -87,7 +101,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.8.8");
+        LOGGER.info("Starting minecraft server version 1.9.4");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -112,9 +126,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.setSpawnNpcs(this.abstractPropertiesHandler.getBooleanOrDefault("spawn-npcs", true));
         this.setPvpEnabled(this.abstractPropertiesHandler.getBooleanOrDefault("pvp", true));
         this.setFlightEnabled(this.abstractPropertiesHandler.getBooleanOrDefault("allow-flight", false));
-        this.setResourcePack(
-            this.abstractPropertiesHandler.getOrDefault("resource-pack", ""), this.abstractPropertiesHandler.getOrDefault("resource-pack-hash", "")
-        );
+        this.setResourcePack(this.abstractPropertiesHandler.getOrDefault("resource-pack", ""), this.method_12762());
         this.setMotd(this.abstractPropertiesHandler.getOrDefault("motd", "A Minecraft Server"));
         this.setForceGameMode(this.abstractPropertiesHandler.getBooleanOrDefault("force-gamemode", false));
         this.setPlayerIdleTimeout(this.abstractPropertiesHandler.getIntOrDefault("player-idle-timeout", 0));
@@ -129,7 +141,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.defaultGameMode = LevelInfo.getGameModeById(i);
         LOGGER.info("Default game type: " + this.defaultGameMode);
         InetAddress inetAddress = null;
-        if (this.getServerIp().length() > 0) {
+        if (!this.getServerIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getServerIp());
         }
 
@@ -139,7 +151,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         LOGGER.info("Generating keypair");
         this.setKeyPair(NetworkEncryptionUtils.generateServerKeyPair());
-        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().length() == 0 ? "*" : this.getServerIp()) + ":" + this.getServerPort());
+        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().isEmpty() ? "*" : this.getServerIp()) + ":" + this.getServerPort());
 
         try {
             this.getNetworkIo().bind(inetAddress, this.getServerPort());
@@ -177,7 +189,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         String string2 = this.abstractPropertiesHandler.getOrDefault("level-type", "DEFAULT");
         String string3 = this.abstractPropertiesHandler.getOrDefault("generator-settings", "");
         long m = new Random().nextLong();
-        if (string.length() > 0) {
+        if (!string.isEmpty()) {
             try {
                 long n = Long.parseLong(string);
                 if (n != 0L) {
@@ -202,6 +214,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
         this.abstractPropertiesHandler.set("max-build-height", this.getWorldHeight());
+        SkullBlockEntity.method_11666(this.getUserCache());
+        SkullBlockEntity.method_11665(this.getSessionService());
+        UserCache.setUseRemote(this.isOnlineMode());
         LOGGER.info("Preparing level \"" + this.getLevelName() + "\"");
         this.setupWorld(this.getLevelName(), this.getLevelName(), m, levelGeneratorType, string3);
         long o = System.nanoTime() - l;
@@ -227,6 +242,33 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
 
         return true;
+    }
+
+    public String method_12762() {
+        String string = "";
+        if (this.abstractPropertiesHandler.method_12760("resource-pack-hash") && !this.abstractPropertiesHandler.method_12760("resource-pack-sha1")) {
+            LOGGER.warn("ressource-pack-hash is depricated. Please use ressource-pack-sha1 instead.");
+            string = this.abstractPropertiesHandler.getOrDefault("resource-pack-hash", "");
+            string = this.abstractPropertiesHandler.getOrDefault("resource-pack-sha1", string);
+            this.abstractPropertiesHandler.method_12761("resource-pack-hash");
+        }
+
+        if (this.abstractPropertiesHandler.method_12760("resource-pack-hash") && this.abstractPropertiesHandler.method_12760("resource-pack-sha1")) {
+            LOGGER.warn("ressource-pack-hash is depricated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
+        }
+
+        string = this.abstractPropertiesHandler.getOrDefault("resource-pack-sha1", "");
+        if (!string.equals("") && !string.matches("^[a-f0-9]{40}$")) {
+            LOGGER.warn("Invalid sha1 for ressource-pack-sha1");
+        }
+
+        if (!this.abstractPropertiesHandler.getOrDefault("resource-pack", "").equals("") && string.equals("")) {
+            LOGGER.warn(
+                "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
+            );
+        }
+
+        return string;
     }
 
     @Override
@@ -262,13 +304,13 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public CrashReport populateCrashReport(CrashReport report) {
         report = super.populateCrashReport(report);
-        report.getSystemDetailsSection().add("Is Modded", new Callable<String>() {
+        report.getSystemDetailsSection().add("Is Modded", new CrashCallable<String>() {
             public String call() throws Exception {
                 String string = MinecraftDedicatedServer.this.getServerModName();
                 return !string.equals("vanilla") ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
             }
         });
-        report.getSystemDetailsSection().add("Type", new Callable<String>() {
+        report.getSystemDetailsSection().add("Type", new CrashCallable<String>() {
             public String call() throws Exception {
                 return "Dedicated Server (map_server.txt)";
             }
@@ -364,6 +406,21 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return file != null ? file.getAbsolutePath() : "No settings file";
     }
 
+    @Override
+    public String getHostname() {
+        return this.getServerIp();
+    }
+
+    @Override
+    public int getPort() {
+        return this.getServerPort();
+    }
+
+    @Override
+    public String getMotd() {
+        return this.getServerMotd();
+    }
+
     public void createGui() {
         DedicatedServerGui.create(this);
         this.hasGui = true;
@@ -391,7 +448,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean isSpawnProtected(World world, BlockPos pos, PlayerEntity player) {
-        if (world.dimension.getType() != 0) {
+        if (world.dimension.getDimensionType().getId() != 0) {
             return false;
         }
 
@@ -535,9 +592,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public String executeRconCommand(String name) {
-        Console.getInstance().destroy();
-        this.provider.execute(Console.getInstance(), name);
-        return Console.getInstance().getTextAsString();
+        this.field_13846.destroy();
+        this.provider.execute(this.field_13846, name);
+        return this.field_13846.getTextAsString();
     }
 }
 

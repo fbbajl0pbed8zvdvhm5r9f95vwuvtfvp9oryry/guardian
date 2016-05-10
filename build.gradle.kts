@@ -51,16 +51,16 @@ dependencies {
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.2.4")
-    implementation("com.mojang:authlib:1.5.21")
-    implementation("com.mojang:realms:1.7.39")
+    implementation("com.mojang:authlib:1.5.22")
+    implementation("com.mojang:realms:1.8.19")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")
     implementation("org.apache.httpcomponents:httpcore:4.3.2")
+    implementation("it.unimi.dsi:fastutil:7.0.12_mojang")
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
     implementation("net.java.jinput:jinput-platform:2.0.5")
-    implementation("tv.twitch:twitch:6.5")
 
     if (os_name != "osx") {
         implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
@@ -72,13 +72,5 @@ dependencies {
         implementation("org.lwjgl.lwjgl:lwjgl:2.9.2-nightly-20140822")
         implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.2-nightly-20140822")
         implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.2-nightly-20140822")
-    }
-
-    if (os_name != "linux") {
-        implementation("tv.twitch:twitch-platform:6.5")
-    }
-
-    if (os_name == "windows") {
-        implementation("tv.twitch:twitch-external-platform:4.5")
     }
 }

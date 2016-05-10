@@ -1,17 +1,19 @@
 package net.minecraft.block.entity;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 
 public class PistonBlockEntity extends BlockEntity implements Tickable {
     private BlockState pushedBlock;
@@ -20,7 +22,6 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
     private boolean source;
     private float progress;
     private float lastProgress;
-    private List<Entity> affectedEntities = Lists.newArrayList();
 
     public PistonBlockEntity() {
     }
@@ -54,6 +55,7 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
         return this.source;
     }
 
+    @Environment(EnvType.CLIENT)
     public float getAmountExtended(float progress) {
         if (progress > 1.0F) {
             progress = 1.0F;
@@ -62,60 +64,95 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
         return this.lastProgress + (this.progress - this.lastProgress) * progress;
     }
 
-    private void pushEntities(float progress, float distance) {
-        if (this.extending) {
-            progress = 1.0F - progress;
-        } else {
-            progress--;
-        }
-
-        Box box = Blocks.PISTON_EXTENSION.getCollisionBox(this.world, this.pos, this.pushedBlock, progress, this.direction);
-        if (box != null) {
-            List<Entity> list = this.world.getEntitiesIn(null, box);
-            if (!list.isEmpty()) {
-                this.affectedEntities.addAll(list);
-
-                for (Entity entity : this.affectedEntities) {
-                    if (this.pushedBlock.getBlock() == Blocks.SLIME_BLOCK && this.extending) {
-                        switch (this.direction.getAxis()) {
-                            case X:
-                                entity.velocityX = this.direction.getOffsetX();
-                                break;
-                            case Y:
-                                entity.velocityY = this.direction.getOffsetY();
-                                break;
-                            case Z:
-                                entity.velocityZ = this.direction.getOffsetZ();
-                        }
-                    } else {
-                        entity.move(distance * this.direction.getOffsetX(), distance * this.direction.getOffsetY(), distance * this.direction.getOffsetZ());
-                    }
-                }
-
-                this.affectedEntities.clear();
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public float getRenderOffsetX(float progress) {
-        return this.extending
-            ? (this.getAmountExtended(progress) - 1.0F) * this.direction.getOffsetX()
-            : (1.0F - this.getAmountExtended(progress)) * this.direction.getOffsetX();
+        return this.direction.getOffsetX() * this.method_11703(this.getAmountExtended(progress));
     }
 
     @Environment(EnvType.CLIENT)
     public float getRenderOffsetY(float progress) {
-        return this.extending
-            ? (this.getAmountExtended(progress) - 1.0F) * this.direction.getOffsetY()
-            : (1.0F - this.getAmountExtended(progress)) * this.direction.getOffsetY();
+        return this.direction.getOffsetY() * this.method_11703(this.getAmountExtended(progress));
     }
 
     @Environment(EnvType.CLIENT)
     public float getRenderOffsetZ(float progress) {
-        return this.extending
-            ? (this.getAmountExtended(progress) - 1.0F) * this.direction.getOffsetZ()
-            : (1.0F - this.getAmountExtended(progress)) * this.direction.getOffsetZ();
+        return this.direction.getOffsetZ() * this.method_11703(this.getAmountExtended(progress));
+    }
+
+    private float method_11703(float f) {
+        return this.extending ? f - 1.0F : 1.0F - f;
+    }
+
+    public Box method_11701(BlockView blockView, BlockPos blockPos) {
+        return this.method_11702(blockView, blockPos, this.progress).union(this.method_11702(blockView, blockPos, this.lastProgress));
+    }
+
+    public Box method_11702(BlockView blockView, BlockPos blockPos, float f) {
+        f = this.method_11703(f);
+        return this.pushedBlock
+            .getCollisionBox((BlockView)blockView, blockPos)
+            .offset(f * this.direction.getOffsetX(), f * this.direction.getOffsetY(), f * this.direction.getOffsetZ());
+    }
+
+    private void method_11704() {
+        Box box = this.method_11701(this.world, this.pos).offset(this.pos);
+        List<Entity> list = this.world.getEntitiesIn(null, box);
+        if (!list.isEmpty()) {
+            Direction direction = this.extending ? this.direction : this.direction.getOpposite();
+
+            for (int i = 0; i < list.size(); i++) {
+                Entity entity = list.get(i);
+                if (entity.getPistonBehavior() != PistonBehavior.IGNORE) {
+                    if (this.pushedBlock.getBlock() == Blocks.SLIME_BLOCK) {
+                        switch (direction.getAxis()) {
+                            case X:
+                                entity.velocityX = direction.getOffsetX();
+                                break;
+                            case Y:
+                                entity.velocityY = direction.getOffsetY();
+                                break;
+                            case Z:
+                                entity.velocityZ = direction.getOffsetZ();
+                        }
+                    }
+
+                    double d = 0.0;
+                    double e = 0.0;
+                    double f = 0.0;
+                    Box box2 = entity.getBoundingBox();
+                    switch (direction.getAxis()) {
+                        case X:
+                            if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                                d = box.maxX - box2.minX;
+                            } else {
+                                d = box2.maxX - box.minX;
+                            }
+
+                            d += 0.01;
+                            break;
+                        case Y:
+                            if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                                e = box.maxY - box2.minY;
+                            } else {
+                                e = box2.maxY - box.minY;
+                            }
+
+                            e += 0.01;
+                            break;
+                        case Z:
+                            if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                                f = box.maxZ - box2.minZ;
+                            } else {
+                                f = box2.maxZ - box.minZ;
+                            }
+
+                            f += 0.01;
+                    }
+
+                    entity.move(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
+                }
+            }
+        }
     }
 
     public void finish() {
@@ -134,7 +171,7 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
     public void tick() {
         this.lastProgress = this.progress;
         if (this.lastProgress >= 1.0F) {
-            this.pushEntities(1.0F, 0.25F);
+            this.method_11704();
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.PISTON_EXTENSION) {
@@ -147,9 +184,7 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
                 this.progress = 1.0F;
             }
 
-            if (this.extending) {
-                this.pushEntities(this.progress, this.progress - this.lastProgress + 0.0625F);
-            }
+            this.method_11704();
         }
     }
 
@@ -163,13 +198,14 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void toNbt(NbtCompound nbt) {
+    public NbtCompound toNbt(NbtCompound nbt) {
         super.toNbt(nbt);
         nbt.putInt("blockId", Block.getIdByBlock(this.pushedBlock.getBlock()));
         nbt.putInt("blockData", this.pushedBlock.getBlock().getData(this.pushedBlock));
         nbt.putInt("facing", this.direction.getId());
         nbt.putFloat("progress", this.lastProgress);
         nbt.putBoolean("extending", this.extending);
+        return nbt;
     }
 }
 

@@ -16,6 +16,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -49,7 +50,7 @@ public class PlayerSkinProvider {
         return this.loadSkin(profileTexture, type, null);
     }
 
-    public Identifier loadSkin(final MinecraftProfileTexture profileTexture, final Type type, final PlayerSkinProvider.class_1890 callback) {
+    public Identifier loadSkin(final MinecraftProfileTexture profileTexture, final Type type, @Nullable final PlayerSkinProvider.class_1890 callback) {
         final Identifier identifier = new Identifier("skins/" + profileTexture.getHash());
         Texture texture = this.field_8116.getTexture(identifier);
         if (texture != null) {

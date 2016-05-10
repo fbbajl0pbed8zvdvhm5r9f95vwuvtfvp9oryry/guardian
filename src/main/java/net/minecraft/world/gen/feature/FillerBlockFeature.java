@@ -1,56 +1,134 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EndCrystalEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FillerBlockFeature extends Feature {
-    private Block block;
+    private boolean field_12982 = false;
+    private FillerBlockFeature.class_2756 field_12983 = null;
+    private BlockPos field_12984;
 
-    public FillerBlockFeature(Block block) {
-        this.block = block;
+    public void method_11823(FillerBlockFeature.class_2756 lvt1) {
+        this.field_12983 = lvt1;
+    }
+
+    public void method_11825(boolean bl) {
+        this.field_12982 = bl;
     }
 
     @Override
     public boolean generate(World world, Random random, BlockPos blockPos) {
-        if (world.isAir(blockPos) && world.getBlockState(blockPos.down()).getBlock() == this.block) {
-            int i = random.nextInt(32) + 6;
-            int j = random.nextInt(4) + 1;
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
+        if (this.field_12983 == null) {
+            throw new IllegalStateException("Decoration requires priming with a spike");
+        }
 
-            for (int k = blockPos.getX() - j; k <= blockPos.getX() + j; k++) {
-                for (int l = blockPos.getZ() - j; l <= blockPos.getZ() + j; l++) {
-                    int m = k - blockPos.getX();
-                    int n = l - blockPos.getZ();
-                    if (m * m + n * n <= j * j + 1 && world.getBlockState(mutable.setPosition(k, blockPos.getY() - 1, l)).getBlock() != this.block) {
-                        return false;
+        int i = this.field_12983.method_11829();
+
+        for (BlockPos.Mutable mutable : BlockPos.mutableIterate(
+            new BlockPos(blockPos.getX() - i, 0, blockPos.getZ() - i),
+            new BlockPos(blockPos.getX() + i, this.field_12983.method_11830() + 10, blockPos.getZ() + i)
+        )) {
+            if (mutable.squaredDistanceTo(blockPos.getX(), mutable.getY(), blockPos.getZ()) <= i * i + 1 && mutable.getY() < this.field_12983.method_11830()) {
+                this.setBlockStateWithoutUpdatingNeighbors(world, mutable, Blocks.OBSIDIAN.getDefaultState());
+            } else if (mutable.getY() > 65) {
+                this.setBlockStateWithoutUpdatingNeighbors(world, mutable, Blocks.AIR.getDefaultState());
+            }
+        }
+
+        if (this.field_12983.method_11831()) {
+            for (int j = -2; j <= 2; j++) {
+                for (int k = -2; k <= 2; k++) {
+                    if (MathHelper.abs(j) == 2 || MathHelper.abs(k) == 2) {
+                        this.setBlockStateWithoutUpdatingNeighbors(
+                            world, new BlockPos(blockPos.getX() + j, this.field_12983.method_11830(), blockPos.getZ() + k), Blocks.IRON_BARS.getDefaultState()
+                        );
+                        this.setBlockStateWithoutUpdatingNeighbors(
+                            world,
+                            new BlockPos(blockPos.getX() + j, this.field_12983.method_11830() + 1, blockPos.getZ() + k),
+                            Blocks.IRON_BARS.getDefaultState()
+                        );
+                        this.setBlockStateWithoutUpdatingNeighbors(
+                            world,
+                            new BlockPos(blockPos.getX() + j, this.field_12983.method_11830() + 2, blockPos.getZ() + k),
+                            Blocks.IRON_BARS.getDefaultState()
+                        );
                     }
+
+                    this.setBlockStateWithoutUpdatingNeighbors(
+                        world, new BlockPos(blockPos.getX() + j, this.field_12983.method_11830() + 3, blockPos.getZ() + k), Blocks.IRON_BARS.getDefaultState()
+                    );
                 }
             }
+        }
 
-            for (int o = blockPos.getY(); o < blockPos.getY() + i && o < 256; o++) {
-                for (int p = blockPos.getX() - j; p <= blockPos.getX() + j; p++) {
-                    for (int q = blockPos.getZ() - j; q <= blockPos.getZ() + j; q++) {
-                        int r = p - blockPos.getX();
-                        int s = q - blockPos.getZ();
-                        if (r * r + s * s <= j * j + 1) {
-                            world.setBlockState(new BlockPos(p, o, q), Blocks.OBSIDIAN.getDefaultState(), 2);
-                        }
-                    }
-                }
-            }
+        EndCrystalEntity endCrystalEntity = new EndCrystalEntity(world);
+        endCrystalEntity.setBeamTarget(this.field_12984);
+        endCrystalEntity.setInvulnerable(this.field_12982);
+        endCrystalEntity.refreshPositionAndAngles(
+            blockPos.getX() + 0.5F, this.field_12983.method_11830() + 1, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F
+        );
+        world.spawnEntity(endCrystalEntity);
+        this.setBlockStateWithoutUpdatingNeighbors(
+            world, new BlockPos(blockPos.getX(), this.field_12983.method_11830(), blockPos.getZ()), Blocks.BEDROCK.getDefaultState()
+        );
+        return true;
+    }
 
-            Entity entity = new EndCrystalEntity(world);
-            entity.refreshPositionAndAngles(blockPos.getX() + 0.5F, blockPos.getY() + i, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F);
-            world.spawnEntity(entity);
-            world.setBlockState(blockPos.up(i), Blocks.BEDROCK.getDefaultState(), 2);
-            return true;
-        } else {
-            return false;
+    public void method_11824(@Nullable BlockPos blockPos) {
+        this.field_12984 = blockPos;
+    }
+
+    public static class class_2756 {
+        private final int field_12985;
+        private final int field_12986;
+        private final int field_12987;
+        private final int field_12988;
+        private final boolean field_12989;
+        private final Box field_12990;
+
+        public class_2756(int i, int j, int k, int l, boolean bl) {
+            this.field_12985 = i;
+            this.field_12986 = j;
+            this.field_12987 = k;
+            this.field_12988 = l;
+            this.field_12989 = bl;
+            this.field_12990 = new Box(i - k, 0.0, j - k, i + k, 256.0, j + k);
+        }
+
+        public boolean method_11827(BlockPos blockPos) {
+            int i = this.field_12985 - this.field_12987;
+            int j = this.field_12986 - this.field_12987;
+            return blockPos.getX() == (i & -16) && blockPos.getZ() == (j & -16);
+        }
+
+        public int method_11826() {
+            return this.field_12985;
+        }
+
+        public int method_11828() {
+            return this.field_12986;
+        }
+
+        public int method_11829() {
+            return this.field_12987;
+        }
+
+        public int method_11830() {
+            return this.field_12988;
+        }
+
+        public boolean method_11831() {
+            return this.field_12989;
+        }
+
+        public Box method_11832() {
+            return this.field_12990;
         }
     }
 }

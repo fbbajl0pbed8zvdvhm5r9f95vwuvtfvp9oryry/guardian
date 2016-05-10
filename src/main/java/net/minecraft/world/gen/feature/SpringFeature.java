@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
@@ -24,7 +25,8 @@ public class SpringFeature extends Feature {
             return false;
         }
 
-        if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.STONE) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getMaterial() != Material.AIR && blockState.getBlock() != Blocks.STONE) {
             return false;
         }
 
@@ -63,8 +65,9 @@ public class SpringFeature extends Feature {
         }
 
         if (i == 3 && j == 1) {
-            world.setBlockState(blockPos, this.block.getDefaultState(), 2);
-            world.scheduleTick(this.block, blockPos, random);
+            BlockState blockState2 = this.block.getDefaultState();
+            world.setBlockState(blockPos, blockState2, 2);
+            world.method_11482(blockPos, blockState2, random);
         }
 
         return true;

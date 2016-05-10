@@ -1,0 +1,57 @@
+package net.minecraft.world.chunk.palette;
+
+import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.Validate;
+
+public class PaletteData {
+    private final long[] blockStateIds;
+    private final int bitsPerBlock;
+    private final long paletteSize;
+    private final int maxBlockAmount;
+
+    public PaletteData(int i, int j) {
+        Validate.inclusiveBetween(1L, 32L, i);
+        this.maxBlockAmount = j;
+        this.bitsPerBlock = i;
+        this.paletteSize = (1L << i) - 1L;
+        this.blockStateIds = new long[MathHelper.roundUp(j * i, 64) / 64];
+    }
+
+    public void set(int position, int blockStateId) {
+        Validate.inclusiveBetween(0L, this.maxBlockAmount - 1, position);
+        Validate.inclusiveBetween(0L, this.paletteSize, blockStateId);
+        int i = position * this.bitsPerBlock;
+        int j = i / 64;
+        int k = ((position + 1) * this.bitsPerBlock - 1) / 64;
+        int l = i % 64;
+        this.blockStateIds[j] = this.blockStateIds[j] & ~(this.paletteSize << l) | (blockStateId & this.paletteSize) << l;
+        if (j != k) {
+            int m = 64 - l;
+            int n = this.bitsPerBlock - m;
+            this.blockStateIds[k] = this.blockStateIds[k] >>> n << n | (blockStateId & this.paletteSize) >> m;
+        }
+    }
+
+    public int get(int position) {
+        Validate.inclusiveBetween(0L, this.maxBlockAmount - 1, position);
+        int i = position * this.bitsPerBlock;
+        int j = i / 64;
+        int k = ((position + 1) * this.bitsPerBlock - 1) / 64;
+        int l = i % 64;
+        if (j == k) {
+            return (int)(this.blockStateIds[j] >>> l & this.paletteSize);
+        }
+
+        int m = 64 - l;
+        return (int)((this.blockStateIds[j] >>> l | this.blockStateIds[k] << m) & this.paletteSize);
+    }
+
+    public long[] getBlockStateIds() {
+        return this.blockStateIds;
+    }
+
+    public int getMaxBlockAmount() {
+        return this.maxBlockAmount;
+    }
+}
+

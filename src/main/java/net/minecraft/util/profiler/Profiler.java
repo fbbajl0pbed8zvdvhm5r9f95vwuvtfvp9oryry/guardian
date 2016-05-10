@@ -58,7 +58,7 @@ public class Profiler {
 
     public List<Profiler.Section> getData(String location) {
         if (!this.enabled) {
-            return null;
+            return Collections.emptyList();
         }
 
         String string = location;

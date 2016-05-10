@@ -3,12 +3,13 @@ package net.minecraft.client.texture;
 import com.google.common.collect.Lists;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -26,20 +27,26 @@ public class LayeredTexture extends AbstractTexture {
         this.clearGlId();
         BufferedImage bufferedImage = null;
 
-        try {
-            for (String string : this.locations) {
+        for (String string : this.locations) {
+            Resource resource = null;
+
+            try {
                 if (string != null) {
-                    InputStream inputStream = manager.getResource(new Identifier(string)).getInputStream();
-                    BufferedImage bufferedImage2 = TextureUtil.create(inputStream);
+                    resource = manager.getResource(new Identifier(string));
+                    BufferedImage bufferedImage2 = TextureUtil.create(resource.getInputStream());
                     if (bufferedImage == null) {
                         bufferedImage = new BufferedImage(bufferedImage2.getWidth(), bufferedImage2.getHeight(), 2);
                     }
 
                     bufferedImage.getGraphics().drawImage(bufferedImage2, 0, 0, null);
                 }
+                continue;
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't load layered image", iOException);
+            } finally {
+                IOUtils.closeQuietly(resource);
             }
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't load layered image", iOException);
+
             return;
         }
 

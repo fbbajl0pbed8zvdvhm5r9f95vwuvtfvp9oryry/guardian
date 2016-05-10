@@ -5,6 +5,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -47,10 +48,6 @@ public class Session {
         }
     }
 
-    public Session.AccountType getAccountType() {
-        return this.accountType;
-    }
-
     @Environment(EnvType.CLIENT)
     public enum AccountType {
         LEGACY("legacy"),
@@ -63,6 +60,7 @@ public class Session {
             this.name = string;
         }
 
+        @Nullable
         public static Session.AccountType byName(String string) {
             return BY_NAME.get(string.toLowerCase());
         }

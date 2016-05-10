@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -12,6 +13,7 @@ public class TemporaryStateManager extends PersistentStateManager {
         super(null);
     }
 
+    @Nullable
     @Override
     public PersistentState getOrCreate(Class<? extends PersistentState> clazz, String name) {
         return this.stateMap.get(name);

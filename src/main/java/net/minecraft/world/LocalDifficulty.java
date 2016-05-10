@@ -1,9 +1,9 @@
 package net.minecraft.world;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.concurrent.Immutable;
 import net.minecraft.util.math.MathHelper;
 
+@Immutable
 public class LocalDifficulty {
     private final Difficulty difficulty;
     private final float localDifficulty;
@@ -13,7 +13,6 @@ public class LocalDifficulty {
         this.localDifficulty = this.calculateLocalDifficulty(difficulty, l, m, f);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getLocalDifficulty() {
         return this.localDifficulty;
     }

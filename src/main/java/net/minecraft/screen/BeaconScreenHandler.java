@@ -1,5 +1,6 @@
 package net.minecraft.screen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerEntity;
@@ -61,6 +62,7 @@ public class BeaconScreenHandler extends ScreenHandler {
         return this.paymentInventory.canPlayerUseInv(player);
     }
 
+    @Nullable
     @Override
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = null;
@@ -112,7 +114,7 @@ public class BeaconScreenHandler extends ScreenHandler {
         }
 
         @Override
-        public boolean canInsert(ItemStack stack) {
+        public boolean canInsert(@Nullable ItemStack stack) {
             return stack == null
                 ? false
                 : stack.getItem() == Items.EMERALD

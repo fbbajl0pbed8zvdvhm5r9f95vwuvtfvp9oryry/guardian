@@ -6,6 +6,7 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.List;
 import java.util.concurrent.CancellationException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -13,6 +14,9 @@ import net.minecraft.client.render.BlockBufferBuilderStorage;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -21,23 +25,24 @@ public class ChunkRenderThread implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final net.minecraft.client.render.chunk.ChunkBuilder chunkBuilder;
     private final BlockBufferBuilderStorage buffers;
+    private boolean field_13614 = true;
 
     public ChunkRenderThread(net.minecraft.client.render.chunk.ChunkBuilder chunkBuilder) {
         this(chunkBuilder, null);
     }
 
-    public ChunkRenderThread(net.minecraft.client.render.chunk.ChunkBuilder chunkBuilder, BlockBufferBuilderStorage blockBufferBuilderStorage) {
+    public ChunkRenderThread(net.minecraft.client.render.chunk.ChunkBuilder chunkBuilder, @Nullable BlockBufferBuilderStorage blockBufferBuilderStorage) {
         this.chunkBuilder = chunkBuilder;
         this.buffers = blockBufferBuilderStorage;
     }
 
     @Override
     public void run() {
-        while (true) {
+        while (this.field_13614) {
             try {
                 this.method_10137(this.chunkBuilder.takeRebuildQueue());
             } catch (InterruptedException interruptedException) {
-                LOGGER.debug("Stopping due to interrupt");
+                LOGGER.debug("Stopping chunk worker due to interrupt");
                 return;
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Batching chunks");
@@ -57,6 +62,22 @@ public class ChunkRenderThread implements Runnable {
                 }
 
                 return;
+            }
+
+            BlockPos blockPos = new BlockPos(MinecraftClient.getInstance().player);
+            BlockPos blockPos2 = chunkBuilder.getBuiltChunk().getPos();
+            int i = 16;
+            int j = 8;
+            int k = 24;
+            if (blockPos2.add(8, 8, 8).getSquaredDistance(blockPos) > 576.0) {
+                World world = chunkBuilder.getBuiltChunk().getWorld();
+                BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos2);
+                if (!this.method_12426(mutable.set(blockPos2).move(Direction.WEST, 16), world)
+                    || !this.method_12426(mutable.set(blockPos2).move(Direction.NORTH, 16), world)
+                    || !this.method_12426(mutable.set(blockPos2).move(Direction.EAST, 16), world)
+                    || !this.method_12426(mutable.set(blockPos2).move(Direction.SOUTH, 16), world)) {
+                    return;
+                }
             }
 
             chunkBuilder.setRenderStatus(ChunkBuilder.RenderStatus.COMPILING);
@@ -103,18 +124,25 @@ public class ChunkRenderThread implements Runnable {
                     if (chunkAssemblyHelper.isUnused(renderLayer)) {
                         list.add(
                             this.chunkBuilder
-                                .upload(renderLayer, chunkBuilder.getRenderLaterBuffers().get(renderLayer), chunkBuilder.getBuiltChunk(), chunkAssemblyHelper)
+                                .method_12419(
+                                    renderLayer,
+                                    chunkBuilder.getRenderLaterBuffers().get(renderLayer),
+                                    chunkBuilder.getBuiltChunk(),
+                                    chunkAssemblyHelper,
+                                    chunkBuilder.method_12418()
+                                )
                         );
                     }
                 }
             } else if (functionType == ChunkBuilder.FunctionType.RESORT_TRANSPARENCY) {
                 list.add(
                     this.chunkBuilder
-                        .upload(
+                        .method_12419(
                             RenderLayer.TRANSLUCENT,
                             chunkBuilder.getRenderLaterBuffers().get(RenderLayer.TRANSLUCENT),
                             chunkBuilder.getBuiltChunk(),
-                            chunkAssemblyHelper
+                            chunkAssemblyHelper,
+                            chunkBuilder.method_12418()
                         )
                 );
             }
@@ -129,7 +157,7 @@ public class ChunkRenderThread implements Runnable {
             Futures.addCallback(
                 listenableFuture,
                 new FutureCallback<List<Object>>() {
-                    public void onSuccess(List<Object> list) {
+                    public void onSuccess(@Nullable List<Object> list) {
                         ChunkRenderThread.this.method_10140(chunkBuilder);
                         chunkBuilder.getLock().lock();
 
@@ -166,6 +194,10 @@ public class ChunkRenderThread implements Runnable {
         }
     }
 
+    private boolean method_12426(BlockPos blockPos, World world) {
+        return !world.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4).isEmpty();
+    }
+
     private BlockBufferBuilderStorage method_10139() throws InterruptedException {
         return this.buffers != null ? this.buffers : this.chunkBuilder.takeBuffer();
     }
@@ -174,6 +206,10 @@ public class ChunkRenderThread implements Runnable {
         if (this.buffers == null) {
             this.chunkBuilder.addThreadBuffer(chunkBuilder.getRenderLaterBuffers());
         }
+    }
+
+    public void method_12425() {
+        this.field_13614 = false;
     }
 }
 

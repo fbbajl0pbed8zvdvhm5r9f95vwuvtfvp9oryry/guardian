@@ -28,11 +28,13 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     private String customName;
 
     @Override
-    public void toNbt(NbtCompound nbt) {
+    public NbtCompound toNbt(NbtCompound nbt) {
         super.toNbt(nbt);
         if (this.hasCustomName()) {
             nbt.putString("CustomName", this.customName);
         }
+
+        return nbt;
     }
 
     @Override
@@ -47,7 +49,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     public void tick() {
         this.pageTurningSpeed = this.nextPageTurningSpeed;
         this.openBookAnglePrev = this.openBookAngle;
-        PlayerEntity playerEntity = this.world.getClosestPlayer(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0);
+        PlayerEntity playerEntity = this.world.method_11478(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0, false);
         if (playerEntity != null) {
             double d = playerEntity.x - (this.pos.getX() + 0.5F);
             double e = playerEntity.z - (this.pos.getZ() + 0.5F);
@@ -109,7 +111,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && this.customName.length() > 0;
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     public void setCustomName(String customName) {

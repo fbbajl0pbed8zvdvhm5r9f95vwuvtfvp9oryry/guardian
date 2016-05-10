@@ -5,9 +5,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -34,32 +39,82 @@ public class StoneSlabItem extends BlockItem {
     }
 
     @Override
-    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
-        if (itemStack.count == 0) {
-            return false;
-        }
+    public ActionResult method_3355(
+        ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Hand hand, Direction direction, float f, float g, float h
+    ) {
+        if (itemStack.count != 0 && playerEntity.canModify(blockPos.offset(direction), direction, itemStack)) {
+            Comparable<?> comparable = this.singleSlab.method_11615(itemStack);
+            BlockState blockState = world.getBlockState(blockPos);
+            if (blockState.getBlock() == this.singleSlab) {
+                Property<?> property = this.singleSlab.getSlabProperty();
+                Comparable<?> comparable2 = blockState.get((Property<Comparable<?>>)property);
+                SlabBlock.SlabType slabType = blockState.get(SlabBlock.HALF);
+                if ((direction == Direction.UP && slabType == SlabBlock.SlabType.BOTTOM || direction == Direction.DOWN && slabType == SlabBlock.SlabType.TOP)
+                    && comparable2 == comparable) {
+                    BlockState blockState2 = this.method_11403(property, comparable2);
+                    Box box = blockState2.getCollisionBox(world, blockPos);
+                    if (box != Block.EMPTY_BOX && world.hasEntityIn(box.offset(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
+                        BlockSoundGroup blockSoundGroup = this.doubleSlab.getSoundGroup();
+                        world.method_11486(
+                            playerEntity,
+                            blockPos,
+                            blockSoundGroup.method_4194(),
+                            SoundCategory.BLOCKS,
+                            (blockSoundGroup.getVolume() + 1.0F) / 2.0F,
+                            blockSoundGroup.getPitch() * 0.8F
+                        );
+                        itemStack.count--;
+                    }
 
-        if (!player.canModify(pos.offset(direction), direction, itemStack)) {
-            return false;
-        }
+                    return ActionResult.SUCCESS;
+                }
+            }
 
-        Object object = this.singleSlab.getSlabType(itemStack);
+            return this.method_11404(playerEntity, itemStack, world, blockPos.offset(direction), comparable)
+                ? ActionResult.SUCCESS
+                : super.method_3355(itemStack, playerEntity, world, blockPos, hand, direction, f, g, h);
+        } else {
+            return ActionResult.FAIL;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean canPlaceItemBlock(World world, BlockPos pos, Direction dir, PlayerEntity player, ItemStack stack) {
+        BlockPos blockPos = pos;
+        Property<?> property = this.singleSlab.getSlabProperty();
+        Comparable<?> comparable = this.singleSlab.method_11615(stack);
         BlockState blockState = world.getBlockState(pos);
         if (blockState.getBlock() == this.singleSlab) {
-            Property property = this.singleSlab.getSlabProperty();
-            Comparable comparable = blockState.get(property);
-            SlabBlock.SlabType slabType = blockState.get(SlabBlock.HALF);
-            if ((direction == Direction.UP && slabType == SlabBlock.SlabType.BOTTOM || direction == Direction.DOWN && slabType == SlabBlock.SlabType.TOP)
-                && comparable == object) {
-                BlockState blockState2 = this.doubleSlab.getDefaultState().with(property, comparable);
-                if (world.hasEntityIn(this.doubleSlab.getCollisionBox(world, pos, blockState2)) && world.setBlockState(pos, blockState2, 3)) {
-                    world.playSound(
-                        pos.getX() + 0.5F,
-                        pos.getY() + 0.5F,
-                        pos.getZ() + 0.5F,
-                        this.doubleSlab.sound.getSound(),
-                        (this.doubleSlab.sound.getVolume() + 1.0F) / 2.0F,
-                        this.doubleSlab.sound.getPitch() * 0.8F
+            boolean bl = blockState.get(SlabBlock.HALF) == SlabBlock.SlabType.TOP;
+            if ((dir == Direction.UP && !bl || dir == Direction.DOWN && bl) && comparable == blockState.get(property)) {
+                return true;
+            }
+        }
+
+        pos = pos.offset(dir);
+        BlockState blockState2 = world.getBlockState(pos);
+        return blockState2.getBlock() == this.singleSlab && comparable == blockState2.get(property)
+            ? true
+            : super.canPlaceItemBlock(world, blockPos, dir, player, stack);
+    }
+
+    private boolean method_11404(PlayerEntity playerEntity, ItemStack itemStack, World world, BlockPos blockPos, Object object) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() == this.singleSlab) {
+            Comparable<?> comparable = blockState.get((Property<Comparable<?>>)this.singleSlab.getSlabProperty());
+            if (comparable == object) {
+                BlockState blockState2 = this.method_11403(this.singleSlab.getSlabProperty(), comparable);
+                Box box = blockState2.getCollisionBox(world, blockPos);
+                if (box != Block.EMPTY_BOX && world.hasEntityIn(box.offset(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
+                    BlockSoundGroup blockSoundGroup = this.doubleSlab.getSoundGroup();
+                    world.method_11486(
+                        playerEntity,
+                        blockPos,
+                        blockSoundGroup.method_4194(),
+                        SoundCategory.BLOCKS,
+                        (blockSoundGroup.getVolume() + 1.0F) / 2.0F,
+                        blockSoundGroup.getPitch() * 0.8F
                     );
                     itemStack.count--;
                 }
@@ -68,55 +123,11 @@ public class StoneSlabItem extends BlockItem {
             }
         }
 
-        return this.doubleSlab(itemStack, world, pos.offset(direction), object)
-            ? true
-            : super.use(itemStack, player, world, pos, direction, facingX, facingY, facingZ);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean canPlaceItemBlock(World world, BlockPos pos, Direction dir, PlayerEntity player, ItemStack stack) {
-        BlockPos blockPos = pos;
-        Property property = this.singleSlab.getSlabProperty();
-        Object object = this.singleSlab.getSlabType(stack);
-        BlockState blockState = world.getBlockState(pos);
-        if (blockState.getBlock() == this.singleSlab) {
-            boolean bl = blockState.get(SlabBlock.HALF) == SlabBlock.SlabType.TOP;
-            if ((dir == Direction.UP && !bl || dir == Direction.DOWN && bl) && object == blockState.get(property)) {
-                return true;
-            }
-        }
-
-        pos = pos.offset(dir);
-        BlockState blockState2 = world.getBlockState(pos);
-        return blockState2.getBlock() == this.singleSlab && object == blockState2.get(property)
-            ? true
-            : super.canPlaceItemBlock(world, blockPos, dir, player, stack);
-    }
-
-    private boolean doubleSlab(ItemStack stack, World world, BlockPos pos, Object slabProperty) {
-        BlockState blockState = world.getBlockState(pos);
-        if (blockState.getBlock() == this.singleSlab) {
-            Comparable comparable = blockState.get((Property<Comparable>)this.singleSlab.getSlabProperty());
-            if (comparable == slabProperty) {
-                BlockState blockState2 = this.doubleSlab.getDefaultState().with(this.singleSlab.getSlabProperty(), comparable);
-                if (world.hasEntityIn(this.doubleSlab.getCollisionBox(world, pos, blockState2)) && world.setBlockState(pos, blockState2, 3)) {
-                    world.playSound(
-                        pos.getX() + 0.5F,
-                        pos.getY() + 0.5F,
-                        pos.getZ() + 0.5F,
-                        this.doubleSlab.sound.getSound(),
-                        (this.doubleSlab.sound.getVolume() + 1.0F) / 2.0F,
-                        this.doubleSlab.sound.getPitch() * 0.8F
-                    );
-                    stack.count--;
-                }
-
-                return true;
-            }
-        }
-
         return false;
+    }
+
+    protected <T extends Comparable<T>> BlockState method_11403(Property<T> property, Comparable<?> comparable) {
+        return this.doubleSlab.getDefaultState().with(property, comparable);
     }
 }
 

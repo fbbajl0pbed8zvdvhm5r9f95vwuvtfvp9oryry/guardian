@@ -10,14 +10,13 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.entity.feature.DragonEyesFeatureRenderer;
 import net.minecraft.client.render.entity.feature.EnderDragonDeathFeature;
 import net.minecraft.client.render.entity.model.EnderDragonModel;
-import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonEntityRenderer extends MobEntityRenderer<EnderDragonEntity> {
-    private static final Identifier CRYSTAL_BEAM_TEXTURE = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
+    public static final Identifier CRYSTAL_BEAM_TEXTURE = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
     private static final Identifier EXPLOSION_TEXTURE = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_TEXTURE = new Identifier("textures/entity/enderdragon/dragon.png");
     protected EnderDragonModel dragonModel = (EnderDragonModel)this.model;
@@ -63,7 +62,7 @@ public class EnderDragonEntityRenderer extends MobEntityRenderer<EnderDragonEnti
             GlStateManager.depthFunc(514);
             GlStateManager.disableTexture();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(770, 771);
+            GlStateManager.method_12287(GlStateManager.class_2870.SRC_ALPHA, GlStateManager.class_2866.ONE_MINUS_SRC_ALPHA);
             GlStateManager.color(1.0F, 0.0F, 0.0F, 0.5F);
             this.model.render(enderDragonEntity, f, g, h, i, j, k);
             GlStateManager.enableTexture();
@@ -73,43 +72,53 @@ public class EnderDragonEntityRenderer extends MobEntityRenderer<EnderDragonEnti
     }
 
     public void render(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, float h) {
-        BossBar.update(enderDragonEntity, false);
         super.render(enderDragonEntity, d, e, f, g, h);
         if (enderDragonEntity.connectedCrystal != null) {
-            this.method_10194(enderDragonEntity, d, e, f, h);
+            this.bindTexture(CRYSTAL_BEAM_TEXTURE);
+            float i = MathHelper.sin((enderDragonEntity.connectedCrystal.ticksAlive + h) * 0.2F) / 2.0F + 0.5F;
+            i = (i * i + i) * 0.2F;
+            method_12445(
+                d,
+                e,
+                f,
+                h,
+                enderDragonEntity.x + (enderDragonEntity.prevX - enderDragonEntity.x) * (1.0F - h),
+                enderDragonEntity.y + (enderDragonEntity.prevY - enderDragonEntity.y) * (1.0F - h),
+                enderDragonEntity.z + (enderDragonEntity.prevZ - enderDragonEntity.z) * (1.0F - h),
+                enderDragonEntity.ticksAlive,
+                enderDragonEntity.connectedCrystal.x,
+                i + enderDragonEntity.connectedCrystal.y,
+                enderDragonEntity.connectedCrystal.z
+            );
         }
     }
 
-    protected void method_10194(EnderDragonEntity dragon, double d, double e, double f, float g) {
-        float h = dragon.connectedCrystal.endCrystalAge + g;
-        float i = MathHelper.sin(h * 0.2F) / 2.0F + 0.5F;
-        i = (i * i + i) * 0.2F;
-        float j = (float)(dragon.connectedCrystal.x - dragon.x - (dragon.prevX - dragon.x) * (1.0F - g));
-        float k = (float)(i + dragon.connectedCrystal.y - 1.0 - dragon.y - (dragon.prevY - dragon.y) * (1.0F - g));
-        float l = (float)(dragon.connectedCrystal.z - dragon.z - (dragon.prevZ - dragon.z) * (1.0F - g));
-        float m = MathHelper.sqrt(j * j + l * l);
-        float n = MathHelper.sqrt(j * j + k * k + l * l);
+    public static void method_12445(double d, double e, double f, float g, double h, double i, double j, int k, double l, double m, double n) {
+        float o = (float)(l - h);
+        float p = (float)(m - 1.0 - i);
+        float q = (float)(n - j);
+        float r = MathHelper.sqrt(o * o + q * q);
+        float s = MathHelper.sqrt(o * o + p * p + q * q);
         GlStateManager.pushMatrix();
         GlStateManager.translate((float)d, (float)e + 2.0F, (float)f);
-        GlStateManager.rotate((float)(-Math.atan2(l, j)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate((float)(-Math.atan2(m, k)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate((float)(-Math.atan2(q, o)) * (180.0F / (float)Math.PI) - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate((float)(-Math.atan2(r, p)) * (180.0F / (float)Math.PI) - 90.0F, 1.0F, 0.0F, 0.0F);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         DiffuseLighting.disable();
         GlStateManager.disableCull();
-        this.bindTexture(CRYSTAL_BEAM_TEXTURE);
         GlStateManager.shadeModel(7425);
-        float o = 0.0F - (dragon.ticksAlive + g) * 0.01F;
-        float p = MathHelper.sqrt(j * j + k * k + l * l) / 32.0F - (dragon.ticksAlive + g) * 0.01F;
+        float t = 0.0F - (k + g) * 0.01F;
+        float u = MathHelper.sqrt(o * o + p * p + q * q) / 32.0F - (k + g) * 0.01F;
         bufferBuilder.begin(5, VertexFormats.POSITION_TEXTURE_COLOR);
-        int q = 8;
+        int v = 8;
 
-        for (int r = 0; r <= 8; r++) {
-            float s = MathHelper.sin(r % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
-            float t = MathHelper.cos(r % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
-            float u = r % 8 * 1.0F / 8.0F;
-            bufferBuilder.vertex(s * 0.2F, t * 0.2F, 0.0).texture(u, p).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(s, t, n).texture(u, o).color(255, 255, 255, 255).next();
+        for (int w = 0; w <= 8; w++) {
+            float x = MathHelper.sin(w % 8 * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+            float y = MathHelper.cos(w % 8 * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+            float z = w % 8 / 8.0F;
+            bufferBuilder.vertex(x * 0.2F, y * 0.2F, 0.0).texture(z, t).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(x, y, s).texture(z, u).color(255, 255, 255, 255).next();
         }
 
         tessellator.draw();

@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.world.ChunkRenderFactory;
@@ -33,8 +34,8 @@ public class BuiltChunkStorage {
             for (int l = 0; l < this.sizeY; l++) {
                 for (int m = 0; m < this.sizeZ; m++) {
                     int n = (m * this.sizeY + l) * this.sizeX + k;
-                    BlockPos blockPos = new BlockPos(k * 16, l * 16, m * 16);
-                    this.chunks[n] = chunks.get(this.world, this.worldRenderer, blockPos, j++);
+                    this.chunks[n] = chunks.method_10175(this.world, this.worldRenderer, j++);
+                    this.chunks[n].method_12427(k * 16, l * 16, m * 16);
                 }
             }
         }
@@ -67,10 +68,7 @@ public class BuiltChunkStorage {
                 for (int p = 0; p < this.sizeY; p++) {
                     int q = p * 16;
                     BuiltChunk builtChunk = this.chunks[(n * this.sizeY + p) * this.sizeX + l];
-                    BlockPos blockPos = new BlockPos(m, q, o);
-                    if (!blockPos.equals(builtChunk.getPos())) {
-                        builtChunk.method_10160(blockPos);
-                    }
+                    builtChunk.method_12427(m, q, o);
                 }
             }
         }
@@ -86,40 +84,41 @@ public class BuiltChunkStorage {
         return l - m / j * j;
     }
 
-    public void scheduleRebuild(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        int i = MathHelper.floorDiv(minX, 16);
-        int j = MathHelper.floorDiv(minY, 16);
-        int k = MathHelper.floorDiv(minZ, 16);
-        int l = MathHelper.floorDiv(maxX, 16);
-        int m = MathHelper.floorDiv(maxY, 16);
-        int n = MathHelper.floorDiv(maxZ, 16);
+    public void method_9935(int i, int j, int k, int l, int m, int n, boolean bl) {
+        int o = MathHelper.floorDiv(i, 16);
+        int p = MathHelper.floorDiv(j, 16);
+        int q = MathHelper.floorDiv(k, 16);
+        int r = MathHelper.floorDiv(l, 16);
+        int s = MathHelper.floorDiv(m, 16);
+        int t = MathHelper.floorDiv(n, 16);
 
-        for (int o = i; o <= l; o++) {
-            int p = o % this.sizeX;
-            if (p < 0) {
-                p += this.sizeX;
+        for (int u = o; u <= r; u++) {
+            int v = u % this.sizeX;
+            if (v < 0) {
+                v += this.sizeX;
             }
 
-            for (int q = j; q <= m; q++) {
-                int r = q % this.sizeY;
-                if (r < 0) {
-                    r += this.sizeY;
+            for (int w = p; w <= s; w++) {
+                int x = w % this.sizeY;
+                if (x < 0) {
+                    x += this.sizeY;
                 }
 
-                for (int s = k; s <= n; s++) {
-                    int t = s % this.sizeZ;
-                    if (t < 0) {
-                        t += this.sizeZ;
+                for (int y = q; y <= t; y++) {
+                    int z = y % this.sizeZ;
+                    if (z < 0) {
+                        z += this.sizeZ;
                     }
 
-                    int u = (t * this.sizeY + r) * this.sizeX + p;
-                    BuiltChunk builtChunk = this.chunks[u];
-                    builtChunk.method_10162(true);
+                    int ab = (z * this.sizeY + x) * this.sizeX + v;
+                    BuiltChunk builtChunk = this.chunks[ab];
+                    builtChunk.method_10162(bl);
                 }
             }
         }
     }
 
+    @Nullable
     protected BuiltChunk getRenderedChunk(BlockPos pos) {
         int i = MathHelper.floorDiv(pos.getX(), 16);
         int j = MathHelper.floorDiv(pos.getY(), 16);

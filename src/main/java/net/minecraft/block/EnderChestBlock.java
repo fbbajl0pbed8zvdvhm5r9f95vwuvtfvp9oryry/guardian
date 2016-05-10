@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -16,35 +17,46 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.BlockMirror;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class EnderChestBlock extends BlockWithEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.DIRECTION;
+    protected static final Box field_12662 = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
 
     protected EnderChestBlock() {
         super(Material.STONE);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
         this.setItemGroup(ItemGroup.DECORATIONS);
-        this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
 
     @Override
-    public boolean hasTransparency() {
+    public Box getCollisionBox(BlockState state, BlockView view, BlockPos pos) {
+        return field_12662;
+    }
+
+    @Override
+    public boolean isFullBoundsCubeForCulling(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean renderAsNormalBlock() {
+    public boolean method_11562(BlockState state) {
         return false;
     }
 
     @Override
-    public int getBlockType() {
-        return 2;
+    public BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.OBSIDIAN);
@@ -71,14 +83,25 @@ public class EnderChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
-        EnderChestInventory enderChestInventory = player.getEnderChestInventory();
-        BlockEntity blockEntity = world.getBlockEntity(pos);
+    public boolean method_421(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        Hand hand,
+        @Nullable ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
+        EnderChestInventory enderChestInventory = playerEntity.getEnderChestInventory();
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (enderChestInventory == null || !(blockEntity instanceof EnderChestBlockEntity)) {
             return true;
         }
 
-        if (world.getBlockState(pos.up()).getBlock().isFullCube()) {
+        if (world.getBlockState(blockPos.up()).method_11734()) {
             return true;
         }
 
@@ -87,8 +110,8 @@ public class EnderChestBlock extends BlockWithEntity {
         }
 
         enderChestInventory.setBlockEntity((EnderChestBlockEntity)blockEntity);
-        player.openInventory(enderChestInventory);
-        player.incrementStat(Stats.ENDERCHEST_OPENED);
+        playerEntity.openInventory(enderChestInventory);
+        playerEntity.incrementStat(Stats.ENDERCHEST_OPENED);
         return true;
     }
 
@@ -99,16 +122,16 @@ public class EnderChestBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos pos, BlockState state, Random rand) {
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         for (int i = 0; i < 3; i++) {
-            int j = rand.nextInt(2) * 2 - 1;
-            int k = rand.nextInt(2) * 2 - 1;
+            int j = random.nextInt(2) * 2 - 1;
+            int k = random.nextInt(2) * 2 - 1;
             double d = pos.getX() + 0.5 + 0.25 * j;
-            double e = pos.getY() + rand.nextFloat();
+            double e = pos.getY() + random.nextFloat();
             double f = pos.getZ() + 0.5 + 0.25 * k;
-            double g = rand.nextFloat() * j;
-            double h = (rand.nextFloat() - 0.5) * 0.125;
-            double l = rand.nextFloat() * k;
+            double g = random.nextFloat() * j;
+            double h = (random.nextFloat() - 0.5) * 0.125;
+            double l = random.nextFloat() * k;
             world.addParticle(ParticleType.NETHER_PORTAL, d, e, f, g, h, l);
         }
     }
@@ -126,6 +149,16 @@ public class EnderChestBlock extends BlockWithEntity {
     @Override
     public int getData(BlockState state) {
         return state.get(FACING).getId();
+    }
+
+    @Override
+    public BlockState withRotation(BlockState state, BlockRotation rotation) {
+        return state.with(FACING, rotation.rotate(state.get(FACING)));
+    }
+
+    @Override
+    public BlockState withMirror(BlockState state, BlockMirror mirror) {
+        return state.withRotation(mirror.getRotation(state.get(FACING)));
     }
 
     @Override

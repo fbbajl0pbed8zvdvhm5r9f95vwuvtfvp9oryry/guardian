@@ -2,7 +2,8 @@ package net.minecraft.util.crash;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.concurrent.Callable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -18,18 +19,20 @@ public class CrashReportSection {
         this.title = string;
     }
 
+    @Environment(EnvType.CLIENT)
     public static String createPositionString(double x, double y, double z) {
-        return String.format("%.2f,%.2f,%.2f - %s", x, y, z, addBlockData(new BlockPos(x, y, z)));
+        return String.format("%.2f,%.2f,%.2f - %s", x, y, z, createPositionString(new BlockPos(x, y, z)));
     }
 
-    public static String addBlockData(BlockPos pos) {
-        int i = pos.getX();
-        int j = pos.getY();
-        int k = pos.getZ();
+    public static String createPositionString(BlockPos pos) {
+        return createPositionString(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public static String createPositionString(int x, int y, int z) {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {
-            stringBuilder.append(String.format("World: (%d,%d,%d)", i, j, k));
+            stringBuilder.append(String.format("World: (%d,%d,%d)", x, y, z));
         } catch (Throwable throwable) {
             stringBuilder.append("(Error finding world loc)");
         }
@@ -37,16 +40,16 @@ public class CrashReportSection {
         stringBuilder.append(", ");
 
         try {
-            int l = i >> 4;
-            int m = k >> 4;
-            int n = i & 15;
-            int o = j >> 4;
-            int p = k & 15;
-            int q = l << 4;
-            int r = m << 4;
-            int s = (l + 1 << 4) - 1;
-            int t = (m + 1 << 4) - 1;
-            stringBuilder.append(String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", n, o, p, l, m, q, r, s, t));
+            int i = x >> 4;
+            int j = z >> 4;
+            int k = x & 15;
+            int l = y >> 4;
+            int m = z & 15;
+            int n = i << 4;
+            int o = j << 4;
+            int p = (i + 1 << 4) - 1;
+            int q = (j + 1 << 4) - 1;
+            stringBuilder.append(String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", k, l, m, i, j, n, o, p, q));
         } catch (Throwable throwable2) {
             stringBuilder.append("(Error finding chunk loc)");
         }
@@ -54,18 +57,18 @@ public class CrashReportSection {
         stringBuilder.append(", ");
 
         try {
-            int u = i >> 9;
-            int v = k >> 9;
-            int w = u << 5;
-            int x = v << 5;
-            int y = (u + 1 << 5) - 1;
-            int z = (v + 1 << 5) - 1;
-            int ab = u << 9;
-            int bb = v << 9;
-            int cb = (u + 1 << 9) - 1;
-            int db = (v + 1 << 9) - 1;
+            int r = x >> 9;
+            int s = z >> 9;
+            int t = r << 5;
+            int u = s << 5;
+            int v = (r + 1 << 5) - 1;
+            int w = (s + 1 << 5) - 1;
+            int ab = r << 9;
+            int bb = s << 9;
+            int cb = (r + 1 << 9) - 1;
+            int db = (s + 1 << 9) - 1;
             stringBuilder.append(
-                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)", u, v, w, x, y, z, ab, bb, cb, db)
+                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)", r, s, t, u, v, w, ab, bb, cb, db)
             );
         } catch (Throwable throwable3) {
             stringBuilder.append("(Error finding world loc)");
@@ -74,9 +77,9 @@ public class CrashReportSection {
         return stringBuilder.toString();
     }
 
-    public void add(String name, Callable<String> value) {
+    public void add(String name, CrashCallable<String> crashCallable) {
         try {
-            this.add(name, value.call());
+            this.add(name, crashCallable.call());
         } catch (Throwable throwable) {
             this.add(name, throwable);
         }
@@ -159,7 +162,7 @@ public class CrashReportSection {
 
     public static void addBlockData(CrashReportSection section, final BlockPos pos, final Block block, final int i) {
         final int j = Block.getIdByBlock(block);
-        section.add("Block type", new Callable<String>() {
+        section.add("Block type", new CrashCallable<String>() {
             public String call() throws Exception {
                 try {
                     return String.format("ID #%d (%s // %s)", j, block.getTranslationKey(), block.getClass().getCanonicalName());
@@ -168,7 +171,7 @@ public class CrashReportSection {
                 }
             }
         });
-        section.add("Block data value", new Callable<String>() {
+        section.add("Block data value", new CrashCallable<String>() {
             public String call() throws Exception {
                 if (i < 0) {
                     return "Unknown? (Got " + i + ")";
@@ -178,22 +181,22 @@ public class CrashReportSection {
                 return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
             }
         });
-        section.add("Block location", new Callable<String>() {
+        section.add("Block location", new CrashCallable<String>() {
             public String call() throws Exception {
-                return CrashReportSection.addBlockData(pos);
+                return CrashReportSection.createPositionString(pos);
             }
         });
     }
 
     public static void addBlockInfo(CrashReportSection element, final BlockPos pos, final BlockState state) {
-        element.add("Block", new Callable<String>() {
+        element.add("Block", new CrashCallable<String>() {
             public String call() throws Exception {
                 return state.toString();
             }
         });
-        element.add("Block location", new Callable<String>() {
+        element.add("Block location", new CrashCallable<String>() {
             public String call() throws Exception {
-                return CrashReportSection.addBlockData(pos);
+                return CrashReportSection.createPositionString(pos);
             }
         });
     }

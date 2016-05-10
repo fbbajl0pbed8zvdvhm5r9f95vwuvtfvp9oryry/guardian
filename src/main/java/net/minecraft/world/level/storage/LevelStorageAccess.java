@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import java.io.File;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,10 +15,13 @@ public interface LevelStorageAccess {
 
     SaveHandler createSaveHandler(String worldName, boolean createPlayerDataDir);
 
-    void clearAll();
+    boolean needsConversion(String worldName);
 
     @Environment(EnvType.CLIENT)
     List<LevelSummary> getLevelList() throws ClientException;
+
+    @Environment(EnvType.CLIENT)
+    void clearAll();
 
     @Environment(EnvType.CLIENT)
     LevelProperties getLevelProperties(String name);
@@ -25,9 +29,8 @@ public interface LevelStorageAccess {
     @Environment(EnvType.CLIENT)
     boolean isLevelNameValid(String name);
 
+    @Environment(EnvType.CLIENT)
     boolean deleteLevel(String name);
-
-    boolean needsConversion(String worldName);
 
     @Environment(EnvType.CLIENT)
     void renameLevel(String name, String newName);
@@ -36,6 +39,8 @@ public interface LevelStorageAccess {
     boolean isConvertible(String worldName);
 
     boolean convert(String worldName, ProgressListener progressListener);
+
+    File method_11957(String string, String string2);
 
     @Environment(EnvType.CLIENT)
     boolean levelExists(String name);

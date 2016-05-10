@@ -9,6 +9,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkBlockStateStorage;
 
 public class RavineCarver extends Carver {
+    protected static final BlockState field_12953 = Blocks.FLOWING_LAVA.getDefaultState();
+    protected static final BlockState field_12954 = Blocks.AIR.getDefaultState();
     private float[] heightToHorizontalStretchFactor = new float[1024];
 
     protected void carveRavine(
@@ -46,14 +48,14 @@ public class RavineCarver extends Carver {
 
         for (int j = 0; j < 256; j++) {
             if (j == 0 || random.nextInt(3) == 0) {
-                h = 1.0F + random.nextFloat() * random.nextFloat() * 1.0F;
+                h = 1.0F + random.nextFloat() * random.nextFloat();
             }
 
             this.heightToHorizontalStretchFactor[j] = h * h;
         }
 
         for (; branch < branchCount; branch++) {
-            double k = 1.5 + MathHelper.sin(branch * (float) Math.PI / branchCount) * baseWidth * 1.0F;
+            double k = 1.5 + MathHelper.sin(branch * (float) Math.PI / branchCount) * baseWidth;
             double l = k * heightWidthRatio;
             k *= random.nextFloat() * 0.25 + 0.75;
             l *= random.nextFloat() * 0.25 + 0.75;
@@ -150,9 +152,9 @@ public class RavineCarver extends Carver {
                                                 || blockState2.getBlock() == Blocks.DIRT
                                                 || blockState2.getBlock() == Blocks.GRASS) {
                                                 if (ib - 1 < 10) {
-                                                    chunkStorage.set(eb, ib, gb, Blocks.FLOWING_LAVA.getDefaultState());
+                                                    chunkStorage.set(eb, ib, gb, field_12953);
                                                 } else {
-                                                    chunkStorage.set(eb, ib, gb, Blocks.AIR.getDefaultState());
+                                                    chunkStorage.set(eb, ib, gb, field_12954);
                                                     if (bl3 && chunkStorage.get(eb, ib - 1, gb).getBlock() == Blocks.DIRT) {
                                                         mutable.setPosition(eb + mainChunkX * 16, 0, gb + mainChunkZ * 16);
                                                         chunkStorage.set(eb, ib - 1, gb, this.world.getBiome(mutable).topBlock);
@@ -183,7 +185,7 @@ public class RavineCarver extends Carver {
             int i = 1;
 
             for (int j = 0; j < i; j++) {
-                float g = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float g = this.random.nextFloat() * (float) (Math.PI * 2);
                 float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
                 float k = (this.random.nextFloat() * 2.0F + this.random.nextFloat()) * 2.0F;
                 this.carveRavine(this.random.nextLong(), mainChunkX, mainChunkZ, chunkStorage, d, e, f, k, g, h, 0, 0, 3.0);

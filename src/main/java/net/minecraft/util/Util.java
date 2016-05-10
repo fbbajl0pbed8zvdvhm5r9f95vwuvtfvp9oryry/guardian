@@ -1,7 +1,9 @@
 package net.minecraft.util;
 
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.Logger;
@@ -25,6 +27,7 @@ public class Util {
         }
     }
 
+    @Nullable
     public static <V> V executeTask(FutureTask<V> task, Logger logger) {
         try {
             task.run();
@@ -36,6 +39,10 @@ public class Util {
         }
 
         return null;
+    }
+
+    public static <T> T getLast(List<T> list) {
+        return list.get(list.size() - 1);
     }
 
     @Environment(EnvType.CLIENT)

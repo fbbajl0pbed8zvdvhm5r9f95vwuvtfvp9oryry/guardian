@@ -6,6 +6,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
@@ -16,7 +18,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Util;
 import net.minecraft.util.collection.Weighting;
+import net.minecraft.util.math.MathHelper;
 
 public class EnchantmentHelper {
     private static final Random RANDOM = new Random();
@@ -25,7 +29,10 @@ public class EnchantmentHelper {
     private static final EnchantmentHelper.OnDamagedWith ON_DAMAGE_CONSUMER = new EnchantmentHelper.OnDamagedWith();
     private static final EnchantmentHelper.OnAttackedWith ON_ATTACK_CONSUMER = new EnchantmentHelper.OnAttackedWith();
 
-    public static int getLevel(int id, ItemStack stack) {
+    /**
+     * Gets the level of an enchantment on an item stack.
+     */
+    public static int getLevel(Enchantment enchantment, @Nullable ItemStack stack) {
         if (stack == null) {
             return 0;
         }
@@ -36,10 +43,10 @@ public class EnchantmentHelper {
         }
 
         for (int i = 0; i < nbtList.size(); i++) {
-            int j = nbtList.getCompound(i).getShort("id");
-            int k = nbtList.getCompound(i).getShort("lvl");
-            if (j == id) {
-                return k;
+            Enchantment enchantment2 = Enchantment.byIndex(nbtList.getCompound(i).getShort("id"));
+            int j = nbtList.getCompound(i).getShort("lvl");
+            if (enchantment2 == enchantment) {
+                return j;
             }
         }
 
@@ -55,14 +62,14 @@ public class EnchantmentHelper {
      * @see net.minecraft.item.ItemStack#getEnchantments()
      * @see net.minecraft.item.EnchantedBookItem#getEnchantmentNbt(ItemStack)
      */
-    public static Map<Integer, Integer> get(ItemStack stack) {
-        Map<Integer, Integer> map = Maps.newLinkedHashMap();
+    public static Map<Enchantment, Integer> get(ItemStack stack) {
+        Map<Enchantment, Integer> map = Maps.newLinkedHashMap();
         NbtList nbtList = stack.getItem() == Items.ENCHANTED_BOOK ? Items.ENCHANTED_BOOK.getEnchantmentNbt(stack) : stack.getEnchantments();
         if (nbtList != null) {
             for (int i = 0; i < nbtList.size(); i++) {
-                int j = nbtList.getCompound(i).getShort("id");
-                int k = nbtList.getCompound(i).getShort("lvl");
-                map.put(j, k);
+                Enchantment enchantment = Enchantment.byIndex(nbtList.getCompound(i).getShort("id"));
+                int j = nbtList.getCompound(i).getShort("lvl");
+                map.put(enchantment, j);
             }
         }
 
@@ -78,46 +85,30 @@ public class EnchantmentHelper {
      * @see net.minecraft.item.ItemStack#getEnchantments()
      * @see net.minecraft.item.EnchantedBookItem#getEnchantmentNbt(ItemStack)
      */
-    public static void set(Map<Integer, Integer> enchantments, ItemStack stack) {
+    public static void set(Map<Enchantment, Integer> enchantments, ItemStack stack) {
         NbtList nbtList = new NbtList();
 
-        for (int i : enchantments.keySet()) {
-            Enchantment enchantment = Enchantment.byRawId(i);
+        for (Entry<Enchantment, Integer> entry : enchantments.entrySet()) {
+            Enchantment enchantment = entry.getKey();
             if (enchantment != null) {
+                int i = entry.getValue();
                 NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putShort("id", (short)i);
-                nbtCompound.putShort("lvl", (short)enchantments.get(i).intValue());
+                nbtCompound.putShort("id", (short)Enchantment.getId(enchantment));
+                nbtCompound.putShort("lvl", (short)i);
                 nbtList.add(nbtCompound);
                 if (stack.getItem() == Items.ENCHANTED_BOOK) {
-                    Items.ENCHANTED_BOOK.addEnchantment(stack, new EnchantmentLevelEntry(enchantment, enchantments.get(i)));
+                    Items.ENCHANTED_BOOK.addEnchantment(stack, new EnchantmentLevelEntry(enchantment, i));
                 }
             }
         }
 
-        if (nbtList.size() > 0) {
-            if (stack.getItem() != Items.ENCHANTED_BOOK) {
-                stack.putSubNbt("ench", nbtList);
+        if (nbtList.isEmpty()) {
+            if (stack.hasNbt()) {
+                stack.getNbt().remove("ench");
             }
-        } else if (stack.hasNbt()) {
-            stack.getNbt().remove("ench");
+        } else if (stack.getItem() != Items.ENCHANTED_BOOK) {
+            stack.putSubNbt("ench", nbtList);
         }
-    }
-
-    public static int getLevel(int enchantmentId, ItemStack[] stacks) {
-        if (stacks == null) {
-            return 0;
-        }
-
-        int i = 0;
-
-        for (ItemStack itemStack : stacks) {
-            int l = getLevel(enchantmentId, itemStack);
-            if (l > i) {
-                i = l;
-            }
-        }
-
-        return i;
     }
 
     private static void forEachEnchantment(EnchantmentHelper.Consumer consumer, ItemStack stack) {
@@ -127,31 +118,25 @@ public class EnchantmentHelper {
                 for (int i = 0; i < nbtList.size(); i++) {
                     int j = nbtList.getCompound(i).getShort("id");
                     int k = nbtList.getCompound(i).getShort("lvl");
-                    if (Enchantment.byRawId(j) != null) {
-                        consumer.accept(Enchantment.byRawId(j), k);
+                    if (Enchantment.byIndex(j) != null) {
+                        consumer.accept(Enchantment.byIndex(j), k);
                     }
                 }
             }
         }
     }
 
-    private static void method_3527(EnchantmentHelper.Consumer consumer, ItemStack[] stacks) {
+    private static void forEachEnchantment(EnchantmentHelper.Consumer consumer, Iterable<ItemStack> stacks) {
         for (ItemStack itemStack : stacks) {
             forEachEnchantment(consumer, itemStack);
         }
     }
 
-    public static int method_3524(ItemStack[] stacks, DamageSource source) {
+    public static int getProtectionAmount(Iterable<ItemStack> stacks, DamageSource source) {
         PROTECTION_CONSUMER.protection = 0;
         PROTECTION_CONSUMER.source = source;
-        method_3527(PROTECTION_CONSUMER, stacks);
-        if (PROTECTION_CONSUMER.protection > 25) {
-            PROTECTION_CONSUMER.protection = 25;
-        } else if (PROTECTION_CONSUMER.protection < 0) {
-            PROTECTION_CONSUMER.protection = 0;
-        }
-
-        return (PROTECTION_CONSUMER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_CONSUMER.protection >> 1) + 1);
+        forEachEnchantment(PROTECTION_CONSUMER, stacks);
+        return PROTECTION_CONSUMER.protection;
     }
 
     public static float getAttackDamage(ItemStack stack, EntityGroup group) {
@@ -165,11 +150,11 @@ public class EnchantmentHelper {
         ON_DAMAGE_CONSUMER.attackedEntity = attacker;
         ON_DAMAGE_CONSUMER.livingEntity = user;
         if (user != null) {
-            method_3527(ON_DAMAGE_CONSUMER, user.getArmorStacks());
+            forEachEnchantment(ON_DAMAGE_CONSUMER, user.getItemsEquipped());
         }
 
         if (attacker instanceof PlayerEntity) {
-            forEachEnchantment(ON_DAMAGE_CONSUMER, user.getStackInHand());
+            forEachEnchantment(ON_DAMAGE_CONSUMER, user.getMainHandStack());
         }
     }
 
@@ -177,66 +162,91 @@ public class EnchantmentHelper {
         ON_ATTACK_CONSUMER.livingEntity = user;
         ON_ATTACK_CONSUMER.attackedEntity = attacker;
         if (user != null) {
-            method_3527(ON_ATTACK_CONSUMER, user.getArmorStacks());
+            forEachEnchantment(ON_ATTACK_CONSUMER, user.getItemsEquipped());
         }
 
         if (user instanceof PlayerEntity) {
-            forEachEnchantment(ON_ATTACK_CONSUMER, user.getStackInHand());
+            forEachEnchantment(ON_ATTACK_CONSUMER, user.getMainHandStack());
         }
     }
 
-    public static int getKnockback(LivingEntity entity) {
-        return getLevel(Enchantment.KNOCKBACK.id, entity.getStackInHand());
-    }
+    /**
+     * {@return the highest level of the passed enchantment in the enchantment's
+     * applicable equipment slots' item stacks}
+     * 
+     * @param enchantment the enchantment
+     * @param entity the entity whose equipment slots are checked
+     */
+    public static int getEquipmentLevel(Enchantment enchantment, LivingEntity entity) {
+        Iterable<ItemStack> iterable = enchantment.method_11445(entity);
+        if (iterable == null) {
+            return 0;
+        }
 
-    public static int getFireAspect(LivingEntity entity) {
-        return getLevel(Enchantment.FIRE_ASPECT.id, entity.getStackInHand());
-    }
+        int i = 0;
 
-    public static int getRespiration(Entity entity) {
-        return getLevel(Enchantment.RESPIRATION.id, entity.getArmorStacks());
-    }
-
-    public static int getDepthStrider(Entity entity) {
-        return getLevel(Enchantment.DEPTH_STRIDER.id, entity.getArmorStacks());
-    }
-
-    public static int getEfficiency(LivingEntity entity) {
-        return getLevel(Enchantment.EFFICIENCY.id, entity.getStackInHand());
-    }
-
-    public static boolean hasSilkTouch(LivingEntity entity) {
-        return getLevel(Enchantment.SILK_TOUCH.id, entity.getStackInHand()) > 0;
-    }
-
-    public static int getFortune(LivingEntity entity) {
-        return getLevel(Enchantment.FORTUNE.id, entity.getStackInHand());
-    }
-
-    public static int getLuckOfTheSea(LivingEntity entity) {
-        return getLevel(Enchantment.LUCK_OF_THE_SEA.id, entity.getStackInHand());
-    }
-
-    public static int getLure(LivingEntity entity) {
-        return getLevel(Enchantment.LURE.id, entity.getStackInHand());
-    }
-
-    public static int getLooting(LivingEntity entity) {
-        return getLevel(Enchantment.LOOTING.id, entity.getStackInHand());
-    }
-
-    public static boolean hasAquaAffinity(LivingEntity entity) {
-        return getLevel(Enchantment.AQUA_AFFINITY.id, entity.getArmorStacks()) > 0;
-    }
-
-    public static ItemStack chooseEquipmentWith(Enchantment enchantment, LivingEntity entity) {
-        for (ItemStack itemStack : entity.getArmorStacks()) {
-            if (itemStack != null && getLevel(enchantment.id, itemStack) > 0) {
-                return itemStack;
+        for (ItemStack itemStack : iterable) {
+            int j = getLevel(enchantment, itemStack);
+            if (j > i) {
+                i = j;
             }
         }
 
-        return null;
+        return i;
+    }
+
+    public static int getKnockback(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.KNOCKBACK, entity);
+    }
+
+    public static int getFireAspect(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.FIRE_ASPECT, entity);
+    }
+
+    public static int getRespiration(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.RESPIRATION, entity);
+    }
+
+    public static int getDepthStrider(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.DEPTH_STRIDER, entity);
+    }
+
+    public static int getEfficiency(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.EFFICIENCY, entity);
+    }
+
+    public static int getLuckOfTheSea(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.LUCK_OF_THE_SEA, entity);
+    }
+
+    public static int getLure(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.LURE, entity);
+    }
+
+    public static int getLooting(LivingEntity stack) {
+        return getEquipmentLevel(Enchantments.LOOTING, stack);
+    }
+
+    public static boolean hasAquaAffinity(LivingEntity entity) {
+        return getEquipmentLevel(Enchantments.AQUA_AFFINITY, entity) > 0;
+    }
+
+    @Nullable
+    public static ItemStack chooseEquipmentWith(Enchantment enchantment, LivingEntity entity) {
+        Iterable<ItemStack> iterable = enchantment.method_11445(entity);
+        if (iterable == null) {
+            return null;
+        }
+
+        List<ItemStack> list = Lists.newArrayList();
+
+        for (ItemStack itemStack : iterable) {
+            if (itemStack != null && getLevel(enchantment, itemStack) > 0) {
+                list.add(itemStack);
+            }
+        }
+
+        return list.isEmpty() ? null : list.get(entity.getRandom().nextInt(list.size()));
     }
 
     /**
@@ -267,100 +277,101 @@ public class EnchantmentHelper {
         }
     }
 
-    public static ItemStack addRandomEnchantment(Random random, ItemStack stack, int i) {
-        List<EnchantmentLevelEntry> list = getEnchantmentInfoEntries(random, stack, i);
+    /**
+     * Enchants the {@code stack} item stack and returns it.
+     * 
+     * @param random the seed
+     * @param stack the item stack to enchant
+     * @param level the experience level
+     * @param treasureAllowed whether treasure enchantments may appear
+     */
+    public static ItemStack enchant(Random random, ItemStack stack, int level, boolean treasureAllowed) {
         boolean bl = stack.getItem() == Items.BOOK;
+        List<EnchantmentLevelEntry> list = generateEnchantments(random, stack, level, treasureAllowed);
         if (bl) {
             stack.setItem(Items.ENCHANTED_BOOK);
         }
 
-        if (list != null) {
-            for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
-                if (bl) {
-                    Items.ENCHANTED_BOOK.addEnchantment(stack, enchantmentLevelEntry);
-                } else {
-                    stack.addEnchantment(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
-                }
+        for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
+            if (bl) {
+                Items.ENCHANTED_BOOK.addEnchantment(stack, enchantmentLevelEntry);
+            } else {
+                stack.addEnchantment(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
             }
         }
 
         return stack;
     }
 
-    public static List<EnchantmentLevelEntry> getEnchantmentInfoEntries(Random random, ItemStack stack, int i) {
+    /**
+     * Generate the enchantments for enchanting the {@code stack}.
+     */
+    public static List<EnchantmentLevelEntry> generateEnchantments(Random random, ItemStack stack, int level, boolean treasureAllowed) {
+        List<EnchantmentLevelEntry> list = Lists.newArrayList();
         Item item = stack.getItem();
-        int j = item.getEnchantability();
-        if (j <= 0) {
-            return null;
+        int i = item.getEnchantability();
+        if (i <= 0) {
+            return list;
         }
 
-        j /= 2;
-        j = 1 + random.nextInt((j >> 1) + 1) + random.nextInt((j >> 1) + 1);
-        int k = j + i;
+        level += 1 + random.nextInt(i / 4 + 1) + random.nextInt(i / 4 + 1);
         float f = (random.nextFloat() + random.nextFloat() - 1.0F) * 0.15F;
-        int l = (int)(k * (1.0F + f) + 0.5F);
-        if (l < 1) {
-            l = 1;
-        }
+        level = MathHelper.clamp(Math.round(level + level * f), 1, Integer.MAX_VALUE);
+        List<EnchantmentLevelEntry> list2 = getPossibleEntries(level, stack, treasureAllowed);
+        if (!list2.isEmpty()) {
+            list.add(Weighting.getRandom(random, list2));
 
-        List<EnchantmentLevelEntry> list = null;
-        Map<Integer, EnchantmentLevelEntry> map = method_3528(l, stack);
-        if (map != null && !map.isEmpty()) {
-            EnchantmentLevelEntry enchantmentLevelEntry = Weighting.rand(random, map.values());
-            if (enchantmentLevelEntry != null) {
-                list = Lists.newArrayList();
-                list.add(enchantmentLevelEntry);
-
-                for (int m = l; random.nextInt(50) <= m; m >>= 1) {
-                    Iterator<Integer> iterator = map.keySet().iterator();
-
-                    while (iterator.hasNext()) {
-                        Integer integer = iterator.next();
-                        boolean bl = true;
-
-                        for (EnchantmentLevelEntry enchantmentLevelEntry2 : list) {
-                            if (!enchantmentLevelEntry2.enchantment.differs(Enchantment.byRawId(integer))) {
-                                bl = false;
-                                break;
-                            }
-                        }
-
-                        if (!bl) {
-                            iterator.remove();
-                        }
-                    }
-
-                    if (!map.isEmpty()) {
-                        EnchantmentLevelEntry enchantmentLevelEntry3 = Weighting.rand(random, map.values());
-                        list.add(enchantmentLevelEntry3);
-                    }
+            while (random.nextInt(50) <= level) {
+                removeConflicts(list2, Util.getLast(list));
+                if (list2.isEmpty()) {
+                    break;
                 }
+
+                list.add(Weighting.getRandom(random, list2));
+                level /= 2;
             }
         }
 
         return list;
     }
 
-    public static Map<Integer, EnchantmentLevelEntry> method_3528(int power, ItemStack stack) {
+    /**
+     * Remove entries conflicting with the picked entry from the possible entries.
+     * 
+     * @param possibleEntries the possible entries
+     * @param pickedEntry the picked entry
+     */
+    public static void removeConflicts(List<EnchantmentLevelEntry> possibleEntries, EnchantmentLevelEntry pickedEntry) {
+        Iterator<EnchantmentLevelEntry> iterator = possibleEntries.iterator();
+
+        while (iterator.hasNext()) {
+            if (!pickedEntry.enchantment.differs(iterator.next().enchantment)) {
+                iterator.remove();
+            }
+        }
+    }
+
+    /**
+     * Gets all the possible entries for enchanting the {@code stack} at the
+     * given {@code power}.
+     */
+    public static List<EnchantmentLevelEntry> getPossibleEntries(int power, ItemStack stack, boolean treasureAllowed) {
+        List<EnchantmentLevelEntry> list = Lists.newArrayList();
         Item item = stack.getItem();
-        Map<Integer, EnchantmentLevelEntry> map = null;
         boolean bl = stack.getItem() == Items.BOOK;
 
-        for (Enchantment enchantment : Enchantment.ALL_ENCHANTMENTS) {
-            if (enchantment != null && (enchantment.target.isCompatible(item) || bl)) {
-                for (int k = enchantment.getMinimumLevel(); k <= enchantment.getMaximumLevel(); k++) {
-                    if (power >= enchantment.getMinimumPower(k) && power <= enchantment.getMaximumPower(k)) {
-                        if (map == null) {
-                            map = Maps.newHashMap();
-                        }
-
-                        map.put(enchantment.id, new EnchantmentLevelEntry(enchantment, k));
+        for (Enchantment enchantment : Enchantment.REGISTRY) {
+            if ((!enchantment.isTreasure() || treasureAllowed) && (enchantment.target.isCompatible(item) || bl)) {
+                for (int i = enchantment.getMaximumLevel(); i > enchantment.getMinimumLevel() - 1; i--) {
+                    if (power >= enchantment.getMinimumPower(i) && power <= enchantment.getMaximumPower(i)) {
+                        list.add(new EnchantmentLevelEntry(enchantment, i));
+                        break;
                     }
                 }
             }
         }
 
-        return map;
+        return list;
     }
 
     interface Consumer {

@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -9,15 +10,13 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
 public class EntityAttachS2CPacket implements Packet<ClientPlayPacketListener> {
-    private int attachedId;
     private int id;
     private int holdingId;
 
     public EntityAttachS2CPacket() {
     }
 
-    public EntityAttachS2CPacket(int i, Entity entity, Entity entity2) {
-        this.attachedId = i;
+    public EntityAttachS2CPacket(Entity entity, @Nullable Entity entity2) {
         this.id = entity.getEntityId();
         this.holdingId = entity2 != null ? entity2.getEntityId() : -1;
     }
@@ -26,23 +25,16 @@ public class EntityAttachS2CPacket implements Packet<ClientPlayPacketListener> {
     public void read(PacketByteBuf buf) throws IOException {
         this.id = buf.readInt();
         this.holdingId = buf.readInt();
-        this.attachedId = buf.readUnsignedByte();
     }
 
     @Override
     public void write(PacketByteBuf buf) throws IOException {
         buf.writeInt(this.id);
         buf.writeInt(this.holdingId);
-        buf.writeByte(this.attachedId);
     }
 
     public void apply(ClientPlayPacketListener clientPlayPacketListener) {
         clientPlayPacketListener.onEntityAttach(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getAttachedEntityId() {
-        return this.attachedId;
     }
 
     @Environment(EnvType.CLIENT)

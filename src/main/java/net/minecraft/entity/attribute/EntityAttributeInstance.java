@@ -2,6 +2,7 @@ package net.minecraft.entity.attribute;
 
 import java.util.Collection;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -18,11 +19,14 @@ public interface EntityAttributeInstance {
 
     boolean hasModifier(AttributeModifier modifier);
 
+    @Nullable
     AttributeModifier getByUuid(UUID id);
 
     void addModifier(AttributeModifier modifier);
 
     void method_6193(AttributeModifier modifier);
+
+    void method_13093(UUID uUID);
 
     @Environment(EnvType.CLIENT)
     void clearModifiers();

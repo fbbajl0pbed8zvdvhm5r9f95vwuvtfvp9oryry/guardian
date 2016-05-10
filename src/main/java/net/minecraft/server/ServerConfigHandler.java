@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerEntity;
@@ -51,10 +52,9 @@ public class ServerConfigHandler {
         return list;
     }
 
-    public static String getPlayerUuidByName(String name) {
-        if (!ChatUtil.isEmpty(name) && name.length() <= 16) {
-            final MinecraftServer minecraftServer = MinecraftServer.getServer();
-            GameProfile gameProfile = minecraftServer.getUserCache().findByName(name);
+    public static String method_8204(final MinecraftServer minecraftServer, String string) {
+        if (!ChatUtil.isEmpty(string) && string.length() <= 16) {
+            GameProfile gameProfile = minecraftServer.getUserCache().findByName(string);
             if (gameProfile != null && gameProfile.getId() != null) {
                 return gameProfile.getId().toString();
             } else if (!minecraftServer.isSinglePlayer() && minecraftServer.isOnlineMode()) {
@@ -71,19 +71,19 @@ public class ServerConfigHandler {
                         ServerConfigHandler.LOGGER.warn("Could not lookup user whitelist entry for " + profile.getName(), exception);
                     }
                 };
-                lookupProfile(minecraftServer, Lists.newArrayList(name), profileLookupCallback);
-                return list.size() > 0 && list.get(0).getId() != null ? list.get(0).getId().toString() : "";
+                lookupProfile(minecraftServer, Lists.newArrayList(string), profileLookupCallback);
+                return !list.isEmpty() && list.get(0).getId() != null ? list.get(0).getId().toString() : "";
             } else {
-                return PlayerEntity.getUuidFromProfile(new GameProfile(null, name)).toString();
+                return PlayerEntity.getUuidFromProfile(new GameProfile(null, string)).toString();
             }
         } else {
-            return name;
+            return string;
         }
     }
 
     private static void lookupProfile(MinecraftServer server, Collection<String> bannedPlayers, ProfileLookupCallback callback) {
         String[] strings = Iterators.toArray(Iterators.filter(bannedPlayers.iterator(), new Predicate<String>() {
-            public boolean apply(String string) {
+            public boolean apply(@Nullable String string) {
                 return !ChatUtil.isEmpty(string);
             }
         }), String.class);
@@ -300,7 +300,7 @@ public class ServerConfigHandler {
                 String string = file4.getName();
                 if (string.toLowerCase(Locale.ROOT).endsWith(".dat")) {
                     String string2 = string.substring(0, string.length() - ".dat".length());
-                    if (string2.length() > 0) {
+                    if (!string2.isEmpty()) {
                         list.add(string2);
                     }
                 }

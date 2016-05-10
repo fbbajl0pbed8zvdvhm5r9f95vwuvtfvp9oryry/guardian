@@ -18,7 +18,7 @@ public class PumpkinFeature extends Feature {
                 )
              {
                 world.setBlockState(
-                    blockPos2, Blocks.PUMPKIN.getDefaultState().with(PumpkinBlock.FACING, Direction.DirectionType.HORIZONTAL.getRandomDirection(random)), 2
+                    blockPos2, Blocks.PUMPKIN.getDefaultState().with(PumpkinBlock.DIRECTION, Direction.DirectionType.HORIZONTAL.getRandomDirection(random)), 2
                 );
             }
         }

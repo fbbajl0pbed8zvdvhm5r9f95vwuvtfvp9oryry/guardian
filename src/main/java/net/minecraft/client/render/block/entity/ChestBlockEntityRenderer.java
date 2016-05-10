@@ -64,10 +64,10 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer<ChestBlockEnti
                     GlStateManager.scale(4.0F, 4.0F, 1.0F);
                     GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
                     GlStateManager.matrixMode(5888);
-                } else if (chestBlockEntity.getChestType() == 1) {
-                    this.bindTexture(TRAPPED_TEXTURE);
                 } else if (this.christmas) {
                     this.bindTexture(CHRISTMAS_TEXTURE);
+                } else if (chestBlockEntity.method_4806() == ChestBlock.Type.TRAP) {
+                    this.bindTexture(TRAPPED_TEXTURE);
                 } else {
                     this.bindTexture(NORMAL_TEXTURE);
                 }
@@ -80,10 +80,10 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer<ChestBlockEnti
                     GlStateManager.scale(8.0F, 4.0F, 1.0F);
                     GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
                     GlStateManager.matrixMode(5888);
-                } else if (chestBlockEntity.getChestType() == 1) {
-                    this.bindTexture(TRAPPED_DOUBLE_TEXTURE);
                 } else if (this.christmas) {
                     this.bindTexture(CHRISTMAS_DOUBLE_TEXTURE);
+                } else if (chestBlockEntity.method_4806() == ChestBlock.Type.TRAP) {
+                    this.bindTexture(TRAPPED_DOUBLE_TEXTURE);
                 } else {
                     this.bindTexture(NORMAL_DOUBLE_TEXTURE);
                 }
@@ -144,7 +144,7 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer<ChestBlockEnti
 
             h = 1.0F - h;
             h = 1.0F - h * h * h;
-            chestBlockEntityModel2.lid.posX = -(h * (float) Math.PI / 2.0F);
+            chestBlockEntityModel2.lid.posX = -(h * (float) (Math.PI / 2));
             chestBlockEntityModel2.renderParts();
             GlStateManager.disableRescaleNormal();
             GlStateManager.popMatrix();

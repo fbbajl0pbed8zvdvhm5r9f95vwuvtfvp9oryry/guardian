@@ -1,28 +1,29 @@
 package net.minecraft.client.render.model;
 
+import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockState;
+import net.minecraft.client.class_2876;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class BuiltinBakedModel implements BakedModel {
-    private ModelTransformation transformation;
+    private final ModelTransformation transformation;
+    private final class_2876 field_13658;
 
-    public BuiltinBakedModel(ModelTransformation modelTransformation) {
+    public BuiltinBakedModel(ModelTransformation modelTransformation, class_2876 lvt2) {
         this.transformation = modelTransformation;
+        this.field_13658 = lvt2;
     }
 
     @Override
-    public List<BakedQuad> getByDirection(Direction direction) {
-        return null;
-    }
-
-    @Override
-    public List<BakedQuad> getQuads() {
-        return null;
+    public List<BakedQuad> method_12502(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
+        return Collections.emptyList();
     }
 
     @Override
@@ -48,6 +49,11 @@ public class BuiltinBakedModel implements BakedModel {
     @Override
     public ModelTransformation getTransformation() {
         return this.transformation;
+    }
+
+    @Override
+    public class_2876 method_12503() {
+        return this.field_13658;
     }
 }
 

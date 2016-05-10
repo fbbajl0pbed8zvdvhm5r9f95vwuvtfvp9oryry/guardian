@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.FenceBlock;
@@ -9,9 +10,12 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.Sounds;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class LeashKnotEntity extends AbstractDecorationEntity {
@@ -29,8 +33,15 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
+    public void updatePosition(double x, double y, double z) {
+        super.updatePosition(MathHelper.floor(x) + 0.5, MathHelper.floor(y) + 0.5, MathHelper.floor(z) + 0.5);
+    }
+
+    @Override
+    protected void updateAttachmentPosition() {
+        this.x = this.pos.getX() + 0.5;
+        this.y = this.pos.getY() + 0.5;
+        this.z = this.pos.getZ() + 0.5;
     }
 
     @Override
@@ -59,7 +70,8 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void onBreak(Entity entity) {
+    public void onBreak(@Nullable Entity entity) {
+        this.playSound(Sounds.ENTITY_LEASHKNOT_BREAK, 1.0F, 1.0F);
     }
 
     @Override
@@ -76,24 +88,27 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public boolean openInventory(PlayerEntity player) {
-        ItemStack itemStack = player.getStackInHand();
+    public boolean method_6100(PlayerEntity playerEntity, @Nullable ItemStack itemStack, Hand hand) {
+        if (this.world.isClient) {
+            return true;
+        }
+
         boolean bl = false;
-        if (itemStack != null && itemStack.getItem() == Items.LEAD && !this.world.isClient) {
+        if (itemStack != null && itemStack.getItem() == Items.LEAD) {
             double d = 7.0;
 
             for (MobEntity mobEntity : this.world
                 .getEntitiesInBox(MobEntity.class, new Box(this.x - d, this.y - d, this.z - d, this.x + d, this.y + d, this.z + d))) {
-                if (mobEntity.isLeashed() && mobEntity.getLeashOwner() == player) {
+                if (mobEntity.isLeashed() && mobEntity.getLeashOwner() == playerEntity) {
                     mobEntity.attachLeash(this, true);
                     bl = true;
                 }
             }
         }
 
-        if (!this.world.isClient && !bl) {
+        if (!bl) {
             this.remove();
-            if (player.abilities.creativeMode) {
+            if (playerEntity.abilities.creativeMode) {
                 double e = 7.0;
 
                 for (MobEntity mobEntity2 : this.world
@@ -117,6 +132,7 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
         LeashKnotEntity leashKnotEntity = new LeashKnotEntity(world, pos);
         leashKnotEntity.teleporting = true;
         world.spawnEntity(leashKnotEntity);
+        leashKnotEntity.onPlace();
         return leashKnotEntity;
     }
 
@@ -132,6 +148,11 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
         }
 
         return null;
+    }
+
+    @Override
+    public void onPlace() {
+        this.playSound(Sounds.ENTITY_LEASHKNOT_PLACE, 1.0F, 1.0F);
     }
 }
 

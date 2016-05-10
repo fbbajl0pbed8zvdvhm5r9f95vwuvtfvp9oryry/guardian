@@ -5,9 +5,11 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientException;
+import net.minecraft.datafixer.DataFixerUpper;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
@@ -20,8 +22,10 @@ import org.apache.logging.log4j.Logger;
 public class LevelStorage implements LevelStorageAccess {
     private static final Logger lOGGER = LogManager.getLogger();
     protected final File file;
+    protected final DataFixerUpper field_13098;
 
-    public LevelStorage(File file) {
+    public LevelStorage(File file, DataFixerUpper dataFixerUpper) {
+        this.field_13098 = dataFixerUpper;
         if (!file.exists()) {
             file.mkdirs();
         }
@@ -44,24 +48,14 @@ public class LevelStorage implements LevelStorageAccess {
             String string = "World" + (i + 1);
             LevelProperties levelProperties = this.getLevelProperties(string);
             if (levelProperties != null) {
-                list.add(
-                    new LevelSummary(
-                        string,
-                        "",
-                        levelProperties.getLastPlayed(),
-                        levelProperties.getSizeOnDisk(),
-                        levelProperties.getGameMode(),
-                        false,
-                        levelProperties.isHardcore(),
-                        levelProperties.areCheatsEnabled()
-                    )
-                );
+                list.add(new LevelSummary(levelProperties, string, "", levelProperties.getSizeOnDisk(), false));
             }
         }
 
         return list;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void clearAll() {
     }
@@ -75,27 +69,26 @@ public class LevelStorage implements LevelStorageAccess {
 
         File file2 = new File(file, "level.dat");
         if (file2.exists()) {
-            try {
-                NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file2));
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
-                return new LevelProperties(nbtCompound2);
-            } catch (Exception exception) {
-                lOGGER.error("Exception reading " + file2, exception);
+            LevelProperties levelProperties = method_11950(file2, this.field_13098);
+            if (levelProperties != null) {
+                return levelProperties;
             }
         }
 
         file2 = new File(file, "level.dat_old");
-        if (file2.exists()) {
-            try {
-                NbtCompound nbtCompound3 = NbtIo.readCompressed(new FileInputStream(file2));
-                NbtCompound nbtCompound4 = nbtCompound3.getCompound("Data");
-                return new LevelProperties(nbtCompound4);
-            } catch (Exception exception2) {
-                lOGGER.error("Exception reading " + file2, exception2);
-            }
-        }
+        return file2.exists() ? method_11950(file2, this.field_13098) : null;
+    }
 
-        return null;
+    @Nullable
+    public static LevelProperties method_11950(File file, DataFixerUpper dataFixerUpper) {
+        try {
+            NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+            return new LevelProperties(dataFixerUpper.update(LevelDataType.LEVEL, nbtCompound2));
+        } catch (Exception exception) {
+            lOGGER.error("Exception reading " + file, exception);
+            return null;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -135,6 +128,7 @@ public class LevelStorage implements LevelStorageAccess {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public boolean deleteLevel(String name) {
         File file = new File(this.file, name);
@@ -162,6 +156,7 @@ public class LevelStorage implements LevelStorageAccess {
         return file.delete();
     }
 
+    @Environment(EnvType.CLIENT)
     protected static boolean deleteFilesRecursively(File[] files) {
         for (int i = 0; i < files.length; i++) {
             File file = files[i];
@@ -182,7 +177,7 @@ public class LevelStorage implements LevelStorageAccess {
 
     @Override
     public SaveHandler createSaveHandler(String worldName, boolean createPlayerDataDir) {
-        return new WorldSaveHandler(this.file, worldName, createPlayerDataDir);
+        return new WorldSaveHandler(this.file, worldName, createPlayerDataDir, this.field_13098);
     }
 
     @Override
@@ -199,6 +194,11 @@ public class LevelStorage implements LevelStorageAccess {
     @Override
     public boolean convert(String worldName, ProgressListener progressListener) {
         return false;
+    }
+
+    @Override
+    public File method_11957(String string, String string2) {
+        return new File(new File(this.file, string), string2);
     }
 
     @Environment(EnvType.CLIENT)

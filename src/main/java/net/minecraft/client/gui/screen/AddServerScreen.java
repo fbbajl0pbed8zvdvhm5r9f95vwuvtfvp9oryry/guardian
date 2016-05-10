@@ -2,12 +2,14 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.base.Predicate;
 import java.net.IDN;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.ChatUtil;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -18,8 +20,8 @@ public class AddServerScreen extends Screen {
     private TextFieldWidget serverNameField;
     private ButtonWidget resourcePackOptionButton;
     private Predicate<String> addressTextFilter = new Predicate<String>() {
-        public boolean apply(String string) {
-            if (string.length() == 0) {
+        public boolean apply(@Nullable String string) {
+            if (ChatUtil.isEmpty(string)) {
                 return true;
             }
 
@@ -70,9 +72,9 @@ public class AddServerScreen extends Screen {
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.address);
         this.addressField.setTextPredicate(this.addressTextFilter);
-        this.buttons.get(0).active = this.addressField.getText().length() > 0
+        this.buttons.get(0).active = !this.addressField.getText().isEmpty()
             && this.addressField.getText().split(":").length > 0
-            && this.serverNameField.getText().length() > 0;
+            && !this.serverNameField.getText().isEmpty();
     }
 
     @Override
@@ -114,9 +116,9 @@ public class AddServerScreen extends Screen {
             this.buttonClicked(this.buttons.get(0));
         }
 
-        this.buttons.get(0).active = this.addressField.getText().length() > 0
+        this.buttons.get(0).active = !this.addressField.getText().isEmpty()
             && this.addressField.getText().split(":").length > 0
-            && this.serverNameField.getText().length() > 0;
+            && !this.serverNameField.getText().isEmpty();
     }
 
     @Override

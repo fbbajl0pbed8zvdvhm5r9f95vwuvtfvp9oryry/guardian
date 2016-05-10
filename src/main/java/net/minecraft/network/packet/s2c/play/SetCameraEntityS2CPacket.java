@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -33,6 +34,7 @@ public class SetCameraEntityS2CPacket implements Packet<ClientPlayPacketListener
         clientPlayPacketListener.onSetCameraEntity(this);
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public Entity getEntity(World world) {
         return world.getEntityById(this.id);

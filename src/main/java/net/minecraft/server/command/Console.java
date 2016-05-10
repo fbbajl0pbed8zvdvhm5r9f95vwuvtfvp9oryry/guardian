@@ -13,22 +13,21 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class Console implements CommandSource {
-    private static final Console INSTANCE = new Console();
-    private StringBuffer text = new StringBuffer();
+    private final StringBuffer text = new StringBuffer();
+    private final MinecraftServer field_13901;
 
-    @Environment(EnvType.SERVER)
-    public static Console getInstance() {
-        return INSTANCE;
-    }
-
-    @Override
-    public Text getName() {
-        return new LiteralText(this.getTranslationKey());
+    public Console(MinecraftServer minecraftServer) {
+        this.field_13901 = minecraftServer;
     }
 
     @Environment(EnvType.SERVER)
     public void destroy() {
         this.text.setLength(0);
+    }
+
+    @Override
+    public Text getName() {
+        return new LiteralText(this.getTranslationKey());
     }
 
     @Environment(EnvType.SERVER)
@@ -53,12 +52,12 @@ public class Console implements CommandSource {
 
     @Override
     public Vec3d getPos() {
-        return new Vec3d(0.0, 0.0, 0.0);
+        return Vec3d.ZERO;
     }
 
     @Override
     public BlockPos getBlockPos() {
-        return new BlockPos(0, 0, 0);
+        return BlockPos.ORIGIN;
     }
 
     @Override
@@ -68,7 +67,7 @@ public class Console implements CommandSource {
 
     @Override
     public World getWorld() {
-        return MinecraftServer.getServer().getWorld();
+        return this.field_13901.getWorld();
     }
 
     @Override
@@ -78,6 +77,11 @@ public class Console implements CommandSource {
     @Override
     public boolean sendCommandFeedback() {
         return true;
+    }
+
+    @Override
+    public MinecraftServer getMinecraftServer() {
+        return this.field_13901;
     }
 }
 

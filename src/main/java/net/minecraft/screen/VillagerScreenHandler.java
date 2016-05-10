@@ -1,5 +1,6 @@
 package net.minecraft.screen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.Trader;
@@ -70,6 +71,7 @@ public class VillagerScreenHandler extends ScreenHandler {
         return this.trader.getCurrentCustomer() == player;
     }
 
+    @Nullable
     @Override
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = null;

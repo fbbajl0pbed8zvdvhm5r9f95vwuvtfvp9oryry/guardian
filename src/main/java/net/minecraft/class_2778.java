@@ -1,0 +1,86 @@
+package net.minecraft;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import com.google.gson.JsonSyntaxException;
+import java.lang.reflect.Type;
+import java.util.Collection;
+import java.util.Random;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.JsonHelper;
+import net.minecraft.util.math.MathHelper;
+
+public abstract class class_2778 {
+    protected final int field_13182;
+    protected final int field_13183;
+    protected final class_2816[] field_13184;
+
+    protected class_2778(int i, int j, class_2816[] lvt3) {
+        this.field_13182 = i;
+        this.field_13183 = j;
+        this.field_13184 = lvt3;
+    }
+
+    public int method_11974(float f) {
+        return Math.max(MathHelper.floor(this.field_13182 + this.field_13183 * f), 0);
+    }
+
+    public abstract void method_11976(Collection<ItemStack> collection, Random random, class_2782 var3);
+
+    protected abstract void method_11975(JsonObject jsonObject, JsonSerializationContext jsonSerializationContext);
+
+    public static class class_2779 implements JsonDeserializer<class_2778>, JsonSerializer<class_2778> {
+        public class_2778 deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = JsonHelper.asObject(jsonElement, "loot item");
+            String string = JsonHelper.getString(jsonObject, "type");
+            int i = JsonHelper.getInt(jsonObject, "weight", 1);
+            int j = JsonHelper.getInt(jsonObject, "quality", 0);
+            class_2816[] lvt8;
+            if (jsonObject.has("conditions")) {
+                lvt8 = JsonHelper.deserialize(jsonObject, "conditions", jsonDeserializationContext, class_2816[].class);
+            } else {
+                lvt8 = new class_2816[0];
+            }
+
+            if (string.equals("item")) {
+                return class_2775.method_11965(jsonObject, jsonDeserializationContext, i, j, lvt8);
+            } else if (string.equals("loot_table")) {
+                return class_2786.method_12003(jsonObject, jsonDeserializationContext, i, j, lvt8);
+            } else if (string.equals("empty")) {
+                return class_2774.method_11964(jsonObject, jsonDeserializationContext, i, j, lvt8);
+            } else {
+                throw new JsonSyntaxException("Unknown loot entry type '" + string + "'");
+            }
+        }
+
+        public JsonElement serialize(class_2778 lvt1, Type type, JsonSerializationContext jsonSerializationContext) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("weight", lvt1.field_13182);
+            jsonObject.addProperty("quality", lvt1.field_13183);
+            if (lvt1.field_13184.length > 0) {
+                jsonObject.add("conditions", jsonSerializationContext.serialize(lvt1.field_13184));
+            }
+
+            if (lvt1 instanceof class_2775) {
+                jsonObject.addProperty("type", "item");
+            } else if (lvt1 instanceof class_2786) {
+                jsonObject.addProperty("type", "item");
+            } else {
+                if (!(lvt1 instanceof class_2774)) {
+                    throw new IllegalArgumentException("Don't know how to serialize " + lvt1);
+                }
+
+                jsonObject.addProperty("type", "empty");
+            }
+
+            lvt1.method_11975(jsonObject, jsonSerializationContext);
+            return jsonObject;
+        }
+    }
+}
+

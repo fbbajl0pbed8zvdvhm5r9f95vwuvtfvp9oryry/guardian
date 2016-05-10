@@ -3,11 +3,11 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -20,51 +20,49 @@ public class RainSplashParticle extends Particle {
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;
-        this.setMiscTexture(19 + this.random.nextInt(4));
-        this.setBounds(0.01F, 0.01F);
+        this.setMiscTexture(19 + this.field_13438.nextInt(4));
+        this.method_12244(0.01F, 0.01F);
         this.gravityStrength = 0.06F;
         this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
     }
 
     @Override
-    public void tick() {
-        this.prevX = this.x;
-        this.prevY = this.y;
-        this.prevZ = this.z;
+    public void method_12241() {
+        this.field_13425 = this.field_13428;
+        this.field_13426 = this.field_13429;
+        this.field_13427 = this.field_13430;
         this.velocityY = this.velocityY - this.gravityStrength;
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.method_12242(this.velocityX, this.velocityY, this.velocityZ);
         this.velocityX *= 0.98F;
         this.velocityY *= 0.98F;
         this.velocityZ *= 0.98F;
         if (this.maxAge-- <= 0) {
-            this.remove();
+            this.method_12251();
         }
 
-        if (this.onGround) {
+        if (this.field_13434) {
             if (Math.random() < 0.5) {
-                this.remove();
+                this.method_12251();
             }
 
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
         }
 
-        BlockPos blockPos = new BlockPos(this);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        block.setBoundingBox(this.world, blockPos);
-        Material material = blockState.getBlock().getMaterial();
+        BlockPos blockPos = new BlockPos(this.field_13428, this.field_13429, this.field_13430);
+        BlockState blockState = this.field_13424.getBlockState(blockPos);
+        Material material = blockState.getMaterial();
         if (material.isFluid() || material.isSolid()) {
             double d = 0.0;
             if (blockState.getBlock() instanceof AbstractFluidBlock) {
                 d = 1.0F - AbstractFluidBlock.getHeightPercent(blockState.get(AbstractFluidBlock.LEVEL));
             } else {
-                d = block.getMaxY();
+                d = blockState.getCollisionBox((BlockView)this.field_13424, blockPos).maxY;
             }
 
-            double e = MathHelper.floor(this.y) + d;
-            if (this.y < e) {
-                this.remove();
+            double e = MathHelper.floor(this.field_13429) + d;
+            if (this.field_13429 < e) {
+                this.method_12251();
             }
         }
     }

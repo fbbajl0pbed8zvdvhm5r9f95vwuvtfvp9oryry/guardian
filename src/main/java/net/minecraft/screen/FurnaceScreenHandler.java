@@ -1,5 +1,6 @@
 package net.minecraft.screen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
@@ -82,6 +83,7 @@ public class FurnaceScreenHandler extends ScreenHandler {
         return this.inventory.canPlayerUseInv(player);
     }
 
+    @Nullable
     @Override
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = null;

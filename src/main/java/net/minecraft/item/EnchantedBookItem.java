@@ -1,17 +1,14 @@
 package net.minecraft.item;
 
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Rarity;
-import net.minecraft.util.WeightedRandomChestContent;
 
 public class EnchantedBookItem extends Item {
     @Environment(EnvType.CLIENT)
@@ -27,7 +24,7 @@ public class EnchantedBookItem extends Item {
 
     @Override
     public Rarity getRarity(ItemStack stack) {
-        return this.getEnchantmentNbt(stack).size() > 0 ? Rarity.UNCOMMON : super.getRarity(stack);
+        return !this.getEnchantmentNbt(stack).isEmpty() ? Rarity.UNCOMMON : super.getRarity(stack);
     }
 
     public NbtList getEnchantmentNbt(ItemStack itemStack) {
@@ -41,7 +38,7 @@ public class EnchantedBookItem extends Item {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            if (nbtCompound.getShort("id") == info.enchantment.id) {
+            if (Enchantment.byIndex(nbtCompound.getShort("id")) == info.enchantment) {
                 if (nbtCompound.getShort("lvl") < info.level) {
                     nbtCompound.putShort("lvl", (short)info.level);
                 }
@@ -53,7 +50,7 @@ public class EnchantedBookItem extends Item {
 
         if (bl) {
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.putShort("id", (short)info.enchantment.id);
+            nbtCompound2.putShort("id", (short)Enchantment.getId(info.enchantment));
             nbtCompound2.putShort("lvl", (short)info.level);
             nbtList.add(nbtCompound2);
         }
@@ -74,8 +71,8 @@ public class EnchantedBookItem extends Item {
             for (int i = 0; i < nbtList.size(); i++) {
                 int j = nbtList.getCompound(i).getShort("id");
                 int k = nbtList.getCompound(i).getShort("lvl");
-                if (Enchantment.byRawId(j) != null) {
-                    lines.add(Enchantment.byRawId(j).getTranslatedName(k));
+                if (Enchantment.byIndex(j) != null) {
+                    lines.add(Enchantment.byIndex(j).getTranslatedName(k));
                 }
             }
         }
@@ -87,21 +84,11 @@ public class EnchantedBookItem extends Item {
         return itemStack;
     }
 
-    public WeightedRandomChestContent getLootTable(Random random) {
-        return this.getLootTable(random, 1, 1, 1);
-    }
-
     @Environment(EnvType.CLIENT)
     public void getEnchantments(Enchantment enchantment, List<ItemStack> list) {
         for (int i = enchantment.getMinimumLevel(); i <= enchantment.getMaximumLevel(); i++) {
             list.add(this.getAsItemStack(new EnchantmentLevelEntry(enchantment, i)));
         }
-    }
-
-    public WeightedRandomChestContent getLootTable(Random random, int min, int max, int weight) {
-        ItemStack itemStack = new ItemStack(Items.BOOK, 1, 0);
-        EnchantmentHelper.addRandomEnchantment(random, itemStack, 30);
-        return new WeightedRandomChestContent(itemStack, min, max, weight);
     }
 }
 

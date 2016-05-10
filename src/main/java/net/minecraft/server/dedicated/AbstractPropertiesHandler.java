@@ -112,5 +112,13 @@ public class AbstractPropertiesHandler {
     public void set(String key, Object value) {
         this.properties.setProperty(key, "" + value);
     }
+
+    public boolean method_12760(String string) {
+        return this.properties.containsKey(string);
+    }
+
+    public void method_12761(String string) {
+        this.properties.remove(string);
+    }
 }
 

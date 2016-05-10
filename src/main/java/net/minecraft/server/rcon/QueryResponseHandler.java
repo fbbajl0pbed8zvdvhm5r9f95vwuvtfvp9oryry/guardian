@@ -49,7 +49,7 @@ public class QueryResponseHandler extends RconBase {
         this.levelName = dedicatedServer.getLevelName();
         this.lastResponseTime = 0L;
         this.ip = "0.0.0.0";
-        if (0 != this.hostname.length() && !this.ip.equals(this.hostname)) {
+        if (!this.hostname.isEmpty() && !this.ip.equals(this.hostname)) {
             this.ip = this.hostname;
         } else {
             this.hostname = "0.0.0.0";

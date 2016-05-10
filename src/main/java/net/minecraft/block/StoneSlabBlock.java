@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -34,15 +35,15 @@ public abstract class StoneSlabBlock extends SlabBlock {
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.STONE_SLAB);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos pos) {
-        return Item.fromBlock(Blocks.STONE_SLAB);
+    public ItemStack getItemStack(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.STONE_SLAB, 1, blockState.get(VARIANT).getId());
     }
 
     @Override
@@ -56,20 +57,8 @@ public abstract class StoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public Object getSlabType(ItemStack stack) {
-        return StoneSlabBlock.SlabType.getById(stack.getData() & 7);
-    }
-
-    @Override
-    public BlockState stateFromData(int data) {
-        BlockState blockState = this.getDefaultState().with(VARIANT, StoneSlabBlock.SlabType.getById(data & 7));
-        if (this.isDoubleSlab()) {
-            blockState = blockState.with(SEAMLESS, (data & 8) != 0);
-        } else {
-            blockState = blockState.with(HALF, (data & 8) == 0 ? SlabBlock.SlabType.BOTTOM : SlabBlock.SlabType.TOP);
-        }
-
-        return blockState;
+    public Comparable<?> method_11615(ItemStack itemStack) {
+        return StoneSlabBlock.SlabType.getById(itemStack.getData() & 7);
     }
 
     @Environment(EnvType.CLIENT)
@@ -82,6 +71,18 @@ public abstract class StoneSlabBlock extends SlabBlock {
                 }
             }
         }
+    }
+
+    @Override
+    public BlockState stateFromData(int data) {
+        BlockState blockState = this.getDefaultState().with(VARIANT, StoneSlabBlock.SlabType.getById(data & 7));
+        if (this.isDoubleSlab()) {
+            blockState = blockState.with(SEAMLESS, (data & 8) != 0);
+        } else {
+            blockState = blockState.with(HALF, (data & 8) == 0 ? SlabBlock.SlabType.BOTTOM : SlabBlock.SlabType.TOP);
+        }
+
+        return blockState;
     }
 
     @Override

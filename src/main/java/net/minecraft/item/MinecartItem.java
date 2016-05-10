@@ -9,6 +9,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPointer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -38,7 +40,7 @@ public class MinecartItem extends Item {
                     g = 0.1;
                 }
             } else {
-                if (blockState.getBlock().getMaterial() != Material.AIR || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
+                if (blockState.getMaterial() != Material.AIR || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
                     return this.behavior.dispense(pointer, stack);
                 }
 
@@ -80,33 +82,35 @@ public class MinecartItem extends Item {
     }
 
     @Override
-    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
-        BlockState blockState = world.getBlockState(pos);
-        if (AbstractRailBlock.isRail(blockState)) {
-            if (!world.isClient) {
-                AbstractRailBlock.RailShapeType railShapeType = blockState.getBlock() instanceof AbstractRailBlock
-                    ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
-                    : AbstractRailBlock.RailShapeType.NORTH_SOUTH;
-                double d = 0.0;
-                if (railShapeType.isAscending()) {
-                    d = 0.5;
-                }
+    public ActionResult method_3355(
+        ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Hand hand, Direction direction, float f, float g, float h
+    ) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (!AbstractRailBlock.isRail(blockState)) {
+            return ActionResult.FAIL;
+        }
 
-                AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.createMinecart(
-                    world, pos.getX() + 0.5, pos.getY() + 0.0625 + d, pos.getZ() + 0.5, this.minecartType
-                );
-                if (itemStack.hasCustomName()) {
-                    abstractMinecartEntity.setCustomName(itemStack.getCustomName());
-                }
-
-                world.spawnEntity(abstractMinecartEntity);
+        if (!world.isClient) {
+            AbstractRailBlock.RailShapeType railShapeType = blockState.getBlock() instanceof AbstractRailBlock
+                ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
+                : AbstractRailBlock.RailShapeType.NORTH_SOUTH;
+            double d = 0.0;
+            if (railShapeType.isAscending()) {
+                d = 0.5;
             }
 
-            itemStack.count--;
-            return true;
-        } else {
-            return false;
+            AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.createMinecart(
+                world, blockPos.getX() + 0.5, blockPos.getY() + 0.0625 + d, blockPos.getZ() + 0.5, this.minecartType
+            );
+            if (itemStack.hasCustomName()) {
+                abstractMinecartEntity.setCustomName(itemStack.getCustomName());
+            }
+
+            world.spawnEntity(abstractMinecartEntity);
         }
+
+        itemStack.count--;
+        return ActionResult.SUCCESS;
     }
 }
 

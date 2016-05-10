@@ -2,14 +2,14 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Identifier;
+import net.minecraft.sound.Sound;
 
 @Environment(EnvType.CLIENT)
 public abstract class MovingSoundInstance extends AbstractSoundInstance implements TickableSoundInstance {
-    protected boolean done = false;
+    protected boolean done;
 
-    protected MovingSoundInstance(Identifier identifier) {
-        super(identifier);
+    protected MovingSoundInstance(Sound sound, SoundCategory soundCategory) {
+        super(sound, soundCategory);
     }
 
     @Override

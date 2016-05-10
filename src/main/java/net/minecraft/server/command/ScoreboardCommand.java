@@ -4,9 +4,11 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
@@ -48,8 +50,8 @@ public class ScoreboardCommand extends AbstractCommand {
     }
 
     @Override
-    public void execute(CommandSource source, String[] args) throws CommandException {
-        if (!this.method_9646(source, args)) {
+    public void method_3279(MinecraftServer minecraftServer, CommandSource commandSource, String[] args) throws CommandException {
+        if (!this.method_9646(minecraftServer, commandSource, args)) {
             if (args.length < 1) {
                 throw new IncorrectUsageException("commands.scoreboard.usage");
             }
@@ -60,19 +62,19 @@ public class ScoreboardCommand extends AbstractCommand {
                 }
 
                 if (args[1].equalsIgnoreCase("list")) {
-                    this.method_5310(source);
+                    this.method_5310(commandSource, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("add")) {
                     if (args.length < 4) {
                         throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
                     }
 
-                    this.method_5307(source, args, 2);
+                    this.method_5307(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("remove")) {
                     if (args.length != 3) {
                         throw new IncorrectUsageException("commands.scoreboard.objectives.remove.usage");
                     }
 
-                    this.method_5312(source, args[2]);
+                    this.method_5312(commandSource, args[2], minecraftServer);
                 } else {
                     if (!args[1].equalsIgnoreCase("setdisplay")) {
                         throw new IncorrectUsageException("commands.scoreboard.objectives.usage");
@@ -82,7 +84,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         throw new IncorrectUsageException("commands.scoreboard.objectives.setdisplay.usage");
                     }
 
-                    this.method_5318(source, args, 2);
+                    this.method_5318(commandSource, args, 2, minecraftServer);
                 }
             } else if (args[0].equalsIgnoreCase("players")) {
                 if (args.length == 1) {
@@ -94,53 +96,59 @@ public class ScoreboardCommand extends AbstractCommand {
                         throw new IncorrectUsageException("commands.scoreboard.players.list.usage");
                     }
 
-                    this.method_5319(source, args, 2);
+                    this.method_5319(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("add")) {
                     if (args.length < 5) {
                         throw new IncorrectUsageException("commands.scoreboard.players.add.usage");
                     }
 
-                    this.method_5320(source, args, 2);
+                    this.method_5320(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("remove")) {
                     if (args.length < 5) {
                         throw new IncorrectUsageException("commands.scoreboard.players.remove.usage");
                     }
 
-                    this.method_5320(source, args, 2);
+                    this.method_5320(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("set")) {
                     if (args.length < 5) {
                         throw new IncorrectUsageException("commands.scoreboard.players.set.usage");
                     }
 
-                    this.method_5320(source, args, 2);
+                    this.method_5320(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("reset")) {
                     if (args.length != 3 && args.length != 4) {
                         throw new IncorrectUsageException("commands.scoreboard.players.reset.usage");
                     }
 
-                    this.method_5321(source, args, 2);
+                    this.method_5321(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("enable")) {
                     if (args.length != 4) {
                         throw new IncorrectUsageException("commands.scoreboard.players.enable.usage");
                     }
 
-                    this.method_9648(source, args, 2);
+                    this.method_9648(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("test")) {
                     if (args.length != 5 && args.length != 6) {
                         throw new IncorrectUsageException("commands.scoreboard.players.test.usage");
                     }
 
-                    this.method_9649(source, args, 2);
-                } else {
-                    if (!args[1].equalsIgnoreCase("operation")) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.usage");
-                    }
-
+                    this.method_9649(commandSource, args, 2, minecraftServer);
+                } else if (args[1].equalsIgnoreCase("operation")) {
                     if (args.length != 7) {
                         throw new IncorrectUsageException("commands.scoreboard.players.operation.usage");
                     }
 
-                    this.method_9650(source, args, 2);
+                    this.method_9650(commandSource, args, 2, minecraftServer);
+                } else {
+                    if (!args[1].equalsIgnoreCase("tag")) {
+                        throw new IncorrectUsageException("commands.scoreboard.players.usage");
+                    }
+
+                    if (args.length < 4) {
+                        throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
+                    }
+
+                    this.method_12134(minecraftServer, commandSource, args, 2);
                 }
             } else {
                 if (!args[0].equalsIgnoreCase("teams")) {
@@ -156,37 +164,37 @@ public class ScoreboardCommand extends AbstractCommand {
                         throw new IncorrectUsageException("commands.scoreboard.teams.list.usage");
                     }
 
-                    this.method_5314(source, args, 2);
+                    this.method_5314(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("add")) {
                     if (args.length < 3) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
                     }
 
-                    this.method_5308(source, args, 2);
+                    this.method_5308(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("remove")) {
                     if (args.length != 3) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.remove.usage");
                     }
 
-                    this.method_5313(source, args, 2);
+                    this.method_5313(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("empty")) {
                     if (args.length != 3) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.empty.usage");
                     }
 
-                    this.method_5317(source, args, 2);
+                    this.method_5317(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("join")) {
-                    if (args.length < 4 && (args.length != 3 || !(source instanceof PlayerEntity))) {
+                    if (args.length < 4 && (args.length != 3 || !(commandSource instanceof PlayerEntity))) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.join.usage");
                     }
 
-                    this.method_5315(source, args, 2);
+                    this.method_5315(commandSource, args, 2, minecraftServer);
                 } else if (args[1].equalsIgnoreCase("leave")) {
-                    if (args.length < 3 && !(source instanceof PlayerEntity)) {
+                    if (args.length < 3 && !(commandSource instanceof PlayerEntity)) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.leave.usage");
                     }
 
-                    this.method_5316(source, args, 2);
+                    this.method_5316(commandSource, args, 2, minecraftServer);
                 } else {
                     if (!args[1].equalsIgnoreCase("option")) {
                         throw new IncorrectUsageException("commands.scoreboard.teams.usage");
@@ -196,13 +204,13 @@ public class ScoreboardCommand extends AbstractCommand {
                         throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
                     }
 
-                    this.method_5311(source, args, 2);
+                    this.method_5311(commandSource, args, 2, minecraftServer);
                 }
             }
         }
     }
 
-    private boolean method_9646(CommandSource commandSource, String[] strings) throws CommandException {
+    private boolean method_9646(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         int i = -1;
 
         for (int j = 0; j < strings.length; j++) {
@@ -219,7 +227,7 @@ public class ScoreboardCommand extends AbstractCommand {
             return false;
         }
 
-        List<String> list = Lists.newArrayList(this.method_5309().getKnownPlayers());
+        List<String> list = Lists.newArrayList(this.method_12133(minecraftServer).getKnownPlayers());
         String string = strings[i];
         List<String> list2 = Lists.newArrayList();
 
@@ -227,7 +235,7 @@ public class ScoreboardCommand extends AbstractCommand {
             strings[i] = string2;
 
             try {
-                this.execute(commandSource, strings);
+                this.method_3279(minecraftServer, commandSource, strings);
                 list2.add(string2);
             } catch (CommandException commandException) {
                 TranslatableText translatableText = new TranslatableText(commandException.getMessage(), commandException.getArgs());
@@ -238,19 +246,19 @@ public class ScoreboardCommand extends AbstractCommand {
 
         strings[i] = string;
         commandSource.setStat(CommandStats.Type.AFFECTED_ENTITIES, list2.size());
-        if (list2.size() == 0) {
+        if (list2.isEmpty()) {
             throw new IncorrectUsageException("commands.scoreboard.allMatchesFailed");
         } else {
             return true;
         }
     }
 
-    protected Scoreboard method_5309() {
-        return MinecraftServer.getServer().getWorld(0).getScoreboard();
+    protected Scoreboard method_12133(MinecraftServer minecraftServer) {
+        return minecraftServer.getWorld(0).getScoreboard();
     }
 
-    protected ScoreboardObjective method_5305(String string, boolean bl) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected ScoreboardObjective method_5305(String string, boolean bl, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(string);
         if (scoreboardObjective == null) {
             throw new CommandException("commands.scoreboard.objectiveNotFound", string);
@@ -261,8 +269,8 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected Team method_5304(String string) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected Team method_5304(String string, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         Team team = scoreboard.getTeam(string);
         if (team == null) {
             throw new CommandException("commands.scoreboard.teamNotFound", string);
@@ -271,10 +279,10 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5307(CommandSource commandSource, String[] strings, int i) throws CommandException {
+    protected void method_5307(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
         String string = strings[i++];
         String string2 = strings[i++];
-        Scoreboard scoreboard = this.method_5309();
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.OBJECTIVES.get(string2);
         if (scoreboardCriterion == null) {
             throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", string2);
@@ -288,7 +296,7 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new SyntaxException("commands.scoreboard.objectives.add.tooLong", string, 16);
         }
 
-        if (string.length() == 0) {
+        if (string.isEmpty()) {
             throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
         }
 
@@ -298,7 +306,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new SyntaxException("commands.scoreboard.objectives.add.displayTooLong", string3, 32);
             }
 
-            if (string3.length() > 0) {
+            if (!string3.isEmpty()) {
                 scoreboard.method_4884(string, scoreboardCriterion).setDisplayName(string3);
             } else {
                 scoreboard.method_4884(string, scoreboardCriterion);
@@ -310,9 +318,9 @@ public class ScoreboardCommand extends AbstractCommand {
         run(commandSource, this, "commands.scoreboard.objectives.add.success", string);
     }
 
-    protected void method_5308(CommandSource commandSource, String[] strings, int i) throws CommandException {
+    protected void method_5308(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
         String string = strings[i++];
-        Scoreboard scoreboard = this.method_5309();
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         if (scoreboard.getTeam(string) != null) {
             throw new CommandException("commands.scoreboard.teams.add.alreadyExists", string);
         }
@@ -321,7 +329,7 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new SyntaxException("commands.scoreboard.teams.add.tooLong", string, 16);
         }
 
-        if (string.length() == 0) {
+        if (string.isEmpty()) {
             throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
         }
 
@@ -331,7 +339,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new SyntaxException("commands.scoreboard.teams.add.displayTooLong", string2, 32);
             }
 
-            if (string2.length() > 0) {
+            if (!string2.isEmpty()) {
                 scoreboard.addTeam(string).setDisplayName(string2);
             } else {
                 scoreboard.addTeam(string);
@@ -343,15 +351,16 @@ public class ScoreboardCommand extends AbstractCommand {
         run(commandSource, this, "commands.scoreboard.teams.add.success", string);
     }
 
-    protected void method_5311(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Team team = this.method_5304(strings[i++]);
+    protected void method_5311(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Team team = this.method_5304(strings[i++], minecraftServer);
         if (team != null) {
             String string = strings[i++].toLowerCase();
             if (!string.equalsIgnoreCase("color")
                 && !string.equalsIgnoreCase("friendlyfire")
                 && !string.equalsIgnoreCase("seeFriendlyInvisibles")
                 && !string.equalsIgnoreCase("nametagVisibility")
-                && !string.equalsIgnoreCase("deathMessageVisibility")) {
+                && !string.equalsIgnoreCase("deathMessageVisibility")
+                && !string.equalsIgnoreCase("collisionRule")) {
                 throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
             }
 
@@ -362,12 +371,14 @@ public class ScoreboardCommand extends AbstractCommand {
                     throw new IncorrectUsageException(
                         "commands.scoreboard.teams.option.noValue", string, concat((Collection<String>)Arrays.asList("true", "false"))
                     );
-                } else if (!string.equalsIgnoreCase("nametagVisibility") && !string.equalsIgnoreCase("deathMessageVisibility")) {
-                    throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
-                } else {
+                } else if (string.equalsIgnoreCase("nametagVisibility") || string.equalsIgnoreCase("deathMessageVisibility")) {
                     throw new IncorrectUsageException(
                         "commands.scoreboard.teams.option.noValue", string, concat(AbstractTeam.VisibilityRule.getValuesAsArray())
                     );
+                } else if (string.equalsIgnoreCase("collisionRule")) {
+                    throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, concat(AbstractTeam.CollisionRule.method_12131()));
+                } else {
+                    throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
                 }
             } else {
                 String string2 = strings[i];
@@ -404,7 +415,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         );
                     }
 
-                    team.setNameTagVisibilityRule(visibilityRule);
+                    team.method_12128(visibilityRule);
                 } else if (string.equalsIgnoreCase("deathMessageVisibility")) {
                     AbstractTeam.VisibilityRule visibilityRule2 = AbstractTeam.VisibilityRule.getRuleByName(string2);
                     if (visibilityRule2 == null) {
@@ -414,6 +425,13 @@ public class ScoreboardCommand extends AbstractCommand {
                     }
 
                     team.setDeathMessageVisibilityRule(visibilityRule2);
+                } else if (string.equalsIgnoreCase("collisionRule")) {
+                    AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.method_12132(string2);
+                    if (collisionRule == null) {
+                        throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, concat(AbstractTeam.CollisionRule.method_12131()));
+                    }
+
+                    team.method_9353(collisionRule);
                 }
 
                 run(commandSource, this, "commands.scoreboard.teams.option.success", string, team.getName(), string2);
@@ -421,26 +439,26 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5313(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        Team team = this.method_5304(strings[i]);
+    protected void method_5313(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        Team team = this.method_5304(strings[i], minecraftServer);
         if (team != null) {
             scoreboard.removeTeam(team);
             run(commandSource, this, "commands.scoreboard.teams.remove.success", team.getName());
         }
     }
 
-    protected void method_5314(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected void method_5314(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         if (strings.length > i) {
-            Team team = this.method_5304(strings[i]);
+            Team team = this.method_5304(strings[i], minecraftServer);
             if (team == null) {
                 return;
             }
 
             Collection<String> collection = team.getPlayerList();
             commandSource.setStat(CommandStats.Type.QUERY_RESULT, collection.size());
-            if (collection.size() <= 0) {
+            if (collection.isEmpty()) {
                 throw new CommandException("commands.scoreboard.teams.list.player.empty", team.getName());
             }
 
@@ -451,7 +469,7 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             Collection<Team> collection2 = scoreboard.getTeams();
             commandSource.setStat(CommandStats.Type.QUERY_RESULT, collection2.size());
-            if (collection2.size() <= 0) {
+            if (collection2.isEmpty()) {
                 throw new CommandException("commands.scoreboard.teams.list.empty");
             }
 
@@ -467,8 +485,8 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5315(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected void method_5315(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         String string = strings[i++];
         Set<String> set = Sets.newHashSet();
         Set<String> set2 = Sets.newHashSet();
@@ -483,8 +501,8 @@ public class ScoreboardCommand extends AbstractCommand {
             while (i < strings.length) {
                 String string3 = strings[i++];
                 if (string3.startsWith("@")) {
-                    for (Entity entity : getEntities(commandSource, string3)) {
-                        String string4 = method_10714(commandSource, entity.getUuid().toString());
+                    for (Entity entity : method_12704(minecraftServer, commandSource, string3)) {
+                        String string4 = method_12706(minecraftServer, commandSource, entity.getEntityName());
                         if (scoreboard.addPlayerToTeam(string4, string)) {
                             set.add(string4);
                         } else {
@@ -492,7 +510,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
                     }
                 } else {
-                    String string5 = method_10714(commandSource, string3);
+                    String string5 = method_12706(minecraftServer, commandSource, string3);
                     if (scoreboard.addPlayerToTeam(string5, string)) {
                         set.add(string5);
                     } else {
@@ -512,8 +530,8 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5316(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected void method_5316(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         Set<String> set = Sets.newHashSet();
         Set<String> set2 = Sets.newHashSet();
         if (commandSource instanceof PlayerEntity && i == strings.length) {
@@ -527,8 +545,8 @@ public class ScoreboardCommand extends AbstractCommand {
             while (i < strings.length) {
                 String string2 = strings[i++];
                 if (string2.startsWith("@")) {
-                    for (Entity entity : getEntities(commandSource, string2)) {
-                        String string3 = method_10714(commandSource, entity.getUuid().toString());
+                    for (Entity entity : method_12704(minecraftServer, commandSource, string2)) {
+                        String string3 = method_12706(minecraftServer, commandSource, entity.getEntityName());
                         if (scoreboard.clearPlayerTeam(string3)) {
                             set.add(string3);
                         } else {
@@ -536,7 +554,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
                     }
                 } else {
-                    String string4 = method_10714(commandSource, string2);
+                    String string4 = method_12706(minecraftServer, commandSource, string2);
                     if (scoreboard.clearPlayerTeam(string4)) {
                         set.add(string4);
                     } else {
@@ -556,9 +574,9 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5317(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        Team team = this.method_5304(strings[i]);
+    protected void method_5317(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        Team team = this.method_5304(strings[i], minecraftServer);
         if (team != null) {
             Collection<String> collection = Lists.newArrayList(team.getPlayerList());
             commandSource.setStat(CommandStats.Type.AFFECTED_ENTITIES, collection.size());
@@ -574,17 +592,17 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5312(CommandSource commandSource, String string) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        ScoreboardObjective scoreboardObjective = this.method_5305(string, false);
+    protected void method_5312(CommandSource commandSource, String string, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        ScoreboardObjective scoreboardObjective = this.method_5305(string, false, minecraftServer);
         scoreboard.removeObjective(scoreboardObjective);
         run(commandSource, this, "commands.scoreboard.objectives.remove.success", string);
     }
 
-    protected void method_5310(CommandSource commandSource) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected void method_5310(CommandSource commandSource, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         Collection<ScoreboardObjective> collection = scoreboard.getObjectives();
-        if (collection.size() <= 0) {
+        if (collection.isEmpty()) {
             throw new CommandException("commands.scoreboard.objectives.list.empty");
         }
 
@@ -604,13 +622,13 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5318(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected void method_5318(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         String string = strings[i++];
         int j = Scoreboard.getDisplaySlotId(string);
         ScoreboardObjective scoreboardObjective = null;
         if (strings.length == 4) {
-            scoreboardObjective = this.method_5305(strings[i], false);
+            scoreboardObjective = this.method_5305(strings[i], false, minecraftServer);
         }
 
         if (j < 0) {
@@ -625,13 +643,13 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5319(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
+    protected void method_5319(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         if (strings.length > i) {
-            String string = method_10714(commandSource, strings[i]);
+            String string = method_12706(minecraftServer, commandSource, strings[i]);
             Map<ScoreboardObjective, ScoreboardPlayerScore> map = scoreboard.getPlayerObjectives(string);
             commandSource.setStat(CommandStats.Type.QUERY_RESULT, map.size());
-            if (map.size() <= 0) {
+            if (map.isEmpty()) {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", string);
             }
 
@@ -652,7 +670,7 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             Collection<String> collection = scoreboard.getKnownPlayers();
             commandSource.setStat(CommandStats.Type.QUERY_RESULT, collection.size());
-            if (collection.size() <= 0) {
+            if (collection.isEmpty()) {
                 throw new CommandException("commands.scoreboard.players.list.empty");
             }
 
@@ -663,23 +681,22 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_5320(CommandSource commandSource, String[] strings, int i) throws CommandException {
+    protected void method_5320(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
         String string = strings[i - 1];
         int j = i;
-        String string2 = method_10714(commandSource, strings[i++]);
+        String string2 = method_12706(minecraftServer, commandSource, strings[i++]);
         if (string2.length() > 40) {
             throw new SyntaxException("commands.scoreboard.players.name.tooLong", string2, 40);
         }
 
-        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], true);
+        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], true, minecraftServer);
         int k = string.equalsIgnoreCase("set") ? parseInt(strings[i++]) : parseClampedInt(strings[i++], 0);
         if (strings.length > i) {
-            Entity entity = getEntity(commandSource, strings[j]);
+            Entity entity = method_10711(minecraftServer, commandSource, strings[j]);
 
             try {
                 NbtCompound nbtCompound = StringNbtReader.parse(method_10706(strings, i));
-                NbtCompound nbtCompound2 = new NbtCompound();
-                entity.writePlayerData(nbtCompound2);
+                NbtCompound nbtCompound2 = getEntityNbt(entity);
                 if (!NbtHelper.matches(nbtCompound, nbtCompound2, true)) {
                     throw new CommandException("commands.scoreboard.players.set.tagMismatch", string2);
                 }
@@ -688,7 +705,7 @@ public class ScoreboardCommand extends AbstractCommand {
             }
         }
 
-        Scoreboard scoreboard = this.method_5309();
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
         ScoreboardPlayerScore scoreboardPlayerScore = scoreboard.getPlayerScore(string2, scoreboardObjective);
         if (string.equalsIgnoreCase("set")) {
             scoreboardPlayerScore.setScore(k);
@@ -701,11 +718,11 @@ public class ScoreboardCommand extends AbstractCommand {
         run(commandSource, this, "commands.scoreboard.players.set.success", scoreboardObjective.getName(), string2, scoreboardPlayerScore.getScore());
     }
 
-    protected void method_5321(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        String string = method_10714(commandSource, strings[i++]);
+    protected void method_5321(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        String string = method_12706(minecraftServer, commandSource, strings[i++]);
         if (strings.length > i) {
-            ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], false);
+            ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], false, minecraftServer);
             scoreboard.resetPlayerScore(string, scoreboardObjective);
             run(commandSource, this, "commands.scoreboard.players.resetscore.success", scoreboardObjective.getName(), string);
         } else {
@@ -714,14 +731,14 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_9648(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        String string = method_5468(commandSource, strings[i++]);
+    protected void method_9648(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        String string = method_12705(minecraftServer, commandSource, strings[i++]);
         if (string.length() > 40) {
             throw new SyntaxException("commands.scoreboard.players.name.tooLong", string, 40);
         }
 
-        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i], false);
+        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i], false, minecraftServer);
         if (scoreboardObjective.getCriterion() != ScoreboardCriterion.TRIGGER) {
             throw new CommandException("commands.scoreboard.players.enable.noTrigger", scoreboardObjective.getName());
         }
@@ -731,14 +748,14 @@ public class ScoreboardCommand extends AbstractCommand {
         run(commandSource, this, "commands.scoreboard.players.enable.success", scoreboardObjective.getName(), string);
     }
 
-    protected void method_9649(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        String string = method_10714(commandSource, strings[i++]);
+    protected void method_9649(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        String string = method_12706(minecraftServer, commandSource, strings[i++]);
         if (string.length() > 40) {
             throw new SyntaxException("commands.scoreboard.players.name.tooLong", string, 40);
         }
 
-        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], false);
+        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], false, minecraftServer);
         if (!scoreboard.playerHasObjective(string, scoreboardObjective)) {
             throw new CommandException("commands.scoreboard.players.test.notFound", scoreboardObjective.getName(), string);
         }
@@ -753,13 +770,13 @@ public class ScoreboardCommand extends AbstractCommand {
         }
     }
 
-    protected void method_9650(CommandSource commandSource, String[] strings, int i) throws CommandException {
-        Scoreboard scoreboard = this.method_5309();
-        String string = method_10714(commandSource, strings[i++]);
-        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], true);
+    protected void method_9650(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
+        Scoreboard scoreboard = this.method_12133(minecraftServer);
+        String string = method_12706(minecraftServer, commandSource, strings[i++]);
+        ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], true, minecraftServer);
         String string2 = strings[i++];
-        String string3 = method_10714(commandSource, strings[i++]);
-        ScoreboardObjective scoreboardObjective2 = this.method_5305(strings[i], false);
+        String string3 = method_12706(minecraftServer, commandSource, strings[i++]);
+        ScoreboardObjective scoreboardObjective2 = this.method_5305(strings[i], false, minecraftServer);
         if (string.length() > 40) {
             throw new SyntaxException("commands.scoreboard.players.name.tooLong", string, 40);
         }
@@ -807,145 +824,211 @@ public class ScoreboardCommand extends AbstractCommand {
         run(commandSource, this, "commands.scoreboard.players.operation.success");
     }
 
+    protected void method_12134(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, int i) throws CommandException {
+        String string = method_12706(minecraftServer, commandSource, strings[i]);
+        Entity entity = method_10711(minecraftServer, commandSource, strings[i++]);
+        String string2 = strings[i++];
+        Set<String> set = entity.getScoreboardTags();
+        if ("list".equals(string2)) {
+            if (!set.isEmpty()) {
+                TranslatableText translatableText = new TranslatableText("commands.scoreboard.players.tag.list", string);
+                translatableText.getStyle().setFormatting(Formatting.DARK_GREEN);
+                commandSource.sendMessage(translatableText);
+                commandSource.sendMessage(new LiteralText(concat(set.toArray())));
+            }
+
+            commandSource.setStat(CommandStats.Type.QUERY_RESULT, set.size());
+        } else {
+            if (strings.length < 5) {
+                throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
+            }
+
+            String string3 = strings[i++];
+            if (strings.length > i) {
+                try {
+                    NbtCompound nbtCompound = StringNbtReader.parse(method_10706(strings, i));
+                    NbtCompound nbtCompound2 = getEntityNbt(entity);
+                    if (!NbtHelper.matches(nbtCompound, nbtCompound2, true)) {
+                        throw new CommandException("commands.scoreboard.players.tag.tagMismatch", string);
+                    }
+                } catch (NbtException nbtException) {
+                    throw new CommandException("commands.scoreboard.players.tag.tagError", nbtException.getMessage());
+                }
+            }
+
+            if ("add".equals(string2)) {
+                if (!entity.addScoreboardTag(string3)) {
+                    throw new CommandException("commands.scoreboard.players.tag.tooMany", 1024);
+                }
+
+                run(commandSource, this, "commands.scoreboard.players.tag.success.add", string3);
+            } else {
+                if (!"remove".equals(string2)) {
+                    throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
+                }
+
+                if (!entity.removeScoreboardTag(string3)) {
+                    throw new CommandException("commands.scoreboard.players.tag.notFound", string3);
+                }
+
+                run(commandSource, this, "commands.scoreboard.players.tag.success.remove", string3);
+            }
+        }
+    }
+
     @Override
-    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
-        if (args.length == 1) {
-            return method_2894(args, "objectives", "players", "teams");
+    public List<String> method_10738(MinecraftServer server, CommandSource source, String[] strings, @Nullable BlockPos pos) {
+        if (strings.length == 1) {
+            return method_2894(strings, "objectives", "players", "teams");
         }
 
-        if (args[0].equalsIgnoreCase("objectives")) {
-            if (args.length == 2) {
-                return method_2894(args, "list", "add", "remove", "setdisplay");
+        if (strings[0].equalsIgnoreCase("objectives")) {
+            if (strings.length == 2) {
+                return method_2894(strings, "list", "add", "remove", "setdisplay");
             }
 
-            if (args[1].equalsIgnoreCase("add")) {
-                if (args.length == 4) {
+            if (strings[1].equalsIgnoreCase("add")) {
+                if (strings.length == 4) {
                     Set<String> set = ScoreboardCriterion.OBJECTIVES.keySet();
-                    return method_10708(args, set);
+                    return method_10708(strings, set);
                 }
-            } else if (args[1].equalsIgnoreCase("remove")) {
-                if (args.length == 3) {
-                    return method_10708(args, this.method_5306(false));
+            } else if (strings[1].equalsIgnoreCase("remove")) {
+                if (strings.length == 3) {
+                    return method_10708(strings, this.method_12135(false, server));
                 }
-            } else if (args[1].equalsIgnoreCase("setdisplay")) {
-                if (args.length == 3) {
-                    return method_2894(args, Scoreboard.getDisplaySlotNames());
+            } else if (strings[1].equalsIgnoreCase("setdisplay")) {
+                if (strings.length == 3) {
+                    return method_2894(strings, Scoreboard.getDisplaySlotNames());
                 }
 
-                if (args.length == 4) {
-                    return method_10708(args, this.method_5306(false));
+                if (strings.length == 4) {
+                    return method_10708(strings, this.method_12135(false, server));
                 }
             }
-        } else if (args[0].equalsIgnoreCase("players")) {
-            if (args.length == 2) {
-                return method_2894(args, "set", "add", "remove", "reset", "list", "enable", "test", "operation");
+        } else if (strings[0].equalsIgnoreCase("players")) {
+            if (strings.length == 2) {
+                return method_2894(strings, "set", "add", "remove", "reset", "list", "enable", "test", "operation", "tag");
             }
 
-            if (!args[1].equalsIgnoreCase("set")
-                && !args[1].equalsIgnoreCase("add")
-                && !args[1].equalsIgnoreCase("remove")
-                && !args[1].equalsIgnoreCase("reset")) {
-                if (args[1].equalsIgnoreCase("enable")) {
-                    if (args.length == 3) {
-                        return method_2894(args, MinecraftServer.getServer().getPlayerNames());
+            if (!strings[1].equalsIgnoreCase("set")
+                && !strings[1].equalsIgnoreCase("add")
+                && !strings[1].equalsIgnoreCase("remove")
+                && !strings[1].equalsIgnoreCase("reset")) {
+                if (strings[1].equalsIgnoreCase("enable")) {
+                    if (strings.length == 3) {
+                        return method_2894(strings, server.getPlayerNames());
                     }
 
-                    if (args.length == 4) {
-                        return method_10708(args, this.method_9647());
+                    if (strings.length == 4) {
+                        return method_10708(strings, this.method_12136(server));
                     }
-                } else if (!args[1].equalsIgnoreCase("list") && !args[1].equalsIgnoreCase("test")) {
-                    if (args[1].equalsIgnoreCase("operation")) {
-                        if (args.length == 3) {
-                            return method_10708(args, this.method_5309().getKnownPlayers());
+                } else if (!strings[1].equalsIgnoreCase("list") && !strings[1].equalsIgnoreCase("test")) {
+                    if (strings[1].equalsIgnoreCase("operation")) {
+                        if (strings.length == 3) {
+                            return method_10708(strings, this.method_12133(server).getKnownPlayers());
                         }
 
-                        if (args.length == 4) {
-                            return method_10708(args, this.method_5306(true));
+                        if (strings.length == 4) {
+                            return method_10708(strings, this.method_12135(true, server));
                         }
 
-                        if (args.length == 5) {
-                            return method_2894(args, "+=", "-=", "*=", "/=", "%=", "=", "<", ">", "><");
+                        if (strings.length == 5) {
+                            return method_2894(strings, "+=", "-=", "*=", "/=", "%=", "=", "<", ">", "><");
                         }
 
-                        if (args.length == 6) {
-                            return method_2894(args, MinecraftServer.getServer().getPlayerNames());
+                        if (strings.length == 6) {
+                            return method_2894(strings, server.getPlayerNames());
                         }
 
-                        if (args.length == 7) {
-                            return method_10708(args, this.method_5306(false));
+                        if (strings.length == 7) {
+                            return method_10708(strings, this.method_12135(false, server));
+                        }
+                    } else if (strings[1].equalsIgnoreCase("tag")) {
+                        if (strings.length == 3) {
+                            return method_10708(strings, this.method_12133(server).getKnownPlayers());
+                        }
+
+                        if (strings.length == 4) {
+                            return method_2894(strings, "add", "remove", "list");
                         }
                     }
                 } else {
-                    if (args.length == 3) {
-                        return method_10708(args, this.method_5309().getKnownPlayers());
+                    if (strings.length == 3) {
+                        return method_10708(strings, this.method_12133(server).getKnownPlayers());
                     }
 
-                    if (args.length == 4 && args[1].equalsIgnoreCase("test")) {
-                        return method_10708(args, this.method_5306(false));
+                    if (strings.length == 4 && strings[1].equalsIgnoreCase("test")) {
+                        return method_10708(strings, this.method_12135(false, server));
                     }
                 }
             } else {
-                if (args.length == 3) {
-                    return method_2894(args, MinecraftServer.getServer().getPlayerNames());
+                if (strings.length == 3) {
+                    return method_2894(strings, server.getPlayerNames());
                 }
 
-                if (args.length == 4) {
-                    return method_10708(args, this.method_5306(true));
+                if (strings.length == 4) {
+                    return method_10708(strings, this.method_12135(true, server));
                 }
             }
-        } else if (args[0].equalsIgnoreCase("teams")) {
-            if (args.length == 2) {
-                return method_2894(args, "add", "remove", "join", "leave", "empty", "list", "option");
+        } else if (strings[0].equalsIgnoreCase("teams")) {
+            if (strings.length == 2) {
+                return method_2894(strings, "add", "remove", "join", "leave", "empty", "list", "option");
             }
 
-            if (args[1].equalsIgnoreCase("join")) {
-                if (args.length == 3) {
-                    return method_10708(args, this.method_5309().getTeamNames());
+            if (strings[1].equalsIgnoreCase("join")) {
+                if (strings.length == 3) {
+                    return method_10708(strings, this.method_12133(server).getTeamNames());
                 }
 
-                if (args.length >= 4) {
-                    return method_2894(args, MinecraftServer.getServer().getPlayerNames());
+                if (strings.length >= 4) {
+                    return method_2894(strings, server.getPlayerNames());
                 }
             } else {
-                if (args[1].equalsIgnoreCase("leave")) {
-                    return method_2894(args, MinecraftServer.getServer().getPlayerNames());
+                if (strings[1].equalsIgnoreCase("leave")) {
+                    return method_2894(strings, server.getPlayerNames());
                 }
 
-                if (!args[1].equalsIgnoreCase("empty") && !args[1].equalsIgnoreCase("list") && !args[1].equalsIgnoreCase("remove")) {
-                    if (args[1].equalsIgnoreCase("option")) {
-                        if (args.length == 3) {
-                            return method_10708(args, this.method_5309().getTeamNames());
+                if (!strings[1].equalsIgnoreCase("empty") && !strings[1].equalsIgnoreCase("list") && !strings[1].equalsIgnoreCase("remove")) {
+                    if (strings[1].equalsIgnoreCase("option")) {
+                        if (strings.length == 3) {
+                            return method_10708(strings, this.method_12133(server).getTeamNames());
                         }
 
-                        if (args.length == 4) {
-                            return method_2894(args, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility", "deathMessageVisibility");
+                        if (strings.length == 4) {
+                            return method_2894(
+                                strings, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility", "deathMessageVisibility", "collisionRule"
+                            );
                         }
 
-                        if (args.length == 5) {
-                            if (args[3].equalsIgnoreCase("color")) {
-                                return method_10708(args, Formatting.getNames(true, false));
+                        if (strings.length == 5) {
+                            if (strings[3].equalsIgnoreCase("color")) {
+                                return method_10708(strings, Formatting.getNames(true, false));
                             }
 
-                            if (args[3].equalsIgnoreCase("nametagVisibility") || args[3].equalsIgnoreCase("deathMessageVisibility")) {
-                                return method_2894(args, AbstractTeam.VisibilityRule.getValuesAsArray());
+                            if (strings[3].equalsIgnoreCase("nametagVisibility") || strings[3].equalsIgnoreCase("deathMessageVisibility")) {
+                                return method_2894(strings, AbstractTeam.VisibilityRule.getValuesAsArray());
                             }
 
-                            if (args[3].equalsIgnoreCase("friendlyfire") || args[3].equalsIgnoreCase("seeFriendlyInvisibles")) {
-                                return method_2894(args, "true", "false");
+                            if (strings[3].equalsIgnoreCase("collisionRule")) {
+                                return method_2894(strings, AbstractTeam.CollisionRule.method_12131());
+                            }
+
+                            if (strings[3].equalsIgnoreCase("friendlyfire") || strings[3].equalsIgnoreCase("seeFriendlyInvisibles")) {
+                                return method_2894(strings, "true", "false");
                             }
                         }
                     }
-                } else if (args.length == 3) {
-                    return method_10708(args, this.method_5309().getTeamNames());
+                } else if (strings.length == 3) {
+                    return method_10708(strings, this.method_12133(server).getTeamNames());
                 }
             }
         }
 
-        return null;
+        return Collections.emptyList();
     }
 
-    protected List<String> method_5306(boolean bl) {
-        Collection<ScoreboardObjective> collection = this.method_5309().getObjectives();
+    protected List<String> method_12135(boolean bl, MinecraftServer minecraftServer) {
+        Collection<ScoreboardObjective> collection = this.method_12133(minecraftServer).getObjectives();
         List<String> list = Lists.newArrayList();
 
         for (ScoreboardObjective scoreboardObjective : collection) {
@@ -957,8 +1040,8 @@ public class ScoreboardCommand extends AbstractCommand {
         return list;
     }
 
-    protected List<String> method_9647() {
-        Collection<ScoreboardObjective> collection = this.method_5309().getObjectives();
+    protected List<String> method_12136(MinecraftServer minecraftServer) {
+        Collection<ScoreboardObjective> collection = this.method_12133(minecraftServer).getObjectives();
         List<String> list = Lists.newArrayList();
 
         for (ScoreboardObjective scoreboardObjective : collection) {

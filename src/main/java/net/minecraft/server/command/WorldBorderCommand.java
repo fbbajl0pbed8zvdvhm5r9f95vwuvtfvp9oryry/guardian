@@ -1,6 +1,8 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
@@ -29,12 +31,12 @@ public class WorldBorderCommand extends AbstractCommand {
     }
 
     @Override
-    public void execute(CommandSource source, String[] args) throws CommandException {
+    public void method_3279(MinecraftServer minecraftServer, CommandSource commandSource, String[] args) throws CommandException {
         if (args.length < 1) {
             throw new IncorrectUsageException("commands.worldborder.usage");
         }
 
-        WorldBorder worldBorder = this.method_10479();
+        WorldBorder worldBorder = this.method_12552(minecraftServer);
         if (args[0].equals("set")) {
             if (args.length != 2 && args.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.set.usage");
@@ -47,7 +49,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 worldBorder.interpolateSize(d, e, l);
                 if (d > e) {
                     run(
-                        source,
+                        commandSource,
                         this,
                         "commands.worldborder.setSlowly.shrink.success",
                         String.format("%.1f", e),
@@ -56,7 +58,7 @@ public class WorldBorderCommand extends AbstractCommand {
                     );
                 } else {
                     run(
-                        source,
+                        commandSource,
                         this,
                         "commands.worldborder.setSlowly.grow.success",
                         String.format("%.1f", e),
@@ -66,7 +68,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 }
             } else {
                 worldBorder.setSize(e);
-                run(source, this, "commands.worldborder.set.success", String.format("%.1f", e), String.format("%.1f", d));
+                run(commandSource, this, "commands.worldborder.set.success", String.format("%.1f", e), String.format("%.1f", d));
             }
         } else if (args[0].equals("add")) {
             if (args.length != 2 && args.length != 3) {
@@ -80,7 +82,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 worldBorder.interpolateSize(f, g, m);
                 if (f > g) {
                     run(
-                        source,
+                        commandSource,
                         this,
                         "commands.worldborder.setSlowly.shrink.success",
                         String.format("%.1f", g),
@@ -89,7 +91,7 @@ public class WorldBorderCommand extends AbstractCommand {
                     );
                 } else {
                     run(
-                        source,
+                        commandSource,
                         this,
                         "commands.worldborder.setSlowly.grow.success",
                         String.format("%.1f", g),
@@ -99,18 +101,18 @@ public class WorldBorderCommand extends AbstractCommand {
                 }
             } else {
                 worldBorder.setSize(g);
-                run(source, this, "commands.worldborder.set.success", String.format("%.1f", g), String.format("%.1f", f));
+                run(commandSource, this, "commands.worldborder.set.success", String.format("%.1f", g), String.format("%.1f", f));
             }
         } else if (args[0].equals("center")) {
             if (args.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.center.usage");
             }
 
-            BlockPos blockPos = source.getBlockPos();
+            BlockPos blockPos = commandSource.getBlockPos();
             double h = parseDouble(blockPos.getX() + 0.5, args[1], true);
             double i = parseDouble(blockPos.getZ() + 0.5, args[2], true);
             worldBorder.setCenter(h, i);
-            run(source, this, "commands.worldborder.center.success", h, i);
+            run(commandSource, this, "commands.worldborder.center.success", h, i);
         } else if (args[0].equals("damage")) {
             if (args.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.damage.usage");
@@ -124,7 +126,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 double j = parseClampedDouble(args[2], 0.0);
                 double k = worldBorder.getSafeZone();
                 worldBorder.setSafeZone(j);
-                run(source, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", j), String.format("%.1f", k));
+                run(commandSource, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", j), String.format("%.1f", k));
             } else if (args[1].equals("amount")) {
                 if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
@@ -133,56 +135,57 @@ public class WorldBorderCommand extends AbstractCommand {
                 double n = parseClampedDouble(args[2], 0.0);
                 double o = worldBorder.getBorderDamagePerBlock();
                 worldBorder.setDamagePerBlock(n);
-                run(source, this, "commands.worldborder.damage.amount.success", String.format("%.2f", n), String.format("%.2f", o));
+                run(commandSource, this, "commands.worldborder.damage.amount.success", String.format("%.2f", n), String.format("%.2f", o));
             }
         } else if (args[0].equals("warning")) {
             if (args.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.warning.usage");
             }
 
-            int p = parseClampedInt(args[2], 0);
             if (args[1].equals("time")) {
                 if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
                 }
 
+                int p = parseClampedInt(args[2], 0);
                 int q = worldBorder.getWarningTime();
                 worldBorder.setWarningTime(p);
-                run(source, this, "commands.worldborder.warning.time.success", p, q);
+                run(commandSource, this, "commands.worldborder.warning.time.success", p, q);
             } else if (args[1].equals("distance")) {
                 if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
                 }
 
-                int r = worldBorder.getWarningBlocks();
-                worldBorder.setWarningBlocks(p);
-                run(source, this, "commands.worldborder.warning.distance.success", p, r);
+                int r = parseClampedInt(args[2], 0);
+                int s = worldBorder.getWarningBlocks();
+                worldBorder.setWarningBlocks(r);
+                run(commandSource, this, "commands.worldborder.warning.distance.success", r, s);
             }
         } else {
             if (!args[0].equals("get")) {
                 throw new IncorrectUsageException("commands.worldborder.usage");
             }
 
-            double s = worldBorder.getOldSize();
-            source.setStat(CommandStats.Type.QUERY_RESULT, MathHelper.floor(s + 0.5));
-            source.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", s)));
+            double t = worldBorder.getOldSize();
+            commandSource.setStat(CommandStats.Type.QUERY_RESULT, MathHelper.floor(t + 0.5));
+            commandSource.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", t)));
         }
     }
 
-    protected WorldBorder method_10479() {
-        return MinecraftServer.getServer().worlds[0].getWorldBorder();
+    protected WorldBorder method_12552(MinecraftServer minecraftServer) {
+        return minecraftServer.worlds[0].getWorldBorder();
     }
 
     @Override
-    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
-        if (args.length == 1) {
-            return method_2894(args, "set", "center", "damage", "warning", "add", "get");
-        } else if (args.length == 2 && args[0].equals("damage")) {
-            return method_2894(args, "buffer", "amount");
-        } else if (args.length >= 2 && args.length <= 3 && args[0].equals("center")) {
-            return method_10712(args, 1, pos);
+    public List<String> method_10738(MinecraftServer server, CommandSource source, String[] strings, @Nullable BlockPos pos) {
+        if (strings.length == 1) {
+            return method_2894(strings, "set", "center", "damage", "warning", "add", "get");
+        } else if (strings.length == 2 && strings[0].equals("damage")) {
+            return method_2894(strings, "buffer", "amount");
+        } else if (strings.length >= 2 && strings.length <= 3 && strings[0].equals("center")) {
+            return method_10712(strings, 1, pos);
         } else {
-            return args.length == 2 && args[0].equals("warning") ? method_2894(args, "time", "distance") : null;
+            return strings.length == 2 && strings[0].equals("warning") ? method_2894(strings, "time", "distance") : Collections.emptyList();
         }
     }
 }

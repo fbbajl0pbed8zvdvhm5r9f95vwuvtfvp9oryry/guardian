@@ -1,6 +1,8 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
@@ -27,7 +29,7 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
-    public void execute(CommandSource source, String[] args) throws CommandException {
+    public void method_3279(MinecraftServer minecraftServer, CommandSource commandSource, String[] args) throws CommandException {
         if (args.length > 1) {
             if (args[0].equals("set")) {
                 int i;
@@ -39,30 +41,37 @@ public class TimeCommand extends AbstractCommand {
                     i = parseClampedInt(args[1], 0);
                 }
 
-                this.method_14(source, i);
-                run(source, this, "commands.time.set", i);
+                this.method_12478(minecraftServer, i);
+                run(commandSource, this, "commands.time.set", i);
                 return;
             }
 
             if (args[0].equals("add")) {
                 int l = parseClampedInt(args[1], 0);
-                this.method_15(source, l);
-                run(source, this, "commands.time.added", l);
+                this.method_15(minecraftServer, l);
+                run(commandSource, this, "commands.time.added", l);
                 return;
             }
 
             if (args[0].equals("query")) {
                 if (args[1].equals("daytime")) {
-                    int m = (int)(source.getWorld().getTimeOfDay() % 2147483647L);
-                    source.setStat(CommandStats.Type.QUERY_RESULT, m);
-                    run(source, this, "commands.time.query", m);
+                    int m = (int)(commandSource.getWorld().getTimeOfDay() % 24000L);
+                    commandSource.setStat(CommandStats.Type.QUERY_RESULT, m);
+                    run(commandSource, this, "commands.time.query", m);
+                    return;
+                }
+
+                if (args[1].equals("day")) {
+                    int n = (int)(commandSource.getWorld().getTimeOfDay() / 24000L % 2147483647L);
+                    commandSource.setStat(CommandStats.Type.QUERY_RESULT, n);
+                    run(commandSource, this, "commands.time.query", n);
                     return;
                 }
 
                 if (args[1].equals("gametime")) {
-                    int n = (int)(source.getWorld().getLastUpdateTime() % 2147483647L);
-                    source.setStat(CommandStats.Type.QUERY_RESULT, n);
-                    run(source, this, "commands.time.query", n);
+                    int o = (int)(commandSource.getWorld().getLastUpdateTime() % 2147483647L);
+                    commandSource.setStat(CommandStats.Type.QUERY_RESULT, o);
+                    run(commandSource, this, "commands.time.query", o);
                     return;
                 }
             }
@@ -72,25 +81,25 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
-        if (args.length == 1) {
-            return method_2894(args, "set", "add", "query");
-        } else if (args.length == 2 && args[0].equals("set")) {
-            return method_2894(args, "day", "night");
+    public List<String> method_10738(MinecraftServer server, CommandSource source, String[] strings, @Nullable BlockPos pos) {
+        if (strings.length == 1) {
+            return method_2894(strings, "set", "add", "query");
+        } else if (strings.length == 2 && strings[0].equals("set")) {
+            return method_2894(strings, "day", "night");
         } else {
-            return args.length == 2 && args[0].equals("query") ? method_2894(args, "daytime", "gametime") : null;
+            return strings.length == 2 && strings[0].equals("query") ? method_2894(strings, "daytime", "gametime", "day") : Collections.emptyList();
         }
     }
 
-    protected void method_14(CommandSource commandSource, int i) {
-        for (int j = 0; j < MinecraftServer.getServer().worlds.length; j++) {
-            MinecraftServer.getServer().worlds[j].setTimeOfDay(i);
+    protected void method_12478(MinecraftServer minecraftServer, int i) {
+        for (int j = 0; j < minecraftServer.worlds.length; j++) {
+            minecraftServer.worlds[j].setTimeOfDay(i);
         }
     }
 
-    protected void method_15(CommandSource commandSource, int i) {
-        for (int j = 0; j < MinecraftServer.getServer().worlds.length; j++) {
-            ServerWorld serverWorld = MinecraftServer.getServer().worlds[j];
+    protected void method_15(MinecraftServer minecraftServer, int i) {
+        for (int j = 0; j < minecraftServer.worlds.length; j++) {
+            ServerWorld serverWorld = minecraftServer.worlds[j];
             serverWorld.setTimeOfDay(serverWorld.getTimeOfDay() + i);
         }
     }

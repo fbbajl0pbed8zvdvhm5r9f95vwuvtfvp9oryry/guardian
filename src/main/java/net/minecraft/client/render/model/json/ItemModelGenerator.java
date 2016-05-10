@@ -37,7 +37,7 @@ public class ItemModelGenerator {
         }
 
         map.put("particle", model.isValidTexture("particle") ? model.resolveTexture("particle") : map.get("layer0"));
-        return new BlockModel(list, map, false, false, model.getTransformation());
+        return new BlockModel(null, list, map, false, false, model.getTransformation(), model.method_12353());
     }
 
     private List<ModelElement> method_10063(int i, String string, Sprite sprite) {

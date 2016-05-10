@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
@@ -21,7 +22,7 @@ public class ChatUtil {
         return FORMATTING_PATTERN.matcher(text).replaceAll("");
     }
 
-    public static boolean isEmpty(String string) {
+    public static boolean isEmpty(@Nullable String string) {
         return StringUtils.isEmpty(string);
     }
 }

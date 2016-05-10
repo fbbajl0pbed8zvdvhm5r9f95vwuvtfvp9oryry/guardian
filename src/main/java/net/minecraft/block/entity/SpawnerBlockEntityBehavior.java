@@ -6,24 +6,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.ChatUtil;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ThreadedAnvilChunkStorage;
 
 public abstract class SpawnerBlockEntityBehavior {
     private int spawnDelay = 20;
-    private String entityId = "Pig";
-    private final List<SpawnerBlockEntityBehavior.SpawnEntry> spawnPotentials = Lists.newArrayList();
-    private SpawnerBlockEntityBehavior.SpawnEntry spawnEntry;
+    private final List<SpawnerBlockEntityBehaviorEntry> spawnPotentials = Lists.newArrayList();
+    private SpawnerBlockEntityBehaviorEntry entry = new SpawnerBlockEntityBehaviorEntry();
     private double mobAngleNext;
     private double mobAngle;
     private int minSpawnDelay = 200;
@@ -35,19 +31,11 @@ public abstract class SpawnerBlockEntityBehavior {
     private int spawnRange = 4;
 
     private String getEntityId() {
-        if (this.setSpawnEntry() == null) {
-            if (this.entityId != null && this.entityId.equals("Minecart")) {
-                this.entityId = "MinecartRideable";
-            }
-
-            return this.entityId;
-        } else {
-            return this.setSpawnEntry().entityName;
-        }
+        return this.entry.getCompoundTag().getString("id");
     }
 
     public void setEntityId(String entityId) {
-        this.entityId = entityId;
+        this.entry.getCompoundTag().putString("id", entityId);
     }
 
     private boolean isPlayerInRange() {
@@ -56,7 +44,9 @@ public abstract class SpawnerBlockEntityBehavior {
     }
 
     public void tick() {
-        if (this.isPlayerInRange()) {
+        if (!this.isPlayerInRange()) {
+            this.mobAngle = this.mobAngleNext;
+        } else {
             BlockPos blockPos = this.getPos();
             if (this.getWorld().isClient) {
                 double d = blockPos.getX() + this.getWorld().random.nextFloat();
@@ -83,31 +73,42 @@ public abstract class SpawnerBlockEntityBehavior {
                 boolean bl = false;
 
                 for (int i = 0; i < this.spawnCount; i++) {
-                    Entity entity = EntityType.createInstanceFromName(this.getEntityId(), this.getWorld());
+                    NbtCompound nbtCompound = this.entry.getCompoundTag();
+                    NbtList nbtList = nbtCompound.getList("Pos", 6);
+                    World world = this.getWorld();
+                    int j = nbtList.size();
+                    double g = j >= 1
+                        ? nbtList.getDouble(0)
+                        : blockPos.getX() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
+                    double h = j >= 2 ? nbtList.getDouble(1) : blockPos.getY() + world.random.nextInt(3) - 1;
+                    double k = j >= 3
+                        ? nbtList.getDouble(2)
+                        : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
+                    Entity entity = ThreadedAnvilChunkStorage.method_11782(nbtCompound, world, g, h, k, false);
                     if (entity == null) {
                         return;
                     }
 
-                    int j = this.getWorld()
-                        .getEntitiesInBox(
+                    int l = world.getEntitiesInBox(
                             entity.getClass(),
                             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
-                                .expand(this.spawnRange, this.spawnRange, this.spawnRange)
+                                .expand(this.spawnRange)
                         )
                         .size();
-                    if (j >= this.maxNearbyEntities) {
+                    if (l >= this.maxNearbyEntities) {
                         this.updateSpawns();
                         return;
                     }
 
-                    double g = blockPos.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
-                    double h = blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double k = blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
                     MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
-                    entity.refreshPositionAndAngles(g, h, k, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    entity.refreshPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
                     if (mobEntity == null || mobEntity.canSpawn() && mobEntity.hasNoSpawnCollisions()) {
-                        this.spawnEntity(entity, true);
-                        this.getWorld().syncGlobalEvent(2004, blockPos, 0);
+                        if (this.entry.getCompoundTag().getSize() == 1 && this.entry.getCompoundTag().contains("id", 8) && entity instanceof MobEntity) {
+                            ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
+                        }
+
+                        ThreadedAnvilChunkStorage.method_11785(entity, world);
+                        world.syncGlobalEvent(2004, blockPos, 0);
                         if (mobEntity != null) {
                             mobEntity.playSpawnEffects();
                         }
@@ -123,58 +124,6 @@ public abstract class SpawnerBlockEntityBehavior {
         }
     }
 
-    private Entity spawnEntity(Entity entity, boolean spawnEntity) {
-        if (this.setSpawnEntry() != null) {
-            NbtCompound nbtCompound = new NbtCompound();
-            entity.saveToNbt(nbtCompound);
-
-            for (String string : this.setSpawnEntry().properties.getKeys()) {
-                NbtElement nbtElement = this.setSpawnEntry().properties.get(string);
-                nbtCompound.put(string, nbtElement.copy());
-            }
-
-            entity.fromNbt(nbtCompound);
-            if (entity.world != null && spawnEntity) {
-                entity.world.spawnEntity(entity);
-            }
-
-            Entity entity2 = entity;
-
-            while (nbtCompound.contains("Riding", 10)) {
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("Riding");
-                Entity entity3 = EntityType.createInstanceFromName(nbtCompound2.getString("id"), entity.world);
-                if (entity3 != null) {
-                    NbtCompound nbtCompound3 = new NbtCompound();
-                    entity3.saveToNbt(nbtCompound3);
-
-                    for (String string2 : nbtCompound2.getKeys()) {
-                        NbtElement nbtElement2 = nbtCompound2.get(string2);
-                        nbtCompound3.put(string2, nbtElement2.copy());
-                    }
-
-                    entity3.fromNbt(nbtCompound3);
-                    entity3.refreshPositionAndAngles(entity2.x, entity2.y, entity2.z, entity2.yaw, entity2.pitch);
-                    if (entity.world != null && spawnEntity) {
-                        entity.world.spawnEntity(entity3);
-                    }
-
-                    entity2.startRiding(entity3);
-                }
-
-                entity2 = entity3;
-                nbtCompound = nbtCompound2;
-            }
-        } else if (entity instanceof LivingEntity && entity.world != null && spawnEntity) {
-            if (entity instanceof MobEntity) {
-                ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
-            }
-
-            entity.world.spawnEntity(entity);
-        }
-
-        return entity;
-    }
-
     private void updateSpawns() {
         if (this.maxSpawnDelay <= this.minSpawnDelay) {
             this.spawnDelay = this.minSpawnDelay;
@@ -182,31 +131,30 @@ public abstract class SpawnerBlockEntityBehavior {
             this.spawnDelay = this.minSpawnDelay + this.getWorld().random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        if (this.spawnPotentials.size() > 0) {
-            this.setSpawnEntry(Weighting.rand(this.getWorld().random, this.spawnPotentials));
+        if (!this.spawnPotentials.isEmpty()) {
+            this.setSpawnData(Weighting.getRandom(this.getWorld().random, this.spawnPotentials));
         }
 
         this.sendStatus(1);
     }
 
     public void deserialize(NbtCompound nbt) {
-        this.entityId = nbt.getString("EntityId");
         this.spawnDelay = nbt.getShort("Delay");
         this.spawnPotentials.clear();
         if (nbt.contains("SpawnPotentials", 9)) {
             NbtList nbtList = nbt.getList("SpawnPotentials", 10);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                this.spawnPotentials.add(new SpawnerBlockEntityBehavior.SpawnEntry(nbtList.getCompound(i)));
+                this.spawnPotentials.add(new SpawnerBlockEntityBehaviorEntry(nbtList.getCompound(i)));
             }
         }
 
-        if (nbt.contains("SpawnData", 10)) {
-            this.setSpawnEntry(new SpawnerBlockEntityBehavior.SpawnEntry(nbt.getCompound("SpawnData"), this.entityId));
-        } else {
-            this.setSpawnEntry(null);
+        NbtCompound nbtCompound = nbt.getCompound("SpawnData");
+        if (!nbtCompound.contains("id", 8)) {
+            nbtCompound.putString("id", "Pig");
         }
 
+        this.setSpawnData(new SpawnerBlockEntityBehaviorEntry(1, nbtCompound));
         if (nbt.contains("MinSpawnDelay", 99)) {
             this.minSpawnDelay = nbt.getShort("MinSpawnDelay");
             this.maxSpawnDelay = nbt.getShort("MaxSpawnDelay");
@@ -227,43 +175,39 @@ public abstract class SpawnerBlockEntityBehavior {
         }
     }
 
-    public void serialize(NbtCompound nbt) {
+    public NbtCompound toTag(NbtCompound tag) {
         String string = this.getEntityId();
-        if (!ChatUtil.isEmpty(string)) {
-            nbt.putString("EntityId", string);
-            nbt.putShort("Delay", (short)this.spawnDelay);
-            nbt.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-            nbt.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-            nbt.putShort("SpawnCount", (short)this.spawnCount);
-            nbt.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-            nbt.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-            nbt.putShort("SpawnRange", (short)this.spawnRange);
-            if (this.setSpawnEntry() != null) {
-                nbt.put("SpawnData", this.setSpawnEntry().properties.copy());
-            }
-
-            if (this.setSpawnEntry() != null || this.spawnPotentials.size() > 0) {
-                NbtList nbtList = new NbtList();
-                if (this.spawnPotentials.size() > 0) {
-                    for (SpawnerBlockEntityBehavior.SpawnEntry spawnEntry : this.spawnPotentials) {
-                        nbtList.add(spawnEntry.getNbt());
-                    }
-                } else {
-                    nbtList.add(this.setSpawnEntry().getNbt());
-                }
-
-                nbt.put("SpawnPotentials", nbtList);
-            }
+        if (ChatUtil.isEmpty(string)) {
+            return tag;
         }
+
+        tag.putShort("Delay", (short)this.spawnDelay);
+        tag.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        tag.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        tag.putShort("SpawnCount", (short)this.spawnCount);
+        tag.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        tag.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        tag.putShort("SpawnRange", (short)this.spawnRange);
+        tag.put("SpawnData", this.entry.getCompoundTag().copy());
+        NbtList nbtList = new NbtList();
+        if (!this.spawnPotentials.isEmpty()) {
+            for (SpawnerBlockEntityBehaviorEntry spawnerBlockEntityBehaviorEntry : this.spawnPotentials) {
+                nbtList.add(spawnerBlockEntityBehaviorEntry.toCompoundTag());
+            }
+        } else {
+            nbtList.add(this.entry.toCompoundTag());
+        }
+
+        tag.put("SpawnPotentials", nbtList);
+        return tag;
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getRenderedEntity(World world) {
+    public Entity method_11473() {
         if (this.renderedEntity == null) {
-            Entity entity = EntityType.createInstanceFromName(this.getEntityId(), world);
-            if (entity != null) {
-                entity = this.spawnEntity(entity, false);
-                this.renderedEntity = entity;
+            this.renderedEntity = ThreadedAnvilChunkStorage.method_11784(this.entry.getCompoundTag(), this.getWorld(), false);
+            if (this.entry.getCompoundTag().getSize() == 1 && this.entry.getCompoundTag().contains("id", 8) && this.renderedEntity instanceof MobEntity) {
+                ((MobEntity)this.renderedEntity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(this.renderedEntity)), null);
             }
         }
 
@@ -279,12 +223,8 @@ public abstract class SpawnerBlockEntityBehavior {
         }
     }
 
-    private SpawnerBlockEntityBehavior.SpawnEntry setSpawnEntry() {
-        return this.spawnEntry;
-    }
-
-    public void setSpawnEntry(SpawnerBlockEntityBehavior.SpawnEntry spawnEntry) {
-        this.spawnEntry = spawnEntry;
+    public void setSpawnData(SpawnerBlockEntityBehaviorEntry data) {
+        this.entry = data;
     }
 
     public abstract void sendStatus(int status);
@@ -301,41 +241,6 @@ public abstract class SpawnerBlockEntityBehavior {
     @Environment(EnvType.CLIENT)
     public double method_8464() {
         return this.mobAngle;
-    }
-
-    public class SpawnEntry extends Weighting.Weight {
-        private final NbtCompound properties;
-        private final String entityName;
-
-        public SpawnEntry(NbtCompound nbtCompound) {
-            this(nbtCompound.getCompound("Properties"), nbtCompound.getString("Type"), nbtCompound.getInt("Weight"));
-        }
-
-        public SpawnEntry(NbtCompound nbtCompound, String string) {
-            this(nbtCompound, string, 1);
-        }
-
-        private SpawnEntry(NbtCompound nbtCompound, String string, int i) {
-            super(i);
-            if (string.equals("Minecart")) {
-                if (nbtCompound != null) {
-                    string = AbstractMinecartEntity.Type.getById(nbtCompound.getInt("Type")).getName();
-                } else {
-                    string = "MinecartRideable";
-                }
-            }
-
-            this.properties = nbtCompound;
-            this.entityName = string;
-        }
-
-        public NbtCompound getNbt() {
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.put("Properties", this.properties);
-            nbtCompound.putString("Type", this.entityName);
-            nbtCompound.putInt("Weight", this.weight);
-            return nbtCompound;
-        }
     }
 }
 

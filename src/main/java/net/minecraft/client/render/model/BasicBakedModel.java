@@ -1,18 +1,25 @@
 package net.minecraft.client.render.model;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockState;
+import net.minecraft.client.class_2876;
 import net.minecraft.client.render.model.json.BlockModel;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BasicBakedModel implements BakedModel {
     protected final List<BakedQuad> quads;
-    protected final List<List<BakedQuad>> directionalQuads;
+    protected final Map<Direction, List<BakedQuad>> field_13674;
     protected final boolean ambientOcclusion;
     protected final boolean depth;
     /**
@@ -20,24 +27,29 @@ public class BasicBakedModel implements BakedModel {
      */
     protected final Sprite sprite;
     protected final ModelTransformation transformation;
+    protected final class_2876 field_13675;
 
-    public BasicBakedModel(List<BakedQuad> list, List<List<BakedQuad>> list2, boolean bl, boolean bl2, Sprite sprite, ModelTransformation modelTransformation) {
+    public BasicBakedModel(
+        List<BakedQuad> list,
+        Map<Direction, List<BakedQuad>> map,
+        boolean bl,
+        boolean bl2,
+        Sprite sprite,
+        ModelTransformation modelTransformation,
+        class_2876 lvt7
+    ) {
         this.quads = list;
-        this.directionalQuads = list2;
+        this.field_13674 = map;
         this.ambientOcclusion = bl;
         this.depth = bl2;
         this.sprite = sprite;
         this.transformation = modelTransformation;
+        this.field_13675 = lvt7;
     }
 
     @Override
-    public List<BakedQuad> getByDirection(Direction direction) {
-        return this.directionalQuads.get(direction.ordinal());
-    }
-
-    @Override
-    public List<BakedQuad> getQuads() {
-        return this.quads;
+    public List<BakedQuad> method_12502(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
+        return direction == null ? this.quads : this.field_13674.get(direction);
     }
 
     @Override
@@ -65,54 +77,62 @@ public class BasicBakedModel implements BakedModel {
         return this.transformation;
     }
 
+    @Override
+    public class_2876 method_12503() {
+        return this.field_13675;
+    }
+
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final List<BakedQuad> quads = Lists.newArrayList();
-        private final List<List<BakedQuad>> directionalQuads = Lists.newArrayListWithCapacity(6);
+        private final Map<Direction, List<BakedQuad>> field_13676 = Maps.newEnumMap(Direction.class);
+        private final class_2876 field_13677;
         private final boolean ambientOcclusion;
         private Sprite sprite;
         private boolean depth;
         private ModelTransformation transformation;
 
-        public Builder(BlockModel blockModel) {
-            this(blockModel.hasAmbientOcclusion(), blockModel.hasDepth(), blockModel.getTransformation());
+        public Builder(BlockModel blockModel, class_2876 lvt2) {
+            this(blockModel.hasAmbientOcclusion(), blockModel.hasDepth(), blockModel.getTransformation(), lvt2);
         }
 
-        public Builder(BakedModel bakedModel, Sprite sprite) {
-            this(bakedModel.useAmbientOcclusion(), bakedModel.hasDepth(), bakedModel.getTransformation());
+        public Builder(BlockState blockState, BakedModel bakedModel, Sprite sprite, BlockPos blockPos) {
+            this(bakedModel.useAmbientOcclusion(), bakedModel.hasDepth(), bakedModel.getTransformation(), bakedModel.method_12503());
             this.sprite = bakedModel.getParticleSprite();
+            long l = MathHelper.hashCode(blockPos);
 
             for (Direction direction : Direction.values()) {
-                this.addTexturedQuad(bakedModel, sprite, direction);
+                this.method_10422(blockState, bakedModel, sprite, direction, l);
             }
 
-            this.addTexturedQuad(bakedModel, sprite);
+            this.method_10421(blockState, bakedModel, sprite, l);
         }
 
-        private void addTexturedQuad(BakedModel model, Sprite sprite, Direction direction) {
-            for (BakedQuad bakedQuad : model.getByDirection(direction)) {
-                this.addQuad(direction, new TexturedBakedQuad(bakedQuad, sprite));
-            }
-        }
-
-        private void addTexturedQuad(BakedModel model, Sprite sprite) {
-            for (BakedQuad bakedQuad : model.getQuads()) {
-                this.addQuad(new TexturedBakedQuad(bakedQuad, sprite));
-            }
-        }
-
-        private Builder(boolean bl, boolean bl2, ModelTransformation modelTransformation) {
+        private Builder(boolean bl, boolean bl2, ModelTransformation modelTransformation, class_2876 lvt4) {
             for (Direction direction : Direction.values()) {
-                this.directionalQuads.add(Lists.newArrayList());
+                this.field_13676.put(direction, Lists.newArrayList());
             }
 
+            this.field_13677 = lvt4;
             this.ambientOcclusion = bl;
             this.depth = bl2;
             this.transformation = modelTransformation;
         }
 
+        private void method_10422(BlockState blockState, BakedModel bakedModel, Sprite sprite, Direction direction, long l) {
+            for (BakedQuad bakedQuad : bakedModel.method_12502(blockState, direction, l)) {
+                this.addQuad(direction, new TexturedBakedQuad(bakedQuad, sprite));
+            }
+        }
+
+        private void method_10421(BlockState blockState, BakedModel bakedModel, Sprite sprite, long l) {
+            for (BakedQuad bakedQuad : bakedModel.method_12502(blockState, null, l)) {
+                this.addQuad(new TexturedBakedQuad(bakedQuad, sprite));
+            }
+        }
+
         public BasicBakedModel.Builder addQuad(Direction direction, BakedQuad quad) {
-            this.directionalQuads.get(direction.ordinal()).add(quad);
+            this.field_13676.get(direction).add(quad);
             return this;
         }
 
@@ -130,7 +150,7 @@ public class BasicBakedModel implements BakedModel {
             if (this.sprite == null) {
                 throw new RuntimeException("Missing particle!");
             } else {
-                return new BasicBakedModel(this.quads, this.directionalQuads, this.ambientOcclusion, this.depth, this.sprite, this.transformation);
+                return new BasicBakedModel(this.quads, this.field_13676, this.ambientOcclusion, this.depth, this.sprite, this.transformation, this.field_13677);
             }
         }
     }

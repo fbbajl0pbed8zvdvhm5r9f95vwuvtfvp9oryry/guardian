@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.LeavesBlock;
 
 public class LeavesItem extends BlockItem {
@@ -17,12 +15,6 @@ public class LeavesItem extends BlockItem {
     @Override
     public int getMeta(int i) {
         return i | 4;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getDisplayColor(ItemStack stack, int color) {
-        return this.leavesBlock.getColor(this.leavesBlock.stateFromData(stack.getData()));
     }
 
     @Override

@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.world.BuiltChunk;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ListedChunkRenderManager extends AbstractChunkRenderManager {
@@ -16,7 +15,7 @@ public class ListedChunkRenderManager extends AbstractChunkRenderManager {
                 ChunkRenderHelperImpl chunkRenderHelperImpl = (ChunkRenderHelperImpl)builtChunk;
                 GlStateManager.pushMatrix();
                 this.method_9770(builtChunk);
-                GL11.glCallList(chunkRenderHelperImpl.method_10153(layer, chunkRenderHelperImpl.method_10170()));
+                GlStateManager.callList(chunkRenderHelperImpl.method_10153(layer, chunkRenderHelperImpl.method_10170()));
                 GlStateManager.popMatrix();
             }
 

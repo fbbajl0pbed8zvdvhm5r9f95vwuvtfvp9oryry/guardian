@@ -15,7 +15,7 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class FireballEntityRenderer extends EntityRenderer<ExplosiveProjectileEntity> {
-    private float speed;
+    private final float speed;
 
     public FireballEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
         super(entityRenderDispatcher);
@@ -39,13 +39,23 @@ public class FireballEntityRenderer extends EntityRenderer<ExplosiveProjectileEn
         float n = 0.5F;
         float o = 0.25F;
         GlStateManager.rotate(180.0F - this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(-this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
+        if (this.field_13631) {
+            GlStateManager.enableColorMaterial();
+            GlStateManager.method_12309(this.method_12454(explosiveProjectileEntity));
+        }
+
         bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_NORMAL);
         bufferBuilder.vertex(-0.5, -0.25, 0.0).texture(i, l).normal(0.0F, 1.0F, 0.0F).next();
         bufferBuilder.vertex(0.5, -0.25, 0.0).texture(j, l).normal(0.0F, 1.0F, 0.0F).next();
         bufferBuilder.vertex(0.5, 0.75, 0.0).texture(j, k).normal(0.0F, 1.0F, 0.0F).next();
         bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(i, k).normal(0.0F, 1.0F, 0.0F).next();
         tessellator.draw();
+        if (this.field_13631) {
+            GlStateManager.method_12315();
+            GlStateManager.disableColorMaterial();
+        }
+
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         super.render(explosiveProjectileEntity, d, e, f, g, h);

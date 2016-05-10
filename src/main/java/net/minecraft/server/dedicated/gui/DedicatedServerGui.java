@@ -26,7 +26,6 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -106,8 +105,8 @@ public class DedicatedServerGui extends JComponent {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 String string = jTextField.getText().trim();
-                if (string.length() > 0) {
-                    DedicatedServerGui.this.server.enqueueCommand(string, MinecraftServer.getServer());
+                if (!string.isEmpty()) {
+                    DedicatedServerGui.this.server.enqueueCommand(string, DedicatedServerGui.this.server);
                 }
 
                 jTextField.setText("");

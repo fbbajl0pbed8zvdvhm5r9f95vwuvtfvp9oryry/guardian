@@ -24,8 +24,7 @@ import net.minecraft.world.gen.feature.SpringFeature;
 import net.minecraft.world.gen.feature.SugarcaneFeature;
 
 public class BiomeDecorator {
-    protected World world;
-    protected Random random;
+    protected boolean field_12461;
     protected BlockPos startPos;
     protected CustomizedWorldProperties worldProperties;
     protected Feature clayFeature = new ClayFeature(4);
@@ -64,19 +63,11 @@ public class BiomeDecorator {
     public boolean generateLakes = true;
 
     public void decorate(World world, Random random, Biome biome, BlockPos pos) {
-        if (this.world != null) {
+        if (this.field_12461) {
             throw new RuntimeException("Already decorating");
         }
 
-        this.world = world;
-        String string = world.getLevelProperties().getGeneratorOptions();
-        if (string != null) {
-            this.worldProperties = CustomizedWorldProperties.Builder.fromJson(string).build();
-        } else {
-            this.worldProperties = CustomizedWorldProperties.Builder.fromJson("").build();
-        }
-
-        this.random = random;
+        this.worldProperties = CustomizedWorldProperties.Builder.fromJson(world.getLevelProperties().getGeneratorOptions()).build();
         this.startPos = pos;
         this.dirtFeature = new OreFeature(Blocks.DIRT.getDefaultState(), this.worldProperties.dirtSize);
         this.gravelFeature = new OreFeature(Blocks.GRAVEL.getDefaultState(), this.worldProperties.gravelSize);
@@ -95,214 +86,264 @@ public class BiomeDecorator {
         this.redstoneOreFeature = new OreFeature(Blocks.REDSTONE_ORE.getDefaultState(), this.worldProperties.redstoneSize);
         this.diamondOreFeature = new OreFeature(Blocks.DIAMOND_ORE.getDefaultState(), this.worldProperties.diamondSize);
         this.lapisOreFeature = new OreFeature(Blocks.LAPIS_LAZULI_ORE.getDefaultState(), this.worldProperties.lapisSize);
-        this.generate(biome);
-        this.world = null;
-        this.random = null;
+        this.method_11530(biome, world, random);
+        this.field_12461 = false;
     }
 
-    protected void generate(Biome biome) {
-        this.generateOres();
+    protected void method_11530(Biome biome, World world, Random random) {
+        this.method_11528(world, random);
 
         for (int i = 0; i < this.sandDisksPerChunk; i++) {
-            int j = this.random.nextInt(16) + 8;
-            int k = this.random.nextInt(16) + 8;
-            this.sandDiskFeature.generate(this.world, this.random, this.world.getTopPosition(this.startPos.add(j, 0, k)));
+            int j = random.nextInt(16) + 8;
+            int k = random.nextInt(16) + 8;
+            this.sandDiskFeature.generate(world, random, world.getTopPosition(this.startPos.add(j, 0, k)));
         }
 
         for (int l = 0; l < this.clayPerChunk; l++) {
-            int m = this.random.nextInt(16) + 8;
-            int n = this.random.nextInt(16) + 8;
-            this.clayFeature.generate(this.world, this.random, this.world.getTopPosition(this.startPos.add(m, 0, n)));
+            int m = random.nextInt(16) + 8;
+            int n = random.nextInt(16) + 8;
+            this.clayFeature.generate(world, random, world.getTopPosition(this.startPos.add(m, 0, n)));
         }
 
         for (int o = 0; o < this.gravelDisksPerChunk; o++) {
-            int p = this.random.nextInt(16) + 8;
-            int q = this.random.nextInt(16) + 8;
-            this.gravelDiskFeature.generate(this.world, this.random, this.world.getTopPosition(this.startPos.add(p, 0, q)));
+            int p = random.nextInt(16) + 8;
+            int q = random.nextInt(16) + 8;
+            this.gravelDiskFeature.generate(world, random, world.getTopPosition(this.startPos.add(p, 0, q)));
         }
 
         int r = this.treesPerChunk;
-        if (this.random.nextInt(10) == 0) {
+        if (random.nextInt(10) == 0) {
             r++;
         }
 
         for (int s = 0; s < r; s++) {
-            int t = this.random.nextInt(16) + 8;
-            int u = this.random.nextInt(16) + 8;
-            FoliageFeature foliageFeature = biome.method_3822(this.random);
+            int t = random.nextInt(16) + 8;
+            int u = random.nextInt(16) + 8;
+            FoliageFeature foliageFeature = biome.method_3822(random);
             foliageFeature.setLeafRadius();
-            BlockPos blockPos = this.world.getHighestBlock(this.startPos.add(t, 0, u));
-            if (foliageFeature.generate(this.world, this.random, blockPos)) {
-                foliageFeature.generateSurroundingFeatures(this.world, this.random, blockPos);
+            BlockPos blockPos = world.getHighestBlock(this.startPos.add(t, 0, u));
+            if (foliageFeature.generate(world, random, blockPos)) {
+                foliageFeature.generateSurroundingFeatures(world, random, blockPos);
             }
         }
 
         for (int v = 0; v < this.hugeMushroomsPerChunk; v++) {
-            int w = this.random.nextInt(16) + 8;
-            int x = this.random.nextInt(16) + 8;
-            this.hugeMushroomFeature.generate(this.world, this.random, this.world.getHighestBlock(this.startPos.add(w, 0, x)));
+            int w = random.nextInt(16) + 8;
+            int x = random.nextInt(16) + 8;
+            this.hugeMushroomFeature.generate(world, random, world.getHighestBlock(this.startPos.add(w, 0, x)));
         }
 
         for (int y = 0; y < this.flowersPerChunk; y++) {
-            int z = this.random.nextInt(16) + 8;
-            int ab = this.random.nextInt(16) + 8;
-            int bb = this.world.getHighestBlock(this.startPos.add(z, 0, ab)).getY() + 32;
+            int z = random.nextInt(16) + 8;
+            int ab = random.nextInt(16) + 8;
+            int bb = world.getHighestBlock(this.startPos.add(z, 0, ab)).getY() + 32;
             if (bb > 0) {
-                int cb = this.random.nextInt(bb);
+                int cb = random.nextInt(bb);
                 BlockPos blockPos2 = this.startPos.add(z, cb, ab);
-                FlowerBlock.FlowerType flowerType = biome.pickFlower(this.random, blockPos2);
+                FlowerBlock.FlowerType flowerType = biome.pickFlower(random, blockPos2);
                 FlowerBlock flowerBlock = flowerType.getColor().getBlock();
-                if (flowerBlock.getMaterial() != Material.AIR) {
+                if (flowerBlock.getDefaultState().getMaterial() != Material.AIR) {
                     this.dandelionFeature.setFlowers(flowerBlock, flowerType);
-                    this.dandelionFeature.generate(this.world, this.random, blockPos2);
+                    this.dandelionFeature.generate(world, random, blockPos2);
                 }
             }
         }
 
         for (int db = 0; db < this.grassPerChunk; db++) {
-            int eb = this.random.nextInt(16) + 8;
-            int fb = this.random.nextInt(16) + 8;
-            int gb = this.world.getHighestBlock(this.startPos.add(eb, 0, fb)).getY() * 2;
+            int eb = random.nextInt(16) + 8;
+            int fb = random.nextInt(16) + 8;
+            int gb = world.getHighestBlock(this.startPos.add(eb, 0, fb)).getY() * 2;
             if (gb > 0) {
-                int hb = this.random.nextInt(gb);
-                biome.method_3828(this.random).generate(this.world, this.random, this.startPos.add(eb, hb, fb));
+                int hb = random.nextInt(gb);
+                biome.method_3828(random).generate(world, random, this.startPos.add(eb, hb, fb));
             }
         }
 
         for (int ib = 0; ib < this.deadBushesPerChunk; ib++) {
-            int jb = this.random.nextInt(16) + 8;
-            int kb = this.random.nextInt(16) + 8;
-            int lb = this.world.getHighestBlock(this.startPos.add(jb, 0, kb)).getY() * 2;
+            int jb = random.nextInt(16) + 8;
+            int kb = random.nextInt(16) + 8;
+            int lb = world.getHighestBlock(this.startPos.add(jb, 0, kb)).getY() * 2;
             if (lb > 0) {
-                int mb = this.random.nextInt(lb);
-                new DeadbushFeature().generate(this.world, this.random, this.startPos.add(jb, mb, kb));
+                int mb = random.nextInt(lb);
+                new DeadbushFeature().generate(world, random, this.startPos.add(jb, mb, kb));
             }
         }
 
         for (int nb = 0; nb < this.lilyPadsPerChunk; nb++) {
-            int ob = this.random.nextInt(16) + 8;
-            int pb = this.random.nextInt(16) + 8;
-            int qb = this.world.getHighestBlock(this.startPos.add(ob, 0, pb)).getY() * 2;
+            int ob = random.nextInt(16) + 8;
+            int pb = random.nextInt(16) + 8;
+            int qb = world.getHighestBlock(this.startPos.add(ob, 0, pb)).getY() * 2;
             if (qb > 0) {
-                int rb = this.random.nextInt(qb);
+                int rb = random.nextInt(qb);
                 BlockPos blockPos3 = this.startPos.add(ob, rb, pb);
 
                 while (blockPos3.getY() > 0) {
                     BlockPos blockPos4 = blockPos3.down();
-                    if (!this.world.isAir(blockPos4)) {
+                    if (!world.isAir(blockPos4)) {
                         break;
                     }
 
                     blockPos3 = blockPos4;
                 }
 
-                this.lilyPadFeature.generate(this.world, this.random, blockPos3);
+                this.lilyPadFeature.generate(world, random, blockPos3);
             }
         }
 
         for (int sb = 0; sb < this.mushroomsPerChunk; sb++) {
-            if (this.random.nextInt(4) == 0) {
-                int tb = this.random.nextInt(16) + 8;
-                int ub = this.random.nextInt(16) + 8;
-                BlockPos blockPos5 = this.world.getHighestBlock(this.startPos.add(tb, 0, ub));
-                this.brownMushroomFeature.generate(this.world, this.random, blockPos5);
+            if (random.nextInt(4) == 0) {
+                int tb = random.nextInt(16) + 8;
+                int ub = random.nextInt(16) + 8;
+                BlockPos blockPos5 = world.getHighestBlock(this.startPos.add(tb, 0, ub));
+                this.brownMushroomFeature.generate(world, random, blockPos5);
             }
 
-            if (this.random.nextInt(8) == 0) {
-                int vb = this.random.nextInt(16) + 8;
-                int wb = this.random.nextInt(16) + 8;
-                int xb = this.world.getHighestBlock(this.startPos.add(vb, 0, wb)).getY() * 2;
+            if (random.nextInt(8) == 0) {
+                int vb = random.nextInt(16) + 8;
+                int wb = random.nextInt(16) + 8;
+                int xb = world.getHighestBlock(this.startPos.add(vb, 0, wb)).getY() * 2;
                 if (xb > 0) {
-                    int yb = this.random.nextInt(xb);
+                    int yb = random.nextInt(xb);
                     BlockPos blockPos6 = this.startPos.add(vb, yb, wb);
-                    this.redMushroomFeature.generate(this.world, this.random, blockPos6);
+                    this.redMushroomFeature.generate(world, random, blockPos6);
                 }
             }
         }
 
-        if (this.random.nextInt(4) == 0) {
-            int zb = this.random.nextInt(16) + 8;
-            int ac = this.random.nextInt(16) + 8;
-            int bc = this.world.getHighestBlock(this.startPos.add(zb, 0, ac)).getY() * 2;
+        if (random.nextInt(4) == 0) {
+            int zb = random.nextInt(16) + 8;
+            int ac = random.nextInt(16) + 8;
+            int bc = world.getHighestBlock(this.startPos.add(zb, 0, ac)).getY() * 2;
             if (bc > 0) {
-                int cc = this.random.nextInt(bc);
-                this.brownMushroomFeature.generate(this.world, this.random, this.startPos.add(zb, cc, ac));
+                int cc = random.nextInt(bc);
+                this.brownMushroomFeature.generate(world, random, this.startPos.add(zb, cc, ac));
             }
         }
 
-        if (this.random.nextInt(8) == 0) {
-            int dc = this.random.nextInt(16) + 8;
-            int ec = this.random.nextInt(16) + 8;
-            int fc = this.world.getHighestBlock(this.startPos.add(dc, 0, ec)).getY() * 2;
+        if (random.nextInt(8) == 0) {
+            int dc = random.nextInt(16) + 8;
+            int ec = random.nextInt(16) + 8;
+            int fc = world.getHighestBlock(this.startPos.add(dc, 0, ec)).getY() * 2;
             if (fc > 0) {
-                int gc = this.random.nextInt(fc);
-                this.redMushroomFeature.generate(this.world, this.random, this.startPos.add(dc, gc, ec));
+                int gc = random.nextInt(fc);
+                this.redMushroomFeature.generate(world, random, this.startPos.add(dc, gc, ec));
             }
         }
 
         for (int hc = 0; hc < this.sugarcanePerChunk; hc++) {
-            int ic = this.random.nextInt(16) + 8;
-            int jc = this.random.nextInt(16) + 8;
-            int kc = this.world.getHighestBlock(this.startPos.add(ic, 0, jc)).getY() * 2;
+            int ic = random.nextInt(16) + 8;
+            int jc = random.nextInt(16) + 8;
+            int kc = world.getHighestBlock(this.startPos.add(ic, 0, jc)).getY() * 2;
             if (kc > 0) {
-                int lc = this.random.nextInt(kc);
-                this.sugarcaneFeature.generate(this.world, this.random, this.startPos.add(ic, lc, jc));
+                int lc = random.nextInt(kc);
+                this.sugarcaneFeature.generate(world, random, this.startPos.add(ic, lc, jc));
             }
         }
 
         for (int mc = 0; mc < 10; mc++) {
-            int nc = this.random.nextInt(16) + 8;
-            int oc = this.random.nextInt(16) + 8;
-            int pc = this.world.getHighestBlock(this.startPos.add(nc, 0, oc)).getY() * 2;
+            int nc = random.nextInt(16) + 8;
+            int oc = random.nextInt(16) + 8;
+            int pc = world.getHighestBlock(this.startPos.add(nc, 0, oc)).getY() * 2;
             if (pc > 0) {
-                int qc = this.random.nextInt(pc);
-                this.sugarcaneFeature.generate(this.world, this.random, this.startPos.add(nc, qc, oc));
+                int qc = random.nextInt(pc);
+                this.sugarcaneFeature.generate(world, random, this.startPos.add(nc, qc, oc));
             }
         }
 
-        if (this.random.nextInt(32) == 0) {
-            int rc = this.random.nextInt(16) + 8;
-            int sc = this.random.nextInt(16) + 8;
-            int tc = this.world.getHighestBlock(this.startPos.add(rc, 0, sc)).getY() * 2;
+        if (random.nextInt(32) == 0) {
+            int rc = random.nextInt(16) + 8;
+            int sc = random.nextInt(16) + 8;
+            int tc = world.getHighestBlock(this.startPos.add(rc, 0, sc)).getY() * 2;
             if (tc > 0) {
-                int uc = this.random.nextInt(tc);
-                new PumpkinFeature().generate(this.world, this.random, this.startPos.add(rc, uc, sc));
+                int uc = random.nextInt(tc);
+                new PumpkinFeature().generate(world, random, this.startPos.add(rc, uc, sc));
             }
         }
 
         for (int vc = 0; vc < this.cactusPerChunk; vc++) {
-            int wc = this.random.nextInt(16) + 8;
-            int xc = this.random.nextInt(16) + 8;
-            int yc = this.world.getHighestBlock(this.startPos.add(wc, 0, xc)).getY() * 2;
+            int wc = random.nextInt(16) + 8;
+            int xc = random.nextInt(16) + 8;
+            int yc = world.getHighestBlock(this.startPos.add(wc, 0, xc)).getY() * 2;
             if (yc > 0) {
-                int zc = this.random.nextInt(yc);
-                this.cactusFeature.generate(this.world, this.random, this.startPos.add(wc, zc, xc));
+                int zc = random.nextInt(yc);
+                this.cactusFeature.generate(world, random, this.startPos.add(wc, zc, xc));
             }
         }
 
         if (this.generateLakes) {
             for (int ad = 0; ad < 50; ad++) {
-                int bd = this.random.nextInt(16) + 8;
-                int cd = this.random.nextInt(16) + 8;
-                int dd = this.random.nextInt(248) + 8;
+                int bd = random.nextInt(16) + 8;
+                int cd = random.nextInt(16) + 8;
+                int dd = random.nextInt(248) + 8;
                 if (dd > 0) {
-                    int ed = this.random.nextInt(dd);
+                    int ed = random.nextInt(dd);
                     BlockPos blockPos7 = this.startPos.add(bd, ed, cd);
-                    new SpringFeature(Blocks.FLOWING_WATER).generate(this.world, this.random, blockPos7);
+                    new SpringFeature(Blocks.FLOWING_WATER).generate(world, random, blockPos7);
                 }
             }
 
             for (int fd = 0; fd < 20; fd++) {
-                int gd = this.random.nextInt(16) + 8;
-                int hd = this.random.nextInt(16) + 8;
-                int id = this.random.nextInt(this.random.nextInt(this.random.nextInt(240) + 8) + 8);
+                int gd = random.nextInt(16) + 8;
+                int hd = random.nextInt(16) + 8;
+                int id = random.nextInt(random.nextInt(random.nextInt(240) + 8) + 8);
                 BlockPos blockPos8 = this.startPos.add(gd, id, hd);
-                new SpringFeature(Blocks.FLOWING_LAVA).generate(this.world, this.random, blockPos8);
+                new SpringFeature(Blocks.FLOWING_LAVA).generate(world, random, blockPos8);
             }
         }
     }
 
-    protected void generateOre(int count, Feature feature, int minHeight, int maxHeight) {
+    protected void method_11528(World world, Random random) {
+        this.method_11529(
+            world, random, this.worldProperties.dirtCount, this.dirtFeature, this.worldProperties.dirtMinHeight, this.worldProperties.dirtMaxHeight
+        );
+        this.method_11529(
+            world, random, this.worldProperties.gravelCount, this.gravelFeature, this.worldProperties.gravelMinHeight, this.worldProperties.gravelMaxHeight
+        );
+        this.method_11529(
+            world, random, this.worldProperties.dioriteCount, this.dioriteFeature, this.worldProperties.dioriteMinHeight, this.worldProperties.dioriteMaxHeight
+        );
+        this.method_11529(
+            world, random, this.worldProperties.graniteCount, this.graniteFeature, this.worldProperties.graniteMinHeight, this.worldProperties.graniteMaxHeight
+        );
+        this.method_11529(
+            world,
+            random,
+            this.worldProperties.andesiteCount,
+            this.andesiteFeature,
+            this.worldProperties.andesiteMinHeight,
+            this.worldProperties.andesiteMaxHeight
+        );
+        this.method_11529(
+            world, random, this.worldProperties.coalCount, this.coalOreFeature, this.worldProperties.coalMinHeight, this.worldProperties.coalMaxHeight
+        );
+        this.method_11529(
+            world, random, this.worldProperties.ironCount, this.ironOreFeature, this.worldProperties.ironMinHeight, this.worldProperties.ironMaxHeight
+        );
+        this.method_11529(
+            world, random, this.worldProperties.goldCount, this.goldOreFeature, this.worldProperties.goldMinHeight, this.worldProperties.goldMaxHeight
+        );
+        this.method_11529(
+            world,
+            random,
+            this.worldProperties.redstoneCount,
+            this.redstoneOreFeature,
+            this.worldProperties.redstoneMinHeight,
+            this.worldProperties.redstoneMaxHeight
+        );
+        this.method_11529(
+            world,
+            random,
+            this.worldProperties.diamondCount,
+            this.diamondOreFeature,
+            this.worldProperties.diamondMinHeight,
+            this.worldProperties.diamondMaxHeight
+        );
+        this.method_11531(
+            world, random, this.worldProperties.lapisCount, this.lapisOreFeature, this.worldProperties.lapisCenterHeight, this.worldProperties.lapisSpread
+        );
+    }
+
+    protected void method_11529(World world, Random random, int count, Feature feature, int minHeight, int maxHeight) {
         if (maxHeight < minHeight) {
             int i = minHeight;
             minHeight = maxHeight;
@@ -316,37 +357,16 @@ public class BiomeDecorator {
         }
 
         for (int j = 0; j < count; j++) {
-            BlockPos blockPos = this.startPos.add(this.random.nextInt(16), this.random.nextInt(maxHeight - minHeight) + minHeight, this.random.nextInt(16));
-            feature.generate(this.world, this.random, blockPos);
+            BlockPos blockPos = this.startPos.add(random.nextInt(16), random.nextInt(maxHeight - minHeight) + minHeight, random.nextInt(16));
+            feature.generate(world, random, blockPos);
         }
     }
 
-    protected void method_3850(int count, Feature feature, int minHeight, int maxHeight) {
-        for (int i = 0; i < count; i++) {
-            BlockPos blockPos = this.startPos
-                .add(this.random.nextInt(16), this.random.nextInt(maxHeight) + this.random.nextInt(maxHeight) + minHeight - maxHeight, this.random.nextInt(16));
-            feature.generate(this.world, this.random, blockPos);
+    protected void method_11531(World world, Random random, int i, Feature feature, int j, int k) {
+        for (int l = 0; l < i; l++) {
+            BlockPos blockPos = this.startPos.add(random.nextInt(16), random.nextInt(k) + random.nextInt(k) + j - k, random.nextInt(16));
+            feature.generate(world, random, blockPos);
         }
-    }
-
-    protected void generateOres() {
-        this.generateOre(this.worldProperties.dirtCount, this.dirtFeature, this.worldProperties.dirtMinHeight, this.worldProperties.dirtMaxHeight);
-        this.generateOre(this.worldProperties.gravelCount, this.gravelFeature, this.worldProperties.gravelMinHeight, this.worldProperties.gravelMaxHeight);
-        this.generateOre(this.worldProperties.dioriteCount, this.dioriteFeature, this.worldProperties.dioriteMinHeight, this.worldProperties.dioriteMaxHeight);
-        this.generateOre(this.worldProperties.graniteCount, this.graniteFeature, this.worldProperties.graniteMinHeight, this.worldProperties.graniteMaxHeight);
-        this.generateOre(
-            this.worldProperties.andesiteCount, this.andesiteFeature, this.worldProperties.andesiteMinHeight, this.worldProperties.andesiteMaxHeight
-        );
-        this.generateOre(this.worldProperties.coalCount, this.coalOreFeature, this.worldProperties.coalMinHeight, this.worldProperties.coalMaxHeight);
-        this.generateOre(this.worldProperties.ironCount, this.ironOreFeature, this.worldProperties.ironMinHeight, this.worldProperties.ironMaxHeight);
-        this.generateOre(this.worldProperties.goldCount, this.goldOreFeature, this.worldProperties.goldMinHeight, this.worldProperties.goldMaxHeight);
-        this.generateOre(
-            this.worldProperties.redstoneCount, this.redstoneOreFeature, this.worldProperties.redstoneMinHeight, this.worldProperties.redstoneMaxHeight
-        );
-        this.generateOre(
-            this.worldProperties.diamondCount, this.diamondOreFeature, this.worldProperties.diamondMinHeight, this.worldProperties.diamondMaxHeight
-        );
-        this.method_3850(this.worldProperties.lapisCount, this.lapisOreFeature, this.worldProperties.lapisCenterHeight, this.worldProperties.lapisSpread);
     }
 }
 

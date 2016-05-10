@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 public class MathHelper {
     public static final float SQUARE_ROOT_OF_TWO = sqrt(2.0F);
     private static final float[] SINE_TABLE = new float[65536];
+    private static final Random RANDOM = new Random();
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
     private static final double SMALLEST_FRACTION_FREE_DOUBLE;
     private static final double[] ARCSINE_TABLE;
@@ -166,6 +167,11 @@ public class MathHelper {
         return (dividend % divisor + divisor) % divisor;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static float floorMod(float dividend, float divisor) {
+        return (dividend % divisor + divisor) % divisor;
+    }
+
     public static double wrapDegrees(double degrees) {
         degrees %= 360.0;
         if (degrees >= 180.0) {
@@ -174,6 +180,19 @@ public class MathHelper {
 
         if (degrees < -180.0) {
             degrees += 360.0;
+        }
+
+        return degrees;
+    }
+
+    public static int wrapDegrees(int degrees) {
+        degrees %= 360;
+        if (degrees >= 180) {
+            degrees -= 360;
+        }
+
+        if (degrees < -180) {
+            degrees += 360;
         }
 
         return degrees;
@@ -217,7 +236,7 @@ public class MathHelper {
         return value != 0 && (value & value - 1) == 0;
     }
 
-    private static int log2DeBruijn(int value) {
+    public static int log2DeBruijn(int value) {
         value = isPowerOfTwo(value) ? value : smallestEncompassingPowerOfTwo(value);
         return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(value * 125613361L >> 27) & 31];
     }
@@ -241,6 +260,12 @@ public class MathHelper {
 
         int i = value % stepSize;
         return i == 0 ? value : value + stepSize - i;
+    }
+
+    public static UUID randomUuid(Random random) {
+        long l = random.nextLong() & -61441L | 16384L;
+        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+        return new UUID(l, m);
     }
 
     @Environment(EnvType.CLIENT)
@@ -285,10 +310,8 @@ public class MathHelper {
         return l * l * 42317861L + l * 11L;
     }
 
-    public static UUID randomUuid(Random random) {
-        long l = random.nextLong() & -61441L | 16384L;
-        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
-        return new UUID(l, m);
+    public static UUID randomUuid() {
+        return randomUuid(RANDOM);
     }
 
     public static double minusDiv(double numerator, double delta, double denominator) {
@@ -401,6 +424,14 @@ public class MathHelper {
         int o = clamp((int)(l * 255.0F), 0, 255);
         int p = clamp((int)(m * 255.0F), 0, 255);
         return n << 16 | o << 8 | p;
+    }
+
+    public static int idealHash(int value) {
+        value ^= value >>> 16;
+        value *= -2048144789;
+        value ^= value >>> 13;
+        value *= -1028477387;
+        return value ^ value >>> 16;
     }
 
     static {

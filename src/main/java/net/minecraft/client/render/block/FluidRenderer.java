@@ -3,8 +3,11 @@ package net.minecraft.client.render.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.BlockColors;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.texture.Sprite;
@@ -16,10 +19,13 @@ import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class FluidRenderer {
+    private final BlockColors field_13549;
     private Sprite[] lavaSprites = new Sprite[2];
     private Sprite[] waterSprites = new Sprite[2];
+    private Sprite field_13550;
 
-    public FluidRenderer() {
+    public FluidRenderer(BlockColors blockColors) {
+        this.field_13549 = blockColors;
         this.onResourceReload();
     }
 
@@ -29,34 +35,35 @@ public class FluidRenderer {
         this.lavaSprites[1] = spriteAtlasTexture.getSprite("minecraft:blocks/lava_flow");
         this.waterSprites[0] = spriteAtlasTexture.getSprite("minecraft:blocks/water_still");
         this.waterSprites[1] = spriteAtlasTexture.getSprite("minecraft:blocks/water_flow");
+        this.field_13550 = spriteAtlasTexture.getSprite("minecraft:blocks/water_overlay");
     }
 
     public boolean render(BlockView world, BlockState state, BlockPos pos, BufferBuilder buffer) {
         AbstractFluidBlock abstractFluidBlock = (AbstractFluidBlock)state.getBlock();
-        abstractFluidBlock.setBoundingBox(world, pos);
-        Sprite[] sprites = abstractFluidBlock.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
-        int i = abstractFluidBlock.getBlendColor(world, pos);
+        boolean bl = state.getMaterial() == Material.LAVA;
+        Sprite[] sprites = bl ? this.lavaSprites : this.waterSprites;
+        int i = this.field_13549.method_12157(state, world, pos, 0);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl = abstractFluidBlock.isSideInvisible(world, pos.up(), Direction.UP);
-        boolean bl2 = abstractFluidBlock.isSideInvisible(world, pos.down(), Direction.DOWN);
+        boolean bl2 = state.method_11724(world, pos, Direction.UP);
+        boolean bl3 = state.method_11724(world, pos, Direction.DOWN);
         boolean[] bls = new boolean[]{
-            abstractFluidBlock.isSideInvisible(world, pos.north(), Direction.NORTH),
-            abstractFluidBlock.isSideInvisible(world, pos.south(), Direction.SOUTH),
-            abstractFluidBlock.isSideInvisible(world, pos.west(), Direction.WEST),
-            abstractFluidBlock.isSideInvisible(world, pos.east(), Direction.EAST)
+            state.method_11724(world, pos, Direction.NORTH),
+            state.method_11724(world, pos, Direction.SOUTH),
+            state.method_11724(world, pos, Direction.WEST),
+            state.method_11724(world, pos, Direction.EAST)
         };
-        if (!bl && !bl2 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
+        if (!bl2 && !bl3 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
             return false;
         }
 
-        boolean bl3 = false;
+        boolean bl4 = false;
         float j = 0.5F;
         float k = 1.0F;
         float l = 0.8F;
         float m = 0.6F;
-        Material material = abstractFluidBlock.getMaterial();
+        Material material = state.getMaterial();
         float n = this.getFluidHeight(world, pos, material);
         float o = this.getFluidHeight(world, pos.south(), material);
         float p = this.getFluidHeight(world, pos.east().south(), material);
@@ -65,14 +72,10 @@ public class FluidRenderer {
         double e = pos.getY();
         double r = pos.getZ();
         float s = 0.001F;
-        if (bl) {
-            bl3 = true;
-            Sprite sprite = sprites[0];
-            float t = (float)AbstractFluidBlock.getDirection(world, pos, material);
-            if (t > -999.0F) {
-                sprite = sprites[1];
-            }
-
+        if (bl2) {
+            bl4 = true;
+            float t = AbstractFluidBlock.method_11618(world, pos, material, state);
+            Sprite sprite = t > -999.0F ? sprites[1] : sprites[0];
             n -= s;
             o -= s;
             p -= s;
@@ -108,7 +111,7 @@ public class FluidRenderer {
                 bb = sprite.getFrameV(8.0F + (-db - cb) * 16.0F);
             }
 
-            int nb = abstractFluidBlock.getBrightness(world, pos);
+            int nb = state.method_11712(world, pos);
             int ob = nb >> 16 & 65535;
             int pb = nb & 65535;
             float qb = k * f;
@@ -126,19 +129,19 @@ public class FluidRenderer {
             }
         }
 
-        if (bl2) {
+        if (bl3) {
             float tb = sprites[0].getMinU();
             float ub = sprites[0].getMaxU();
             float vb = sprites[0].getMinV();
             float wb = sprites[0].getMaxV();
-            int xb = abstractFluidBlock.getBrightness(world, pos.down());
+            int xb = state.method_11712(world, pos.down());
             int yb = xb >> 16 & 65535;
             int zb = xb & 65535;
             buffer.vertex(d, e, r + 1.0).color(j, j, j, 1.0F).texture(tb, wb).texture2(yb, zb).next();
             buffer.vertex(d, e, r).color(j, j, j, 1.0F).texture(tb, vb).texture2(yb, zb).next();
             buffer.vertex(d + 1.0, e, r).color(j, j, j, 1.0F).texture(ub, vb).texture2(yb, zb).next();
             buffer.vertex(d + 1.0, e, r + 1.0).color(j, j, j, 1.0F).texture(ub, wb).texture2(yb, zb).next();
-            bl3 = true;
+            bl4 = true;
         }
 
         for (int ac = 0; ac < 4; ac++) {
@@ -162,6 +165,13 @@ public class FluidRenderer {
 
             BlockPos blockPos = pos.add(bc, 0, cc);
             Sprite sprite2 = sprites[1];
+            if (!bl) {
+                Block block = world.getBlockState(blockPos).getBlock();
+                if (block == Blocks.GLASS || block == Blocks.STAINED_GLASS) {
+                    sprite2 = this.field_13550;
+                }
+            }
+
             if (bls[ac]) {
                 float dc;
                 float ec;
@@ -199,13 +209,13 @@ public class FluidRenderer {
                     ic = r + 1.0;
                 }
 
-                bl3 = true;
+                bl4 = true;
                 float bd = sprite2.getFrameU(0.0);
                 float cd = sprite2.getFrameU(8.0);
                 float dd = sprite2.getFrameV((1.0F - dc) * 16.0F * 0.5F);
                 float ed = sprite2.getFrameV((1.0F - ec) * 16.0F * 0.5F);
                 float fd = sprite2.getFrameV(8.0);
-                int gd = abstractFluidBlock.getBrightness(world, blockPos);
+                int gd = state.method_11712(world, blockPos);
                 int hd = gd >> 16 & 65535;
                 int id = gd & 65535;
                 float jd = ac < 2 ? l : m;
@@ -216,14 +226,16 @@ public class FluidRenderer {
                 buffer.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture2(hd, id).next();
                 buffer.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture2(hd, id).next();
                 buffer.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture2(hd, id).next();
-                buffer.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture2(hd, id).next();
-                buffer.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture2(hd, id).next();
-                buffer.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture2(hd, id).next();
-                buffer.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture2(hd, id).next();
+                if (sprite2 != this.field_13550) {
+                    buffer.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture2(hd, id).next();
+                    buffer.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture2(hd, id).next();
+                    buffer.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture2(hd, id).next();
+                    buffer.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture2(hd, id).next();
+                }
             }
         }
 
-        return bl3;
+        return bl4;
     }
 
     private float getFluidHeight(BlockView world, BlockPos pos, Material material) {
@@ -232,12 +244,12 @@ public class FluidRenderer {
 
         for (int j = 0; j < 4; j++) {
             BlockPos blockPos = pos.add(-(j & 1), 0, -(j >> 1 & 1));
-            if (world.getBlockState(blockPos.up()).getBlock().getMaterial() == material) {
+            if (world.getBlockState(blockPos.up()).getMaterial() == material) {
                 return 1.0F;
             }
 
             BlockState blockState = world.getBlockState(blockPos);
-            Material material2 = blockState.getBlock().getMaterial();
+            Material material2 = blockState.getMaterial();
             if (material2 == material) {
                 int k = blockState.get(AbstractFluidBlock.LEVEL);
                 if (k >= 8 || k == 0) {

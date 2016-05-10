@@ -68,7 +68,7 @@ public class LakesFeature extends Feature {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = world.getBlockState(blockPos.add(s, u, t)).getBlock().getMaterial();
+                        Material material = world.getBlockState(blockPos.add(s, u, t)).getMaterial();
                         if (u >= 4 && material.isFluid()) {
                             return false;
                         }
@@ -109,7 +109,7 @@ public class LakesFeature extends Feature {
             }
         }
 
-        if (this.block.getMaterial() == Material.LAVA) {
+        if (this.block.getDefaultState().getMaterial() == Material.LAVA) {
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -122,7 +122,7 @@ public class LakesFeature extends Feature {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && world.getBlockState(blockPos.add(bb, db, cb)).getBlock().getMaterial().isSolid()) {
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && world.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
                             world.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), 2);
                         }
                     }
@@ -130,7 +130,7 @@ public class LakesFeature extends Feature {
             }
         }
 
-        if (this.block.getMaterial() == Material.WATER) {
+        if (this.block.getDefaultState().getMaterial() == Material.WATER) {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;

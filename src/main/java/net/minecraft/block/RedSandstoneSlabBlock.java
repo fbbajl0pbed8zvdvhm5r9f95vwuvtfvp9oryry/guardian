@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -40,15 +41,15 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
         return CommonI18n.translate(this.getTranslationKey() + ".red_sandstone.name");
     }
 
+    @Nullable
     @Override
     public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.STONE_SLAB2);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos pos) {
-        return Item.fromBlock(Blocks.STONE_SLAB2);
+    public ItemStack getItemStack(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.STONE_SLAB2, 1, blockState.get(VARIANT).getId());
     }
 
     @Override
@@ -62,8 +63,18 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public Object getSlabType(ItemStack stack) {
-        return RedSandstoneSlabBlock.SlabType.getById(stack.getData() & 7);
+    public Comparable<?> method_11615(ItemStack itemStack) {
+        return RedSandstoneSlabBlock.SlabType.getById(itemStack.getData() & 7);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        if (item != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB2)) {
+            for (RedSandstoneSlabBlock.SlabType slabType : RedSandstoneSlabBlock.SlabType.values()) {
+                stacks.add(new ItemStack(item, 1, slabType.getId()));
+            }
+        }
     }
 
     @Override
@@ -76,16 +87,6 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
         }
 
         return blockState;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
-        if (item != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB2)) {
-            for (RedSandstoneSlabBlock.SlabType slabType : RedSandstoneSlabBlock.SlabType.values()) {
-                stacks.add(new ItemStack(item, 1, slabType.getId()));
-            }
-        }
     }
 
     @Override

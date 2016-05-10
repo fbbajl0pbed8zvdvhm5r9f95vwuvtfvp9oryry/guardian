@@ -35,8 +35,12 @@ public class RealmsScreenProxy extends Screen {
         super.drawCenteredString(this.textRenderer, text, x, y, color);
     }
 
-    public void method_9544(String string, int i, int j, int k) {
-        super.drawWithShadow(this.textRenderer, string, i, j, k);
+    public void drawString(String text, int x, int y, int color, boolean shadow) {
+        if (shadow) {
+            super.drawWithShadow(this.textRenderer, text, x, y, color);
+        } else {
+            this.textRenderer.draw(text, x, y, color);
+        }
     }
 
     @Override
@@ -131,7 +135,7 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void removeButton(RealmsButton button) {
-        super.buttons.remove(button);
+        super.buttons.remove(button.getProxy());
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringIdentifiable;
@@ -170,6 +171,7 @@ public enum Direction implements StringIdentifiable {
         return ALL[MathHelper.abs(id % ALL.length)];
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static Direction byName(String name) {
         return name == null ? null : DIRECTION_MAP.get(name.toLowerCase());
@@ -183,13 +185,12 @@ public enum Direction implements StringIdentifiable {
         return fromHorizontal(MathHelper.floor(rotation / 90.0 + 0.5) & 3);
     }
 
-    public static Direction random(Random random) {
-        return values()[random.nextInt(values().length)];
+    public float method_12578() {
+        return (this.idHorizontal & 3) * 90;
     }
 
-    @Override
-    public String toString() {
-        return this.name;
+    public static Direction random(Random random) {
+        return values()[random.nextInt(values().length)];
     }
 
     @Environment(EnvType.CLIENT)
@@ -209,6 +210,11 @@ public enum Direction implements StringIdentifiable {
     }
 
     @Override
+    public String toString() {
+        return this.name;
+    }
+
+    @Override
     public String asString() {
         return this.name;
     }
@@ -223,11 +229,6 @@ public enum Direction implements StringIdentifiable {
         throw new IllegalArgumentException("No such direction: " + direction + " " + axis);
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3i getVector() {
-        return this.vec;
-    }
-
     static {
         for (Direction direction : values()) {
             ALL[direction.id] = direction;
@@ -237,6 +238,11 @@ public enum Direction implements StringIdentifiable {
 
             DIRECTION_MAP.put(direction.getName().toLowerCase(), direction);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getVector() {
+        return this.vec;
     }
 
     public enum Axis implements Predicate<Direction>, StringIdentifiable {
@@ -253,6 +259,7 @@ public enum Direction implements StringIdentifiable {
             this.directionType = directionType;
         }
 
+        @Nullable
         @Environment(EnvType.CLIENT)
         public static Direction.Axis fromName(String name) {
             return name == null ? null : BY_NAME.get(name.toLowerCase());
@@ -275,7 +282,7 @@ public enum Direction implements StringIdentifiable {
             return this.name;
         }
 
-        public boolean apply(Direction direction) {
+        public boolean apply(@Nullable Direction direction) {
             return direction != null && direction.getAxis() == this;
         }
 
@@ -337,7 +344,7 @@ public enum Direction implements StringIdentifiable {
             return directions[random.nextInt(directions.length)];
         }
 
-        public boolean apply(Direction direction) {
+        public boolean apply(@Nullable Direction direction) {
             return direction != null && direction.getAxis().getDirectionType() == this;
         }
 

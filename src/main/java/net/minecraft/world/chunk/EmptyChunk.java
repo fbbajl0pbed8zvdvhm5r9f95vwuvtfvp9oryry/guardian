@@ -3,9 +3,10 @@ package net.minecraft.world.chunk;
 import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -14,6 +15,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
+@Environment(EnvType.CLIENT)
 public class EmptyChunk extends Chunk {
     public EmptyChunk(World world, int i, int j) {
         super(world, i, j);
@@ -29,7 +31,6 @@ public class EmptyChunk extends Chunk {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void generateHeightmap() {
     }
@@ -39,18 +40,13 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public Block getBlockAtPos(BlockPos pos) {
-        return Blocks.AIR;
+    public BlockState getBlockState(BlockPos pos) {
+        return Blocks.AIR.getDefaultState();
     }
 
     @Override
     public int getBlockOpacityAtPos(BlockPos pos) {
         return 255;
-    }
-
-    @Override
-    public int getBlockData(BlockPos pos) {
-        return 0;
     }
 
     @Override
@@ -84,6 +80,7 @@ public class EmptyChunk extends Chunk {
         return false;
     }
 
+    @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos, Chunk.Status status) {
         return null;
@@ -114,7 +111,7 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public void method_9141(Entity entity, Box box, List<Entity> list, Predicate<? super Entity> pred) {
+    public void method_9141(@Nullable Entity entity, Box box, List<Entity> list, Predicate<? super Entity> pred) {
     }
 
     @Override

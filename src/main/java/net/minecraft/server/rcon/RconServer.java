@@ -33,14 +33,14 @@ public class RconServer extends RconBase {
             this.port = this.defaultPort + 10;
             this.info("Setting default rcon port to " + this.port);
             dedicatedServer.setProperty("rcon.port", this.port);
-            if (0 == this.password.length()) {
+            if (this.password.isEmpty()) {
                 dedicatedServer.setProperty("rcon.password", "");
             }
 
             dedicatedServer.saveAbstractPropertiesHandler();
         }
 
-        if (0 == this.hostname.length()) {
+        if (this.hostname.isEmpty()) {
             this.hostname = "0.0.0.0";
         }
 
@@ -91,7 +91,7 @@ public class RconServer extends RconBase {
 
     @Override
     public void start() {
-        if (0 == this.password.length()) {
+        if (this.password.isEmpty()) {
             this.warn("No rcon password set in '" + this.server.getPropertiesFilePath() + "', rcon disabled!");
         } else if (0 >= this.port || 65535 < this.port) {
             this.warn("Invalid rcon port " + this.port + " found in '" + this.server.getPropertiesFilePath() + "', rcon disabled!");
