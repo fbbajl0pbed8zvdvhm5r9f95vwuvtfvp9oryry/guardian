@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Tesselator {
-    private BufferBuilder bufferBuilder;
-    private BufferUploader uploader = new BufferUploader();
+    private final BufferBuilder bufferBuilder;
+    private final BufferUploader uploader = new BufferUploader();
     private static final Tesselator INSTANCE = new Tesselator(2097152);
 
     public static Tesselator getInstance() {

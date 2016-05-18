@@ -48,7 +48,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
             }
 
             if (list.isEmpty()) {
-                LOGGER.warn("Couldn't find a compatible enchantment for " + itemStack);
+                LOGGER.warn("Couldn't find a compatible enchantment for {}", new Object[]{itemStack});
                 return itemStack;
             }
 

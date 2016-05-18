@@ -2,11 +2,179 @@ package net.minecraft.client.render.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEntity> {
     public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, int i) {
+        if (Minecraft.getInstance().player.canUseMasterBlocks()) {
+            super.render(structureBlockEntity, d, e, f, g, i);
+            BlockPos blockPos = structureBlockEntity.getStructurePos();
+            BlockPos blockPos2 = structureBlockEntity.getSize();
+            if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
+                if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.getMode() == StructureBlockEntity.Mode.LOAD) {
+                    Tesselator tesselator = Tesselator.getInstance();
+                    BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    GlStateManager.disableFog();
+                    GlStateManager.disableLighting();
+                    GlStateManager.disableTexture();
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFuncSeparate(
+                        GlStateManager.SourceFactor.SRC_ALPHA,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                        GlStateManager.SourceFactor.ONE,
+                        GlStateManager.DestFactor.ZERO
+                    );
+                    double h = 0.01;
+                    double j = blockPos.getX();
+                    double k = blockPos.getZ();
+                    double l = e + blockPos.getY() - 0.01;
+                    double m = l + blockPos2.getY() + 0.02;
+                    double n;
+                    double o;
+                    switch (structureBlockEntity.getMirror()) {
+                        case LEFT_RIGHT:
+                            n = blockPos2.getX() + 0.02;
+                            o = -(blockPos2.getZ() + 0.02);
+                            break;
+                        case FRONT_BACK:
+                            n = -(blockPos2.getX() + 0.02);
+                            o = blockPos2.getZ() + 0.02;
+                            break;
+                        default:
+                            n = blockPos2.getX() + 0.02;
+                            o = blockPos2.getZ() + 0.02;
+                    }
+
+                    double p;
+                    double q;
+                    double r;
+                    double s;
+                    switch (structureBlockEntity.getRotation()) {
+                        case CLOCKWISE_90:
+                            p = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            q = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            r = p - o;
+                            s = q + n;
+                            break;
+                        case CLOCKWISE_180:
+                            p = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            q = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            r = p - n;
+                            s = q - o;
+                            break;
+                        case COUNTERCLOCKWISE_90:
+                            p = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            q = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            r = p + o;
+                            s = q - n;
+                            break;
+                        default:
+                            p = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            q = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            r = p + n;
+                            s = q + o;
+                    }
+
+                    int t = 255;
+                    int u = 223;
+                    int v = 127;
+                    if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.showBoundingBox()) {
+                        this.m_90983259(tesselator, bufferBuilder, p, l, q, r, m, s, 255, 223, 127);
+                    }
+
+                    if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE && structureBlockEntity.showAir()) {
+                        this.m_73218994(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, true);
+                        this.m_73218994(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, false);
+                    }
+
+                    GlStateManager.lineWidth(1.0F);
+                    GlStateManager.enableLighting();
+                    GlStateManager.enableTexture();
+                    GlStateManager.enableDepthTest();
+                    GlStateManager.depthMask(true);
+                    GlStateManager.enableFog();
+                }
+            }
+        }
+    }
+
+    private void m_73218994(
+        StructureBlockEntity structureBlockEntity,
+        double d,
+        double e,
+        double f,
+        BlockPos blockPos,
+        Tesselator tesselator,
+        BufferBuilder bufferBuilder,
+        boolean bl
+    ) {
+        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        World world = structureBlockEntity.getWorld();
+        BlockPos blockPos2 = structureBlockEntity.getPos();
+        BlockPos blockPos3 = blockPos2.add(blockPos);
+
+        for (BlockPos blockPos4 : BlockPos.Mutable.iterateRegion(blockPos3, blockPos3.add(structureBlockEntity.getSize()).add(-1, -1, -1))) {
+            BlockState blockState = world.getBlockState(blockPos4);
+            boolean bl2 = blockState == Blocks.AIR.defaultState();
+            boolean bl3 = blockState == Blocks.STRUCTURE_VOID.defaultState();
+            if (bl2 || bl3) {
+                float g = bl2 ? 0.05F : 0.0F;
+                double h = blockPos4.getX() - blockPos2.getX() + 0.45F + d - g;
+                double i = blockPos4.getY() - blockPos2.getY() + 0.45F + e - g;
+                double j = blockPos4.getZ() - blockPos2.getZ() + 0.45F + f - g;
+                double k = blockPos4.getX() - blockPos2.getX() + 0.55F + d + g;
+                double l = blockPos4.getY() - blockPos2.getY() + 0.55F + e + g;
+                double m = blockPos4.getZ() - blockPos2.getZ() + 0.55F + f + g;
+                if (bl) {
+                    GlStateManager.lineWidth(3.0F);
+                    WorldRenderer.addVerticesForOutlineShape(bufferBuilder, h, i, j, k, l, m, 0.0F, 0.0F, 0.0F, 1.0F);
+                } else if (bl2) {
+                    GlStateManager.lineWidth(1.0F);
+                    WorldRenderer.addVerticesForOutlineShape(bufferBuilder, h, i, j, k, l, m, 0.5F, 0.5F, 1.0F, 1.0F);
+                } else {
+                    GlStateManager.lineWidth(1.0F);
+                    WorldRenderer.addVerticesForOutlineShape(bufferBuilder, h, i, j, k, l, m, 1.0F, 0.25F, 0.25F, 1.0F);
+                }
+            }
+        }
+
+        tesselator.end();
+    }
+
+    private void m_90983259(Tesselator tesselator, BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, int j, int k, int l) {
+        GlStateManager.lineWidth(2.0F);
+        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(d, e, f).color(k, k, k, 0.0F).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(k, l, l, j).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(l, l, k, j).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(l, k, l, j).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(k, k, k, j).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(k, k, k, 0.0F).nextVertex();
+        tesselator.end();
+        GlStateManager.lineWidth(1.0F);
     }
 
     public boolean shouldRenderOffScreen(StructureBlockEntity structureBlockEntity) {

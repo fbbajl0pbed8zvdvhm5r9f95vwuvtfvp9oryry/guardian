@@ -73,9 +73,9 @@ public class WorldGeneratorType {
     }
 
     public static WorldGeneratorType byKey(String string) {
-        for (int i = 0; i < BY_ID.length; i++) {
-            if (BY_ID[i] != null && BY_ID[i].key.equalsIgnoreCase(string)) {
-                return BY_ID[i];
+        for (WorldGeneratorType worldGeneratorType : BY_ID) {
+            if (worldGeneratorType != null && worldGeneratorType.key.equalsIgnoreCase(string)) {
+                return worldGeneratorType;
             }
         }
 

@@ -27,7 +27,7 @@ public class RealmsScreen {
     protected Minecraft f_17113912;
     public int f_73900211;
     public int f_88236273;
-    private RealmsScreenProxy proxy = new RealmsScreenProxy(this);
+    private final RealmsScreenProxy proxy = new RealmsScreenProxy(this);
 
     public RealmsScreenProxy getWrapped() {
         return this.proxy;

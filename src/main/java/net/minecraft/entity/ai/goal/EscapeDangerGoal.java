@@ -11,7 +11,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EscapeDangerGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     protected double speed;
     private double targetX;
     private double targetY;

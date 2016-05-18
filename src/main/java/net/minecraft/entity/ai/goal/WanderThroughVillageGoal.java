@@ -6,11 +6,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public class WanderThroughVillageGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     private double targetX;
     private double targetY;
     private double targetZ;
-    private double speed;
+    private final double speed;
 
     public WanderThroughVillageGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this.entity = pathFinderMobEntity;

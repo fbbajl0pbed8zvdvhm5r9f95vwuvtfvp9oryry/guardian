@@ -12,10 +12,10 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class GuardianModel extends Model {
-    private ModelPart head;
-    private ModelPart eye;
-    private ModelPart[] spikes;
-    private ModelPart[] tail;
+    private final ModelPart head;
+    private final ModelPart eye;
+    private final ModelPart[] spikes;
+    private final ModelPart[] tail;
 
     public GuardianModel() {
         this.textureWidth = 64;

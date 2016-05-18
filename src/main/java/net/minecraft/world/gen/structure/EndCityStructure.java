@@ -9,8 +9,8 @@ import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 
 public class EndCityStructure extends StructureFeature {
-    private int f_59507231 = 20;
-    private int f_95610379 = 11;
+    private final int f_59507231 = 20;
+    private final int f_95610379 = 11;
     private final TheEndChunkGenerator generator;
 
     public EndCityStructure(TheEndChunkGenerator theEndChunkGenerator) {
@@ -27,20 +27,20 @@ public class EndCityStructure extends StructureFeature {
         int k = i;
         int l = j;
         if (i < 0) {
-            i -= this.f_59507231 - 1;
+            i -= 19;
         }
 
         if (j < 0) {
-            j -= this.f_59507231 - 1;
+            j -= 19;
         }
 
-        int m = i / this.f_59507231;
-        int n = j / this.f_59507231;
+        int m = i / 20;
+        int n = j / 20;
         Random random = this.world.setRandomSeed(m, n, 10387313);
-        m *= this.f_59507231;
-        n *= this.f_59507231;
-        m += (random.nextInt(this.f_59507231 - this.f_95610379) + random.nextInt(this.f_59507231 - this.f_95610379)) / 2;
-        n += (random.nextInt(this.f_59507231 - this.f_95610379) + random.nextInt(this.f_59507231 - this.f_95610379)) / 2;
+        m *= 20;
+        n *= 20;
+        m += (random.nextInt(9) + random.nextInt(9)) / 2;
+        n += (random.nextInt(9) + random.nextInt(9)) / 2;
         i = k;
         j = l;
         return i == m && j == n && this.generator.isIsland(i, j);

@@ -12,9 +12,9 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class DoubleInventory implements LockableMenuProvider {
-    private String name;
-    private LockableMenuProvider inventory1;
-    private LockableMenuProvider inventory2;
+    private final String name;
+    private final LockableMenuProvider inventory1;
+    private final LockableMenuProvider inventory2;
 
     public DoubleInventory(String string, LockableMenuProvider lockableMenuProvider, LockableMenuProvider lockableMenuProvider2) {
         this.name = string;

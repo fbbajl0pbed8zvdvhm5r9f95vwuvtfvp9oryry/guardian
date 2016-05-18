@@ -17,7 +17,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
         .setSerialized(false);
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
-    private Goal goToWalkTargetGoal;
+    private final Goal goToWalkTargetGoal;
     private boolean leechedNavigation;
     private float waterPenalty = PathBlockingType.WATER.getPenalty();
 

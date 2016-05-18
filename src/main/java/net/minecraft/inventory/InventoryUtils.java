@@ -4,7 +4,6 @@ import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -42,13 +41,13 @@ public class InventoryUtils {
             itemStack.size -= j;
             ItemEntity itemEntity = new ItemEntity(world, d + g, e + h, f + i, new ItemStack(itemStack.getItem(), j, itemStack.getMetadata()));
             if (itemStack.hasNbt()) {
-                itemEntity.getItem().setNbt((NbtCompound)itemStack.getNbt().copy());
+                itemEntity.getItem().setNbt(itemStack.getNbt().copy());
             }
 
             float k = 0.05F;
-            itemEntity.velocityX = RANDOM.nextGaussian() * k;
-            itemEntity.velocityY = RANDOM.nextGaussian() * k + 0.2F;
-            itemEntity.velocityZ = RANDOM.nextGaussian() * k;
+            itemEntity.velocityX = RANDOM.nextGaussian() * 0.05F;
+            itemEntity.velocityY = RANDOM.nextGaussian() * 0.05F + 0.2F;
+            itemEntity.velocityZ = RANDOM.nextGaussian() * 0.05F;
             world.addEntity(itemEntity);
         }
     }

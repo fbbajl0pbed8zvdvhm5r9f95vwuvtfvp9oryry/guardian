@@ -9,7 +9,7 @@ import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.village.SavedVillageData;
 
 public class ReadOnlyServerWorld extends ServerWorld {
-    private ServerWorld delegate;
+    private final ServerWorld delegate;
 
     public ReadOnlyServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, int i, ServerWorld serverWorld, Profiler profiler) {
         super(minecraftServer, worldStorage, new ReadOnlyWorldData(serverWorld.getData()), i, profiler);

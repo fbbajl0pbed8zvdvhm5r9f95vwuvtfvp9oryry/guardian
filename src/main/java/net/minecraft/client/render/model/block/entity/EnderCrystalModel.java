@@ -9,8 +9,8 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class EnderCrystalModel extends Model {
-    private ModelPart cube;
-    private ModelPart glass = new ModelPart(this, "glass");
+    private final ModelPart cube;
+    private final ModelPart glass = new ModelPart(this, "glass");
     private ModelPart base;
 
     public EnderCrystalModel(float f, boolean bl) {
@@ -37,11 +37,11 @@ public class EnderCrystalModel extends Model {
         GlStateManager.rotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
         this.glass.render(k);
         float l = 0.875F;
-        GlStateManager.scalef(l, l, l);
+        GlStateManager.scalef(0.875F, 0.875F, 0.875F);
         GlStateManager.rotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
         GlStateManager.rotatef(g, 0.0F, 1.0F, 0.0F);
         this.glass.render(k);
-        GlStateManager.scalef(l, l, l);
+        GlStateManager.scalef(0.875F, 0.875F, 0.875F);
         GlStateManager.rotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
         GlStateManager.rotatef(g, 0.0F, 1.0F, 0.0F);
         this.cube.render(k);

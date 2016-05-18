@@ -13,7 +13,7 @@ import net.minecraft.resource.Identifier;
 public class FurnaceScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/furnace.png");
     private final PlayerInventory playerInventory;
-    private Inventory inventory;
+    private final Inventory inventory;
 
     public FurnaceScreen(PlayerInventory playerInventory, Inventory inventory) {
         super(new FurnaceMenu(playerInventory, inventory));

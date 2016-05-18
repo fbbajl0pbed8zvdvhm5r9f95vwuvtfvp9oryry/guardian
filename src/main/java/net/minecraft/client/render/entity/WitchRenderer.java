@@ -33,7 +33,7 @@ public class WitchRenderer extends MobRenderer<WitchEntity> {
 
     protected void applyScale(WitchEntity witchEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.scalef(g, g, g);
+        GlStateManager.scalef(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

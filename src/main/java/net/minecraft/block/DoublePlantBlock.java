@@ -152,23 +152,21 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
             if (world.getBlockState(blockPos.down()).getBlock() == this) {
-                if (!playerEntity.abilities.creativeMode) {
+                if (playerEntity.abilities.creativeMode) {
+                    world.removeBlock(blockPos.down());
+                } else {
                     BlockState blockState2 = world.getBlockState(blockPos.down());
                     DoublePlantBlock.Variant variant = blockState2.get(VARIANT);
                     if (variant != DoublePlantBlock.Variant.FERN && variant != DoublePlantBlock.Variant.GRASS) {
                         world.breakBlock(blockPos.down(), true);
-                    } else if (!world.isClient) {
-                        if (playerEntity.getItemInMainHand() != null && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
-                            this.onMinedByPlayer(world, blockPos, blockState2, playerEntity);
-                            world.removeBlock(blockPos.down());
-                        } else {
-                            world.breakBlock(blockPos.down(), true);
-                        }
-                    } else {
+                    } else if (world.isClient) {
                         world.removeBlock(blockPos.down());
+                    } else if (playerEntity.getItemInMainHand() != null && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
+                        this.onMinedByPlayer(world, blockPos, blockState2, playerEntity);
+                        world.removeBlock(blockPos.down());
+                    } else {
+                        world.breakBlock(blockPos.down(), true);
                     }
-                } else {
-                    world.removeBlock(blockPos.down());
                 }
             }
         } else if (world.getBlockState(blockPos.up()).getBlock() == this) {

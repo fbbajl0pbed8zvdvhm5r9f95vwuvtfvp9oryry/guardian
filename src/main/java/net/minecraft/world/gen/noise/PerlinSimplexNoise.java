@@ -3,8 +3,8 @@ package net.minecraft.world.gen.noise;
 import java.util.Random;
 
 public class PerlinSimplexNoise extends Noise {
-    private SimplexNoise[] noiseLevels;
-    private int levels;
+    private final SimplexNoise[] noiseLevels;
+    private final int levels;
 
     public PerlinSimplexNoise(Random random, int i) {
         this.levels = i;

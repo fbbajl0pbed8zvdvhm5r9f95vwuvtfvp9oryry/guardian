@@ -34,7 +34,7 @@ import org.apache.logging.log4j.Logger;
 public class DedicatedServerGui extends JComponent {
     private static final Font FONT_MONOSPACE = new Font("Monospaced", 0, 12);
     private static final Logger LOGGER = LogManager.getLogger();
-    private DedicatedServer server;
+    private final DedicatedServer server;
 
     public static void create(final DedicatedServer dedicatedServer) {
         try {

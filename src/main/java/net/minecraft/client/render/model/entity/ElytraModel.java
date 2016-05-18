@@ -12,8 +12,8 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class ElytraModel extends Model {
-    private ModelPart leftWing;
-    private ModelPart rightWing = new ModelPart(this, 22, 0);
+    private final ModelPart leftWing;
+    private final ModelPart rightWing = new ModelPart(this, 22, 0);
 
     public ElytraModel() {
         this.rightWing.addBox(-10.0F, 0.0F, 0.0F, 10, 20, 2, 1.0F);

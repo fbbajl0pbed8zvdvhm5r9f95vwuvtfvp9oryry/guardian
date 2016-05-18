@@ -9,8 +9,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BlazeModel extends Model {
-    private ModelPart[] rods = new ModelPart[12];
-    private ModelPart head;
+    private final ModelPart[] rods = new ModelPart[12];
+    private final ModelPart head;
 
     public BlazeModel() {
         for (int i = 0; i < this.rods.length; i++) {
@@ -27,8 +27,8 @@ public class BlazeModel extends Model {
         this.setupAnimation(f, g, h, i, j, k, entity);
         this.head.render(k);
 
-        for (int l = 0; l < this.rods.length; l++) {
-            this.rods[l].render(k);
+        for (ModelPart modelPart : this.rods) {
+            modelPart.render(k);
         }
     }
 

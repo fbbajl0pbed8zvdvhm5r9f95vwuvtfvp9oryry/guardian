@@ -35,11 +35,11 @@ import org.apache.logging.log4j.Logger;
 
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Map<ChunkPos, NbtCompound> chunkSaveQueue = new ConcurrentHashMap<>();
-    private Set<ChunkPos> queuedChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private final Map<ChunkPos, NbtCompound> chunkSaveQueue = new ConcurrentHashMap<>();
+    private final Set<ChunkPos> queuedChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final File dir;
     private final DataFixerUpper dfu;
-    private boolean saving = false;
+    private boolean saving;
 
     public AnvilChunkStorage(File file, DataFixerUpper dataFixerUpper) {
         this.dir = file;
@@ -65,32 +65,20 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     protected WorldChunk loadChunk(World world, int i, int j, NbtCompound nbtCompound) {
         if (!nbtCompound.contains("Level", 10)) {
-            LOGGER.error("Chunk file at " + i + "," + j + " is missing level data, skipping");
+            LOGGER.error("Chunk file at {},{} is missing level data, skipping", i, j);
             return null;
         }
 
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
         if (!nbtCompound2.contains("Sections", 9)) {
-            LOGGER.error("Chunk file at " + i + "," + j + " is missing block data, skipping");
+            LOGGER.error("Chunk file at {},{} is missing block data, skipping", i, j);
             return null;
         }
 
         WorldChunk worldChunk = this.createChunkFromNbt(world, nbtCompound2);
         if (!worldChunk.isAt(i, j)) {
             LOGGER.error(
-                "Chunk file at "
-                    + i
-                    + ","
-                    + j
-                    + " is in the wrong location; relocating. (Expected "
-                    + i
-                    + ", "
-                    + j
-                    + ", got "
-                    + worldChunk.chunkX
-                    + ", "
-                    + worldChunk.chunkZ
-                    + ")"
+                "Chunk file at {},{} is in the wrong location; relocating. (Expected {}, {}, got {}, {})", i, j, i, j, worldChunk.chunkX, worldChunk.chunkZ
             );
             nbtCompound2.putInt("xPos", i);
             nbtCompound2.putInt("zPos", j);
@@ -108,7 +96,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 184);
+            nbtCompound.putInt("DataVersion", 501);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -270,7 +258,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         worldChunk.setInhabitedTime(nbtCompound.getLong("InhabitedTime"));
         NbtList nbtList = nbtCompound.getList("Sections", 10);
         int k = 16;
-        WorldChunkSection[] worldChunkSections = new WorldChunkSection[k];
+        WorldChunkSection[] worldChunkSections = new WorldChunkSection[16];
         boolean bl = !world.dimension.hasNoSky();
 
         for (int l = 0; l < nbtList.size(); l++) {

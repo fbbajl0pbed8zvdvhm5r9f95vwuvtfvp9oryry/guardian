@@ -9,7 +9,7 @@ import net.minecraft.client.resource.language.I18n;
 @Environment(EnvType.CLIENT)
 public class GeneratorOptionToggle extends ButtonWidget {
     private boolean value;
-    private String key;
+    private final String key;
     private final OverworldGeneratorOptionsWidget.Controller controller;
 
     public GeneratorOptionToggle(OverworldGeneratorOptionsWidget.Controller controller, int i, int j, int k, String string, boolean bl) {
@@ -21,7 +21,7 @@ public class GeneratorOptionToggle extends ButtonWidget {
     }
 
     private String updateMessage() {
-        return I18n.translate(this.key) + ": " + (this.value ? I18n.translate("gui.yes") : I18n.translate("gui.no"));
+        return I18n.translate(this.key) + ": " + I18n.translate(this.value ? "gui.yes" : "gui.no");
     }
 
     public void setValue(boolean bl) {

@@ -713,6 +713,11 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.PURPUR_SLAB, "purpur_slab");
         this.registerModel(Blocks.PURPUR_DOUBLE_SLAB, "purpur_double_slab");
         this.registerModel(Blocks.END_BRICKS, "end_bricks");
+        this.registerModel(Blocks.MAGMA, "magma");
+        this.registerModel(Blocks.NETHER_WART_BLOCK, "nether_wart_block");
+        this.registerModel(Blocks.RED_NETHER_BRICK, "red_nether_brick");
+        this.registerModel(Blocks.BONE_BLOCK, "bone_block");
+        this.registerModel(Blocks.STRUCTURE_VOID, "structure_void");
         this.registerModel(Blocks.CHEST, "chest");
         this.registerModel(Blocks.TRAPPED_CHEST, "trapped_chest");
         this.registerModel(Blocks.ENDER_CHEST, "ender_chest");

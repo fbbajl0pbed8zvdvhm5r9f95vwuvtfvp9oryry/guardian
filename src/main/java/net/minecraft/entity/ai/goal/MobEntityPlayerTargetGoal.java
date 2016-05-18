@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 
 public class MobEntityPlayerTargetGoal extends Goal {
     private static final Logger LOGGER = LogManager.getLogger();
-    private MobEntity mob;
+    private final MobEntity mob;
     private final Predicate<Entity> targetFilter;
     private final ActiveTargetGoal.EntityDistanceComparator comparator;
     private LivingEntity target;

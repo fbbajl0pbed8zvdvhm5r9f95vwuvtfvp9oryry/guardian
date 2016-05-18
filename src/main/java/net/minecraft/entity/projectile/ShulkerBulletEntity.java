@@ -242,7 +242,9 @@ public class ShulkerBulletEntity extends Entity {
                 }
 
                 if (this.target == null || !this.target.isAlive() || this.target instanceof PlayerEntity && ((PlayerEntity)this.target).isSpectator()) {
-                    this.velocityY -= 0.04;
+                    if (!this.isNoGravity()) {
+                        this.velocityY -= 0.04;
+                    }
                 } else {
                     this.targetXDelta = MathHelper.clamp(this.targetXDelta * 1.025, -1.0, 1.0);
                     this.targetYDelta = MathHelper.clamp(this.targetYDelta * 1.025, -1.0, 1.0);

@@ -60,7 +60,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
                         }
 
                         long l = 0L;
-                        list.add(new WorldSaveInfo(worldData, string, string2, l, bl));
+                        list.add(new WorldSaveInfo(worldData, string, string2, 0L, bl));
                     }
                 }
             }
@@ -119,9 +119,9 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
 
         int i = list.size() + list2.size() + list3.size();
-        LOGGER.info("Total conversion count is " + i);
+        LOGGER.info("Total conversion count is {}", new Object[]{i});
         WorldData worldData = this.getData(string);
-        BiomeSource biomeSource = null;
+        BiomeSource biomeSource;
         if (worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
             biomeSource = new FixedBiomeSource(Biomes.PLAINS);
         } else {

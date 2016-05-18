@@ -85,7 +85,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
             return new WorldData(dataFixerUpper.run(References.LEVEL, nbtCompound2));
         } catch (Exception exception) {
-            LOGGER.error("Exception reading " + file, exception);
+            LOGGER.error("Exception reading {}", file, exception);
             return null;
         }
     }
@@ -135,10 +135,10 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             return true;
         }
 
-        LOGGER.info("Deleting level " + string);
+        LOGGER.info("Deleting level {}", new Object[]{string});
 
         for (int i = 1; i <= 5; i++) {
-            LOGGER.info("Attempt " + i + "...");
+            LOGGER.info("Attempt {}...", new Object[]{i});
             if (deleteFilesAndDirs(file.listFiles())) {
                 break;
             }
@@ -157,16 +157,15 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     protected static boolean deleteFilesAndDirs(File[] files) {
-        for (int i = 0; i < files.length; i++) {
-            File file = files[i];
-            LOGGER.debug("Deleting " + file);
+        for (File file : files) {
+            LOGGER.debug("Deleting {}", new Object[]{file});
             if (file.isDirectory() && !deleteFilesAndDirs(file.listFiles())) {
-                LOGGER.warn("Couldn't delete directory " + file);
+                LOGGER.warn("Couldn't delete directory {}", new Object[]{file});
                 return false;
             }
 
             if (!file.delete()) {
-                LOGGER.warn("Couldn't delete file " + file);
+                LOGGER.warn("Couldn't delete file {}", new Object[]{file});
                 return false;
             }
         }

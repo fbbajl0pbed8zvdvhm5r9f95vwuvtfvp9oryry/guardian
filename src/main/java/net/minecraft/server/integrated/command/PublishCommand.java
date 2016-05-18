@@ -4,7 +4,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 public class PublishCommand extends AbstractCommand {
     @Override
@@ -19,7 +19,7 @@ public class PublishCommand extends AbstractCommand {
 
     @Override
     public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        String string = minecraftServer.publish(WorldSettings.GameMode.SURVIVAL, false);
+        String string = minecraftServer.publish(GameMode.SURVIVAL, false);
         if (string != null) {
             sendSuccess(commandSource, this, "commands.publish.started", string);
         } else {

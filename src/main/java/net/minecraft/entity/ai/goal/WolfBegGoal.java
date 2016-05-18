@@ -8,10 +8,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class WolfBegGoal extends Goal {
-    private WolfEntity wolfEntity;
+    private final WolfEntity wolfEntity;
     private PlayerEntity playerEntity;
-    private World world;
-    private float begDistance;
+    private final World world;
+    private final float begDistance;
     private int timer;
 
     public WolfBegGoal(WolfEntity wolfEntity, float f) {

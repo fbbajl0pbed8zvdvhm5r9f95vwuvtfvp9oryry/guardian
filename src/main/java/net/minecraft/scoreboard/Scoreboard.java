@@ -20,7 +20,7 @@ public class Scoreboard {
     private final ScoreboardObjective[] displayObjectives = new ScoreboardObjective[19];
     private final Map<String, Team> teamsByName = Maps.newHashMap();
     private final Map<String, Team> teamsByMember = Maps.newHashMap();
-    private static String[] displayLocations = null;
+    private static String[] displayLocations;
 
     @Nullable
     public ScoreboardObjective getObjective(String string) {
@@ -308,15 +308,15 @@ public class Scoreboard {
     }
 
     public static int getDisplaySlot(String string) {
-        if (string.equalsIgnoreCase("list")) {
+        if ("list".equalsIgnoreCase(string)) {
             return 0;
         }
 
-        if (string.equalsIgnoreCase("sidebar")) {
+        if ("sidebar".equalsIgnoreCase(string)) {
             return 1;
         }
 
-        if (string.equalsIgnoreCase("belowName")) {
+        if ("belowName".equalsIgnoreCase(string)) {
             return 2;
         }
 

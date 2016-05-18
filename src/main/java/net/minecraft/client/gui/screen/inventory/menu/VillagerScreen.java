@@ -26,11 +26,11 @@ import org.apache.logging.log4j.Logger;
 public class VillagerScreen extends InventoryMenuScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/villager.png");
-    private Trader trader;
+    private final Trader trader;
     private VillagerScreen.PaginationButton buttonForward;
     private VillagerScreen.PaginationButton buttonBack;
     private int currentPage;
-    private Text name;
+    private final Text name;
 
     public VillagerScreen(PlayerInventory playerInventory, Trader trader, World world) {
         super(new TraderMenu(playerInventory, trader, world));
@@ -43,8 +43,8 @@ public class VillagerScreen extends InventoryMenuScreen {
         super.init();
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.buttons.add(this.buttonForward = new VillagerScreen.PaginationButton(1, i + 120 + 27, j + 24 - 1, true));
-        this.buttons.add(this.buttonBack = new VillagerScreen.PaginationButton(2, i + 36 - 19, j + 24 - 1, false));
+        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(1, i + 120 + 27, j + 24 - 1, true));
+        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(2, i + 36 - 19, j + 24 - 1, false));
         this.buttonForward.active = false;
         this.buttonBack.active = false;
     }

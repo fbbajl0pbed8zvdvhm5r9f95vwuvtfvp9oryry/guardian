@@ -122,10 +122,10 @@ public class GuiElement {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(i + 0, j + n, this.drawOffset).texture((k + 0) * f, (l + n) * g).nextVertex();
-        bufferBuilder.vertex(i + m, j + n, this.drawOffset).texture((k + m) * f, (l + n) * g).nextVertex();
-        bufferBuilder.vertex(i + m, j + 0, this.drawOffset).texture((k + m) * f, (l + 0) * g).nextVertex();
-        bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * f, (l + 0) * g).nextVertex();
+        bufferBuilder.vertex(i + 0, j + n, this.drawOffset).texture((k + 0) * 0.00390625F, (l + n) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(i + m, j + n, this.drawOffset).texture((k + m) * 0.00390625F, (l + n) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(i + m, j + 0, this.drawOffset).texture((k + m) * 0.00390625F, (l + 0) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * 0.00390625F, (l + 0) * 0.00390625F).nextVertex();
         tesselator.end();
     }
 
@@ -135,10 +135,10 @@ public class GuiElement {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(f + 0.0F, g + l, this.drawOffset).texture((i + 0) * h, (j + l) * m).nextVertex();
-        bufferBuilder.vertex(f + k, g + l, this.drawOffset).texture((i + k) * h, (j + l) * m).nextVertex();
-        bufferBuilder.vertex(f + k, g + 0.0F, this.drawOffset).texture((i + k) * h, (j + 0) * m).nextVertex();
-        bufferBuilder.vertex(f + 0.0F, g + 0.0F, this.drawOffset).texture((i + 0) * h, (j + 0) * m).nextVertex();
+        bufferBuilder.vertex(f + 0.0F, g + l, this.drawOffset).texture((i + 0) * 0.00390625F, (j + l) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(f + k, g + l, this.drawOffset).texture((i + k) * 0.00390625F, (j + l) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(f + k, g + 0.0F, this.drawOffset).texture((i + k) * 0.00390625F, (j + 0) * 0.00390625F).nextVertex();
+        bufferBuilder.vertex(f + 0.0F, g + 0.0F, this.drawOffset).texture((i + 0) * 0.00390625F, (j + 0) * 0.00390625F).nextVertex();
         tesselator.end();
     }
 

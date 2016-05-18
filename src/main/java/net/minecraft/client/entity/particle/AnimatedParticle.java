@@ -26,7 +26,7 @@ public class AnimatedParticle extends Particle {
         float g = ((i & 0xFF00) >> 8) / 255.0F;
         float h = ((i & 0xFF) >> 0) / 255.0F;
         float j = 1.0F;
-        this.setColor(f * j, g * j, h * j);
+        this.setColor(f * 1.0F, g * 1.0F, h * 1.0F);
     }
 
     public void setFadeColor(int i) {

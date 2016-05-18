@@ -12,7 +12,7 @@ import net.minecraft.world.gen.Generator;
 public class RavineWorldCarver extends Generator {
     protected static final BlockState FLOWING_LAVA = Blocks.FLOWING_LAVA.defaultState();
     protected static final BlockState AIR = Blocks.AIR.defaultState();
-    private float[] buffer = new float[1024];
+    private final float[] buffer = new float[1024];
 
     protected void carveRavine(
         long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f, float g, float h, float k, int m, int n, double o
@@ -173,7 +173,7 @@ public class RavineWorldCarver extends Generator {
             double f = j * 16 + this.random.nextInt(16);
             int m = 1;
 
-            for (int n = 0; n < m; n++) {
+            for (int n = 0; n < 1; n++) {
                 float g = this.random.nextFloat() * (float) (Math.PI * 2);
                 float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
                 float o = (this.random.nextFloat() * 2.0F + this.random.nextFloat()) * 2.0F;

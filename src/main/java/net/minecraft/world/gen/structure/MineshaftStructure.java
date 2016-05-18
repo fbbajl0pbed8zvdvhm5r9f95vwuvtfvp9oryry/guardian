@@ -2,7 +2,10 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.MesaBiome;
 
 public class MineshaftStructure extends StructureFeature {
     private double spawnChance = 0.004;
@@ -30,7 +33,18 @@ public class MineshaftStructure extends StructureFeature {
 
     @Override
     protected StructureStart createStructure(int i, int j) {
-        return new MineshaftStart(this.world, this.random, i, j);
+        Biome biome = this.world.getBiome(new BlockPos(i, 64, j));
+        MineshaftStructure.Variant variant = biome instanceof MesaBiome ? MineshaftStructure.Variant.MESA : MineshaftStructure.Variant.NORMAL;
+        return new MineshaftStart(this.world, this.random, i, j, variant);
+    }
+
+    public enum Variant {
+        NORMAL,
+        MESA;
+
+        public static MineshaftStructure.Variant byIndex(int i) {
+            return i >= 0 && i < values().length ? values()[i] : NORMAL;
+        }
     }
 }
 

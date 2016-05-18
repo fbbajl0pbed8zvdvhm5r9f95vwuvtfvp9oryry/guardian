@@ -52,21 +52,35 @@ public class SandBlock extends FallingBlock {
         return new StateDefinition(this, VARIANT);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getParticleColor(BlockState blockState) {
+        SandBlock.Variant variant = blockState.get(VARIANT);
+        return variant.getParticleColor();
+    }
+
     public enum Variant implements StringSerializable {
-        SAND(0, "sand", "default", MapColor.SAND),
-        RED_SAND(1, "red_sand", "red", MapColor.ORANGE);
+        SAND(0, "sand", "default", MapColor.SAND, -2370656),
+        RED_SAND(1, "red_sand", "red", MapColor.ORANGE, -5679071);
 
         private static final SandBlock.Variant[] BY_ID = new SandBlock.Variant[values().length];
         private final int id;
         private final String key;
         private final MapColor color;
         private final String name;
+        private final int particleColor;
 
-        Variant(int i, String string, String string2, MapColor mapColor) {
+        Variant(int i, String string, String string2, MapColor mapColor, int j) {
             this.id = i;
             this.key = string;
             this.color = mapColor;
             this.name = string2;
+            this.particleColor = j;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int getParticleColor() {
+            return this.particleColor;
         }
 
         public int getId() {

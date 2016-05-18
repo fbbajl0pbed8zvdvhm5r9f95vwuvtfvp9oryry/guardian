@@ -96,6 +96,21 @@ public class Path {
     }
 
     @Environment(EnvType.CLIENT)
+    public PathNode[] getOpen() {
+        return this.open;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public PathNode[] getClosed() {
+        return this.closed;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public PathNode getDebugTarget() {
+        return this.debugTarget;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static Path fromPacket(PacketByteBuf packetByteBuf) {
         int i = packetByteBuf.readInt();
         PathNode pathNode = PathNode.fromPacket(packetByteBuf);

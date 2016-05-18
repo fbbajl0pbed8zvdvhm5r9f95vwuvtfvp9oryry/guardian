@@ -36,14 +36,14 @@ public abstract class AbstractLeavesBlock extends Block {
     @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         int i = 1;
-        int j = i + 1;
+        int j = 2;
         int k = blockPos.getX();
         int l = blockPos.getY();
         int m = blockPos.getZ();
-        if (world.isAreaLoaded(new BlockPos(k - j, l - j, m - j), new BlockPos(k + j, l + j, m + j))) {
-            for (int n = -i; n <= i; n++) {
-                for (int o = -i; o <= i; o++) {
-                    for (int p = -i; p <= i; p++) {
+        if (world.isAreaLoaded(new BlockPos(k - 2, l - 2, m - 2), new BlockPos(k + 2, l + 2, m + 2))) {
+            for (int n = -1; n <= 1; n++) {
+                for (int o = -1; o <= 1; o++) {
+                    for (int p = -1; p <= 1; p++) {
                         BlockPos blockPos2 = blockPos.add(n, o, p);
                         BlockState blockState2 = world.getBlockState(blockPos2);
                         if (blockState2.getMaterial() == Material.LEAVES && !blockState2.get(CHECK_DECAY)) {
@@ -60,65 +60,65 @@ public abstract class AbstractLeavesBlock extends Block {
         if (!world.isClient) {
             if (blockState.get(CHECK_DECAY) && blockState.get(DECAYABLE)) {
                 int i = 4;
-                int j = i + 1;
+                int j = 5;
                 int k = blockPos.getX();
                 int l = blockPos.getY();
                 int m = blockPos.getZ();
                 int n = 32;
-                int o = n * n;
-                int p = n / 2;
+                int o = 1024;
+                int p = 16;
                 if (this.decayRegion == null) {
-                    this.decayRegion = new int[n * n * n];
+                    this.decayRegion = new int[32768];
                 }
 
-                if (world.isAreaLoaded(new BlockPos(k - j, l - j, m - j), new BlockPos(k + j, l + j, m + j))) {
+                if (world.isAreaLoaded(new BlockPos(k - 5, l - 5, m - 5), new BlockPos(k + 5, l + 5, m + 5))) {
                     BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                    for (int q = -i; q <= i; q++) {
-                        for (int r = -i; r <= i; r++) {
-                            for (int s = -i; s <= i; s++) {
+                    for (int q = -4; q <= 4; q++) {
+                        for (int r = -4; r <= 4; r++) {
+                            for (int s = -4; s <= 4; s++) {
                                 BlockState blockState2 = world.getBlockState(mutable.set(k + q, l + r, m + s));
                                 Block block = blockState2.getBlock();
                                 if (block != Blocks.LOG && block != Blocks.LOG2) {
                                     if (blockState2.getMaterial() == Material.LEAVES) {
-                                        this.decayRegion[(q + p) * o + (r + p) * n + s + p] = -2;
+                                        this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -2;
                                     } else {
-                                        this.decayRegion[(q + p) * o + (r + p) * n + s + p] = -1;
+                                        this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -1;
                                     }
                                 } else {
-                                    this.decayRegion[(q + p) * o + (r + p) * n + s + p] = 0;
+                                    this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = 0;
                                 }
                             }
                         }
                     }
 
                     for (int t = 1; t <= 4; t++) {
-                        for (int u = -i; u <= i; u++) {
-                            for (int v = -i; v <= i; v++) {
-                                for (int w = -i; w <= i; w++) {
-                                    if (this.decayRegion[(u + p) * o + (v + p) * n + w + p] == t - 1) {
-                                        if (this.decayRegion[(u + p - 1) * o + (v + p) * n + w + p] == -2) {
-                                            this.decayRegion[(u + p - 1) * o + (v + p) * n + w + p] = t;
+                        for (int u = -4; u <= 4; u++) {
+                            for (int v = -4; v <= 4; v++) {
+                                for (int w = -4; w <= 4; w++) {
+                                    if (this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + w + 16] == t - 1) {
+                                        if (this.decayRegion[(u + 16 - 1) * 1024 + (v + 16) * 32 + w + 16] == -2) {
+                                            this.decayRegion[(u + 16 - 1) * 1024 + (v + 16) * 32 + w + 16] = t;
                                         }
 
-                                        if (this.decayRegion[(u + p + 1) * o + (v + p) * n + w + p] == -2) {
-                                            this.decayRegion[(u + p + 1) * o + (v + p) * n + w + p] = t;
+                                        if (this.decayRegion[(u + 16 + 1) * 1024 + (v + 16) * 32 + w + 16] == -2) {
+                                            this.decayRegion[(u + 16 + 1) * 1024 + (v + 16) * 32 + w + 16] = t;
                                         }
 
-                                        if (this.decayRegion[(u + p) * o + (v + p - 1) * n + w + p] == -2) {
-                                            this.decayRegion[(u + p) * o + (v + p - 1) * n + w + p] = t;
+                                        if (this.decayRegion[(u + 16) * 1024 + (v + 16 - 1) * 32 + w + 16] == -2) {
+                                            this.decayRegion[(u + 16) * 1024 + (v + 16 - 1) * 32 + w + 16] = t;
                                         }
 
-                                        if (this.decayRegion[(u + p) * o + (v + p + 1) * n + w + p] == -2) {
-                                            this.decayRegion[(u + p) * o + (v + p + 1) * n + w + p] = t;
+                                        if (this.decayRegion[(u + 16) * 1024 + (v + 16 + 1) * 32 + w + 16] == -2) {
+                                            this.decayRegion[(u + 16) * 1024 + (v + 16 + 1) * 32 + w + 16] = t;
                                         }
 
-                                        if (this.decayRegion[(u + p) * o + (v + p) * n + (w + p - 1)] == -2) {
-                                            this.decayRegion[(u + p) * o + (v + p) * n + (w + p - 1)] = t;
+                                        if (this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + (w + 16 - 1)] == -2) {
+                                            this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + (w + 16 - 1)] = t;
                                         }
 
-                                        if (this.decayRegion[(u + p) * o + (v + p) * n + w + p + 1] == -2) {
-                                            this.decayRegion[(u + p) * o + (v + p) * n + w + p + 1] = t;
+                                        if (this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + w + 16 + 1] == -2) {
+                                            this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + w + 16 + 1] = t;
                                         }
                                     }
                                 }
@@ -127,7 +127,7 @@ public abstract class AbstractLeavesBlock extends Block {
                     }
                 }
 
-                int x = this.decayRegion[p * o + p * n + p];
+                int x = this.decayRegion[16912];
                 if (x >= 0) {
                     world.setBlockState(blockPos, blockState.set(CHECK_DECAY, false), 4);
                 } else {

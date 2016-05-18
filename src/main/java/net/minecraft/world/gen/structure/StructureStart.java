@@ -106,18 +106,18 @@ public abstract class StructureStart {
 
     protected void moveBetweenYCoords(World world, Random random, int i, int j) {
         int k = j - i + 1 - this.bounds.getSpanY();
-        int l = 1;
+        int l;
         if (k > 1) {
             l = i + random.nextInt(k);
         } else {
             l = i;
         }
 
-        int m = l - this.bounds.minY;
-        this.bounds.move(0, m, 0);
+        int n = l - this.bounds.minY;
+        this.bounds.move(0, n, 0);
 
         for (StructurePiece structurePiece : this.pieces) {
-            structurePiece.move(0, m, 0);
+            structurePiece.move(0, n, 0);
         }
     }
 

@@ -84,6 +84,11 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         }
     }
 
+    protected <T extends ButtonWidget> T addButton(T buttonWidget) {
+        this.buttons.add(buttonWidget);
+        return buttonWidget;
+    }
+
     public static String getClipboard() {
         try {
             Transferable transferable = Toolkit.getDefaultToolkit().getSystemClipboard().getContents(null);
@@ -158,17 +163,17 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             this.drawOffset = 300.0F;
             this.itemRenderer.zOffset = 300.0F;
             int q = -267386864;
-            this.fillGradient(m - 3, n - 4, m + o + 3, n - 3, q, q);
-            this.fillGradient(m - 3, n + p + 3, m + o + 3, n + p + 4, q, q);
-            this.fillGradient(m - 3, n - 3, m + o + 3, n + p + 3, q, q);
-            this.fillGradient(m - 4, n - 3, m - 3, n + p + 3, q, q);
-            this.fillGradient(m + o + 3, n - 3, m + o + 4, n + p + 3, q, q);
+            this.fillGradient(m - 3, n - 4, m + o + 3, n - 3, -267386864, -267386864);
+            this.fillGradient(m - 3, n + p + 3, m + o + 3, n + p + 4, -267386864, -267386864);
+            this.fillGradient(m - 3, n - 3, m + o + 3, n + p + 3, -267386864, -267386864);
+            this.fillGradient(m - 4, n - 3, m - 3, n + p + 3, -267386864, -267386864);
+            this.fillGradient(m + o + 3, n - 3, m + o + 4, n + p + 3, -267386864, -267386864);
             int r = 1347420415;
-            int s = (r & 16711422) >> 1 | r & 0xFF000000;
-            this.fillGradient(m - 3, n - 3 + 1, m - 3 + 1, n + p + 3 - 1, r, s);
-            this.fillGradient(m + o + 2, n - 3 + 1, m + o + 3, n + p + 3 - 1, r, s);
-            this.fillGradient(m - 3, n - 3, m + o + 3, n - 3 + 1, r, r);
-            this.fillGradient(m - 3, n + p + 2, m + o + 3, n + p + 3, s, s);
+            int s = 1344798847;
+            this.fillGradient(m - 3, n - 3 + 1, m - 3 + 1, n + p + 3 - 1, 1347420415, 1344798847);
+            this.fillGradient(m + o + 2, n - 3 + 1, m + o + 3, n + p + 3 - 1, 1347420415, 1344798847);
+            this.fillGradient(m - 3, n - 3, m + o + 3, n - 3 + 1, 1347420415, 1347420415);
+            this.fillGradient(m - 3, n + p + 2, m + o + 3, n + p + 3, 1344798847, 1344798847);
 
             for (int t = 0; t < list.size(); t++) {
                 String string2 = list.get(t);
@@ -291,7 +296,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                         this.openLink(uRI);
                     }
                 } catch (URISyntaxException uRISyntaxException) {
-                    LOGGER.error("Can't open url for " + clickEvent, uRISyntaxException);
+                    LOGGER.error("Can't open url for {}", clickEvent, uRISyntaxException);
                 }
             } else if (clickEvent.getAction() == ClickEvent.Action.OPEN_FILE) {
                 URI uRI2 = new File(clickEvent.getValue()).toURI();
@@ -301,7 +306,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 this.sendChatMessage(clickEvent.getValue(), false);
             } else {
-                LOGGER.error("Don't know how to handle " + clickEvent);
+                LOGGER.error("Don't know how to handle {}", new Object[]{clickEvent});
             }
 
             return true;

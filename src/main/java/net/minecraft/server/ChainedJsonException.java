@@ -35,7 +35,7 @@ public class ChainedJsonException extends IOException {
 
     @Override
     public String getMessage() {
-        return "Invalid " + this.entries.get(this.entries.size() - 1).toString() + ": " + this.message;
+        return "Invalid " + this.entries.get(this.entries.size() - 1) + ": " + this.message;
     }
 
     public static ChainedJsonException forException(Exception exception) {
@@ -53,7 +53,7 @@ public class ChainedJsonException extends IOException {
 
     @Environment(EnvType.CLIENT)
     public static class Entry {
-        private String fileName = null;
+        private String fileName;
         private final List<String> jsonKeys = Lists.newArrayList();
 
         private Entry() {
@@ -70,9 +70,9 @@ public class ChainedJsonException extends IOException {
         @Override
         public String toString() {
             if (this.fileName != null) {
-                return !this.jsonKeys.isEmpty() ? this.fileName + " " + this.getJsonKeys() : this.fileName;
+                return this.jsonKeys.isEmpty() ? this.fileName : this.fileName + " " + this.getJsonKeys();
             } else {
-                return !this.jsonKeys.isEmpty() ? "(Unknown file) " + this.getJsonKeys() : "(Unknown file)";
+                return this.jsonKeys.isEmpty() ? "(Unknown file)" : "(Unknown file) " + this.getJsonKeys();
             }
         }
     }

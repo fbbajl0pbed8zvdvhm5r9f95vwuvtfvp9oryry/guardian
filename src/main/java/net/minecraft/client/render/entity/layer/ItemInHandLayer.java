@@ -30,7 +30,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
                 float m = 0.5F;
                 GlStateManager.translatef(0.0F, 0.625F, 0.0F);
                 GlStateManager.rotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GlStateManager.scalef(m, m, m);
+                GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             }
 
             this.render(livingEntity, itemStack2, ModelTransformations.Type.THIRD_PERSON_RIGHT_HAND, Arm.RIGHT);
@@ -50,7 +50,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
             GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
             boolean bl = arm == Arm.LEFT;
-            GlStateManager.translatef(bl ? -0.0625F : 0.0625F, 0.125F, -0.625F);
+            GlStateManager.translatef((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
             Minecraft.getInstance().getItemInHandRenderer().render(livingEntity, itemStack, type, bl);
             GlStateManager.popMatrix();
         }

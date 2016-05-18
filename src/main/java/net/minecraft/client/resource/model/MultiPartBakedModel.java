@@ -80,7 +80,7 @@ public class MultiPartBakedModel implements BakedModel {
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private Map<Predicate<BlockState>, BakedModel> selectors = Maps.newLinkedHashMap();
+        private final Map<Predicate<BlockState>, BakedModel> selectors = Maps.newLinkedHashMap();
 
         public void add(Predicate<BlockState> predicate, BakedModel bakedModel) {
             this.selectors.put(predicate, bakedModel);

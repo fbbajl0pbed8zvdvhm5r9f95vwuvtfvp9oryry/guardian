@@ -4,7 +4,7 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 
 public class IronGolemLookGoal extends Goal {
-    private IronGolemEntity golem;
+    private final IronGolemEntity golem;
     private VillagerEntity villager;
     private int lookCountdown;
 

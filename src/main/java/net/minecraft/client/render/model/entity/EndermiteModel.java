@@ -31,8 +31,8 @@ public class EndermiteModel extends Model {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.setupAnimation(f, g, h, i, j, k, entity);
 
-        for (int l = 0; l < this.parts.length; l++) {
-            this.parts[l].render(k);
+        for (ModelPart modelPart : this.parts) {
+            modelPart.render(k);
         }
     }
 

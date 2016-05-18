@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -53,9 +54,11 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     protected void initGoals() {
+        this.sitGoal = new SitGoal(this);
+        this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(2, this.sitGoal = new SitGoal(this));
-        this.goalSelector.addGoal(3, this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true));
+        this.goalSelector.addGoal(2, this.sitGoal);
+        this.goalSelector.addGoal(3, this.temptGoal);
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
         this.goalSelector.addGoal(6, new OcelotSitOnBlockGoal(this, 0.8));
         this.goalSelector.addGoal(7, new PounceAtTargetGoal(this, 0.3F));
@@ -117,7 +120,9 @@ public class OcelotEntity extends TameableEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.setCatVariant(nbtCompound.getInt("CatType"));
+        if (nbtCompound.contains("CatType")) {
+            this.setCatVariant(nbtCompound.getInt("CatType"));
+        }
     }
 
     @Nullable
@@ -190,7 +195,7 @@ public class OcelotEntity extends TameableEntity {
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
-                    this.setCatVariant(1 + this.world.random.nextInt(3));
+                    this.m_21080543();
                     this.setOwnerUuid(playerEntity.getUuid());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
@@ -212,9 +217,9 @@ public class OcelotEntity extends TameableEntity {
         if (this.isTamed()) {
             ocelotEntity.setOwnerUuid(this.getOwnerUuid());
             ocelotEntity.setTamed(true);
-            ocelotEntity.setCatVariant(this.getVariant());
         }
 
+        ocelotEntity.setCatVariant(this.getVariant());
         return ocelotEntity;
     }
 
@@ -247,6 +252,10 @@ public class OcelotEntity extends TameableEntity {
 
     public void setCatVariant(int i) {
         this.syncedData.set(COLLAR_COLOR, i);
+    }
+
+    public void m_21080543() {
+        this.setCatVariant(1 + this.random.nextInt(3));
     }
 
     @Override
@@ -304,7 +313,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
-        if (this.world.random.nextInt(7) == 0) {
+        if (this.getVariant() == 0 && this.world.random.nextInt(7) == 0) {
             for (int i = 0; i < 2; i++) {
                 OcelotEntity ocelotEntity = new OcelotEntity(this.world);
                 ocelotEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
@@ -314,6 +323,15 @@ public class OcelotEntity extends TameableEntity {
         }
 
         return entityData;
+    }
+
+    public static class OcelotType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            OcelotEntity ocelotEntity = new OcelotEntity(world);
+            ocelotEntity.m_21080543();
+            return ocelotEntity;
+        }
     }
 }
 

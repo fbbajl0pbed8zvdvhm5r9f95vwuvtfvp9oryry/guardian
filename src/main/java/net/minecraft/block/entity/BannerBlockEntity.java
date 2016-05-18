@@ -27,7 +27,7 @@ public class BannerBlockEntity extends BlockEntity {
         if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
             NbtCompound nbtCompound = itemStack.getNbt().getCompound("BlockEntityTag");
             if (nbtCompound.contains("Patterns")) {
-                this.patternsNbt = (NbtList)nbtCompound.getList("Patterns", 10).copy();
+                this.patternsNbt = nbtCompound.getList("Patterns", 10).copy();
             }
 
             if (nbtCompound.contains("Base", 99)) {
@@ -206,9 +206,9 @@ public class BannerBlockEntity extends BlockEntity {
         FLOWER("flower", "flo", new ItemStack(Blocks.RED_FLOWER, 1, FlowerBlock.Type.OXEY_DAISY.getId())),
         MOJANG("mojang", "moj", new ItemStack(Items.GOLDEN_APPLE, 1, 1));
 
-        private String key;
-        private String hash;
-        private String[] patterns = new String[3];
+        private final String key;
+        private final String hash;
+        private final String[] patterns = new String[3];
         private ItemStack item;
 
         Pattern(String string, String string2) {

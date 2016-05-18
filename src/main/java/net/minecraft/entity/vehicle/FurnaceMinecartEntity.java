@@ -52,7 +52,8 @@ public class FurnaceMinecartEntity extends MinecartEntity {
         }
 
         if (this.fuel <= 0) {
-            this.pushX = this.pushZ = 0.0;
+            this.pushX = 0.0;
+            this.pushZ = 0.0;
         }
 
         this.setLit(this.fuel > 0);
@@ -104,8 +105,8 @@ public class FurnaceMinecartEntity extends MinecartEntity {
             this.velocityX *= 0.8F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.8F;
-            this.velocityX = this.velocityX + this.pushX * e;
-            this.velocityZ = this.velocityZ + this.pushZ * e;
+            this.velocityX = this.velocityX + this.pushX * 1.0;
+            this.velocityZ = this.velocityZ + this.pushZ * 1.0;
         } else {
             this.velocityX *= 0.98F;
             this.velocityY *= 0.0;

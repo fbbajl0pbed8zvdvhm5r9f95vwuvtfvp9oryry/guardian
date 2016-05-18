@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.locale.I18n;
 import net.minecraft.text.StringUtils;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
 public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
@@ -14,7 +14,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     private final long lastPlayed;
     private final long size;
     private final boolean sameVersion;
-    private final WorldSettings.GameMode gameMode;
+    private final GameMode gameMode;
     private final boolean hardcore;
     private final boolean cheats;
     private final String versionName;
@@ -26,7 +26,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
         this.name = string2;
         this.lastPlayed = worldData.getLastPlayed();
         this.size = l;
-        this.gameMode = worldData.getDefaultGamemode();
+        this.gameMode = worldData.getDefaultGameMode();
         this.sameVersion = bl;
         this.hardcore = worldData.isHardcore();
         this.cheats = worldData.allowCommands();
@@ -63,7 +63,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
         }
     }
 
-    public WorldSettings.GameMode getGameMode() {
+    public GameMode getGameMode() {
         return this.gameMode;
     }
 
@@ -80,11 +80,11 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean markInWorldList() {
-        return this.isOutdated();
+        return this.isOutdated() || !this.versionSnapshot;
     }
 
     public boolean isOutdated() {
-        return this.versionId > 184;
+        return this.versionId > 501;
     }
 }
 

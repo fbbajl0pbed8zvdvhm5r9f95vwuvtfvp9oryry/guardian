@@ -6,6 +6,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.RailBlock;
 import net.minecraft.block.TorchBlock;
 import net.minecraft.block.entity.BlockEntity;
@@ -29,29 +30,31 @@ public class MineshaftPieces {
         StructureRegistry.registerPiece(MineshaftPieces.Stairs.class, "MSStairs");
     }
 
-    private static StructurePiece createPiece(List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l) {
+    private static MineshaftPieces.MineshaftPiece createPiece(
+        List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l, MineshaftStructure.Variant variant
+    ) {
         int m = random.nextInt(100);
         if (m >= 80) {
             StructureBox structureBox = MineshaftPieces.Crossing.findSize(list, random, i, j, k, direction);
             if (structureBox != null) {
-                return new MineshaftPieces.Crossing(l, random, structureBox, direction);
+                return new MineshaftPieces.Crossing(l, random, structureBox, direction, variant);
             }
         } else if (m >= 70) {
             StructureBox structureBox2 = MineshaftPieces.Stairs.findSize(list, random, i, j, k, direction);
             if (structureBox2 != null) {
-                return new MineshaftPieces.Stairs(l, random, structureBox2, direction);
+                return new MineshaftPieces.Stairs(l, random, structureBox2, direction, variant);
             }
         } else {
             StructureBox structureBox3 = MineshaftPieces.Corridor.findSize(list, random, i, j, k, direction);
             if (structureBox3 != null) {
-                return new MineshaftPieces.Corridor(l, random, structureBox3, direction);
+                return new MineshaftPieces.Corridor(l, random, structureBox3, direction, variant);
             }
         }
 
         return null;
     }
 
-    private static StructurePiece generateNextPiece(
+    private static MineshaftPieces.MineshaftPiece generateNextPiece(
         StructurePiece structurePiece, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
     ) {
         if (l > 8) {
@@ -59,19 +62,20 @@ public class MineshaftPieces {
         }
 
         if (Math.abs(i - structurePiece.getBounds().minX) <= 80 && Math.abs(k - structurePiece.getBounds().minZ) <= 80) {
-            StructurePiece structurePiece2 = createPiece(list, random, i, j, k, direction, l + 1);
-            if (structurePiece2 != null) {
-                list.add(structurePiece2);
-                structurePiece2.addChildren(structurePiece, list, random);
+            MineshaftStructure.Variant variant = ((MineshaftPieces.MineshaftPiece)structurePiece).variant;
+            MineshaftPieces.MineshaftPiece mineshaftPiece = createPiece(list, random, i, j, k, direction, l + 1, variant);
+            if (mineshaftPiece != null) {
+                list.add(mineshaftPiece);
+                mineshaftPiece.addChildren(structurePiece, list, random);
             }
 
-            return structurePiece2;
+            return mineshaftPiece;
         } else {
             return null;
         }
     }
 
-    public static class Corridor extends StructurePiece {
+    public static class Corridor extends MineshaftPieces.MineshaftPiece {
         private boolean hasRails;
         private boolean hasCobwebs;
         private boolean hasSpiderSpawner;
@@ -82,6 +86,7 @@ public class MineshaftPieces {
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
+            super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("hr", this.hasRails);
             nbtCompound.putBoolean("sc", this.hasCobwebs);
             nbtCompound.putBoolean("hps", this.hasSpiderSpawner);
@@ -90,14 +95,15 @@ public class MineshaftPieces {
 
         @Override
         protected void readNbt(NbtCompound nbtCompound) {
+            super.readNbt(nbtCompound);
             this.hasRails = nbtCompound.getBoolean("hr");
             this.hasCobwebs = nbtCompound.getBoolean("sc");
             this.hasSpiderSpawner = nbtCompound.getBoolean("hps");
             this.sections = nbtCompound.getInt("Num");
         }
 
-        public Corridor(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public Corridor(int i, Random random, StructureBox structureBox, Direction direction, MineshaftStructure.Variant variant) {
+            super(i, variant);
             this.setFacing(direction);
             this.bounds = structureBox;
             this.hasRails = random.nextInt(3) == 0;
@@ -117,6 +123,7 @@ public class MineshaftPieces {
                 int m = l * 5;
                 switch (direction) {
                     case NORTH:
+                    default:
                         structureBox.maxX = i + 2;
                         structureBox.minZ = k - (m - 1);
                         break;
@@ -149,6 +156,7 @@ public class MineshaftPieces {
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
+                    default:
                         if (j <= 1) {
                             MineshaftPieces.generateNextPiece(
                                 structurePiece, list, random, this.bounds.minX, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ - 1, direction, i
@@ -292,7 +300,9 @@ public class MineshaftPieces {
         @Override
         protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
             BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-            if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getMaterial() == Material.AIR) {
+            if (structureBox.contains(blockPos)
+                && world.getBlockState(blockPos).getMaterial() == Material.AIR
+                && world.getBlockState(blockPos.down()).getMaterial() != Material.AIR) {
                 BlockState blockState = Blocks.RAIL
                     .defaultState()
                     .set(RailBlock.SHAPE, random.nextBoolean() ? AbstractRailBlock.Shape.NORTH_SOUTH : AbstractRailBlock.Shape.EAST_WEST);
@@ -317,37 +327,26 @@ public class MineshaftPieces {
             int k = 0;
             int l = 2;
             int m = this.sections * 5 - 1;
+            BlockState blockState = this.getPlanks();
             this.fillWithOutline(world, structureBox, 0, 0, 0, 2, 1, m, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-            this.fillRandomlyWithOutline(world, structureBox, random, 0.8F, 0, 2, 0, 2, 2, m, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+            this.fillRandomlyWithOutline(world, structureBox, random, 0.8F, 0, 2, 0, 2, 2, m, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false, 0);
             if (this.hasCobwebs) {
-                this.fillRandomlyWithOutline(world, structureBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.WEB.defaultState(), Blocks.AIR.defaultState(), false);
+                this.fillRandomlyWithOutline(
+                    world, structureBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.WEB.defaultState(), Blocks.AIR.defaultState(), false, 8
+                );
             }
 
             for (int n = 0; n < this.sections; n++) {
                 int o = 2 + n * 5;
-                this.fillWithOutline(world, structureBox, 0, 0, o, 0, 1, o, Blocks.FENCE.defaultState(), Blocks.AIR.defaultState(), false);
-                this.fillWithOutline(world, structureBox, 2, 0, o, 2, 1, o, Blocks.FENCE.defaultState(), Blocks.AIR.defaultState(), false);
-                if (random.nextInt(4) == 0) {
-                    this.fillWithOutline(world, structureBox, 0, 2, o, 0, 2, o, Blocks.PLANKS.defaultState(), Blocks.AIR.defaultState(), false);
-                    this.fillWithOutline(world, structureBox, 2, 2, o, 2, 2, o, Blocks.PLANKS.defaultState(), Blocks.AIR.defaultState(), false);
-                } else {
-                    this.fillWithOutline(world, structureBox, 0, 2, o, 2, 2, o, Blocks.PLANKS.defaultState(), Blocks.AIR.defaultState(), false);
-                }
-
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 0, 2, o - 1, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 2, 2, o - 1, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 0, 2, o + 1, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 2, 2, o + 1, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 0, 2, o - 2, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 2, 2, o - 2, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 0, 2, o + 2, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 2, 2, o + 2, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(
-                    world, structureBox, random, 0.05F, 1, 2, o - 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH)
-                );
-                this.setBlockStateWithThreshold(
-                    world, structureBox, random, 0.05F, 1, 2, o + 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH)
-                );
+                this.placeSupport(world, structureBox, 0, 0, o, 2, 2, random);
+                this.placeCobweb(world, structureBox, random, 0.1F, 0, 2, o - 1);
+                this.placeCobweb(world, structureBox, random, 0.1F, 2, 2, o - 1);
+                this.placeCobweb(world, structureBox, random, 0.1F, 0, 2, o + 1);
+                this.placeCobweb(world, structureBox, random, 0.1F, 2, 2, o + 1);
+                this.placeCobweb(world, structureBox, random, 0.05F, 0, 2, o - 2);
+                this.placeCobweb(world, structureBox, random, 0.05F, 2, 2, o - 2);
+                this.placeCobweb(world, structureBox, random, 0.05F, 0, 2, o + 2);
+                this.placeCobweb(world, structureBox, random, 0.05F, 2, 2, o + 2);
                 if (random.nextInt(100) == 0) {
                     this.placeChestWithLoot(world, structureBox, random, 2, 0, o - 1, BuiltInLootTables.ABANDONED_MINESHAFT);
                 }
@@ -360,9 +359,9 @@ public class MineshaftPieces {
                     int p = this.transformY(0);
                     int q = o - 1 + random.nextInt(3);
                     int r = this.transformX(1, q);
-                    q = this.transformZ(1, q);
-                    BlockPos blockPos = new BlockPos(r, p, q);
-                    if (structureBox.contains(blockPos)) {
+                    int s = this.transformZ(1, q);
+                    BlockPos blockPos = new BlockPos(r, p, s);
+                    if (structureBox.contains(blockPos) && this.getLight(world, 1, 0, q, structureBox) < 8) {
                         this.hasSpiderSpawner = true;
                         world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
                         BlockEntity blockEntity = world.getBlockEntity(blockPos);
@@ -373,33 +372,62 @@ public class MineshaftPieces {
                 }
             }
 
-            for (int s = 0; s <= 2; s++) {
-                for (int t = 0; t <= m; t++) {
-                    int u = -1;
-                    BlockState blockState = this.getBlockState(world, s, u, t, structureBox);
-                    if (blockState.getMaterial() == Material.AIR) {
-                        int v = -1;
-                        this.setBlockState(world, Blocks.PLANKS.defaultState(), s, v, t, structureBox);
+            for (int t = 0; t <= 2; t++) {
+                for (int u = 0; u <= m; u++) {
+                    int v = -1;
+                    BlockState blockState2 = this.getBlockState(world, t, -1, u, structureBox);
+                    if (blockState2.getMaterial() == Material.AIR && this.getLight(world, t, -1, u, structureBox) < 8) {
+                        int w = -1;
+                        this.setBlockState(world, blockState, t, -1, u, structureBox);
                     }
                 }
             }
 
             if (this.hasRails) {
-                BlockState blockState2 = Blocks.RAIL.defaultState().set(RailBlock.SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH);
+                BlockState blockState3 = Blocks.RAIL.defaultState().set(RailBlock.SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH);
 
-                for (int w = 0; w <= m; w++) {
-                    BlockState blockState3 = this.getBlockState(world, 1, -1, w, structureBox);
-                    if (blockState3.getMaterial() != Material.AIR && blockState3.isOpaque()) {
-                        this.setBlockStateWithThreshold(world, structureBox, random, 0.7F, 1, 0, w, blockState2);
+                for (int x = 0; x <= m; x++) {
+                    BlockState blockState4 = this.getBlockState(world, 1, -1, x, structureBox);
+                    if (blockState4.getMaterial() != Material.AIR && blockState4.isOpaque()) {
+                        float f = this.getLight(world, 1, 0, x, structureBox) > 8 ? 0.9F : 0.7F;
+                        this.setBlockStateWithThreshold(world, structureBox, random, f, 1, 0, x, blockState3);
                     }
                 }
             }
 
             return true;
         }
+
+        private void placeSupport(World world, StructureBox structureBox, int i, int j, int k, int l, int m, Random random) {
+            if (this.canPlaceSupport(world, structureBox, i, m, l, k)) {
+                BlockState blockState = this.getPlanks();
+                BlockState blockState2 = this.getFence();
+                BlockState blockState3 = Blocks.AIR.defaultState();
+                this.fillWithOutline(world, structureBox, i, j, k, i, l - 1, k, blockState2, blockState3, false);
+                this.fillWithOutline(world, structureBox, m, j, k, m, l - 1, k, blockState2, blockState3, false);
+                if (random.nextInt(4) == 0) {
+                    this.fillWithOutline(world, structureBox, i, l, k, i, l, k, blockState, blockState3, false);
+                    this.fillWithOutline(world, structureBox, m, l, k, m, l, k, blockState, blockState3, false);
+                } else {
+                    this.fillWithOutline(world, structureBox, i, l, k, m, l, k, blockState, blockState3, false);
+                    this.setBlockStateWithThreshold(
+                        world, structureBox, random, 0.05F, i + 1, l, k - 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH)
+                    );
+                    this.setBlockStateWithThreshold(
+                        world, structureBox, random, 0.05F, i + 1, l, k + 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH)
+                    );
+                }
+            }
+        }
+
+        private void placeCobweb(World world, StructureBox structureBox, Random random, float f, int i, int j, int k) {
+            if (this.getLight(world, i, j, k, structureBox) < 8) {
+                this.setBlockStateWithThreshold(world, structureBox, random, f, i, j, k, Blocks.WEB.defaultState());
+            }
+        }
     }
 
-    public static class Crossing extends StructurePiece {
+    public static class Crossing extends MineshaftPieces.MineshaftPiece {
         private Direction direction;
         private boolean hasTwoFloors;
 
@@ -408,18 +436,20 @@ public class MineshaftPieces {
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
+            super.writeNbt(nbtCompound);
             nbtCompound.putBoolean("tf", this.hasTwoFloors);
             nbtCompound.putInt("D", this.direction.getIdHorizontal());
         }
 
         @Override
         protected void readNbt(NbtCompound nbtCompound) {
+            super.readNbt(nbtCompound);
             this.hasTwoFloors = nbtCompound.getBoolean("tf");
             this.direction = Direction.byIdHorizontal(nbtCompound.getInt("D"));
         }
 
-        public Crossing(int i, Random random, StructureBox structureBox, @Nullable Direction direction) {
-            super(i);
+        public Crossing(int i, Random random, StructureBox structureBox, @Nullable Direction direction, MineshaftStructure.Variant variant) {
+            super(i, variant);
             this.direction = direction;
             this.bounds = structureBox;
             this.hasTwoFloors = structureBox.getSpanY() > 3;
@@ -433,6 +463,7 @@ public class MineshaftPieces {
 
             switch (direction) {
                 case NORTH:
+                default:
                     structureBox.minX = i - 1;
                     structureBox.maxX = i + 3;
                     structureBox.minZ = k - 4;
@@ -461,6 +492,7 @@ public class MineshaftPieces {
             int i = this.getGenerationDepth();
             switch (this.direction) {
                 case NORTH:
+                default:
                     MineshaftPieces.generateNextPiece(
                         structurePiece, list, random, this.bounds.minX + 1, this.bounds.minY, this.bounds.minZ - 1, Direction.NORTH, i
                     );
@@ -538,6 +570,7 @@ public class MineshaftPieces {
                 return false;
             }
 
+            BlockState blockState = this.getPlanks();
             if (this.hasTwoFloors) {
                 this.fillWithOutline(
                     world,
@@ -633,64 +666,75 @@ public class MineshaftPieces {
                 );
             }
 
-            this.fillWithOutline(
-                world,
-                structureBox,
-                this.bounds.minX + 1,
-                this.bounds.minY,
-                this.bounds.minZ + 1,
-                this.bounds.minX + 1,
-                this.bounds.maxY,
-                this.bounds.minZ + 1,
-                Blocks.PLANKS.defaultState(),
-                Blocks.AIR.defaultState(),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                this.bounds.minX + 1,
-                this.bounds.minY,
-                this.bounds.maxZ - 1,
-                this.bounds.minX + 1,
-                this.bounds.maxY,
-                this.bounds.maxZ - 1,
-                Blocks.PLANKS.defaultState(),
-                Blocks.AIR.defaultState(),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                this.bounds.maxX - 1,
-                this.bounds.minY,
-                this.bounds.minZ + 1,
-                this.bounds.maxX - 1,
-                this.bounds.maxY,
-                this.bounds.minZ + 1,
-                Blocks.PLANKS.defaultState(),
-                Blocks.AIR.defaultState(),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                this.bounds.maxX - 1,
-                this.bounds.minY,
-                this.bounds.maxZ - 1,
-                this.bounds.maxX - 1,
-                this.bounds.maxY,
-                this.bounds.maxZ - 1,
-                Blocks.PLANKS.defaultState(),
-                Blocks.AIR.defaultState(),
-                false
-            );
+            this.placeSupportPillar(world, structureBox, this.bounds.minX + 1, this.bounds.minY, this.bounds.minZ + 1, this.bounds.maxY);
+            this.placeSupportPillar(world, structureBox, this.bounds.minX + 1, this.bounds.minY, this.bounds.maxZ - 1, this.bounds.maxY);
+            this.placeSupportPillar(world, structureBox, this.bounds.maxX - 1, this.bounds.minY, this.bounds.minZ + 1, this.bounds.maxY);
+            this.placeSupportPillar(world, structureBox, this.bounds.maxX - 1, this.bounds.minY, this.bounds.maxZ - 1, this.bounds.maxY);
 
             for (int i = this.bounds.minX; i <= this.bounds.maxX; i++) {
                 for (int j = this.bounds.minZ; j <= this.bounds.maxZ; j++) {
-                    if (this.getBlockState(world, i, this.bounds.minY - 1, j, structureBox).getMaterial() == Material.AIR) {
-                        this.setBlockState(world, Blocks.PLANKS.defaultState(), i, this.bounds.minY - 1, j, structureBox);
+                    if (this.getBlockState(world, i, this.bounds.minY - 1, j, structureBox).getMaterial() == Material.AIR
+                        && this.getLight(world, i, this.bounds.minY - 1, j, structureBox) < 8) {
+                        this.setBlockState(world, blockState, i, this.bounds.minY - 1, j, structureBox);
                     }
+                }
+            }
+
+            return true;
+        }
+
+        private void placeSupportPillar(World world, StructureBox structureBox, int i, int j, int k, int l) {
+            if (this.getBlockState(world, i, l + 1, k, structureBox).getMaterial() != Material.AIR) {
+                this.fillWithOutline(world, structureBox, i, j, k, i, l, k, this.getPlanks(), Blocks.AIR.defaultState(), false);
+            }
+        }
+    }
+
+    abstract static class MineshaftPiece extends StructurePiece {
+        protected MineshaftStructure.Variant variant;
+
+        public MineshaftPiece() {
+        }
+
+        public MineshaftPiece(int i, MineshaftStructure.Variant variant) {
+            super(i);
+            this.variant = variant;
+        }
+
+        @Override
+        protected void writeNbt(NbtCompound nbtCompound) {
+            nbtCompound.putInt("MST", this.variant.ordinal());
+        }
+
+        @Override
+        protected void readNbt(NbtCompound nbtCompound) {
+            this.variant = MineshaftStructure.Variant.byIndex(nbtCompound.getInt("MST"));
+        }
+
+        protected BlockState getPlanks() {
+            switch (this.variant) {
+                case NORMAL:
+                default:
+                    return Blocks.PLANKS.defaultState();
+                case MESA:
+                    return Blocks.PLANKS.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.DARK_OAK);
+            }
+        }
+
+        protected BlockState getFence() {
+            switch (this.variant) {
+                case NORMAL:
+                default:
+                    return Blocks.FENCE.defaultState();
+                case MESA:
+                    return Blocks.DARK_OAK_FENCE.defaultState();
+            }
+        }
+
+        protected boolean canPlaceSupport(World world, StructureBox structureBox, int i, int j, int k, int l) {
+            for (int m = i; m <= j; m++) {
+                if (this.getBlockState(world, m, k + 1, l, structureBox).getMaterial() == Material.AIR) {
+                    return false;
                 }
             }
 
@@ -698,14 +742,15 @@ public class MineshaftPieces {
         }
     }
 
-    public static class Room extends StructurePiece {
-        private List<StructureBox> entrances = Lists.newLinkedList();
+    public static class Room extends MineshaftPieces.MineshaftPiece {
+        private final List<StructureBox> entrances = Lists.newLinkedList();
 
         public Room() {
         }
 
-        public Room(int i, Random random, int j, int k) {
-            super(i);
+        public Room(int i, Random random, int j, int k, MineshaftStructure.Variant variant) {
+            super(i, variant);
+            this.variant = variant;
             this.bounds = new StructureBox(j, 50, k, j + 7 + random.nextInt(6), 54 + random.nextInt(6), k + 7 + random.nextInt(6));
         }
 
@@ -725,11 +770,11 @@ public class MineshaftPieces {
                     break;
                 }
 
-                StructurePiece structurePiece2 = MineshaftPieces.generateNextPiece(
+                MineshaftPieces.MineshaftPiece mineshaftPiece = MineshaftPieces.generateNextPiece(
                     structurePiece, list, random, this.bounds.minX + k, this.bounds.minY + random.nextInt(j) + 1, this.bounds.minZ - 1, Direction.NORTH, i
                 );
-                if (structurePiece2 != null) {
-                    StructureBox structureBox = structurePiece2.getBounds();
+                if (mineshaftPiece != null) {
+                    StructureBox structureBox = mineshaftPiece.getBounds();
                     this.entrances
                         .add(
                             new StructureBox(structureBox.minX, structureBox.minY, this.bounds.minZ, structureBox.maxX, structureBox.maxY, this.bounds.minZ + 1)
@@ -747,11 +792,11 @@ public class MineshaftPieces {
                     break;
                 }
 
-                StructurePiece structurePiece3 = MineshaftPieces.generateNextPiece(
+                MineshaftPieces.MineshaftPiece mineshaftPiece2 = MineshaftPieces.generateNextPiece(
                     structurePiece, list, random, this.bounds.minX + k, this.bounds.minY + random.nextInt(j) + 1, this.bounds.maxZ + 1, Direction.SOUTH, i
                 );
-                if (structurePiece3 != null) {
-                    StructureBox structureBox2 = structurePiece3.getBounds();
+                if (mineshaftPiece2 != null) {
+                    StructureBox structureBox2 = mineshaftPiece2.getBounds();
                     this.entrances
                         .add(
                             new StructureBox(
@@ -771,11 +816,11 @@ public class MineshaftPieces {
                     break;
                 }
 
-                StructurePiece structurePiece4 = MineshaftPieces.generateNextPiece(
+                MineshaftPieces.MineshaftPiece mineshaftPiece3 = MineshaftPieces.generateNextPiece(
                     structurePiece, list, random, this.bounds.minX - 1, this.bounds.minY + random.nextInt(j) + 1, this.bounds.minZ + k, Direction.WEST, i
                 );
-                if (structurePiece4 != null) {
-                    StructureBox structureBox3 = structurePiece4.getBounds();
+                if (mineshaftPiece3 != null) {
+                    StructureBox structureBox3 = mineshaftPiece3.getBounds();
                     this.entrances
                         .add(
                             new StructureBox(
@@ -795,11 +840,11 @@ public class MineshaftPieces {
                     break;
                 }
 
-                StructurePiece structurePiece5 = MineshaftPieces.generateNextPiece(
+                StructurePiece structurePiece2 = MineshaftPieces.generateNextPiece(
                     structurePiece, list, random, this.bounds.maxX + 1, this.bounds.minY + random.nextInt(j) + 1, this.bounds.minZ + k, Direction.EAST, i
                 );
-                if (structurePiece5 != null) {
-                    StructureBox structureBox4 = structurePiece5.getBounds();
+                if (structurePiece2 != null) {
+                    StructureBox structureBox4 = structurePiece2.getBounds();
                     this.entrances
                         .add(
                             new StructureBox(
@@ -887,6 +932,7 @@ public class MineshaftPieces {
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
+            super.writeNbt(nbtCompound);
             NbtList nbtList = new NbtList();
 
             for (StructureBox structureBox : this.entrances) {
@@ -898,6 +944,7 @@ public class MineshaftPieces {
 
         @Override
         protected void readNbt(NbtCompound nbtCompound) {
+            super.readNbt(nbtCompound);
             NbtList nbtList = nbtCompound.getList("Entrances", 11);
 
             for (int i = 0; i < nbtList.size(); i++) {
@@ -906,28 +953,31 @@ public class MineshaftPieces {
         }
     }
 
-    public static class Stairs extends StructurePiece {
+    public static class Stairs extends MineshaftPieces.MineshaftPiece {
         public Stairs() {
         }
 
-        public Stairs(int i, Random random, StructureBox structureBox, Direction direction) {
-            super(i);
+        public Stairs(int i, Random random, StructureBox structureBox, Direction direction, MineshaftStructure.Variant variant) {
+            super(i, variant);
             this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
+            super.writeNbt(nbtCompound);
         }
 
         @Override
         protected void readNbt(NbtCompound nbtCompound) {
+            super.readNbt(nbtCompound);
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
             StructureBox structureBox = new StructureBox(i, j - 5, k, i, j + 2, k);
             switch (direction) {
                 case NORTH:
+                default:
                     structureBox.maxX = i + 2;
                     structureBox.minZ = k - 8;
                     break;
@@ -954,6 +1004,7 @@ public class MineshaftPieces {
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
+                    default:
                         MineshaftPieces.generateNextPiece(
                             structurePiece, list, random, this.bounds.minX, this.bounds.minY, this.bounds.minZ - 1, Direction.NORTH, i
                         );

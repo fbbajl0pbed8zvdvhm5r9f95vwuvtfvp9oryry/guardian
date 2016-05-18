@@ -4,7 +4,7 @@ import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.MobEntity;
 
 public class SwimGoal extends Goal {
-    private MobEntity entity;
+    private final MobEntity entity;
 
     public SwimGoal(MobEntity mobEntity) {
         this.entity = mobEntity;

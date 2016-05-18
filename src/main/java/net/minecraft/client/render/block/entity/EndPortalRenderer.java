@@ -54,11 +54,11 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
                 o = 0.5F;
             }
 
-            float q = (float)(-(e + l));
+            float q = (float)(-(e + 0.75));
             float r = q + (float)Camera.offset().y;
             float s = q + n + (float)Camera.offset().y;
             float t = r / s;
-            t = (float)(e + l) + t;
+            t = (float)(e + 0.75) + t;
             GlStateManager.translatef(h, t, k);
             GlStateManager.texGenMode(GlStateManager.TexGenMode.S, 9217);
             GlStateManager.texGenMode(GlStateManager.TexGenMode.T, 9217);
@@ -90,14 +90,10 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             float v = (RANDOM.nextFloat() * 0.5F + 0.1F) * p;
             float w = (RANDOM.nextFloat() * 0.5F + 0.4F) * p;
             float x = (RANDOM.nextFloat() * 0.5F + 0.5F) * p;
-            if (m == 0) {
-                v = w = x = 1.0F * p;
-            }
-
-            bufferBuilder.vertex(d, e + l, f).color(v, w, x, 1.0F).nextVertex();
-            bufferBuilder.vertex(d, e + l, f + 1.0).color(v, w, x, 1.0F).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e + l, f + 1.0).color(v, w, x, 1.0F).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e + l, f).color(v, w, x, 1.0F).nextVertex();
+            bufferBuilder.vertex(d, e + 0.75, f).color(v, w, x, 1.0F).nextVertex();
+            bufferBuilder.vertex(d, e + 0.75, f + 1.0).color(v, w, x, 1.0F).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e + 0.75, f + 1.0).color(v, w, x, 1.0F).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e + 0.75, f).color(v, w, x, 1.0F).nextVertex();
             tesselator.end();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);

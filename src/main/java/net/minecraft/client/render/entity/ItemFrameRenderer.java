@@ -27,7 +27,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
     private final Minecraft minecraft = Minecraft.getInstance();
     private final ModelIdentifier NORMAL_ITEM_FRAME_LOCATION = new ModelIdentifier("item_frame", "normal");
     private final ModelIdentifier MAP_ITEM_FRAME_LOCATION = new ModelIdentifier("item_frame", "map");
-    private ItemRenderer itemRenderer;
+    private final ItemRenderer itemRenderer;
 
     public ItemFrameRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
         super(entityRenderDispatcher);
@@ -95,7 +95,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 float f = 0.0078125F;
-                GlStateManager.scalef(f, f, f);
+                GlStateManager.scalef(0.0078125F, 0.0078125F, 0.0078125F);
                 GlStateManager.translatef(-64.0F, -64.0F, 0.0F);
                 SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemEntity.getItem(), itemFrameEntity.world);
                 GlStateManager.translatef(0.0F, 0.0F, -1.0F);

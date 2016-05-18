@@ -17,10 +17,10 @@ import net.minecraft.nbt.NbtShort;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedDataStorage {
-    private WorldStorage storage;
+    private final WorldStorage storage;
     protected Map<String, SavedData> savedDataById = Maps.newHashMap();
-    private List<SavedData> savedData = Lists.newArrayList();
-    private Map<String, Short> idCounts = Maps.newHashMap();
+    private final List<SavedData> savedData = Lists.newArrayList();
+    private final Map<String, Short> idCounts = Maps.newHashMap();
 
     public SavedDataStorage(WorldStorage worldStorage) {
         this.storage = worldStorage;
@@ -41,7 +41,7 @@ public class SavedDataStorage {
                     try {
                         savedData = class_.getConstructor(String.class).newInstance(string);
                     } catch (Exception exception) {
-                        throw new RuntimeException("Failed to instantiate " + class_.toString(), exception);
+                        throw new RuntimeException("Failed to instantiate " + class_, exception);
                     }
 
                     FileInputStream fileInputStream = new FileInputStream(file);

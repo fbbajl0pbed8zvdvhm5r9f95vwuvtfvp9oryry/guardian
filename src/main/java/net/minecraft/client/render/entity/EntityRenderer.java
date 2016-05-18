@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -29,7 +30,7 @@ public abstract class EntityRenderer<T extends Entity> {
     protected final EntityRenderDispatcher dispatcher;
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
-    protected boolean solidRender = false;
+    protected boolean solidRender;
 
     protected EntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this.dispatcher = entityRenderDispatcher;
@@ -132,10 +133,10 @@ public abstract class EntityRenderer<T extends Entity> {
                 o = s;
             }
 
-            bufferBuilder.vertex(i - j, 0.0F - l, m).texture(q, r).nextVertex();
-            bufferBuilder.vertex(-i - j, 0.0F - l, m).texture(o, r).nextVertex();
-            bufferBuilder.vertex(-i - j, 1.4F - l, m).texture(o, p).nextVertex();
-            bufferBuilder.vertex(i - j, 1.4F - l, m).texture(q, p).nextVertex();
+            bufferBuilder.vertex(i - 0.0F, 0.0F - l, m).texture(q, r).nextVertex();
+            bufferBuilder.vertex(-i - 0.0F, 0.0F - l, m).texture(o, r).nextVertex();
+            bufferBuilder.vertex(-i - 0.0F, 1.4F - l, m).texture(o, p).nextVertex();
+            bufferBuilder.vertex(i - 0.0F, 1.4F - l, m).texture(q, p).nextVertex();
             k -= 0.45F;
             l -= 0.45F;
             i *= 0.9F;
@@ -284,50 +285,12 @@ public abstract class EntityRenderer<T extends Entity> {
         double g = entity.squaredDistanceTo(this.dispatcher.camera);
         if (!(g > i * i)) {
             boolean bl = entity.isSneaking();
-            GlStateManager.pushMatrix();
-            float h = bl ? 0.25F : 0.0F;
-            GlStateManager.translatef((float)d, (float)e + entity.height + 0.5F - h, (float)f);
-            GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-            GlStateManager.scalef(-0.025F, -0.025F, 0.025F);
-            GlStateManager.disableLighting();
-            GlStateManager.depthMask(false);
-            if (!bl) {
-                GlStateManager.disableDepthTest();
-            }
-
-            GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO
-            );
-            int j = string.equals("deadmau5") ? -10 : 0;
-            TextRenderer textRenderer = this.getTextRenderer();
-            int k = textRenderer.getWidth(string) / 2;
-            GlStateManager.disableTexture();
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-            bufferBuilder.vertex(-k - 1, -1 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            bufferBuilder.vertex(-k - 1, 8 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            bufferBuilder.vertex(k + 1, 8 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            bufferBuilder.vertex(k + 1, -1 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            tesselator.end();
-            GlStateManager.enableTexture();
-            if (!bl) {
-                textRenderer.draw(string, -textRenderer.getWidth(string) / 2, j, 553648127);
-                GlStateManager.enableDepthTest();
-            }
-
-            GlStateManager.depthMask(true);
-            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, j, bl ? 553648127 : -1);
-            GlStateManager.enableLighting();
-            GlStateManager.disableBlend();
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.popMatrix();
+            float h = this.dispatcher.cameraYaw;
+            float j = this.dispatcher.cameraPitch;
+            boolean bl2 = this.dispatcher.options.perspective == 2;
+            float k = entity.height + 0.5F - (bl ? 0.25F : 0.0F);
+            int l = "deadmau5".equals(string) ? -10 : 0;
+            GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d, (float)e + k, (float)f, l, h, j, bl2, bl);
         }
     }
 

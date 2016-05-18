@@ -54,8 +54,8 @@ public class SittingFlamingPhase extends SittingPhase {
         } else if (this.flamingTime == 10) {
             Vec3d vec3d = new Vec3d(this.dragon.head.x - this.dragon.x, 0.0, this.dragon.head.z - this.dragon.z).normalize();
             float f = 5.0F;
-            double d = this.dragon.head.x + vec3d.x * f / 2.0;
-            double e = this.dragon.head.z + vec3d.z * f / 2.0;
+            double d = this.dragon.head.x + vec3d.x * 5.0 / 2.0;
+            double e = this.dragon.head.z + vec3d.z * 5.0 / 2.0;
             double g = this.dragon.head.y + this.dragon.head.height / 2.0F;
             BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(d), MathHelper.floor(g), MathHelper.floor(e));
 
@@ -66,7 +66,7 @@ public class SittingFlamingPhase extends SittingPhase {
             g = MathHelper.floor(g) + 1;
             this.flame = new AreaEffectCloudEntity(this.dragon.world, d, g, e);
             this.flame.setOwner(this.dragon);
-            this.flame.setRadius(f);
+            this.flame.setRadius(5.0F);
             this.flame.setDuration(200);
             this.flame.setParticleType(ParticleType.DRAGON_BREATH);
             this.flame.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE));

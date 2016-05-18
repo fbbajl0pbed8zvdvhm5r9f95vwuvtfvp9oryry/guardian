@@ -72,7 +72,7 @@ public class ShieldRecipes {
             DyeColor dyeColor;
             NbtCompound nbtCompound;
             if (itemStack.hasNbt()) {
-                nbtCompound = (NbtCompound)itemStack.getNbt().copy();
+                nbtCompound = itemStack.getNbt().copy();
                 dyeColor = DyeColor.byMetadata(BannerBlockEntity.getBaseColor(itemStack));
             } else {
                 nbtCompound = new NbtCompound();

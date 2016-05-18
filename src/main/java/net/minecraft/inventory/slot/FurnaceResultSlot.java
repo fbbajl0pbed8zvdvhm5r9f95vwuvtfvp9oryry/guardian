@@ -11,7 +11,7 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 
 public class FurnaceResultSlot extends InventorySlot {
-    private PlayerEntity player;
+    private final PlayerEntity player;
     private int removeAmount;
 
     public FurnaceResultSlot(PlayerEntity playerEntity, Inventory inventory, int i, int j, int k) {

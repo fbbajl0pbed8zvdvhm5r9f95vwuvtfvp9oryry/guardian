@@ -25,15 +25,18 @@ public class SweepAttackParticle extends Particle {
         .addElement(DefaultVertexFormat.NORMAL_ELEMENT)
         .addElement(DefaultVertexFormat.PADDING_ELEMENT);
     private int age;
-    private int lifetime;
-    private TextureManager textureMaanger;
-    private float size;
+    private final int lifetime;
+    private final TextureManager textureMaanger;
+    private final float size;
 
     protected SweepAttackParticle(TextureManager textureManager, World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
         this.textureMaanger = textureManager;
         this.lifetime = 4;
-        this.red = this.green = this.blue = this.random.nextFloat() * 0.6F + 0.4F;
+        float j = this.random.nextFloat() * 0.6F + 0.4F;
+        this.red = j;
+        this.green = j;
+        this.blue = j;
         this.size = 1.0F - (float)g * 0.5F;
     }
 

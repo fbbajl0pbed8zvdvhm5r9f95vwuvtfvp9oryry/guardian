@@ -8,8 +8,8 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class EmptyMenuProvider implements MenuProvider {
-    private String type;
-    private Text name;
+    private final String type;
+    private final Text name;
 
     public EmptyMenuProvider(String string, Text text) {
         this.type = string;

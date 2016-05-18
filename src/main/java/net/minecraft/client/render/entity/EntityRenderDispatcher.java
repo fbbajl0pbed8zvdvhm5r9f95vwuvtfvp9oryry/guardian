@@ -18,6 +18,7 @@ import net.minecraft.client.render.model.entity.CowModel;
 import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.model.entity.PigModel;
+import net.minecraft.client.render.model.entity.PolarBearModel;
 import net.minecraft.client.render.model.entity.RabbitModel;
 import net.minecraft.client.render.model.entity.SheepModel;
 import net.minecraft.client.render.model.entity.ShulkerModel;
@@ -76,6 +77,7 @@ import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -108,9 +110,9 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
-    private Map<Class<? extends Entity>, EntityRenderer<? extends Entity>> renderers = Maps.newHashMap();
-    private Map<String, PlayerRenderer> playerRenderers = Maps.newHashMap();
-    private PlayerRenderer defaultPlayerRenderer;
+    private final Map<Class<? extends Entity>, EntityRenderer<? extends Entity>> renderers = Maps.newHashMap();
+    private final Map<String, PlayerRenderer> playerRenderers = Maps.newHashMap();
+    private final PlayerRenderer defaultPlayerRenderer;
     private TextRenderer textRenderer;
     private double offsetX;
     private double offsetY;
@@ -125,9 +127,9 @@ public class EntityRenderDispatcher {
     public double cameraX;
     public double cameraY;
     public double cameraZ;
-    private boolean solidRender = false;
+    private boolean solidRender;
     private boolean renderShadow = true;
-    private boolean renderHitboxes = false;
+    private boolean renderHitboxes;
 
     public EntityRenderDispatcher(TextureManager textureManager, ItemRenderer itemRenderer) {
         this.textureManager = textureManager;
@@ -161,6 +163,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(BatEntity.class, new BatRenderer(this));
         this.renderers.put(GuardianEntity.class, new GuardianRenderer(this));
         this.renderers.put(ShulkerEntity.class, new ShulkerRenderer(this, new ShulkerModel()));
+        this.renderers.put(PolarBearEntity.class, new PolarBearRenderer(this, new PolarBearModel(), 0.7F));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));
@@ -383,19 +386,22 @@ public class EntityRenderDispatcher {
         GlStateManager.disableBlend();
         float i = entity.width / 2.0F;
         Box box = entity.getShape();
-        Box box2 = new Box(
+        WorldRenderer.renderOutlineShape(
             box.minX - entity.x + d,
             box.minY - entity.y + e,
             box.minZ - entity.z + f,
             box.maxX - entity.x + d,
             box.maxY - entity.y + e,
-            box.maxZ - entity.z + f
+            box.maxZ - entity.z + f,
+            1.0F,
+            1.0F,
+            1.0F,
+            1.0F
         );
-        WorldRenderer.renderOutlineShape(box2, 255, 255, 255, 255);
         if (entity instanceof LivingEntity) {
             float j = 0.01F;
             WorldRenderer.renderOutlineShape(
-                new Box(d - i, e + entity.getEyeHeight() - 0.01F, f - i, d + i, e + entity.getEyeHeight() + 0.01F, f + i), 255, 0, 0, 255
+                d - i, e + entity.getEyeHeight() - 0.01F, f - i, d + i, e + entity.getEyeHeight() + 0.01F, f + i, 1.0F, 0.0F, 0.0F, 1.0F
             );
         }
 

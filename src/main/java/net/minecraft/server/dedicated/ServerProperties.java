@@ -25,7 +25,7 @@ public class ServerProperties {
                 fileInputStream = new FileInputStream(file);
                 this.properties.load(fileInputStream);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to load " + file, exception);
+                LOGGER.warn("Failed to load {}", file, exception);
                 this.generate();
             } finally {
                 if (fileInputStream != null) {
@@ -36,7 +36,7 @@ public class ServerProperties {
                 }
             }
         } else {
-            LOGGER.warn(file + " does not exist");
+            LOGGER.warn("{} does not exist", new Object[]{file});
             this.generate();
         }
     }
@@ -53,7 +53,7 @@ public class ServerProperties {
             fileOutputStream = new FileOutputStream(this.file);
             this.properties.store(fileOutputStream, "Minecraft server properties");
         } catch (Exception exception) {
-            LOGGER.warn("Failed to save " + this.file, exception);
+            LOGGER.warn("Failed to save {}", this.file, exception);
             this.generate();
         } finally {
             if (fileOutputStream != null) {

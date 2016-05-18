@@ -15,7 +15,7 @@ import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 
 public class TheEndDimension extends Dimension {
-    private DragonFight dragonFight = null;
+    private DragonFight dragonFight;
 
     @Override
     public void initBiomeSource() {
@@ -47,9 +47,9 @@ public class TheEndDimension extends Dimension {
         int i = 10518688;
         float h = MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         h = MathHelper.clamp(h, 0.0F, 1.0F);
-        float j = (i >> 16 & 0xFF) / 255.0F;
-        float k = (i >> 8 & 0xFF) / 255.0F;
-        float l = (i & 0xFF) / 255.0F;
+        float j = 0.627451F;
+        float k = 0.5019608F;
+        float l = 0.627451F;
         j *= h * 0.0F + 0.15F;
         k *= h * 0.0F + 0.15F;
         l *= h * 0.0F + 0.15F;

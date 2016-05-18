@@ -64,10 +64,10 @@ public class WitherSkullEntity extends ProjectileEntity {
             if (hitResult.entity != null) {
                 if (this.shooter != null) {
                     if (hitResult.entity.takeDamage(DamageSource.mob(this.shooter), 8.0F)) {
-                        if (!hitResult.entity.isAlive()) {
-                            this.shooter.heal(5.0F);
-                        } else {
+                        if (hitResult.entity.isAlive()) {
                             this.damageEntity(this.shooter, hitResult.entity);
+                        } else {
+                            this.shooter.heal(5.0F);
                         }
                     }
                 } else {

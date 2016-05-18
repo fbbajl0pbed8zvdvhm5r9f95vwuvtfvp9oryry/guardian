@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class Realms {
@@ -66,19 +66,19 @@ public class Realms {
     }
 
     public static int getSurvivalId() {
-        return WorldSettings.GameMode.SURVIVAL.getId();
+        return GameMode.SURVIVAL.getId();
     }
 
     public static int getCreativeId() {
-        return WorldSettings.GameMode.CREATIVE.getId();
+        return GameMode.CREATIVE.getId();
     }
 
     public static int getAdventureId() {
-        return WorldSettings.GameMode.ADVENTURE.getId();
+        return GameMode.ADVENTURE.getId();
     }
 
     public static int getSpectatorId() {
-        return WorldSettings.GameMode.SPECTATOR.getId();
+        return GameMode.SPECTATOR.getId();
     }
 
     public static void setConnectedToRealms(boolean bl) {

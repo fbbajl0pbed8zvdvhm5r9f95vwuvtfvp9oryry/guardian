@@ -74,19 +74,19 @@ public class Blocks {
     public static final Block FURNACE;
     public static final Block LIT_FURNACE;
     public static final Block STANDING_SIGN;
-    public static final Block WOODEN_DOOR;
-    public static final Block SPRUCE_DOOR;
-    public static final Block BIRCH_DOOR;
-    public static final Block JUNGLE_DOOR;
-    public static final Block ACACIA_DOOR;
-    public static final Block DARK_OAK_DOOR;
+    public static final DoorBlock WOODEN_DOOR;
+    public static final DoorBlock SPRUCE_DOOR;
+    public static final DoorBlock BIRCH_DOOR;
+    public static final DoorBlock JUNGLE_DOOR;
+    public static final DoorBlock ACACIA_DOOR;
+    public static final DoorBlock DARK_OAK_DOOR;
     public static final Block LADDER;
     public static final Block RAIL;
     public static final Block STONE_STAIRS;
     public static final Block WALL_SIGN;
     public static final Block LEVER;
     public static final Block STONE_PRESSURE_PLATE;
-    public static final Block IRON_DOOR;
+    public static final DoorBlock IRON_DOOR;
     public static final Block WOODEN_PRESSURE_PLATE;
     public static final Block REDSTONE_ORE;
     public static final Block LIT_REDSTONE_ORE;
@@ -221,6 +221,11 @@ public class Blocks {
     public static final Block REPEATING_COMMAND_BLOCK;
     public static final Block CHAIN_COMMAND_BLOCK;
     public static final Block FROSTED_ICE;
+    public static final Block MAGMA;
+    public static final Block NETHER_WART_BLOCK;
+    public static final Block RED_NETHER_BRICK;
+    public static final Block BONE_BLOCK;
+    public static final Block STRUCTURE_VOID;
     public static final Block STRUCTURE_BLOCK;
 
     @Nullable
@@ -305,19 +310,19 @@ public class Blocks {
         FURNACE = getOrThrow("furnace");
         LIT_FURNACE = getOrThrow("lit_furnace");
         STANDING_SIGN = getOrThrow("standing_sign");
-        WOODEN_DOOR = getOrThrow("wooden_door");
-        SPRUCE_DOOR = getOrThrow("spruce_door");
-        BIRCH_DOOR = getOrThrow("birch_door");
-        JUNGLE_DOOR = getOrThrow("jungle_door");
-        ACACIA_DOOR = getOrThrow("acacia_door");
-        DARK_OAK_DOOR = getOrThrow("dark_oak_door");
+        WOODEN_DOOR = (DoorBlock)getOrThrow("wooden_door");
+        SPRUCE_DOOR = (DoorBlock)getOrThrow("spruce_door");
+        BIRCH_DOOR = (DoorBlock)getOrThrow("birch_door");
+        JUNGLE_DOOR = (DoorBlock)getOrThrow("jungle_door");
+        ACACIA_DOOR = (DoorBlock)getOrThrow("acacia_door");
+        DARK_OAK_DOOR = (DoorBlock)getOrThrow("dark_oak_door");
         LADDER = getOrThrow("ladder");
         RAIL = getOrThrow("rail");
         STONE_STAIRS = getOrThrow("stone_stairs");
         WALL_SIGN = getOrThrow("wall_sign");
         LEVER = getOrThrow("lever");
         STONE_PRESSURE_PLATE = getOrThrow("stone_pressure_plate");
-        IRON_DOOR = getOrThrow("iron_door");
+        IRON_DOOR = (DoorBlock)getOrThrow("iron_door");
         WOODEN_PRESSURE_PLATE = getOrThrow("wooden_pressure_plate");
         REDSTONE_ORE = getOrThrow("redstone_ore");
         LIT_REDSTONE_ORE = getOrThrow("lit_redstone_ore");
@@ -452,6 +457,11 @@ public class Blocks {
         REPEATING_COMMAND_BLOCK = getOrThrow("repeating_command_block");
         CHAIN_COMMAND_BLOCK = getOrThrow("chain_command_block");
         FROSTED_ICE = getOrThrow("frosted_ice");
+        MAGMA = getOrThrow("magma");
+        NETHER_WART_BLOCK = getOrThrow("nether_wart_block");
+        RED_NETHER_BRICK = getOrThrow("red_nether_brick");
+        BONE_BLOCK = getOrThrow("bone_block");
+        STRUCTURE_VOID = getOrThrow("structure_void");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

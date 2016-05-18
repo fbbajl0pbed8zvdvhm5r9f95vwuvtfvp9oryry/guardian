@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
-    private boolean thinArms;
+    private final boolean thinArms;
 
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this(entityRenderDispatcher, false);
@@ -125,7 +125,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     protected void applyScale(ClientPlayerEntity clientPlayerEntity, float f) {
         float g = 0.9375F;
-        GlStateManager.scalef(g, g, g);
+        GlStateManager.scalef(0.9375F, 0.9375F, 0.9375F);
     }
 
     protected void renderNameTag(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, String string, double g) {
@@ -144,7 +144,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     public void renderRightHand(ClientPlayerEntity clientPlayerEntity) {
         float f = 1.0F;
-        GlStateManager.color3f(f, f, f);
+        GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
@@ -161,7 +161,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
 
     public void renderPlayerLeftHandModel(ClientPlayerEntity clientPlayerEntity) {
         float f = 1.0F;
-        GlStateManager.color3f(f, f, f);
+        GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);

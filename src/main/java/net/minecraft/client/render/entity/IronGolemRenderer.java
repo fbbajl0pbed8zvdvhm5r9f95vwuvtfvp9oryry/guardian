@@ -26,7 +26,7 @@ public class IronGolemRenderer extends MobRenderer<IronGolemEntity> {
         if (!(ironGolemEntity.walkAnimationSpeed < 0.01)) {
             float i = 13.0F;
             float j = ironGolemEntity.walkAnimationProgress - ironGolemEntity.walkAnimationSpeed * (1.0F - h) + 6.0F;
-            float k = (Math.abs(j % i - i * 0.5F) - i * 0.25F) / (i * 0.25F);
+            float k = (Math.abs(j % 13.0F - 6.5F) - 3.25F) / 3.25F;
             GlStateManager.rotatef(6.5F * k, 0.0F, 0.0F, 1.0F);
         }
     }

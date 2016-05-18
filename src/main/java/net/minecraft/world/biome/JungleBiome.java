@@ -22,7 +22,7 @@ import net.minecraft.world.gen.feature.TreeFeature;
 import net.minecraft.world.gen.feature.VineFeature;
 
 public class JungleBiome extends Biome {
-    private boolean edge;
+    private final boolean edge;
     private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE);
     private static final BlockState JUNGLE_LEAVES = Blocks.LEAVES
         .defaultState()

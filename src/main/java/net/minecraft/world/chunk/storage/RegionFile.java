@@ -232,8 +232,8 @@ public class RegionFile {
     }
 
     class ChunkOutputStream extends ByteArrayOutputStream {
-        private int chunkX;
-        private int chunkZ;
+        private final int chunkX;
+        private final int chunkZ;
 
         public ChunkOutputStream(int i, int j) {
             super(8096);

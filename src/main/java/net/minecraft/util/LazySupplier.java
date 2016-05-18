@@ -2,7 +2,7 @@ package net.minecraft.util;
 
 public abstract class LazySupplier<T> {
     private T value;
-    private boolean loaded = false;
+    private boolean loaded;
 
     public T get() {
         if (!this.loaded) {

@@ -6,16 +6,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.gui.widget.LanServerEntry;
 import net.minecraft.client.gui.widget.ServerListEntryWidget;
-import net.minecraft.client.network.LanServerQueryManager;
+import net.minecraft.client.network.LanServerEntry;
 import net.minecraft.client.options.ServerList;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerServerListWidget extends EntryListWidget {
     private final MultiplayerScreen parent;
     private final List<ServerListEntryWidget> servers = Lists.newArrayList();
-    private final List<LanServerEntry> lanServers = Lists.newArrayList();
+    private final List<net.minecraft.client.gui.widget.LanServerEntry> lanServers = Lists.newArrayList();
     private final EntryListWidget.Entry scanningWidget = new LanScanWidget();
     private int currentServerIndex = -1;
 
@@ -60,11 +59,11 @@ public class MultiplayerServerListWidget extends EntryListWidget {
         }
     }
 
-    public void setLanServers(List<LanServerQueryManager.LanServer> list) {
+    public void setLanServers(List<LanServerEntry> list) {
         this.lanServers.clear();
 
-        for (LanServerQueryManager.LanServer lanServer : list) {
-            this.lanServers.add(new LanServerEntry(this.parent, lanServer));
+        for (LanServerEntry lanServerEntry : list) {
+            this.lanServers.add(new net.minecraft.client.gui.widget.LanServerEntry(this.parent, lanServerEntry));
         }
     }
 

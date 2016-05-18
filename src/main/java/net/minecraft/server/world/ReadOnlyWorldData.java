@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.WorldSettings;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
@@ -102,8 +102,8 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public WorldSettings.GameMode getDefaultGamemode() {
-        return this.properties.getDefaultGamemode();
+    public GameMode getDefaultGameMode() {
+        return this.properties.getDefaultGameMode();
     }
 
     @Environment(EnvType.CLIENT)

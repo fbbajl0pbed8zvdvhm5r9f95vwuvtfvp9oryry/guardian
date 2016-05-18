@@ -21,7 +21,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class BucketItem extends Item {
-    private Block liquid;
+    private final Block liquid;
 
     public BucketItem(Block block) {
         this.maxStackSize = 1;

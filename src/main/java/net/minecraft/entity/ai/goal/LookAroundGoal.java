@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.living.mob.MobEntity;
 
 public class LookAroundGoal extends Goal {
-    private MobEntity entity;
+    private final MobEntity entity;
     private double deltaX;
     private double deltaZ;
     private int lookTime;

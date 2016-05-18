@@ -11,6 +11,7 @@ import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
@@ -20,8 +21,8 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map<String, Class<? extends BlockEntity>> ID_TO_TYPE = Maps.newHashMap();
-    private static Map<Class<? extends BlockEntity>, String> TYPE_TO_ID = Maps.newHashMap();
+    private static final Map<String, Class<? extends BlockEntity>> ID_TO_TYPE = Maps.newHashMap();
+    private static final Map<Class<? extends BlockEntity>, String> TYPE_TO_ID = Maps.newHashMap();
     protected World world;
     protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
@@ -80,18 +81,18 @@ public abstract class BlockEntity {
                 blockEntity = class_.newInstance();
             }
         } catch (Throwable throwable) {
-            LOGGER.error("Failed to create block entity " + string, throwable);
+            LOGGER.error("Failed to create block entity {}", string, throwable);
         }
 
         if (blockEntity != null) {
             try {
                 blockEntity.readNbt(nbtCompound);
             } catch (Throwable throwable2) {
-                LOGGER.error("Failed to load data for block entity " + string, throwable2);
+                LOGGER.error("Failed to load data for block entity {}", string, throwable2);
                 blockEntity = null;
             }
         } else {
-            LOGGER.warn("Skipping BlockEntity with id " + string);
+            LOGGER.warn("Skipping BlockEntity with id {}", new Object[]{string});
         }
 
         return blockEntity;
@@ -217,6 +218,11 @@ public abstract class BlockEntity {
 
     public boolean requireOpForPlacingWithNbt() {
         return false;
+    }
+
+    @Nullable
+    public Text getDisplayName() {
+        return null;
     }
 
     static {

@@ -3,9 +3,12 @@ package net.minecraft.client.render.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -24,7 +27,12 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     };
     protected BlockEntityRenderDispatcher dispatcher;
 
-    public abstract void render(T blockEntity, double d, double e, double f, float g, int i);
+    public void render(T blockEntity, double d, double e, double f, float g, int i) {
+        Text text = blockEntity.getDisplayName();
+        if (text != null && this.dispatcher.crosshairTarget != null && blockEntity.getPos().equals(this.dispatcher.crosshairTarget.getPos())) {
+            this.renderNameTag(blockEntity, text.getFormattedString(), d, e, f, 12);
+        }
+    }
 
     protected void bindTexture(Identifier identifier) {
         TextureManager textureManager = this.dispatcher.textureManager;
@@ -47,6 +55,17 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
 
     public boolean shouldRenderOffScreen(T blockEntity) {
         return false;
+    }
+
+    protected void renderNameTag(T blockEntity, String string, double d, double e, double f, int i) {
+        Entity entity = this.dispatcher.camera;
+        double g = blockEntity.squaredDistanceTo(entity.x, entity.y, entity.z);
+        if (!(g > i * i)) {
+            float h = this.dispatcher.cameraYaw;
+            float j = this.dispatcher.cameraPitch;
+            boolean bl = false;
+            GameRenderer.renderNameTag(this.getTextRenderer(), string, (float)d + 0.5F, (float)e + 1.5F, (float)f + 0.5F, 0, h, j, false, false);
+        }
     }
 }
 

@@ -10,7 +10,7 @@ import net.minecraft.world.village.trade.TraderInventory;
 
 public class TradeResultSlot extends InventorySlot {
     private final TraderInventory traderInventory;
-    private PlayerEntity player;
+    private final PlayerEntity player;
     private int removeAmount;
     private final Trader trader;
 

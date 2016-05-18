@@ -49,11 +49,11 @@ public abstract class LootPoolEntry {
                 lootItemConditions = new LootItemCondition[0];
             }
 
-            if (string.equals("item")) {
+            if ("item".equals(string)) {
                 return ItemLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, j, lootItemConditions);
-            } else if (string.equals("loot_table")) {
+            } else if ("loot_table".equals(string)) {
                 return LootTableLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, j, lootItemConditions);
-            } else if (string.equals("empty")) {
+            } else if ("empty".equals(string)) {
                 return EmptyLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, j, lootItemConditions);
             } else {
                 throw new JsonSyntaxException("Unknown loot entry type '" + string + "'");

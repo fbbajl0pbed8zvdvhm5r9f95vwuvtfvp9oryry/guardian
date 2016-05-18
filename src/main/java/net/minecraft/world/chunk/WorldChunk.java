@@ -88,7 +88,7 @@ public class WorldChunk {
 
         for (int l = 0; l < 16; l++) {
             for (int m = 0; m < 16; m++) {
-                for (int n = 0; n < k; n++) {
+                for (int n = 0; n < 256; n++) {
                     BlockState blockState = blockStateStorage.get(l, n, m);
                     if (blockState.getMaterial() != Material.AIR) {
                         int o = n >> 4;
@@ -420,7 +420,8 @@ public class WorldChunk {
                 return null;
             }
 
-            worldChunkSection = this.sections[j >> 4] = new WorldChunkSection(j >> 4 << 4, !this.world.dimension.hasNoSky());
+            worldChunkSection = new WorldChunkSection(j >> 4 << 4, !this.world.dimension.hasNoSky());
+            this.sections[j >> 4] = worldChunkSection;
             bl = j >= m;
         }
 
@@ -502,7 +503,8 @@ public class WorldChunk {
         int l = blockPos.getZ() & 15;
         WorldChunkSection worldChunkSection = this.sections[k >> 4];
         if (worldChunkSection == EMPTY) {
-            worldChunkSection = this.sections[k >> 4] = new WorldChunkSection(k >> 4 << 4, !this.world.dimension.hasNoSky());
+            worldChunkSection = new WorldChunkSection(k >> 4 << 4, !this.world.dimension.hasNoSky());
+            this.sections[k >> 4] = worldChunkSection;
             this.populateHeightMap();
         }
 
@@ -540,7 +542,7 @@ public class WorldChunk {
         int i = MathHelper.floor(entity.x / 16.0);
         int j = MathHelper.floor(entity.z / 16.0);
         if (i != this.chunkX || j != this.chunkZ) {
-            LOGGER.warn("Wrong location! (" + i + ", " + j + ") should be (" + this.chunkX + ", " + this.chunkZ + "), " + entity, new Object[]{entity});
+            LOGGER.warn("Wrong location! ({}, {}) should be ({}, {}), {}", i, j, this.chunkX, this.chunkZ, entity, entity);
             entity.remove();
         }
 
@@ -643,12 +645,8 @@ public class WorldChunk {
         this.loaded = true;
         this.world.loadBlockEntities(this.blockEntities.values());
 
-        for (int i = 0; i < this.entities.length; i++) {
-            for (Entity entity : this.entities[i]) {
-                entity.load();
-            }
-
-            this.world.loadEntities(this.entities[i]);
+        for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
+            this.world.loadEntities(typeInstanceMultiMap);
         }
     }
 
@@ -659,8 +657,8 @@ public class WorldChunk {
             this.world.unloadBlockEntity(blockEntity);
         }
 
-        for (int i = 0; i < this.entities.length; i++) {
-            this.world.unloadEntities(this.entities[i]);
+        for (TypeInstanceMultiMap<Entity> typeInstanceMultiMap : this.entities) {
+            this.world.unloadEntities(typeInstanceMultiMap);
         }
     }
 
@@ -684,8 +682,8 @@ public class WorldChunk {
 
                         Entity[] entitys = entity2.getParts();
                         if (entitys != null) {
-                            for (int l = 0; l < entitys.length; l++) {
-                                entity2 = entitys[l];
+                            for (Entity entity3 : entitys) {
+                                entity2 = entity3;
                                 if (entity2 != entity && entity2.getShape().intersects(box) && (predicate == null || predicate.apply(entity2))) {
                                     list.add(entity2);
                                 }
@@ -851,7 +849,7 @@ public class WorldChunk {
 
     public void setSections(WorldChunkSection[] worldChunkSections) {
         if (this.sections.length != worldChunkSections.length) {
-            LOGGER.warn("Could not set level chunk sections, array length is " + worldChunkSections.length + " instead of " + this.sections.length);
+            LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", worldChunkSections.length, this.sections.length);
         } else {
             System.arraycopy(worldChunkSections, 0, this.sections, 0, this.sections.length);
         }
@@ -920,11 +918,9 @@ public class WorldChunk {
 
     public void setBiomes(byte[] bs) {
         if (this.biomes.length != bs.length) {
-            LOGGER.warn("Could not set level chunk biomes, array length is " + bs.length + " instead of " + this.biomes.length);
+            LOGGER.warn("Could not set level chunk biomes, array length is {} instead of {}", bs.length, this.biomes.length);
         } else {
-            for (int i = 0; i < this.biomes.length; i++) {
-                this.biomes[i] = bs[i];
-            }
+            System.arraycopy(bs, 0, this.biomes, 0, this.biomes.length);
         }
     }
 
@@ -1073,11 +1069,9 @@ public class WorldChunk {
 
     public void setHeightMap(int[] is) {
         if (this.heightMap.length != is.length) {
-            LOGGER.warn("Could not set level chunk heightmap, array length is " + is.length + " instead of " + this.heightMap.length);
+            LOGGER.warn("Could not set level chunk heightmap, array length is {} instead of {}", is.length, this.heightMap.length);
         } else {
-            for (int i = 0; i < this.heightMap.length; i++) {
-                this.heightMap[i] = is[i];
-            }
+            System.arraycopy(is, 0, this.heightMap, 0, this.heightMap.length);
         }
     }
 

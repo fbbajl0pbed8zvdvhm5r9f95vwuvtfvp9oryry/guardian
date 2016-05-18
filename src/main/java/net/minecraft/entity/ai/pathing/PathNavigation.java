@@ -13,7 +13,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
 
 public abstract class PathNavigation {
-    private static int f_38177244 = 20;
     protected MobEntity mob;
     protected World world;
     @Nullable
@@ -24,8 +23,8 @@ public abstract class PathNavigation {
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = Vec3d.ZERO;
     private Vec3d timeoutCacheNode = Vec3d.ZERO;
-    private long timeoutTimer = 0L;
-    private long lastTimeoutCheck = 0L;
+    private long timeoutTimer;
+    private long lastTimeoutCheck;
     private double timeoutLimit;
     private float maxDistanceToWaypoint = 0.5F;
     private boolean delayedRecomputation;
@@ -56,7 +55,7 @@ public abstract class PathNavigation {
     }
 
     public void recomputePath() {
-        if (this.world.getTime() - this.lastRecomputeTime > f_38177244) {
+        if (this.world.getTime() - this.lastRecomputeTime > 20L) {
             if (this.target != null) {
                 this.path = null;
                 this.path = this.findPath(this.target);
@@ -229,12 +228,12 @@ public abstract class PathNavigation {
 
         if (this.path != null && !this.path.isDone()) {
             Vec3d vec3d2 = this.path.getCurrentPos();
-            if (!vec3d2.equals(this.timeoutCacheNode)) {
+            if (vec3d2.equals(this.timeoutCacheNode)) {
+                this.timeoutTimer = this.timeoutTimer + (System.currentTimeMillis() - this.lastTimeoutCheck);
+            } else {
                 this.timeoutCacheNode = vec3d2;
                 double d = vec3d.distanceTo(this.timeoutCacheNode);
                 this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d / this.mob.getSpeed() * 1000.0 : 0.0;
-            } else {
-                this.timeoutTimer = this.timeoutTimer + (System.currentTimeMillis() - this.lastTimeoutCheck);
             }
 
             if (this.timeoutLimit > 0.0 && this.timeoutTimer > this.timeoutLimit * 3.0) {

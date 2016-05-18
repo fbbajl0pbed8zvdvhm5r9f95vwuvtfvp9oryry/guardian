@@ -15,8 +15,8 @@ import net.minecraft.item.Items;
 
 public class SmeltingManager {
     private static final SmeltingManager INSTANCE = new SmeltingManager();
-    private Map<ItemStack, ItemStack> recipes = Maps.newHashMap();
-    private Map<ItemStack, Float> xpResults = Maps.newHashMap();
+    private final Map<ItemStack, ItemStack> recipes = Maps.newHashMap();
+    private final Map<ItemStack, Float> xpResults = Maps.newHashMap();
 
     public static SmeltingManager getInstance() {
         return INSTANCE;

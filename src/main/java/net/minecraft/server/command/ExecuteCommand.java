@@ -34,7 +34,7 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(final MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(final MinecraftServer minecraftServer, final CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 5) {
             throw new IncorrectUsageException("commands.execute.usage");
         }
@@ -62,8 +62,7 @@ public class ExecuteCommand extends AbstractCommand {
         }
 
         String string = parseString(strings, i);
-        final CommandSource commandSource2 = commandSource;
-        CommandSource commandSource3 = new CommandSource() {
+        CommandSource commandSource2 = new CommandSource() {
             @Override
             public String getName() {
                 return entity.getName();
@@ -76,12 +75,12 @@ public class ExecuteCommand extends AbstractCommand {
 
             @Override
             public void sendMessage(Text text) {
-                commandSource2.sendMessage(text);
+                commandSource.sendMessage(text);
             }
 
             @Override
             public boolean canUseCommand(int i, String stringx) {
-                return commandSource2.canUseCommand(i, stringx);
+                return commandSource.canUseCommand(i, stringx);
             }
 
             @Override
@@ -122,7 +121,7 @@ public class ExecuteCommand extends AbstractCommand {
         CommandHandler commandHandler = minecraftServer.getCommandHandler();
 
         try {
-            int l = commandHandler.run(commandSource3, string);
+            int l = commandHandler.run(commandSource2, string);
             if (l < 1) {
                 throw new CommandException("commands.execute.allInvocationsFailed", string);
             }

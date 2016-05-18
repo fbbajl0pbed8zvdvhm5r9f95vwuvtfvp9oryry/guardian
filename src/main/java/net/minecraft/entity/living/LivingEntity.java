@@ -517,11 +517,11 @@ public abstract class LivingEntity extends Entity {
         int i = this.syncedData.get(EFFECT_PARTICLES_COLOR);
         boolean bl = this.syncedData.get(EFFECT_PARTICLES_AMBIENT);
         if (i > 0) {
-            boolean bl2 = false;
-            if (!this.isInvisible()) {
-                bl2 = this.random.nextBoolean();
-            } else {
+            boolean bl2;
+            if (this.isInvisible()) {
                 bl2 = this.random.nextInt(15) == 0;
+            } else {
+                bl2 = this.random.nextBoolean();
             }
 
             if (bl) {
@@ -729,7 +729,8 @@ public abstract class LivingEntity extends Entity {
             this.lastDamageTaken = f;
             this.invulnerableTimer = this.invulnerableTicks;
             this.applyDamage(damageSource, f);
-            this.damagedTimer = this.damagedTime = 10;
+            this.damagedTime = 10;
+            this.damagedTimer = this.damagedTime;
         }
 
         this.damagedSwingDir = 0.0F;
@@ -958,7 +959,8 @@ public abstract class LivingEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public void animateDamage() {
-        this.damagedTimer = this.damagedTime = 10;
+        this.damagedTime = 10;
+        this.damagedTimer = this.damagedTime;
         this.damagedSwingDir = 0.0F;
     }
 
@@ -1081,7 +1083,8 @@ public abstract class LivingEntity extends Entity {
         if (b == 2 || bl) {
             this.walkAnimationSpeed = 1.5F;
             this.invulnerableTimer = this.invulnerableTicks;
-            this.damagedTimer = this.damagedTime = 10;
+            this.damagedTime = 10;
+            this.damagedTimer = this.damagedTime;
             this.damagedSwingDir = 0.0F;
             if (bl) {
                 this.playSound(SoundEvents.ENCHANT_THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
@@ -1307,6 +1310,10 @@ public abstract class LivingEntity extends Entity {
         this.velocityY += 0.04F;
     }
 
+    protected float getBaseMovementSpeedMultiplier() {
+        return 0.8F;
+    }
+
     public void moveRelative(float f, float g) {
         if (this.isLocallyControlled() || this.isLogicalSideForUpdatingMovement()) {
             if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
@@ -1383,8 +1390,8 @@ public abstract class LivingEntity extends Entity {
 
                         if (this.isClimbing()) {
                             float y = 0.15F;
-                            this.velocityX = MathHelper.clamp(this.velocityX, -y, y);
-                            this.velocityZ = MathHelper.clamp(this.velocityZ, -y, y);
+                            this.velocityX = MathHelper.clamp(this.velocityX, -0.15F, 0.15F);
+                            this.velocityZ = MathHelper.clamp(this.velocityZ, -0.15F, 0.15F);
                             this.fallDistance = 0.0F;
                             if (this.velocityY < -0.15) {
                                 this.velocityY = -0.15;
@@ -1406,14 +1413,14 @@ public abstract class LivingEntity extends Entity {
                                 + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
                         } else {
                             pooledMutable.set(this.x, 0.0, this.z);
-                            if (this.world.isClient && (!this.world.isChunkLoaded(pooledMutable) || !this.world.getChunk(pooledMutable).isLoaded())) {
-                                if (this.y > 0.0) {
-                                    this.velocityY = -0.1;
-                                } else {
-                                    this.velocityY = 0.0;
+                            if (!this.world.isClient || this.world.isChunkLoaded(pooledMutable) && this.world.getChunk(pooledMutable).isLoaded()) {
+                                if (!this.isNoGravity()) {
+                                    this.velocityY -= 0.08;
                                 }
+                            } else if (this.y > 0.0) {
+                                this.velocityY = -0.1;
                             } else {
-                                this.velocityY -= 0.08;
+                                this.velocityY = 0.0;
                             }
                         }
 
@@ -1429,14 +1436,17 @@ public abstract class LivingEntity extends Entity {
                     this.velocityX *= 0.5;
                     this.velocityY *= 0.5;
                     this.velocityZ *= 0.5;
-                    this.velocityY -= 0.02;
+                    if (!this.isNoGravity()) {
+                        this.velocityY -= 0.02;
+                    }
+
                     if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + e, this.velocityZ)) {
                         this.velocityY = 0.3F;
                     }
                 }
             } else {
                 double d = this.y;
-                float h = 0.8F;
+                float h = this.getBaseMovementSpeedMultiplier();
                 float i = 0.02F;
                 float j = EnchantmentHelper.getDepthStriderLevel(this);
                 if (j > 3.0F) {
@@ -1457,7 +1467,10 @@ public abstract class LivingEntity extends Entity {
                 this.velocityX *= h;
                 this.velocityY *= 0.8F;
                 this.velocityZ *= h;
-                this.velocityY -= 0.02;
+                if (!this.isNoGravity()) {
+                    this.velocityY -= 0.02;
+                }
+
                 if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + d, this.velocityZ)) {
                     this.velocityY = 0.3F;
                 }
@@ -1778,6 +1791,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -1787,10 +1804,6 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = g;
         this.lerpPitch = h;
         this.lerpSteps = i;
-    }
-
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
     }
 
     public void sendPickup(Entity entity, int i) {
@@ -1838,10 +1851,6 @@ public abstract class LivingEntity extends Entity {
         return this.getRotationVector(g, h);
     }
 
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1850,6 +1859,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
+    }
+
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
     }
 
     @Override
@@ -2063,11 +2076,6 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
-    }
-
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2108,8 +2116,8 @@ public abstract class LivingEntity extends Entity {
 
         int j = 128;
 
-        for (int k = 0; k < j; k++) {
-            double l = k / (j - 1.0);
+        for (int k = 0; k < 128; k++) {
+            double l = k / 127.0;
             float m = (random.nextFloat() - 0.5F) * 0.2F;
             float n = (random.nextFloat() - 0.5F) * 0.2F;
             float o = (random.nextFloat() - 0.5F) * 0.2F;
@@ -2124,6 +2132,11 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

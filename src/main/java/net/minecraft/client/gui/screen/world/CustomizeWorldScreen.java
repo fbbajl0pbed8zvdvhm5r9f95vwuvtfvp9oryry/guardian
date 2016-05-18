@@ -22,7 +22,7 @@ import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlider.ValueFormatter, OverworldGeneratorOptionsWidget.Controller {
-    private CreateWorldScreen parentScreen;
+    private final CreateWorldScreen parentScreen;
     protected String title = "Customize World Settings";
     protected String pageTitle = "Page 1 of 3";
     protected String pageDescription = "Basic Settings";
@@ -36,18 +36,18 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     private ButtonWidget confirmYesButton;
     private ButtonWidget confirmNoButton;
     private ButtonWidget presetsButton;
-    private boolean defaultsButtonActive = false;
-    private int queuedButtonId = 0;
-    private boolean skipNextClick = false;
-    private Predicate<String> floatValidator = new Predicate<String>() {
+    private boolean defaultsButtonActive;
+    private int queuedButtonId;
+    private boolean skipNextClick;
+    private final Predicate<String> floatValidator = new Predicate<String>() {
         public boolean apply(@Nullable String string) {
             Float float_ = Floats.tryParse(string);
             return string.isEmpty() || float_ != null && Floats.isFinite(float_) && float_ >= 0.0F;
         }
     };
-    private OverworldGeneratorOptions.Builder defaultOverworldGeneratorOptions = new OverworldGeneratorOptions.Builder();
+    private final OverworldGeneratorOptions.Builder defaultOverworldGeneratorOptions = new OverworldGeneratorOptions.Builder();
     private OverworldGeneratorOptions.Builder selectedOverworldGeneratorOptions;
-    private Random random = new Random();
+    private final Random random = new Random();
 
     public CustomizeWorldScreen(Screen screen, String string) {
         this.parentScreen = (CreateWorldScreen)screen;
@@ -65,25 +65,18 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
 
         this.title = I18n.translate("options.customizeTitle");
         this.buttons.clear();
-        this.buttons.add(this.prevPageButton = new ButtonWidget(302, 20, 5, 80, 20, I18n.translate("createWorld.customize.custom.prev")));
-        this.buttons.add(this.nextPageButton = new ButtonWidget(303, this.width - 100, 5, 80, 20, I18n.translate("createWorld.customize.custom.next")));
-        this.buttons
-            .add(
-                this.defaultsButton = new ButtonWidget(
-                    304, this.width / 2 - 187, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.defaults")
-                )
-            );
-        this.buttons
-            .add(
-                this.randomizeButton = new ButtonWidget(
-                    301, this.width / 2 - 92, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.randomize")
-                )
-            );
-        this.buttons
-            .add(
-                this.presetsButton = new ButtonWidget(305, this.width / 2 + 3, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.presets"))
-            );
-        this.buttons.add(this.doneButton = new ButtonWidget(300, this.width / 2 + 98, this.height - 27, 90, 20, I18n.translate("gui.done")));
+        this.prevPageButton = this.addButton(new ButtonWidget(302, 20, 5, 80, 20, I18n.translate("createWorld.customize.custom.prev")));
+        this.nextPageButton = this.addButton(new ButtonWidget(303, this.width - 100, 5, 80, 20, I18n.translate("createWorld.customize.custom.next")));
+        this.defaultsButton = this.addButton(
+            new ButtonWidget(304, this.width / 2 - 187, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.defaults"))
+        );
+        this.randomizeButton = this.addButton(
+            new ButtonWidget(301, this.width / 2 - 92, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.randomize"))
+        );
+        this.presetsButton = this.addButton(
+            new ButtonWidget(305, this.width / 2 + 3, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.presets"))
+        );
+        this.doneButton = this.addButton(new ButtonWidget(300, this.width / 2 + 98, this.height - 27, 90, 20, I18n.translate("gui.done")));
         this.defaultsButton.active = this.defaultsButtonActive;
         this.confirmYesButton = new ButtonWidget(306, this.width / 2 - 55, 160, 50, 20, I18n.translate("gui.yes"));
         this.confirmYesButton.visible = false;
@@ -642,52 +635,68 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         float g = 0.0F;
         switch (i) {
             case 132:
-                g = this.selectedOverworldGeneratorOptions.mainNoiseScaleX = MathHelper.clamp(f, 1.0F, 5000.0F);
+                this.selectedOverworldGeneratorOptions.mainNoiseScaleX = MathHelper.clamp(f, 1.0F, 5000.0F);
+                g = this.selectedOverworldGeneratorOptions.mainNoiseScaleX;
                 break;
             case 133:
-                g = this.selectedOverworldGeneratorOptions.mainNoiseScaleY = MathHelper.clamp(f, 1.0F, 5000.0F);
+                this.selectedOverworldGeneratorOptions.mainNoiseScaleY = MathHelper.clamp(f, 1.0F, 5000.0F);
+                g = this.selectedOverworldGeneratorOptions.mainNoiseScaleY;
                 break;
             case 134:
-                g = this.selectedOverworldGeneratorOptions.mainNoiseScaleZ = MathHelper.clamp(f, 1.0F, 5000.0F);
+                this.selectedOverworldGeneratorOptions.mainNoiseScaleZ = MathHelper.clamp(f, 1.0F, 5000.0F);
+                g = this.selectedOverworldGeneratorOptions.mainNoiseScaleZ;
                 break;
             case 135:
-                g = this.selectedOverworldGeneratorOptions.depthNoisescaleX = MathHelper.clamp(f, 1.0F, 2000.0F);
+                this.selectedOverworldGeneratorOptions.depthNoisescaleX = MathHelper.clamp(f, 1.0F, 2000.0F);
+                g = this.selectedOverworldGeneratorOptions.depthNoisescaleX;
                 break;
             case 136:
-                g = this.selectedOverworldGeneratorOptions.depthNoiseScaleZ = MathHelper.clamp(f, 1.0F, 2000.0F);
+                this.selectedOverworldGeneratorOptions.depthNoiseScaleZ = MathHelper.clamp(f, 1.0F, 2000.0F);
+                g = this.selectedOverworldGeneratorOptions.depthNoiseScaleZ;
                 break;
             case 137:
-                g = this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent = MathHelper.clamp(f, 0.01F, 20.0F);
+                this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent = MathHelper.clamp(f, 0.01F, 20.0F);
+                g = this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent;
                 break;
             case 138:
-                g = this.selectedOverworldGeneratorOptions.baseSize = MathHelper.clamp(f, 1.0F, 25.0F);
+                this.selectedOverworldGeneratorOptions.baseSize = MathHelper.clamp(f, 1.0F, 25.0F);
+                g = this.selectedOverworldGeneratorOptions.baseSize;
                 break;
             case 139:
-                g = this.selectedOverworldGeneratorOptions.coordinateScale = MathHelper.clamp(f, 1.0F, 6000.0F);
+                this.selectedOverworldGeneratorOptions.coordinateScale = MathHelper.clamp(f, 1.0F, 6000.0F);
+                g = this.selectedOverworldGeneratorOptions.coordinateScale;
                 break;
             case 140:
-                g = this.selectedOverworldGeneratorOptions.heightScale = MathHelper.clamp(f, 1.0F, 6000.0F);
+                this.selectedOverworldGeneratorOptions.heightScale = MathHelper.clamp(f, 1.0F, 6000.0F);
+                g = this.selectedOverworldGeneratorOptions.heightScale;
                 break;
             case 141:
-                g = this.selectedOverworldGeneratorOptions.stretchY = MathHelper.clamp(f, 0.01F, 50.0F);
+                this.selectedOverworldGeneratorOptions.stretchY = MathHelper.clamp(f, 0.01F, 50.0F);
+                g = this.selectedOverworldGeneratorOptions.stretchY;
                 break;
             case 142:
-                g = this.selectedOverworldGeneratorOptions.upperLimitScale = MathHelper.clamp(f, 1.0F, 5000.0F);
+                this.selectedOverworldGeneratorOptions.upperLimitScale = MathHelper.clamp(f, 1.0F, 5000.0F);
+                g = this.selectedOverworldGeneratorOptions.upperLimitScale;
                 break;
             case 143:
-                g = this.selectedOverworldGeneratorOptions.lowerLimitScale = MathHelper.clamp(f, 1.0F, 5000.0F);
+                this.selectedOverworldGeneratorOptions.lowerLimitScale = MathHelper.clamp(f, 1.0F, 5000.0F);
+                g = this.selectedOverworldGeneratorOptions.lowerLimitScale;
                 break;
             case 144:
-                g = this.selectedOverworldGeneratorOptions.biomeDepthWeight = MathHelper.clamp(f, 1.0F, 20.0F);
+                this.selectedOverworldGeneratorOptions.biomeDepthWeight = MathHelper.clamp(f, 1.0F, 20.0F);
+                g = this.selectedOverworldGeneratorOptions.biomeDepthWeight;
                 break;
             case 145:
-                g = this.selectedOverworldGeneratorOptions.biomeDepthOffset = MathHelper.clamp(f, 0.0F, 20.0F);
+                this.selectedOverworldGeneratorOptions.biomeDepthOffset = MathHelper.clamp(f, 0.0F, 20.0F);
+                g = this.selectedOverworldGeneratorOptions.biomeDepthOffset;
                 break;
             case 146:
-                g = this.selectedOverworldGeneratorOptions.biomeScaleWeight = MathHelper.clamp(f, 1.0F, 20.0F);
+                this.selectedOverworldGeneratorOptions.biomeScaleWeight = MathHelper.clamp(f, 1.0F, 20.0F);
+                g = this.selectedOverworldGeneratorOptions.biomeScaleWeight;
                 break;
             case 147:
-                g = this.selectedOverworldGeneratorOptions.biomeScaleOffset = MathHelper.clamp(f, 0.0F, 20.0F);
+                this.selectedOverworldGeneratorOptions.biomeScaleOffset = MathHelper.clamp(f, 0.0F, 20.0F);
+                g = this.selectedOverworldGeneratorOptions.biomeScaleOffset;
         }
 
         if (g != f && f != 0.0F) {

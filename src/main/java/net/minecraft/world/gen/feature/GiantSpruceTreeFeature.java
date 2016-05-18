@@ -21,7 +21,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
         .set(LeavesBlock.VARIANT, PlanksBlock.Variant.SPRUCE)
         .set(AbstractLeavesBlock.CHECK_DECAY, false);
     private static final BlockState PODZOL = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.PODZOL);
-    private boolean sparseLeaves;
+    private final boolean sparseLeaves;
 
     public GiantSpruceTreeFeature(boolean bl, boolean bl2) {
         super(bl, 13, 15, LOG, LEAVES);

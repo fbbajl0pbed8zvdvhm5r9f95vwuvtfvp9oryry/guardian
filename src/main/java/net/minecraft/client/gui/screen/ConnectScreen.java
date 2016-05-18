@@ -45,7 +45,7 @@ public class ConnectScreen extends Screen {
     }
 
     private void connect(final String string, final int i) {
-        LOGGER.info("Connecting to " + string + ", " + i);
+        LOGGER.info("Connecting to {}, {}", string, i);
         (new Thread("Server Connector #" + connectorThreadsCount.incrementAndGet()) {
                 @Override
                 public void run() {
@@ -60,7 +60,7 @@ public class ConnectScreen extends Screen {
                         ConnectScreen.this.connection = Connection.connect(inetAddress, i, ConnectScreen.this.minecraft.options.shouldUseNativeTransport());
                         ConnectScreen.this.connection
                             .setListener(new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.minecraft, ConnectScreen.this.parent));
-                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(110, string, i, NetworkProtocol.LOGIN));
+                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(201, string, i, NetworkProtocol.LOGIN));
                         ConnectScreen.this.connection.send(new HelloC2SPacket(ConnectScreen.this.minecraft.getSession().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
                         if (ConnectScreen.this.aborted) {
@@ -82,7 +82,7 @@ public class ConnectScreen extends Screen {
                         ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
                         String stringx = exception.toString();
                         if (inetAddress != null) {
-                            String string2 = inetAddress.toString() + ":" + i;
+                            String string2 = inetAddress + ":" + i;
                             stringx = stringx.replaceAll(string2, "");
                         }
 

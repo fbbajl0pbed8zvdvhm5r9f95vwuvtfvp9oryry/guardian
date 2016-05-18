@@ -48,8 +48,8 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     private void trySpawnGolem(World world, BlockPos blockPos) {
-        BlockPattern.Match match;
-        if ((match = this.getSnowGolemPattern().find(world, blockPos)) != null) {
+        BlockPattern.Match match = this.getSnowGolemPattern().find(world, blockPos);
+        if (match != null) {
             for (int i = 0; i < this.getSnowGolemPattern().getWidth(); i++) {
                 BlockPointer blockPointer = match.getBlock(0, i, 0);
                 world.setBlockState(blockPointer.getPos(), Blocks.AIR.defaultState(), 2);
@@ -76,35 +76,38 @@ public class PumpkinBlock extends HorizontalFacingBlock {
                 BlockPointer blockPointer2 = match.getBlock(0, k, 0);
                 world.onBlockChanged(blockPointer2.getPos(), Blocks.AIR);
             }
-        } else if ((match = this.getIronGolemPattern().find(world, blockPos)) != null) {
-            for (int l = 0; l < this.getIronGolemPattern().getHeight(); l++) {
-                for (int m = 0; m < this.getIronGolemPattern().getWidth(); m++) {
-                    world.setBlockState(match.getBlock(l, m, 0).getPos(), Blocks.AIR.defaultState(), 2);
+        } else {
+            match = this.getIronGolemPattern().find(world, blockPos);
+            if (match != null) {
+                for (int l = 0; l < this.getIronGolemPattern().getHeight(); l++) {
+                    for (int m = 0; m < this.getIronGolemPattern().getWidth(); m++) {
+                        world.setBlockState(match.getBlock(l, m, 0).getPos(), Blocks.AIR.defaultState(), 2);
+                    }
                 }
-            }
 
-            BlockPos blockPos3 = match.getBlock(1, 2, 0).getPos();
-            IronGolemEntity ironGolemEntity = new IronGolemEntity(world);
-            ironGolemEntity.setPlayerCreated(true);
-            ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
-            world.addEntity(ironGolemEntity);
+                BlockPos blockPos3 = match.getBlock(1, 2, 0).getPos();
+                IronGolemEntity ironGolemEntity = new IronGolemEntity(world);
+                ironGolemEntity.setPlayerCreated(true);
+                ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
+                world.addEntity(ironGolemEntity);
 
-            for (int n = 0; n < 120; n++) {
-                world.addParticle(
-                    ParticleType.SNOWBALL,
-                    blockPos3.getX() + world.random.nextDouble(),
-                    blockPos3.getY() + world.random.nextDouble() * 3.9,
-                    blockPos3.getZ() + world.random.nextDouble(),
-                    0.0,
-                    0.0,
-                    0.0
-                );
-            }
+                for (int n = 0; n < 120; n++) {
+                    world.addParticle(
+                        ParticleType.SNOWBALL,
+                        blockPos3.getX() + world.random.nextDouble(),
+                        blockPos3.getY() + world.random.nextDouble() * 3.9,
+                        blockPos3.getZ() + world.random.nextDouble(),
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+                }
 
-            for (int o = 0; o < this.getIronGolemPattern().getHeight(); o++) {
-                for (int p = 0; p < this.getIronGolemPattern().getWidth(); p++) {
-                    BlockPointer blockPointer3 = match.getBlock(o, p, 0);
-                    world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR);
+                for (int o = 0; o < this.getIronGolemPattern().getHeight(); o++) {
+                    for (int p = 0; p < this.getIronGolemPattern().getWidth(); p++) {
+                        BlockPointer blockPointer3 = match.getBlock(o, p, 0);
+                        world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR);
+                    }
                 }
             }
         }

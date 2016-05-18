@@ -9,8 +9,8 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class DragonSkullModel extends Model {
-    private ModelPart head;
-    private ModelPart jaw;
+    private final ModelPart head;
+    private final ModelPart jaw;
 
     public DragonSkullModel(float f) {
         this.textureWidth = 256;
@@ -36,16 +36,16 @@ public class DragonSkullModel extends Model {
         this.setTexturePos("head.nostril", 112, 0);
         float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.addBox("upperlip", -6.0F, -1.0F, -8.0F + g, 12, 5, 16);
-        this.head.addBox("upperhead", -8.0F, -8.0F, 6.0F + g, 16, 16, 16);
+        this.head.addBox("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
+        this.head.addBox("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
         this.head.flipped = true;
-        this.head.addBox("scale", -5.0F, -12.0F, 12.0F + g, 2, 4, 6);
-        this.head.addBox("nostril", -5.0F, -3.0F, -6.0F + g, 2, 2, 4);
+        this.head.addBox("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.addBox("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
         this.head.flipped = false;
-        this.head.addBox("scale", 3.0F, -12.0F, 12.0F + g, 2, 4, 6);
-        this.head.addBox("nostril", 3.0F, -3.0F, -6.0F + g, 2, 2, 4);
+        this.head.addBox("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.addBox("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
         this.jaw = new ModelPart(this, "jaw");
-        this.jaw.setPos(0.0F, 4.0F, 8.0F + g);
+        this.jaw.setPos(0.0F, 4.0F, -8.0F);
         this.jaw.addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
         this.head.addChild(this.jaw);
     }

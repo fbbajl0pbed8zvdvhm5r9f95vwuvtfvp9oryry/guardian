@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
+import net.minecraft.world.gen.feature.FossilFeature;
 
 public class SwampBiome extends Biome {
     protected static final BlockState f_25361214 = Blocks.LILY_PAD.defaultState();
@@ -75,6 +76,14 @@ public class SwampBiome extends Biome {
         }
 
         this.buildSurfaces(world, random, blockStateStorage, i, j, d);
+    }
+
+    @Override
+    public void decorate(World world, Random random, BlockPos blockPos) {
+        super.decorate(world, random, blockPos);
+        if (random.nextInt(64) == 0) {
+            new FossilFeature().place(world, random, blockPos);
+        }
     }
 }
 

@@ -24,7 +24,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     private final List<TextFieldWidget> textFields = Lists.newArrayList();
     private final OverworldGeneratorOptionsWidget.GeneratorOption[][] options;
     private int page;
-    private OverworldGeneratorOptionsWidget.Controller controller;
+    private final OverworldGeneratorOptionsWidget.Controller controller;
     private GuiElement selected;
 
     public OverworldGeneratorOptionsWidget(

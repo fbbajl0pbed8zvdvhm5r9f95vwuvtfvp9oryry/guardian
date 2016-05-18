@@ -1,10 +1,17 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Optional;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
 import java.util.UUID;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.Property;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 
@@ -43,9 +50,10 @@ public final class NbtUtils {
                     NbtCompound nbtCompound3 = nbtList.getCompound(i);
                     String string4 = nbtCompound3.getString("Value");
                     if (nbtCompound3.contains("Signature", 8)) {
-                        gameProfile.getProperties().put(string3, new Property(string3, string4, nbtCompound3.getString("Signature")));
+                        gameProfile.getProperties()
+                            .put(string3, new com.mojang.authlib.properties.Property(string3, string4, nbtCompound3.getString("Signature")));
                     } else {
-                        gameProfile.getProperties().put(string3, new Property(string3, string4));
+                        gameProfile.getProperties().put(string3, new com.mojang.authlib.properties.Property(string3, string4));
                     }
                 }
             }
@@ -69,7 +77,7 @@ public final class NbtUtils {
             for (String string : gameProfile.getProperties().keySet()) {
                 NbtList nbtList = new NbtList();
 
-                for (Property property : gameProfile.getProperties().get(string)) {
+                for (com.mojang.authlib.properties.Property property : gameProfile.getProperties().get(string)) {
                     NbtCompound nbtCompound3 = new NbtCompound();
                     nbtCompound3.putString("Value", property.getValue());
                     if (property.hasSignature()) {
@@ -167,6 +175,46 @@ public final class NbtUtils {
         nbtCompound.putInt("X", blockPos.getX());
         nbtCompound.putInt("Y", blockPos.getY());
         nbtCompound.putInt("Z", blockPos.getZ());
+        return nbtCompound;
+    }
+
+    public static BlockState readBlockState(NbtCompound nbtCompound) {
+        if (!nbtCompound.contains("Name", 8)) {
+            return Blocks.AIR.defaultState();
+        }
+
+        Block block = Block.REGISTRY.get(new Identifier(nbtCompound.getString("Name")));
+        BlockState blockState = block.defaultState();
+        if (nbtCompound.contains("Properties", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("Properties");
+            StateDefinition stateDefinition = block.stateDefinition();
+
+            for (String string : nbtCompound2.getKeys()) {
+                Property property = stateDefinition.getProperty(string);
+                if (property != null) {
+                    Optional<Comparable<?>> optional = (Optional<Comparable<?>>)property.getValue(nbtCompound2.getString(string));
+                    blockState = blockState.set(property, optional.get());
+                }
+            }
+        }
+
+        return blockState;
+    }
+
+    public static NbtCompound writeBlockState(NbtCompound nbtCompound, BlockState blockState) {
+        nbtCompound.putString("Name", Block.REGISTRY.getKey(blockState.getBlock()).toString());
+        if (!blockState.values().isEmpty()) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+
+            for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
+                Property property = entry.getKey();
+                Comparable comparable = entry.getValue();
+                nbtCompound2.putString(property.getName(), property.getName(comparable));
+            }
+
+            nbtCompound.put("Properties", nbtCompound2);
+        }
+
         return nbtCompound;
     }
 }

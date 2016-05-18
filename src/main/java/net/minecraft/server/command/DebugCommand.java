@@ -13,6 +13,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.profiler.Profiler;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -42,7 +43,7 @@ public class DebugCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.debug.usage");
         }
 
-        if (strings[0].equals("start")) {
+        if ("start".equals(strings[0])) {
             if (strings.length != 1) {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
@@ -52,7 +53,7 @@ public class DebugCommand extends AbstractCommand {
             this.startMillis = MinecraftServer.getTimeMillis();
             this.startTicks = minecraftServer.getTicks();
         } else {
-            if (!strings[0].equals("stop")) {
+            if (!"stop".equals(strings[0])) {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
 
@@ -77,13 +78,14 @@ public class DebugCommand extends AbstractCommand {
     private void stop(long l, int i, MinecraftServer minecraftServer) {
         File file = new File(minecraftServer.getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt");
         file.getParentFile().mkdirs();
+        FileWriter fileWriter = null;
 
         try {
-            FileWriter fileWriter = new FileWriter(file);
+            fileWriter = new FileWriter(file);
             fileWriter.write(this.buildReport(l, i, minecraftServer));
-            fileWriter.close();
         } catch (Throwable throwable) {
-            LOGGER.error("Could not save profiler results to " + file, throwable);
+            IOUtils.closeQuietly(fileWriter);
+            LOGGER.error("Could not save profiler results to {}", file, throwable);
         }
     }
 
@@ -123,7 +125,7 @@ public class DebugCommand extends AbstractCommand {
                     .append("%/")
                     .append(String.format("%.2f", result.percentageOfTotal))
                     .append("%\n");
-                if (!result.location.equals("unspecified")) {
+                if (!"unspecified".equals(result.location)) {
                     try {
                         this.addResults(i + 1, string + "." + result.location, stringBuilder, minecraftServer);
                     } catch (Exception exception) {

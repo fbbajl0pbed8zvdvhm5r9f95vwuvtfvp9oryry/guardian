@@ -29,7 +29,9 @@ public class ItemParticle extends Particle {
     protected ItemParticle(World world, double d, double e, double f, Item item, int i) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
         this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(item, i));
-        this.red = this.green = this.blue = 1.0F;
+        this.red = 1.0F;
+        this.green = 1.0F;
+        this.blue = 1.0F;
         this.gravity = Blocks.SNOW.gravity;
         this.size /= 2.0F;
     }

@@ -27,11 +27,12 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher {
-    private Map<Class<? extends BlockEntity>, BlockEntityRenderer<? extends BlockEntity>> renderers = Maps.newHashMap();
+    private final Map<Class<? extends BlockEntity>, BlockEntityRenderer<? extends BlockEntity>> renderers = Maps.newHashMap();
     public static BlockEntityRenderDispatcher INSTANCE = new BlockEntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double offsetX;
@@ -42,6 +43,7 @@ public class BlockEntityRenderDispatcher {
     public Entity camera;
     public float cameraYaw;
     public float cameraPitch;
+    public HitResult crosshairTarget;
     public double cameraX;
     public double cameraY;
     public double cameraZ;
@@ -80,7 +82,7 @@ public class BlockEntityRenderDispatcher {
         return blockEntity == null ? null : this.getRenderer((Class<? extends BlockEntity>)blockEntity.getClass());
     }
 
-    public void prepare(World world, TextureManager textureManager, TextRenderer textRenderer, Entity entity, float f) {
+    public void prepare(World world, TextureManager textureManager, TextRenderer textRenderer, Entity entity, HitResult hitResult, float f) {
         if (this.world != world) {
             this.setWorld(world);
         }
@@ -88,6 +90,7 @@ public class BlockEntityRenderDispatcher {
         this.textureManager = textureManager;
         this.camera = entity;
         this.textRenderer = textRenderer;
+        this.crosshairTarget = hitResult;
         this.cameraYaw = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
         this.cameraPitch = entity.lastPitch + (entity.pitch - entity.lastPitch) * f;
         this.cameraX = entity.prevX + (entity.x - entity.prevX) * f;

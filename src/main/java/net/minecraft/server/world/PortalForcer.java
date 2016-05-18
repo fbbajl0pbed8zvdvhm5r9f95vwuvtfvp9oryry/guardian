@@ -41,9 +41,9 @@ public class PortalForcer {
             for (int n = -2; n <= 2; n++) {
                 for (int o = -2; o <= 2; o++) {
                     for (int p = -1; p < 3; p++) {
-                        int q = i + o * l + n * m;
+                        int q = i + o * 1 + n * 0;
                         int r = j + p;
-                        int s = k + o * m - n * l;
+                        int s = k + o * 0 - n * 1;
                         boolean bl = p < 0;
                         this.world.setBlockState(new BlockPos(q, r, s), bl ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
                     }
@@ -51,7 +51,9 @@ public class PortalForcer {
             }
 
             entity.setPositionAndAngles(i, j, k, entity.yaw, 0.0F);
-            entity.velocityX = entity.velocityY = entity.velocityZ = 0.0;
+            entity.velocityX = 0.0;
+            entity.velocityY = 0.0;
+            entity.velocityZ = 0.0;
         }
     }
 
@@ -79,7 +81,10 @@ public class PortalForcer {
                     while (blockPos3.getY() >= 0) {
                         BlockPos blockPos4 = blockPos3.down();
                         if (this.world.getBlockState(blockPos3).getBlock() == Blocks.NETHER_PORTAL) {
-                            while (this.world.getBlockState(blockPos4 = blockPos3.down()).getBlock() == Blocks.NETHER_PORTAL) {
+                            for (blockPos4 = blockPos3.down();
+                                this.world.getBlockState(blockPos4).getBlock() == Blocks.NETHER_PORTAL;
+                                blockPos4 = blockPos3.down()
+                            ) {
                                 blockPos3 = blockPos4;
                             }
 
@@ -102,20 +107,19 @@ public class PortalForcer {
             }
 
             double g = blockPos.getX() + 0.5;
-            double h = blockPos.getY() + 0.5;
-            double o = blockPos.getZ() + 0.5;
+            double h = blockPos.getZ() + 0.5;
             BlockPattern.Match match = Blocks.NETHER_PORTAL.findPortalShape(this.world, blockPos);
             boolean bl2 = match.getForward().clockwiseY().getAxisDirection() == Direction.AxisDirection.NEGATIVE;
-            double p = match.getForward().getAxis() == Direction.Axis.X ? match.getTopLeftFront().getZ() : match.getTopLeftFront().getX();
-            h = match.getTopLeftFront().getY() + 1 - entity.getLastPortalOffset().y * match.getHeight();
+            double o = match.getForward().getAxis() == Direction.Axis.X ? match.getTopLeftFront().getZ() : match.getTopLeftFront().getX();
+            double p = match.getTopLeftFront().getY() + 1 - entity.getLastPortalOffset().y * match.getHeight();
             if (bl2) {
-                p++;
+                o++;
             }
 
             if (match.getForward().getAxis() == Direction.Axis.X) {
-                o = p + (1.0 - entity.getLastPortalOffset().x) * match.getWidth() * match.getForward().clockwiseY().getAxisDirection().getOffset();
+                h = o + (1.0 - entity.getLastPortalOffset().x) * match.getWidth() * match.getForward().clockwiseY().getAxisDirection().getOffset();
             } else {
-                g = p + (1.0 - entity.getLastPortalOffset().x) * match.getWidth() * match.getForward().clockwiseY().getAxisDirection().getOffset();
+                g = o + (1.0 - entity.getLastPortalOffset().x) * match.getWidth() * match.getForward().clockwiseY().getAxisDirection().getOffset();
             }
 
             float q = 0.0F;
@@ -142,9 +146,9 @@ public class PortalForcer {
             entity.velocityZ = u * s + v * r;
             entity.yaw = f - entity.getLastPortalFacing().getOpposite().getIdHorizontal() * 90 + match.getForward().getIdHorizontal() * 90;
             if (entity instanceof ServerPlayerEntity) {
-                ((ServerPlayerEntity)entity).networkHandler.teleport(g, h, o, entity.yaw, entity.pitch);
+                ((ServerPlayerEntity)entity).networkHandler.teleport(g, p, h, entity.yaw, entity.pitch);
             } else {
-                entity.setPositionAndAngles(g, h, o, entity.yaw, entity.pitch);
+                entity.setPositionAndAngles(g, p, h, entity.yaw, entity.pitch);
             }
 
             return true;
@@ -166,10 +170,10 @@ public class PortalForcer {
         int q = this.random.nextInt(4);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int r = j - i; r <= j + i; r++) {
+        for (int r = j - 16; r <= j + 16; r++) {
             double e = r + 0.5 - entity.x;
 
-            for (int s = l - i; s <= l + i; s++) {
+            for (int s = l - 16; s <= l + 16; s++) {
                 double f = s + 0.5 - entity.z;
 
                 label296:
@@ -217,10 +221,10 @@ public class PortalForcer {
         }
 
         if (d < 0.0) {
-            for (int db = j - i; db <= j + i; db++) {
+            for (int db = j - 16; db <= j + 16; db++) {
                 double eb = db + 0.5 - entity.x;
 
-                for (int fb = l - i; fb <= l + i; fb++) {
+                for (int fb = l - 16; fb <= l + 16; fb++) {
                     double gb = fb + 0.5 - entity.z;
 
                     label233:
@@ -290,7 +294,7 @@ public class PortalForcer {
             }
         }
 
-        BlockState blockState = Blocks.NETHER_PORTAL.defaultState().set(PortalBlock.AXIS, wb != 0 ? Direction.Axis.X : Direction.Axis.Z);
+        BlockState blockState = Blocks.NETHER_PORTAL.defaultState().set(PortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
 
         for (int ec = 0; ec < 4; ec++) {
             for (int fc = 0; fc < 4; fc++) {

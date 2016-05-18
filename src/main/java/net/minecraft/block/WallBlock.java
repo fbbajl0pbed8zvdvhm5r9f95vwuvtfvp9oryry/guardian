@@ -199,7 +199,7 @@ public class WallBlock extends Block {
         private static final WallBlock.Variant[] BY_ID = new WallBlock.Variant[values().length];
         private final int id;
         private final String key;
-        private String name;
+        private final String name;
 
         Variant(int i, String string, String string2) {
             this.id = i;

@@ -17,10 +17,10 @@ import net.minecraft.server.dedicated.DedicatedServerAccess;
 @Environment(EnvType.SERVER)
 public class RconServer extends RconBase {
     private int port;
-    private int serverPort;
+    private final int serverPort;
     private String serverIp;
     private ServerSocket listener;
-    private String password;
+    private final String password;
     private Map<SocketAddress, RconClient> clients;
 
     public RconServer(DedicatedServerAccess dedicatedServerAccess) {

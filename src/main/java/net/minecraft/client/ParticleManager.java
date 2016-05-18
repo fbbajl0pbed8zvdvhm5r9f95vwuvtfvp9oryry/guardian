@@ -26,6 +26,7 @@ import net.minecraft.client.entity.particle.EmotionParticle;
 import net.minecraft.client.entity.particle.EnchantingParticle;
 import net.minecraft.client.entity.particle.EndRodParticle;
 import net.minecraft.client.entity.particle.ExplosionParticle;
+import net.minecraft.client.entity.particle.FallingDustParticle;
 import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.client.entity.particle.FlameParticle;
 import net.minecraft.client.entity.particle.FootstepParticle;
@@ -127,6 +128,7 @@ public class ParticleManager {
         this.register(ParticleType.FOOTSTEP.getId(), new FootstepParticle.Factory());
         this.register(ParticleType.CLOUD.getId(), new CloudParticle.Factory());
         this.register(ParticleType.REDSTONE.getId(), new RedstoneParticle.Factory());
+        this.register(ParticleType.FALLING_DUST.getId(), new FallingDustParticle.Factory());
         this.register(ParticleType.SNOWBALL.getId(), new ItemParticle.SnowballFactory());
         this.register(ParticleType.SNOW_SHOVEL.getId(), new SnowShovelParticle.Factory());
         this.register(ParticleType.SLIME.getId(), new ItemParticle.SlimeBallFactory());
@@ -264,6 +266,7 @@ public class ParticleManager {
         Particle.lerpCameraX = entity.prevX + (entity.x - entity.prevX) * f;
         Particle.lerpCameraY = entity.prevY + (entity.y - entity.prevY) * f;
         Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
+        Particle.cameraPos = entity.getRotationVec(f);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.alphaFunc(516, 0.003921569F);
@@ -368,12 +371,12 @@ public class ParticleManager {
             blockState = blockState.resolveVirtualProperties(this.world, blockPos);
             int i = 4;
 
-            for (int j = 0; j < i; j++) {
-                for (int k = 0; k < i; k++) {
-                    for (int l = 0; l < i; l++) {
-                        double d = blockPos.getX() + (j + 0.5) / i;
-                        double e = blockPos.getY() + (k + 0.5) / i;
-                        double f = blockPos.getZ() + (l + 0.5) / i;
+            for (int j = 0; j < 4; j++) {
+                for (int k = 0; k < 4; k++) {
+                    for (int l = 0; l < 4; l++) {
+                        double d = blockPos.getX() + (j + 0.5) / 4.0;
+                        double e = blockPos.getY() + (k + 0.5) / 4.0;
+                        double f = blockPos.getZ() + (l + 0.5) / 4.0;
                         this.add(
                             new BlockParticle(this.world, d, e, f, d - blockPos.getX() - 0.5, e - blockPos.getY() - 0.5, f - blockPos.getZ() - 0.5, blockState)
                                 .init(blockPos)
@@ -392,31 +395,31 @@ public class ParticleManager {
             int k = blockPos.getZ();
             float f = 0.1F;
             Box box = blockState.getShape(this.world, blockPos);
-            double d = i + this.random.nextDouble() * (box.maxX - box.minX - f * 2.0F) + f + box.minX;
-            double e = j + this.random.nextDouble() * (box.maxY - box.minY - f * 2.0F) + f + box.minY;
-            double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - f * 2.0F) + f + box.minZ;
+            double d = i + this.random.nextDouble() * (box.maxX - box.minX - 0.2F) + 0.1F + box.minX;
+            double e = j + this.random.nextDouble() * (box.maxY - box.minY - 0.2F) + 0.1F + box.minY;
+            double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - 0.2F) + 0.1F + box.minZ;
             if (direction == Direction.DOWN) {
-                e = j + box.minY - f;
+                e = j + box.minY - 0.1F;
             }
 
             if (direction == Direction.UP) {
-                e = j + box.maxY + f;
+                e = j + box.maxY + 0.1F;
             }
 
             if (direction == Direction.NORTH) {
-                g = k + box.minZ - f;
+                g = k + box.minZ - 0.1F;
             }
 
             if (direction == Direction.SOUTH) {
-                g = k + box.maxZ + f;
+                g = k + box.maxZ + 0.1F;
             }
 
             if (direction == Direction.WEST) {
-                d = i + box.minX - f;
+                d = i + box.minX - 0.1F;
             }
 
             if (direction == Direction.EAST) {
-                d = i + box.maxX + f;
+                d = i + box.maxX + 0.1F;
             }
 
             this.add(new BlockParticle(this.world, d, e, g, 0.0, 0.0, 0.0, blockState).init(blockPos).multiplyVelocity(0.2F).multiplySize(0.6F));

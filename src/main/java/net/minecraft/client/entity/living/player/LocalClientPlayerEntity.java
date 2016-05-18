@@ -1,13 +1,17 @@
 package net.minecraft.client.entity.living.player;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.CommandBlockMinecartScreen;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
+import net.minecraft.client.gui.screen.StructureBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.AnvilScreen;
 import net.minecraft.client.gui.screen.inventory.menu.BeaconScreen;
@@ -64,6 +68,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.Trader;
@@ -99,6 +105,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean usingItem;
     private InteractionHand activeHand;
     private boolean rowing;
+    private boolean autoJumpEnabled = true;
+    private int ticksToNextAutojump;
 
     public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
         super(world, clientPlayNetworkHandler.getProfile());
@@ -219,6 +227,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             }
 
             this.sentOnGround = this.onGround;
+            this.autoJumpEnabled = this.minecraft.options.autoJump;
         }
     }
 
@@ -283,7 +292,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 this.setHealth(this.getHealth());
                 this.invulnerableTimer = this.invulnerableTicks;
                 this.applyDamage(DamageSource.GENERIC, g);
-                this.damagedTimer = this.damagedTime = 10;
+                this.damagedTime = 10;
+                this.damagedTimer = this.damagedTime;
             }
         } else {
             this.setHealth(f);
@@ -382,19 +392,19 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
             float k = 0.1F;
             if (i == 0) {
-                this.velocityX = -k;
+                this.velocityX = -0.1F;
             }
 
             if (i == 1) {
-                this.velocityX = k;
+                this.velocityX = 0.1F;
             }
 
             if (i == 4) {
-                this.velocityZ = -k;
+                this.velocityZ = -0.1F;
             }
 
             if (i == 5) {
-                this.velocityZ = k;
+                this.velocityZ = 0.1F;
             }
         }
 
@@ -507,16 +517,17 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void openCommandBlockMinecartMenu(CommandExecutor commandExecutor) {
-        if (this.canUseCommand(2, "")) {
-            this.minecraft.openScreen(new CommandBlockMinecartScreen(commandExecutor));
-        }
+        this.minecraft.openScreen(new CommandBlockMinecartScreen(commandExecutor));
     }
 
     @Override
     public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
-        if (this.canUseCommand(2, "")) {
-            this.minecraft.openScreen(new CommandBlockScreen(commandBlockBlockEntity));
-        }
+        this.minecraft.openScreen(new CommandBlockScreen(commandBlockBlockEntity));
+    }
+
+    @Override
+    public void openStructureBlockMenu(StructureBlockEntity structureBlockEntity) {
+        this.minecraft.openScreen(new StructureBlockScreen(structureBlockEntity));
     }
 
     @Override
@@ -648,12 +659,18 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.sneaking;
         float f = 0.8F;
-        boolean bl3 = this.input.movementForward >= f;
+        boolean bl3 = this.input.movementForward >= 0.8F;
         this.input.tick();
         if (this.isUsingItem() && !this.isRiding()) {
             this.input.movementSideways *= 0.2F;
             this.input.movementForward *= 0.2F;
             this.doubleTapSprintTime = 0;
+        }
+
+        if (this.ticksToNextAutojump > 0) {
+            this.ticksToNextAutojump--;
+            this.pressedJumpTwiceTimer = 0;
+            this.input.jumping = true;
         }
 
         Box box = this.getShape();
@@ -665,7 +682,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if (this.onGround
             && !bl2
             && !bl3
-            && this.input.movementForward >= f
+            && this.input.movementForward >= 0.8F
             && !this.isSprinting()
             && bl4
             && !this.isUsingItem()
@@ -678,7 +695,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (!this.isSprinting()
-            && this.input.movementForward >= f
+            && this.input.movementForward >= 0.8F
             && bl4
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)
@@ -686,7 +703,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.setSprinting(true);
         }
 
-        if (this.isSprinting() && (this.input.movementForward < f || this.collidingHorizontally || !bl4)) {
+        if (this.isSprinting() && (this.input.movementForward < 0.8F || this.collidingHorizontally || !bl4)) {
             this.setSprinting(false);
         }
 
@@ -786,6 +803,113 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         return super.removeEffect(statusEffect);
+    }
+
+    @Override
+    public void move(double d, double e, double f) {
+        double g = this.x;
+        double h = this.z;
+        super.move(d, e, f);
+        this.autoJump((float)(this.x - g), (float)(this.z - h));
+    }
+
+    public boolean isAutoJumpEnabled() {
+        return this.autoJumpEnabled;
+    }
+
+    protected void autoJump(float f, float g) {
+        if (this.isAutoJumpEnabled()) {
+            if (this.ticksToNextAutojump <= 0 && this.onGround && !this.isSneaking() && !this.isRiding()) {
+                Vec2f vec2f = this.input.getMovement();
+                if (vec2f.x != 0.0F || vec2f.y != 0.0F) {
+                    Vec3d vec3d = new Vec3d(this.x, this.getShape().minY, this.z);
+                    Vec3d vec3d2 = new Vec3d(this.x + f, this.getShape().minY, this.z + g);
+                    Vec3d vec3d3 = new Vec3d(f, 0.0, g);
+                    float h = this.getSpeed();
+                    float i = (float)vec3d3.squaredDistanceToOrigin();
+                    if (i <= 0.001F) {
+                        float j = h * vec2f.x;
+                        float k = h * vec2f.y;
+                        float l = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+                        float m = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
+                        vec3d3 = new Vec3d(j * m, vec3d3.y, k * m + j * l);
+                        i = (float)vec3d3.squaredDistanceToOrigin();
+                        if (i <= 0.001F) {
+                            return;
+                        }
+                    }
+
+                    float n = (float)MathHelper.fastInvSqrt(i);
+                    Vec3d vec3d4 = vec3d3.scale(n);
+                    Vec3d vec3d5 = this.getRotation3d();
+                    float o = (float)(vec3d5.x * vec3d4.x + vec3d5.z * vec3d4.z);
+                    if (!(o < -0.15F)) {
+                        BlockPos blockPos = new BlockPos(this.x, this.getShape().maxY, this.z);
+                        BlockState blockState = this.world.getBlockState(blockPos);
+                        if (blockState.getCollisionShape(this.world, blockPos) == null) {
+                            blockPos = blockPos.up();
+                            BlockState blockState2 = this.world.getBlockState(blockPos);
+                            if (blockState2.getCollisionShape(this.world, blockPos) == null) {
+                                float p = 7.0F;
+                                float q = Math.max(h * 7.0F, 1.0F / n);
+                                Vec3d vec3d6 = vec3d;
+                                Vec3d vec3d7 = vec3d2.add(vec3d4.scale(q));
+                                float r = this.width;
+                                float s = this.height;
+                                Box box = new Box(vec3d6, vec3d7.add(0.0, s, 0.0)).grown(r, 0.0, r);
+                                vec3d6 = vec3d6.add(0.0, 0.51F, 0.0);
+                                vec3d7 = vec3d7.add(0.0, 0.51F, 0.0);
+                                Vec3d vec3d8 = vec3d4.cross(new Vec3d(0.0, 1.0, 0.0));
+                                Vec3d vec3d9 = vec3d8.scale(r * 0.5F);
+                                Vec3d vec3d10 = vec3d6.subtract(vec3d9);
+                                Vec3d vec3d11 = vec3d7.subtract(vec3d9);
+                                Vec3d vec3d12 = vec3d6.add(vec3d9);
+                                Vec3d vec3d13 = vec3d7.add(vec3d9);
+                                List<Box> list = this.world.getCollisions(this, box);
+                                if (!list.isEmpty()) {
+                                }
+
+                                float t = Float.MIN_VALUE;
+
+                                for (Box box2 : list) {
+                                    if (box2.insersects(vec3d10, vec3d11) || box2.insersects(vec3d12, vec3d13)) {
+                                        t = (float)box2.maxY;
+                                        Vec3d vec3d14 = box2.center();
+                                        BlockPos blockPos2 = new BlockPos(vec3d14);
+                                        BlockPos blockPos3 = blockPos2.up();
+                                        BlockState blockState3 = this.world.getBlockState(blockPos3);
+                                        Box box3;
+                                        if ((box3 = blockState3.getCollisionShape(this.world, blockPos3)) != null) {
+                                            t = (float)box3.maxY;
+                                            if (t - this.getShape().minY > 1.2F) {
+                                                return;
+                                            }
+                                        }
+
+                                        BlockPos blockPos4 = blockPos2.up(2);
+                                        BlockState blockState4 = this.world.getBlockState(blockPos4);
+                                        if ((box3 = blockState4.getCollisionShape(this.world, blockPos3)) != null) {
+                                            t = (float)box3.maxY;
+                                            if (t - this.getShape().minY > 1.2F) {
+                                                return;
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+
+                                if (t != Float.MIN_VALUE) {
+                                    float u = (float)(t - this.getShape().minY);
+                                    if (!(u <= 0.5F) && !(u > 1.2)) {
+                                        this.ticksToNextAutojump = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -37,7 +37,7 @@ public class EffectCommand extends AbstractCommand {
         }
 
         LivingEntity livingEntity = parseEntity(minecraftServer, commandSource, strings[0], LivingEntity.class);
-        if (strings[1].equals("clear")) {
+        if ("clear".equals(strings[1])) {
             if (livingEntity.getStatusEffects().isEmpty()) {
                 throw new CommandException("commands.effect.failure.notActive.all", livingEntity.getName());
             }

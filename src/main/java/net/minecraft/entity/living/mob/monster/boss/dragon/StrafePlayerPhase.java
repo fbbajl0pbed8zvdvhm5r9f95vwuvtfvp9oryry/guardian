@@ -46,7 +46,7 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
             }
 
             double k = 64.0;
-            if (this.attackTarget.squaredDistanceTo(this.dragon) < k * k) {
+            if (this.attackTarget.squaredDistanceTo(this.dragon) < 4096.0) {
                 if (this.dragon.canSee(this.attackTarget)) {
                     this.fireballCount++;
                     Vec3d vec3d = new Vec3d(this.attackTarget.x - this.dragon.x, 0.0, this.attackTarget.z - this.dragon.z).normalize();
@@ -60,9 +60,9 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
                     if (this.fireballCount >= 5 && m >= 0.0F && m < 10.0F) {
                         double n = 1.0;
                         Vec3d vec3d3 = this.dragon.getRotationVec(1.0F);
-                        double o = this.dragon.head.x - vec3d3.x * n;
+                        double o = this.dragon.head.x - vec3d3.x * 1.0;
                         double p = this.dragon.head.y + this.dragon.head.height / 2.0F + 0.5;
-                        double q = this.dragon.head.z - vec3d3.z * n;
+                        double q = this.dragon.head.z - vec3d3.z * 1.0;
                         double r = this.attackTarget.x - o;
                         double s = this.attackTarget.y + this.attackTarget.height / 2.0F - (p + this.dragon.head.height / 2.0F);
                         double t = this.attackTarget.z - q;

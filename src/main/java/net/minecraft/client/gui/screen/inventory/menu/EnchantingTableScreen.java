@@ -28,8 +28,8 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     private static final Identifier BOOK_LOCATION = new Identifier("textures/entity/enchanting_table_book.png");
     private static final EnchantingTableBookModel BOOK_MODEL = new EnchantingTableBookModel();
     private final PlayerInventory playerInventory;
-    private Random random = new Random();
-    private EnchantingTableMenu menu;
+    private final Random random = new Random();
+    private final EnchantingTableMenu menu;
     public int ticksOpen;
     public float nextPageAngle;
     public float pageAngle;
@@ -99,9 +99,9 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.loadIdentity();
         Lighting.turnOn();
         GlStateManager.translatef(0.0F, 3.3F, -16.0F);
-        GlStateManager.scalef(g, g, g);
+        GlStateManager.scalef(1.0F, 1.0F, 1.0F);
         float h = 5.0F;
-        GlStateManager.scalef(h, h, h);
+        GlStateManager.scalef(5.0F, 5.0F, 5.0F);
         GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BOOK_LOCATION);
         GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
@@ -197,11 +197,11 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             int o = l + 1;
             if (this.isMouseInRegion(60, 14 + 19 * l, 108, 17, i, j) && m > 0 && n >= 0 && enchantment != null) {
                 List<String> list = Lists.newArrayList();
-                list.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", enchantment.getName(n)));
+                list.add("" + Formatting.WHITE + Formatting.ITALIC + I18n.translate("container.enchant.clue", enchantment.getName(n)));
                 if (!bl) {
                     list.add("");
                     if (this.minecraft.player.xpLevel < m) {
-                        list.add(Formatting.RED.toString() + "Level Requirement: " + this.menu.enchantingCosts[l]);
+                        list.add(Formatting.RED + "Level Requirement: " + this.menu.enchantingCosts[l]);
                     } else {
                         String string;
                         if (o == 1) {
@@ -211,14 +211,14 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
                         }
 
                         Formatting formatting = k >= o ? Formatting.GRAY : Formatting.RED;
-                        list.add(formatting.toString() + "" + string);
+                        list.add(formatting + "" + string);
                         if (o == 1) {
                             string = I18n.translate("container.enchant.level.one");
                         } else {
                             string = I18n.translate("container.enchant.level.many", o);
                         }
 
-                        list.add(Formatting.GRAY.toString() + "" + string);
+                        list.add(Formatting.GRAY + "" + string);
                     }
                 }
 
@@ -258,7 +258,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         this.nextTurningSpeed = MathHelper.clamp(this.nextTurningSpeed, 0.0F, 1.0F);
         float f = (this.approximatePageAngle - this.nextPageAngle) * 0.4F;
         float g = 0.2F;
-        f = MathHelper.clamp(f, -g, g);
+        f = MathHelper.clamp(f, -0.2F, 0.2F);
         this.pageRotationSpeed = this.pageRotationSpeed + (f - this.pageRotationSpeed) * 0.9F;
         this.nextPageAngle = this.nextPageAngle + this.pageRotationSpeed;
     }

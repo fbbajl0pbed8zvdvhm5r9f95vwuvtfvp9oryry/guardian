@@ -35,7 +35,7 @@ public class WaterPathNavigation extends PathNavigation {
             this.path.advance();
         }
 
-        for (int j = Math.min(this.path.getCurrentIndex() + i, this.path.length() - 1); j > this.path.getCurrentIndex(); j--) {
+        for (int j = Math.min(this.path.getCurrentIndex() + 6, this.path.length() - 1); j > this.path.getCurrentIndex(); j--) {
             Vec3d vec3d2 = this.path.getPos(this.mob, j);
             if (!(vec3d2.squaredDistanceTo(vec3d) > 36.0) && this.canMoveDirectly(vec3d, vec3d2, 0, 0, 0)) {
                 this.path.setCurrentIndex(j);

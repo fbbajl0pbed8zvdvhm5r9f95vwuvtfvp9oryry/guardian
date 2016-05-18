@@ -189,7 +189,7 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     static class AttackGoal extends Goal {
-        private BlazeEntity blaze;
+        private final BlazeEntity blaze;
         private int step;
         private int ticks;
 

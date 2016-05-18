@@ -7,7 +7,7 @@ import net.minecraft.world.village.Village;
 import net.minecraft.world.village.VillageDoor;
 
 public class RestrictOpenDoorGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     private VillageDoor door;
 
     public RestrictOpenDoorGoal(PathFinderMobEntity pathFinderMobEntity) {

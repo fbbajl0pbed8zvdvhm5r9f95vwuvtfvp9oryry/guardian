@@ -22,12 +22,15 @@ public class CloudParticle extends Particle {
         this.velocityX += g;
         this.velocityY += h;
         this.velocityZ += i;
-        this.red = this.green = this.blue = 1.0F - (float)(Math.random() * 0.3F);
+        float k = 1.0F - (float)(Math.random() * 0.3F);
+        this.red = k;
+        this.green = k;
+        this.blue = k;
         this.size *= 0.75F;
-        this.size *= j;
+        this.size *= 2.5F;
         this.baseScale = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.3));
-        this.lifetime = (int)(this.lifetime * j);
+        this.lifetime = (int)(this.lifetime * 2.5F);
     }
 
     @Override

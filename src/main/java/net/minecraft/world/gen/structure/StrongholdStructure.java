@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class StrongholdStructure extends StructureFeature {
-    private List<Biome> validBiomes;
+    private final List<Biome> validBiomes;
     private boolean positionsFound;
     private ChunkPos[] positions = new ChunkPos[128];
     private double distance = 32.0;

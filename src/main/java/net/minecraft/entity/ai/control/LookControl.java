@@ -6,7 +6,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class LookControl {
-    private MobEntity mob;
+    private final MobEntity mob;
     private float yaw;
     private float pitch;
     private boolean active;

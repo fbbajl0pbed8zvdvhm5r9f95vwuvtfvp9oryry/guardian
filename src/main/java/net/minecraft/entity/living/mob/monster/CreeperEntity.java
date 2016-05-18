@@ -40,7 +40,7 @@ public class CreeperEntity extends MonsterEntity {
     private int fuse;
     private int fuseTime = 30;
     private int explosionRadius = 3;
-    private int mobHeadDropCount = 0;
+    private int mobHeadDropCount;
 
     public CreeperEntity(World world) {
         super(world);

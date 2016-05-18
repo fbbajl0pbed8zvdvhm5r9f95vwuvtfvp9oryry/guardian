@@ -6,10 +6,10 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EnchantingParticle extends Particle {
-    private float baseScale;
-    private double startX;
-    private double startY;
-    private double startZ;
+    private final float baseScale;
+    private final double startX;
+    private final double startY;
+    private final double startZ;
 
     protected EnchantingParticle(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, g, h, i);
@@ -19,14 +19,18 @@ public class EnchantingParticle extends Particle {
         this.startX = d;
         this.startY = e;
         this.startZ = f;
-        this.x = this.lastX = d + g;
-        this.y = this.lastY = e + h;
-        this.z = this.lastZ = f + i;
+        this.lastX = d + g;
+        this.lastY = e + h;
+        this.lastZ = f + i;
+        this.x = this.lastX;
+        this.y = this.lastY;
+        this.z = this.lastZ;
         float j = this.random.nextFloat() * 0.6F + 0.4F;
-        this.baseScale = this.size = this.random.nextFloat() * 0.5F + 0.2F;
-        this.red = this.green = this.blue = 1.0F * j;
-        this.green *= 0.9F;
-        this.red *= 0.9F;
+        this.size = this.random.nextFloat() * 0.5F + 0.2F;
+        this.baseScale = this.size;
+        this.red = 0.9F * j;
+        this.green = 0.9F * j;
+        this.blue = j;
         this.lifetime = (int)(Math.random() * 10.0) + 30;
         this.setTextureCoordinates((int)(Math.random() * 26.0 + 1.0 + 224.0));
     }

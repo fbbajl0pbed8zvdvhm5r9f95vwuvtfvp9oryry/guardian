@@ -349,6 +349,7 @@ public class CraftingManager {
             new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock.Variant.STONE.getId())
         );
         this.registerShaped(new ItemStack(Blocks.END_ROD, 4), "/", "#", '/', Items.BLAZE_ROD, '#', Items.CHORUS_FRUIT_POPPED);
+        this.registerShaped(new ItemStack(Blocks.BONE_BLOCK, 1), "XXX", "XXX", "XXX", 'X', new ItemStack(Items.DYE, 1, DyeColor.WHITE.getMetadata()));
         Collections.sort(this.recipes, new Comparator<Recipe>() {
             public int compare(Recipe recipe, Recipe recipe2) {
                 if (recipe instanceof ShapelessRecipe && recipe2 instanceof ShapedRecipe) {
@@ -372,8 +373,7 @@ public class CraftingManager {
         if (objects[i] instanceof String[]) {
             String[] strings = (String[])objects[i++];
 
-            for (int l = 0; l < strings.length; l++) {
-                String string2 = strings[l];
+            for (String string2 : strings) {
                 k++;
                 j = string2.length();
                 string = string + string2;
@@ -406,12 +406,12 @@ public class CraftingManager {
 
         ItemStack[] itemStacks = new ItemStack[j * k];
 
-        for (int m = 0; m < j * k; m++) {
-            char c = string.charAt(m);
+        for (int n = 0; n < j * k; n++) {
+            char c = string.charAt(n);
             if (map.containsKey(c)) {
-                itemStacks[m] = map.get(c).copy();
+                itemStacks[n] = map.get(c).copy();
             } else {
-                itemStacks[m] = null;
+                itemStacks[n] = null;
             }
         }
 

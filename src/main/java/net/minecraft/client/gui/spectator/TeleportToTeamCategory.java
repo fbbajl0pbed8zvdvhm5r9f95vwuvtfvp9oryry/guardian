@@ -84,12 +84,12 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
                 }
             }
 
-            if (!this.players.isEmpty()) {
+            if (this.players.isEmpty()) {
+                this.textures = DefaultSkinUtils.getDefaultSkin();
+            } else {
                 String string2 = this.players.get(new Random().nextInt(this.players.size())).getProfile().getName();
                 this.textures = ClientPlayerEntity.getSkinTextureLocation(string2);
                 ClientPlayerEntity.loadSkinTexture(this.textures, string2);
-            } else {
-                this.textures = DefaultSkinUtils.getDefaultSkin();
             }
         }
 

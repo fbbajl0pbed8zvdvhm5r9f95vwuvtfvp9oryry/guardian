@@ -5,11 +5,11 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class WanderAroundGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     private double targetX;
     private double targetY;
     private double targetZ;
-    private double speed;
+    private final double speed;
     private int interval;
     private boolean shouldUpdateGoal;
 

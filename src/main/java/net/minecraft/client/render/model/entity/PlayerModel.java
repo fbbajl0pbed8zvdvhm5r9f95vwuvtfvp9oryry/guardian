@@ -14,9 +14,9 @@ public class PlayerModel extends HumanoidModel {
     public ModelPart leftPants;
     public ModelPart rightPants;
     public ModelPart jacket;
-    private ModelPart cape;
-    private ModelPart ears;
-    private boolean thinArms;
+    private final ModelPart cape;
+    private final ModelPart ears;
+    private final boolean thinArms;
 
     public PlayerModel(float f, boolean bl) {
         super(f, 0.0F, 64, 64);
@@ -71,7 +71,7 @@ public class PlayerModel extends HumanoidModel {
         GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
-            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
             this.leftPants.render(k);
             this.rightPants.render(k);

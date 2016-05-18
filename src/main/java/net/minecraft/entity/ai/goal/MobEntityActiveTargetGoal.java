@@ -15,11 +15,11 @@ import org.apache.logging.log4j.Logger;
 
 public class MobEntityActiveTargetGoal extends Goal {
     private static final Logger LOGGER = LogManager.getLogger();
-    private MobEntity mob;
+    private final MobEntity mob;
     private final Predicate<LivingEntity> targetFilter;
     private final ActiveTargetGoal.EntityDistanceComparator entityDistanceComparator;
     private LivingEntity target;
-    private Class<? extends LivingEntity> targetType;
+    private final Class<? extends LivingEntity> targetType;
 
     public MobEntityActiveTargetGoal(MobEntity mobEntity, Class<? extends LivingEntity> class_) {
         this.mob = mobEntity;

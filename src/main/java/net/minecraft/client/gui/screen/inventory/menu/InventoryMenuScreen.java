@@ -84,7 +84,7 @@ public abstract class InventoryMenuScreen extends Screen {
         this.hoveredSlot = null;
         int m = 240;
         int n = 240;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, m, n);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int o = 0; o < this.menu.slots.size(); o++) {
@@ -124,7 +124,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 }
             }
 
-            this.drawItem(itemStack, i - k - r, j - l - s, string);
+            this.drawItem(itemStack, i - k - 8, j - l - s, string);
         }
 
         if (this.touchDropReturningItem != null) {

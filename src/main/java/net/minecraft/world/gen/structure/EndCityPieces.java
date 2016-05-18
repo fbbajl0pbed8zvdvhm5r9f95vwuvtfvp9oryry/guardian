@@ -39,23 +39,27 @@ public class EndCityPieces {
             }
 
             BlockRotation blockRotation = endCityPiece.settings.getRotation();
-            EndCityPieces.EndCityPiece endCityPiece2;
-            list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece, blockPos, "base_floor", blockRotation, true));
+            EndCityPieces.EndCityPiece endCityPiece2 = EndCityPieces.add(
+                list, EndCityPieces.createPiece(endCityPiece, blockPos, "base_floor", blockRotation, true)
+            );
             int j = random.nextInt(3);
             if (j == 0) {
-                list.add(EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "base_roof", blockRotation, true));
+                endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "base_roof", blockRotation, true));
             } else if (j == 1) {
-                EndCityPieces.EndCityPiece var9;
-                list.add(var9 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false));
-                list.add(endCityPiece2 = EndCityPieces.createPiece(var9, new BlockPos(-1, 8, -1), "second_roof", blockRotation, false));
+                endCityPiece2 = EndCityPieces.add(
+                    list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
+                );
+                endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 8, -1), "second_roof", blockRotation, false));
                 EndCityPieces.addChildren(EndCityPieces.TOWER_GENERATOR, i + 1, endCityPiece2, null, list, random);
             } else if (j == 2) {
-                EndCityPieces.EndCityPiece var11;
-                list.add(var11 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false));
-                list.add(endCityPiece2 = EndCityPieces.createPiece(var11, new BlockPos(-1, 4, -1), "third_floor_c", blockRotation, false));
-                EndCityPieces.EndCityPiece var13;
-                list.add(var13 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
-                EndCityPieces.addChildren(EndCityPieces.TOWER_GENERATOR, i + 1, var13, null, list, random);
+                endCityPiece2 = EndCityPieces.add(
+                    list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
+                );
+                endCityPiece2 = EndCityPieces.add(
+                    list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "third_floor_c", blockRotation, false)
+                );
+                endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
+                EndCityPieces.addChildren(EndCityPieces.TOWER_GENERATOR, i + 1, endCityPiece2, null, list, random);
             }
 
             return true;
@@ -76,18 +80,16 @@ public class EndCityPieces {
         public boolean generate(int i, EndCityPieces.EndCityPiece endCityPiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             BlockRotation blockRotation = endCityPiece.settings.getRotation();
             EndCityPieces.EndCityPiece endCityPiece2 = endCityPiece;
-            EndCityPieces.EndCityPiece var13;
-            list.add(
-                var13 = EndCityPieces.createPiece(
-                    endCityPiece2, new BlockPos(3 + random.nextInt(2), -3, 3 + random.nextInt(2)), "tower_base", blockRotation, true
-                )
+            endCityPiece2 = EndCityPieces.add(
+                list,
+                EndCityPieces.createPiece(endCityPiece2, new BlockPos(3 + random.nextInt(2), -3, 3 + random.nextInt(2)), "tower_base", blockRotation, true)
             );
-            list.add(endCityPiece2 = EndCityPieces.createPiece(var13, new BlockPos(0, 7, 0), "tower_piece", blockRotation, true));
+            endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, 7, 0), "tower_piece", blockRotation, true));
             EndCityPieces.EndCityPiece endCityPiece3 = random.nextInt(3) == 0 ? endCityPiece2 : null;
             int j = 1 + random.nextInt(3);
 
             for (int k = 0; k < j; k++) {
-                list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, 4, 0), "tower_piece", blockRotation, true));
+                endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, 4, 0), "tower_piece", blockRotation, true));
                 if (k < j - 1 && random.nextBoolean()) {
                     endCityPiece3 = endCityPiece2;
                 }
@@ -96,21 +98,20 @@ public class EndCityPieces {
             if (endCityPiece3 != null) {
                 for (Pair<BlockRotation, BlockPos> pair : EndCityPieces.TOWER_BRIDGES) {
                     if (random.nextBoolean()) {
-                        EndCityPieces.EndCityPiece endCityPiece4;
-                        list.add(
-                            endCityPiece4 = EndCityPieces.createPiece(endCityPiece3, pair.getRight(), "bridge_end", blockRotation.apply(pair.getLeft()), true)
+                        EndCityPieces.EndCityPiece endCityPiece4 = EndCityPieces.add(
+                            list, EndCityPieces.createPiece(endCityPiece3, pair.getRight(), "bridge_end", blockRotation.apply(pair.getLeft()), true)
                         );
                         EndCityPieces.addChildren(EndCityPieces.TOWER_BRIDGE_GENERATOR, i + 1, endCityPiece4, null, list, random);
                     }
                 }
 
-                list.add(EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true));
+                endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true));
             } else {
                 if (i != 7) {
                     return EndCityPieces.addChildren(EndCityPieces.FAT_TOWER_GENERATOR, i + 1, endCityPiece2, null, list, random);
                 }
 
-                list.add(EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true));
+                endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true));
             }
 
             return true;
@@ -128,20 +129,27 @@ public class EndCityPieces {
         public boolean generate(int i, EndCityPieces.EndCityPiece endCityPiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             BlockRotation blockRotation = endCityPiece.settings.getRotation();
             int j = random.nextInt(4) + 1;
-            EndCityPieces.EndCityPiece endCityPiece2;
-            list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece, new BlockPos(0, 0, -4), "bridge_piece", blockRotation, true));
+            EndCityPieces.EndCityPiece endCityPiece2 = EndCityPieces.add(
+                list, EndCityPieces.createPiece(endCityPiece, new BlockPos(0, 0, -4), "bridge_piece", blockRotation, true)
+            );
             endCityPiece2.generationDepth = -1;
             int k = 0;
 
             for (int l = 0; l < j; l++) {
                 if (random.nextBoolean()) {
-                    list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, k, -4), "bridge_piece", blockRotation, true));
+                    endCityPiece2 = EndCityPieces.add(
+                        list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, k, -4), "bridge_piece", blockRotation, true)
+                    );
                     k = 0;
                 } else {
                     if (random.nextBoolean()) {
-                        list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, k, -4), "bridge_steep_stairs", blockRotation, true));
+                        endCityPiece2 = EndCityPieces.add(
+                            list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, k, -4), "bridge_steep_stairs", blockRotation, true)
+                        );
                     } else {
-                        list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, k, -8), "bridge_gentle_stairs", blockRotation, true));
+                        endCityPiece2 = EndCityPieces.add(
+                            list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, k, -8), "bridge_gentle_stairs", blockRotation, true)
+                        );
                     }
 
                     k = 4;
@@ -149,7 +157,8 @@ public class EndCityPieces {
             }
 
             if (!this.hasShip && random.nextInt(10 - i) == 0) {
-                list.add(
+                EndCityPieces.add(
+                    list,
                     EndCityPieces.createPiece(endCityPiece2, new BlockPos(-8 + random.nextInt(8), k, -70 + random.nextInt(10)), "ship", blockRotation, true)
                 );
                 this.hasShip = true;
@@ -157,11 +166,10 @@ public class EndCityPieces {
                 return false;
             }
 
-            EndCityPieces.EndCityPiece var11;
-            list.add(
-                var11 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(4, k, 0), "bridge_end", blockRotation.apply(BlockRotation.CLOCKWISE_180), true)
+            endCityPiece2 = EndCityPieces.add(
+                list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(4, k, 0), "bridge_end", blockRotation.apply(BlockRotation.CLOCKWISE_180), true)
             );
-            var11.generationDepth = -1;
+            endCityPiece2.generationDepth = -1;
             return true;
         }
     };
@@ -179,24 +187,27 @@ public class EndCityPieces {
         @Override
         public boolean generate(int i, EndCityPieces.EndCityPiece endCityPiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             BlockRotation blockRotation = endCityPiece.settings.getRotation();
-            EndCityPieces.EndCityPiece endCityPiece2;
-            list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece, new BlockPos(-3, 4, -3), "fat_tower_base", blockRotation, true));
-            EndCityPieces.EndCityPiece var12;
-            list.add(var12 = EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, 4, 0), "fat_tower_middle", blockRotation, true));
+            EndCityPieces.EndCityPiece endCityPiece2 = EndCityPieces.add(
+                list, EndCityPieces.createPiece(endCityPiece, new BlockPos(-3, 4, -3), "fat_tower_base", blockRotation, true)
+            );
+            endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, 4, 0), "fat_tower_middle", blockRotation, true));
 
             for (int j = 0; j < 2 && random.nextInt(3) != 0; j++) {
-                list.add(var12 = EndCityPieces.createPiece(var12, new BlockPos(0, 8, 0), "fat_tower_middle", blockRotation, true));
+                endCityPiece2 = EndCityPieces.add(
+                    list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(0, 8, 0), "fat_tower_middle", blockRotation, true)
+                );
 
                 for (Pair<BlockRotation, BlockPos> pair : EndCityPieces.FAT_TOWER_BRIDGES) {
                     if (random.nextBoolean()) {
-                        EndCityPieces.EndCityPiece endCityPiece3;
-                        list.add(endCityPiece3 = EndCityPieces.createPiece(var12, pair.getRight(), "bridge_end", blockRotation.apply(pair.getLeft()), true));
+                        EndCityPieces.EndCityPiece endCityPiece3 = EndCityPieces.add(
+                            list, EndCityPieces.createPiece(endCityPiece2, pair.getRight(), "bridge_end", blockRotation.apply(pair.getLeft()), true)
+                        );
                         EndCityPieces.addChildren(EndCityPieces.TOWER_BRIDGE_GENERATOR, i + 1, endCityPiece3, null, list, random);
                     }
                 }
             }
 
-            list.add(EndCityPieces.createPiece(var12, new BlockPos(-2, 8, -2), "fat_tower_top", blockRotation, true));
+            endCityPiece2 = EndCityPieces.add(list, EndCityPieces.createPiece(endCityPiece2, new BlockPos(-2, 8, -2), "fat_tower_top", blockRotation, true));
             return true;
         }
     };
@@ -219,14 +230,16 @@ public class EndCityPieces {
         HOUSE_TOWER_GENERATOR.init();
         TOWER_BRIDGE_GENERATOR.init();
         TOWER_GENERATOR.init();
-        EndCityPieces.EndCityPiece endCityPiece = new EndCityPieces.EndCityPiece("base_floor", blockPos, blockRotation, true);
+        EndCityPieces.EndCityPiece endCityPiece = add(list, new EndCityPieces.EndCityPiece("base_floor", blockPos, blockRotation, true));
+        endCityPiece = add(list, createPiece(endCityPiece, new BlockPos(-1, 0, -1), "second_floor", blockRotation, false));
+        endCityPiece = add(list, createPiece(endCityPiece, new BlockPos(-1, 4, -1), "third_floor", blockRotation, false));
+        endCityPiece = add(list, createPiece(endCityPiece, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
+        addChildren(TOWER_GENERATOR, 1, endCityPiece, null, list, random);
+    }
+
+    private static EndCityPieces.EndCityPiece add(List<StructurePiece> list, EndCityPieces.EndCityPiece endCityPiece) {
         list.add(endCityPiece);
-        EndCityPieces.EndCityPiece endCityPiece2;
-        list.add(endCityPiece2 = createPiece(endCityPiece, new BlockPos(-1, 0, -1), "second_floor", blockRotation, false));
-        EndCityPieces.EndCityPiece var6;
-        list.add(var6 = createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "third_floor", blockRotation, false));
-        list.add(endCityPiece2 = createPiece(var6, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
-        addChildren(TOWER_GENERATOR, 1, endCityPiece2, null, list, random);
+        return endCityPiece;
     }
 
     private static boolean addChildren(
@@ -281,7 +294,7 @@ public class EndCityPieces {
         }
 
         private void load(BlockPos blockPos) {
-            StructureTemplate structureTemplate = EndCityPieces.STRUCTURE_MANAGER.getStructure(null, new Identifier("endcity/" + this.name));
+            StructureTemplate structureTemplate = EndCityPieces.STRUCTURE_MANAGER.getOrCreate(null, new Identifier("endcity/" + this.name));
             StructurePlaceSettings structurePlaceSettings;
             if (this.overwrite) {
                 structurePlaceSettings = EndCityPieces.OVERWRITE.copy().setRotation(this.rotation);

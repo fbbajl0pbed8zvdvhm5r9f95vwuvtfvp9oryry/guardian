@@ -12,8 +12,8 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class MenuInventory extends SimpleInventory implements LockableMenuProvider {
-    private String type;
-    private Map<Integer, Integer> data = Maps.newHashMap();
+    private final String type;
+    private final Map<Integer, Integer> data = Maps.newHashMap();
 
     public MenuInventory(String string, Text text, int i) {
         super(text, i);

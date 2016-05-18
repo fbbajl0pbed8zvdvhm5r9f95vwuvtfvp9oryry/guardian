@@ -35,14 +35,13 @@ public class QuartzBlock extends Block {
                 case X:
                     return this.defaultState().set(VARIANT, QuartzBlock.Variant.LINES_X);
                 case Y:
-                default:
                     return this.defaultState().set(VARIANT, QuartzBlock.Variant.LINES_Y);
             }
-        } else {
-            return i == QuartzBlock.Variant.CHISELED.getId()
-                ? this.defaultState().set(VARIANT, QuartzBlock.Variant.CHISELED)
-                : this.defaultState().set(VARIANT, QuartzBlock.Variant.DEFAULT);
         }
+
+        return i == QuartzBlock.Variant.CHISELED.getId()
+            ? this.defaultState().set(VARIANT, QuartzBlock.Variant.CHISELED)
+            : this.defaultState().set(VARIANT, QuartzBlock.Variant.DEFAULT);
     }
 
     @Override

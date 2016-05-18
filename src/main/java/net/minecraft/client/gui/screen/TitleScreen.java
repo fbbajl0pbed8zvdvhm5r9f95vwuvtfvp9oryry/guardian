@@ -47,12 +47,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     private static final AtomicInteger mcoAvailabilityCheckerCount = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
-    private float ticks;
+    private final float ticks;
     private String splashText;
     private ButtonWidget buttonResetDemo;
     private int time;
     private DynamicTexture defualtBackgroundImage;
-    private boolean realmsEnabled = true;
+    private final boolean realmsEnabled = true;
     private final Object threadedLock = new Object();
     private String outdatedGpuWarning;
     private String warningInfo;
@@ -81,7 +81,6 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     public TitleScreen() {
         this.warningInfo = MORE_INFO;
-        this.realmsNotificationScreenCreated = false;
         this.splashText = "missingno";
         Resource resource = null;
 
@@ -189,12 +188,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     private void initWidgetsNormal(int i, int j) {
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, i, I18n.translate("menu.singleplayer")));
         this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")));
-        this.buttons.add(this.realmsButton = new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")));
+        this.realmsButton = this.addButton(new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")));
     }
 
     private void initWidgetsDemo(int i, int j) {
         this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, i, I18n.translate("menu.playdemo")));
-        this.buttons.add(this.buttonResetDemo = new ButtonWidget(12, this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")));
+        this.buttonResetDemo = this.addButton(new ButtonWidget(12, this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")));
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         WorldData worldData = worldStorageSource.getData("Demo_World");
         if (worldData == null) {
@@ -303,12 +302,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         );
         int k = 8;
 
-        for (int l = 0; l < k * k; l++) {
+        for (int l = 0; l < 64; l++) {
             GlStateManager.pushMatrix();
-            float g = ((float)(l % k) / k - 0.5F) / 64.0F;
-            float h = ((float)(l / k) / k - 0.5F) / 64.0F;
+            float g = (l % 8 / 8.0F - 0.5F) / 64.0F;
+            float h = (l / 8 / 8.0F - 0.5F) / 64.0F;
             float m = 0.0F;
-            GlStateManager.translatef(g, h, m);
+            GlStateManager.translatef(g, h, 0.0F);
             GlStateManager.rotatef(MathHelper.sin((this.time + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(-(this.time + f) * 0.1F, 0.0F, 1.0F, 0.0F);
 
@@ -380,11 +379,11 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.disableAlphaTest();
         int i = 3;
 
-        for (int j = 0; j < i; j++) {
+        for (int j = 0; j < 3; j++) {
             float g = 1.0F / (j + 1);
             int k = this.width;
             int l = this.height;
-            float h = (j - i / 2) / 256.0F;
+            float h = (j - 1) / 256.0F;
             bufferBuilder.vertex(k, l, this.drawOffset).texture(0.0F + h, 1.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
             bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(1.0F + h, 1.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
             bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(1.0F + h, 0.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
@@ -409,7 +408,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         this.drawBackgroundImage(f);
         this.minecraft.getRenderTarget().bindWrite(true);
         GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
-        float g = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
+        float g = 120.0F / (this.width > this.height ? this.width : this.height);
         float h = this.height * g / 256.0F;
         float k = this.width * g / 256.0F;
         int l = this.width;
@@ -429,24 +428,22 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.disableAlphaTest();
         this.drawBackground(i, j, f);
         GlStateManager.enableAlphaTest();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
         int k = 274;
-        int l = this.width / 2 - k / 2;
+        int l = this.width / 2 - 137;
         int m = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
-            this.drawTexture(l + 0, m + 0, 0, 0, 99, 44);
-            this.drawTexture(l + 99, m + 0, 129, 0, 27, 44);
-            this.drawTexture(l + 99 + 26, m + 0, 126, 0, 3, 44);
-            this.drawTexture(l + 99 + 26 + 3, m + 0, 99, 0, 26, 44);
-            this.drawTexture(l + 155, m + 0, 0, 45, 155, 44);
+            this.drawTexture(l + 0, 30, 0, 0, 99, 44);
+            this.drawTexture(l + 99, 30, 129, 0, 27, 44);
+            this.drawTexture(l + 99 + 26, 30, 126, 0, 3, 44);
+            this.drawTexture(l + 99 + 26 + 3, 30, 99, 0, 26, 44);
+            this.drawTexture(l + 155, 30, 0, 45, 155, 44);
         } else {
-            this.drawTexture(l + 0, m + 0, 0, 0, 155, 44);
-            this.drawTexture(l + 155, m + 0, 0, 45, 155, 44);
+            this.drawTexture(l + 0, 30, 0, 0, 155, 44);
+            this.drawTexture(l + 155, 30, 0, 45, 155, 44);
         }
 
         GlStateManager.pushMatrix();
@@ -457,7 +454,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.9.4";
+        String string = "Minecraft 16w20a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -466,7 +463,13 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
         this.drawString(this.textRenderer, string, 2, this.height - 10, -1);
         String string2 = "Copyright Mojang AB. Do not distribute!";
-        this.drawString(this.textRenderer, string2, this.width - this.textRenderer.getWidth(string2) - 2, this.height - 10, -1);
+        this.drawString(
+            this.textRenderer,
+            "Copyright Mojang AB. Do not distribute!",
+            this.width - this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!") - 2,
+            this.height - 10,
+            -1
+        );
         if (this.outdatedGpuWarning != null && !this.outdatedGpuWarning.isEmpty()) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);

@@ -81,7 +81,7 @@ public class HttpTexture extends SimpleTexture {
                         this.setImage(this.processor.process(this.image));
                     }
                 } catch (IOException iOException) {
-                    LOGGER.error("Couldn't load skin " + this.fle, iOException);
+                    LOGGER.error("Couldn't load skin {}", this.fle, iOException);
                     this.download();
                 }
             } else {

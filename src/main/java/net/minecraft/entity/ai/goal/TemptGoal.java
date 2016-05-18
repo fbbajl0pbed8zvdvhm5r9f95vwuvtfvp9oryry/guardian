@@ -10,8 +10,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
-    private PathFinderMobEntity mob;
-    private double speed;
+    private final PathFinderMobEntity mob;
+    private final double speed;
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -20,8 +20,8 @@ public class TemptGoal extends Goal {
     private PlayerEntity player;
     private int delay;
     private boolean active;
-    private Set<Item> temptingItems;
-    private boolean scaredByMovement;
+    private final Set<Item> temptingItems;
+    private final boolean scaredByMovement;
 
     public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, Item item, boolean bl) {
         this(pathFinderMobEntity, d, bl, Sets.newHashSet(item));

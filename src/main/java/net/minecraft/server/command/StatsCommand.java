@@ -41,10 +41,10 @@ public class StatsCommand extends AbstractCommand {
         }
 
         boolean bl;
-        if (strings[0].equals("entity")) {
+        if ("entity".equals(strings[0])) {
             bl = false;
         } else {
-            if (!strings[0].equals("block")) {
+            if (!"block".equals(strings[0])) {
                 throw new IncorrectUsageException("commands.stats.usage");
             }
 
@@ -144,17 +144,17 @@ public class StatsCommand extends AbstractCommand {
             return suggestMatching(strings, "entity", "block");
         }
 
-        if (strings.length == 2 && strings[0].equals("entity")) {
+        if (strings.length == 2 && "entity".equals(strings[0])) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         }
 
-        if (strings.length >= 2 && strings.length <= 4 && strings[0].equals("block")) {
+        if (strings.length >= 2 && strings.length <= 4 && "block".equals(strings[0])) {
             return suggestCoordinate(strings, 1, blockPos);
         }
 
-        if ((strings.length != 3 || !strings[0].equals("entity")) && (strings.length != 5 || !strings[0].equals("block"))) {
-            if ((strings.length != 4 || !strings[0].equals("entity")) && (strings.length != 6 || !strings[0].equals("block"))) {
-                return (strings.length != 6 || !strings[0].equals("entity")) && (strings.length != 8 || !strings[0].equals("block"))
+        if ((strings.length != 3 || !"entity".equals(strings[0])) && (strings.length != 5 || !"block".equals(strings[0]))) {
+            if ((strings.length != 4 || !"entity".equals(strings[0])) && (strings.length != 6 || !"block".equals(strings[0]))) {
+                return (strings.length != 6 || !"entity".equals(strings[0])) && (strings.length != 8 || !"block".equals(strings[0]))
                     ? Collections.emptyList()
                     : suggestMatching(strings, this.getObjectives(minecraftServer));
             } else {
@@ -180,7 +180,7 @@ public class StatsCommand extends AbstractCommand {
 
     @Override
     public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return strings.length > 0 && strings[0].equals("entity") && i == 1;
+        return strings.length > 0 && "entity".equals(strings[0]) && i == 1;
     }
 }
 

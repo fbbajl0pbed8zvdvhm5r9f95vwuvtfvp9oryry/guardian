@@ -76,9 +76,6 @@ public class ArmorStandModel extends ArmorStandArmorModel {
             this.shoulderStick.rotationX = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getPitch();
             this.shoulderStick.rotationY = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getYaw();
             this.shoulderStick.rotationZ = (float) (Math.PI / 180.0) * armorStandEntity.getBodyRotation().getRoll();
-            float l = (armorStandEntity.getLeftLegRotation().getPitch() + armorStandEntity.getRightLegRotation().getPitch()) / 2.0F;
-            float m = (armorStandEntity.getLeftLegRotation().getYaw() + armorStandEntity.getRightLegRotation().getYaw()) / 2.0F;
-            float n = (armorStandEntity.getLeftLegRotation().getRoll() + armorStandEntity.getRightLegRotation().getRoll()) / 2.0F;
             this.basePlate.rotationX = 0.0F;
             this.basePlate.rotationY = (float) (Math.PI / 180.0) * -entity.yaw;
             this.basePlate.rotationZ = 0.0F;
@@ -91,7 +88,7 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
-            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
             this.rightBodyStick.render(k);
             this.leftBodyStick.render(k);

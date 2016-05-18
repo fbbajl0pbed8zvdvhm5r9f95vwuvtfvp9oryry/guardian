@@ -40,9 +40,9 @@ public final class NaturalSpawner {
                 int k = MathHelper.floor(playerEntity.z / 16.0);
                 int l = 8;
 
-                for (int m = -l; m <= l; m++) {
-                    for (int n = -l; n <= l; n++) {
-                        boolean bl4 = m == -l || m == l || n == -l || n == l;
+                for (int m = -8; m <= 8; m++) {
+                    for (int n = -8; n <= 8; n++) {
+                        boolean bl4 = m == -8 || m == 8 || n == -8 || n == 8;
                         ChunkPos chunkPos = new ChunkPos(m + j, n + k);
                         if (!this.mobSpawningChunks.contains(chunkPos)) {
                             i++;
@@ -88,9 +88,9 @@ public final class NaturalSpawner {
                                 int cb = MathHelper.ceil(Math.random() * 4.0);
 
                                 for (int db = 0; db < cb; db++) {
-                                    y += serverWorld.random.nextInt(bb) - serverWorld.random.nextInt(bb);
+                                    y += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
                                     z += serverWorld.random.nextInt(1) - serverWorld.random.nextInt(1);
-                                    ab += serverWorld.random.nextInt(bb) - serverWorld.random.nextInt(bb);
+                                    ab += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
                                     mutable.set(y, z, ab);
                                     float f = y + 0.5F;
                                     float g = ab + 0.5F;
@@ -141,7 +141,7 @@ public final class NaturalSpawner {
         return o;
     }
 
-    protected static BlockPos getRandomPosInChunk(World world, int i, int j) {
+    private static BlockPos getRandomPosInChunk(World world, int i, int j) {
         WorldChunk worldChunk = world.getChunkAt(i, j);
         int k = i * 16 + world.random.nextInt(16);
         int l = j * 16 + world.random.nextInt(16);

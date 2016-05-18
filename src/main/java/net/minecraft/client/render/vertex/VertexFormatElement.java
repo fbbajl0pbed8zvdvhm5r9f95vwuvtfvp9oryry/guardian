@@ -10,15 +10,15 @@ public class VertexFormatElement {
     private static final Logger LOGGER = LogManager.getLogger();
     private final VertexFormatElement.Type type;
     private final VertexFormatElement.Usage usage;
-    private int index;
-    private int count;
+    private final int index;
+    private final int count;
 
     public VertexFormatElement(int i, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int j) {
-        if (!this.supportsUsage(i, usage)) {
+        if (this.supportsUsage(i, usage)) {
+            this.usage = usage;
+        } else {
             LOGGER.warn("Multiple vertex elements of the same type other than UVs are not supported. Forcing type to UV.");
             this.usage = VertexFormatElement.Usage.UV;
-        } else {
-            this.usage = usage;
         }
 
         this.type = type;

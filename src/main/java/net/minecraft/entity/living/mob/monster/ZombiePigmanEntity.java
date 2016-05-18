@@ -194,7 +194,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         super.initialize(localDifficulty, entityData);
-        this.m_85365071();
+        this.setType(ZombieType.NORMAL);
         return entityData;
     }
 

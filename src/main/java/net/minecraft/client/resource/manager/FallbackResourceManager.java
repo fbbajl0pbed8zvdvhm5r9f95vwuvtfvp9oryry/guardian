@@ -105,13 +105,13 @@ public class FallbackResourceManager implements ResourceManager {
     static class WrappedResource extends InputStream {
         private final InputStream resource;
         private final String resourceLeakWarning;
-        private boolean closed = false;
+        private boolean closed;
 
         public WrappedResource(InputStream inputStream, Identifier identifier, String string) {
             this.resource = inputStream;
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             new Exception().printStackTrace(new PrintStream(byteArrayOutputStream));
-            this.resourceLeakWarning = "Leaked resource: '" + identifier + "' loaded from pack: '" + string + "'\n" + byteArrayOutputStream.toString();
+            this.resourceLeakWarning = "Leaked resource: '" + identifier + "' loaded from pack: '" + string + "'\n" + byteArrayOutputStream;
         }
 
         @Override

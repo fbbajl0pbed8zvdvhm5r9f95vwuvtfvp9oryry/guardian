@@ -34,7 +34,7 @@ public enum HorseType {
     private final SoundEvent hurt;
     private final SoundEvent ambient;
     private final SoundEvent death;
-    private Identifier loot;
+    private final Identifier loot;
 
     HorseType(String string, String string2, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3, Identifier identifier) {
         this.loot = identifier;

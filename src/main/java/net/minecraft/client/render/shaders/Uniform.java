@@ -50,9 +50,9 @@ public class Uniform {
 
     public static int getTypeFromString(String string) {
         int i = -1;
-        if (string.equals("int")) {
+        if ("int".equals(string)) {
             i = 0;
-        } else if (string.equals("float")) {
+        } else if ("float".equals(string)) {
             i = 4;
         } else if (string.startsWith("matrix")) {
             if (string.endsWith("2x2")) {
@@ -150,7 +150,7 @@ public class Uniform {
 
     public void set(float[] fs) {
         if (fs.length < this.count) {
-            LOGGER.warn("Uniform.set called with a too-small value array (expected " + this.count + ", got " + fs.length + "). Ignoring.");
+            LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.count, fs.length);
         } else {
             ((Buffer)this.floatValues).position(0);
             this.floatValues.put(fs);
@@ -214,7 +214,7 @@ public class Uniform {
             this.uploadAsFloat();
         } else {
             if (this.type > 10) {
-                LOGGER.warn("Uniform.upload called, but type value (" + this.type + ") is not " + "a valid type. Ignoring.");
+                LOGGER.warn("Uniform.upload called, but type value ({}) is not a valid type. Ignoring.", new Object[]{this.type});
                 return;
             }
 
@@ -237,7 +237,7 @@ public class Uniform {
                 GLX.uniform4(this.location, this.intValues);
                 break;
             default:
-                LOGGER.warn("Uniform.upload called, but count value (" + this.count + ") is " + " not in the range of 1 to 4. Ignoring.");
+                LOGGER.warn("Uniform.upload called, but count value ({}) is  not in the range of 1 to 4. Ignoring.", new Object[]{this.count});
         }
     }
 
@@ -256,7 +256,7 @@ public class Uniform {
                 GLX.uniform4(this.location, this.floatValues);
                 break;
             default:
-                LOGGER.warn("Uniform.upload called, but count value (" + this.count + ") is " + "not in the range of 1 to 4. Ignoring.");
+                LOGGER.warn("Uniform.upload called, but count value ({}) is not in the range of 1 to 4. Ignoring.", new Object[]{this.count});
         }
     }
 

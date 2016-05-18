@@ -3,7 +3,7 @@ package net.minecraft.world.gen.noise;
 import java.util.Random;
 
 public class ImprovedNoise extends Noise {
-    private int[] permutations = new int[512];
+    private final int[] permutations = new int[512];
     public double offsetX;
     public double offsetY;
     public double offsetZ;

@@ -12,12 +12,11 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -63,9 +62,9 @@ public class PortalBlock extends TransparentBlock {
             }
 
             if (i > 0 && !world.getBlockState(blockPos2.up()).isSolid()) {
-                Entity entity = SpawnEggItem.spawnEntity(
-                    world, Entities.getId(ZombiePigmanEntity.class), blockPos2.getX() + 0.5, blockPos2.getY() + 1.1, blockPos2.getZ() + 0.5
-                );
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putString("id", "PigZombie");
+                Entity entity = SpawnEggItem.spawnEntity(world, nbtCompound, blockPos2.getX() + 0.5, blockPos2.getY() + 1.1, blockPos2.getZ() + 0.5);
                 if (entity != null) {
                     entity.portalCooldown = entity.getPortalCooldown();
                 }
@@ -314,7 +313,7 @@ public class PortalBlock extends TransparentBlock {
         private final Direction.Axis axis;
         private final Direction right;
         private final Direction left;
-        private int foundPortalBlocks = 0;
+        private int foundPortalBlocks;
         private BlockPos bottomLeft;
         private int height;
         private int width;

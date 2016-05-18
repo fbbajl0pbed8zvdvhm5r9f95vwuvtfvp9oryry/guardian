@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class VertexBufferUploader extends BufferUploader {
-    private VertexBuffer buffer = null;
+    private VertexBuffer buffer;
 
     @Override
     public void end(BufferBuilder bufferBuilder) {

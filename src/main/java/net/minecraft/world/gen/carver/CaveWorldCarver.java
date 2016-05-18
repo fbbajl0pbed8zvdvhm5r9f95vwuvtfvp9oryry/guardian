@@ -3,7 +3,6 @@ package net.minecraft.world.gen.carver;
 import com.google.common.base.Objects;
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SandBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -157,15 +156,6 @@ public class CaveWorldCarver extends Generator {
                                                     blockStateStorage.set(mb, qb, ob, LAVA);
                                                 } else {
                                                     blockStateStorage.set(mb, qb, ob, AIR);
-                                                    if (blockState3.getBlock() == Blocks.SAND) {
-                                                        blockStateStorage.set(
-                                                            mb,
-                                                            qb + 1,
-                                                            ob,
-                                                            blockState3.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND ? RED_SANDSTONE : SANDSTONE
-                                                        );
-                                                    }
-
                                                     if (bl4 && blockStateStorage.get(mb, qb - 1, ob).getBlock() == Blocks.DIRT) {
                                                         mutable.set(mb + i * 16, 0, ob + j * 16);
                                                         blockStateStorage.set(

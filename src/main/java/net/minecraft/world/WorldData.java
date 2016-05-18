@@ -38,18 +38,18 @@ public class WorldData {
     private int rainTime;
     private boolean thundering;
     private int thunderTime;
-    private WorldSettings.GameMode defaultGameMode;
+    private GameMode defaultGameMode;
     private boolean allowStructures;
     private boolean hardcore;
     private boolean allowCommands;
     private boolean initialized;
     private Difficulty difficulty;
     private boolean difficultyLocked;
-    private double borderCenterX = 0.0;
-    private double borderCenterZ = 0.0;
+    private double borderCenterX;
+    private double borderCenterZ;
     private double borderSize = 6.0E7;
-    private long borderSizeLerpTime = 0L;
-    private double borderSizeLerpTarget = 0.0;
+    private long borderSizeLerpTime;
+    private double borderSizeLerpTarget;
     private double borderSafeZone = 5.0;
     private double borderDamagePerBlock = 0.2;
     private int borderWarningBlocks = 5;
@@ -88,7 +88,7 @@ public class WorldData {
             }
         }
 
-        this.defaultGameMode = WorldSettings.GameMode.byId(nbtCompound.getInt("GameType"));
+        this.defaultGameMode = GameMode.byId(nbtCompound.getInt("GameType"));
         if (nbtCompound.contains("MapFeatures", 99)) {
             this.allowStructures = nbtCompound.getBoolean("MapFeatures");
         } else {
@@ -124,7 +124,7 @@ public class WorldData {
         if (nbtCompound.contains("allowCommands", 99)) {
             this.allowCommands = nbtCompound.getBoolean("allowCommands");
         } else {
-            this.allowCommands = this.defaultGameMode == WorldSettings.GameMode.CREATIVE;
+            this.allowCommands = this.defaultGameMode == GameMode.CREATIVE;
         }
 
         if (nbtCompound.contains("Player", 10)) {
@@ -256,11 +256,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.9.4");
-        nbtCompound3.putInt("Id", 184);
-        nbtCompound3.putBoolean("Snapshot", false);
+        nbtCompound3.putString("Name", "16w20a");
+        nbtCompound3.putInt("Id", 501);
+        nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 184);
+        nbtCompound.putInt("DataVersion", 501);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -434,7 +434,7 @@ public class WorldData {
         this.rainTime = i;
     }
 
-    public WorldSettings.GameMode getDefaultGamemode() {
+    public GameMode getDefaultGameMode() {
         return this.defaultGameMode;
     }
 
@@ -446,7 +446,7 @@ public class WorldData {
         this.allowStructures = bl;
     }
 
-    public void setDefaultGameMode(WorldSettings.GameMode gameMode) {
+    public void setDefaultGameMode(GameMode gameMode) {
         this.defaultGameMode = gameMode;
     }
 

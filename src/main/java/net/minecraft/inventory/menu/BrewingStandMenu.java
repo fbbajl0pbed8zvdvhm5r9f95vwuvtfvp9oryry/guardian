@@ -16,7 +16,7 @@ import net.minecraft.potion.Potions;
 import net.minecraft.stat.achievement.Achievements;
 
 public class BrewingStandMenu extends InventoryMenu {
-    private Inventory inventory;
+    private final Inventory inventory;
     private final InventorySlot ingredientSlot;
     private int timer;
     private int fuel;
@@ -169,7 +169,7 @@ public class BrewingStandMenu extends InventoryMenu {
     }
 
     static class PotionSlot extends InventorySlot {
-        private PlayerEntity player;
+        private final PlayerEntity player;
 
         public PotionSlot(PlayerEntity playerEntity, Inventory inventory, int i, int j, int k) {
             super(inventory, i, j, k);

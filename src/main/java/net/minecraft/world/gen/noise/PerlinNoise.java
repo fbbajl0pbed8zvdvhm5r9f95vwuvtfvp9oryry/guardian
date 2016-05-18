@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.util.math.MathHelper;
 
 public class PerlinNoise extends Noise {
-    private ImprovedNoise[] noiseLevels;
-    private int levels;
+    private final ImprovedNoise[] noiseLevels;
+    private final int levels;
 
     public PerlinNoise(Random random, int i) {
         this.levels = i;

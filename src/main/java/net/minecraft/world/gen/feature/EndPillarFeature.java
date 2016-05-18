@@ -10,8 +10,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EndPillarFeature extends Feature {
-    private boolean crystalInvulnerable = false;
-    private EndPillarFeature.Instance instance = null;
+    private boolean crystalInvulnerable;
+    private EndPillarFeature.Instance instance;
     private BlockPos crystalBeamTarget;
 
     public void prime(EndPillarFeature.Instance instance) {

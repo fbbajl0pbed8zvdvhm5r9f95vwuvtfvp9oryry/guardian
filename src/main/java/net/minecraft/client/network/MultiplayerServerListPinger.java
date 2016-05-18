@@ -57,9 +57,9 @@ public class MultiplayerServerListPinger {
         serverListEntry.onlinePlayers = null;
         connection.setListener(
             new ClientQueryPacketHandler() {
-                private boolean success = false;
-                private boolean received = false;
-                private long statusReceivedTime = 0L;
+                private boolean success;
+                private boolean received;
+                private long statusReceivedTime;
 
                 @Override
                 public void handleServerStatus(ServerStatusS2CPacket serverStatusS2CPacket) {
@@ -146,7 +146,7 @@ public class MultiplayerServerListPinger {
                 @Override
                 public void onDisconnect(Text text) {
                     if (!this.success) {
-                        MultiplayerServerListPinger.LOGGER.error("Can't ping " + serverListEntry.ip + ": " + text.getString());
+                        MultiplayerServerListPinger.LOGGER.error("Can't ping {}: {}", serverListEntry.ip, text.getString());
                         serverListEntry.motd = Formatting.DARK_RED + "Can't connect to server.";
                         serverListEntry.status = "";
                         MultiplayerServerListPinger.this.ping(serverListEntry);
@@ -156,7 +156,7 @@ public class MultiplayerServerListPinger {
         );
 
         try {
-            connection.send(new HandshakeC2SPacket(110, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
+            connection.send(new HandshakeC2SPacket(201, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
             connection.send(new ServerStatusC2SPacket());
         } catch (Throwable throwable) {
             LOGGER.error(throwable);

@@ -7,7 +7,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class DispenserMenu extends InventoryMenu {
-    private Inventory inventory;
+    private final Inventory inventory;
 
     public DispenserMenu(Inventory inventory, Inventory inventory2) {
         this.inventory = inventory2;

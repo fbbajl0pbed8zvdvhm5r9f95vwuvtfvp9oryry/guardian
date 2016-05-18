@@ -339,7 +339,7 @@ public class Item {
         float n = l;
         float o = i * k;
         double p = 5.0;
-        Vec3d vec3d2 = vec3d.add(m * p, n * p, o * p);
+        Vec3d vec3d2 = vec3d.add(m * 5.0, n * 5.0, o * 5.0);
         return world.rayTrace(vec3d, vec3d2, bl, !bl, false);
     }
 
@@ -626,6 +626,12 @@ public class Item {
         );
         register(Blocks.REPEATING_COMMAND_BLOCK);
         register(Blocks.CHAIN_COMMAND_BLOCK);
+        register(Blocks.MAGMA);
+        register(Blocks.NETHER_WART_BLOCK);
+        register(Blocks.RED_NETHER_BRICK);
+        register(Blocks.BONE_BLOCK);
+        register(Blocks.STRUCTURE_VOID);
+        register(Blocks.STRUCTURE_BLOCK);
         register(256, "iron_shovel", new ShovelItem(Item.Tier.IRON).setKey("shovelIron"));
         register(257, "iron_pickaxe", new PickaxeItem(Item.Tier.IRON).setKey("pickaxeIron"));
         register(258, "iron_axe", new AxeItem(Item.Tier.IRON).setKey("hatchetIron"));

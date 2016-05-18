@@ -35,13 +35,13 @@ public class WhitelistCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.whitelist.usage");
         }
 
-        if (strings[0].equals("on")) {
+        if ("on".equals(strings[0])) {
             minecraftServer.getPlayerManager().setEnforceWhitelist(true);
             sendSuccess(commandSource, this, "commands.whitelist.enabled");
-        } else if (strings[0].equals("off")) {
+        } else if ("off".equals(strings[0])) {
             minecraftServer.getPlayerManager().setEnforceWhitelist(false);
             sendSuccess(commandSource, this, "commands.whitelist.disabled");
-        } else if (strings[0].equals("list")) {
+        } else if ("list".equals(strings[0])) {
             commandSource.sendMessage(
                 new TranslatableText(
                     "commands.whitelist.list",
@@ -51,7 +51,7 @@ public class WhitelistCommand extends AbstractCommand {
             );
             String[] strings2 = minecraftServer.getPlayerManager().getWhitelistNames();
             commandSource.sendMessage(new LiteralText(listArgs(strings2)));
-        } else if (strings[0].equals("add")) {
+        } else if ("add".equals(strings[0])) {
             if (strings.length < 2) {
                 throw new IncorrectUsageException("commands.whitelist.add.usage");
             }
@@ -63,7 +63,7 @@ public class WhitelistCommand extends AbstractCommand {
 
             minecraftServer.getPlayerManager().addToWhitelist(gameProfile);
             sendSuccess(commandSource, this, "commands.whitelist.add.success", strings[1]);
-        } else if (strings[0].equals("remove")) {
+        } else if ("remove".equals(strings[0])) {
             if (strings.length < 2) {
                 throw new IncorrectUsageException("commands.whitelist.remove.usage");
             }
@@ -75,7 +75,7 @@ public class WhitelistCommand extends AbstractCommand {
 
             minecraftServer.getPlayerManager().removeFromWhitelist(gameProfile2);
             sendSuccess(commandSource, this, "commands.whitelist.remove.success", strings[1]);
-        } else if (strings[0].equals("reload")) {
+        } else if ("reload".equals(strings[0])) {
             minecraftServer.getPlayerManager().reloadWhitelist();
             sendSuccess(commandSource, this, "commands.whitelist.reloaded");
         }
@@ -88,11 +88,11 @@ public class WhitelistCommand extends AbstractCommand {
         }
 
         if (strings.length == 2) {
-            if (strings[0].equals("remove")) {
+            if ("remove".equals(strings[0])) {
                 return suggestMatching(strings, minecraftServer.getPlayerManager().getWhitelistNames());
             }
 
-            if (strings[0].equals("add")) {
+            if ("add".equals(strings[0])) {
                 return suggestMatching(strings, minecraftServer.getGameProfileCache().getNames());
             }
         }

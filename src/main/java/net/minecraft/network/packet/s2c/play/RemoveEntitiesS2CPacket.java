@@ -30,8 +30,8 @@ public class RemoveEntitiesS2CPacket implements Packet<ClientPlayPacketHandler> 
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.ids.length);
 
-        for (int i = 0; i < this.ids.length; i++) {
-            packetByteBuf.writeVarInt(this.ids[i]);
+        for (int k : this.ids) {
+            packetByteBuf.writeVarInt(k);
         }
     }
 

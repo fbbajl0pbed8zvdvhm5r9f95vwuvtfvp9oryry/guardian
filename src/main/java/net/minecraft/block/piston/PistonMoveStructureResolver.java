@@ -36,12 +36,12 @@ public class PistonMoveStructureResolver {
         this.toBreak.clear();
         BlockState blockState = this.world.getBlockState(this.startPos);
         if (!PistonBaseBlock.canMoveBlock(blockState, this.world, this.startPos, this.moveDir, false)) {
-            if (blockState.getPistonMoveBehavior() != PistonMoveBehavior.DESTROY) {
+            if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
+                this.toBreak.add(this.startPos);
+                return true;
+            } else {
                 return false;
             }
-
-            this.toBreak.add(this.startPos);
-            return true;
         } else {
             if (!this.addColumn(this.startPos)) {
                 return false;

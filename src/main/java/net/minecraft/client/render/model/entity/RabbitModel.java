@@ -12,20 +12,19 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class RabbitModel extends Model {
-    ModelPart backLeftLeg;
-    ModelPart backRightLeg;
-    ModelPart leftHaunch;
-    ModelPart rightHaunch;
-    ModelPart body;
-    ModelPart frontLeftLeg;
-    ModelPart frontRightLeg;
-    ModelPart head;
-    ModelPart rightEar;
-    ModelPart leftEar;
-    ModelPart tail;
-    ModelPart nose;
-    private float jumpRotation = 0.0F;
-    private float f_49623721 = 0.0F;
+    private final ModelPart backLeftLeg;
+    private final ModelPart backRightLeg;
+    private final ModelPart leftHaunch;
+    private final ModelPart rightHaunch;
+    private final ModelPart body;
+    private final ModelPart frontLeftLeg;
+    private final ModelPart frontRightLeg;
+    private final ModelPart head;
+    private final ModelPart rightEar;
+    private final ModelPart leftEar;
+    private final ModelPart tail;
+    private final ModelPart nose;
+    private float jumpRotation;
 
     public RabbitModel() {
         this.setTexturePos("head.main", 0, 0);
@@ -106,7 +105,7 @@ public class RabbitModel extends Model {
         if (this.isBaby) {
             float l = 1.5F;
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.85F / l, 0.85F / l, 0.85F / l);
+            GlStateManager.scalef(0.56666666F, 0.56666666F, 0.56666666F);
             GlStateManager.translatef(0.0F, 22.0F * k, 2.0F * k);
             this.head.render(k);
             this.leftEar.render(k);
@@ -114,7 +113,7 @@ public class RabbitModel extends Model {
             this.nose.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.6F / l, 0.6F / l, 0.6F / l);
+            GlStateManager.scalef(0.4F, 0.4F, 0.4F);
             GlStateManager.translatef(0.0F, 36.0F * k, 0.0F);
             this.backLeftLeg.render(k);
             this.backRightLeg.render(k);
@@ -149,14 +148,21 @@ public class RabbitModel extends Model {
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         float l = h - entity.ticks;
         RabbitEntity rabbitEntity = (RabbitEntity)entity;
-        this.nose.rotationX = this.head.rotationX = this.rightEar.rotationX = this.leftEar.rotationX = j * (float) (Math.PI / 180.0);
-        this.nose.rotationY = this.head.rotationY = i * (float) (Math.PI / 180.0);
+        this.nose.rotationX = j * (float) (Math.PI / 180.0);
+        this.head.rotationX = j * (float) (Math.PI / 180.0);
+        this.rightEar.rotationX = j * (float) (Math.PI / 180.0);
+        this.leftEar.rotationX = j * (float) (Math.PI / 180.0);
+        this.nose.rotationY = i * (float) (Math.PI / 180.0);
+        this.head.rotationY = i * (float) (Math.PI / 180.0);
         this.rightEar.rotationY = this.nose.rotationY - (float) (Math.PI / 12);
         this.leftEar.rotationY = this.nose.rotationY + (float) (Math.PI / 12);
         this.jumpRotation = MathHelper.sin(rabbitEntity.getJumpCompletion(l) * (float) Math.PI);
-        this.leftHaunch.rotationX = this.rightHaunch.rotationX = (this.jumpRotation * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
-        this.backLeftLeg.rotationX = this.backRightLeg.rotationX = this.jumpRotation * 50.0F * (float) (Math.PI / 180.0);
-        this.frontLeftLeg.rotationX = this.frontRightLeg.rotationX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
+        this.leftHaunch.rotationX = (this.jumpRotation * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
+        this.rightHaunch.rotationX = (this.jumpRotation * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
+        this.backLeftLeg.rotationX = this.jumpRotation * 50.0F * (float) (Math.PI / 180.0);
+        this.backRightLeg.rotationX = this.jumpRotation * 50.0F * (float) (Math.PI / 180.0);
+        this.frontLeftLeg.rotationX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
+        this.frontRightLeg.rotationX = (this.jumpRotation * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
     }
 
     @Override

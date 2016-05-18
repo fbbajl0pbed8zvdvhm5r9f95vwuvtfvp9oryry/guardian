@@ -39,7 +39,7 @@ public class SimpleTexture extends AbstractTexture {
                         bl2 = textureMetadata.isClamped();
                     }
                 } catch (RuntimeException runtimeException) {
-                    LOGGER.warn("Failed reading metadata of: " + this.location, runtimeException);
+                    LOGGER.warn("Failed reading metadata of: {}", this.location, runtimeException);
                 }
             }
 

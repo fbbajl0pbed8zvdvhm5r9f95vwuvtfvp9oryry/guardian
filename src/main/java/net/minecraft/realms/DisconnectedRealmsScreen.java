@@ -7,8 +7,8 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedRealmsScreen extends RealmsScreen {
-    private String title;
-    private Text rawMessage;
+    private final String title;
+    private final Text rawMessage;
     private List<String> message;
     private final RealmsScreen parent;
     private int messageHeight;

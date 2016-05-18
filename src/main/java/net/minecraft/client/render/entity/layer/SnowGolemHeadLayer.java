@@ -25,7 +25,7 @@ public class SnowGolemHeadLayer implements EntityRenderLayer<SnowGolemEntity> {
             float m = 0.625F;
             GlStateManager.translatef(0.0F, -0.34375F, 0.0F);
             GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.scalef(m, -m, -m);
+            GlStateManager.scalef(0.625F, -0.625F, -0.625F);
             Minecraft.getInstance().getItemInHandRenderer().render(snowGolemEntity, new ItemStack(Blocks.PUMPKIN, 1), ModelTransformations.Type.HEAD);
             GlStateManager.popMatrix();
         }

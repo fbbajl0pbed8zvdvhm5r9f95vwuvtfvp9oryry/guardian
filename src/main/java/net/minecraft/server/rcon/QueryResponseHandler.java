@@ -24,19 +24,19 @@ import net.minecraft.server.dedicated.DedicatedServerAccess;
 public class QueryResponseHandler extends RconBase {
     private long lastQueryTime;
     private int queryPort;
-    private int port;
-    private int maxPlayerCount;
-    private String motd;
-    private String worldSaveName;
+    private final int port;
+    private final int maxPlayerCount;
+    private final String motd;
+    private final String worldSaveName;
     private DatagramSocket socket;
-    private byte[] packetBuffer = new byte[1460];
+    private final byte[] packetBuffer = new byte[1460];
     private DatagramPacket currentPacket;
-    private Map<SocketAddress, String> f_98183432;
+    private final Map<SocketAddress, String> f_98183432;
     private String hostIp;
     private String ip;
-    private Map<SocketAddress, QueryResponseHandler.Query> queries;
-    private long f_46443194;
-    private DataStreamHelper dataStreamHelper;
+    private final Map<SocketAddress, QueryResponseHandler.Query> queries;
+    private final long f_46443194;
+    private final DataStreamHelper dataStreamHelper;
     private long lastResponseTime;
 
     public QueryResponseHandler(DedicatedServerAccess dedicatedServerAccess) {
@@ -256,7 +256,7 @@ public class QueryResponseHandler extends RconBase {
 
     private void handleIoException(Exception exception) {
         if (this.running) {
-            this.warn("Unexpected exception, buggy JRE? (" + exception.toString() + ")");
+            this.warn("Unexpected exception, buggy JRE? (" + exception + ")");
             if (!this.initialize()) {
                 this.logError("Failed to recover from buggy JRE, shutting down!");
                 this.running = false;
@@ -283,11 +283,11 @@ public class QueryResponseHandler extends RconBase {
 
     @Environment(EnvType.SERVER)
     class Query {
-        private long startTime = new Date().getTime();
-        private int id;
-        private byte[] messageBytes;
-        private byte[] replyBuf;
-        private String message;
+        private final long startTime = new Date().getTime();
+        private final int id;
+        private final byte[] messageBytes;
+        private final byte[] replyBuf;
+        private final String message;
 
         public Query(DatagramPacket datagramPacket) {
             byte[] bs = datagramPacket.getData();

@@ -15,7 +15,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 
 public class NbtCompound extends NbtElement {
-    private Map<String, NbtElement> elements = Maps.newHashMap();
+    private final Map<String, NbtElement> elements = Maps.newHashMap();
 
     @Override
     void write(DataOutput dataOutput) throws IOException {
@@ -143,7 +143,7 @@ public class NbtCompound extends NbtElement {
     public byte getByte(String string) {
         try {
             if (this.contains(string, 99)) {
-                return ((NbtElement.Number)this.elements.get(string)).getByte();
+                return ((NbtNumber)this.elements.get(string)).getByte();
             }
         } catch (ClassCastException var3) {
         }
@@ -154,7 +154,7 @@ public class NbtCompound extends NbtElement {
     public short getShort(String string) {
         try {
             if (this.contains(string, 99)) {
-                return ((NbtElement.Number)this.elements.get(string)).getShort();
+                return ((NbtNumber)this.elements.get(string)).getShort();
             }
         } catch (ClassCastException var3) {
         }
@@ -165,7 +165,7 @@ public class NbtCompound extends NbtElement {
     public int getInt(String string) {
         try {
             if (this.contains(string, 99)) {
-                return ((NbtElement.Number)this.elements.get(string)).getInt();
+                return ((NbtNumber)this.elements.get(string)).getInt();
             }
         } catch (ClassCastException var3) {
         }
@@ -176,7 +176,7 @@ public class NbtCompound extends NbtElement {
     public long getLong(String string) {
         try {
             if (this.contains(string, 99)) {
-                return ((NbtElement.Number)this.elements.get(string)).getLong();
+                return ((NbtNumber)this.elements.get(string)).getLong();
             }
         } catch (ClassCastException var3) {
         }
@@ -187,7 +187,7 @@ public class NbtCompound extends NbtElement {
     public float getFloat(String string) {
         try {
             if (this.contains(string, 99)) {
-                return ((NbtElement.Number)this.elements.get(string)).getFloat();
+                return ((NbtNumber)this.elements.get(string)).getFloat();
             }
         } catch (ClassCastException var3) {
         }
@@ -198,7 +198,7 @@ public class NbtCompound extends NbtElement {
     public double getDouble(String string) {
         try {
             if (this.contains(string, 99)) {
-                return ((NbtElement.Number)this.elements.get(string)).getDouble();
+                return ((NbtNumber)this.elements.get(string)).getDouble();
             }
         } catch (ClassCastException var3) {
         }
@@ -315,8 +315,7 @@ public class NbtCompound extends NbtElement {
         return crashReport;
     }
 
-    @Override
-    public NbtElement copy() {
+    public NbtCompound copy() {
         NbtCompound nbtCompound = new NbtCompound();
 
         for (String string : this.elements.keySet()) {

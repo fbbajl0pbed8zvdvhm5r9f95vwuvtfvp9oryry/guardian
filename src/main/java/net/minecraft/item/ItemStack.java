@@ -49,10 +49,10 @@ public final class ItemStack {
     private NbtCompound nbt;
     private int metadata;
     private ItemFrameEntity itemFrame;
-    private Block cachedMineBlockOverride = null;
-    private boolean cachedMineBlockOverrideResult = false;
-    private Block cachedPlaceOnBlockOverride = null;
-    private boolean cachedPlaceOnBlockOverrideResult = false;
+    private Block cachedMineBlockOverride;
+    private boolean cachedMineBlockOverrideResult;
+    private Block cachedPlaceOnBlockOverride;
+    private boolean cachedPlaceOnBlockOverrideResult;
 
     public ItemStack(Block block) {
         this(block, 1);
@@ -96,7 +96,7 @@ public final class ItemStack {
         i = Math.min(i, this.size);
         ItemStack itemStack = new ItemStack(this.item, i, this.metadata);
         if (this.nbt != null) {
-            itemStack.nbt = (NbtCompound)this.nbt.copy();
+            itemStack.nbt = this.nbt.copy();
         }
 
         this.size -= i;
@@ -273,7 +273,7 @@ public final class ItemStack {
     public ItemStack copy() {
         ItemStack itemStack = new ItemStack(this.item, this.size, this.metadata);
         if (this.nbt != null) {
-            itemStack.nbt = (NbtCompound)this.nbt.copy();
+            itemStack.nbt = this.nbt.copy();
         }
 
         return itemStack;

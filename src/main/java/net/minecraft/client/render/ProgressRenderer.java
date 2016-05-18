@@ -15,12 +15,12 @@ import net.minecraft.util.ProgressListener;
 @Environment(EnvType.CLIENT)
 public class ProgressRenderer implements ProgressListener {
     private String stage = "";
-    private Minecraft minecraft;
+    private final Minecraft minecraft;
     private String title = "";
     private long lastTime = Minecraft.getTime();
     private boolean noAbort;
-    private Window window;
-    private RenderTarget target;
+    private final Window window;
+    private final RenderTarget target;
 
     public ProgressRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -115,25 +115,25 @@ public class ProgressRenderer implements ProgressListener {
                 this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
                 float f = 32.0F;
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-                bufferBuilder.vertex(0.0, m, 0.0).texture(0.0, m / f).color(64, 64, 64, 255).nextVertex();
-                bufferBuilder.vertex(k, m, 0.0).texture(k / f, m / f).color(64, 64, 64, 255).nextVertex();
-                bufferBuilder.vertex(k, 0.0, 0.0).texture(k / f, 0.0).color(64, 64, 64, 255).nextVertex();
+                bufferBuilder.vertex(0.0, m, 0.0).texture(0.0, m / 32.0F).color(64, 64, 64, 255).nextVertex();
+                bufferBuilder.vertex(k, m, 0.0).texture(k / 32.0F, m / 32.0F).color(64, 64, 64, 255).nextVertex();
+                bufferBuilder.vertex(k, 0.0, 0.0).texture(k / 32.0F, 0.0).color(64, 64, 64, 255).nextVertex();
                 bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, 0.0).color(64, 64, 64, 255).nextVertex();
                 tesselator.end();
                 if (i >= 0) {
                     int n = 100;
                     int o = 2;
-                    int p = k / 2 - n / 2;
+                    int p = k / 2 - 50;
                     int q = m / 2 + 16;
                     GlStateManager.disableTexture();
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder.vertex(p, q, 0.0).color(128, 128, 128, 255).nextVertex();
-                    bufferBuilder.vertex(p, q + o, 0.0).color(128, 128, 128, 255).nextVertex();
-                    bufferBuilder.vertex(p + n, q + o, 0.0).color(128, 128, 128, 255).nextVertex();
-                    bufferBuilder.vertex(p + n, q, 0.0).color(128, 128, 128, 255).nextVertex();
+                    bufferBuilder.vertex(p, q + 2, 0.0).color(128, 128, 128, 255).nextVertex();
+                    bufferBuilder.vertex(p + 100, q + 2, 0.0).color(128, 128, 128, 255).nextVertex();
+                    bufferBuilder.vertex(p + 100, q, 0.0).color(128, 128, 128, 255).nextVertex();
                     bufferBuilder.vertex(p, q, 0.0).color(128, 255, 128, 255).nextVertex();
-                    bufferBuilder.vertex(p, q + o, 0.0).color(128, 255, 128, 255).nextVertex();
-                    bufferBuilder.vertex(p + i, q + o, 0.0).color(128, 255, 128, 255).nextVertex();
+                    bufferBuilder.vertex(p, q + 2, 0.0).color(128, 255, 128, 255).nextVertex();
+                    bufferBuilder.vertex(p + i, q + 2, 0.0).color(128, 255, 128, 255).nextVertex();
                     bufferBuilder.vertex(p + i, q, 0.0).color(128, 255, 128, 255).nextVertex();
                     tesselator.end();
                     GlStateManager.enableTexture();

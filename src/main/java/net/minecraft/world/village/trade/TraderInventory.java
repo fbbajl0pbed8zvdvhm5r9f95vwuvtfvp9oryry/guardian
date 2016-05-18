@@ -11,7 +11,7 @@ import net.minecraft.text.TranslatableText;
 
 public class TraderInventory implements Inventory {
     private final Trader trader;
-    private ItemStack[] items = new ItemStack[3];
+    private final ItemStack[] items = new ItemStack[3];
     private final PlayerEntity player;
     private TradeOffer offer;
     private int offerIndex;

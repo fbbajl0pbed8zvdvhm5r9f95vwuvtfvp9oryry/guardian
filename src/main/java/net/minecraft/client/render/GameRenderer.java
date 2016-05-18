@@ -63,9 +63,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -81,17 +81,17 @@ public class GameRenderer implements ResourceReloadListener {
     private static final Identifier SNOW_TEXTURE_LOCATION = new Identifier("textures/environment/snow.png");
     public static boolean anaglyphEnabled;
     public static int anaglyphFilter;
-    private Minecraft minecraft;
+    private final Minecraft minecraft;
     private final ResourceManager resourceManager;
-    private Random random = new Random();
+    private final Random random = new Random();
     private float renderDistance;
     public final ItemInHandRenderer itemInHandRenderer;
     private final MapRenderer mapRenderer;
     private int ticks;
     private Entity targetEntity;
-    private SmoothUtil smoothUtilMouseX = new SmoothUtil();
-    private SmoothUtil smoothUtilMouseY = new SmoothUtil();
-    private float oldCamPos = 4.0F;
+    private final SmoothUtil smoothUtilMouseX = new SmoothUtil();
+    private final SmoothUtil smoothUtilMouseY = new SmoothUtil();
+    private final float oldCamPos = 4.0F;
     private float newCamPos = 4.0F;
     private float totalMouseDX;
     private float totalMouseDY;
@@ -115,16 +115,16 @@ public class GameRenderer implements ResourceReloadListener {
     private float lightMapFlicker;
     private float lightMapFlickerTotal;
     private int weatherSoundAttempts;
-    private float[] rainSizeX = new float[1024];
-    private float[] rainSizeZ = new float[1024];
-    private FloatBuffer colorBuffer = MemoryTracker.createFloatBuffer(16);
+    private final float[] rainSizeX = new float[1024];
+    private final float[] rainSizeZ = new float[1024];
+    private final FloatBuffer colorBuffer = MemoryTracker.createFloatBuffer(16);
     private float fogRed;
     private float fogGreen;
     private float fogBlue;
     private float lastFogBrightness;
     private float fogBrightness;
-    private int hasNausea = 0;
-    private boolean debugCamera = false;
+    private int hasNausea;
+    private boolean debugCamera;
     private double zoom = 1.0;
     private double zoomX;
     private double zoomY;
@@ -157,8 +157,8 @@ public class GameRenderer implements ResourceReloadListener {
     };
     public static final int SHADER_NONE = SHADERS.length;
     private int shaderIndex = SHADER_NONE;
-    private boolean shadersEnabled = false;
-    private int frameId = 0;
+    private boolean shadersEnabled;
+    private int frameId;
 
     public GameRenderer(Minecraft minecraft, ResourceManager resourceManager) {
         this.minecraft = minecraft;
@@ -221,11 +221,11 @@ public class GameRenderer implements ResourceReloadListener {
             this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
             this.shadersEnabled = true;
         } catch (IOException iOException) {
-            LOGGER.warn("Failed to load shader: " + identifier, iOException);
+            LOGGER.warn("Failed to load shader: {}", identifier, iOException);
             this.shaderIndex = SHADER_NONE;
             this.shadersEnabled = false;
         } catch (JsonSyntaxException jsonSyntaxException) {
-            LOGGER.warn("Failed to load shader: " + identifier, jsonSyntaxException);
+            LOGGER.warn("Failed to load shader: {}", identifier, jsonSyntaxException);
             this.shaderIndex = SHADER_NONE;
             this.shadersEnabled = false;
         }
@@ -238,10 +238,10 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         this.shaderEffect = null;
-        if (this.shaderIndex != SHADER_NONE) {
-            this.loadShader(SHADERS[this.shaderIndex]);
-        } else {
+        if (this.shaderIndex == SHADER_NONE) {
             this.updateShader(this.minecraft.getCamera());
+        } else {
+            this.loadShader(SHADERS[this.shaderIndex]);
         }
     }
 
@@ -253,7 +253,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.tickFov();
         this.tickLightMap();
         this.lastFogBrightness = this.fogBrightness;
-        this.newCamPos = this.oldCamPos;
+        this.newCamPos = 4.0F;
         if (this.minecraft.options.smoothCamera) {
             float f = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
             float g = f * f * f * 8.0F;
@@ -313,13 +313,13 @@ public class GameRenderer implements ResourceReloadListener {
                 this.minecraft.targetEntity = null;
                 double d = this.minecraft.interactionManager.getReach();
                 this.minecraft.crosshairTarget = entity.rayTrace(d, f);
-                double e = d;
                 Vec3d vec3d = entity.getEyePosition(f);
                 boolean bl = false;
                 int i = 3;
+                double e = d;
                 if (this.minecraft.interactionManager.hasExtendedReach()) {
-                    d = 6.0;
                     e = 6.0;
+                    d = e;
                 } else {
                     if (e > 3.0) {
                         bl = true;
@@ -341,7 +341,7 @@ public class GameRenderer implements ResourceReloadListener {
                     .world
                     .getEntities(
                         entity,
-                        entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(g, g, g),
+                        entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(1.0, 1.0, 1.0),
                         Predicates.and(EntityFilter.NOT_SPECTATOR, new Predicate<Entity>() {
                             public boolean apply(@Nullable Entity entity) {
                                 return entity != null && entity.hasCollision();
@@ -495,7 +495,7 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.minecraft.options.perspective > 0) {
-            double j = this.newCamPos + (this.oldCamPos - this.newCamPos) * f;
+            double j = this.newCamPos + (4.0F - this.newCamPos) * f;
             if (this.minecraft.options.debugCamera) {
                 GlStateManager.translatef(0.0F, 0.0F, (float)(-j));
             } else {
@@ -562,7 +562,7 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.loadIdentity();
         float g = 0.07F;
         if (this.minecraft.options.anaglyph) {
-            GlStateManager.translatef(-(i * 2 - 1) * g, 0.0F, 0.0F);
+            GlStateManager.translatef(-(i * 2 - 1) * 0.07F, 0.0F, 0.0F);
         }
 
         if (this.zoom != 1.0) {
@@ -623,7 +623,7 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.loadIdentity();
             float g = 0.07F;
             if (this.minecraft.options.anaglyph) {
-                GlStateManager.translatef(-(i * 2 - 1) * g, 0.0F, 0.0F);
+                GlStateManager.translatef(-(i * 2 - 1) * 0.07F, 0.0F, 0.0F);
             }
 
             Project.gluPerspective(this.getFov(f, false), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
@@ -669,7 +669,7 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.matrixMode(5890);
         GlStateManager.loadIdentity();
         float f = 0.00390625F;
-        GlStateManager.scalef(f, f, f);
+        GlStateManager.scalef(0.00390625F, 0.00390625F, 0.00390625F);
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
         GlStateManager.matrixMode(5888);
         this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
@@ -798,7 +798,7 @@ public class GameRenderer implements ResourceReloadListener {
                     int cb = (int)(r * 255.0F);
                     int db = (int)(s * 255.0F);
                     int eb = (int)(t * 255.0F);
-                    this.lightMapPixels[i] = bb << 24 | cb << 16 | db << 8 | eb;
+                    this.lightMapPixels[i] = 0xFF000000 | cb << 16 | db << 8 | eb;
                 }
 
                 this.lightmapTexture.upload();
@@ -993,7 +993,7 @@ public class GameRenderer implements ResourceReloadListener {
             if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
                 Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
-                if (this.minecraft.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR) {
+                if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR) {
                     bl = block.hasBlockEntity() && this.minecraft.world.getBlockEntity(blockPos) instanceof Inventory;
                 } else {
                     bl = itemStack != null && (itemStack.hasMineBlockOverride(block) || itemStack.hasPlaceOnBlockOverride(block));
@@ -1115,6 +1115,10 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.enableAlphaTest();
         }
 
+        if (this.minecraft.debugRenderer.shouldRender()) {
+            this.minecraft.debugRenderer.render(f, l);
+        }
+
         this.minecraft.profiler.swap("destroyProgress");
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
@@ -1218,19 +1222,19 @@ public class GameRenderer implements ResourceReloadListener {
 
             for (int l = 0; l < k; l++) {
                 BlockPos blockPos2 = world.getPrecipitationHeight(
-                    blockPos.add(this.random.nextInt(i) - this.random.nextInt(i), 0, this.random.nextInt(i) - this.random.nextInt(i))
+                    blockPos.add(this.random.nextInt(10) - this.random.nextInt(10), 0, this.random.nextInt(10) - this.random.nextInt(10))
                 );
                 Biome biome = world.getBiome(blockPos2);
                 BlockPos blockPos3 = blockPos2.down();
                 BlockState blockState = world.getBlockState(blockPos3);
-                if (blockPos2.getY() <= blockPos.getY() + i
-                    && blockPos2.getY() >= blockPos.getY() - i
+                if (blockPos2.getY() <= blockPos.getY() + 10
+                    && blockPos2.getY() >= blockPos.getY() - 10
                     && biome.isRainy()
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
                     Box box = blockState.getShape(world, blockPos3);
-                    if (blockState.getMaterial() == Material.LAVA) {
+                    if (blockState.getMaterial() == Material.LAVA || blockState.getBlock() == Blocks.MAGMA) {
                         this.minecraft
                             .world
                             .addParticle(
@@ -1452,8 +1456,8 @@ public class GameRenderer implements ResourceReloadListener {
         this.fogGreen = (float)vec3d2.y;
         this.fogBlue = (float)vec3d2.z;
         if (this.minecraft.options.viewDistance >= 4) {
-            double d = -1.0;
-            Vec3d vec3d3 = MathHelper.sin(world.getSunAngle(f)) > 0.0F ? new Vec3d(d, 0.0, 0.0) : new Vec3d(1.0, 0.0, 0.0);
+            double d = MathHelper.sin(world.getSunAngle(f)) > 0.0F ? -1.0 : 1.0;
+            Vec3d vec3d3 = new Vec3d(d, 0.0, 0.0);
             float k = (float)entity.getRotationVec(f).dot(vec3d3);
             if (k < 0.0F) {
                 k = 0.0F;
@@ -1651,6 +1655,50 @@ public class GameRenderer implements ResourceReloadListener {
 
     public MapRenderer getMapRenderer() {
         return this.mapRenderer;
+    }
+
+    public static void renderNameTag(TextRenderer textRenderer, String string, float f, float g, float h, int i, float j, float k, boolean bl, boolean bl2) {
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(f, g, h);
+        GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef(-j, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef((bl ? -1 : 1) * k, 1.0F, 0.0F, 0.0F);
+        GlStateManager.scalef(-0.025F, -0.025F, 0.025F);
+        GlStateManager.disableLighting();
+        GlStateManager.depthMask(false);
+        if (!bl2) {
+            GlStateManager.disableDepthTest();
+        }
+
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
+        int l = textRenderer.getWidth(string) / 2;
+        GlStateManager.disableTexture();
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.vertex(-l - 1, -1 + i, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+        bufferBuilder.vertex(-l - 1, 8 + i, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+        bufferBuilder.vertex(l + 1, 8 + i, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+        bufferBuilder.vertex(l + 1, -1 + i, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+        tesselator.end();
+        GlStateManager.enableTexture();
+        if (!bl2) {
+            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, i, 553648127);
+            GlStateManager.enableDepthTest();
+        }
+
+        GlStateManager.depthMask(true);
+        textRenderer.draw(string, -textRenderer.getWidth(string) / 2, i, bl2 ? 553648127 : -1);
+        GlStateManager.enableLighting();
+        GlStateManager.disableBlend();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.popMatrix();
     }
 }
 

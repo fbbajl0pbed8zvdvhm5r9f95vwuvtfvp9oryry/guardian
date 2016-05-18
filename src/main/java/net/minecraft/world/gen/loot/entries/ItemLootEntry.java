@@ -27,10 +27,8 @@ public class ItemLootEntry extends LootPoolEntry {
     @Override
     public void addItems(Collection<ItemStack> collection, Random random, LootContext lootContext) {
         ItemStack itemStack = new ItemStack(this.item);
-        int i = 0;
 
-        for (int j = this.functions.length; i < j; i++) {
-            LootItemFunction lootItemFunction = this.functions[i];
+        for (LootItemFunction lootItemFunction : this.functions) {
             if (LootItemConditions.test(lootItemFunction.getConditions(), random, lootContext)) {
                 itemStack = lootItemFunction.run(itemStack, random, lootContext);
             }
@@ -40,12 +38,12 @@ public class ItemLootEntry extends LootPoolEntry {
             if (itemStack.size < this.item.getMaxStackSize()) {
                 collection.add(itemStack);
             } else {
-                i = itemStack.size;
+                int k = itemStack.size;
 
-                while (i > 0) {
+                while (k > 0) {
                     ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.size = Math.min(itemStack.getMaxSize(), i);
-                    i -= itemStack2.size;
+                    itemStack2.size = Math.min(itemStack.getMaxSize(), k);
+                    k -= itemStack2.size;
                     collection.add(itemStack2);
                 }
             }

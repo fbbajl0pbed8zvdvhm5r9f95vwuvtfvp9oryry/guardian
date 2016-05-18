@@ -24,9 +24,9 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuListener {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/anvil.png");
-    private AnvilMenu menu;
+    private final AnvilMenu menu;
     private TextFieldWidget renameTextField;
-    private PlayerInventory playerInventory;
+    private final PlayerInventory playerInventory;
 
     public AnvilScreen(PlayerInventory playerInventory, World world) {
         super(new AnvilMenu(playerInventory, world, Minecraft.getInstance().player));
@@ -79,15 +79,15 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
                 int m = this.backgroundWidth - 8 - this.textRenderer.getWidth(string);
                 int n = 67;
                 if (this.textRenderer.getUnicode()) {
-                    fill(m - 3, n - 2, this.backgroundWidth - 7, n + 10, -16777216);
-                    fill(m - 2, n - 1, this.backgroundWidth - 8, n + 9, -12895429);
+                    fill(m - 3, 65, this.backgroundWidth - 7, 77, -16777216);
+                    fill(m - 2, 66, this.backgroundWidth - 8, 76, -12895429);
                 } else {
-                    this.textRenderer.draw(string, m, n + 1, l);
-                    this.textRenderer.draw(string, m + 1, n, l);
-                    this.textRenderer.draw(string, m + 1, n + 1, l);
+                    this.textRenderer.draw(string, m, 68, l);
+                    this.textRenderer.draw(string, m + 1, 67, l);
+                    this.textRenderer.draw(string, m + 1, 68, l);
                 }
 
-                this.textRenderer.draw(string, m, n, k);
+                this.textRenderer.draw(string, m, 67, k);
             }
         }
 

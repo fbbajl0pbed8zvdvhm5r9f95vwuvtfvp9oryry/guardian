@@ -21,7 +21,7 @@ import net.minecraft.world.gen.WorldGeneratorType;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
-    private BlockModelShaper modelShaper;
+    private final BlockModelShaper modelShaper;
     private final BlockModelRenderer modelRenderer;
     private final AnimatedBlockEntityRenderer blockEntityRenderer = new AnimatedBlockEntityRenderer();
     private final LiquidRenderer liquidRenderer;

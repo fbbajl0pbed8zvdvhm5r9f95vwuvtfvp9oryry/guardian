@@ -8,7 +8,7 @@ import net.minecraft.util.registry.IdRegistry;
 public class SoundEvent {
     public static final IdRegistry<Identifier, SoundEvent> REGISTRY = new IdRegistry<>();
     private final Identifier location;
-    private static int nextId = 0;
+    private static int nextId;
 
     public SoundEvent(Identifier identifier) {
         this.location = identifier;
@@ -44,6 +44,7 @@ public class SoundEvent {
         register("block.dispenser.dispense");
         register("block.dispenser.fail");
         register("block.dispenser.launch");
+        register("block.enchantment_table.use");
         register("block.end_gateway.spawn");
         register("block.enderchest.close");
         register("block.enderchest.open");
@@ -316,6 +317,12 @@ public class SoundEvent {
         register("entity.player.small_fall");
         register("entity.player.splash");
         register("entity.player.swim");
+        register("entity.polar_bear.ambient");
+        register("entity.polar_bear.baby_ambient");
+        register("entity.polar_bear.death");
+        register("entity.polar_bear.hurt");
+        register("entity.polar_bear.step");
+        register("entity.polar_bear.warning");
         register("entity.rabbit.ambient");
         register("entity.rabbit.attack");
         register("entity.rabbit.death");

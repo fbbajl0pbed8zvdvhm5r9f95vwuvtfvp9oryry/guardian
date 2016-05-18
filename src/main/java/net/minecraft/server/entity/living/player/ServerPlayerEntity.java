@@ -96,9 +96,9 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
-import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -129,7 +129,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private PlayerEntity.ChatVisibility chatVisibility;
     private boolean chatColors = true;
     private long lastActionTime = System.currentTimeMillis();
-    private Entity camera = null;
+    private Entity camera;
     private boolean inTeleportationState;
     private int menuId;
     public boolean useItemCooldown;
@@ -143,7 +143,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         serverPlayerInteractionManager.player = this;
         this.interactionManager = serverPlayerInteractionManager;
         BlockPos blockPos = serverWorld.getSpawnPoint();
-        if (!serverWorld.dimension.hasNoSky() && serverWorld.getData().getDefaultGamemode() != WorldSettings.GameMode.ADVENTURE) {
+        if (!serverWorld.dimension.hasNoSky() && serverWorld.getData().getDefaultGameMode() != GameMode.ADVENTURE) {
             int i = Math.max(0, minecraftServer.getSpawnRadius(serverWorld));
             int j = MathHelper.floor(serverWorld.getWorldBorder().getDistanceFrom(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
@@ -174,7 +174,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             if (this.getServer().shouldForceGameMode()) {
                 this.interactionManager.setGameMode(this.getServer().getDefaultGameMode());
             } else {
-                this.interactionManager.setGameMode(WorldSettings.GameMode.byId(nbtCompound.getInt("playerGameType")));
+                this.interactionManager.setGameMode(GameMode.byId(nbtCompound.getInt("playerGameType")));
             }
         }
     }
@@ -257,14 +257,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         Entity entity = this.getCamera();
         if (entity != this) {
-            if (!entity.isAlive()) {
-                this.setCamera(this);
-            } else {
+            if (entity.isAlive()) {
                 this.updatePositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
                 this.server.getPlayerManager().move(this);
                 if (this.isSneaking()) {
                     this.setCamera(this);
                 }
+            } else {
+                this.setCamera(this);
             }
         }
     }
@@ -705,10 +705,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
-        if (this.canUseCommand(2, "")) {
-            commandBlockBlockEntity.setSynced(true);
-            this.updateBlockEntity(commandBlockBlockEntity);
-        }
+        commandBlockBlockEntity.setSynced(true);
+        this.updateBlockEntity(commandBlockBlockEntity);
     }
 
     @Override
@@ -888,10 +886,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void setGameMode(WorldSettings.GameMode gameMode) {
+    public void setGameMode(GameMode gameMode) {
         this.interactionManager.setGameMode(gameMode);
         this.networkHandler.sendPacket(new GameEventS2CPacket(3, gameMode.getId()));
-        if (gameMode == WorldSettings.GameMode.SPECTATOR) {
+        if (gameMode == GameMode.SPECTATOR) {
             this.stopRiding();
         } else {
             this.setCamera(this);
@@ -903,12 +901,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean isSpectator() {
-        return this.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR;
+        return this.interactionManager.getGameMode() == GameMode.SPECTATOR;
     }
 
     @Override
     public boolean isCreative() {
-        return this.interactionManager.getGameMode() == WorldSettings.GameMode.CREATIVE;
+        return this.interactionManager.getGameMode() == GameMode.CREATIVE;
     }
 
     @Override
@@ -1015,7 +1013,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void attack(Entity entity) {
-        if (this.interactionManager.getGameMode() == WorldSettings.GameMode.SPECTATOR) {
+        if (this.interactionManager.getGameMode() == GameMode.SPECTATOR) {
             this.setCamera(entity);
         } else {
             super.attack(entity);

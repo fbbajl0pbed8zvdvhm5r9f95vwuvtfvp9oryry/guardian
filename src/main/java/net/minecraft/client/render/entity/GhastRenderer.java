@@ -22,9 +22,9 @@ public class GhastRenderer extends MobRenderer<GhastEntity> {
 
     protected void applyScale(GhastEntity ghastEntity, float f) {
         float g = 1.0F;
-        float h = (8.0F + g) / 2.0F;
-        float i = (8.0F + 1.0F / g) / 2.0F;
-        GlStateManager.scalef(i, h, i);
+        float h = 4.5F;
+        float i = 4.5F;
+        GlStateManager.scalef(4.5F, 4.5F, 4.5F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

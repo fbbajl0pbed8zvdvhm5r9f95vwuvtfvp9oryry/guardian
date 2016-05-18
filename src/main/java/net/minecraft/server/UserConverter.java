@@ -68,7 +68,7 @@ public class UserConverter {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        UserConverter.LOGGER.warn("Could not lookup user whitelist entry for " + gameProfile.getName(), exception);
+                        UserConverter.LOGGER.warn("Could not lookup user whitelist entry for {}", gameProfile.getName(), exception);
                     }
                 };
                 findProfiles(minecraftServer, Lists.newArrayList(string), profileLookupCallback);
@@ -106,7 +106,7 @@ public class UserConverter {
                 try {
                     playerBans.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + playerBans.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", playerBans.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -119,7 +119,7 @@ public class UserConverter {
                         minecraftServer.getGameProfileCache().add(gameProfile);
                         String[] strings = map.get(gameProfile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
-                            UserConverter.LOGGER.warn("Could not convert user banlist entry for " + gameProfile.getName());
+                            UserConverter.LOGGER.warn("Could not convert user banlist entry for {}", new Object[]{gameProfile.getName()});
                             throw new UserConverter.ConversionException("Profile not in the conversionlist");
                         }
 
@@ -132,7 +132,7 @@ public class UserConverter {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        UserConverter.LOGGER.warn("Could not lookup user banlist entry for " + gameProfile.getName(), exception);
+                        UserConverter.LOGGER.warn("Could not lookup user banlist entry for {}", gameProfile.getName(), exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
                             throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
                         }
@@ -162,7 +162,7 @@ public class UserConverter {
                 try {
                     ipBans.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + ipBans.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", ipBans.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -199,7 +199,7 @@ public class UserConverter {
                 try {
                     ops.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + ops.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", ops.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -214,7 +214,7 @@ public class UserConverter {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        UserConverter.LOGGER.warn("Could not lookup oplist entry for " + gameProfile.getName(), exception);
+                        UserConverter.LOGGER.warn("Could not lookup oplist entry for {}", gameProfile.getName(), exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
                             throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
                         }
@@ -244,7 +244,7 @@ public class UserConverter {
                 try {
                     whitelist.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + whitelist.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", whitelist.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -259,7 +259,7 @@ public class UserConverter {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        UserConverter.LOGGER.warn("Could not lookup user whitelist entry for " + gameProfile.getName(), exception);
+                        UserConverter.LOGGER.warn("Could not lookup user whitelist entry for {}", gameProfile.getName(), exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
                             throw new UserConverter.ConversionException("Could not request user " + gameProfile.getName() + " from backend systems", exception);
                         }
@@ -316,7 +316,7 @@ public class UserConverter {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        UserConverter.LOGGER.warn("Could not lookup user uuid for " + gameProfile.getName(), exception);
+                        UserConverter.LOGGER.warn("Could not lookup user uuid for {}", gameProfile.getName(), exception);
                         if (exception instanceof ProfileNotFoundException) {
                             String string = this.getPlayerFileName(gameProfile);
                             this.convertPlayerFile(file3, string, string);
@@ -337,9 +337,9 @@ public class UserConverter {
                     private String getPlayerFileName(GameProfile gameProfile) {
                         String string = null;
 
-                        for (int i = 0; i < strings.length; i++) {
-                            if (strings[i] != null && strings[i].equalsIgnoreCase(gameProfile.getName())) {
-                                string = strings[i];
+                        for (String string2 : strings) {
+                            if (string2 != null && string2.equalsIgnoreCase(gameProfile.getName())) {
+                                string = string2;
                                 break;
                             }
                         }
@@ -410,19 +410,19 @@ public class UserConverter {
         LOGGER.warn("**** FAILED TO START THE SERVER AFTER ACCOUNT CONVERSION!");
         LOGGER.warn("** please remove the following files and restart the server:");
         if (bl) {
-            LOGGER.warn("* " + PLAYER_BANS_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{PLAYER_BANS_FILE.getName()});
         }
 
         if (bl2) {
-            LOGGER.warn("* " + IP_BANS_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{IP_BANS_FILE.getName()});
         }
 
         if (bl3) {
-            LOGGER.warn("* " + OPS_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{OPS_FILE.getName()});
         }
 
         if (bl4) {
-            LOGGER.warn("* " + WHITELIST_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{WHITELIST_FILE.getName()});
         }
 
         return false;

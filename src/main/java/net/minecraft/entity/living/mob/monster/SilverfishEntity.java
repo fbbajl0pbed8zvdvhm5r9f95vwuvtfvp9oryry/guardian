@@ -35,8 +35,9 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     protected void initGoals() {
+        this.wakeUpFriendsGoal = new SilverfishEntity.WakeUpFriendsGoal(this);
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(3, this.wakeUpFriendsGoal = new SilverfishEntity.WakeUpFriendsGoal(this));
+        this.goalSelector.addGoal(3, this.wakeUpFriendsGoal);
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(5, new SilverfishEntity.InfestStoneGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
@@ -201,7 +202,7 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     static class WakeUpFriendsGoal extends Goal {
-        private SilverfishEntity silverfish;
+        private final SilverfishEntity silverfish;
         private int cooldown;
 
         public WakeUpFriendsGoal(SilverfishEntity silverfishEntity) {

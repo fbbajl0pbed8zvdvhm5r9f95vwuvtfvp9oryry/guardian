@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class LakeFeature extends Feature {
-    private Block liquid;
+    private final Block liquid;
 
     public LakeFeature(Block block) {
         this.liquid = block;
@@ -134,8 +134,8 @@ public class LakeFeature extends Feature {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
-                    if (world.canFreeze(blockPos.add(eb, gb, fb))) {
-                        world.setBlockState(blockPos.add(eb, gb, fb), Blocks.ICE.defaultState(), 2);
+                    if (world.canFreeze(blockPos.add(eb, 4, fb))) {
+                        world.setBlockState(blockPos.add(eb, 4, fb), Blocks.ICE.defaultState(), 2);
                     }
                 }
             }

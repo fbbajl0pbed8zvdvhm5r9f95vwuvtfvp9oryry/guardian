@@ -76,22 +76,5 @@ public abstract class NbtElement {
     protected String asString() {
         return this.toString();
     }
-
-    public abstract static class Number extends NbtElement {
-        protected Number() {
-        }
-
-        public abstract long getLong();
-
-        public abstract int getInt();
-
-        public abstract short getShort();
-
-        public abstract byte getByte();
-
-        public abstract double getDouble();
-
-        public abstract float getFloat();
-    }
 }
 

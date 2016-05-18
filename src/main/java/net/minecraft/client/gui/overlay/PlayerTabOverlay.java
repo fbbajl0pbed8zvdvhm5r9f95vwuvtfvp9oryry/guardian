@@ -23,7 +23,7 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay extends GuiElement {
@@ -95,7 +95,6 @@ public class PlayerTabOverlay extends GuiElement {
         int u = 10;
         int v = s * o + (o - 1) * 5;
         List<String> list2 = null;
-        List<String> list3 = null;
         if (this.header != null) {
             list2 = this.minecraft.textRenderer.split(this.header.getFormattedString(), i - 50);
 
@@ -104,6 +103,7 @@ public class PlayerTabOverlay extends GuiElement {
             }
         }
 
+        List<String> list3 = null;
         if (this.footer != null) {
             list3 = this.minecraft.textRenderer.split(this.footer.getFormattedString(), i - 50);
 
@@ -143,13 +143,12 @@ public class PlayerTabOverlay extends GuiElement {
             );
             if (x < list.size()) {
                 PlayerInfo playerInfo2 = list.get(x);
-                String string4 = this.getDisplayName(playerInfo2);
                 GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.minecraft.world.getPlayer(gameProfile.getId());
                     boolean bl2 = playerEntity != null
                         && playerEntity.isModelPartVisible(PlayerModelPart.CAPE)
-                        && (gameProfile.getName().equals("Dinnerbone") || gameProfile.getName().equals("Grumm"));
+                        && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
                     this.minecraft.getTextureManager().bind(playerInfo2.getSkinTexture());
                     int cb = 8 + (bl2 ? 8 : 0);
                     int db = 8 * (bl2 ? -1 : 1);
@@ -163,14 +162,14 @@ public class PlayerTabOverlay extends GuiElement {
                     ab += 9;
                 }
 
-                if (playerInfo2.getGameMode() == WorldSettings.GameMode.SPECTATOR) {
-                    string4 = Formatting.ITALIC + string4;
-                    this.minecraft.textRenderer.drawWithShadow(string4, ab, bb, -1862270977);
+                String string4 = this.getDisplayName(playerInfo2);
+                if (playerInfo2.getGameMode() == GameMode.SPECTATOR) {
+                    this.minecraft.textRenderer.drawWithShadow(Formatting.ITALIC + string4, ab, bb, -1862270977);
                 } else {
                     this.minecraft.textRenderer.drawWithShadow(string4, ab, bb, -1);
                 }
 
-                if (scoreboardObjective != null && playerInfo2.getGameMode() != WorldSettings.GameMode.SPECTATOR) {
+                if (scoreboardObjective != null && playerInfo2.getGameMode() != GameMode.SPECTATOR) {
                     int gb = ab + j + 1;
                     int hb = gb + p;
                     if (hb - gb > 5) {
@@ -198,24 +197,23 @@ public class PlayerTabOverlay extends GuiElement {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(ICONS_LOCATION);
         int l = 0;
-        int m = 0;
-        byte var7;
+        int m;
         if (playerInfo.getPing() < 0) {
-            var7 = 5;
+            m = 5;
         } else if (playerInfo.getPing() < 150) {
-            var7 = 0;
+            m = 0;
         } else if (playerInfo.getPing() < 300) {
-            var7 = 1;
+            m = 1;
         } else if (playerInfo.getPing() < 600) {
-            var7 = 2;
+            m = 2;
         } else if (playerInfo.getPing() < 1000) {
-            var7 = 3;
+            m = 3;
         } else {
-            var7 = 4;
+            m = 4;
         }
 
         this.drawOffset += 100.0F;
-        this.drawTexture(j + i - 11, k, 0 + l * 10, 176 + var7 * 8, 10, 8);
+        this.drawTexture(j + i - 11, k, 0, 176 + m * 8, 10, 8);
         this.drawOffset -= 100.0F;
     }
 
@@ -311,7 +309,7 @@ public class PlayerTabOverlay extends GuiElement {
             Team team = playerInfo.getTeam();
             Team team2 = playerInfo2.getTeam();
             return ComparisonChain.start()
-                .compareTrueFirst(playerInfo.getGameMode() != WorldSettings.GameMode.SPECTATOR, playerInfo2.getGameMode() != WorldSettings.GameMode.SPECTATOR)
+                .compareTrueFirst(playerInfo.getGameMode() != GameMode.SPECTATOR, playerInfo2.getGameMode() != GameMode.SPECTATOR)
                 .compare(team != null ? team.getName() : "", team2 != null ? team2.getName() : "")
                 .compare(playerInfo.getProfile().getName(), playerInfo2.getProfile().getName())
                 .result();

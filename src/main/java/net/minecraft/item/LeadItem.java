@@ -49,7 +49,7 @@ public class LeadItem extends Item {
         int j = blockPos.getY();
         int k = blockPos.getZ();
 
-        for (MobEntity mobEntity : world.getEntitiesOfType(MobEntity.class, new Box(i - d, j - d, k - d, i + d, j + d, k + d))) {
+        for (MobEntity mobEntity : world.getEntitiesOfType(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
             if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
                 if (leadKnotEntity == null) {
                     leadKnotEntity = LeadKnotEntity.attatch(world, blockPos);

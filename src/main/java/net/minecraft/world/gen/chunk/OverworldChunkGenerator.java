@@ -111,22 +111,22 @@ public class OverworldChunkGenerator implements ChunkGenerator {
                     double f = this.heightMap[p + s];
                     double g = this.heightMap[q + s];
                     double h = this.heightMap[r + s];
-                    double t = (this.heightMap[o + s + 1] - e) * d;
-                    double u = (this.heightMap[p + s + 1] - f) * d;
-                    double v = (this.heightMap[q + s + 1] - g) * d;
-                    double w = (this.heightMap[r + s + 1] - h) * d;
+                    double t = (this.heightMap[o + s + 1] - e) * 0.125;
+                    double u = (this.heightMap[p + s + 1] - f) * 0.125;
+                    double v = (this.heightMap[q + s + 1] - g) * 0.125;
+                    double w = (this.heightMap[r + s + 1] - h) * 0.125;
 
                     for (int x = 0; x < 8; x++) {
                         double y = 0.25;
                         double z = e;
                         double ab = f;
-                        double bb = (g - e) * y;
-                        double cb = (h - f) * y;
+                        double bb = (g - e) * 0.25;
+                        double cb = (h - f) * 0.25;
 
                         for (int db = 0; db < 4; db++) {
                             double eb = 0.25;
                             double fb = z;
-                            double gb = (ab - z) * eb;
+                            double gb = (ab - z) * 0.25;
                             fb -= gb;
 
                             for (int hb = 0; hb < 4; hb++) {
@@ -153,7 +153,7 @@ public class OverworldChunkGenerator implements ChunkGenerator {
 
     public void buildSurfaces(int i, int j, BlockStateStorage blockStateStorage, Biome[] biomes) {
         double d = 0.03125;
-        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, i * 16, j * 16, 16, 16, d * 2.0, d * 2.0, 1.0);
+        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, i * 16, j * 16, 16, 16, 0.0625, 0.0625, 1.0);
 
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
@@ -222,8 +222,6 @@ public class OverworldChunkGenerator implements ChunkGenerator {
             );
         this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, i, j, k, 5, 33, 5, f, g, f);
         this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, i, j, k, 5, 33, 5, f, g, f);
-        int var37 = false;
-        int var36 = false;
         int l = 0;
         int m = 0;
 
@@ -235,8 +233,8 @@ public class OverworldChunkGenerator implements ChunkGenerator {
                 int r = 2;
                 Biome biome = this.biomes[n + 2 + (o + 2) * 10];
 
-                for (int s = -r; s <= r; s++) {
-                    for (int t = -r; t <= r; t++) {
+                for (int s = -2; s <= 2; s++) {
+                    for (int t = -2; t <= 2; t++) {
                         Biome biome2 = this.biomes[n + s + 2 + (o + t + 2) * 10];
                         float u = this.options.biomeDepthOffset + biome2.getDepth() * this.options.biomeDepthWeight;
                         float v = this.options.biomeScaleOffset + biome2.getScale() * this.options.biomeScaleWeight;

@@ -15,7 +15,7 @@ public class PalettedContainer implements PaletteResizer {
     protected static final BlockState DEFAULT_STATE = Blocks.AIR.defaultState();
     protected BitStorage storage;
     protected Palette palette;
-    private int bits = 0;
+    private int bits;
 
     public PalettedContainer() {
         this.setBits(4);

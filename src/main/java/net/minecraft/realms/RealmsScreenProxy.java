@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class RealmsScreenProxy extends Screen {
-    private RealmsScreen delegate;
+    private final RealmsScreen delegate;
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
         this.delegate = realmsScreen;

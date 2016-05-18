@@ -87,7 +87,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     private int careerLevel;
     private boolean convertedZombie;
     private boolean hasAgeDependentGoals;
-    private SimpleInventory inventory = new SimpleInventory("Items", false, 8);
+    private final SimpleInventory inventory = new SimpleInventory("Items", false, 8);
     private static final VillagerEntity.TradeSource[][][][] TRADE_SOURCES = new VillagerEntity.TradeSource[][][][]{
         {
                 {

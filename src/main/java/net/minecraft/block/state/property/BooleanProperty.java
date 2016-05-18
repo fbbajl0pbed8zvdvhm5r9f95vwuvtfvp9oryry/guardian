@@ -3,8 +3,6 @@ package net.minecraft.block.state.property;
 import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableSet;
 import java.util.Collection;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class BooleanProperty extends AbstractProperty<Boolean> {
     private final ImmutableSet<Boolean> values = ImmutableSet.of(true, false);
@@ -22,7 +20,6 @@ public class BooleanProperty extends AbstractProperty<Boolean> {
         return new BooleanProperty(string);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Optional<Boolean> getValue(String string) {
         return !"true".equals(string) && !"false".equals(string) ? Optional.absent() : Optional.of(Boolean.valueOf(string));

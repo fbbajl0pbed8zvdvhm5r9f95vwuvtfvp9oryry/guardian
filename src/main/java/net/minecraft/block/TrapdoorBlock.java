@@ -36,8 +36,6 @@ public class TrapdoorBlock extends Block {
     protected TrapdoorBlock(Material material) {
         super(material);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, TrapdoorBlock.Half.BOTTOM));
-        float f = 0.5F;
-        float g = 1.0F;
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 

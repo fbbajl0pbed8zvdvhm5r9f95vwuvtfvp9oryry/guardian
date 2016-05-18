@@ -6,8 +6,8 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 
 @Environment(EnvType.CLIENT)
 public class Box {
-    private Vertex[] vertices;
-    private Polygon[] faces;
+    private final Vertex[] vertices;
+    private final Polygon[] faces;
     public final float minX;
     public final float minY;
     public final float minZ;
@@ -85,15 +85,15 @@ public class Box {
             modelPart.textureHeight
         );
         if (bl) {
-            for (int s = 0; s < this.faces.length; s++) {
-                this.faces[s].flip();
+            for (Polygon polygon : this.faces) {
+                polygon.flip();
             }
         }
     }
 
     public void compile(BufferBuilder bufferBuilder, float f) {
-        for (int i = 0; i < this.faces.length; i++) {
-            this.faces[i].compile(bufferBuilder, f);
+        for (Polygon polygon : this.faces) {
+            polygon.compile(bufferBuilder, f);
         }
     }
 

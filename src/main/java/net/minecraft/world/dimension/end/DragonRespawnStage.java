@@ -37,11 +37,11 @@ public enum DragonRespawnStage {
         @Override
         public void tick(ServerWorld serverWorld, DragonFight dragonFight, List<EnderCrystalEntity> list, int i, BlockPos blockPos) {
             int j = 40;
-            boolean bl = i % j == 0;
-            boolean bl2 = i % j == j - 1;
+            boolean bl = i % 40 == 0;
+            boolean bl2 = i % 40 == 39;
             if (bl || bl2) {
                 EndPillarFeature.Instance[] instances = EndIslandDecorator.getPillars(serverWorld);
-                int k = i / j;
+                int k = i / 40;
                 if (k < instances.length) {
                     EndPillarFeature.Instance instance = instances[k];
                     if (bl) {
@@ -52,8 +52,8 @@ public enum DragonRespawnStage {
                         int l = 10;
 
                         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
-                            new BlockPos(instance.getCenterX() - l, instance.getHeight() - l, instance.getCenterZ() - l),
-                            new BlockPos(instance.getCenterX() + l, instance.getHeight() + l, instance.getCenterZ() + l)
+                            new BlockPos(instance.getCenterX() - 10, instance.getHeight() - 10, instance.getCenterZ() - 10),
+                            new BlockPos(instance.getCenterX() + 10, instance.getHeight() + 10, instance.getCenterZ() + 10)
                         )) {
                             serverWorld.removeBlock(mutable);
                         }

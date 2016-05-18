@@ -26,7 +26,7 @@ public abstract class InventoryMenu {
     private int clickDragStage;
     private final Set<InventorySlot> clickDragSlots = Sets.newHashSet();
     protected List<InventoryMenuListener> listeners = Lists.newArrayList();
-    private Set<PlayerEntity> restrictedPlayers = Sets.newHashSet();
+    private final Set<PlayerEntity> restrictedPlayers = Sets.newHashSet();
 
     protected InventorySlot addSlot(InventorySlot inventorySlot) {
         inventorySlot.index = this.slots.size();

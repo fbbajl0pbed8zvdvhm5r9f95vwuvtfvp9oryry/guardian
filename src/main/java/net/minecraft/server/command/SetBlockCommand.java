@@ -68,13 +68,13 @@ public class SetBlockCommand extends AbstractCommand {
         }
 
         if (strings.length >= 6) {
-            if (strings[5].equals("destroy")) {
+            if ("destroy".equals(strings[5])) {
                 world.breakBlock(blockPos, true);
                 if (block == Blocks.AIR) {
                     sendSuccess(commandSource, this, "commands.setblock.success");
                     return;
                 }
-            } else if (strings[5].equals("keep") && !world.isAir(blockPos)) {
+            } else if ("keep".equals(strings[5]) && !world.isAir(blockPos)) {
                 throw new CommandException("commands.setblock.noChange");
             }
         }

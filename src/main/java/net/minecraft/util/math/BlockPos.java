@@ -152,7 +152,7 @@ public class BlockPos extends Vec3i {
             @Override
             public Iterator<BlockPos> iterator() {
                 return new AbstractIterator<BlockPos>() {
-                    private BlockPos pos = null;
+                    private BlockPos pos;
 
                     protected BlockPos computeNext() {
                         if (this.pos == null) {
@@ -201,7 +201,7 @@ public class BlockPos extends Vec3i {
             @Override
             public Iterator<BlockPos.Mutable> iterator() {
                 return new AbstractIterator<BlockPos.Mutable>() {
-                    private BlockPos.Mutable pos = null;
+                    private BlockPos.Mutable pos;
 
                     protected BlockPos.Mutable computeNext() {
                         if (this.pos == null) {

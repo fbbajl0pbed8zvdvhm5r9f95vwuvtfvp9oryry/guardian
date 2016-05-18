@@ -3,23 +3,30 @@ package net.minecraft.block.entity;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import io.netty.buffer.ByteBuf;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
@@ -29,12 +36,15 @@ public class StructureBlockEntity extends BlockEntity {
     private String structureName = "";
     private String author = "";
     private String structureMetadata = "";
-    private BlockPos structurePos = new BlockPos(1, 1, 1);
+    private BlockPos structurePos = new BlockPos(0, 1, 0);
     private BlockPos size = BlockPos.ORIGIN;
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
     private StructureBlockEntity.Mode mode = StructureBlockEntity.Mode.DATA;
-    private boolean ignoreEntities;
+    private boolean ignoreEntities = true;
+    private boolean powered;
+    private boolean showAir;
+    private boolean showBoundingBox = true;
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
@@ -52,17 +62,26 @@ public class StructureBlockEntity extends BlockEntity {
         nbtCompound.putString("mirror", this.mirror.toString());
         nbtCompound.putString("mode", this.mode.toString());
         nbtCompound.putBoolean("ignoreEntities", this.ignoreEntities);
+        nbtCompound.putBoolean("powered", this.powered);
+        nbtCompound.putBoolean("showair", this.showAir);
+        nbtCompound.putBoolean("showboundingbox", this.showBoundingBox);
         return nbtCompound;
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.structureName = nbtCompound.getString("name");
+        this.setStructureName(nbtCompound.getString("name"));
         this.author = nbtCompound.getString("author");
         this.structureMetadata = nbtCompound.getString("metadata");
-        this.structurePos = new BlockPos(nbtCompound.getInt("posX"), nbtCompound.getInt("posY"), nbtCompound.getInt("posZ"));
-        this.size = new BlockPos(nbtCompound.getInt("sizeX"), nbtCompound.getInt("sizeY"), nbtCompound.getInt("sizeZ"));
+        int i = MathHelper.clamp(nbtCompound.getInt("posX"), -32, 32);
+        int j = MathHelper.clamp(nbtCompound.getInt("posY"), -32, 32);
+        int k = MathHelper.clamp(nbtCompound.getInt("posZ"), -32, 32);
+        this.structurePos = new BlockPos(i, j, k);
+        int l = MathHelper.clamp(nbtCompound.getInt("sizeX"), 0, 32);
+        int m = MathHelper.clamp(nbtCompound.getInt("sizeY"), 0, 32);
+        int n = MathHelper.clamp(nbtCompound.getInt("sizeZ"), 0, 32);
+        this.size = new BlockPos(l, m, n);
 
         try {
             this.rotation = BlockRotation.valueOf(nbtCompound.getString("rotation"));
@@ -83,6 +102,20 @@ public class StructureBlockEntity extends BlockEntity {
         }
 
         this.ignoreEntities = nbtCompound.getBoolean("ignoreEntities");
+        this.powered = nbtCompound.getBoolean("powered");
+        this.showAir = nbtCompound.getBoolean("showair");
+        this.showBoundingBox = nbtCompound.getBoolean("showboundingbox");
+        this.updateState();
+    }
+
+    private void updateState() {
+        if (this.world != null) {
+            BlockPos blockPos = this.getPos();
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.getBlock() == Blocks.STRUCTURE_BLOCK) {
+                this.world.setBlockState(blockPos, blockState.set(StructureBlock.MODE, this.mode), 2);
+            }
+        }
     }
 
     @Nullable
@@ -96,8 +129,41 @@ public class StructureBlockEntity extends BlockEntity {
         return this.writeNbt(new NbtCompound());
     }
 
+    public boolean use(PlayerEntity playerEntity) {
+        if (!playerEntity.canUseMasterBlocks()) {
+            return false;
+        }
+
+        if (playerEntity.getCommandSourceWorld().isClient) {
+            playerEntity.openStructureBlockMenu(this);
+        }
+
+        return true;
+    }
+
+    public String getName() {
+        return this.structureName;
+    }
+
     public void setStructureName(String string) {
+        String string2 = string;
+
+        for (char c : SharedConstants.INVALID_FILE_CHARS) {
+            string2 = string2.replace(c, '_');
+        }
+
         this.structureName = string;
+    }
+
+    public void setAuthor(LivingEntity livingEntity) {
+        if (!StringUtils.isStringEmpty(livingEntity.getName())) {
+            this.author = livingEntity.getName();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockPos getStructurePos() {
+        return this.structurePos;
     }
 
     public void setStructurePos(BlockPos blockPos) {
@@ -108,6 +174,16 @@ public class StructureBlockEntity extends BlockEntity {
         this.size = blockPos;
     }
 
+    @Environment(EnvType.CLIENT)
+    public BlockPos getSize() {
+        return this.size;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockMirror getMirror() {
+        return this.mirror;
+    }
+
     public void setMirror(BlockMirror blockMirror) {
         this.mirror = blockMirror;
     }
@@ -116,8 +192,22 @@ public class StructureBlockEntity extends BlockEntity {
         this.rotation = blockRotation;
     }
 
+    @Environment(EnvType.CLIENT)
+    public BlockRotation getRotation() {
+        return this.rotation;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getStructureMetadata() {
+        return this.structureMetadata;
+    }
+
     public void setStructureMetadata(String string) {
         this.structureMetadata = string;
+    }
+
+    public StructureBlockEntity.Mode getMode() {
+        return this.mode;
     }
 
     public void setMode(StructureBlockEntity.Mode mode) {
@@ -132,14 +222,36 @@ public class StructureBlockEntity extends BlockEntity {
         this.ignoreEntities = bl;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void cycleMode() {
+        switch (this.getMode()) {
+            case SAVE:
+                this.setMode(StructureBlockEntity.Mode.LOAD);
+                break;
+            case LOAD:
+                this.setMode(StructureBlockEntity.Mode.CORNER);
+                break;
+            case CORNER:
+                this.setMode(StructureBlockEntity.Mode.DATA);
+                break;
+            case DATA:
+                this.setMode(StructureBlockEntity.Mode.SAVE);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean ignoreEntities() {
+        return this.ignoreEntities;
+    }
+
     public boolean findSize() {
         if (this.mode != StructureBlockEntity.Mode.SAVE) {
             return false;
         } else {
             BlockPos blockPos = this.getPos();
-            int i = 128;
-            BlockPos blockPos2 = new BlockPos(blockPos.getX() - 128, 0, blockPos.getZ() - 128);
-            BlockPos blockPos3 = new BlockPos(blockPos.getX() + 128, 255, blockPos.getZ() + 128);
+            int i = 80;
+            BlockPos blockPos2 = new BlockPos(blockPos.getX() - 80, 0, blockPos.getZ() - 80);
+            BlockPos blockPos3 = new BlockPos(blockPos.getX() + 80, 255, blockPos.getZ() + 80);
             List<StructureBlockEntity> list = this.findCorners(blockPos2, blockPos3);
             List<StructureBlockEntity> list2 = this.filterCorners(list);
             if (list2.size() < 1) {
@@ -226,16 +338,30 @@ public class StructureBlockEntity extends BlockEntity {
         return structureBox;
     }
 
-    public boolean isStructureAvailable() {
+    @Environment(EnvType.CLIENT)
+    public void serialize(ByteBuf byteBuf) {
+        byteBuf.writeInt(this.pos.getX());
+        byteBuf.writeInt(this.pos.getY());
+        byteBuf.writeInt(this.pos.getZ());
+    }
+
+    public boolean saveStructure() {
+        return this.saveStructure(true);
+    }
+
+    public boolean saveStructure(boolean bl) {
         if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, new Identifier(this.structureName));
-            structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.BARRIER);
+            StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, new Identifier(this.structureName));
+            structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
             structureTemplate.setAuthor(this.author);
-            structureManager.save(minecraftServer, new Identifier(this.structureName));
+            if (bl) {
+                structureManager.save(minecraftServer, new Identifier(this.structureName));
+            }
+
             return true;
         } else {
             return false;
@@ -243,25 +369,36 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean loadStructure() {
+        return this.loadStructure(true);
+    }
+
+    public boolean loadStructure(boolean bl) {
         if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
-            BlockPos blockPos = this.getPos().add(this.structurePos);
+            BlockPos blockPos = this.getPos();
+            BlockPos blockPos2 = blockPos.add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
             StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, new Identifier(this.structureName));
+            if (structureTemplate == null) {
+                return false;
+            }
+
             if (!StringUtils.isStringEmpty(structureTemplate.getAuthor())) {
                 this.author = structureTemplate.getAuthor();
             }
 
-            if (!this.size.equals(structureTemplate.getSize())) {
-                this.size = structureTemplate.getSize();
-                return false;
+            BlockPos blockPos3 = structureTemplate.getSize();
+            boolean bl2 = this.size.equals(blockPos3);
+            if (!bl2) {
+                this.size = blockPos3;
+                this.markDirty();
+                BlockState blockState = this.world.getBlockState(blockPos);
+                this.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             }
 
-            BlockPos blockPos2 = structureTemplate.getSize(this.rotation);
-
-            for (Entity entity : this.world.getEntities(null, new Box(blockPos, blockPos2.add(blockPos).add(-1, -1, -1)))) {
-                this.world.removeEntityNow(entity);
+            if (bl && !bl2) {
+                return false;
             }
 
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
@@ -271,11 +408,62 @@ public class StructureBlockEntity extends BlockEntity {
                 .setPos(null)
                 .setIgnoredBlock(null)
                 .setKeepLiquids(false);
-            structureTemplate.placeInChunk(this.world, blockPos, structurePlaceSettings);
+            structureTemplate.placeInChunk(this.world, blockPos2, structurePlaceSettings);
             return true;
         } else {
             return false;
         }
+    }
+
+    public void unloadStructure() {
+        ServerWorld serverWorld = (ServerWorld)this.world;
+        StructureManager structureManager = serverWorld.getStructureManager();
+        structureManager.remove(new Identifier(this.structureName));
+    }
+
+    public boolean isStructureAvailable() {
+        if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
+            ServerWorld serverWorld = (ServerWorld)this.world;
+            MinecraftServer minecraftServer = this.world.getServer();
+            StructureManager structureManager = serverWorld.getStructureManager();
+            return structureManager.getStructure(minecraftServer, new Identifier(this.structureName)) != null;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean isPowered() {
+        return this.powered;
+    }
+
+    public void setPowered(boolean bl) {
+        this.powered = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean showAir() {
+        return this.showAir;
+    }
+
+    public void setShowAir(boolean bl) {
+        this.showAir = bl;
+    }
+
+    public void setShowBoundingBox(boolean bl) {
+        this.showBoundingBox = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean showBoundingBox() {
+        return this.showBoundingBox;
+    }
+
+    @Nullable
+    @Override
+    public Text getDisplayName() {
+        return new TranslatableText(
+            "structure_block.hover." + this.mode.name, this.mode == StructureBlockEntity.Mode.DATA ? this.structureMetadata : this.structureName
+        );
     }
 
     public enum Mode implements StringSerializable {

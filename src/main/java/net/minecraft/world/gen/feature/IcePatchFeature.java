@@ -7,8 +7,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class IcePatchFeature extends Feature {
-    private Block ice = Blocks.PACKED_ICE;
-    private int size;
+    private final Block ice = Blocks.PACKED_ICE;
+    private final int size;
 
     public IcePatchFeature(int i) {
         this.size = i;
@@ -32,7 +32,7 @@ public class IcePatchFeature extends Feature {
                 int m = k - blockPos.getX();
                 int n = l - blockPos.getZ();
                 if (m * m + n * n <= i * i) {
-                    for (int o = blockPos.getY() - j; o <= blockPos.getY() + j; o++) {
+                    for (int o = blockPos.getY() - 1; o <= blockPos.getY() + 1; o++) {
                         BlockPos blockPos2 = new BlockPos(k, o, l);
                         Block block = world.getBlockState(blockPos2).getBlock();
                         if (block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {

@@ -13,8 +13,8 @@ import net.minecraft.text.TranslatableText;
 
 public class SimpleInventory implements Inventory {
     private String name;
-    private int size;
-    private ItemStack[] items;
+    private final int size;
+    private final ItemStack[] items;
     private List<InventoryListener> listeners;
     private boolean hasCustomName;
 

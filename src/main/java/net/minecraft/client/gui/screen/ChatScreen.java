@@ -173,7 +173,7 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
 
     @Environment(EnvType.CLIENT)
     public static class CommandSuggestions extends net.minecraft.client.command.CommandSuggestions {
-        private Minecraft minecraft = Minecraft.getInstance();
+        private final Minecraft minecraft = Minecraft.getInstance();
 
         public CommandSuggestions(TextFieldWidget textFieldWidget) {
             super(textFieldWidget, false);

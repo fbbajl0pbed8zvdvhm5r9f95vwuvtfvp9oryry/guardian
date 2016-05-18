@@ -12,6 +12,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldSettings;
 
 public class GameModeCommand extends AbstractCommand {
@@ -36,7 +37,7 @@ public class GameModeCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.gamemode.usage");
         }
 
-        WorldSettings.GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
+        GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
         PlayerEntity playerEntity = strings.length >= 2 ? parsePlayer(minecraftServer, commandSource, strings[1]) : asPlayer(commandSource);
         playerEntity.setGameMode(gameMode);
         Text text = new TranslatableText("gameMode." + gameMode.getKey());
@@ -44,18 +45,16 @@ public class GameModeCommand extends AbstractCommand {
             playerEntity.sendMessage(new TranslatableText("gameMode.changed", text));
         }
 
-        if (playerEntity != commandSource) {
-            sendSuccess(commandSource, this, 1, "commands.gamemode.success.other", playerEntity.getName(), text);
-        } else {
+        if (playerEntity == commandSource) {
             sendSuccess(commandSource, this, 1, "commands.gamemode.success.self", text);
+        } else {
+            sendSuccess(commandSource, this, 1, "commands.gamemode.success.other", playerEntity.getName(), text);
         }
     }
 
-    protected WorldSettings.GameMode parseGameMode(CommandSource commandSource, String string) throws InvalidNumberException {
-        WorldSettings.GameMode gameMode = WorldSettings.GameMode.byKeyOrDefault(string, WorldSettings.GameMode.NOT_SET);
-        return gameMode == WorldSettings.GameMode.NOT_SET
-            ? WorldSettings.getGameModeById(parseInt(string, 0, WorldSettings.GameMode.values().length - 2))
-            : gameMode;
+    protected GameMode parseGameMode(CommandSource commandSource, String string) throws InvalidNumberException {
+        GameMode gameMode = GameMode.byKeyOrDefault(string, GameMode.NOT_SET);
+        return gameMode == GameMode.NOT_SET ? WorldSettings.getGameMode(parseInt(string, 0, GameMode.values().length - 2)) : gameMode;
     }
 
     @Override

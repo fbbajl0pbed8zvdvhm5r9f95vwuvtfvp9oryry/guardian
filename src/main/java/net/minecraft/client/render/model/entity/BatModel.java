@@ -10,12 +10,12 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BatModel extends Model {
-    private ModelPart head;
-    private ModelPart body;
-    private ModelPart rightWing;
-    private ModelPart leftWing;
-    private ModelPart rightWingTip;
-    private ModelPart leftWingTip;
+    private final ModelPart head;
+    private final ModelPart body;
+    private final ModelPart rightWing;
+    private final ModelPart leftWing;
+    private final ModelPart rightWingTip;
+    private final ModelPart leftWingTip;
 
     public BatModel() {
         this.textureWidth = 64;

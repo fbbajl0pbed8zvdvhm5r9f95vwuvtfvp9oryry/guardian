@@ -14,7 +14,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
-    private BannerModel model = new BannerModel();
+    private final BannerModel model = new BannerModel();
 
     public void render(BannerBlockEntity bannerBlockEntity, double d, double e, double f, float g, int i) {
         boolean bl = bannerBlockEntity.getWorld() != null;
@@ -24,7 +24,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
         GlStateManager.pushMatrix();
         float h = 0.6666667F;
         if (bl2) {
-            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.75F * h, (float)f + 0.5F);
+            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             float k = j * 360 / 16.0F;
             GlStateManager.rotatef(-k, 0.0F, 1.0F, 0.0F);
             this.model.pole.visible = true;
@@ -43,7 +43,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
                 n = -90.0F;
             }
 
-            GlStateManager.translatef((float)d + 0.5F, (float)e - 0.25F * h, (float)f + 0.5F);
+            GlStateManager.translatef((float)d + 0.5F, (float)e - 0.16666667F, (float)f + 0.5F);
             GlStateManager.rotatef(-n, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
             this.model.pole.visible = false;
@@ -57,7 +57,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
         if (identifier != null) {
             this.bindTexture(identifier);
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(h, -h, -h);
+            GlStateManager.scalef(0.6666667F, -0.6666667F, -0.6666667F);
             this.model.render();
             GlStateManager.popMatrix();
         }

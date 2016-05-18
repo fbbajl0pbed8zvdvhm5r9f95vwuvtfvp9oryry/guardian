@@ -12,9 +12,9 @@ public class VertexFormat {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<VertexFormatElement> elements = Lists.newArrayList();
     private final List<Integer> offsets = Lists.newArrayList();
-    private int size = 0;
+    private int size;
     private int colorOffset = -1;
-    private List<Integer> offsetsUv = Lists.newArrayList();
+    private final List<Integer> offsetsUv = Lists.newArrayList();
     private int normalOffset = -1;
 
     public VertexFormat(VertexFormat vertexFormat) {

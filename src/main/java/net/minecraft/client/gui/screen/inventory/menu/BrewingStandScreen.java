@@ -14,7 +14,7 @@ public class BrewingStandScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/brewing_stand.png");
     private static final int[] f_81943797 = new int[]{29, 24, 20, 16, 11, 6, 0};
     private final PlayerInventory playerInventory;
-    private Inventory inventory;
+    private final Inventory inventory;
 
     public BrewingStandScreen(PlayerInventory playerInventory, Inventory inventory) {
         super(new BrewingStandMenu(playerInventory, inventory));

@@ -74,8 +74,10 @@ public class EnderEyeEntity extends Entity {
         this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
         }
     }
 
@@ -136,9 +138,9 @@ public class EnderEyeEntity extends Entity {
                 this.world
                     .addParticle(
                         ParticleType.WATER_BUBBLE,
-                        this.x - this.velocityX * j,
-                        this.y - this.velocityY * j,
-                        this.z - this.velocityZ * j,
+                        this.x - this.velocityX * 0.25,
+                        this.y - this.velocityY * 0.25,
+                        this.z - this.velocityZ * 0.25,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
@@ -148,9 +150,9 @@ public class EnderEyeEntity extends Entity {
             this.world
                 .addParticle(
                     ParticleType.PORTAL,
-                    this.x - this.velocityX * j + this.random.nextDouble() * 0.6 - 0.3,
-                    this.y - this.velocityY * j - 0.5,
-                    this.z - this.velocityZ * j + this.random.nextDouble() * 0.6 - 0.3,
+                    this.x - this.velocityX * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
+                    this.y - this.velocityY * 0.25 - 0.5,
+                    this.z - this.velocityZ * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
                     this.velocityX,
                     this.velocityY,
                     this.velocityZ

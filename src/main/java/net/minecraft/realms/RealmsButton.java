@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class RealmsButton {
     protected static final Identifier TEXTURE_LOCATION = new Identifier("textures/gui/widgets.png");
-    private RealmsButtonProxy proxy;
+    private final RealmsButtonProxy proxy;
 
     public RealmsButton(int i, int j, int k, String string) {
         this.proxy = new RealmsButtonProxy(this, i, j, k, string);

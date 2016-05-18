@@ -8,11 +8,11 @@ import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
 
 public class BiomeInitLayer extends Layer {
     private Biome[] warmBiomes = new Biome[]{Biomes.DESERT, Biomes.DESERT, Biomes.DESERT, Biomes.SAVANNA, Biomes.SAVANNA, Biomes.PLAINS};
-    private Biome[] temperateBiomes = new Biome[]{
+    private final Biome[] temperateBiomes = new Biome[]{
         Biomes.FOREST, Biomes.ROOFED_FOREST, Biomes.EXTREME_HILLS, Biomes.PLAINS, Biomes.BIRCH_FOREST, Biomes.SWAMPLAND
     };
-    private Biome[] coolBiomes = new Biome[]{Biomes.FOREST, Biomes.EXTREME_HILLS, Biomes.TAIGA, Biomes.PLAINS};
-    private Biome[] snowyBiomes = new Biome[]{Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.TAIGA_COLD};
+    private final Biome[] coolBiomes = new Biome[]{Biomes.FOREST, Biomes.EXTREME_HILLS, Biomes.TAIGA, Biomes.PLAINS};
+    private final Biome[] snowyBiomes = new Biome[]{Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.TAIGA_COLD};
     private final OverworldGeneratorOptions options;
 
     public BiomeInitLayer(long l, Layer layer, WorldGeneratorType worldGeneratorType, String string) {

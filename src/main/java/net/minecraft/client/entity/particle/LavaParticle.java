@@ -5,12 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class LavaParticle extends Particle {
-    private float initialSize;
+    private final float initialSize;
 
     protected LavaParticle(World world, double d, double e, double f) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
@@ -18,7 +17,9 @@ public class LavaParticle extends Particle {
         this.velocityY *= 0.8F;
         this.velocityZ *= 0.8F;
         this.velocityY = this.random.nextFloat() * 0.4F + 0.05F;
-        this.red = this.green = this.blue = 1.0F;
+        this.red = 1.0F;
+        this.green = 1.0F;
+        this.blue = 1.0F;
         this.size = this.size * (this.random.nextFloat() * 2.0F + 0.2F);
         this.initialSize = this.size;
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
@@ -27,12 +28,10 @@ public class LavaParticle extends Particle {
 
     @Override
     public int getLightColor(float f) {
-        float g = (this.age + f) / this.lifetime;
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
         int i = super.getLightColor(f);
         int j = 240;
         int k = i >> 16 & 0xFF;
-        return j | k << 16;
+        return 240 | k << 16;
     }
 
     @Override

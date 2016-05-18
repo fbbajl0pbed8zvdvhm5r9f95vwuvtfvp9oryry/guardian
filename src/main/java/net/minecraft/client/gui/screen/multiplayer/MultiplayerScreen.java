@@ -13,8 +13,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.AddServerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
-import net.minecraft.client.gui.widget.LanServerEntry;
 import net.minecraft.client.gui.widget.ServerListEntryWidget;
+import net.minecraft.client.network.LanServerEntry;
 import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.network.MultiplayerServerListPinger;
 import net.minecraft.client.options.ServerList;
@@ -28,7 +28,7 @@ import org.lwjgl.input.Keyboard;
 public class MultiplayerScreen extends Screen implements ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MultiplayerServerListPinger pinger = new MultiplayerServerListPinger();
-    private Screen parent;
+    private final Screen parent;
     private MultiplayerServerListWidget serverList;
     private ServerList servers;
     private ButtonWidget editButton;
@@ -52,7 +52,9 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
     public void init() {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        if (!this.initialized) {
+        if (this.initialized) {
+            this.serverList.setBounds(this.width, this.height, 32, this.height - 64);
+        } else {
             this.initialized = true;
             this.servers = new ServerList(this.minecraft);
             this.servers.load();
@@ -62,13 +64,11 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
                 this.lanServerDetector = new LanServerQueryManager.LanServerDetector(this.lanServerList);
                 this.lanServerDetector.start();
             } catch (Exception exception) {
-                LOGGER.warn("Unable to start LAN server detection: " + exception.getMessage());
+                LOGGER.warn("Unable to start LAN server detection: {}", new Object[]{exception.getMessage()});
             }
 
             this.serverList = new MultiplayerServerListWidget(this, this.minecraft, this.width, this.height, 32, this.height - 64, 36);
             this.serverList.setServers(this.servers);
-        } else {
-            this.serverList.setBounds(this.width, this.height, 32, this.height - 64);
         }
 
         this.addButtons();
@@ -81,9 +81,9 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
     }
 
     public void addButtons() {
-        this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, I18n.translate("selectServer.edit")));
-        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, I18n.translate("selectServer.delete")));
-        this.buttons.add(this.joinButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("selectServer.select")));
+        this.editButton = this.addButton(new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, I18n.translate("selectServer.edit")));
+        this.deleteButton = this.addButton(new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, I18n.translate("selectServer.delete")));
+        this.joinButton = this.addButton(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("selectServer.select")));
         this.buttons.add(new ButtonWidget(4, this.width / 2 - 50, this.height - 52, 100, 20, I18n.translate("selectServer.direct")));
         this.buttons.add(new ButtonWidget(3, this.width / 2 + 4 + 50, this.height - 52, 100, 20, I18n.translate("selectServer.add")));
         this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, I18n.translate("selectServer.refresh")));
@@ -95,7 +95,7 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
     public void tick() {
         super.tick();
         if (this.lanServerList.needsUpdate()) {
-            List<LanServerQueryManager.LanServer> list = this.lanServerList.getServers();
+            List<LanServerEntry> list = this.lanServerList.getServers();
             this.lanServerList.markClean();
             this.serverList.setLanServers(list);
         }
@@ -135,12 +135,12 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
                 this.connect();
             } else if (buttonWidget.id == 4) {
                 this.serverOpen = true;
-                this.minecraft
-                    .openScreen(new DirectConnectScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false)));
+                this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false);
+                this.minecraft.openScreen(new DirectConnectScreen(this, this.newServer));
             } else if (buttonWidget.id == 3) {
                 this.addServerDialogOpen = true;
-                this.minecraft
-                    .openScreen(new AddServerScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false)));
+                this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "", false);
+                this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
             } else if (buttonWidget.id == 7 && entry instanceof ServerListEntryWidget) {
                 this.editServerDialogOpen = true;
                 ServerListEntry serverListEntry = ((ServerListEntryWidget)entry).fetchServer();
@@ -283,9 +283,9 @@ public class MultiplayerScreen extends Screen implements ConfirmationListener {
         EntryListWidget.Entry entry = this.serverList.getCurrentServerIndex() < 0 ? null : this.serverList.getEntry(this.serverList.getCurrentServerIndex());
         if (entry instanceof ServerListEntryWidget) {
             this.connect(((ServerListEntryWidget)entry).fetchServer());
-        } else if (entry instanceof LanServerEntry) {
-            LanServerQueryManager.LanServer lanServer = ((LanServerEntry)entry).getLanServerInfo();
-            this.connect(new ServerListEntry(lanServer.getMotd(), lanServer.getPort(), true));
+        } else if (entry instanceof net.minecraft.client.gui.widget.LanServerEntry) {
+            LanServerEntry lanServerEntry = ((net.minecraft.client.gui.widget.LanServerEntry)entry).getLanServerInfo();
+            this.connect(new ServerListEntry(lanServerEntry.getMotd(), lanServerEntry.getAddress(), true));
         }
     }
 

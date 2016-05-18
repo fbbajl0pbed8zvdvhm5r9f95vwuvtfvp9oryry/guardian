@@ -27,7 +27,7 @@ import org.apache.logging.log4j.Logger;
 public class BeaconScreen extends InventoryMenuScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/beacon.png");
-    private Inventory inventory;
+    private final Inventory inventory;
     private BeaconScreen.DoneButtonWidget doneButton;
     private boolean acceptsPayment;
 
@@ -41,7 +41,8 @@ public class BeaconScreen extends InventoryMenuScreen {
     @Override
     public void init() {
         super.init();
-        this.buttons.add(this.doneButton = new BeaconScreen.DoneButtonWidget(-1, this.x + 164, this.y + 107));
+        this.doneButton = new BeaconScreen.DoneButtonWidget(-1, this.x + 164, this.y + 107);
+        this.buttons.add(this.doneButton);
         this.buttons.add(new BeaconScreen.CancelButtonWidget(-2, this.x + 190, this.y + 107));
         this.acceptsPayment = true;
         this.doneButton.active = false;
@@ -76,16 +77,16 @@ public class BeaconScreen extends InventoryMenuScreen {
             }
 
             int o = 3;
-            int p = BeaconBlockEntity.EFFECTS[o].length + 1;
+            int p = BeaconBlockEntity.EFFECTS[3].length + 1;
             int q = p * 22 + (p - 1) * 2;
 
             for (int r = 0; r < p - 1; r++) {
-                StatusEffect statusEffect4 = BeaconBlockEntity.EFFECTS[o][r];
+                StatusEffect statusEffect4 = BeaconBlockEntity.EFFECTS[3][r];
                 BeaconScreen.EffectButtonWidget effectButtonWidget2 = new BeaconScreen.EffectButtonWidget(
-                    j++, this.x + 167 + r * 24 - q / 2, this.y + 47, statusEffect4, o
+                    j++, this.x + 167 + r * 24 - q / 2, this.y + 47, statusEffect4, 3
                 );
                 this.buttons.add(effectButtonWidget2);
-                if (o >= i) {
+                if (3 >= i) {
                     effectButtonWidget2.active = false;
                 } else if (statusEffect4 == statusEffect2) {
                     effectButtonWidget2.setDisabled(true);
@@ -94,10 +95,10 @@ public class BeaconScreen extends InventoryMenuScreen {
 
             if (statusEffect != null) {
                 BeaconScreen.EffectButtonWidget effectButtonWidget3 = new BeaconScreen.EffectButtonWidget(
-                    j++, this.x + 167 + (p - 1) * 24 - q / 2, this.y + 47, statusEffect, o
+                    j++, this.x + 167 + (p - 1) * 24 - q / 2, this.y + 47, statusEffect, 3
                 );
                 this.buttons.add(effectButtonWidget3);
-                if (o >= i) {
+                if (3 >= i) {
                     effectButtonWidget3.active = false;
                 } else if (statusEffect == statusEffect2) {
                     effectButtonWidget3.setDisabled(true);
@@ -118,7 +119,7 @@ public class BeaconScreen extends InventoryMenuScreen {
             PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
             packetByteBuf.writeInt(this.inventory.getData(1));
             packetByteBuf.writeInt(this.inventory.getData(2));
-            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(string, packetByteBuf));
+            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|Beacon", packetByteBuf));
             this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(this.minecraft.player.menu.networkId));
             this.minecraft.openScreen(null);
         } else if (buttonWidget instanceof BeaconScreen.EffectButtonWidget) {
@@ -201,7 +202,7 @@ public class BeaconScreen extends InventoryMenuScreen {
                     l += this.width * 3;
                 }
 
-                this.drawTexture(this.x, this.y, l, k, this.width, this.height);
+                this.drawTexture(this.x, this.y, l, 219, this.width, this.height);
                 if (!BeaconScreen.MENU_LOCATION.equals(this.textureLocation)) {
                     minecraft.getTextureManager().bind(this.textureLocation);
                 }

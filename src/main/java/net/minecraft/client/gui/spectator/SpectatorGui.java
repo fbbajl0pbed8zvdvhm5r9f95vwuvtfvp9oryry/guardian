@@ -104,9 +104,9 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         int i = (int)(this.getHotbarAlpha() * 255.0F);
         if (i > 3 && this.menu != null) {
             SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
-            String string = spectatorMenuItem != SpectatorMenu.EMPTY_SLOT
-                ? spectatorMenuItem.getDisplayName().getFormattedString()
-                : this.menu.getCategory().getPrompt().getFormattedString();
+            String string = spectatorMenuItem == SpectatorMenu.EMPTY_SLOT
+                ? this.menu.getCategory().getPrompt().getFormattedString()
+                : spectatorMenuItem.getDisplayName().getFormattedString();
             if (string != null) {
                 int j = (window.getWidth() - this.minecraft.textRenderer.getWidth(string)) / 2;
                 int k = window.getHeight() - 35;

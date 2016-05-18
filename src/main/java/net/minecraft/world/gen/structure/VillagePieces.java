@@ -4,15 +4,22 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.LadderBlock;
+import net.minecraft.block.Log2Block;
+import net.minecraft.block.LogBlock;
+import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.SandstoneBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.TorchBlock;
 import net.minecraft.block.WheatBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombieType;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
@@ -22,6 +29,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.DesertBiome;
+import net.minecraft.world.biome.SavannaBiome;
+import net.minecraft.world.biome.TaigaBiome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -164,19 +174,12 @@ public class VillagePieces {
         if (Math.abs(i - start.getBounds().minX) <= 112 && Math.abs(k - start.getBounds().minZ) <= 112) {
             StructurePiece structurePiece = generateNextBuildingPiece(start, list, random, i, j, k, direction, l + 1);
             if (structurePiece != null) {
-                int m = (structurePiece.bounds.minX + structurePiece.bounds.maxX) / 2;
-                int n = (structurePiece.bounds.minZ + structurePiece.bounds.maxZ) / 2;
-                int o = structurePiece.bounds.maxX - structurePiece.bounds.minX;
-                int p = structurePiece.bounds.maxZ - structurePiece.bounds.minZ;
-                int q = o > p ? o : p;
-                if (start.getBiomeSource().isBiomeWithin(m, n, q / 2 + 4, VillageStructure.VALID_BIOMES)) {
-                    list.add(structurePiece);
-                    start.buildingPieces.add(structurePiece);
-                    return structurePiece;
-                }
+                list.add(structurePiece);
+                start.buildingPieces.add(structurePiece);
+                return structurePiece;
+            } else {
+                return null;
             }
-
-            return null;
         } else {
             return null;
         }
@@ -193,19 +196,12 @@ public class VillagePieces {
             StructureBox structureBox = VillagePieces.Road.findSize(start, list, random, i, j, k, direction);
             if (structureBox != null && structureBox.minY > 10) {
                 StructurePiece structurePiece = new VillagePieces.Road(start, l, random, structureBox, direction);
-                int m = (structurePiece.bounds.minX + structurePiece.bounds.maxX) / 2;
-                int n = (structurePiece.bounds.minZ + structurePiece.bounds.maxZ) / 2;
-                int o = structurePiece.bounds.maxX - structurePiece.bounds.minX;
-                int p = structurePiece.bounds.maxZ - structurePiece.bounds.minZ;
-                int q = o > p ? o : p;
-                if (start.getBiomeSource().isBiomeWithin(m, n, q / 2 + 4, VillageStructure.VALID_BIOMES)) {
-                    list.add(structurePiece);
-                    start.roadPieces.add(structurePiece);
-                    return structurePiece;
-                }
+                list.add(structurePiece);
+                start.roadPieces.add(structurePiece);
+                return structurePiece;
+            } else {
+                return null;
             }
-
-            return null;
         } else {
             return null;
         }
@@ -403,8 +399,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.DOUBLE_STONE_SLAB.defaultState(), 6, 1, 2, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 2, 3, 1, structureBox);
-            this.placeWoodenDoor(world, structureBox, random, 2, 1, 0, Direction.NORTH);
+            this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 3, 1, structureBox);
+            this.placeDoorIfNotZombie(world, structureBox, random, 2, 1, 0, Direction.NORTH);
             if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
                 && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, blockState, 2, 0, -1, structureBox);
@@ -412,8 +408,8 @@ public class VillagePieces {
 
             this.setBlockState(world, Blocks.AIR.defaultState(), 6, 1, 5, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 6, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH), 6, 3, 4, structureBox);
-            this.placeWoodenDoor(world, structureBox, random, 6, 1, 5, Direction.SOUTH);
+            this.placeTorchIfNotZombie(world, Direction.SOUTH, 6, 3, 4, structureBox);
+            this.placeDoorIfNotZombie(world, structureBox, random, 6, 1, 5, Direction.SOUTH);
 
             for (int k = 0; k < 5; k++) {
                 for (int l = 0; l < 9; l++) {
@@ -742,7 +738,7 @@ public class VillagePieces {
 
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 2, 0, structureBox);
-            this.placeWoodenDoor(world, structureBox, random, 1, 1, 0, Direction.NORTH);
+            this.placeDoorIfNotZombie(world, structureBox, random, 1, 1, 0, Direction.NORTH);
             if (this.getBlockState(world, 1, 0, -1, structureBox).getMaterial() == Material.AIR
                 && this.getBlockState(world, 1, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH), 1, 0, -1, structureBox);
@@ -791,10 +787,10 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.FENCE.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.FENCE.defaultState(), 1, 2, 0, structureBox);
             this.setBlockState(world, Blocks.WOOL.getStateFromMetadata(DyeColor.WHITE.getMetadata()), 1, 3, 0, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.EAST), 2, 3, 0, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 1, 3, 1, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.WEST), 0, 3, 0, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH), 1, 3, -1, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.EAST, 2, 3, 0, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.NORTH, 1, 3, 1, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.WEST, 0, 3, 0, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.SOUTH, 1, 3, -1, structureBox);
             return true;
         }
     }
@@ -913,8 +909,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.PLANKS.defaultState(), 5, 5, 10, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 2, 3, 1, structureBox);
-            this.placeWoodenDoor(world, structureBox, random, 2, 1, 0, Direction.NORTH);
+            this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 3, 1, structureBox);
+            this.placeDoorIfNotZombie(world, structureBox, random, 2, 1, 0, Direction.NORTH);
             this.fillWithOutline(world, structureBox, 1, 0, -1, 3, 2, -1, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
                 && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
@@ -1030,7 +1026,7 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.CRAFTING_TABLE.defaultState(), 7, 1, 1, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 2, 0, structureBox);
-            this.placeWoodenDoor(world, structureBox, random, 1, 1, 0, Direction.NORTH);
+            this.placeDoorIfNotZombie(world, structureBox, random, 1, 1, 0, Direction.NORTH);
             if (this.getBlockState(world, 1, 0, -1, structureBox).getMaterial() == Material.AIR
                 && this.getBlockState(world, 1, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH), 1, 0, -1, structureBox);
@@ -1070,6 +1066,11 @@ public class VillagePieces {
             return isValidBounds(structureBox) && StructurePiece.getIntersectingPiece(list, structureBox) == null
                 ? new VillagePieces.PriestHouse(start, l, random, structureBox, direction)
                 : null;
+        }
+
+        @Override
+        protected BlockState getBlockForVariant(BlockState blockState) {
+            return this.variant == 2 && blockState.getBlock() == Blocks.COBBLESTONE ? blockState : super.getBlockForVariant(blockState);
         }
 
         @Override
@@ -1128,10 +1129,10 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 3, 6, structureBox);
             this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 3, 6, structureBox);
             this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 3, 8, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH), 2, 4, 7, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.EAST), 1, 4, 6, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.WEST), 3, 4, 6, structureBox);
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 2, 4, 5, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.SOUTH, 2, 4, 7, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.EAST, 1, 4, 6, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.WEST, 3, 4, 6, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 4, 5, structureBox);
             BlockState blockState4 = Blocks.LADDER.defaultState().set(LadderBlock.FACING, Direction.WEST);
 
             for (int i = 1; i <= 9; i++) {
@@ -1140,7 +1141,7 @@ public class VillagePieces {
 
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
-            this.placeWoodenDoor(world, structureBox, random, 2, 1, 0, Direction.NORTH);
+            this.placeDoorIfNotZombie(world, structureBox, random, 2, 1, 0, Direction.NORTH);
             if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
                 && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, blockState, 2, 0, -1, structureBox);
@@ -1327,16 +1328,29 @@ public class VillagePieces {
 
         @Override
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
-            BlockState blockState = this.getBlockForVariant(Blocks.GRAVEL.defaultState());
-            BlockState blockState2 = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
+            BlockState blockState = this.getBlockForVariant(Blocks.GRASS_PATH.defaultState());
+            BlockState blockState2 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
+            BlockState blockState3 = this.getBlockForVariant(Blocks.GRAVEL.defaultState());
+            BlockState blockState4 = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
 
             for (int i = this.bounds.minX; i <= this.bounds.maxX; i++) {
                 for (int j = this.bounds.minZ; j <= this.bounds.maxZ; j++) {
                     BlockPos blockPos = new BlockPos(i, 64, j);
                     if (structureBox.contains(blockPos)) {
                         blockPos = world.getSurfaceHeight(blockPos).down();
-                        world.setBlockState(blockPos, blockState, 2);
-                        world.setBlockState(blockPos.down(), blockState2, 2);
+                        if (blockPos.getY() < world.getSeaLevel()) {
+                            blockPos = new BlockPos(blockPos.getX(), world.getSeaLevel() - 1, blockPos.getZ());
+                        }
+
+                        BlockState blockState5 = world.getBlockState(blockPos);
+                        if (blockState5.getBlock() == Blocks.GRASS) {
+                            world.setBlockState(blockPos, blockState, 2);
+                        } else if (blockState5.getMaterial().isLiquid()) {
+                            world.setBlockState(blockPos, blockState2, 2);
+                        } else {
+                            world.setBlockState(blockPos, blockState3, 2);
+                            world.setBlockState(blockPos.down(), blockState4, 2);
+                        }
                     }
                 }
             }
@@ -1460,7 +1474,7 @@ public class VillagePieces {
                 this.setBlockState(world, blockState, 3, 4, 3, structureBox);
             }
 
-            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 2, 3, 1, structureBox);
+            this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 3, 1, structureBox);
 
             for (int i = 0; i < 5; i++) {
                 for (int j = 0; j < 5; j++) {
@@ -1476,7 +1490,6 @@ public class VillagePieces {
 
     public static class Start extends VillagePieces.Well {
         public BiomeSource biomeSource;
-        public boolean isDesertVillage;
         public int size;
         public VillagePieces.VillagePieceWeight previous;
         public List<VillagePieces.VillagePieceWeight> weights;
@@ -1492,19 +1505,24 @@ public class VillagePieces {
             this.weights = list;
             this.size = l;
             Biome biome = biomeSource.getBiome(new BlockPos(j, 0, k), Biomes.DEFAULT);
-            this.isDesertVillage = biome == Biomes.DESERT || biome == Biomes.DESERT_HILLS;
-            this.setDesert(this.isDesertVillage);
-        }
+            if (biome instanceof DesertBiome) {
+                this.variant = 1;
+            } else if (biome instanceof SavannaBiome) {
+                this.variant = 2;
+            } else if (biome instanceof TaigaBiome) {
+                this.variant = 3;
+            }
 
-        public BiomeSource getBiomeSource() {
-            return this.biomeSource;
+            this.setVariant(this.variant);
+            this.zombie = random.nextInt(50) == 0;
         }
     }
 
     abstract static class VillagePiece extends StructurePiece {
         protected int hpos = -1;
         private int villageCount;
-        private boolean desert;
+        protected int variant;
+        protected boolean zombie;
 
         public VillagePiece() {
         }
@@ -1512,7 +1530,8 @@ public class VillagePieces {
         protected VillagePiece(VillagePieces.Start start, int i) {
             super(i);
             if (start != null) {
-                this.desert = start.isDesertVillage;
+                this.variant = start.variant;
+                this.zombie = start.zombie;
             }
         }
 
@@ -1520,14 +1539,20 @@ public class VillagePieces {
         protected void writeNbt(NbtCompound nbtCompound) {
             nbtCompound.putInt("HPos", this.hpos);
             nbtCompound.putInt("VCount", this.villageCount);
-            nbtCompound.putBoolean("Desert", this.desert);
+            nbtCompound.putByte("Type", (byte)this.variant);
+            nbtCompound.putBoolean("Zombie", this.zombie);
         }
 
         @Override
         protected void readNbt(NbtCompound nbtCompound) {
             this.hpos = nbtCompound.getInt("HPos");
             this.villageCount = nbtCompound.getInt("VCount");
-            this.desert = nbtCompound.getBoolean("Desert");
+            this.variant = nbtCompound.getByte("Type");
+            if (nbtCompound.getBoolean("Desert")) {
+                this.variant = 1;
+            }
+
+            this.zombie = nbtCompound.getBoolean("Zombie");
         }
 
         protected StructurePiece generatePieceLeft(VillagePieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
@@ -1591,7 +1616,7 @@ public class VillagePieces {
                 for (int l = this.bounds.minX; l <= this.bounds.maxX; l++) {
                     mutable.set(l, 64, k);
                     if (structureBox.contains(mutable)) {
-                        i += Math.max(world.getSurfaceHeight(mutable).getY(), world.dimension.getMinSpawnY());
+                        i += Math.max(world.getSurfaceHeight(mutable).getY(), world.dimension.getMinSpawnY() - 1);
                         j++;
                     }
                 }
@@ -1615,11 +1640,19 @@ public class VillagePieces {
                     }
 
                     this.villageCount++;
-                    VillagerEntity villagerEntity = new VillagerEntity(world);
-                    villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                    villagerEntity.initialize(world.getLocalDifficulty(new BlockPos(villagerEntity)), null);
-                    villagerEntity.setProfession(this.getVillagerProfession(m, villagerEntity.getProfession()));
-                    world.addEntity(villagerEntity);
+                    if (this.zombie) {
+                        ZombieEntity zombieEntity = new ZombieEntity(world);
+                        zombieEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
+                        zombieEntity.initialize(world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
+                        zombieEntity.setType(ZombieType.byProfession(this.getVillagerProfession(m, 0)));
+                        world.addEntity(zombieEntity);
+                    } else {
+                        VillagerEntity villagerEntity = new VillagerEntity(world);
+                        villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
+                        villagerEntity.initialize(world.getLocalDifficulty(new BlockPos(villagerEntity)), null);
+                        villagerEntity.setProfession(this.getVillagerProfession(m, villagerEntity.getProfession()));
+                        world.addEntity(villagerEntity);
+                    }
                 }
             }
         }
@@ -1629,7 +1662,7 @@ public class VillagePieces {
         }
 
         protected BlockState getBlockForVariant(BlockState blockState) {
-            if (this.desert) {
+            if (this.variant == 1) {
                 if (blockState.getBlock() == Blocks.LOG || blockState.getBlock() == Blocks.LOG2) {
                     return Blocks.SANDSTONE.defaultState();
                 }
@@ -1653,9 +1686,69 @@ public class VillagePieces {
                 if (blockState.getBlock() == Blocks.GRAVEL) {
                     return Blocks.SANDSTONE.defaultState();
                 }
+            } else if (this.variant == 3) {
+                if (blockState.getBlock() == Blocks.LOG || blockState.getBlock() == Blocks.LOG2) {
+                    return Blocks.LOG
+                        .defaultState()
+                        .set(LogBlock.VARIANT, PlanksBlock.Variant.SPRUCE)
+                        .set(AbstractLogBlock.LOG_AXIS, blockState.get(AbstractLogBlock.LOG_AXIS));
+                }
+
+                if (blockState.getBlock() == Blocks.PLANKS) {
+                    return Blocks.PLANKS.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.SPRUCE);
+                }
+
+                if (blockState.getBlock() == Blocks.OAK_STAIRS) {
+                    return Blocks.SPRUCE_STAIRS.defaultState().set(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
+                }
+            } else if (this.variant == 2) {
+                if (blockState.getBlock() == Blocks.LOG || blockState.getBlock() == Blocks.LOG2) {
+                    return Blocks.LOG2
+                        .defaultState()
+                        .set(Log2Block.VARIANT, PlanksBlock.Variant.ACACIA)
+                        .set(AbstractLogBlock.LOG_AXIS, blockState.get(AbstractLogBlock.LOG_AXIS));
+                }
+
+                if (blockState.getBlock() == Blocks.PLANKS) {
+                    return Blocks.PLANKS.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.ACACIA);
+                }
+
+                if (blockState.getBlock() == Blocks.OAK_STAIRS) {
+                    return Blocks.ACACIA_STAIRS.defaultState().set(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
+                }
+
+                if (blockState.getBlock() == Blocks.COBBLESTONE) {
+                    return Blocks.LOG2
+                        .defaultState()
+                        .set(Log2Block.VARIANT, PlanksBlock.Variant.ACACIA)
+                        .set(AbstractLogBlock.LOG_AXIS, AbstractLogBlock.LogAxis.Y);
+                }
             }
 
             return blockState;
+        }
+
+        protected DoorBlock getDoorBlock() {
+            switch (this.variant) {
+                case 2:
+                    return Blocks.ACACIA_DOOR;
+                case 3:
+                    return Blocks.SPRUCE_DOOR;
+                default:
+                    return Blocks.WOODEN_DOOR;
+            }
+        }
+
+        protected void placeDoorIfNotZombie(World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction) {
+            if (!this.zombie) {
+                this.placeDoor(world, structureBox, random, i, j, k, Direction.NORTH, this.getDoorBlock());
+            }
+        }
+
+        protected void placeTorchIfNotZombie(World world, Direction direction, int i, int j, int k, StructureBox structureBox) {
+            if (!this.zombie) {
+                this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, direction), i, j, k, structureBox);
+            }
         }
 
         @Override
@@ -1679,8 +1772,8 @@ public class VillagePieces {
             super.fillColumnDown(world, blockState2, i, j, k, structureBox);
         }
 
-        protected void setDesert(boolean bl) {
-            this.desert = bl;
+        protected void setVariant(int i) {
+            this.variant = i;
         }
     }
 

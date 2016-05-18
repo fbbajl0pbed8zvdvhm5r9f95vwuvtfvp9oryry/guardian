@@ -31,34 +31,38 @@ public class RevengeGoal extends TrackTargetGoal {
         this.lastAttackedTime = this.mob.getLastAttackedTime();
         this.maxTimeWithoutVisibility = 300;
         if (this.callOthersForRevenge) {
-            double d = this.getFollowRange();
-
-            for (PathFinderMobEntity pathFinderMobEntity : this.mob
-                .world
-                .getEntitiesOfType(
-                    this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
-                )) {
-                if (this.mob != pathFinderMobEntity
-                    && pathFinderMobEntity.getAttackTarget() == null
-                    && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)pathFinderMobEntity).getOwner())
-                    && !pathFinderMobEntity.isAlliedTo(this.mob.getAttacker())) {
-                    boolean bl = false;
-
-                    for (Class<?> class_ : this.ignoredTypes) {
-                        if (pathFinderMobEntity.getClass() == class_) {
-                            bl = true;
-                            break;
-                        }
-                    }
-
-                    if (!bl) {
-                        this.setMobEntityTarget(pathFinderMobEntity, this.mob.getAttacker());
-                    }
-                }
-            }
+            this.callSameTypeForRevenge();
         }
 
         super.start();
+    }
+
+    protected void callSameTypeForRevenge() {
+        double d = this.getFollowRange();
+
+        for (PathFinderMobEntity pathFinderMobEntity : this.mob
+            .world
+            .getEntitiesOfType(
+                this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
+            )) {
+            if (this.mob != pathFinderMobEntity
+                && pathFinderMobEntity.getAttackTarget() == null
+                && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)pathFinderMobEntity).getOwner())
+                && !pathFinderMobEntity.isAlliedTo(this.mob.getAttacker())) {
+                boolean bl = false;
+
+                for (Class<?> class_ : this.ignoredTypes) {
+                    if (pathFinderMobEntity.getClass() == class_) {
+                        bl = true;
+                        break;
+                    }
+                }
+
+                if (!bl) {
+                    this.setMobEntityTarget(pathFinderMobEntity, this.mob.getAttacker());
+                }
+            }
+        }
     }
 
     protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {

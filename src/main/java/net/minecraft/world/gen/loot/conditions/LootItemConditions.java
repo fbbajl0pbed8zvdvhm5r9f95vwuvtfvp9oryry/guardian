@@ -41,10 +41,7 @@ public class LootItemConditions {
             return true;
         }
 
-        int i = 0;
-
-        for (int j = lootItemConditions.length; i < j; i++) {
-            LootItemCondition lootItemCondition = lootItemConditions[i];
+        for (LootItemCondition lootItemCondition : lootItemConditions) {
             if (!lootItemCondition.test(random, lootContext)) {
                 return false;
             }

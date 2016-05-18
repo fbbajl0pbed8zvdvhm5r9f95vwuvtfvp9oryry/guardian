@@ -12,10 +12,10 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 
 public class VillageStructure extends StructureFeature {
-    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.PLAINS, Biomes.DESERT, Biomes.SAVANNA);
+    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.PLAINS, Biomes.DESERT, Biomes.SAVANNA, Biomes.TAIGA);
     private int size;
     private int distance = 32;
-    private int minDistance = 8;
+    private final int minDistance = 8;
 
     public VillageStructure() {
     }
@@ -27,7 +27,7 @@ public class VillageStructure extends StructureFeature {
             if (entry.getKey().equals("size")) {
                 this.size = MathHelper.parseInt(entry.getValue(), this.size, 0);
             } else if (entry.getKey().equals("distance")) {
-                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, this.minDistance + 1);
+                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, 9);
             }
         }
     }
@@ -54,8 +54,8 @@ public class VillageStructure extends StructureFeature {
         Random random = this.world.setRandomSeed(m, n, 10387312);
         m *= this.distance;
         n *= this.distance;
-        m += random.nextInt(this.distance - this.minDistance);
-        n += random.nextInt(this.distance - this.minDistance);
+        m += random.nextInt(this.distance - 8);
+        n += random.nextInt(this.distance - 8);
         i = k;
         j = l;
         if (i == m && j == n) {

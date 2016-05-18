@@ -2,7 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import java.util.Collections;
-import java.util.LinkedList;
+import java.util.Deque;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -57,11 +57,11 @@ public class CloneCommand extends AbstractCommand {
         boolean bl = false;
         Block block = null;
         int j = -1;
-        if ((strings.length < 11 || !strings[10].equals("force") && !strings[10].equals("move")) && structureBox.intersects(structureBox2)) {
+        if ((strings.length < 11 || !"force".equals(strings[10]) && !"move".equals(strings[10])) && structureBox.intersects(structureBox2)) {
             throw new CommandException("commands.clone.noOverlap");
         }
 
-        if (strings.length >= 11 && strings[10].equals("move")) {
+        if (strings.length >= 11 && "move".equals(strings[10])) {
             bl = true;
         }
 
@@ -70,9 +70,9 @@ public class CloneCommand extends AbstractCommand {
             if (world.isAreaLoaded(structureBox) && world.isAreaLoaded(structureBox2)) {
                 boolean bl2 = false;
                 if (strings.length >= 10) {
-                    if (strings[9].equals("masked")) {
+                    if ("masked".equals(strings[9])) {
                         bl2 = true;
-                    } else if (strings[9].equals("filtered")) {
+                    } else if ("filtered".equals(strings[9])) {
                         if (strings.length < 12) {
                             throw new IncorrectUsageException("commands.clone.usage");
                         }
@@ -87,7 +87,7 @@ public class CloneCommand extends AbstractCommand {
                 List<CloneCommand.ClonedBlock> list = Lists.newArrayList();
                 List<CloneCommand.ClonedBlock> list2 = Lists.newArrayList();
                 List<CloneCommand.ClonedBlock> list3 = Lists.newArrayList();
-                LinkedList<BlockPos> linkedList = Lists.newLinkedList();
+                Deque<BlockPos> deque = Lists.newLinkedList();
                 BlockPos blockPos4 = new BlockPos(
                     structureBox2.minX - structureBox.minX, structureBox2.minY - structureBox.minY, structureBox2.minZ - structureBox.minZ
                 );
@@ -104,13 +104,13 @@ public class CloneCommand extends AbstractCommand {
                                 if (blockEntity != null) {
                                     NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
                                     list2.add(new CloneCommand.ClonedBlock(blockPos6, blockState, nbtCompound));
-                                    linkedList.addLast(blockPos5);
+                                    deque.addLast(blockPos5);
                                 } else if (!blockState.isOpaque() && !blockState.isCube()) {
                                     list3.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
-                                    linkedList.addFirst(blockPos5);
+                                    deque.addFirst(blockPos5);
                                 } else {
                                     list.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
-                                    linkedList.addLast(blockPos5);
+                                    deque.addLast(blockPos5);
                                 }
                             }
                         }
@@ -118,7 +118,7 @@ public class CloneCommand extends AbstractCommand {
                 }
 
                 if (bl) {
-                    for (BlockPos blockPos7 : linkedList) {
+                    for (BlockPos blockPos7 : deque) {
                         BlockEntity blockEntity2 = world.getBlockEntity(blockPos7);
                         if (blockEntity2 instanceof Inventory) {
                             ((Inventory)blockEntity2).clear();
@@ -127,7 +127,7 @@ public class CloneCommand extends AbstractCommand {
                         world.setBlockState(blockPos7, Blocks.BARRIER.defaultState(), 2);
                     }
 
-                    for (BlockPos blockPos8 : linkedList) {
+                    for (BlockPos blockPos8 : deque) {
                         world.setBlockState(blockPos8, Blocks.AIR.defaultState(), 3);
                     }
                 }

@@ -9,7 +9,7 @@ public enum BlockRotation {
     COUNTERCLOCKWISE_90("rotate_270");
 
     private final String key;
-    private static String[] KEYS = new String[values().length];
+    private static final String[] KEYS = new String[values().length];
 
     BlockRotation(String string) {
         this.key = string;

@@ -67,7 +67,9 @@ public abstract class ProjectileEntity extends Entity {
         this.setSize(1.0F, 1.0F);
         this.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);
         this.setPosition(this.x, this.y, this.z);
-        this.velocityX = this.velocityY = this.velocityZ = 0.0;
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
         d += this.random.nextGaussian() * 0.4;
         e += this.random.nextGaussian() * 0.4;
         f += this.random.nextGaussian() * 0.4;
@@ -121,9 +123,9 @@ public abstract class ProjectileEntity extends Entity {
                     this.world
                         .addParticle(
                             ParticleType.WATER_BUBBLE,
-                            this.x - this.velocityX * g,
-                            this.y - this.velocityY * g,
-                            this.z - this.velocityZ * g,
+                            this.x - this.velocityX * 0.25,
+                            this.y - this.velocityY * 0.25,
+                            this.z - this.velocityZ * 0.25,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ

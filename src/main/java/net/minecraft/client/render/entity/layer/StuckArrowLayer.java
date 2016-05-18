@@ -48,12 +48,14 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
                 p *= -1.0F;
                 q *= -1.0F;
                 float u = MathHelper.sqrt(o * o + q * q);
-                entity.lastYaw = entity.yaw = (float)(Math.atan2(o, q) * 180.0F / (float)Math.PI);
-                entity.lastPitch = entity.pitch = (float)(Math.atan2(p, u) * 180.0F / (float)Math.PI);
+                entity.yaw = (float)(Math.atan2(o, q) * 180.0F / (float)Math.PI);
+                entity.pitch = (float)(Math.atan2(p, u) * 180.0F / (float)Math.PI);
+                entity.lastYaw = entity.yaw;
+                entity.lastPitch = entity.pitch;
                 double d = 0.0;
                 double e = 0.0;
                 double v = 0.0;
-                this.parent.getDispatcher().render(entity, d, e, v, 0.0F, h, false);
+                this.parent.getDispatcher().render(entity, 0.0, 0.0, 0.0, 0.0F, h, false);
                 GlStateManager.popMatrix();
             }
 

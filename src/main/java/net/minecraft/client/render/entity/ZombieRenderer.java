@@ -12,7 +12,9 @@ import net.minecraft.client.render.entity.layer.ZombieVillagerArmorLayer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.model.entity.ZombieVillagerModel;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombieType;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -24,8 +26,9 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
     private static final Identifier f_95438910 = new Identifier("textures/entity/zombie_villager/zombie_smith.png");
     private static final Identifier f_15065988 = new Identifier("textures/entity/zombie_villager/zombie_butcher.png");
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
+    private static final Identifier f_79531722 = new Identifier("textures/entity/zombie/husk.png");
     private final HumanoidModel zombieModel;
-    private ZombieVillagerModel zombieVillagerModel;
+    private final ZombieVillagerModel zombieVillagerModel;
     private final List<EntityRenderLayer<ZombieEntity>> zombieVillagerModel2;
     private final List<EntityRenderLayer<ZombieEntity>> zombieVillagerModel3;
 
@@ -54,6 +57,15 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
         this.zombieVillagerModel2 = Lists.newArrayList(this.layers);
     }
 
+    protected void applyScale(ZombieEntity zombieEntity, float f) {
+        if (zombieEntity.getType() == ZombieType.HUSK) {
+            float g = 1.0625F;
+            GlStateManager.scalef(1.0625F, 1.0625F, 1.0625F);
+        }
+
+        super.applyScale(zombieEntity, f);
+    }
+
     public void render(ZombieEntity zombieEntity, double d, double e, double f, float g, float h) {
         this.updateModels(zombieEntity);
         super.render(zombieEntity, d, e, f, g, h);
@@ -76,7 +88,7 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
                     return ZOMBIE_VILLAGER_LOCATION;
             }
         } else {
-            return ZOMBIE_LOCATION;
+            return zombieEntity.getType() == ZombieType.HUSK ? f_79531722 : ZOMBIE_LOCATION;
         }
     }
 

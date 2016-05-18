@@ -37,7 +37,7 @@ public class StatsScreen extends Screen implements StatsListener {
     private StatsScreen.ItemStatsListWidget itemStats;
     private StatsScreen.StatsListWidget blockStats;
     private StatsScreen.EntityStatsListWidget mobStats;
-    private PlayerStats stats;
+    private final PlayerStats stats;
     private ListWidget selectedStatsList;
     private boolean downloadingStats = true;
 
@@ -75,12 +75,9 @@ public class StatsScreen extends Screen implements StatsListener {
     public void createButtons() {
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 160, this.height - 52, 80, 20, I18n.translate("stat.generalButton")));
-        ButtonWidget buttonWidget;
-        this.buttons.add(buttonWidget = new ButtonWidget(2, this.width / 2 - 80, this.height - 52, 80, 20, I18n.translate("stat.blocksButton")));
-        ButtonWidget buttonWidget2;
-        this.buttons.add(buttonWidget2 = new ButtonWidget(3, this.width / 2, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")));
-        ButtonWidget buttonWidget3;
-        this.buttons.add(buttonWidget3 = new ButtonWidget(4, this.width / 2 + 80, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")));
+        ButtonWidget buttonWidget = this.addButton(new ButtonWidget(2, this.width / 2 - 80, this.height - 52, 80, 20, I18n.translate("stat.blocksButton")));
+        ButtonWidget buttonWidget2 = this.addButton(new ButtonWidget(3, this.width / 2, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")));
+        ButtonWidget buttonWidget3 = this.addButton(new ButtonWidget(4, this.width / 2 + 80, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")));
         if (this.blockStats.size() == 0) {
             buttonWidget.active = false;
         }
@@ -312,9 +309,7 @@ public class StatsScreen extends Screen implements StatsListener {
                 );
             } else {
                 String string2 = "-";
-                StatsScreen.this.drawString(
-                    StatsScreen.this.textRenderer, string2, i - StatsScreen.this.textRenderer.getWidth(string2), j + 5, bl ? 16777215 : 9474192
-                );
+                StatsScreen.this.drawString(StatsScreen.this.textRenderer, "-", i - StatsScreen.this.textRenderer.getWidth("-"), j + 5, bl ? 16777215 : 9474192);
             }
         }
 
@@ -331,7 +326,7 @@ public class StatsScreen extends Screen implements StatsListener {
                     ItemStat itemStat = this.getEntry(k);
                     this.renderStat(itemStat, i, j);
                 } else {
-                    String string = "";
+                    String string;
                     if (i >= l + 115 - 18 && i <= l + 115) {
                         string = this.getColumnHeader(0);
                     } else if (i >= l + 165 - 18 && i <= l + 165) {

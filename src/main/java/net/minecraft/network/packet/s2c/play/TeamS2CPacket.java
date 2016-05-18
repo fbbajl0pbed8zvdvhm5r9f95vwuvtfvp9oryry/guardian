@@ -19,7 +19,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String nameTagVisibility = AbstractTeam.Visibility.ALWAYS.key;
     private String collisionRule = AbstractTeam.CollisionRule.ALWAYS.key;
     private int color = -1;
-    private Collection<String> members = Lists.newArrayList();
+    private final Collection<String> members = Lists.newArrayList();
     private int action;
     private int flags;
 

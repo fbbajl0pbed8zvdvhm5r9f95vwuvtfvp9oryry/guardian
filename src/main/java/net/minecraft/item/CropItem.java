@@ -9,8 +9,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class CropItem extends FoodItem {
-    private Block plant;
-    private Block soil;
+    private final Block plant;
+    private final Block soil;
 
     public CropItem(int i, float f, Block block, Block block2) {
         super(i, f, false);

@@ -40,12 +40,12 @@ public class AchievementCommand extends AbstractCommand {
         }
 
         final Stat stat = Stats.byKey(strings[1]);
-        if ((stat != null || strings[1].equals("*")) && (stat == null || stat.isAchievement())) {
+        if ((stat != null || "*".equals(strings[1])) && (stat == null || stat.isAchievement())) {
             final ServerPlayerEntity serverPlayerEntity = strings.length >= 3
                 ? parsePlayer(minecraftServer, commandSource, strings[2])
                 : asPlayer(commandSource);
-            boolean bl = strings[0].equalsIgnoreCase("give");
-            boolean bl2 = strings[0].equalsIgnoreCase("take");
+            boolean bl = "give".equalsIgnoreCase(strings[0]);
+            boolean bl2 = "take".equalsIgnoreCase(strings[0]);
             if (bl || bl2) {
                 if (stat == null) {
                     if (bl) {

@@ -22,8 +22,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class EndermiteEntity extends MonsterEntity {
-    private int lifeTime = 0;
-    private boolean playerSpawned = false;
+    private int lifeTime;
+    private boolean playerSpawned;
 
     public EndermiteEntity(World world) {
         super(world);

@@ -7,7 +7,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class OpenToLanScreen extends Screen {
@@ -26,8 +26,8 @@ public class OpenToLanScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")));
         this.buttons.add(new ButtonWidget(102, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
-        this.buttons.add(this.gameModeButton = new ButtonWidget(104, this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")));
-        this.buttons.add(this.allowCommandsButton = new ButtonWidget(103, this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")));
+        this.gameModeButton = this.addButton(new ButtonWidget(104, this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")));
+        this.allowCommandsButton = this.addButton(new ButtonWidget(103, this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")));
         this.updateButtonTexts();
     }
 
@@ -46,11 +46,11 @@ public class OpenToLanScreen extends Screen {
         if (buttonWidget.id == 102) {
             this.minecraft.openScreen(this.parent);
         } else if (buttonWidget.id == 104) {
-            if (this.gameMode.equals("spectator")) {
+            if ("spectator".equals(this.gameMode)) {
                 this.gameMode = "creative";
-            } else if (this.gameMode.equals("creative")) {
+            } else if ("creative".equals(this.gameMode)) {
                 this.gameMode = "adventure";
-            } else if (this.gameMode.equals("adventure")) {
+            } else if ("adventure".equals(this.gameMode)) {
                 this.gameMode = "survival";
             } else {
                 this.gameMode = "spectator";
@@ -62,7 +62,7 @@ public class OpenToLanScreen extends Screen {
             this.updateButtonTexts();
         } else if (buttonWidget.id == 101) {
             this.minecraft.openScreen(null);
-            String string = this.minecraft.getServer().publish(WorldSettings.GameMode.byKey(this.gameMode), this.allowCommands);
+            String string = this.minecraft.getServer().publish(GameMode.byKey(this.gameMode), this.allowCommands);
             Text text;
             if (string != null) {
                 text = new TranslatableText("commands.publish.started", string);

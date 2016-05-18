@@ -320,7 +320,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     static class AttackGoal extends Goal {
-        private SlimeEntity slime;
+        private final SlimeEntity slime;
         private int stopTimer;
 
         public AttackGoal(SlimeEntity slimeEntity) {
@@ -364,7 +364,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     static class JumpAroundGoal extends Goal {
-        private SlimeEntity slime;
+        private final SlimeEntity slime;
 
         public JumpAroundGoal(SlimeEntity slimeEntity) {
             this.slime = slimeEntity;
@@ -385,7 +385,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
         private float yaw;
         private int jumpCooldownTicks;
-        private SlimeEntity entity;
+        private final SlimeEntity entity;
         private boolean aggressive;
 
         public MovementControl(SlimeEntity slimeEntity) {
@@ -431,7 +431,8 @@ public class SlimeEntity extends MobEntity implements Monster {
                                 );
                         }
                     } else {
-                        this.entity.sidewaysSpeed = this.entity.forwardSpeed = 0.0F;
+                        this.entity.sidewaysSpeed = 0.0F;
+                        this.entity.forwardSpeed = 0.0F;
                         this.mob.setSpeed(0.0F);
                     }
                 } else {
@@ -442,7 +443,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     static class RandomDirectionGoal extends Goal {
-        private SlimeEntity entity;
+        private final SlimeEntity entity;
         private float direction;
         private int cooldown;
 
@@ -469,7 +470,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     static class SwimAroundGoal extends Goal {
-        private SlimeEntity slime;
+        private final SlimeEntity slime;
 
         public SwimAroundGoal(SlimeEntity slimeEntity) {
             this.slime = slimeEntity;

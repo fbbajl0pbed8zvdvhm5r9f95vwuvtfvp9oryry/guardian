@@ -13,9 +13,9 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class BonusChestFeature extends Feature {
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
-        BlockState blockState;
-        while (
-            ((blockState = world.getBlockState(blockPos)).getMaterial() == Material.AIR || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 1
+        for (BlockState blockState = world.getBlockState(blockPos);
+            (blockState.getMaterial() == Material.AIR || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 1;
+            blockState = world.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();
         }

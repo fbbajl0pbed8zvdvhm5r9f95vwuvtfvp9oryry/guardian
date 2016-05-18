@@ -3,11 +3,11 @@ package net.minecraft.world.gen.noise;
 import java.util.Random;
 
 public class SimplexNoise {
-    private static int[][] GRADIENTS = new int[][]{
+    private static final int[][] GRADIENTS = new int[][]{
         {1, 1, 0}, {-1, 1, 0}, {1, -1, 0}, {-1, -1, 0}, {1, 0, 1}, {-1, 0, 1}, {1, 0, -1}, {-1, 0, -1}, {0, 1, 1}, {0, -1, 1}, {0, 1, -1}, {0, -1, -1}
     };
     public static final double SQRT_THREE = Math.sqrt(3.0);
-    private int[] permutations = new int[512];
+    private final int[] permutations = new int[512];
     public double offsetX;
     public double offsetY;
     public double offsetZ;

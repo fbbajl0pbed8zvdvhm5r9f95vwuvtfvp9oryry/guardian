@@ -23,7 +23,7 @@ import net.minecraft.world.World;
 public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
     private boolean enabled = true;
     private int transferCooldown = -1;
-    private BlockPos f_63105603 = BlockPos.ORIGIN;
+    private final BlockPos f_63105603 = BlockPos.ORIGIN;
 
     public HopperMinecartEntity(World world) {
         super(world);

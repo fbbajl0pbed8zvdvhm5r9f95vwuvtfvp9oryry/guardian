@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class StructurePiece {
@@ -200,6 +201,14 @@ public abstract class StructurePiece {
         return !structureBox.contains(blockPos) ? Blocks.AIR.defaultState() : world.getBlockState(blockPos);
     }
 
+    protected int getLight(World world, int i, int j, int k, StructureBox structureBox) {
+        int l = this.transformX(i, k);
+        int m = this.transformY(j + 1);
+        int n = this.transformZ(i, k);
+        BlockPos blockPos = new BlockPos(l, m, n);
+        return !structureBox.contains(blockPos) ? LightType.SKY.defaultValue : world.getLight(LightType.SKY, blockPos);
+    }
+
     protected void fillAir(World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n) {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
@@ -256,16 +265,19 @@ public abstract class StructurePiece {
         int n,
         BlockState blockState,
         BlockState blockState2,
-        boolean bl
+        boolean bl,
+        int o
     ) {
-        for (int o = j; o <= m; o++) {
-            for (int p = i; p <= l; p++) {
-                for (int q = k; q <= n; q++) {
-                    if (!(random.nextFloat() > f) && (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR)) {
-                        if (o != j && o != m && p != i && p != l && q != k && q != n) {
-                            this.setBlockState(world, blockState2, p, o, q, structureBox);
+        for (int p = j; p <= m; p++) {
+            for (int q = i; q <= l; q++) {
+                for (int r = k; r <= n; r++) {
+                    if (!(random.nextFloat() > f)
+                        && (!bl || this.getBlockState(world, q, p, r, structureBox).getMaterial() != Material.AIR)
+                        && (o <= 0 || this.getLight(world, q, p, r, structureBox) < o)) {
+                        if (p != j && p != m && q != i && q != l && r != k && r != n) {
+                            this.setBlockState(world, blockState2, q, p, r, structureBox);
                         } else {
-                            this.setBlockState(world, blockState, p, o, q, structureBox);
+                            this.setBlockState(world, blockState, q, p, r, structureBox);
                         }
                     }
                 }
@@ -360,10 +372,10 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void placeWoodenDoor(World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction) {
-        this.setBlockState(world, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.FACING, direction), i, j, k, structureBox);
+    protected void placeDoor(World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, DoorBlock doorBlock) {
+        this.setBlockState(world, doorBlock.defaultState().set(DoorBlock.FACING, direction), i, j, k, structureBox);
         this.setBlockState(
-            world, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.FACING, direction).set(DoorBlock.HALF, DoorBlock.Half.UPPER), i, j + 1, k, structureBox
+            world, doorBlock.defaultState().set(DoorBlock.FACING, direction).set(DoorBlock.HALF, DoorBlock.Half.UPPER), i, j + 1, k, structureBox
         );
     }
 

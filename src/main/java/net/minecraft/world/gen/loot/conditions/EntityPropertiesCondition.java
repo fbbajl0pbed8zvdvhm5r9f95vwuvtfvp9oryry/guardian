@@ -30,10 +30,8 @@ public class EntityPropertiesCondition implements LootItemCondition {
             return false;
         }
 
-        int i = 0;
-
-        for (int j = this.predicates.length; i < j; i++) {
-            if (!this.predicates[i].matches(random, entity)) {
+        for (LootEntityProperty lootEntityProperty : this.predicates) {
+            if (!lootEntityProperty.matches(random, entity)) {
                 return false;
             }
         }

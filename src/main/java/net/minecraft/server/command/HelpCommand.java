@@ -23,7 +23,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class HelpCommand extends AbstractCommand {
-    private static String[] SEARGE_SAYS = new String[]{
+    private static final String[] SEARGE_SAYS = new String[]{
         "Yolo",
         "/achievement take achievement.understandCommands @p",
         "Ask for help on twitter",
@@ -37,7 +37,7 @@ public class HelpCommand extends AbstractCommand {
         "Have you tried turning it off and on again?",
         "Sorry, no help today"
     };
-    private Random random = new Random();
+    private final Random random = new Random();
 
     @Override
     public String getName() {

@@ -29,11 +29,11 @@ public class BoatItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         float f = 1.0F;
-        float g = playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * f;
-        float h = playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * f;
-        double d = playerEntity.lastX + (playerEntity.x - playerEntity.lastX) * f;
-        double e = playerEntity.lastY + (playerEntity.y - playerEntity.lastY) * f + playerEntity.getEyeHeight();
-        double i = playerEntity.lastZ + (playerEntity.z - playerEntity.lastZ) * f;
+        float g = playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * 1.0F;
+        float h = playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * 1.0F;
+        double d = playerEntity.lastX + (playerEntity.x - playerEntity.lastX) * 1.0;
+        double e = playerEntity.lastY + (playerEntity.y - playerEntity.lastY) * 1.0 + playerEntity.getEyeHeight();
+        double i = playerEntity.lastZ + (playerEntity.z - playerEntity.lastZ) * 1.0;
         Vec3d vec3d = new Vec3d(d, e, i);
         float j = MathHelper.cos(-h * (float) (Math.PI / 180.0) - (float) Math.PI);
         float k = MathHelper.sin(-h * (float) (Math.PI / 180.0) - (float) Math.PI);
@@ -43,15 +43,15 @@ public class BoatItem extends Item {
         float o = m;
         float p = j * l;
         double q = 5.0;
-        Vec3d vec3d2 = vec3d.add(n * q, o * q, p * q);
+        Vec3d vec3d2 = vec3d.add(n * 5.0, o * 5.0, p * 5.0);
         HitResult hitResult = world.rayTrace(vec3d, vec3d2, true);
         if (hitResult == null) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        Vec3d vec3d3 = playerEntity.getRotationVec(f);
+        Vec3d vec3d3 = playerEntity.getRotationVec(1.0F);
         boolean bl = false;
-        List<Entity> list = world.getEntities(playerEntity, playerEntity.getShape().expanded(vec3d3.x * q, vec3d3.y * q, vec3d3.z * q).expand(1.0));
+        List<Entity> list = world.getEntities(playerEntity, playerEntity.getShape().expanded(vec3d3.x * 5.0, vec3d3.y * 5.0, vec3d3.z * 5.0).expand(1.0));
 
         for (int r = 0; r < list.size(); r++) {
             Entity entity = list.get(r);

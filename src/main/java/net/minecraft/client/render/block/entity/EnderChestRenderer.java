@@ -10,7 +10,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntity> {
     private static final Identifier ENDER_CHEST_LOCATION = new Identifier("textures/entity/chest/ender.png");
-    private ChestModel model = new ChestModel();
+    private final ChestModel model = new ChestModel();
 
     public void render(EnderChestBlockEntity enderChestBlockEntity, double d, double e, double f, float g, int i) {
         int j = 0;

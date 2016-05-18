@@ -9,8 +9,8 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class WitchModel extends VillagerModel {
     public boolean itemInHand;
-    private ModelPart mole = new ModelPart(this).setTextureSize(64, 128);
-    private ModelPart hat;
+    private final ModelPart mole = new ModelPart(this).setTextureSize(64, 128);
+    private final ModelPart hat;
 
     public WitchModel(float f) {
         super(f, 0.0F, 64, 128);
@@ -44,7 +44,9 @@ public class WitchModel extends VillagerModel {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
-        this.nose.translateX = this.nose.translateY = this.nose.translateZ = 0.0F;
+        this.nose.translateX = 0.0F;
+        this.nose.translateY = 0.0F;
+        this.nose.translateZ = 0.0F;
         float l = 0.01F * (entity.getNetworkId() % 10);
         this.nose.rotationX = MathHelper.sin(entity.ticks * l) * 4.5F * (float) (Math.PI / 180.0);
         this.nose.rotationY = 0.0F;

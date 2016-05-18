@@ -30,7 +30,7 @@ public class BannerTextures {
         private final Map<String, BannerTextures.CachedTexture> textures = Maps.newLinkedHashMap();
         private final Identifier baseLocation;
         private final String basePatternName;
-        private String prefix;
+        private final String prefix;
 
         public Cache(String string, Identifier identifier, String string2) {
             this.prefix = string;

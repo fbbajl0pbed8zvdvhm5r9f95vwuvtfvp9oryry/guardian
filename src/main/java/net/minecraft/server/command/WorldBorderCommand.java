@@ -36,7 +36,7 @@ public class WorldBorderCommand extends AbstractCommand {
         }
 
         WorldBorder worldBorder = this.getWorldBorder(minecraftServer);
-        if (strings[0].equals("set")) {
+        if ("set".equals(strings[0])) {
             if (strings.length != 2 && strings.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.set.usage");
             }
@@ -69,7 +69,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 worldBorder.setSize(e);
                 sendSuccess(commandSource, this, "commands.worldborder.set.success", String.format("%.1f", e), String.format("%.1f", d));
             }
-        } else if (strings[0].equals("add")) {
+        } else if ("add".equals(strings[0])) {
             if (strings.length != 2 && strings.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.add.usage");
             }
@@ -102,7 +102,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 worldBorder.setSize(g);
                 sendSuccess(commandSource, this, "commands.worldborder.set.success", String.format("%.1f", g), String.format("%.1f", f));
             }
-        } else if (strings[0].equals("center")) {
+        } else if ("center".equals(strings[0])) {
             if (strings.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.center.usage");
             }
@@ -112,12 +112,12 @@ public class WorldBorderCommand extends AbstractCommand {
             double i = parseCoordinate(blockPos.getZ() + 0.5, strings[2], true);
             worldBorder.setCenter(h, i);
             sendSuccess(commandSource, this, "commands.worldborder.center.success", h, i);
-        } else if (strings[0].equals("damage")) {
+        } else if ("damage".equals(strings[0])) {
             if (strings.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.damage.usage");
             }
 
-            if (strings[1].equals("buffer")) {
+            if ("buffer".equals(strings[1])) {
                 if (strings.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.damage.buffer.usage");
                 }
@@ -126,7 +126,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 double k = worldBorder.getSafeZone();
                 worldBorder.setSafeZone(j);
                 sendSuccess(commandSource, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", j), String.format("%.1f", k));
-            } else if (strings[1].equals("amount")) {
+            } else if ("amount".equals(strings[1])) {
                 if (strings.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
                 }
@@ -136,12 +136,12 @@ public class WorldBorderCommand extends AbstractCommand {
                 worldBorder.setDamagePerBlock(n);
                 sendSuccess(commandSource, this, "commands.worldborder.damage.amount.success", String.format("%.2f", n), String.format("%.2f", o));
             }
-        } else if (strings[0].equals("warning")) {
+        } else if ("warning".equals(strings[0])) {
             if (strings.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.warning.usage");
             }
 
-            if (strings[1].equals("time")) {
+            if ("time".equals(strings[1])) {
                 if (strings.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
                 }
@@ -150,7 +150,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 int q = worldBorder.getWarningTime();
                 worldBorder.setWarningTime(p);
                 sendSuccess(commandSource, this, "commands.worldborder.warning.time.success", p, q);
-            } else if (strings[1].equals("distance")) {
+            } else if ("distance".equals(strings[1])) {
                 if (strings.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
                 }
@@ -161,7 +161,7 @@ public class WorldBorderCommand extends AbstractCommand {
                 sendSuccess(commandSource, this, "commands.worldborder.warning.distance.success", r, s);
             }
         } else {
-            if (!strings[0].equals("get")) {
+            if (!"get".equals(strings[0])) {
                 throw new IncorrectUsageException("commands.worldborder.usage");
             }
 
@@ -179,12 +179,12 @@ public class WorldBorderCommand extends AbstractCommand {
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "set", "center", "damage", "warning", "add", "get");
-        } else if (strings.length == 2 && strings[0].equals("damage")) {
+        } else if (strings.length == 2 && "damage".equals(strings[0])) {
             return suggestMatching(strings, "buffer", "amount");
-        } else if (strings.length >= 2 && strings.length <= 3 && strings[0].equals("center")) {
+        } else if (strings.length >= 2 && strings.length <= 3 && "center".equals(strings[0])) {
             return suggestHorizontalCoordinate(strings, 1, blockPos);
         } else {
-            return strings.length == 2 && strings[0].equals("warning") ? suggestMatching(strings, "time", "distance") : Collections.emptyList();
+            return strings.length == 2 && "warning".equals(strings[0]) ? suggestMatching(strings, "time", "distance") : Collections.emptyList();
         }
     }
 }

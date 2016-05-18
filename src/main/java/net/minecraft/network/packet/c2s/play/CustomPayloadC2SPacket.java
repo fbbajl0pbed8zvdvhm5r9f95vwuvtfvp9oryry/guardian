@@ -42,6 +42,9 @@ public class CustomPayloadC2SPacket implements Packet<ServerPlayPacketHandler> {
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
         serverPlayPacketHandler.handleCustomPayload(this);
+        if (this.data != null) {
+            this.data.release();
+        }
     }
 
     public String getChannel() {

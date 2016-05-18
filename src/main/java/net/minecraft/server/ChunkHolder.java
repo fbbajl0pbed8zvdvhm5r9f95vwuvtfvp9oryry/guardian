@@ -100,10 +100,10 @@ public class ChunkHolder {
         this.blocksChanged = 0;
         this.dirtySections = 0;
         this.populated = true;
-        WorldChunkS2CPacket worldChunkS2CPacket = new WorldChunkS2CPacket(this.chunk, 65535);
+        Packet<?> packet = new WorldChunkS2CPacket(this.chunk, 65535);
 
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            serverPlayerEntity.networkHandler.sendPacket(worldChunkS2CPacket);
+            serverPlayerEntity.networkHandler.sendPacket(packet);
             this.chunkMap.getWorld().getEntityMap().addPlayer(serverPlayerEntity, this.chunk);
         }
 
@@ -118,11 +118,12 @@ public class ChunkHolder {
     }
 
     public void updateInhabitedTime() {
+        long l = this.chunkMap.getWorld().getTime();
         if (this.chunk != null) {
-            this.chunk.setInhabitedTime(this.chunk.getInhabitedTime() + this.chunkMap.getWorld().getTime() - this.lastUpdateTime);
+            this.chunk.setInhabitedTime(this.chunk.getInhabitedTime() + l - this.lastUpdateTime);
         }
 
-        this.lastUpdateTime = this.chunkMap.getWorld().getTime();
+        this.lastUpdateTime = l;
     }
 
     public void onBlockChanged(int i, int j, int k) {

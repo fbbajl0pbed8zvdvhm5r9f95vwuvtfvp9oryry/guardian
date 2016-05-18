@@ -234,7 +234,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
             this.viewerCount = 0;
             float f = 5.0F;
 
-            for (PlayerEntity playerEntity : this.world.getEntitiesOfType(PlayerEntity.class, new Box(i - f, j - f, k - f, i + 1 + f, j + 1 + f, k + 1 + f))) {
+            for (PlayerEntity playerEntity : this.world
+                .getEntitiesOfType(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
                 if (playerEntity.menu instanceof ChestMenu) {
                     Inventory inventory = ((ChestMenu)playerEntity.menu).getChest();
                     if (inventory == this || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).contains(this)) {
@@ -263,9 +264,9 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
             float h = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += g;
+                this.animationProgress += 0.1F;
             } else {
-                this.animationProgress -= g;
+                this.animationProgress -= 0.1F;
             }
 
             if (this.animationProgress > 1.0F) {
@@ -273,7 +274,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
             }
 
             float l = 0.5F;
-            if (this.animationProgress < l && h >= l && this.northNeighbor == null && this.westNeighbor == null) {
+            if (this.animationProgress < 0.5F && h >= 0.5F && this.northNeighbor == null && this.westNeighbor == null) {
                 double m = i + 0.5;
                 double n = k + 0.5;
                 if (this.southNeighbor != null) {

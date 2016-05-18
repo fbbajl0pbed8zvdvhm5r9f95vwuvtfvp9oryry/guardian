@@ -11,8 +11,8 @@ import net.minecraft.util.math.ChunkPos;
 
 public class WorldBorder {
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
-    private double centerX = 0.0;
-    private double centerZ = 0.0;
+    private double centerX;
+    private double centerZ;
     private double size = 6.0E7;
     private double sizeLerpTarget = this.size;
     private long sizeChangeEnd;
@@ -130,7 +130,7 @@ public class WorldBorder {
     }
 
     public long getLerpTime() {
-        return this.getStatus() != BorderStatus.STATIONARY ? this.sizeChangeEnd - System.currentTimeMillis() : 0L;
+        return this.getStatus() == BorderStatus.STATIONARY ? 0L : this.sizeChangeEnd - System.currentTimeMillis();
     }
 
     public double getSizeLerpTarget() {

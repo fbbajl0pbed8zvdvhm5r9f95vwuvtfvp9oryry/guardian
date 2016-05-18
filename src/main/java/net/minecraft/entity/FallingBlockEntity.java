@@ -100,7 +100,10 @@ public class FallingBlockEntity extends Entity {
                 }
             }
 
-            this.velocityY -= 0.04F;
+            if (!this.isNoGravity()) {
+                this.velocityY -= 0.04F;
+            }
+
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.98F;
             this.velocityY *= 0.98F;
@@ -134,7 +137,7 @@ public class FallingBlockEntity extends Entity {
 
                                         for (String string : this.nbt.getKeys()) {
                                             NbtElement nbtElement = this.nbt.get(string);
-                                            if (!string.equals("x") && !string.equals("y") && !string.equals("z")) {
+                                            if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
                                                 nbtCompound.put(string, nbtElement.copy());
                                             }
                                         }

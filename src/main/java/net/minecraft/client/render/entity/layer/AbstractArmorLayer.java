@@ -102,17 +102,17 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);
         float n = 0.5F;
-        GlStateManager.color4f(n, n, n, 1.0F);
+        GlStateManager.color4f(0.5F, 0.5F, 0.5F, 1.0F);
 
         for (int o = 0; o < 2; o++) {
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
             float p = 0.76F;
-            GlStateManager.color4f(0.5F * p, 0.25F * p, 0.8F * p, 1.0F);
+            GlStateManager.color4f(0.38F, 0.19F, 0.608F, 1.0F);
             GlStateManager.matrixMode(5890);
             GlStateManager.loadIdentity();
             float q = 0.33333334F;
-            GlStateManager.scalef(q, q, q);
+            GlStateManager.scalef(0.33333334F, 0.33333334F, 0.33333334F);
             GlStateManager.rotatef(30.0F - o * 60.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.translatef(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);

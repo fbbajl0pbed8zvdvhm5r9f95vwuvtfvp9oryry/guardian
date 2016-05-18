@@ -100,7 +100,7 @@ public class HttpUtil {
             return stringBuffer.toString();
         } catch (Exception exception) {
             if (!bl) {
-                LOGGER.error("Could not post to " + uRL, exception);
+                LOGGER.error("Could not post to {}", uRL, exception);
             }
 
             return "";
@@ -153,7 +153,7 @@ public class HttpUtil {
                             return;
                         }
 
-                        HttpUtil.LOGGER.warn("Deleting " + file + " as it does not match what we currently have (" + ix + " vs our " + l + ").");
+                        HttpUtil.LOGGER.warn("Deleting {} as it does not match what we currently have ({} vs our {}).", file, ix, l);
                         FileUtils.deleteQuietly(file);
                     } else if (file.getParentFile() != null) {
                         file.getParentFile().mkdirs();
@@ -168,9 +168,8 @@ public class HttpUtil {
                         throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
                     }
 
-                    int j = 0;
-
                     while (true) {
+                        int j;
                         if ((j = inputStream.read(bs)) < 0) {
                             if (progressListener != null) {
                                 progressListener.setDone();

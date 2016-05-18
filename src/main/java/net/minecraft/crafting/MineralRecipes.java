@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class MineralRecipes {
-    private Object[][] recipes = new Object[][]{
+    private final Object[][] recipes = new Object[][]{
         {Blocks.GOLD_BLOCK, new ItemStack(Items.GOLD_INGOT, 9)},
         {Blocks.IRON_BLOCK, new ItemStack(Items.IRON_INGOT, 9)},
         {Blocks.DIAMOND_BLOCK, new ItemStack(Items.DIAMOND, 9)},
@@ -20,9 +20,9 @@ public class MineralRecipes {
     };
 
     public void register(CraftingManager craftingManager) {
-        for (int i = 0; i < this.recipes.length; i++) {
-            Block block = (Block)this.recipes[i][0];
-            ItemStack itemStack = (ItemStack)this.recipes[i][1];
+        for (Object[] objects2 : this.recipes) {
+            Block block = (Block)objects2[0];
+            ItemStack itemStack = (ItemStack)objects2[1];
             craftingManager.registerShaped(new ItemStack(block), "###", "###", "###", '#', itemStack);
             craftingManager.registerShaped(itemStack, "#", '#', block);
         }

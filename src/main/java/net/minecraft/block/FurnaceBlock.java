@@ -94,20 +94,20 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
             switch (direction) {
                 case WEST:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d - g, e, f + h, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d - g, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.SMOKE_NORMAL, d - 0.52, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.FLAME, d - 0.52, e, f + h, 0.0, 0.0, 0.0);
                     break;
                 case EAST:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d + g, e, f + h, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d + g, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.SMOKE_NORMAL, d + 0.52, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.FLAME, d + 0.52, e, f + h, 0.0, 0.0, 0.0);
                     break;
                 case NORTH:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d + h, e, f - g, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d + h, e, f - g, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.SMOKE_NORMAL, d + h, e, f - 0.52, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.FLAME, d + h, e, f - 0.52, 0.0, 0.0, 0.0);
                     break;
                 case SOUTH:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d + h, e, f + g, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d + h, e, f + g, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.SMOKE_NORMAL, d + h, e, f + 0.52, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleType.FLAME, d + h, e, f + 0.52, 0.0, 0.0, 0.0);
             }
         }
     }

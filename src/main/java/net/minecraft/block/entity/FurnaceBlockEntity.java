@@ -165,7 +165,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         if (!this.world.isClient) {
             if (this.hasFuel() || this.inventory[1] != null && this.inventory[0] != null) {
                 if (!this.hasFuel() && this.canCook()) {
-                    this.totalFuelTime = this.fuelTime = getFuelTime(this.inventory[1]);
+                    this.fuelTime = getFuelTime(this.inventory[1]);
+                    this.totalFuelTime = this.fuelTime;
                     if (this.hasFuel()) {
                         bl2 = true;
                         if (this.inventory[1] != null) {
@@ -271,11 +272,11 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
             }
         }
 
-        if (item instanceof ToolItem && ((ToolItem)item).getTierName().equals("WOOD")) {
+        if (item instanceof ToolItem && "WOOD".equals(((ToolItem)item).getTierName())) {
             return 200;
-        } else if (item instanceof SwordItem && ((SwordItem)item).getTierName().equals("WOOD")) {
+        } else if (item instanceof SwordItem && "WOOD".equals(((SwordItem)item).getTierName())) {
             return 200;
-        } else if (item instanceof HoeItem && ((HoeItem)item).getTierName().equals("WOOD")) {
+        } else if (item instanceof HoeItem && "WOOD".equals(((HoeItem)item).getTierName())) {
             return 200;
         } else if (item == Items.STICK) {
             return 100;

@@ -22,7 +22,7 @@ public abstract class CommandExecutor implements CommandSource {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private int successCount;
     private boolean trackOutput = true;
-    private Text lastOutput = null;
+    private Text lastOutput;
     private String command = "";
     private String name = "@";
     private final CommandResults results = new CommandResults();
@@ -179,7 +179,7 @@ public abstract class CommandExecutor implements CommandSource {
     }
 
     public boolean openScreen(PlayerEntity playerEntity) {
-        if (!playerEntity.abilities.creativeMode) {
+        if (!playerEntity.canUseMasterBlocks()) {
             return false;
         }
 

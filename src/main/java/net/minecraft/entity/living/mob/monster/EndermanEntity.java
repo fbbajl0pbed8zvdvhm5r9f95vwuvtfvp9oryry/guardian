@@ -54,8 +54,8 @@ public class EndermanEntity extends MonsterEntity {
         EndermanEntity.class, DataSerializers.OPTIONAL_BLOCK_STATE
     );
     private static final DataAttribute<Boolean> ANGRY = SyncedData.registerSerializer(EndermanEntity.class, DataSerializers.BOOLEAN);
-    private int creepySoundTime = 0;
-    private int targetChangeTime = 0;
+    private int creepySoundTime;
+    private int targetChangeTime;
 
     public EndermanEntity(World world) {
         super(world);
@@ -231,9 +231,9 @@ public class EndermanEntity extends MonsterEntity {
         Vec3d vec3d = new Vec3d(this.x - entity.x, this.getShape().minY + this.height / 2.0F - entity.y + entity.getEyeHeight(), this.z - entity.z);
         vec3d = vec3d.normalize();
         double d = 16.0;
-        double e = this.x + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.x * d;
-        double f = this.y + (this.random.nextInt(16) - 8) - vec3d.y * d;
-        double g = this.z + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.z * d;
+        double e = this.x + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.x * 16.0;
+        double f = this.y + (this.random.nextInt(16) - 8) - vec3d.y * 16.0;
+        double g = this.z + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.z * 16.0;
         return this.teleportTo(e, f, g);
     }
 
@@ -329,6 +329,7 @@ public class EndermanEntity extends MonsterEntity {
         HOLDABLE_BLOCKS.add(Blocks.PUMPKIN);
         HOLDABLE_BLOCKS.add(Blocks.MELON_BLOCK);
         HOLDABLE_BLOCKS.add(Blocks.MYCELIUM);
+        HOLDABLE_BLOCKS.add(Blocks.NETHERRACK);
     }
 
     static class LookAtPlayerGoal extends ActiveTargetGoal<PlayerEntity> {

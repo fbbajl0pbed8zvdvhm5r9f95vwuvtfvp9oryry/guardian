@@ -18,7 +18,7 @@ public class GhastModel extends Model {
         int i = -16;
         this.body = new ModelPart(this, 0, 0);
         this.body.addBox(-8.0F, -8.0F, -8.0F, 16, 16, 16);
-        this.body.y += 24 + i;
+        this.body.y += 8.0F;
         Random random = new Random(1660L);
 
         for (int j = 0; j < this.tentacles.length; j++) {
@@ -29,7 +29,7 @@ public class GhastModel extends Model {
             this.tentacles[j].addBox(-1.0F, 0.0F, -1.0F, 2, k, 2);
             this.tentacles[j].x = f;
             this.tentacles[j].z = g;
-            this.tentacles[j].y = 31 + i;
+            this.tentacles[j].y = 15.0F;
         }
     }
 

@@ -19,14 +19,14 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
         }
     };
     protected PathFinderMobEntity mob;
-    private double speedWhenFar;
-    private double speedWhenClose;
+    private final double speedWhenFar;
+    private final double speedWhenClose;
     protected T target;
-    private float range;
+    private final float range;
     private Path path;
-    private PathNavigation navigation;
-    private Class<T> targetType;
-    private Predicate<? super T> targetFilter;
+    private final PathNavigation navigation;
+    private final Class<T> targetType;
+    private final Predicate<? super T> targetFilter;
 
     public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e) {
         this(pathFinderMobEntity, class_, Predicates.alwaysTrue(), f, d, e);

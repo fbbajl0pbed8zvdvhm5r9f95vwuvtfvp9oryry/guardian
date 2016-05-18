@@ -10,12 +10,12 @@ public class ProjectileAttackGoal extends Goal {
     private final RangedAttackMob rangedAttackMob;
     private LivingEntity target;
     private int ticksUntilNextAttack = -1;
-    private double speed;
+    private final double speed;
     private int seenTargetTicks;
-    private int minCooldown;
-    private int maxCooldown;
-    private float attackRange;
-    private float squaredAttackRange;
+    private final int minCooldown;
+    private final int maxCooldown;
+    private final float attackRange;
+    private final float squaredAttackRange;
 
     public ProjectileAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
         this(rangedAttackMob, d, i, i, f);

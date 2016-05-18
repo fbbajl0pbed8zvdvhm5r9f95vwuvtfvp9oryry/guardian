@@ -34,7 +34,7 @@ import org.apache.logging.log4j.Logger;
 public class Effect {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DummyUniform DUMMY_UNIFORM = new DummyUniform();
-    private static Effect lastAppliedEffect = null;
+    private static Effect lastAppliedEffect;
     private static int lastProgramId = -1;
     private static boolean cullEnabled = true;
     private final Map<String, Object> samplerMap = Maps.newHashMap();
@@ -222,7 +222,7 @@ public class Effect {
             String string = this.samplerNames.get(i);
             int k = GLX.getUniformLocation(this.programId, string);
             if (k == -1) {
-                LOGGER.warn("Shader " + this.name + "could not find sampler named " + string + " in the specified shader program.");
+                LOGGER.warn("Shader {}could not find sampler named {} in the specified shader program.", this.name, string);
                 this.samplerMap.remove(string);
                 this.samplerNames.remove(j);
                 j--;
@@ -237,7 +237,7 @@ public class Effect {
             String string2 = uniform.getName();
             int l = GLX.getUniformLocation(this.programId, string2);
             if (l == -1) {
-                LOGGER.warn("Could not find uniform named " + string2 + " in the specified" + " shader program.");
+                LOGGER.warn("Could not find uniform named {} in the specified shader program.", new Object[]{string2});
             } else {
                 this.uniformLocations.add(l);
                 uniform.setLocation(l);

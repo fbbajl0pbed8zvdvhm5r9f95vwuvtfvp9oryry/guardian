@@ -45,7 +45,7 @@ public abstract class Dimension {
 
         for (int i = 0; i <= 15; i++) {
             float g = 1.0F - i / 15.0F;
-            this.brightnessTable[i] = (1.0F - g) / (g * 3.0F + 1.0F) * (1.0F - f) + f;
+            this.brightnessTable[i] = (1.0F - g) / (g * 3.0F + 1.0F) * 1.0F + 0.0F;
         }
     }
 
@@ -108,8 +108,8 @@ public abstract class Dimension {
         float h = 0.4F;
         float i = MathHelper.cos(f * (float) (Math.PI * 2)) - 0.0F;
         float j = -0.0F;
-        if (i >= j - h && i <= j + h) {
-            float k = (i - j) / h * 0.5F + 0.5F;
+        if (i >= -0.4F && i <= 0.4F) {
+            float k = (i - -0.0F) / 0.4F * 0.5F + 0.5F;
             float l = 1.0F - (1.0F - MathHelper.sin(k * (float) Math.PI)) * 0.99F;
             l *= l;
             this.sunriseColor[0] = k * 0.3F + 0.7F;

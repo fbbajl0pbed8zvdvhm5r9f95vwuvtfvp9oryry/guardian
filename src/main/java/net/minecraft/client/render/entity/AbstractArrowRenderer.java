@@ -28,12 +28,12 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         int i = 0;
         float j = 0.0F;
         float k = 0.5F;
-        float l = (0 + i * 10) / 32.0F;
-        float m = (5 + i * 10) / 32.0F;
+        float l = 0.0F;
+        float m = 0.15625F;
         float n = 0.0F;
         float o = 0.15625F;
-        float p = (5 + i * 10) / 32.0F;
-        float q = (10 + i * 10) / 32.0F;
+        float p = 0.15625F;
+        float q = 0.3125F;
         float r = 0.05625F;
         GlStateManager.enableRescaleNormal();
         float s = abstractArrowEntity.shake - h;
@@ -43,36 +43,36 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         }
 
         GlStateManager.rotatef(45.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.scalef(r, r, r);
+        GlStateManager.scalef(0.05625F, 0.05625F, 0.05625F);
         GlStateManager.translatef(-4.0F, 0.0F, 0.0F);
         if (this.solidRender) {
             GlStateManager.enableColorMaterial();
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(abstractArrowEntity));
         }
 
-        GlStateManager.normal3f(r, 0.0F, 0.0F);
+        GlStateManager.normal3f(0.05625F, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(n, p).nextVertex();
-        bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(o, p).nextVertex();
-        bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(o, q).nextVertex();
-        bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(n, q).nextVertex();
+        bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(0.0, 0.15625).nextVertex();
+        bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(0.15625, 0.15625).nextVertex();
+        bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(0.15625, 0.3125).nextVertex();
+        bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(0.0, 0.3125).nextVertex();
         tesselator.end();
-        GlStateManager.normal3f(-r, 0.0F, 0.0F);
+        GlStateManager.normal3f(-0.05625F, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(n, p).nextVertex();
-        bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(o, p).nextVertex();
-        bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(o, q).nextVertex();
-        bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(n, q).nextVertex();
+        bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(0.0, 0.15625).nextVertex();
+        bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(0.15625, 0.15625).nextVertex();
+        bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(0.15625, 0.3125).nextVertex();
+        bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(0.0, 0.3125).nextVertex();
         tesselator.end();
 
         for (int u = 0; u < 4; u++) {
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.normal3f(0.0F, 0.0F, r);
+            GlStateManager.normal3f(0.0F, 0.0F, 0.05625F);
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(-8.0, -2.0, 0.0).texture(j, l).nextVertex();
-            bufferBuilder.vertex(8.0, -2.0, 0.0).texture(k, l).nextVertex();
-            bufferBuilder.vertex(8.0, 2.0, 0.0).texture(k, m).nextVertex();
-            bufferBuilder.vertex(-8.0, 2.0, 0.0).texture(j, m).nextVertex();
+            bufferBuilder.vertex(-8.0, -2.0, 0.0).texture(0.0, 0.0).nextVertex();
+            bufferBuilder.vertex(8.0, -2.0, 0.0).texture(0.5, 0.0).nextVertex();
+            bufferBuilder.vertex(8.0, 2.0, 0.0).texture(0.5, 0.15625).nextVertex();
+            bufferBuilder.vertex(-8.0, 2.0, 0.0).texture(0.0, 0.15625).nextVertex();
             tesselator.end();
         }
 

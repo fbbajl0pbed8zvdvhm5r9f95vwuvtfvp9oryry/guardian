@@ -443,9 +443,9 @@ public class Block {
     public static void dropItem(World world, BlockPos blockPos, ItemStack itemStack) {
         if (!world.isClient && world.getGameRules().getBoolean("doTileDrops")) {
             float f = 0.5F;
-            double d = world.random.nextFloat() * f + (1.0F - f) * 0.5;
-            double e = world.random.nextFloat() * f + (1.0F - f) * 0.5;
-            double g = world.random.nextFloat() * f + (1.0F - f) * 0.5;
+            double d = world.random.nextFloat() * 0.5F + 0.25;
+            double e = world.random.nextFloat() * 0.5F + 0.25;
+            double g = world.random.nextFloat() * 0.5F + 0.25;
             ItemEntity itemEntity = new ItemEntity(world, blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + g, itemStack);
             itemEntity.setDefaultPickUpDelay();
             world.addEntity(itemEntity);
@@ -1276,6 +1276,28 @@ public class Block {
         );
         register(211, "chain_command_block", new CommandBlock(MapColor.GREEN).setUnbreakable().setBlastResistance(6000000.0F).setKey("chainCommandBlock"));
         register(212, "frosted_ice", new FrostedIceBlock().setStrength(0.5F).setOpacity(3).setSounds(BlockSounds.GLASS).setKey("frostedIce"));
+        register(213, "magma", new MagmaBlock().setStrength(0.5F).setSounds(BlockSounds.STONE).setKey("magma"));
+        register(
+            214,
+            "nether_wart_block",
+            new Block(Material.PLANT, MapColor.RED)
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+                .setStrength(1.0F)
+                .setSounds(BlockSounds.WOOD)
+                .setKey("netherWartBlock")
+        );
+        register(
+            215,
+            "red_nether_brick",
+            new NetherBrickBlock()
+                .setStrength(2.0F)
+                .setBlastResistance(10.0F)
+                .setSounds(BlockSounds.STONE)
+                .setKey("redNetherBrick")
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+        );
+        register(216, "bone_block", new BoneBlock().setKey("boneBlock"));
+        register(217, "structure_void", new StructureVoidBlock().setKey("structureVoid"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock").setLight(1.0F));
         REGISTRY.validate();
 

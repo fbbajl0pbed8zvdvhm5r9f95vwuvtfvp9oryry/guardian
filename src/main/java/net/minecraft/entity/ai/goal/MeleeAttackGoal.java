@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 public class MeleeAttackGoal extends Goal {
     World world;
     protected PathFinderMobEntity entity;
-    int attackCooldown;
+    protected int attackCooldown;
     double speed;
     boolean pauseWhenMobIdle;
     Path path;
@@ -81,7 +81,6 @@ public class MeleeAttackGoal extends Goal {
         LivingEntity livingEntity = this.entity.getAttackTarget();
         this.entity.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
         double d = this.entity.squaredDistanceTo(livingEntity.x, livingEntity.getShape().minY, livingEntity.z);
-        double e = this.getReach(livingEntity);
         this.updateCountdownTicks--;
         if ((this.pauseWhenMobIdle || this.entity.getMobVisibilityCache().canSee(livingEntity))
             && this.updateCountdownTicks <= 0
@@ -106,6 +105,11 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
+        this.tryAttack(livingEntity, d);
+    }
+
+    protected void tryAttack(LivingEntity livingEntity, double d) {
+        double e = this.getReach(livingEntity);
         if (d <= e && this.attackCooldown <= 0) {
             this.attackCooldown = 20;
             this.entity.swingArm(InteractionHand.MAIN_HAND);

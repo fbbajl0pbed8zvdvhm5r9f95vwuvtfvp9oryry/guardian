@@ -51,6 +51,7 @@ public class FeatureDecorator {
     protected Feature lilyPad = new LilyPadFeature();
     protected int lilyPadAttempts;
     protected int treeAttempts;
+    protected float extraTreeChance = 0.1F;
     protected int flowerAttempts = 2;
     protected int grassAttempts = 1;
     protected int deadBushAttempts;
@@ -107,7 +108,7 @@ public class FeatureDecorator {
         }
 
         int r = this.treeAttempts;
-        if (random.nextInt(10) == 0) {
+        if (random.nextFloat() < this.extraTreeChance) {
             r++;
         }
 
