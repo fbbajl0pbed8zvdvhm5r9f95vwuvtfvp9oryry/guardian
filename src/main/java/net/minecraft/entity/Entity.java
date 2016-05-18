@@ -67,6 +67,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
@@ -137,6 +138,7 @@ public abstract class Entity implements CommandSource {
     private static final DataAttribute<String> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.STRING);
     private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> SILENT = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> NO_GRAVITY = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     public boolean inChunk;
     public int chunkX;
     public int chunkY;
@@ -192,6 +194,7 @@ public abstract class Entity implements CommandSource {
         this.syncedData.register(CUSTOM_NAME_VISIBLE, false);
         this.syncedData.register(CUSTOM_NAME, "");
         this.syncedData.register(SILENT, false);
+        this.syncedData.register(NO_GRAVITY, false);
         this.registerSyncedData();
     }
 
@@ -252,7 +255,9 @@ public abstract class Entity implements CommandSource {
                 this.y++;
             }
 
-            this.velocityX = this.velocityY = this.velocityZ = 0.0;
+            this.velocityX = 0.0;
+            this.velocityY = 0.0;
+            this.velocityZ = 0.0;
             this.pitch = 0.0F;
         }
     }
@@ -474,43 +479,43 @@ public abstract class Entity implements CommandSource {
                 double m = 0.05;
 
                 while (d != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -1.0, 0.0)).isEmpty()) {
-                    if (d < m && d >= -m) {
+                    if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
-                        d -= m;
+                        d -= 0.05;
                     } else {
-                        d += m;
+                        d += 0.05;
                     }
 
                     j = d;
                 }
 
                 for (; f != 0.0 && this.world.getCollisions(this, this.getShape().moved(0.0, -1.0, f)).isEmpty(); l = f) {
-                    if (f < m && f >= -m) {
+                    if (f < 0.05 && f >= -0.05) {
                         f = 0.0;
                     } else if (f > 0.0) {
-                        f -= m;
+                        f -= 0.05;
                     } else {
-                        f += m;
+                        f += 0.05;
                     }
                 }
 
                 for (; d != 0.0 && f != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -1.0, f)).isEmpty(); l = f) {
-                    if (d < m && d >= -m) {
+                    if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
-                        d -= m;
+                        d -= 0.05;
                     } else {
-                        d += m;
+                        d += 0.05;
                     }
 
                     j = d;
-                    if (f < m && f >= -m) {
+                    if (f < 0.05 && f >= -0.05) {
                         f = 0.0;
                     } else if (f > 0.0) {
-                        f -= m;
+                        f -= 0.05;
                     } else {
-                        f += m;
+                        f += 0.05;
                     }
                 }
             }
@@ -797,6 +802,14 @@ public abstract class Entity implements CommandSource {
         this.syncedData.set(SILENT, bl);
     }
 
+    public boolean isNoGravity() {
+        return this.syncedData.get(NO_GRAVITY);
+    }
+
+    public void setNoGravity(boolean bl) {
+        this.syncedData.set(NO_GRAVITY, bl);
+    }
+
     protected boolean makesSteps() {
         return true;
     }
@@ -997,12 +1010,17 @@ public abstract class Entity implements CommandSource {
     }
 
     public void updatePositionAndAngles(double d, double e, double f, float g, float h) {
-        this.lastX = this.x = MathHelper.clamp(d, -3.0E7, 3.0E7);
-        this.lastY = this.y = e;
-        this.lastZ = this.z = MathHelper.clamp(f, -3.0E7, 3.0E7);
+        this.x = MathHelper.clamp(d, -3.0E7, 3.0E7);
+        this.y = e;
+        this.z = MathHelper.clamp(f, -3.0E7, 3.0E7);
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         h = MathHelper.clamp(h, -90.0F, 90.0F);
-        this.lastYaw = this.yaw = g;
-        this.lastPitch = this.pitch = h;
+        this.yaw = g;
+        this.pitch = h;
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
         double i = this.lastYaw - g;
         if (i < -180.0) {
             this.lastYaw += 360.0F;
@@ -1021,9 +1039,15 @@ public abstract class Entity implements CommandSource {
     }
 
     public void setPositionAndAngles(double d, double e, double f, float g, float h) {
-        this.prevX = this.lastX = this.x = d;
-        this.prevY = this.lastY = this.y = e;
-        this.prevZ = this.lastZ = this.z = f;
+        this.x = d;
+        this.y = e;
+        this.z = f;
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
+        this.prevX = this.x;
+        this.prevY = this.y;
+        this.prevZ = this.z;
         this.yaw = g;
         this.pitch = h;
         this.setPosition(this.x, this.y, this.z);
@@ -1239,6 +1263,10 @@ public abstract class Entity implements CommandSource {
                 nbtCompound.putBoolean("Silent", this.isSilent());
             }
 
+            if (this.isNoGravity()) {
+                nbtCompound.putBoolean("NoGravity", this.isNoGravity());
+            }
+
             if (this.isGlowing) {
                 nbtCompound.putBoolean("Glowing", this.isGlowing);
             }
@@ -1298,11 +1326,19 @@ public abstract class Entity implements CommandSource {
                 this.velocityZ = 0.0;
             }
 
-            this.lastX = this.prevX = this.x = nbtList.getDouble(0);
-            this.lastY = this.prevY = this.y = nbtList.getDouble(1);
-            this.lastZ = this.prevZ = this.z = nbtList.getDouble(2);
-            this.lastYaw = this.yaw = nbtList3.getFloat(0);
-            this.lastPitch = this.pitch = nbtList3.getFloat(1);
+            this.x = nbtList.getDouble(0);
+            this.y = nbtList.getDouble(1);
+            this.z = nbtList.getDouble(2);
+            this.prevX = this.x;
+            this.prevY = this.y;
+            this.prevZ = this.z;
+            this.lastX = this.x;
+            this.lastY = this.y;
+            this.lastZ = this.z;
+            this.yaw = nbtList3.getFloat(0);
+            this.pitch = nbtList3.getFloat(1);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
             this.setHeadYaw(this.yaw);
             this.setBodyYaw(this.yaw);
             this.fallDistance = nbtCompound.getFloat("FallDistance");
@@ -1329,6 +1365,7 @@ public abstract class Entity implements CommandSource {
             this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
             this.commandResults.readNbt(nbtCompound);
             this.setSilent(nbtCompound.getBoolean("Silent"));
+            this.setNoGravity(nbtCompound.getBoolean("NoGravity"));
             this.setGlowing(nbtCompound.getBoolean("Glowing"));
             if (nbtCompound.contains("Tags", 9)) {
                 this.commandTags.clear();
@@ -1363,9 +1400,6 @@ public abstract class Entity implements CommandSource {
     protected abstract void readCustomNbt(NbtCompound nbtCompound);
 
     protected abstract void writeCustomNbt(NbtCompound nbtCompound);
-
-    public void load() {
-    }
 
     protected NbtList toNbtList(double... ds) {
         NbtList nbtList = new NbtList();
@@ -1464,12 +1498,12 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onPassengerLookAround(Entity entity) {
-    }
-
     public double getRideHeight() {
         return 0.0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void onPassengerLookAround(Entity entity) {
     }
 
     public double getMountHeight() {
@@ -1537,14 +1571,14 @@ public abstract class Entity implements CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
-    }
-
-    public float getPickRadius() {
-        return 0.0F;
     }
 
     public Vec3d getLookVector() {
@@ -1574,8 +1608,22 @@ public abstract class Entity implements CommandSource {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec2f getRotation() {
+        return new Vec2f(this.pitch, this.yaw);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getRotation3d() {
+        return Vec3d.fromRotation(this.getRotation());
+    }
+
     public int getPortalCooldown() {
         return 300;
+    }
+
+    public Iterable<ItemStack> getItemsInHands() {
+        return this.EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1591,10 +1639,6 @@ public abstract class Entity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return this.EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1652,6 +1696,11 @@ public abstract class Entity implements CommandSource {
         return this.getFlag(5);
     }
 
+    @Nullable
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getUuidString());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1662,11 +1711,6 @@ public abstract class Entity implements CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
-    }
-
-    @Nullable
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuidString());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1869,11 +1913,11 @@ public abstract class Entity implements CommandSource {
                 double e = this.z;
                 double f = 8.0;
                 if (i == -1) {
-                    d = MathHelper.clamp(d / f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-                    e = MathHelper.clamp(e / f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                    d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                    e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
                 } else if (i == 0) {
-                    d = MathHelper.clamp(d * f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-                    e = MathHelper.clamp(e * f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                    d = MathHelper.clamp(d * 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                    e = MathHelper.clamp(e * 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
                 }
 
                 d = MathHelper.clamp((int)d, -29999872, 29999872);
@@ -1972,14 +2016,14 @@ public abstract class Entity implements CommandSource {
         });
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderOnFire() {
-        return this.isOnFire();
-    }
-
     public void setUuid(UUID uUID) {
         this.uuid = uUID;
         this.uuidString = this.uuid.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderOnFire() {
+        return this.isOnFire();
     }
 
     public UUID getUuid() {
@@ -1994,6 +2038,14 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
+    @Override
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuidString());
+        return literalText;
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2002,14 +2054,6 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuidString());
-        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -2038,12 +2082,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2074,13 +2118,13 @@ public abstract class Entity implements CommandSource {
         return this.shape;
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
-    }
-
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
+    }
+
+    public void setShape(Box box) {
+        this.shape = box;
     }
 
     public float getEyeHeight() {

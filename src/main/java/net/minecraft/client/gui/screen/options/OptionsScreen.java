@@ -37,8 +37,8 @@ public class OptionsScreen extends Screen implements ConfirmationListener {
 
     @Override
     public void init() {
-        int i = 0;
         this.title = I18n.translate("options.title");
+        int i = 0;
 
         for (GameOptions.Option option : RENDER_OPTIONS) {
             if (option.isFloat()) {

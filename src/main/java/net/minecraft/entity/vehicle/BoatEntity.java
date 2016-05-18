@@ -43,7 +43,7 @@ public class BoatEntity extends Entity {
     private static final DataAttribute<Boolean>[] LEFT_PADDLE_MOVING = new DataAttribute[]{
         SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN), SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN)
     };
-    private float[] paddlePhases = new float[2];
+    private final float[] paddlePhases = new float[2];
     private float velocityDecay;
     private float ticksUnderwater;
     private float yawVelocity;
@@ -92,8 +92,8 @@ public class BoatEntity extends Entity {
         this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, 0.0F);
         this.syncedData.register(BOAT_TYPE, BoatEntity.Type.OAK.ordinal());
 
-        for (int i = 0; i < LEFT_PADDLE_MOVING.length; i++) {
-            this.syncedData.register(LEFT_PADDLE_MOVING[i], false);
+        for (DataAttribute<Boolean> dataAttribute : LEFT_PADDLE_MOVING) {
+            this.syncedData.register(dataAttribute, false);
         }
     }
 
@@ -488,7 +488,7 @@ public class BoatEntity extends Entity {
 
     private void updateVelocity() {
         double d = -0.04F;
-        double e = d;
+        double e = this.isNoGravity() ? 0.0 : -0.04F;
         double f = 0.0;
         this.velocityDecay = 0.05F;
         if (this.lastLocation == BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.IN_AIR && this.location != BoatEntity.Status.ON_LAND) {
@@ -522,7 +522,7 @@ public class BoatEntity extends Entity {
             this.velocityY += e;
             if (f > 0.0) {
                 double g = 0.65;
-                this.velocityY += f * (-d / 0.65);
+                this.velocityY += f * 0.06153846016296973;
                 double h = 0.75;
                 this.velocityY *= 0.75;
             }

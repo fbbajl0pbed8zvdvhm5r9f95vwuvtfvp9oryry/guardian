@@ -8,7 +8,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class ResultInventory implements Inventory {
-    private ItemStack[] items = new ItemStack[1];
+    private final ItemStack[] items = new ItemStack[1];
 
     @Override
     public int getSize() {

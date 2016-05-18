@@ -40,8 +40,8 @@ public class BookEditScreen extends Screen {
     private boolean dirty;
     private boolean signing;
     private int tickCounter;
-    private int widthOffset = 192;
-    private int horizontalMargin = 192;
+    private final int widthOffset = 192;
+    private final int horizontalMargin = 192;
     private int verticalMargin = 1;
     private int currentPage;
     private NbtList pagesNbt;
@@ -63,7 +63,7 @@ public class BookEditScreen extends Screen {
             NbtCompound nbtCompound = itemStack.getNbt();
             this.pagesNbt = nbtCompound.getList("pages", 8);
             if (this.pagesNbt != null) {
-                this.pagesNbt = (NbtList)this.pagesNbt.copy();
+                this.pagesNbt = this.pagesNbt.copy();
                 this.verticalMargin = this.pagesNbt.size();
                 if (this.verticalMargin < 1) {
                     this.verticalMargin = 1;
@@ -89,19 +89,18 @@ public class BookEditScreen extends Screen {
         this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
         if (this.unsigned) {
-            this.buttons.add(this.signButton = new ButtonWidget(3, this.width / 2 - 100, 4 + this.horizontalMargin, 98, 20, I18n.translate("book.signButton")));
-            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 + 2, 4 + this.horizontalMargin, 98, 20, I18n.translate("gui.done")));
-            this.buttons
-                .add(this.finalizeButton = new ButtonWidget(5, this.width / 2 - 100, 4 + this.horizontalMargin, 98, 20, I18n.translate("book.finalizeButton")));
-            this.buttons.add(this.cancelButton = new ButtonWidget(4, this.width / 2 + 2, 4 + this.horizontalMargin, 98, 20, I18n.translate("gui.cancel")));
+            this.signButton = this.addButton(new ButtonWidget(3, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")));
+            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")));
+            this.finalizeButton = this.addButton(new ButtonWidget(5, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")));
+            this.cancelButton = this.addButton(new ButtonWidget(4, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")));
         } else {
-            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, 4 + this.horizontalMargin, 200, 20, I18n.translate("gui.done")));
+            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")));
         }
 
-        int i = (this.width - this.widthOffset) / 2;
+        int i = (this.width - 192) / 2;
         int j = 2;
-        this.buttons.add(this.nextPageButton = new BookEditScreen.BookButton(1, i + 120, j + 154, true));
-        this.buttons.add(this.previousPageButton = new BookEditScreen.BookButton(2, i + 38, j + 154, false));
+        this.nextPageButton = this.addButton(new BookEditScreen.BookButton(1, i + 120, 156, true));
+        this.previousPageButton = this.addButton(new BookEditScreen.BookButton(2, i + 38, 156, false));
         this.updateButtons();
     }
 
@@ -281,9 +280,9 @@ public class BookEditScreen extends Screen {
     public void render(int i, int j, float f) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
-        int k = (this.width - this.widthOffset) / 2;
+        int k = (this.width - 192) / 2;
         int l = 2;
-        this.drawTexture(k, l, 0, 0, this.widthOffset, this.horizontalMargin);
+        this.drawTexture(k, 2, 0, 0, 192, 192);
         if (this.signing) {
             String string = this.title;
             if (this.unsigned) {
@@ -296,14 +295,14 @@ public class BookEditScreen extends Screen {
 
             String string2 = I18n.translate("book.editTitle");
             int m = this.textRenderer.getWidth(string2);
-            this.textRenderer.draw(string2, k + 36 + (116 - m) / 2, l + 16 + 16, 0);
+            this.textRenderer.draw(string2, k + 36 + (116 - m) / 2, 34, 0);
             int n = this.textRenderer.getWidth(string);
-            this.textRenderer.draw(string, k + 36 + (116 - n) / 2, l + 48, 0);
+            this.textRenderer.draw(string, k + 36 + (116 - n) / 2, 50, 0);
             String string3 = I18n.translate("book.byAuthor", this.reader.getName());
             int o = this.textRenderer.getWidth(string3);
-            this.textRenderer.draw(Formatting.DARK_GRAY + string3, k + 36 + (116 - o) / 2, l + 48 + 10, 0);
+            this.textRenderer.draw(Formatting.DARK_GRAY + string3, k + 36 + (116 - o) / 2, 60, 0);
             String string4 = I18n.translate("book.finalizeWarning");
-            this.textRenderer.splitAndDraw(string4, k + 36, l + 80, 116, 0);
+            this.textRenderer.splitAndDraw(string4, k + 36, 82, 116, 0);
         } else {
             String string5 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.verticalMargin);
             String string6 = "";
@@ -328,7 +327,7 @@ public class BookEditScreen extends Screen {
                         this.lines = null;
                     }
                 } else {
-                    LiteralText literalText = new LiteralText(Formatting.DARK_RED.toString() + "* Invalid book tag *");
+                    LiteralText literalText = new LiteralText(Formatting.DARK_RED + "* Invalid book tag *");
                     this.lines = Lists.newArrayList(literalText);
                 }
 
@@ -336,15 +335,15 @@ public class BookEditScreen extends Screen {
             }
 
             int p = this.textRenderer.getWidth(string5);
-            this.textRenderer.draw(string5, k - p + this.widthOffset - 44, l + 16, 0);
+            this.textRenderer.draw(string5, k - p + 192 - 44, 18, 0);
             if (this.lines == null) {
-                this.textRenderer.splitAndDraw(string6, k + 36, l + 16 + 16, 116, 0);
+                this.textRenderer.splitAndDraw(string6, k + 36, 34, 116, 0);
             } else {
                 int q = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
 
                 for (int r = 0; r < q; r++) {
                     Text text2 = this.lines.get(r);
-                    this.textRenderer.draw(text2.getString(), k + 36, l + 16 + 16 + r * this.textRenderer.fontHeight, 0);
+                    this.textRenderer.draw(text2.getString(), k + 36, 34 + r * this.textRenderer.fontHeight, 0);
                 }
 
                 Text text3 = this.getHoveredText(i, j);
@@ -405,7 +404,7 @@ public class BookEditScreen extends Screen {
             return null;
         }
 
-        int k = i - (this.width - this.widthOffset) / 2 - 36;
+        int k = i - (this.width - 192) / 2 - 36;
         int l = j - 2 - 16 - 16;
         if (k >= 0 && l >= 0) {
             int m = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());

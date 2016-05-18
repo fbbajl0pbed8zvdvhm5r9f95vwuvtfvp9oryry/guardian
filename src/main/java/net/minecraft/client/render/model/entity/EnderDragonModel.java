@@ -11,18 +11,18 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonModel extends Model {
-    private ModelPart head;
-    private ModelPart neck;
-    private ModelPart jaw;
-    private ModelPart body;
-    private ModelPart rearLeg;
-    private ModelPart frontLeg;
-    private ModelPart rearLegTip;
-    private ModelPart frontLegTip;
-    private ModelPart rearFoot;
-    private ModelPart frontFoot;
-    private ModelPart wing;
-    private ModelPart wingTip;
+    private final ModelPart head;
+    private final ModelPart neck;
+    private final ModelPart jaw;
+    private final ModelPart body;
+    private final ModelPart rearLeg;
+    private final ModelPart frontLeg;
+    private final ModelPart rearLegTip;
+    private final ModelPart frontLegTip;
+    private final ModelPart rearFoot;
+    private final ModelPart frontFoot;
+    private final ModelPart wing;
+    private final ModelPart wingTip;
     private float tickDelta;
 
     public EnderDragonModel(float f) {
@@ -49,16 +49,16 @@ public class EnderDragonModel extends Model {
         this.setTexturePos("head.nostril", 112, 0);
         float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.addBox("upperlip", -6.0F, -1.0F, -8.0F + g, 12, 5, 16);
-        this.head.addBox("upperhead", -8.0F, -8.0F, 6.0F + g, 16, 16, 16);
+        this.head.addBox("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16);
+        this.head.addBox("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16);
         this.head.flipped = true;
-        this.head.addBox("scale", -5.0F, -12.0F, 12.0F + g, 2, 4, 6);
-        this.head.addBox("nostril", -5.0F, -3.0F, -6.0F + g, 2, 2, 4);
+        this.head.addBox("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.addBox("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4);
         this.head.flipped = false;
-        this.head.addBox("scale", 3.0F, -12.0F, 12.0F + g, 2, 4, 6);
-        this.head.addBox("nostril", 3.0F, -3.0F, -6.0F + g, 2, 2, 4);
+        this.head.addBox("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6);
+        this.head.addBox("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4);
         this.jaw = new ModelPart(this, "jaw");
-        this.jaw.setPos(0.0F, 4.0F, 8.0F + g);
+        this.jaw.setPos(0.0F, 4.0F, -8.0F);
         this.jaw.addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
         this.head.addChild(this.jaw);
         this.neck = new ModelPart(this, "neck");
@@ -126,7 +126,6 @@ public class EnderDragonModel extends Model {
             enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] - enderDragonEntity.getSegmentProperties(10, this.tickDelta)[0]
         );
         float r = this.tickRotation(enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] + q / 2.0F);
-        n += 2.0F;
         float s = l * (float) (Math.PI * 2);
         n = 20.0F;
         float t = -12.0F;
@@ -134,9 +133,9 @@ public class EnderDragonModel extends Model {
         for (int u = 0; u < 5; u++) {
             double[] es = enderDragonEntity.getSegmentProperties(5 - u, this.tickDelta);
             float v = (float)Math.cos(u * 0.45F + s) * 0.15F;
-            this.neck.rotationY = this.tickRotation(es[0] - ds[0]) * (float) (Math.PI / 180.0) * p;
-            this.neck.rotationX = v + enderDragonEntity.getChangeInNeckPitch(u, ds, es) * (float) (Math.PI / 180.0) * p * 5.0F;
-            this.neck.rotationZ = -this.tickRotation(es[0] - r) * (float) (Math.PI / 180.0) * p;
+            this.neck.rotationY = this.tickRotation(es[0] - ds[0]) * (float) (Math.PI / 180.0) * 1.5F;
+            this.neck.rotationX = v + enderDragonEntity.getChangeInNeckPitch(u, ds, es) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+            this.neck.rotationZ = -this.tickRotation(es[0] - r) * (float) (Math.PI / 180.0) * 1.5F;
             this.neck.y = n;
             this.neck.z = t;
             this.neck.x = o;
@@ -151,12 +150,12 @@ public class EnderDragonModel extends Model {
         this.head.x = o;
         double[] fs = enderDragonEntity.getSegmentProperties(0, this.tickDelta);
         this.head.rotationY = this.tickRotation(fs[0] - ds[0]) * (float) (Math.PI / 180.0);
-        this.head.rotationX = this.tickRotation(enderDragonEntity.getChangeInNeckPitch(6, ds, fs)) * (float) (Math.PI / 180.0) * p * 5.0F;
+        this.head.rotationX = this.tickRotation(enderDragonEntity.getChangeInNeckPitch(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
         this.head.rotationZ = -this.tickRotation(fs[0] - r) * (float) (Math.PI / 180.0);
         this.head.render(k);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-q * p, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotatef(-q * 1.5F, 0.0F, 0.0F, 1.0F);
         GlStateManager.translatef(0.0F, -1.0F, 0.0F);
         this.body.rotationZ = 0.0F;
         this.body.render(k);
@@ -196,9 +195,9 @@ public class EnderDragonModel extends Model {
         for (int z = 0; z < 12; z++) {
             fs = enderDragonEntity.getSegmentProperties(12 + z, this.tickDelta);
             y = (float)(y + Math.sin(z * 0.45F + s) * 0.05F);
-            this.neck.rotationY = (this.tickRotation(fs[0] - ds[0]) * p + 180.0F) * (float) (Math.PI / 180.0);
-            this.neck.rotationX = y + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * p * 5.0F;
-            this.neck.rotationZ = this.tickRotation(fs[0] - r) * (float) (Math.PI / 180.0) * p;
+            this.neck.rotationY = (this.tickRotation(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
+            this.neck.rotationX = y + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+            this.neck.rotationZ = this.tickRotation(fs[0] - r) * (float) (Math.PI / 180.0) * 1.5F;
             this.neck.y = n;
             this.neck.z = t;
             this.neck.x = o;

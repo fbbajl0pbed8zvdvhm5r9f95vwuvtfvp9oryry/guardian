@@ -29,6 +29,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public class SpawnEggItem extends Item {
     public SpawnEggItem() {
@@ -88,7 +89,7 @@ public class SpawnEggItem extends Item {
             d = 0.5;
         }
 
-        Entity entity = spawnEntity(world, readTypeFromNbt(itemStack), blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5);
+        Entity entity = spawnEntity(world, itemStack.getNbt("EntityTag", false), blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5);
         if (entity != null) {
             if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
                 entity.setCustomName(itemStack.getHoverName());
@@ -137,7 +138,7 @@ public class SpawnEggItem extends Item {
             }
 
             if (world.canModify(playerEntity, blockPos) && playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
-                Entity entity = spawnEntity(world, readTypeFromNbt(itemStack), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+                Entity entity = spawnEntity(world, itemStack.getNbt("EntityTag", false), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 if (entity == null) {
                     return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
                 }
@@ -162,19 +163,18 @@ public class SpawnEggItem extends Item {
     }
 
     @Nullable
-    public static Entity spawnEntity(World world, @Nullable String string, double d, double e, double f) {
-        if (string != null && Entities.SPAWN_EGG_DATA.containsKey(string)) {
+    public static Entity spawnEntity(World world, @Nullable NbtCompound nbtCompound, double d, double e, double f) {
+        if (nbtCompound != null && Entities.SPAWN_EGG_DATA.containsKey(nbtCompound.getString("id"))) {
             Entity entity = null;
 
             for (int i = 0; i < 1; i++) {
-                entity = Entities.m_3989684(string, world);
+                entity = AnvilChunkStorage.loadEntity(nbtCompound, world, d, e, f, true);
                 if (entity instanceof LivingEntity) {
                     MobEntity mobEntity = (MobEntity)entity;
                     entity.setPositionAndAngles(d, e, f, MathHelper.wrapDegrees(world.random.nextFloat() * 360.0F), 0.0F);
                     mobEntity.headYaw = mobEntity.yaw;
                     mobEntity.bodyYaw = mobEntity.yaw;
                     mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), null);
-                    world.addEntity(entity);
                     mobEntity.playAmbientSound();
                 }
             }

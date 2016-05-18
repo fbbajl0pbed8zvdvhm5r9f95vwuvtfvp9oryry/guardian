@@ -38,6 +38,7 @@ public class BuiltInLootTables {
     public static final Identifier RABBIT = register("entities/rabbit");
     public static final Identifier CHICKEN = register("entities/chicken");
     public static final Identifier PIG = register("entities/pig");
+    public static final Identifier POLAR_BEAR = register("entities/polar_bear");
     public static final Identifier HORSE = register("entities/horse");
     public static final Identifier ZOMBIE_HORSE = register("entities/zombie_horse");
     public static final Identifier SKELETON_HORSE = register("entities/skeleton_horse");
@@ -72,6 +73,7 @@ public class BuiltInLootTables {
     public static final Identifier ZOMBIE_PIGMAN = register("entities/zombie_pigman");
     public static final Identifier SKELETON = register("entities/skeleton");
     public static final Identifier WITHER_SKELETON = register("entities/wither_skeleton");
+    public static final Identifier STRAY = register("entities/stray");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");

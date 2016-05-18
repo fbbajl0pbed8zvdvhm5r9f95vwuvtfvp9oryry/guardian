@@ -11,7 +11,7 @@ import net.minecraft.world.storage.exception.WorldStorageException;
 
 @Environment(EnvType.CLIENT)
 public class RealmsAnvilLevelStorageSource {
-    private WorldStorageSource levelStorageSource;
+    private final WorldStorageSource levelStorageSource;
 
     public RealmsAnvilLevelStorageSource(WorldStorageSource worldStorageSource) {
         this.levelStorageSource = worldStorageSource;

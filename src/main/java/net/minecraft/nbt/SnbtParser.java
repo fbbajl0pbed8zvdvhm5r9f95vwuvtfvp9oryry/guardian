@@ -87,7 +87,7 @@ public class SnbtParser {
                 String string3 = getNextEntry(string2, true);
                 if (string3.length() > 0) {
                     boolean bl = false;
-                    compoundEntry.entries.add(parseNbtEntry(string3, bl));
+                    compoundEntry.entries.add(parseNbtEntry(string3, false));
                 }
 
                 if (string2.length() < string3.length() + 1) {
@@ -111,7 +111,7 @@ public class SnbtParser {
                 String string4 = getNextEntry(string2, false);
                 if (string4.length() > 0) {
                     boolean bl2 = true;
-                    listEntry.entries.add(parseNbtEntry(string4, bl2));
+                    listEntry.entries.add(parseNbtEntry(string4, true));
                 }
 
                 if (string2.length() < string4.length() + 1) {
@@ -370,7 +370,7 @@ public class SnbtParser {
                     return new NbtDouble(Double.parseDouble(this.rawValue));
                 }
 
-                if (this.rawValue.equalsIgnoreCase("true") || this.rawValue.equalsIgnoreCase("false")) {
+                if ("true".equalsIgnoreCase(this.rawValue) || "false".equalsIgnoreCase(this.rawValue)) {
                     return new NbtByte((byte)(Boolean.parseBoolean(this.rawValue) ? 1 : 0));
                 }
             } catch (NumberFormatException numberFormatException) {

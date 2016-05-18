@@ -64,7 +64,7 @@ public class SnowLayerBlock extends Block {
         int i = blockState.get(LAYERS) - 1;
         float f = 0.125F;
         Box box = blockState.getShape(world, blockPos);
-        return new Box(box.minX, box.minY, box.minZ, box.maxX, i * f, box.maxZ);
+        return new Box(box.minX, box.minY, box.minZ, box.maxX, i * 0.125F, box.maxZ);
     }
 
     @Override

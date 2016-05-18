@@ -14,15 +14,15 @@ import org.lwjgl.util.vector.Quaternion;
 @Environment(EnvType.CLIENT)
 public class ModelTransformations {
     public static final ModelTransformations NONE = new ModelTransformations();
-    public static float translateX = 0.0F;
-    public static float translateY = 0.0F;
-    public static float translateZ = 0.0F;
-    public static float rotateX = 0.0F;
-    public static float rotateY = 0.0F;
-    public static float rotateZ = 0.0F;
-    public static float scaleX = 0.0F;
-    public static float scaleY = 0.0F;
-    public static float scaleZ = 0.0F;
+    public static float translateX;
+    public static float translateY;
+    public static float translateZ;
+    public static float rotateX;
+    public static float rotateY;
+    public static float rotateZ;
+    public static float scaleX;
+    public static float scaleY;
+    public static float scaleZ;
     public final ModelTransformation thirdPersonLeftHand;
     public final ModelTransformation thirdPersonRightHand;
     public final ModelTransformation firstPersonLeftHand;

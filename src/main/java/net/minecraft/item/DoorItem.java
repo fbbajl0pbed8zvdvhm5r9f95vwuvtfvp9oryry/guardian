@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DoorItem extends Item {
-    private Block block;
+    private final Block block;
 
     public DoorItem(Block block) {
         this.block = block;

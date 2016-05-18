@@ -119,8 +119,10 @@ public class FireworksEntity extends Entity {
         this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
         }
     }
 
@@ -146,8 +148,7 @@ public class FireworksEntity extends Entity {
         nbtCompound.putInt("LifeTime", this.maxAge);
         ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM).orNull();
         if (itemStack != null) {
-            NbtCompound nbtCompound2 = itemStack.writeNbt(new NbtCompound());
-            nbtCompound.put("FireworksItem", nbtCompound2);
+            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
         }
     }
 

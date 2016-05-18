@@ -20,8 +20,8 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 public class LiquidRenderer {
     private final BlockColors colors;
-    private TextureAtlasSprite[] lavaSprites = new TextureAtlasSprite[2];
-    private TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
+    private final TextureAtlasSprite[] lavaSprites = new TextureAtlasSprite[2];
+    private final TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
     private TextureAtlasSprite waterOverlay;
 
     public LiquidRenderer(BlockColors blockColors) {
@@ -76,10 +76,10 @@ public class LiquidRenderer {
             bl4 = true;
             float t = LiquidBlock.getFlowAngle(worldView, blockPos, material, blockState);
             TextureAtlasSprite textureAtlasSprite = t > -999.0F ? textureAtlasSprites[1] : textureAtlasSprites[0];
-            n -= s;
-            o -= s;
-            p -= s;
-            q -= s;
+            n -= 0.001F;
+            o -= 0.001F;
+            p -= 0.001F;
+            q -= 0.001F;
             float u;
             float w;
             float y;
@@ -114,9 +114,9 @@ public class LiquidRenderer {
             int nb = blockState.getLightColor(worldView, blockPos);
             int ob = nb >> 16 & 65535;
             int pb = nb & 65535;
-            float qb = k * f;
-            float rb = k * g;
-            float sb = k * h;
+            float qb = 1.0F * f;
+            float rb = 1.0F * g;
+            float sb = 1.0F * h;
             bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(u, v).texture(ob, pb).nextVertex();
             bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(w, x).texture(ob, pb).nextVertex();
             bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(y, z).texture(ob, pb).nextVertex();
@@ -137,10 +137,10 @@ public class LiquidRenderer {
             int xb = blockState.getLightColor(worldView, blockPos.down());
             int yb = xb >> 16 & 65535;
             int zb = xb & 65535;
-            bufferBuilder.vertex(d, e, r + 1.0).color(j, j, j, 1.0F).texture(tb, wb).texture(yb, zb).nextVertex();
-            bufferBuilder.vertex(d, e, r).color(j, j, j, 1.0F).texture(tb, vb).texture(yb, zb).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e, r).color(j, j, j, 1.0F).texture(ub, vb).texture(yb, zb).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(j, j, j, 1.0F).texture(ub, wb).texture(yb, zb).nextVertex();
+            bufferBuilder.vertex(d, e, r + 1.0).color(0.5F, 0.5F, 0.5F, 1.0F).texture(tb, wb).texture(yb, zb).nextVertex();
+            bufferBuilder.vertex(d, e, r).color(0.5F, 0.5F, 0.5F, 1.0F).texture(tb, vb).texture(yb, zb).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e, r).color(0.5F, 0.5F, 0.5F, 1.0F).texture(ub, vb).texture(yb, zb).nextVertex();
+            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(0.5F, 0.5F, 0.5F, 1.0F).texture(ub, wb).texture(yb, zb).nextVertex();
             bl4 = true;
         }
 
@@ -184,27 +184,27 @@ public class LiquidRenderer {
                     ec = q;
                     fc = d;
                     gc = d + 1.0;
-                    hc = r + s;
-                    ic = r + s;
+                    hc = r + 0.001F;
+                    ic = r + 0.001F;
                 } else if (ac == 1) {
                     dc = p;
                     ec = o;
                     fc = d + 1.0;
                     gc = d;
-                    hc = r + 1.0 - s;
-                    ic = r + 1.0 - s;
+                    hc = r + 1.0 - 0.001F;
+                    ic = r + 1.0 - 0.001F;
                 } else if (ac == 2) {
                     dc = o;
                     ec = n;
-                    fc = d + s;
-                    gc = d + s;
+                    fc = d + 0.001F;
+                    gc = d + 0.001F;
                     hc = r + 1.0;
                     ic = r;
                 } else {
                     dc = q;
                     ec = p;
-                    fc = d + 1.0 - s;
-                    gc = d + 1.0 - s;
+                    fc = d + 1.0 - 0.001F;
+                    gc = d + 1.0 - 0.001F;
                     hc = r;
                     ic = r + 1.0;
                 }
@@ -218,10 +218,10 @@ public class LiquidRenderer {
                 int gd = blockState.getLightColor(worldView, blockPos2);
                 int hd = gd >> 16 & 65535;
                 int id = gd & 65535;
-                float jd = ac < 2 ? l : m;
-                float kd = k * jd * f;
-                float ld = k * jd * g;
-                float md = k * jd * h;
+                float jd = ac < 2 ? 0.8F : 0.6F;
+                float kd = 1.0F * jd * f;
+                float ld = 1.0F * jd * g;
+                float md = 1.0F * jd * h;
                 bufferBuilder.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture(hd, id).nextVertex();
                 bufferBuilder.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture(hd, id).nextVertex();
                 bufferBuilder.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture(hd, id).nextVertex();

@@ -15,10 +15,10 @@ public class NbtList extends NbtElement {
 
     @Override
     void write(DataOutput dataOutput) throws IOException {
-        if (!this.elements.isEmpty()) {
-            this.type = this.elements.get(0).getType();
-        } else {
+        if (this.elements.isEmpty()) {
             this.type = 0;
+        } else {
+            this.type = this.elements.get(0).getType();
         }
 
         dataOutput.writeByte(this.type);
@@ -185,8 +185,7 @@ public class NbtList extends NbtElement {
         return this.elements.size();
     }
 
-    @Override
-    public NbtElement copy() {
+    public NbtList copy() {
         NbtList nbtList = new NbtList();
         nbtList.type = this.type;
 

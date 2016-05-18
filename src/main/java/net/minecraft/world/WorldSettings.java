@@ -2,12 +2,11 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.living.player.PlayerAbilities;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public final class WorldSettings {
     private final long seed;
-    private final WorldSettings.GameMode gameMode;
+    private final GameMode gameMode;
     private final boolean generateStructures;
     private final boolean hardcore;
     private final WorldGeneratorType generatorType;
@@ -15,7 +14,7 @@ public final class WorldSettings {
     private boolean generateBonusChest;
     private String generatorOptions = "";
 
-    public WorldSettings(long l, WorldSettings.GameMode gameMode, boolean bl, boolean bl2, WorldGeneratorType worldGeneratorType) {
+    public WorldSettings(long l, GameMode gameMode, boolean bl, boolean bl2, WorldGeneratorType worldGeneratorType) {
         this.seed = l;
         this.gameMode = gameMode;
         this.generateStructures = bl;
@@ -24,7 +23,7 @@ public final class WorldSettings {
     }
 
     public WorldSettings(WorldData worldData) {
-        this(worldData.getSeed(), worldData.getDefaultGamemode(), worldData.allowStructures(), worldData.isHardcore(), worldData.getGeneratorType());
+        this(worldData.getSeed(), worldData.getDefaultGameMode(), worldData.allowStructures(), worldData.isHardcore(), worldData.getGeneratorType());
     }
 
     public WorldSettings enableBonusChest() {
@@ -51,7 +50,7 @@ public final class WorldSettings {
         return this.seed;
     }
 
-    public WorldSettings.GameMode getGameMode() {
+    public GameMode getGameMode() {
         return this.gameMode;
     }
 
@@ -71,99 +70,12 @@ public final class WorldSettings {
         return this.allowCommands;
     }
 
-    public static WorldSettings.GameMode getGameModeById(int i) {
-        return WorldSettings.GameMode.byId(i);
+    public static GameMode getGameMode(int i) {
+        return GameMode.byId(i);
     }
 
     public String getGeneratorOptions() {
         return this.generatorOptions;
-    }
-
-    public enum GameMode {
-        NOT_SET(-1, "", ""),
-        SURVIVAL(0, "survival", "s"),
-        CREATIVE(1, "creative", "c"),
-        ADVENTURE(2, "adventure", "a"),
-        SPECTATOR(3, "spectator", "sp");
-
-        int id;
-        String key;
-        String shortId;
-
-        GameMode(int i, String string, String string2) {
-            this.id = i;
-            this.key = string;
-            this.shortId = string2;
-        }
-
-        public int getId() {
-            return this.id;
-        }
-
-        public String getKey() {
-            return this.key;
-        }
-
-        public void apply(PlayerAbilities playerAbilities) {
-            if (this == CREATIVE) {
-                playerAbilities.canFly = true;
-                playerAbilities.creativeMode = true;
-                playerAbilities.invulnerable = true;
-            } else if (this == SPECTATOR) {
-                playerAbilities.canFly = true;
-                playerAbilities.creativeMode = false;
-                playerAbilities.invulnerable = true;
-                playerAbilities.flying = true;
-            } else {
-                playerAbilities.canFly = false;
-                playerAbilities.creativeMode = false;
-                playerAbilities.invulnerable = false;
-                playerAbilities.flying = false;
-            }
-
-            playerAbilities.canModifyWorld = !this.restrictsWorldModification();
-        }
-
-        public boolean restrictsWorldModification() {
-            return this == ADVENTURE || this == SPECTATOR;
-        }
-
-        public boolean isCreative() {
-            return this == CREATIVE;
-        }
-
-        public boolean isSurvival() {
-            return this == SURVIVAL || this == ADVENTURE;
-        }
-
-        public static WorldSettings.GameMode byId(int i) {
-            return byIdOrDefault(i, SURVIVAL);
-        }
-
-        public static WorldSettings.GameMode byIdOrDefault(int i, WorldSettings.GameMode gameMode) {
-            for (WorldSettings.GameMode gameMode2 : values()) {
-                if (gameMode2.id == i) {
-                    return gameMode2;
-                }
-            }
-
-            return gameMode;
-        }
-
-        @Environment(EnvType.CLIENT)
-        public static WorldSettings.GameMode byKey(String string) {
-            return byKeyOrDefault(string, SURVIVAL);
-        }
-
-        public static WorldSettings.GameMode byKeyOrDefault(String string, WorldSettings.GameMode gameMode) {
-            for (WorldSettings.GameMode gameMode2 : values()) {
-                if (gameMode2.key.equals(string) || gameMode2.shortId.equals(string)) {
-                    return gameMode2;
-                }
-            }
-
-            return gameMode;
-        }
     }
 }
 

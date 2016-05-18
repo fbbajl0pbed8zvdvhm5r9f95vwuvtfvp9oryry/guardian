@@ -51,8 +51,8 @@ public class MagmaCubeModel extends Model {
         this.setupAnimation(f, g, h, i, j, k, entity);
         this.body.render(k);
 
-        for (int l = 0; l < this.slices.length; l++) {
-            this.slices[l].render(k);
+        for (ModelPart modelPart : this.slices) {
+            modelPart.render(k);
         }
     }
 }

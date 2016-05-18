@@ -12,8 +12,8 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.VeinFeature;
 
 public class ExtremeHillsBiome extends Biome {
-    private Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock.Variant.STONE), 9);
-    private SpruceTreeFeature spruceTree = new SpruceTreeFeature(false);
+    private final Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock.Variant.STONE), 9);
+    private final SpruceTreeFeature spruceTree = new SpruceTreeFeature(false);
     private final ExtremeHillsBiome.Variant variant;
 
     protected ExtremeHillsBiome(ExtremeHillsBiome.Variant variant, Biome.Settings settings) {

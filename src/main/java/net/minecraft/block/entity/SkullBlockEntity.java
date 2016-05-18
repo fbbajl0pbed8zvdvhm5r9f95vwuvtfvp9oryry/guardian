@@ -17,7 +17,7 @@ import net.minecraft.util.Tickable;
 public class SkullBlockEntity extends BlockEntity implements Tickable {
     private int skullType;
     private int rotation;
-    private GameProfile profile = null;
+    private GameProfile profile;
     private int animationTicks;
     private boolean isAnimating;
     private static GameProfileCache playerCache;

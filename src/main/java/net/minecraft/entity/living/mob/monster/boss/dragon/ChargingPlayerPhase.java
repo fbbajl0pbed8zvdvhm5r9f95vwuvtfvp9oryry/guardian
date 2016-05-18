@@ -9,7 +9,7 @@ import org.apache.logging.log4j.Logger;
 public class ChargingPlayerPhase extends AbstractEnderDragonPhaseInstance {
     private static final Logger LOGGER = LogManager.getLogger();
     private Vec3d target;
-    private int targetTime = 0;
+    private int targetTime;
 
     public ChargingPlayerPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);

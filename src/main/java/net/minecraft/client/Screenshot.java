@@ -80,7 +80,7 @@ public class Screenshot {
 
         pixels.get(pixelBuffer);
         TextureUtil.copyTextureValues(pixelBuffer, i, j);
-        BufferedImage bufferedImage = null;
+        BufferedImage bufferedImage;
         if (GLX.useFbo()) {
             bufferedImage = new BufferedImage(renderTarget.viewWidth, renderTarget.viewHeight, 1);
             int l = renderTarget.height - renderTarget.viewHeight;

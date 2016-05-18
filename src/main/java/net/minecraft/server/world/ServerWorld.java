@@ -60,6 +60,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
@@ -101,9 +102,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private final PortalForcer portalForcer;
     private final NaturalSpawner naturalSpawner = new NaturalSpawner();
     protected final VillageSiege villageSiege = new VillageSiege(this);
-    private ServerWorld.BlockEventQueue[] blockEvents = new ServerWorld.BlockEventQueue[]{new ServerWorld.BlockEventQueue(), new ServerWorld.BlockEventQueue()};
+    private final ServerWorld.BlockEventQueue[] blockEvents = new ServerWorld.BlockEventQueue[]{
+        new ServerWorld.BlockEventQueue(), new ServerWorld.BlockEventQueue()
+    };
     private int nextBlockEventQueueIndex;
-    private List<ScheduledTick> scheduledTicksThisTick = Lists.newArrayList();
+    private final List<ScheduledTick> scheduledTicksThisTick = Lists.newArrayList();
 
     public ServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, WorldData worldData, int i, Profiler profiler) {
         super(worldStorage, worldData, DimensionType.byId(i).create(), profiler, false);
@@ -593,7 +596,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             ScheduledTick scheduledTick2 = iterator.next();
             iterator.remove();
             int k = 0;
-            if (this.isAreaLoaded(scheduledTick2.pos.add(-k, -k, -k), scheduledTick2.pos.add(k, k, k))) {
+            if (this.isAreaLoaded(scheduledTick2.pos.add(0, 0, 0), scheduledTick2.pos.add(0, 0, 0))) {
                 BlockState blockState = this.getBlockState(scheduledTick2.pos);
                 if (blockState.getMaterial() != Material.AIR && Block.areEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
                     try {
@@ -730,7 +733,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.data.setThundering(false);
         this.data.setClearWeatherTime(1000000000);
         this.data.setTimeOfDay(6000L);
-        this.data.setDefaultGameMode(WorldSettings.GameMode.SPECTATOR);
+        this.data.setDefaultGameMode(GameMode.SPECTATOR);
         this.data.setHardcore(false);
         this.data.setDifficulty(Difficulty.PEACEFUL);
         this.data.setDifficultyLocked(true);
@@ -861,7 +864,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     private boolean canAddEntity(Entity entity) {
         if (entity.removed) {
-            LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " but it was marked as removed already");
+            LOGGER.warn("Tried to add entity {} but it was marked as removed already", new Object[]{Entities.getKey(entity)});
             return false;
         }
 
@@ -872,11 +875,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.entitiesToRemove.remove(entity2);
             } else {
                 if (!(entity instanceof PlayerEntity)) {
-                    LOGGER.warn("Keeping entity " + Entities.getKey(entity2) + " that already exists with UUID " + uUID.toString());
+                    LOGGER.warn("Keeping entity {} that already exists with UUID {}", Entities.getKey(entity2), uUID.toString());
                     return false;
                 }
 
-                LOGGER.warn("Force-added player with duplicate UUID " + uUID.toString());
+                LOGGER.warn("Force-added player with duplicate UUID {}", new Object[]{uUID.toString()});
             }
 
             this.removeEntityNow(entity2);
@@ -892,8 +895,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.entitiesByUuid.put(entity.getUuid(), entity);
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
-            for (int i = 0; i < entitys.length; i++) {
-                this.entitiesById.put(entitys[i].getNetworkId(), entitys[i]);
+            for (Entity entity2 : entitys) {
+                this.entitiesById.put(entity2.getNetworkId(), entity2);
             }
         }
     }
@@ -905,8 +908,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.entitiesByUuid.remove(entity.getUuid());
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
-            for (int i = 0; i < entitys.length; i++) {
-                this.entitiesById.remove(entitys[i].getNetworkId());
+            for (Entity entity2 : entitys) {
+                this.entitiesById.remove(entity2.getNetworkId());
             }
         }
     }

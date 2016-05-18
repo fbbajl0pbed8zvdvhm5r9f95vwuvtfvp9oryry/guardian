@@ -10,6 +10,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -50,8 +51,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.IceBiome;
 import net.minecraft.world.dimension.NetherDimension;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.INTEGER);
@@ -70,6 +72,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             SkeletonEntity.this.setAggressive(true);
         }
     };
+    private boolean f_4930175;
 
     public SkeletonEntity(World world) {
         super(world);
@@ -99,7 +102,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(TYPE, 0);
+        this.syncedData.register(TYPE, SkeletonType.NORMAL.getId());
         this.syncedData.register(AGGRESSIVE, false);
     }
 
@@ -126,7 +129,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public boolean tryDamage(Entity entity) {
         if (super.tryDamage(entity)) {
-            if (this.getType() == 1 && entity instanceof LivingEntity) {
+            if (this.getType() == SkeletonType.WITHER && entity instanceof LivingEntity) {
                 ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 200));
             }
 
@@ -199,14 +202,14 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             && ((CreeperEntity)damageSource.getAttacker()).isCharged()
             && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
             ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
-            this.dropItem(new ItemStack(Items.SKULL, 1, this.getType() == 1 ? 1 : 0), 0.0F);
+            this.dropItem(new ItemStack(Items.SKULL, 1, this.getType() == SkeletonType.WITHER ? 1 : 0), 0.0F);
         }
     }
 
     @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
-        return this.getType() == 1 ? BuiltInLootTables.WITHER_SKELETON : BuiltInLootTables.SKELETON;
+        return this.getType().getLootTable();
     }
 
     @Override
@@ -215,19 +218,36 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.BOW));
     }
 
-    @Nullable
-    @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
-        if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
+    public void m_1591632(SkeletonType skeletonType, LocalDifficulty localDifficulty) {
+        this.setType(skeletonType);
+        if (skeletonType == SkeletonType.WITHER) {
             this.goalSelector.addGoal(4, this.meleeAttackGoal);
-            this.setType(1);
             this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
             this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         } else {
             this.goalSelector.addGoal(4, this.rangeAttackGoal);
             this.addRandomEquipment(localDifficulty);
             this.enchantEquipment(localDifficulty);
+        }
+
+        this.f_4930175 = true;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+        entityData = super.initialize(localDifficulty, entityData);
+        if (!this.f_4930175) {
+            if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
+                this.m_1591632(SkeletonType.WITHER, localDifficulty);
+            } else {
+                Biome biome = this.world.getBiome(new BlockPos(this));
+                if (biome instanceof IceBiome && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextInt(5) != 0) {
+                    this.m_1591632(SkeletonType.STRAY, localDifficulty);
+                } else {
+                    this.m_1591632(SkeletonType.NORMAL, localDifficulty);
+                }
+            }
         }
 
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * localDifficulty.getMultiplier());
@@ -263,43 +283,47 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = new ArrowEntity(this.world, this);
+        ArrowEntity arrowEntity = new ArrowEntity(this.world, this);
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - abstractArrowEntity.y;
+        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - arrowEntity.y;
         double g = livingEntity.z - this.z;
         double h = MathHelper.sqrt(d * d + g * g);
-        abstractArrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+        arrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         int i = EnchantmentHelper.getLevel(Enchantments.POWER, this);
         int j = EnchantmentHelper.getLevel(Enchantments.PUNCH, this);
-        abstractArrowEntity.setDamage(f * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
+        arrowEntity.setDamage(f * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
         if (i > 0) {
-            abstractArrowEntity.setDamage(abstractArrowEntity.getDamage() + i * 0.5 + 0.5);
+            arrowEntity.setDamage(arrowEntity.getDamage() + i * 0.5 + 0.5);
         }
 
         if (j > 0) {
-            abstractArrowEntity.setPunchLevel(j);
+            arrowEntity.setPunchLevel(j);
         }
 
-        if (EnchantmentHelper.getLevel(Enchantments.FLAME, this) > 0 || this.getType() == 1) {
-            abstractArrowEntity.setOnFireFor(100);
+        if (EnchantmentHelper.getLevel(Enchantments.FLAME, this) > 0 || this.getType() == SkeletonType.WITHER) {
+            arrowEntity.setOnFireFor(100);
+        }
+
+        if (this.getType() == SkeletonType.STRAY) {
+            arrowEntity.addEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 600));
         }
 
         this.playSound(SoundEvents.ENTITY_SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.world.addEntity(abstractArrowEntity);
+        this.world.addEntity(arrowEntity);
     }
 
-    public int getType() {
-        return this.syncedData.get(TYPE);
+    public SkeletonType getType() {
+        return SkeletonType.byId(this.syncedData.get(TYPE));
     }
 
-    public void setType(int i) {
-        this.syncedData.set(TYPE, i);
-        this.immuneToFire = i == 1;
-        this.onTypeChanged(i);
+    public void setType(SkeletonType skeletonType) {
+        this.syncedData.set(TYPE, skeletonType.getId());
+        this.immuneToFire = skeletonType == SkeletonType.WITHER;
+        this.onTypeChanged(skeletonType);
     }
 
-    private void onTypeChanged(int i) {
-        if (i == 1) {
+    private void onTypeChanged(SkeletonType skeletonType) {
+        if (skeletonType == SkeletonType.WITHER) {
             this.setSize(0.7F, 2.4F);
         } else {
             this.setSize(0.6F, 1.99F);
@@ -311,7 +335,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         super.readCustomNbt(nbtCompound);
         if (nbtCompound.contains("SkeletonType", 99)) {
             int i = nbtCompound.getByte("SkeletonType");
-            this.setType(i);
+            this.setType(SkeletonType.byId(i));
         }
 
         this.updateAttackType();
@@ -320,7 +344,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putByte("SkeletonType", (byte)this.getType());
+        nbtCompound.putByte("SkeletonType", (byte)this.getType().getId());
     }
 
     @Override
@@ -333,7 +357,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public float getEyeHeight() {
-        return this.getType() == 1 ? 2.1F : 1.74F;
+        return this.getType() == SkeletonType.WITHER ? 2.1F : 1.74F;
     }
 
     @Override
@@ -348,6 +372,24 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     public void setAggressive(boolean bl) {
         this.syncedData.set(AGGRESSIVE, bl);
+    }
+
+    public static class StrayType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            SkeletonEntity skeletonEntity = new SkeletonEntity(world);
+            skeletonEntity.m_1591632(SkeletonType.STRAY, world.getLocalDifficulty(BlockPos.ORIGIN));
+            return skeletonEntity;
+        }
+    }
+
+    public static class WitherSkeletonType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            SkeletonEntity skeletonEntity = new SkeletonEntity(world);
+            skeletonEntity.m_1591632(SkeletonType.WITHER, world.getLocalDifficulty(BlockPos.ORIGIN));
+            return skeletonEntity;
+        }
     }
 }
 

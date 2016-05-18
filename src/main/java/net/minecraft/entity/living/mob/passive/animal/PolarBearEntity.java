@@ -1,0 +1,290 @@
+package net.minecraft.entity.living.mob.passive.animal;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.FollowParentGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.passive.PassiveEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+
+public class PolarBearEntity extends AnimalEntity {
+    private static final DataAttribute<Boolean> WARNING = SyncedData.registerSerializer(PolarBearEntity.class, DataSerializers.BOOLEAN);
+    private float lastWarningAnimationProgress;
+    private float warningAnimationProgress;
+    private int warningSoundCooldown;
+
+    public PolarBearEntity(World world) {
+        super(world);
+        this.setSize(1.3F, 1.4F);
+    }
+
+    @Override
+    public PassiveEntity makeChild(PassiveEntity passiveEntity) {
+        return new PolarBearEntity(this.world);
+    }
+
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+        this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(1, new PolarBearEntity.AttackGoal());
+        this.goalSelector.addGoal(1, new PolarBearEntity.PolarBearEscapeDangerGoal());
+        this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
+        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goalSelector.addGoal(7, new LookAroundGoal(this));
+        this.targetSelector.addGoal(1, new PolarBearEntity.PolarBearRevengeGoal());
+        this.targetSelector.addGoal(2, new PolarBearEntity.ProtectBabiesGoal());
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(30.0);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(20.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
+        this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6.0);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return this.isBaby() ? SoundEvents.ENTITY_POLAR_BEAR_BABY_AMBIENT : SoundEvents.ENTITY_POLAR_BEAR_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_POLAR_BEAR_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_POLAR_BEAR_DEATH;
+    }
+
+    @Override
+    protected void playStepSound(BlockPos blockPos, Block block) {
+        this.playSound(SoundEvents.ENTITY_POLAR_BEAR_STEP, 0.15F, 1.0F);
+    }
+
+    protected void playWarningSound() {
+        if (this.warningSoundCooldown <= 0) {
+            this.playSound(SoundEvents.ENTITY_POLAR_BEAR_WARNING, 1.0F, 1.0F);
+            this.warningSoundCooldown = 40;
+        }
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.POLAR_BEAR;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(WARNING, false);
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.world.isClient) {
+            this.lastWarningAnimationProgress = this.warningAnimationProgress;
+            if (this.isWarning()) {
+                this.warningAnimationProgress = MathHelper.clamp(this.warningAnimationProgress + 1.0F, 0.0F, 6.0F);
+            } else {
+                this.warningAnimationProgress = MathHelper.clamp(this.warningAnimationProgress - 1.0F, 0.0F, 6.0F);
+            }
+        }
+
+        if (this.warningSoundCooldown > 0) {
+            this.warningSoundCooldown--;
+        }
+    }
+
+    @Override
+    public boolean tryDamage(Entity entity) {
+        boolean bl = entity.takeDamage(DamageSource.mob(this), (int)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get());
+        if (bl) {
+            this.damageEntity(this, entity);
+        }
+
+        return bl;
+    }
+
+    public boolean isWarning() {
+        return this.syncedData.get(WARNING);
+    }
+
+    public void setWarning(boolean bl) {
+        this.syncedData.set(WARNING, bl);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getWarningAnimationProgress(float f) {
+        return (this.lastWarningAnimationProgress + (this.warningAnimationProgress - this.lastWarningAnimationProgress) * f) / 6.0F;
+    }
+
+    @Override
+    protected float getBaseMovementSpeedMultiplier() {
+        return 0.98F;
+    }
+
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+        if (entityData instanceof PolarBearEntity.Data) {
+            if (((PolarBearEntity.Data)entityData).parent) {
+                this.setBreedingAge(-24000);
+            }
+        } else {
+            PolarBearEntity.Data data = new PolarBearEntity.Data();
+            data.parent = true;
+            entityData = data;
+        }
+
+        return entityData;
+    }
+
+    class AttackGoal extends MeleeAttackGoal {
+        public AttackGoal() {
+            super(PolarBearEntity.this, 1.25, true);
+        }
+
+        @Override
+        protected void tryAttack(LivingEntity livingEntity, double d) {
+            double e = this.getReach(livingEntity);
+            if (d <= e && this.attackCooldown <= 0) {
+                this.attackCooldown = 20;
+                this.entity.tryDamage(livingEntity);
+                PolarBearEntity.this.setWarning(false);
+            } else if (d <= e * 2.0) {
+                if (this.attackCooldown <= 0) {
+                    PolarBearEntity.this.setWarning(false);
+                    this.attackCooldown = 20;
+                }
+
+                if (this.attackCooldown <= 10) {
+                    PolarBearEntity.this.setWarning(true);
+                    PolarBearEntity.this.playWarningSound();
+                }
+            } else {
+                this.attackCooldown = 20;
+                PolarBearEntity.this.setWarning(false);
+            }
+        }
+
+        @Override
+        protected double getReach(LivingEntity livingEntity) {
+            return 4.0F + livingEntity.width;
+        }
+    }
+
+    static class Data implements EntityData {
+        public boolean parent;
+
+        private Data() {
+        }
+    }
+
+    class PolarBearEscapeDangerGoal extends EscapeDangerGoal {
+        public PolarBearEscapeDangerGoal() {
+            super(PolarBearEntity.this, 2.0);
+        }
+
+        @Override
+        public boolean canStart() {
+            return !PolarBearEntity.this.isBaby() ? false : super.canStart();
+        }
+    }
+
+    class PolarBearRevengeGoal extends RevengeGoal {
+        public PolarBearRevengeGoal() {
+            super(PolarBearEntity.this, false);
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            if (PolarBearEntity.this.isBaby()) {
+                this.callSameTypeForRevenge();
+                this.stop();
+            }
+        }
+
+        @Override
+        protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
+            if (pathFinderMobEntity instanceof PolarBearEntity && !((PolarBearEntity)pathFinderMobEntity).isBaby()) {
+                super.setMobEntityTarget(pathFinderMobEntity, livingEntity);
+            }
+        }
+    }
+
+    class ProtectBabiesGoal extends ActiveTargetGoal<PlayerEntity> {
+        public ProtectBabiesGoal() {
+            super(PolarBearEntity.this, PlayerEntity.class, 20, true, true, null);
+        }
+
+        @Override
+        public boolean canStart() {
+            if (PolarBearEntity.this.isBaby()) {
+                return false;
+            }
+
+            if (super.canStart()) {
+                for (PolarBearEntity polarBearEntity : PolarBearEntity.this.world
+                    .getEntitiesOfType(PolarBearEntity.class, PolarBearEntity.this.getShape().grown(8.0, 4.0, 8.0))) {
+                    if (polarBearEntity.isBaby()) {
+                        return true;
+                    }
+                }
+            }
+
+            PolarBearEntity.this.setAttackTarget(null);
+            return false;
+        }
+
+        @Override
+        protected double getFollowRange() {
+            return super.getFollowRange() * 0.5;
+        }
+    }
+}
+

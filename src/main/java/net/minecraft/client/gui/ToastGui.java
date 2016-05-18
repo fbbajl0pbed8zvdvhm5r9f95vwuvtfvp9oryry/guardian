@@ -14,14 +14,14 @@ import net.minecraft.stat.achievement.AchievementStat;
 @Environment(EnvType.CLIENT)
 public class ToastGui extends GuiElement {
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/achievement/achievement_background.png");
-    private Minecraft minecraft;
+    private final Minecraft minecraft;
     private int width;
     private int height;
     private String title;
     private String description;
     private AchievementStat achievement;
     private long startTime;
-    private ItemRenderer itemRenderer;
+    private final ItemRenderer itemRenderer;
     private boolean tutorial;
 
     public ToastGui(Minecraft minecraft) {
@@ -68,13 +68,13 @@ public class ToastGui extends GuiElement {
     public void render() {
         if (this.achievement != null && this.startTime != 0L && Minecraft.getInstance().player != null) {
             double d = (Minecraft.getTime() - this.startTime) / 3000.0;
-            if (!this.tutorial) {
-                if (d < 0.0 || d > 1.0) {
-                    this.startTime = 0L;
-                    return;
+            if (this.tutorial) {
+                if (d > 0.5) {
+                    d = 0.5;
                 }
-            } else if (d > 0.5) {
-                d = 0.5;
+            } else if (d < 0.0 || d > 1.0) {
+                this.startTime = 0L;
+                return;
             }
 
             this.setupToastsState();

@@ -84,19 +84,19 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 int p = MathHelper.floor(MathHelper.clampedLerp(255.0, 75.0, (float)(Minecraft.getTime() - subtitle2.getTime()) / 3000.0F));
                 int q = p << 16 | p << 8 | p;
                 GlStateManager.pushMatrix();
-                GlStateManager.translatef(window.getWidth() - l * f - 2.0F, window.getHeight() - 30 - i * (m + 1) * f, 0.0F);
-                GlStateManager.scalef(f, f, f);
-                fill(-l - 1, -n - 1, l + 1, n + 1, (int)(k * 0.8) << 24);
+                GlStateManager.translatef(window.getWidth() - l * 1.0F - 2.0F, window.getHeight() - 30 - i * (m + 1) * 1.0F, 0.0F);
+                GlStateManager.scalef(1.0F, 1.0F, 1.0F);
+                fill(-l - 1, -n - 1, l + 1, n + 1, -872415232);
                 GlStateManager.enableBlend();
                 if (!bl) {
                     if (d > 0.0) {
-                        this.minecraft.textRenderer.draw(">", l - this.minecraft.textRenderer.getWidth(">"), -n, q + (k << 24 & 0xFF000000));
+                        this.minecraft.textRenderer.draw(">", l - this.minecraft.textRenderer.getWidth(">"), -n, q + -16777216);
                     } else if (d < 0.0) {
-                        this.minecraft.textRenderer.draw("<", -l, -n, q + (k << 24 & 0xFF000000));
+                        this.minecraft.textRenderer.draw("<", -l, -n, q + -16777216);
                     }
                 }
 
-                this.minecraft.textRenderer.draw(string, -o / 2, -n, q + (k << 24 & 0xFF000000));
+                this.minecraft.textRenderer.draw(string, -o / 2, -n, q + -16777216);
                 GlStateManager.popMatrix();
                 i++;
             }

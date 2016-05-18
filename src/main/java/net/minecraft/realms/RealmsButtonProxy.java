@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 
 @Environment(EnvType.CLIENT)
 public class RealmsButtonProxy extends ButtonWidget {
-    private RealmsButton delegate;
+    private final RealmsButton delegate;
 
     public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, int k, String string) {
         super(i, j, k, string);

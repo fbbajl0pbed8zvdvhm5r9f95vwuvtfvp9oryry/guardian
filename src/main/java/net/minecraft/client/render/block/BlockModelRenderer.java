@@ -259,7 +259,8 @@ public class BlockModelRenderer {
             BakedQuad bakedQuad = list.get(m);
             if (bl) {
                 this.computeFaceShape(blockState, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
-                i = bitSet.get(0) ? blockState.getLightColor(worldView, blockPos.offset(bakedQuad.getFace())) : blockState.getLightColor(worldView, blockPos);
+                BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
+                i = blockState.getLightColor(worldView, blockPos2);
             }
 
             bufferBuilder.vertices(bakedQuad.getVertices());
@@ -607,13 +608,13 @@ public class BlockModelRenderer {
             }
         );
 
-        protected final Direction[] corners;
-        protected final float weight;
-        protected final boolean nonCubicWeight;
-        protected final BlockModelRenderer.SizeData[] vertex1Weights;
-        protected final BlockModelRenderer.SizeData[] vertex2Weights;
-        protected final BlockModelRenderer.SizeData[] vertex3Weights;
-        protected final BlockModelRenderer.SizeData[] vertex4Weights;
+        private final Direction[] corners;
+        private final float weight;
+        private final boolean nonCubicWeight;
+        private final BlockModelRenderer.SizeData[] vertex1Weights;
+        private final BlockModelRenderer.SizeData[] vertex2Weights;
+        private final BlockModelRenderer.SizeData[] vertex3Weights;
+        private final BlockModelRenderer.SizeData[] vertex4Weights;
         private static final BlockModelRenderer.AdjacencyData[] ALL = new BlockModelRenderer.AdjacencyData[6];
 
         AdjacencyData(
@@ -857,7 +858,7 @@ public class BlockModelRenderer {
         FLIP_WEST(Direction.WEST, true),
         FLIP_EAST(Direction.EAST, true);
 
-        protected final int shape;
+        private final int shape;
 
         SizeData(Direction direction, boolean bl) {
             this.shape = direction.getId() + (bl ? Direction.values().length : 0);

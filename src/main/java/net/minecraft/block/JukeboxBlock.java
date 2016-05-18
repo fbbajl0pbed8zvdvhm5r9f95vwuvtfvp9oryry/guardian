@@ -73,9 +73,9 @@ public class JukeboxBlock extends BlockWithBlockEntity {
                     world.playGlobalSound(blockPos, null);
                     jukeboxBlockEntity.setRecord(null);
                     float f = 0.7F;
-                    double d = world.random.nextFloat() * f + (1.0F - f) * 0.5;
-                    double e = world.random.nextFloat() * f + (1.0F - f) * 0.2 + 0.6;
-                    double g = world.random.nextFloat() * f + (1.0F - f) * 0.5;
+                    double d = world.random.nextFloat() * 0.7F + 0.15F;
+                    double e = world.random.nextFloat() * 0.7F + 0.060000002F + 0.6;
+                    double g = world.random.nextFloat() * 0.7F + 0.15F;
                     ItemStack itemStack2 = itemStack.copy();
                     ItemEntity itemEntity = new ItemEntity(world, blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + g, itemStack2);
                     itemEntity.setDefaultPickUpDelay();

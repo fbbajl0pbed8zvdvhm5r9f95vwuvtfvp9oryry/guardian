@@ -17,8 +17,8 @@ import net.minecraft.world.World;
 public class CraftingTableMenu extends InventoryMenu {
     public CraftingInventory inventory = new CraftingInventory(this, 3, 3);
     public Inventory resultInventory = new ResultInventory();
-    private World world;
-    private BlockPos pos;
+    private final World world;
+    private final BlockPos pos;
 
     public CraftingTableMenu(PlayerInventory playerInventory, World world, BlockPos blockPos) {
         this.world = world;

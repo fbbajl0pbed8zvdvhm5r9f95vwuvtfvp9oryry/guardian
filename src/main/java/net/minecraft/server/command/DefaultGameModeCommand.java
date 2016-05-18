@@ -6,7 +6,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 public class DefaultGameModeCommand extends GameModeCommand {
     @Override
@@ -25,12 +25,12 @@ public class DefaultGameModeCommand extends GameModeCommand {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }
 
-        WorldSettings.GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
+        GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
         this.setDefault(gameMode, minecraftServer);
         sendSuccess(commandSource, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + gameMode.getKey()));
     }
 
-    protected void setDefault(WorldSettings.GameMode gameMode, MinecraftServer minecraftServer) {
+    protected void setDefault(GameMode gameMode, MinecraftServer minecraftServer) {
         minecraftServer.setDefaultGameMode(gameMode);
         if (minecraftServer.shouldForceGameMode()) {
             for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {

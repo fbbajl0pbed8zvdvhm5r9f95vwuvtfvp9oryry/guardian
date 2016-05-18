@@ -24,7 +24,7 @@ public class TaigaBiome extends Biome {
     private static final GiantSpruceTreeFeature GIANT_PINE_TREE = new GiantSpruceTreeFeature(false, false);
     private static final GiantSpruceTreeFeature GIANT_SPRUCE_TREE = new GiantSpruceTreeFeature(false, true);
     private static final BlockVeinFeature MOSSY_BOULDER = new BlockVeinFeature(Blocks.MOSSY_COBBLESTONE, 0);
-    private TaigaBiome.Variant variant;
+    private final TaigaBiome.Variant variant;
 
     public TaigaBiome(TaigaBiome.Variant variant, Biome.Settings settings) {
         super(settings);

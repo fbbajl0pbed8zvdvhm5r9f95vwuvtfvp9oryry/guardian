@@ -208,8 +208,8 @@ public class SignBlockEntity extends BlockEntity {
             }
         };
 
-        for (int i = 0; i < this.lines.length; i++) {
-            Style style = this.lines[i] == null ? null : this.lines[i].getStyle();
+        for (Text text : this.lines) {
+            Style style = text == null ? null : text.getStyle();
             if (style != null && style.getClickEvent() != null) {
                 ClickEvent clickEvent = style.getClickEvent();
                 if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {

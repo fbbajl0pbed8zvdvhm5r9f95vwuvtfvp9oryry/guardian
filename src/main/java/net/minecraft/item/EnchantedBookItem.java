@@ -23,7 +23,7 @@ public class EnchantedBookItem extends Item {
 
     @Override
     public Rarity getRarity(ItemStack itemStack) {
-        return !this.getStoredEnchantments(itemStack).isEmpty() ? Rarity.UNCOMMON : super.getRarity(itemStack);
+        return this.getStoredEnchantments(itemStack).isEmpty() ? super.getRarity(itemStack) : Rarity.UNCOMMON;
     }
 
     public NbtList getStoredEnchantments(ItemStack itemStack) {

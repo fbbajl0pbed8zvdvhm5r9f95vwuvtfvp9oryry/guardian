@@ -12,14 +12,14 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OcelotModel extends Model {
-    private ModelPart backLeftLeg;
-    private ModelPart backRightLeg;
-    private ModelPart frontLeftLeg;
-    private ModelPart frontrightLeg;
-    private ModelPart upperTail;
-    private ModelPart lowerTail;
-    private ModelPart head;
-    private ModelPart body;
+    private final ModelPart backLeftLeg;
+    private final ModelPart backRightLeg;
+    private final ModelPart frontLeftLeg;
+    private final ModelPart frontrightLeg;
+    private final ModelPart upperTail;
+    private final ModelPart lowerTail;
+    private final ModelPart head;
+    private final ModelPart body;
     private int state = 1;
 
     public OcelotModel() {
@@ -63,12 +63,12 @@ public class OcelotModel extends Model {
         if (this.isBaby) {
             float l = 2.0F;
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.5F / l, 1.5F / l, 1.5F / l);
+            GlStateManager.scalef(0.75F, 0.75F, 0.75F);
             GlStateManager.translatef(0.0F, 10.0F * k, 4.0F * k);
             this.head.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
             this.body.render(k);
             this.backLeftLeg.render(k);
@@ -127,10 +127,14 @@ public class OcelotModel extends Model {
         this.upperTail.z = 8.0F;
         this.lowerTail.y = 20.0F;
         this.lowerTail.z = 14.0F;
-        this.frontLeftLeg.y = this.frontrightLeg.y = 13.8F;
-        this.frontLeftLeg.z = this.frontrightLeg.z = -5.0F;
-        this.backLeftLeg.y = this.backRightLeg.y = 18.0F;
-        this.backLeftLeg.z = this.backRightLeg.z = 5.0F;
+        this.frontLeftLeg.y = 13.8F;
+        this.frontLeftLeg.z = -5.0F;
+        this.frontrightLeg.y = 13.8F;
+        this.frontrightLeg.z = -5.0F;
+        this.backLeftLeg.y = 18.0F;
+        this.backLeftLeg.z = 5.0F;
+        this.backRightLeg.y = 18.0F;
+        this.backRightLeg.z = 5.0F;
         this.upperTail.rotationX = 0.9F;
         if (ocelotEntity.isSneaking()) {
             this.body.y++;
@@ -159,12 +163,18 @@ public class OcelotModel extends Model {
             this.lowerTail.z += -0.8F;
             this.upperTail.rotationX = 1.7278761F;
             this.lowerTail.rotationX = 2.670354F;
-            this.frontLeftLeg.rotationX = this.frontrightLeg.rotationX = (float) (-Math.PI / 20);
-            this.frontLeftLeg.y = this.frontrightLeg.y = 15.8F;
-            this.frontLeftLeg.z = this.frontrightLeg.z = -7.0F;
-            this.backLeftLeg.rotationX = this.backRightLeg.rotationX = (float) (-Math.PI / 2);
-            this.backLeftLeg.y = this.backRightLeg.y = 21.0F;
-            this.backLeftLeg.z = this.backRightLeg.z = 1.0F;
+            this.frontLeftLeg.rotationX = (float) (-Math.PI / 20);
+            this.frontLeftLeg.y = 15.8F;
+            this.frontLeftLeg.z = -7.0F;
+            this.frontrightLeg.rotationX = (float) (-Math.PI / 20);
+            this.frontrightLeg.y = 15.8F;
+            this.frontrightLeg.z = -7.0F;
+            this.backLeftLeg.rotationX = (float) (-Math.PI / 2);
+            this.backLeftLeg.y = 21.0F;
+            this.backLeftLeg.z = 1.0F;
+            this.backRightLeg.rotationX = (float) (-Math.PI / 2);
+            this.backRightLeg.y = 21.0F;
+            this.backRightLeg.z = 1.0F;
             this.state = 3;
         } else {
             this.state = 1;

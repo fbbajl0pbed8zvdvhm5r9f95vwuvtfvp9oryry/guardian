@@ -57,17 +57,17 @@ public class DragonFight {
     private final ServerWorld world;
     private final List<Integer> gateways = Lists.newArrayList();
     private final BlockPattern exitPortalPattern;
-    private int ticksSinceBossEventUpdate = 0;
-    private int aliveCrystalCount = 0;
-    private int ticksSinceCrystalsUpdate = 0;
-    private int ticksSincePlayersUpdate = 0;
-    private boolean dragonKilled = false;
-    private boolean dragonPreviouslyKilled = false;
-    private UUID dragonId = null;
-    private boolean shouldScanForLegacyFight = false;
-    private BlockPos exitPortalPos = null;
+    private int ticksSinceBossEventUpdate;
+    private int aliveCrystalCount;
+    private int ticksSinceCrystalsUpdate;
+    private int ticksSincePlayersUpdate;
+    private boolean dragonKilled;
+    private boolean dragonPreviouslyKilled;
+    private UUID dragonId;
+    private boolean shouldScanForLegacyFight;
+    private BlockPos exitPortalPos;
     private DragonRespawnStage respawnStage;
-    private int respawnTime = 0;
+    private int respawnTime;
     private List<EnderCrystalEntity> respawnCrystals;
 
     public DragonFight(ServerWorld serverWorld, NbtCompound nbtCompound) {
@@ -160,13 +160,13 @@ public class DragonFight {
                 }
 
                 List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
-                if (!list.isEmpty()) {
+                if (list.isEmpty()) {
+                    this.dragonKilled = true;
+                } else {
                     EnderDragonEntity enderDragonEntity = list.get(0);
                     this.dragonId = enderDragonEntity.getUuid();
-                    LOGGER.info("Found that there's a dragon still alive (" + enderDragonEntity + ")");
+                    LOGGER.info("Found that there's a dragon still alive ({})", new Object[]{enderDragonEntity});
                     this.dragonKilled = false;
-                } else {
-                    this.dragonKilled = true;
                 }
 
                 if (!this.dragonPreviouslyKilled && this.dragonKilled) {
@@ -187,13 +187,13 @@ public class DragonFight {
                 if (this.dragonId == null || ++this.ticksSinceBossEventUpdate >= 1200) {
                     this.loadArena();
                     List<EnderDragonEntity> list2 = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
-                    if (!list2.isEmpty()) {
-                        LOGGER.debug("Haven't seen our dragon, but found another one to use.");
-                        this.dragonId = list2.get(0).getUuid();
-                    } else {
+                    if (list2.isEmpty()) {
                         LOGGER.debug("Haven't seen the dragon, respawning it");
                         this.createDragon();
                         this.placeExitPortal(false);
+                    } else {
+                        LOGGER.debug("Haven't seen our dragon, but found another one to use.");
+                        this.dragonId = list2.get(0).getUuid();
                     }
 
                     this.ticksSinceBossEventUpdate = 0;

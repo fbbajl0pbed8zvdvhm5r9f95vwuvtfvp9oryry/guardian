@@ -203,6 +203,10 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.AQUA_AFFINITY, livingEntity) > 0;
     }
 
+    public static boolean getFrostWalkerLevel(LivingEntity livingEntity) {
+        return getLevel(Enchantments.FROST_WALKER, livingEntity) > 0;
+    }
+
     @Nullable
     public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
         Iterable<ItemStack> iterable = enchantment.getEquipment(livingEntity);

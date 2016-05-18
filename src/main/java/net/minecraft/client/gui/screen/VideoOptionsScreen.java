@@ -12,9 +12,9 @@ import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class VideoOptionsScreen extends Screen {
-    private Screen parent;
+    private final Screen parent;
     protected String title = "Video Settings";
-    private GameOptions options;
+    private final GameOptions options;
     private EntryListWidget listWidget;
     private static final GameOptions.Option[] VIDEO_OPTIONS = new GameOptions.Option[]{
         GameOptions.Option.GRAPHICS,
@@ -45,7 +45,9 @@ public class VideoOptionsScreen extends Screen {
         this.title = I18n.translate("options.videoTitle");
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")));
-        if (!GLX.useVbos) {
+        if (GLX.useVbos) {
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
+        } else {
             GameOptions.Option[] options = new GameOptions.Option[VIDEO_OPTIONS.length - 1];
             int i = 0;
 
@@ -59,8 +61,6 @@ public class VideoOptionsScreen extends Screen {
             }
 
             this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, options);
-        } else {
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         }
     }
 

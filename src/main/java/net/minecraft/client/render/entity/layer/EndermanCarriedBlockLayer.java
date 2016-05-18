@@ -30,7 +30,7 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer<EndermanEnti
             GlStateManager.rotatef(45.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.25F, 0.1875F, 0.25F);
             float m = 0.5F;
-            GlStateManager.scalef(-m, -m, m);
+            GlStateManager.scalef(-0.5F, -0.5F, 0.5F);
             int n = endermanEntity.getLightLevel(h);
             int o = n % 65536;
             int p = n / 65536;

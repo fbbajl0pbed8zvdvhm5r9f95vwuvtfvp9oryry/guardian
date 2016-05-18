@@ -34,8 +34,8 @@ public class Village {
     private int ticks;
     private int populationSize;
     private int lastMatingTicks;
-    private TreeMap<String, Integer> playerReputations = new TreeMap<>();
-    private List<Village.Attacker> attackers = Lists.newArrayList();
+    private final TreeMap<String, Integer> playerReputations = new TreeMap<>();
+    private final List<Village.Attacker> attackers = Lists.newArrayList();
     private int golems;
 
     public Village() {

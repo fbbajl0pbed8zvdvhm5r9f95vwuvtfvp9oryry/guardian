@@ -155,7 +155,8 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
     public void finish() {
         if (this.lastProgress < 1.0F && this.world != null) {
-            this.lastProgress = this.progress = 1.0F;
+            this.progress = 1.0F;
+            this.lastProgress = this.progress;
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
@@ -191,7 +192,8 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         super.readNbt(nbtCompound);
         this.movedState = Block.byId(nbtCompound.getInt("blockId")).getStateFromMetadata(nbtCompound.getInt("blockData"));
         this.facing = Direction.byId(nbtCompound.getInt("facing"));
-        this.lastProgress = this.progress = nbtCompound.getFloat("progress");
+        this.progress = nbtCompound.getFloat("progress");
+        this.lastProgress = this.progress;
         this.extending = nbtCompound.getBoolean("extending");
     }
 

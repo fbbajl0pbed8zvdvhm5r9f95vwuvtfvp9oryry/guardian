@@ -92,7 +92,6 @@ public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
 
             this.renderList(m, n, i, j);
             GlStateManager.disableDepthTest();
-            int o = 4;
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
             GlStateManager.enableBlend();
@@ -105,13 +104,13 @@ public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
             GlStateManager.disableAlphaTest();
             GlStateManager.shadeModel(7425);
             GlStateManager.disableTexture();
-            int p = this.getMaxScroll();
-            if (p > 0) {
-                int q = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
-                q = MathHelper.clamp(q, 32, this.maxY - this.minY - 8);
-                int r = (int)this.scrollAmount * (this.maxY - this.minY - q) / p + this.minY;
-                if (r < this.minY) {
-                    r = this.minY;
+            int o = this.getMaxScroll();
+            if (o > 0) {
+                int p = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
+                p = MathHelper.clamp(p, 32, this.maxY - this.minY - 8);
+                int q = (int)this.scrollAmount * (this.maxY - this.minY - p) / o + this.minY;
+                if (q < this.minY) {
+                    q = this.minY;
                 }
 
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -121,16 +120,16 @@ public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
                 bufferBuilder.vertex(k, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
                 tesselator.end();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-                bufferBuilder.vertex(k, r + q, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(l, r + q, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(l, r, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).nextVertex();
-                bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).nextVertex();
+                bufferBuilder.vertex(k, q + p, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).nextVertex();
+                bufferBuilder.vertex(l, q + p, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).nextVertex();
+                bufferBuilder.vertex(l, q, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).nextVertex();
+                bufferBuilder.vertex(k, q, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).nextVertex();
                 tesselator.end();
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-                bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).nextVertex();
-                bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).nextVertex();
-                bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).nextVertex();
-                bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).nextVertex();
+                bufferBuilder.vertex(k, q + p - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).nextVertex();
+                bufferBuilder.vertex(l - 1, q + p - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).nextVertex();
+                bufferBuilder.vertex(l - 1, q, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).nextVertex();
+                bufferBuilder.vertex(k, q, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).nextVertex();
                 tesselator.end();
             }
 

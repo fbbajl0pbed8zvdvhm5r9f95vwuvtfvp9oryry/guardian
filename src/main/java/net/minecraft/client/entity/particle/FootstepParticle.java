@@ -17,13 +17,15 @@ import net.minecraft.world.World;
 public class FootstepParticle extends Particle {
     private static final Identifier FOOTPRINT_LOCATION = new Identifier("textures/particle/footprint.png");
     private int age;
-    private int maxAge;
-    private TextureManager textureManager;
+    private final int maxAge;
+    private final TextureManager textureManager;
 
     protected FootstepParticle(TextureManager textureManager, World world, double d, double e, double f) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
         this.textureManager = textureManager;
-        this.velocityX = this.velocityY = this.velocityZ = 0.0;
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
         this.maxAge = 200;
     }
 

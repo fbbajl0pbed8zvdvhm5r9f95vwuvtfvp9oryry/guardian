@@ -18,7 +18,7 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
-    private SignBlockEntity sign;
+    private final SignBlockEntity sign;
     private int ticks;
     private int row;
     private ButtonWidget doneButton;
@@ -31,7 +31,7 @@ public class SignEditScreen extends Screen {
     public void init() {
         this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
-        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")));
+        this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")));
         this.sign.setEditable(false);
     }
 
@@ -94,7 +94,7 @@ public class SignEditScreen extends Screen {
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2, 0.0F, 50.0F);
         float g = 93.75F;
-        GlStateManager.scalef(-g, -g, -g);
+        GlStateManager.scalef(-93.75F, -93.75F, -93.75F);
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
         Block block = this.sign.getBlock();
         if (block == Blocks.STANDING_SIGN) {

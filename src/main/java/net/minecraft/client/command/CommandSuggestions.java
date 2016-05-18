@@ -58,7 +58,7 @@ public abstract class CommandSuggestions {
     @Nullable
     public abstract BlockPos getTargetPos();
 
-    public void acceptSuggestions(String[] strings) {
+    public void acceptSuggestions(String... strings) {
         if (this.pending) {
             this.replace = false;
             this.suggestions.clear();

@@ -82,9 +82,9 @@ public class FishingBobberEntity extends Entity {
         this.z = this.z - MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * 0.16F;
         this.setPosition(this.x, this.y, this.z);
         float f = 0.4F;
-        this.velocityX = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
-        this.velocityZ = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
-        this.velocityY = -MathHelper.sin(this.pitch * (float) (Math.PI / 180.0)) * f;
+        this.velocityX = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * 0.4F;
+        this.velocityZ = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * 0.4F;
+        this.velocityY = -MathHelper.sin(this.pitch * (float) (Math.PI / 180.0)) * 0.4F;
         this.thrown(this.velocityX, this.velocityY, this.velocityZ, 1.5F, 1.0F);
     }
 
@@ -120,8 +120,10 @@ public class FishingBobberEntity extends Entity {
         this.velocityY = e;
         this.velocityZ = f;
         float j = MathHelper.sqrt(d * d + f * f);
-        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
         this.inBlockTicks = 0;
     }
 
@@ -154,9 +156,12 @@ public class FishingBobberEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.lerpVelocityX = this.velocityX = d;
-        this.lerpVelocityY = this.velocityY = e;
-        this.lerpVelocityZ = this.velocityZ = f;
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        this.lerpVelocityX = this.velocityX;
+        this.lerpVelocityY = this.velocityY;
+        this.lerpVelocityZ = this.velocityZ;
     }
 
     @Override
@@ -298,14 +303,14 @@ public class FishingBobberEntity extends Entity {
                 int n = 5;
                 double o = 0.0;
 
-                for (int p = 0; p < n; p++) {
+                for (int p = 0; p < 5; p++) {
                     Box box2 = this.getShape();
                     double q = box2.maxY - box2.minY;
-                    double r = box2.minY + q * p / n;
-                    double s = box2.minY + q * (p + 1) / n;
+                    double r = box2.minY + q * p / 5.0;
+                    double s = box2.minY + q * (p + 1) / 5.0;
                     Box box3 = new Box(box2.minX, r, box2.minZ, box2.maxX, s, box2.maxZ);
                     if (this.world.containsLiquid(box3, Material.WATER)) {
-                        o += 1.0 / n;
+                        o += 0.2;
                     }
                 }
 
@@ -457,9 +462,9 @@ public class FishingBobberEntity extends Entity {
                 double f = this.thrower.z - this.z;
                 double g = MathHelper.sqrt(d * d + e * e + f * f);
                 double h = 0.1;
-                itemEntity.velocityX = d * h;
-                itemEntity.velocityY = e * h + MathHelper.sqrt(g) * 0.08;
-                itemEntity.velocityZ = f * h;
+                itemEntity.velocityX = d * 0.1;
+                itemEntity.velocityY = e * 0.1 + MathHelper.sqrt(g) * 0.08;
+                itemEntity.velocityZ = f * 0.1;
                 this.world.addEntity(itemEntity);
                 this.thrower
                     .world
@@ -496,9 +501,9 @@ public class FishingBobberEntity extends Entity {
         double f = this.thrower.z - this.z;
         double g = MathHelper.sqrt(d * d + e * e + f * f);
         double h = 0.1;
-        this.hookedEntity.velocityX += d * h;
-        this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * h + MathHelper.sqrt(g) * 0.08);
-        this.hookedEntity.velocityZ += f * h;
+        this.hookedEntity.velocityX += d * 0.1;
+        this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * 0.1 + MathHelper.sqrt(g) * 0.08);
+        this.hookedEntity.velocityZ += f * 0.1;
     }
 
     @Override

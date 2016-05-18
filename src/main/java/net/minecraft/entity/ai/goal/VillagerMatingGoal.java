@@ -7,9 +7,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 
 public class VillagerMatingGoal extends Goal {
-    private VillagerEntity villager;
+    private final VillagerEntity villager;
     private VillagerEntity mate;
-    private World world;
+    private final World world;
     private int breedTimer;
     Village village;
 

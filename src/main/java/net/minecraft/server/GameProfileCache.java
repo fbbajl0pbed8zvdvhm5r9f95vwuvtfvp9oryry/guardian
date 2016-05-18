@@ -27,10 +27,9 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.LinkedList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,7 +43,7 @@ public class GameProfileCache {
     private static boolean onlineMode;
     private final Map<String, GameProfileCache.Entry> profilesByName = Maps.newHashMap();
     private final Map<UUID, GameProfileCache.Entry> profilesByUuid = Maps.newHashMap();
-    private final LinkedList<GameProfile> saveQueue = Lists.newLinkedList();
+    private final Deque<GameProfile> saveQueue = Lists.newLinkedList();
     private final GameProfileRepository repository;
     protected final Gson gson;
     private final File file;
@@ -221,16 +220,16 @@ public class GameProfileCache {
     }
 
     private List<GameProfileCache.Entry> getSaveQueue(int i) {
-        ArrayList<GameProfileCache.Entry> arrayList = Lists.newArrayList();
+        List<GameProfileCache.Entry> list = Lists.newArrayList();
 
         for (GameProfile gameProfile : Lists.newArrayList(Iterators.limit(this.saveQueue.iterator(), i))) {
             GameProfileCache.Entry entry = this.getEntry(gameProfile.getId());
             if (entry != null) {
-                arrayList.add(entry);
+                list.add(entry);
             }
         }
 
-        return arrayList;
+        return list;
     }
 
     class Entry {

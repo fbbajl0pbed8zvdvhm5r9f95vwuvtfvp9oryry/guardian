@@ -18,7 +18,7 @@ import org.lwjgl.util.vector.Vector4f;
 public class FaceBakery {
     private static final float SCALE_22_5_DEGREES = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
     private static final float SCALE_45_DEGREES = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
-    private static FaceBakery.CoordinateFixup[] FIXUPS = new FaceBakery.CoordinateFixup[ModelRotation.values().length * Direction.values().length];
+    private static final FaceBakery.CoordinateFixup[] FIXUPS = new FaceBakery.CoordinateFixup[ModelRotation.values().length * Direction.values().length];
     private static final FaceBakery.CoordinateFixup ROTATE_0 = new FaceBakery.CoordinateFixup() {
         @Override
         BlockElementTexture apply(float f, float g, float h, float i) {

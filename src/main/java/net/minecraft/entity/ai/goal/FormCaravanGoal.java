@@ -7,9 +7,9 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class FormCaravanGoal extends Goal {
-    private VillagerEntity villager;
+    private final VillagerEntity villager;
     private LivingEntity target;
-    private double speed;
+    private final double speed;
     private int actionCountdown;
 
     public FormCaravanGoal(VillagerEntity villagerEntity, double d) {

@@ -37,6 +37,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
@@ -48,7 +49,7 @@ import net.minecraft.world.storage.EmptyWorldStorage;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
-    private ClientPlayNetworkHandler networkHandler;
+    private final ClientPlayNetworkHandler networkHandler;
     private ClientChunkCache chunkCache;
     private final Set<Entity> forcedEntities = Sets.newHashSet();
     private final Set<Entity> pendingEntities = Sets.newHashSet();
@@ -167,10 +168,12 @@ public class ClientWorld extends World {
     public boolean addEntity(Entity entity) {
         boolean bl = super.addEntity(entity);
         this.forcedEntities.add(entity);
-        if (!bl) {
+        if (bl) {
+            if (entity instanceof MinecartEntity) {
+                this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)entity));
+            }
+        } else {
             this.pendingEntities.add(entity);
-        } else if (entity instanceof MinecartEntity) {
-            this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)entity));
         }
 
         return bl;
@@ -193,11 +196,9 @@ public class ClientWorld extends World {
     @Override
     protected void notifyEntityRemoved(Entity entity) {
         super.notifyEntityRemoved(entity);
-        boolean bl = false;
         if (this.forcedEntities.contains(entity)) {
             if (entity.isAlive()) {
                 this.pendingEntities.add(entity);
-                bl = true;
             } else {
                 this.forcedEntities.remove(entity);
             }
@@ -281,7 +282,7 @@ public class ClientWorld extends World {
         int l = 32;
         Random random = new Random();
         ItemStack itemStack = this.minecraft.player.getItemInMainHand();
-        boolean bl = this.minecraft.interactionManager.getGameMode() == WorldSettings.GameMode.CREATIVE
+        boolean bl = this.minecraft.interactionManager.getGameMode() == GameMode.CREATIVE
             && itemStack != null
             && Block.byItem(itemStack.getItem()) == Blocks.BARRIER;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
@@ -351,12 +352,12 @@ public class ClientWorld extends World {
         CrashReportCategory crashReportCategory = super.populateCrashReport(crashReport);
         crashReportCategory.add("Forced entities", new CrashReportDetail<String>() {
             public String call() {
-                return ClientWorld.this.forcedEntities.size() + " total; " + ClientWorld.this.forcedEntities.toString();
+                return ClientWorld.this.forcedEntities.size() + " total; " + ClientWorld.this.forcedEntities;
             }
         });
         crashReportCategory.add("Retry entities", new CrashReportDetail<String>() {
             public String call() {
-                return ClientWorld.this.pendingEntities.size() + " total; " + ClientWorld.this.pendingEntities.toString();
+                return ClientWorld.this.pendingEntities.size() + " total; " + ClientWorld.this.pendingEntities;
             }
         });
         crashReportCategory.add("Server brand", new CrashReportDetail<String>() {

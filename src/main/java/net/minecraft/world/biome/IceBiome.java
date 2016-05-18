@@ -2,6 +2,7 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -11,9 +12,9 @@ import net.minecraft.world.gen.feature.IceSpikeFeature;
 import net.minecraft.world.gen.feature.SpruceTreeFeature;
 
 public class IceBiome extends Biome {
-    private boolean spikes;
-    private IceSpikeFeature iceSpike = new IceSpikeFeature();
-    private IcePatchFeature icePatch = new IcePatchFeature(4);
+    private final boolean spikes;
+    private final IceSpikeFeature iceSpike = new IceSpikeFeature();
+    private final IcePatchFeature icePatch = new IcePatchFeature(4);
 
     public IceBiome(boolean bl, Biome.Settings settings) {
         super(settings);
@@ -23,7 +24,13 @@ public class IceBiome extends Biome {
         }
 
         this.passiveEntries.clear();
-        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
+        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 10, 2, 3));
+        this.passiveEntries.add(new Biome.SpawnEntry(PolarBearEntity.class, 1, 1, 2));
+    }
+
+    @Override
+    public float getAnimalSpawnChance() {
+        return 0.07F;
     }
 
     @Override

@@ -130,11 +130,7 @@ public class CommandBlock extends BlockWithBlockEntity {
         float h
     ) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof CommandBlockBlockEntity) {
-            if (!playerEntity.abilities.creativeMode) {
-                return false;
-            }
-
+        if (blockEntity instanceof CommandBlockBlockEntity && playerEntity.canUseMasterBlocks()) {
             playerEntity.openCommandBlockMenu((CommandBlockBlockEntity)blockEntity);
             return true;
         } else {

@@ -66,7 +66,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
-        return !this.isTiny() ? BuiltInLootTables.MAGMA_CUBE : BuiltInLootTables.EMPTY;
+        return this.isTiny() ? BuiltInLootTables.EMPTY : BuiltInLootTables.MAGMA_CUBE;
     }
 
     @Override

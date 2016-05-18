@@ -108,6 +108,11 @@ public class Vec3d {
         return !(h < 0.0) && !(h > 1.0) ? new Vec3d(this.x + e * h, this.y + f * h, this.z + g * h) : null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double squaredDistanceToOrigin() {
+        return this.x * this.x + this.y * this.y + this.z * this.z;
+    }
+
     @Nullable
     public Vec3d intermediateWithY(Vec3d vec3d, double d) {
         double e = vec3d.x - this.x;
@@ -181,6 +186,20 @@ public class Vec3d {
         double e = this.y;
         double i = this.z * g - this.x * h;
         return new Vec3d(d, e, i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Vec3d fromRotation(Vec2f vec2f) {
+        return fromRotation(vec2f.x, vec2f.y);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Vec3d fromRotation(float f, float g) {
+        float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
+        float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
+        return new Vec3d(i * j, k, h * j);
     }
 }
 

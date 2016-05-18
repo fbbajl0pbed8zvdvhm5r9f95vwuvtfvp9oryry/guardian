@@ -39,7 +39,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     private ServerLoginNetworkHandler.Stage stage = ServerLoginNetworkHandler.Stage.HELLO;
     private int ticks;
     private GameProfile profile;
-    private String key = "";
+    private final String key = "";
     private SecretKey secretKey;
     private ServerPlayerEntity player;
 
@@ -69,7 +69,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
 
     public void disconnect(String string) {
         try {
-            LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + string);
+            LOGGER.info("Disconnecting {}: {}", this.getConnectionInfo(), string);
             LiteralText literalText = new LiteralText(string);
             this.connection.send(new LoginFailS2CPacket(literalText));
             this.connection.disconnect(literalText);
@@ -114,13 +114,11 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
 
     @Override
     public void onDisconnect(Text text) {
-        LOGGER.info(this.getConnectionInfo() + " lost connection: " + text.getString());
+        LOGGER.info("{} lost connection: {}", this.getConnectionInfo(), text.getString());
     }
 
     public String getConnectionInfo() {
-        return this.profile != null
-            ? this.profile.toString() + " (" + this.connection.getAddress().toString() + ")"
-            : String.valueOf(this.connection.getAddress());
+        return this.profile != null ? this.profile + " (" + this.connection.getAddress() + ")" : String.valueOf(this.connection.getAddress());
     }
 
     @Override
@@ -129,7 +127,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         this.profile = helloC2SPacket.getProfile();
         if (this.server.isOnlineMode() && !this.connection.isLocal()) {
             this.stage = ServerLoginNetworkHandler.Stage.KEY;
-            this.connection.send(new HelloS2CPacket(this.key, this.server.getKeyPair().getPublic(), this.nonce));
+            this.connection.send(new HelloS2CPacket("", this.server.getKeyPair().getPublic(), this.nonce));
         } else {
             this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
         }
@@ -154,9 +152,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                     try {
                         String string = new BigInteger(
                                 EncryptionUtils.digest(
-                                    ServerLoginNetworkHandler.this.key,
-                                    ServerLoginNetworkHandler.this.server.getKeyPair().getPublic(),
-                                    ServerLoginNetworkHandler.this.secretKey
+                                    "", ServerLoginNetworkHandler.this.server.getKeyPair().getPublic(), ServerLoginNetworkHandler.this.secretKey
                                 )
                             )
                             .toString(16);
@@ -166,10 +162,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                         if (ServerLoginNetworkHandler.this.profile != null) {
                             ServerLoginNetworkHandler.LOGGER
                                 .info(
-                                    "UUID of player "
-                                        + ServerLoginNetworkHandler.this.profile.getName()
-                                        + " is "
-                                        + ServerLoginNetworkHandler.this.profile.getId()
+                                    "UUID of player {} is {}", ServerLoginNetworkHandler.this.profile.getName(), ServerLoginNetworkHandler.this.profile.getId()
                                 );
                             ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
                         } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
@@ -178,7 +171,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                             ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
                         } else {
                             ServerLoginNetworkHandler.this.disconnect("Failed to verify username!");
-                            ServerLoginNetworkHandler.LOGGER.error("Username '" + gameProfile.getName() + "' tried to join with an invalid session");
+                            ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", new Object[]{gameProfile.getName()});
                         }
                     } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                         if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {

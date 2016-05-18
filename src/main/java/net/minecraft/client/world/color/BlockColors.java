@@ -141,10 +141,8 @@ public class BlockColors {
     }
 
     public void register(BlockColor blockColor, Block... blocks) {
-        int i = 0;
-
-        for (int j = blocks.length; i < j; i++) {
-            this.registry.put(blockColor, Block.getId(blocks[i]));
+        for (Block block : blocks) {
+            this.registry.put(blockColor, Block.getId(block));
         }
     }
 }

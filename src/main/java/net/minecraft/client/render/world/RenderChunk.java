@@ -38,7 +38,7 @@ public class RenderChunk {
     public CompiledChunk compiled = CompiledChunk.UNCOMPILED;
     private final ReentrantLock taskLock = new ReentrantLock();
     private final ReentrantLock compileLock = new ReentrantLock();
-    private ChunkCompileTask pendingTask = null;
+    private ChunkCompileTask pendingTask;
     private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
     private final int index;
     private final FloatBuffer matrix = MemoryTracker.createFloatBuffer(16);
@@ -56,7 +56,6 @@ public class RenderChunk {
             this.relativeOrigins[j] = new BlockPos.Mutable();
         }
 
-        this.playerChanged = false;
         this.world = world;
         this.renderer = worldRenderer;
         this.index = i;
@@ -271,7 +270,7 @@ public class RenderChunk {
         GlStateManager.loadIdentity();
         float f = 1.000001F;
         GlStateManager.translatef(-8.0F, -8.0F, -8.0F);
-        GlStateManager.scalef(f, f, f);
+        GlStateManager.scalef(1.000001F, 1.000001F, 1.000001F);
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
         GlStateManager.getFloat(2982, this.matrix);
         GlStateManager.popMatrix();

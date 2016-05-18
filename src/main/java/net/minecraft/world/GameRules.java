@@ -5,7 +5,7 @@ import java.util.TreeMap;
 import net.minecraft.nbt.NbtCompound;
 
 public class GameRules {
-    private TreeMap<String, GameRules.Value> values = new TreeMap<>();
+    private final TreeMap<String, GameRules.Value> values = new TreeMap<>();
 
     public GameRules() {
         this.add("doFireTick", "true", GameRules.Type.BOOLEAN_VALUE);
@@ -69,8 +69,7 @@ public class GameRules {
 
     public void readNbt(NbtCompound nbtCompound) {
         for (String string : nbtCompound.getKeys()) {
-            String string2 = nbtCompound.getString(string);
-            this.set(string, string2);
+            this.set(string, nbtCompound.getString(string));
         }
     }
 

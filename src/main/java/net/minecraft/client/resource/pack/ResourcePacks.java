@@ -2,6 +2,7 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -58,7 +59,7 @@ public class ResourcePacks {
     private final ReentrantLock lock = new ReentrantLock();
     private ListenableFuture<Object> serverPackFuture;
     private List<ResourcePacks.Entry> availablePacks = Lists.newArrayList();
-    private List<ResourcePacks.Entry> appliedPacks = Lists.newArrayList();
+    private final List<ResourcePacks.Entry> appliedPacks = Lists.newArrayList();
 
     public ResourcePacks(
         File file, File file2, ResourcePack resourcePack, ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, GameOptions gameOptions
@@ -88,13 +89,21 @@ public class ResourcePacks {
         }
     }
 
+    public static Map<String, String> getDownloadHeaders() {
+        Map<String, String> map = Maps.newHashMap();
+        map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
+        map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
+        map.put("X-Minecraft-Version", "16w20a");
+        return map;
+    }
+
     private void mkdirs() {
         if (this.dir.exists()) {
             if (!this.dir.isDirectory() && (!this.dir.delete() || !this.dir.mkdirs())) {
-                LOGGER.warn("Unable to recreate resourcepack folder, it exists but is not a directory: " + this.dir);
+                LOGGER.warn("Unable to recreate resourcepack folder, it exists but is not a directory: {}", new Object[]{this.dir});
             }
         } else if (!this.dir.mkdirs()) {
-            LOGGER.warn("Unable to create resourcepack folder: " + this.dir);
+            LOGGER.warn("Unable to create resourcepack folder: {}", new Object[]{this.dir});
         }
     }
 
@@ -107,17 +116,17 @@ public class ResourcePacks {
 
         for (File file : this.collectAvailablePackFiles()) {
             ResourcePacks.Entry entry = new ResourcePacks.Entry(file);
-            if (!this.availablePacks.contains(entry)) {
+            if (this.availablePacks.contains(entry)) {
+                int i = this.availablePacks.indexOf(entry);
+                if (i > -1 && i < this.availablePacks.size()) {
+                    list.add(this.availablePacks.get(i));
+                }
+            } else {
                 try {
                     entry.load();
                     list.add(entry);
                 } catch (Exception exception) {
                     list.remove(entry);
-                }
-            } else {
-                int i = this.availablePacks.indexOf(entry);
-                if (i > -1 && i < this.availablePacks.size()) {
-                    list.add(this.availablePacks.get(i));
                 }
             }
         }
@@ -174,27 +183,27 @@ public class ResourcePacks {
             if (file.exists()) {
                 try {
                     String string5 = DigestUtils.sha1Hex(new FileInputStream(file));
-                    if (!string4.equals("") && string5.equals(string4)) {
-                        LOGGER.info("Found file " + file + " matching requested hash " + string4);
+                    if (!"".equals(string4) && string5.equals(string4)) {
+                        LOGGER.info("Found file {} matching requested hash {}", file, string4);
                         return this.applyServerPack(file);
                     }
 
-                    if (!string4.equals("") && !string5.equals(string4)) {
-                        LOGGER.warn("File " + file + " had wrong hash (expected " + string4 + ", found " + string5 + "). Deleting it.");
+                    if (!"".equals(string4) && !string5.equals(string4)) {
+                        LOGGER.warn("File {} had wrong hash (expected {}, found {}). Deleting it.", file, string4, string5);
                         FileUtils.deleteQuietly(file);
-                    } else if (string4.equals("")) {
-                        LOGGER.info("Found file " + file + " without verification hash");
+                    } else if ("".equals(string4)) {
+                        LOGGER.info("Found file {} without verification hash", new Object[]{file});
                         return this.applyServerPack(file);
                     }
                 } catch (IOException iOException) {
-                    LOGGER.warn("File " + file + " couldn't be hashed. Deleting it.", iOException);
+                    LOGGER.warn("File {} couldn't be hashed. Deleting it.", file, iOException);
                     FileUtils.deleteQuietly(file);
                 }
             }
 
             this.clearOldDownloads();
             final ProgressScreen progressScreen = new ProgressScreen();
-            Map<String, String> map = Minecraft.getHttpRequestProperties();
+            Map<String, String> map = getDownloadHeaders();
             final Minecraft minecraft = Minecraft.getInstance();
             Futures.getUnchecked(minecraft.execute(new Runnable() {
                 @Override
@@ -230,12 +239,12 @@ public class ResourcePacks {
 
             for (File file : list) {
                 if (i++ >= 10) {
-                    LOGGER.info("Deleting old server resource pack " + file.getName());
+                    LOGGER.info("Deleting old server resource pack {}", new Object[]{file.getName()});
                     FileUtils.deleteQuietly(file);
                 }
             }
         } catch (IllegalArgumentException illegalArgumentException) {
-            LOGGER.error("Error while deleting old server resource pack : " + illegalArgumentException.getMessage());
+            LOGGER.error("Error while deleting old server resource pack : {}", new Object[]{illegalArgumentException.getMessage()});
         }
     }
 
@@ -268,7 +277,7 @@ public class ResourcePacks {
 
     @Environment(EnvType.CLIENT)
     public class Entry {
-        private ResourcePack pack;
+        private final ResourcePack pack;
         private ResourcePackMetadata metadata;
         private Identifier iconLocation;
 

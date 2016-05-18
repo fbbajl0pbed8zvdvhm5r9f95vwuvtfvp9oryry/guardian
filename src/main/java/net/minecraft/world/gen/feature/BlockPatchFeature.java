@@ -8,8 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class BlockPatchFeature extends Feature {
-    private Block block;
-    private int size;
+    private final Block block;
+    private final int size;
 
     public BlockPatchFeature(Block block, int i) {
         this.block = block;
@@ -30,7 +30,7 @@ public class BlockPatchFeature extends Feature {
                 int m = k - blockPos.getX();
                 int n = l - blockPos.getZ();
                 if (m * m + n * n <= i * i) {
-                    for (int o = blockPos.getY() - j; o <= blockPos.getY() + j; o++) {
+                    for (int o = blockPos.getY() - 2; o <= blockPos.getY() + 2; o++) {
                         BlockPos blockPos2 = new BlockPos(k, o, l);
                         Block block = world.getBlockState(blockPos2).getBlock();
                         if (block == Blocks.DIRT || block == Blocks.GRASS) {

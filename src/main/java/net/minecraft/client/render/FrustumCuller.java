@@ -6,7 +6,7 @@ import net.minecraft.util.math.Box;
 
 @Environment(EnvType.CLIENT)
 public class FrustumCuller implements Culler {
-    private FrustumData frustum;
+    private final FrustumData frustum;
     private double offsetX;
     private double offsetY;
     private double offsetZ;

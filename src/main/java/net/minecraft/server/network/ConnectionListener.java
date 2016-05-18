@@ -177,7 +177,7 @@ public class ConnectionListener {
                                 throw new CrashException(crashReport);
                             }
 
-                            LOGGER.warn("Failed to handle packet for " + connection.getAddress(), exception);
+                            LOGGER.warn("Failed to handle packet for {}", connection.getAddress(), exception);
                             final LiteralText literalText = new LiteralText("Internal server error");
                             connection.send(new DisconnectS2CPacket(literalText), new GenericFutureListener<Future<? super Void>>() {
                                 @Override

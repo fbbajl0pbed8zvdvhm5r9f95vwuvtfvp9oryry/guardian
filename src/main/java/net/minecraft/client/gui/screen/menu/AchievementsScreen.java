@@ -43,7 +43,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     protected double scrollX;
     protected double scrollY;
     private int scroll;
-    private PlayerStats stats;
+    private final PlayerStats stats;
     private boolean downloading = true;
 
     public AchievementsScreen(Screen screen, PlayerStats playerStats) {
@@ -51,8 +51,12 @@ public class AchievementsScreen extends Screen implements StatsListener {
         this.stats = playerStats;
         int i = 141;
         int j = 141;
-        this.mouseX = this.scaledMouseDx = this.scrollX = Achievements.OPEN_INVENTORY.column * 24 - i / 2 - 12;
-        this.mouseY = this.scaledMouseDy = this.scrollY = Achievements.OPEN_INVENTORY.row * 24 - j / 2;
+        this.scrollX = Achievements.OPEN_INVENTORY.column * 24 - 70 - 12;
+        this.mouseX = this.scrollX;
+        this.scaledMouseDx = this.scrollX;
+        this.scrollY = Achievements.OPEN_INVENTORY.row * 24 - 70;
+        this.mouseY = this.scrollY;
+        this.scaledMouseDy = this.scrollY;
     }
 
     @Override
@@ -105,8 +109,10 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     } else {
                         this.scaledMouseDx = this.scaledMouseDx - (i - this.prevMouseX) * this.scale;
                         this.scaledMouseDy = this.scaledMouseDy - (j - this.prevMouseY) * this.scale;
-                        this.scrollX = this.mouseX = this.scaledMouseDx;
-                        this.scrollY = this.mouseY = this.scaledMouseDy;
+                        this.mouseX = this.scaledMouseDx;
+                        this.mouseY = this.scaledMouseDy;
+                        this.scrollX = this.scaledMouseDx;
+                        this.scrollY = this.scaledMouseDy;
                     }
 
                     this.prevMouseX = i;
@@ -126,15 +132,16 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
             this.scale = MathHelper.clamp(this.scale, 1.0F, 2.0F);
             if (this.scale != g) {
-                float h = g - this.scale;
-                float p = g * this.iconWidth;
-                float q = g * this.iconHeight;
-                float r = this.scale * this.iconWidth;
-                float s = this.scale * this.iconHeight;
-                this.scaledMouseDx -= (r - p) * 0.5F;
-                this.scaledMouseDy -= (s - q) * 0.5F;
-                this.scrollX = this.mouseX = this.scaledMouseDx;
-                this.scrollY = this.mouseY = this.scaledMouseDy;
+                float h = g * this.iconWidth;
+                float p = g * this.iconHeight;
+                float q = this.scale * this.iconWidth;
+                float r = this.scale * this.iconHeight;
+                this.scaledMouseDx -= (q - h) * 0.5F;
+                this.scaledMouseDy -= (r - p) * 0.5F;
+                this.mouseX = this.scaledMouseDx;
+                this.mouseY = this.scaledMouseDy;
+                this.scrollX = this.scaledMouseDx;
+                this.scrollY = this.scaledMouseDy;
             }
 
             if (this.scrollX < MIN_COLUMN) {
@@ -323,23 +330,23 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 int pb = this.stats.get(achievementStat3);
                 if (this.stats.hasAchievement(achievementStat3)) {
                     float qb = 0.75F;
-                    GlStateManager.color4f(qb, qb, qb, 1.0F);
+                    GlStateManager.color4f(0.75F, 0.75F, 0.75F, 1.0F);
                 } else if (this.stats.hasParentAchievement(achievementStat3)) {
                     float rb = 1.0F;
-                    GlStateManager.color4f(rb, rb, rb, 1.0F);
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 } else if (pb < 3) {
                     float sb = 0.3F;
-                    GlStateManager.color4f(sb, sb, sb, 1.0F);
+                    GlStateManager.color4f(0.3F, 0.3F, 0.3F, 1.0F);
                 } else if (pb == 3) {
                     float tb = 0.2F;
-                    GlStateManager.color4f(tb, tb, tb, 1.0F);
+                    GlStateManager.color4f(0.2F, 0.2F, 0.2F, 1.0F);
                 } else {
                     if (pb != 4) {
                         continue;
                     }
 
                     float ub = 0.1F;
-                    GlStateManager.color4f(ub, ub, ub, 1.0F);
+                    GlStateManager.color4f(0.1F, 0.1F, 0.1F, 1.0F);
                 }
 
                 this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
@@ -351,7 +358,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
                 if (!this.stats.hasParentAchievement(achievementStat3)) {
                     float vb = 0.1F;
-                    GlStateManager.color4f(vb, vb, vb, 1.0F);
+                    GlStateManager.color4f(0.1F, 0.1F, 0.1F, 1.0F);
                     this.itemRenderer.setUseCustomDisplayColor(false);
                 }
 

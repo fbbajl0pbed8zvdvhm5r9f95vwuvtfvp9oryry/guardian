@@ -47,7 +47,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(witherSkullEntity));
         }
 
-        this.model.render(witherSkullEntity, 0.0F, 0.0F, 0.0F, i, j, k);
+        this.model.render(witherSkullEntity, 0.0F, 0.0F, 0.0F, i, j, 0.0625F);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();

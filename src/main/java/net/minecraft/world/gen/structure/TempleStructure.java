@@ -17,9 +17,9 @@ public class TempleStructure extends StructureFeature {
     private static final List<Biome> VALID_BIOMES = Arrays.asList(
         Biomes.DESERT, Biomes.DESERT_HILLS, Biomes.JUNGLE, Biomes.JUNGLE_HILLS, Biomes.SWAMPLAND, Biomes.ICE_FLATS, Biomes.TAIGA_COLD
     );
-    private List<Biome.SpawnEntry> spawnEntries = Lists.newArrayList();
+    private final List<Biome.SpawnEntry> spawnEntries = Lists.newArrayList();
     private int distance = 32;
-    private int minDistance = 8;
+    private final int minDistance = 8;
 
     public TempleStructure() {
         this.spawnEntries.add(new Biome.SpawnEntry(WitchEntity.class, 1, 1, 1));
@@ -30,7 +30,7 @@ public class TempleStructure extends StructureFeature {
 
         for (Entry<String, String> entry : map.entrySet()) {
             if (entry.getKey().equals("distance")) {
-                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, this.minDistance + 1);
+                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, 9);
             }
         }
     }
@@ -57,8 +57,8 @@ public class TempleStructure extends StructureFeature {
         Random random = this.world.setRandomSeed(m, n, 14357617);
         m *= this.distance;
         n *= this.distance;
-        m += random.nextInt(this.distance - this.minDistance);
-        n += random.nextInt(this.distance - this.minDistance);
+        m += random.nextInt(this.distance - 8);
+        n += random.nextInt(this.distance - 8);
         i = k;
         j = l;
         if (i == m && j == n) {

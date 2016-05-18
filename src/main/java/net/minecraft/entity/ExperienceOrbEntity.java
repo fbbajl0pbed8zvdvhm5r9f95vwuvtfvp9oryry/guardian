@@ -75,7 +75,10 @@ public class ExperienceOrbEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        this.velocityY -= 0.03F;
+        if (!this.isNoGravity()) {
+            this.velocityY -= 0.03F;
+        }
+
         if (this.world.getBlockState(new BlockPos(this)).getMaterial() == Material.LAVA) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -86,8 +89,8 @@ public class ExperienceOrbEntity extends Entity {
         this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
         double d = 8.0;
         if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getNetworkId() % 100) {
-            if (this.igniter == null || this.igniter.squaredDistanceTo(this) > d * d) {
-                this.igniter = this.world.getNearestPlayer(this, d);
+            if (this.igniter == null || this.igniter.squaredDistanceTo(this) > 64.0) {
+                this.igniter = this.world.getNearestPlayer(this, 8.0);
             }
 
             this.lastTargetUpdateTick = this.renderTicks;
@@ -98,9 +101,9 @@ public class ExperienceOrbEntity extends Entity {
         }
 
         if (this.igniter != null) {
-            double e = (this.igniter.x - this.x) / d;
-            double f = (this.igniter.y + this.igniter.getEyeHeight() / 2.0 - this.y) / d;
-            double g = (this.igniter.z - this.z) / d;
+            double e = (this.igniter.x - this.x) / 8.0;
+            double f = (this.igniter.y + this.igniter.getEyeHeight() / 2.0 - this.y) / 8.0;
+            double g = (this.igniter.z - this.z) / 8.0;
             double h = Math.sqrt(e * e + f * f + g * g);
             double i = 1.0 - h;
             if (i > 0.0) {

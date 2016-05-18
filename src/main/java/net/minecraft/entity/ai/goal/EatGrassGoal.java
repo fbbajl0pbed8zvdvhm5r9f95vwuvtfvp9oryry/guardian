@@ -14,8 +14,8 @@ import net.minecraft.world.World;
 public class EatGrassGoal extends Goal {
     private static final Predicate<BlockState> IS_TALLGRASS = BlockStatePredicate.of(Blocks.TALLGRASS)
         .with(TallPlantBlock.TYPE, Predicates.equalTo(TallPlantBlock.Type.GRASS));
-    private MobEntity mob;
-    private World world;
+    private final MobEntity mob;
+    private final World world;
     int timer;
 
     public EatGrassGoal(MobEntity mobEntity) {

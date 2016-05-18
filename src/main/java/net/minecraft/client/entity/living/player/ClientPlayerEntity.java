@@ -17,8 +17,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity {
@@ -34,13 +34,13 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     @Override
     public boolean isSpectator() {
         PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
-        return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.SPECTATOR;
+        return playerInfo != null && playerInfo.getGameMode() == GameMode.SPECTATOR;
     }
 
     @Override
     public boolean isCreative() {
         PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
-        return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.CREATIVE;
+        return playerInfo != null && playerInfo.getGameMode() == GameMode.CREATIVE;
     }
 
     public boolean hasInfo() {

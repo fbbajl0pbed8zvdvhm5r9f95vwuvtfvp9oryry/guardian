@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockParticle extends Particle {
-    private BlockState state;
+    private final BlockState state;
     private BlockPos pos;
 
     protected BlockParticle(World world, double d, double e, double f, double g, double h, double i, BlockState blockState) {
@@ -22,7 +22,9 @@ public class BlockParticle extends Particle {
         this.state = blockState;
         this.setTexture(Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
         this.gravity = blockState.getBlock().gravity;
-        this.red = this.green = this.blue = 0.6F;
+        this.red = 0.6F;
+        this.green = 0.6F;
+        this.blue = 0.6F;
         this.size /= 2.0F;
     }
 

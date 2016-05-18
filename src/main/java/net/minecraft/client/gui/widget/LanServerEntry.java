@@ -4,19 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class LanServerEntry implements EntryListWidget.Entry {
     private final MultiplayerScreen multiplayerScreen;
     protected final Minecraft minecraft;
-    protected final LanServerQueryManager.LanServer lanServerInfo;
-    private long time = 0L;
+    protected final net.minecraft.client.network.LanServerEntry lanServerInfo;
+    private long time;
 
-    protected LanServerEntry(MultiplayerScreen multiplayerScreen, LanServerQueryManager.LanServer lanServer) {
+    protected LanServerEntry(MultiplayerScreen multiplayerScreen, net.minecraft.client.network.LanServerEntry lanServerEntry) {
         this.multiplayerScreen = multiplayerScreen;
-        this.lanServerInfo = lanServer;
+        this.lanServerInfo = lanServerEntry;
         this.minecraft = Minecraft.getInstance();
     }
 
@@ -27,7 +26,7 @@ public class LanServerEntry implements EntryListWidget.Entry {
         if (this.minecraft.options.hideServerAddress) {
             this.minecraft.textRenderer.draw(I18n.translate("selectServer.hiddenAddress"), j + 32 + 3, k + 12 + 11, 3158064);
         } else {
-            this.minecraft.textRenderer.draw(this.lanServerInfo.getPort(), j + 32 + 3, k + 12 + 11, 3158064);
+            this.minecraft.textRenderer.draw(this.lanServerInfo.getAddress(), j + 32 + 3, k + 12 + 11, 3158064);
         }
     }
 
@@ -50,7 +49,7 @@ public class LanServerEntry implements EntryListWidget.Entry {
     public void mouseReleased(int i, int j, int k, int l, int m, int n) {
     }
 
-    public LanServerQueryManager.LanServer getLanServerInfo() {
+    public net.minecraft.client.network.LanServerEntry getLanServerInfo() {
         return this.lanServerInfo;
     }
 }

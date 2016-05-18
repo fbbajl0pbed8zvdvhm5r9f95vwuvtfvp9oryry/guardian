@@ -10,23 +10,24 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class BeaconMenu extends InventoryMenu {
-    private Inventory inventory;
+    private final Inventory inventory;
     private final BeaconMenu.PaymentSlot paymentSlot;
 
     public BeaconMenu(Inventory inventory, Inventory inventory2) {
         this.inventory = inventory2;
-        this.addSlot(this.paymentSlot = new BeaconMenu.PaymentSlot(inventory2, 0, 136, 110));
+        this.paymentSlot = new BeaconMenu.PaymentSlot(inventory2, 0, 136, 110);
+        this.addSlot(this.paymentSlot);
         int i = 36;
         int j = 137;
 
         for (int k = 0; k < 3; k++) {
             for (int l = 0; l < 9; l++) {
-                this.addSlot(new InventorySlot(inventory, l + k * 9 + 9, i + l * 18, j + k * 18));
+                this.addSlot(new InventorySlot(inventory, l + k * 9 + 9, 36 + l * 18, 137 + k * 18));
             }
         }
 
         for (int m = 0; m < 9; m++) {
-            this.addSlot(new InventorySlot(inventory, m, i + m * 18, 58 + j));
+            this.addSlot(new InventorySlot(inventory, m, 36 + m * 18, 195));
         }
     }
 

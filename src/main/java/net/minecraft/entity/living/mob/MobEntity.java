@@ -64,22 +64,22 @@ public abstract class MobEntity extends LivingEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(MobEntity.class, DataSerializers.BYTE);
     public int ambientSoundDelay;
     protected int xpDrop;
-    private LookControl lookControl;
+    private final LookControl lookControl;
     protected MovementControl movementControl;
     protected JumpControl jumpControl;
-    private BodyControl bodyControl;
+    private final BodyControl bodyControl;
     protected PathNavigation entityNavigation;
     protected final GoalSelector goalSelector;
     protected final GoalSelector targetSelector;
     private LivingEntity attackTarget;
-    private MobVisibilityCache mobVisibilityCache;
-    private ItemStack[] itemsInHands = new ItemStack[2];
+    private final MobVisibilityCache mobVisibilityCache;
+    private final ItemStack[] itemsInHands = new ItemStack[2];
     protected float[] handDropChances = new float[2];
-    private ItemStack[] armor = new ItemStack[4];
+    private final ItemStack[] armor = new ItemStack[4];
     protected float[] armorDropChances = new float[4];
     private boolean canPickupLoot;
     private boolean persistent;
-    private Map<PathBlockingType, Float> pathfindingPenalties = Maps.newEnumMap(PathBlockingType.class);
+    private final Map<PathBlockingType, Float> pathfindingPenalties = Maps.newEnumMap(PathBlockingType.class);
     private Identifier lootTable;
     private long lootTableSeed;
     private boolean leashed;
@@ -244,9 +244,9 @@ public abstract class MobEntity extends LivingEntity {
                 this.world
                     .addParticle(
                         ParticleType.EXPLOSION_NORMAL,
-                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width - d * g,
-                        this.y + this.random.nextFloat() * this.height - e * g,
-                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width - f * g,
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width - d * 10.0,
+                        this.y + this.random.nextFloat() * this.height - e * 10.0,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width - f * 10.0,
                         d,
                         e,
                         f
@@ -319,10 +319,10 @@ public abstract class MobEntity extends LivingEntity {
         nbtCompound.putBoolean("PersistenceRequired", this.persistent);
         NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < this.armor.length; i++) {
+        for (ItemStack itemStack : this.armor) {
             NbtCompound nbtCompound2 = new NbtCompound();
-            if (this.armor[i] != null) {
-                this.armor[i].writeNbt(nbtCompound2);
+            if (itemStack != null) {
+                itemStack.writeNbt(nbtCompound2);
             }
 
             nbtList.addElement(nbtCompound2);
@@ -331,10 +331,10 @@ public abstract class MobEntity extends LivingEntity {
         nbtCompound.put("ArmorItems", nbtList);
         NbtList nbtList2 = new NbtList();
 
-        for (int j = 0; j < this.itemsInHands.length; j++) {
+        for (ItemStack itemStack2 : this.itemsInHands) {
             NbtCompound nbtCompound3 = new NbtCompound();
-            if (this.itemsInHands[j] != null) {
-                this.itemsInHands[j].writeNbt(nbtCompound3);
+            if (itemStack2 != null) {
+                itemStack2.writeNbt(nbtCompound3);
             }
 
             nbtList2.addElement(nbtCompound3);
@@ -343,15 +343,15 @@ public abstract class MobEntity extends LivingEntity {
         nbtCompound.put("HandItems", nbtList2);
         NbtList nbtList3 = new NbtList();
 
-        for (int k = 0; k < this.armorDropChances.length; k++) {
-            nbtList3.addElement(new NbtFloat(this.armorDropChances[k]));
+        for (float f : this.armorDropChances) {
+            nbtList3.addElement(new NbtFloat(f));
         }
 
         nbtCompound.put("ArmorDropChances", nbtList3);
         NbtList nbtList4 = new NbtList();
 
-        for (int l = 0; l < this.handDropChances.length; l++) {
-            nbtList4.addElement(new NbtFloat(this.handDropChances[l]));
+        for (float g : this.handDropChances) {
+            nbtList4.addElement(new NbtFloat(g));
         }
 
         nbtCompound.put("HandDropChances", nbtList4);

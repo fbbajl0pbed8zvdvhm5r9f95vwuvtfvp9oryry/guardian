@@ -7,13 +7,13 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int gameVersion;
     private boolean hardcore;
-    private WorldSettings.GameMode gameMode;
+    private GameMode gameMode;
     private int dimension;
     private Difficulty difficulty;
     private int maxPlayerCount;
@@ -23,9 +23,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     public LoginS2CPacket() {
     }
 
-    public LoginS2CPacket(
-        int i, WorldSettings.GameMode gameMode, boolean bl, int j, Difficulty difficulty, int k, WorldGeneratorType worldGeneratorType, boolean bl2
-    ) {
+    public LoginS2CPacket(int i, GameMode gameMode, boolean bl, int j, Difficulty difficulty, int k, WorldGeneratorType worldGeneratorType, boolean bl2) {
         this.gameVersion = i;
         this.dimension = j;
         this.difficulty = difficulty;
@@ -42,7 +40,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
         int i = packetByteBuf.readUnsignedByte();
         this.hardcore = (i & 8) == 8;
         i &= -9;
-        this.gameMode = WorldSettings.GameMode.byId(i);
+        this.gameMode = GameMode.byId(i);
         this.dimension = packetByteBuf.readInt();
         this.difficulty = Difficulty.byId(packetByteBuf.readUnsignedByte());
         this.maxPlayerCount = packetByteBuf.readUnsignedByte();
@@ -85,7 +83,7 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public WorldSettings.GameMode getGameMode() {
+    public GameMode getGameMode() {
         return this.gameMode;
     }
 

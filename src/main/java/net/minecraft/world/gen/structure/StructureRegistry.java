@@ -10,10 +10,10 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureRegistry {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map<String, Class<? extends StructureStart>> ID_TO_START = Maps.newHashMap();
-    private static Map<Class<? extends StructureStart>, String> START_TO_ID = Maps.newHashMap();
-    private static Map<String, Class<? extends StructurePiece>> ID_TO_PIECE = Maps.newHashMap();
-    private static Map<Class<? extends StructurePiece>, String> PIECE_TO_ID = Maps.newHashMap();
+    private static final Map<String, Class<? extends StructureStart>> ID_TO_START = Maps.newHashMap();
+    private static final Map<Class<? extends StructureStart>, String> START_TO_ID = Maps.newHashMap();
+    private static final Map<String, Class<? extends StructurePiece>> ID_TO_PIECE = Maps.newHashMap();
+    private static final Map<Class<? extends StructurePiece>, String> PIECE_TO_ID = Maps.newHashMap();
 
     private static void registerStart(Class<? extends StructureStart> class_, String string) {
         ID_TO_START.put(string, class_);
@@ -43,14 +43,14 @@ public class StructureRegistry {
                 structureStart = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Start with id " + nbtCompound.getString("id"));
+            LOGGER.warn("Failed Start with id {}", new Object[]{nbtCompound.getString("id")});
             exception.printStackTrace();
         }
 
         if (structureStart != null) {
             structureStart.readNbt(world, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Structure with id " + nbtCompound.getString("id"));
+            LOGGER.warn("Skipping Structure with id {}", new Object[]{nbtCompound.getString("id")});
         }
 
         return structureStart;
@@ -65,14 +65,14 @@ public class StructureRegistry {
                 structurePiece = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Piece with id " + nbtCompound.getString("id"));
+            LOGGER.warn("Failed Piece with id {}", new Object[]{nbtCompound.getString("id")});
             exception.printStackTrace();
         }
 
         if (structurePiece != null) {
             structurePiece.readNbt(world, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Piece with id " + nbtCompound.getString("id"));
+            LOGGER.warn("Skipping Piece with id {}", new Object[]{nbtCompound.getString("id")});
         }
 
         return structurePiece;

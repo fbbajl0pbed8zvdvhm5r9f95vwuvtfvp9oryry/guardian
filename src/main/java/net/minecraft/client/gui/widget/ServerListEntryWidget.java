@@ -74,8 +74,8 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             });
         }
 
-        boolean bl2 = this.entry.protocol > 110;
-        boolean bl3 = this.entry.protocol < 110;
+        boolean bl2 = this.entry.protocol > 201;
+        boolean bl3 = this.entry.protocol < 201;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);
@@ -208,7 +208,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
                     Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
                     break label62;
                 } catch (Throwable throwable) {
-                    LOGGER.error("Invalid icon for server " + this.entry.name + " (" + this.entry.ip + ")", throwable);
+                    LOGGER.error("Invalid icon for server {} ({})", this.entry.name, this.entry.ip, throwable);
                     this.entry.setIcon(null);
                 } finally {
                     byteBuf.release();

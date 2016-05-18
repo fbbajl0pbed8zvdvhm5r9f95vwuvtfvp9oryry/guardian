@@ -16,9 +16,9 @@ public class PathNode {
     public float weight;
     public PathNode prev;
     public boolean visited;
-    public float f_4782562 = 0.0F;
-    public float f_4756572 = 0.0F;
-    public float f_7376914 = 0.0F;
+    public float f_4782562;
+    public float f_4756572;
+    public float f_7376914;
     public PathBlockingType type = PathBlockingType.BLOCKED;
 
     public PathNode(int i, int j, int k) {

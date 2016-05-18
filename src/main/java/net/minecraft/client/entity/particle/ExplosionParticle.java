@@ -11,7 +11,10 @@ public class ExplosionParticle extends Particle {
         this.velocityX = g + (Math.random() * 2.0 - 1.0) * 0.05F;
         this.velocityY = h + (Math.random() * 2.0 - 1.0) * 0.05F;
         this.velocityZ = i + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.red = this.green = this.blue = this.random.nextFloat() * 0.3F + 0.7F;
+        float j = this.random.nextFloat() * 0.3F + 0.7F;
+        this.red = j;
+        this.green = j;
+        this.blue = j;
         this.size = this.random.nextFloat() * this.random.nextFloat() * 6.0F + 1.0F;
         this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2)) + 2;
     }

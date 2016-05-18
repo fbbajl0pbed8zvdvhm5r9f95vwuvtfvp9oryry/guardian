@@ -114,10 +114,6 @@ public class EndGatewayRenderer extends BlockEntityRenderer<EndGatewayBlockEntit
             float y = (RANDOM.nextFloat() * 0.5F + 0.1F) * w;
             float z = (RANDOM.nextFloat() * 0.5F + 0.4F) * w;
             float ab = (RANDOM.nextFloat() * 0.5F + 0.5F) * w;
-            if (v == 0) {
-                y = z = ab = 1.0F * w;
-            }
-
             if (endGatewayBlockEntity.shouldRenderFace(Direction.SOUTH)) {
                 bufferBuilder.vertex(d, e, f + 1.0).color(y, z, ab, 1.0F).nextVertex();
                 bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(y, z, ab, 1.0F).nextVertex();

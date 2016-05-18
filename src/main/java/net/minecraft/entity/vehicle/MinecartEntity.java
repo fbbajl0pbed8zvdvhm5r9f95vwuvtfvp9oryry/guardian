@@ -271,7 +271,10 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.lastX = this.x;
             this.lastY = this.y;
             this.lastZ = this.z;
-            this.velocityY -= 0.04F;
+            if (!this.isNoGravity()) {
+                this.velocityY -= 0.04F;
+            }
+
             int l = MathHelper.floor(this.x);
             int m = MathHelper.floor(this.y);
             int n = MathHelper.floor(this.z);
@@ -421,39 +424,39 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             }
         }
 
-        double o = 0.0;
-        double p = blockPos.getX() + 0.5 + is[0][0] * 0.5;
-        double q = blockPos.getZ() + 0.5 + is[0][2] * 0.5;
-        double r = blockPos.getX() + 0.5 + is[1][0] * 0.5;
-        double s = blockPos.getZ() + 0.5 + is[1][2] * 0.5;
-        e = r - p;
-        f = s - q;
+        double o = blockPos.getX() + 0.5 + is[0][0] * 0.5;
+        double p = blockPos.getZ() + 0.5 + is[0][2] * 0.5;
+        double q = blockPos.getX() + 0.5 + is[1][0] * 0.5;
+        double r = blockPos.getZ() + 0.5 + is[1][2] * 0.5;
+        e = q - o;
+        f = r - p;
+        double s;
         if (e == 0.0) {
             this.x = blockPos.getX() + 0.5;
-            o = this.z - blockPos.getZ();
+            s = this.z - blockPos.getZ();
         } else if (f == 0.0) {
             this.z = blockPos.getZ() + 0.5;
-            o = this.x - blockPos.getX();
+            s = this.x - blockPos.getX();
         } else {
-            double t = this.x - p;
-            double u = this.z - q;
-            o = (t * e + u * f) * 2.0;
+            double u = this.x - o;
+            double v = this.z - p;
+            s = (u * e + v * f) * 2.0;
         }
 
-        this.x = p + e * o;
-        this.z = q + f * o;
+        this.x = o + e * s;
+        this.z = p + f * s;
         this.setPosition(this.x, this.y, this.z);
-        double v = this.velocityX;
-        double w = this.velocityZ;
+        double x = this.velocityX;
+        double y = this.velocityZ;
         if (this.hasPassengers()) {
-            v *= 0.75;
-            w *= 0.75;
+            x *= 0.75;
+            y *= 0.75;
         }
 
-        double x = this.getMaxSpeed();
-        v = MathHelper.clamp(v, -x, x);
-        w = MathHelper.clamp(w, -x, x);
-        this.move(v, 0.0, w);
+        double z = this.getMaxSpeed();
+        x = MathHelper.clamp(x, -z, z);
+        y = MathHelper.clamp(y, -z, z);
+        this.move(x, 0.0, y);
         if (is[0][1] != 0 && MathHelper.floor(this.x) - blockPos.getX() == is[0][0] && MathHelper.floor(this.z) - blockPos.getZ() == is[0][2]) {
             this.setPosition(this.x, this.y + is[0][1], this.z);
         } else if (is[1][1] != 0 && MathHelper.floor(this.x) - blockPos.getX() == is[1][0] && MathHelper.floor(this.z) - blockPos.getZ() == is[1][2]) {
@@ -463,30 +466,30 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.applySlowdown();
         Vec3d vec3d2 = this.snapPositionToRail(this.x, this.y, this.z);
         if (vec3d2 != null && vec3d != null) {
-            double y = (vec3d.y - vec3d2.y) * 0.05;
+            double ab = (vec3d.y - vec3d2.y) * 0.05;
             i = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             if (i > 0.0) {
-                this.velocityX = this.velocityX / i * (i + y);
-                this.velocityZ = this.velocityZ / i * (i + y);
+                this.velocityX = this.velocityX / i * (i + ab);
+                this.velocityZ = this.velocityZ / i * (i + ab);
             }
 
             this.setPosition(this.x, vec3d2.y, this.z);
         }
 
-        int z = MathHelper.floor(this.x);
-        int ab = MathHelper.floor(this.z);
-        if (z != blockPos.getX() || ab != blockPos.getZ()) {
+        int bb = MathHelper.floor(this.x);
+        int cb = MathHelper.floor(this.z);
+        if (bb != blockPos.getX() || cb != blockPos.getZ()) {
             i = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.velocityX = i * (z - blockPos.getX());
-            this.velocityZ = i * (ab - blockPos.getZ());
+            this.velocityX = i * (bb - blockPos.getX());
+            this.velocityZ = i * (cb - blockPos.getZ());
         }
 
         if (bl) {
-            double bb = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (bb > 0.01) {
-                double cb = 0.06;
-                this.velocityX = this.velocityX + this.velocityX / bb * cb;
-                this.velocityZ = this.velocityZ + this.velocityZ / bb * cb;
+            double db = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            if (db > 0.01) {
+                double eb = 0.06;
+                this.velocityX = this.velocityX + this.velocityX / db * 0.06;
+                this.velocityZ = this.velocityZ + this.velocityZ / db * 0.06;
             } else if (shape == AbstractRailBlock.Shape.EAST_WEST) {
                 if (this.world.getBlockState(blockPos.west()).isSolid()) {
                     this.velocityX = 0.02;
@@ -574,36 +577,34 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         if (AbstractRailBlock.isRail(blockState)) {
             AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
             int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
-            double g = 0.0;
-            double h = i + 0.5 + is[0][0] * 0.5;
-            double l = j + 0.0625 + is[0][1] * 0.5;
-            double m = k + 0.5 + is[0][2] * 0.5;
-            double n = i + 0.5 + is[1][0] * 0.5;
-            double o = j + 0.0625 + is[1][1] * 0.5;
-            double p = k + 0.5 + is[1][2] * 0.5;
-            double q = n - h;
-            double r = (o - l) * 2.0;
-            double s = p - m;
-            if (q == 0.0) {
-                d = i + 0.5;
-                g = f - k;
-            } else if (s == 0.0) {
-                f = k + 0.5;
-                g = d - i;
+            double g = i + 0.5 + is[0][0] * 0.5;
+            double h = j + 0.0625 + is[0][1] * 0.5;
+            double l = k + 0.5 + is[0][2] * 0.5;
+            double m = i + 0.5 + is[1][0] * 0.5;
+            double n = j + 0.0625 + is[1][1] * 0.5;
+            double o = k + 0.5 + is[1][2] * 0.5;
+            double p = m - g;
+            double q = (n - h) * 2.0;
+            double r = o - l;
+            double s;
+            if (p == 0.0) {
+                s = f - k;
+            } else if (r == 0.0) {
+                s = d - i;
             } else {
-                double t = d - h;
-                double u = f - m;
-                g = (t * q + u * s) * 2.0;
+                double u = d - g;
+                double v = f - l;
+                s = (u * p + v * r) * 2.0;
             }
 
-            d = h + q * g;
-            e = l + r * g;
-            f = m + s * g;
-            if (r < 0.0) {
+            d = g + p * s;
+            e = h + q * s;
+            f = l + r * s;
+            if (q < 0.0) {
                 e++;
             }
 
-            if (r > 0.0) {
+            if (q > 0.0) {
                 e += 0.5;
             }
 
@@ -749,9 +750,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpVelocity(double d, double e, double f) {
-        this.lerpVelocityX = this.velocityX = d;
-        this.lerpVelocityY = this.velocityY = e;
-        this.lerpVelocityZ = this.velocityZ = f;
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        this.lerpVelocityX = this.velocityX;
+        this.lerpVelocityY = this.velocityY;
+        this.lerpVelocityZ = this.velocityZ;
     }
 
     public void setDamage(float f) {

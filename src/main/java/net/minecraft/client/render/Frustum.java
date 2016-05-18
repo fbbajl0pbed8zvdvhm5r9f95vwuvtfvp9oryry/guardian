@@ -10,10 +10,10 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class Frustum extends FrustumData {
-    private static Frustum INSTANCE = new Frustum();
-    private FloatBuffer projectionBuffer = MemoryTracker.createFloatBuffer(16);
-    private FloatBuffer modelBuffer = MemoryTracker.createFloatBuffer(16);
-    private FloatBuffer clipBuffer = MemoryTracker.createFloatBuffer(16);
+    private static final Frustum INSTANCE = new Frustum();
+    private final FloatBuffer projectionBuffer = MemoryTracker.createFloatBuffer(16);
+    private final FloatBuffer modelBuffer = MemoryTracker.createFloatBuffer(16);
+    private final FloatBuffer clipBuffer = MemoryTracker.createFloatBuffer(16);
 
     public static FrustumData getInstance() {
         INSTANCE.compute();

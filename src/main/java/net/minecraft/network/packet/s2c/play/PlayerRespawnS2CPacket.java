@@ -7,19 +7,19 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class PlayerRespawnS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int dimension;
     private Difficulty difficulty;
-    private WorldSettings.GameMode gameMode;
+    private GameMode gameMode;
     private WorldGeneratorType generatorType;
 
     public PlayerRespawnS2CPacket() {
     }
 
-    public PlayerRespawnS2CPacket(int i, Difficulty difficulty, WorldGeneratorType worldGeneratorType, WorldSettings.GameMode gameMode) {
+    public PlayerRespawnS2CPacket(int i, Difficulty difficulty, WorldGeneratorType worldGeneratorType, GameMode gameMode) {
         this.dimension = i;
         this.difficulty = difficulty;
         this.gameMode = gameMode;
@@ -34,7 +34,7 @@ public class PlayerRespawnS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.dimension = packetByteBuf.readInt();
         this.difficulty = Difficulty.byId(packetByteBuf.readUnsignedByte());
-        this.gameMode = WorldSettings.GameMode.byId(packetByteBuf.readUnsignedByte());
+        this.gameMode = GameMode.byId(packetByteBuf.readUnsignedByte());
         this.generatorType = WorldGeneratorType.byKey(packetByteBuf.readString(16));
         if (this.generatorType == null) {
             this.generatorType = WorldGeneratorType.DEFAULT;
@@ -60,7 +60,7 @@ public class PlayerRespawnS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public WorldSettings.GameMode getGameMode() {
+    public GameMode getGameMode() {
         return this.gameMode;
     }
 

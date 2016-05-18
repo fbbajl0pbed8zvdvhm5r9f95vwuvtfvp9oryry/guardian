@@ -65,10 +65,8 @@ public class ItemColors {
                 int j = 0;
                 int k = 0;
                 int l = 0;
-                int m = 0;
 
-                for (int n = is.length; m < n; m++) {
-                    int o = is[m];
+                for (int o : is) {
                     j += (o & 0xFF0000) >> 16;
                     k += (o & 0xFF00) >> 8;
                     l += (o & 0xFF) >> 0;
@@ -119,18 +117,14 @@ public class ItemColors {
     }
 
     public void register(ItemColor itemColor, Block... blocks) {
-        int i = 0;
-
-        for (int j = blocks.length; i < j; i++) {
-            this.registry.put(itemColor, Item.getId(Item.byBlock(blocks[i])));
+        for (Block block : blocks) {
+            this.registry.put(itemColor, Item.getId(Item.byBlock(block)));
         }
     }
 
     public void register(ItemColor itemColor, Item... items) {
-        int i = 0;
-
-        for (int j = items.length; i < j; i++) {
-            this.registry.put(itemColor, Item.getId(items[i]));
+        for (Item item : items) {
+            this.registry.put(itemColor, Item.getId(item));
         }
     }
 }

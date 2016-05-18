@@ -19,7 +19,7 @@ public class ForestBiome extends Biome {
     protected static final BirchTreeFeature TALL_BIRCH_TREE = new BirchTreeFeature(false, true);
     protected static final BirchTreeFeature BIRCH_TREE = new BirchTreeFeature(false, false);
     protected static final DarkOakTreeFeature DARK_OAK_TREE = new DarkOakTreeFeature(false);
-    private ForestBiome.Variant variant;
+    private final ForestBiome.Variant variant;
 
     public ForestBiome(ForestBiome.Variant variant, Biome.Settings settings) {
         super(settings);

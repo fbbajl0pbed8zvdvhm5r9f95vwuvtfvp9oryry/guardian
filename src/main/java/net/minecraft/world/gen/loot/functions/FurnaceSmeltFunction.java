@@ -23,7 +23,7 @@ public class FurnaceSmeltFunction extends LootItemFunction {
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
         ItemStack itemStack2 = SmeltingManager.getInstance().getResult(itemStack);
         if (itemStack2 == null) {
-            LOGGER.warn("Couldn't smelt " + itemStack + " because there is no smelting recipe");
+            LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", new Object[]{itemStack});
             return itemStack;
         } else {
             ItemStack itemStack3 = itemStack2.copy();

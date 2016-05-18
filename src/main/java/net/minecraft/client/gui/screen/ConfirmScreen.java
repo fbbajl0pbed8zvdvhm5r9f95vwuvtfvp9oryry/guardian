@@ -12,7 +12,7 @@ import net.minecraft.client.resource.language.I18n;
 public class ConfirmScreen extends Screen {
     protected ConfirmationListener listener;
     protected String title;
-    private String description;
+    private final String description;
     private final List<String> descriptionLines = Lists.newArrayList();
     protected String confirmText;
     protected String abortText;

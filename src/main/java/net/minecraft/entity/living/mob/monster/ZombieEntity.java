@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -53,6 +54,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.DesertBiome;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieEntity extends MonsterEntity {
@@ -66,7 +69,7 @@ public class ZombieEntity extends MonsterEntity {
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private int ticksUntilConversion;
-    private boolean canBreakDoors = false;
+    private boolean canBreakDoors;
     private float zombieWidth = -1.0F;
     private float zombieHeight;
 
@@ -165,20 +168,20 @@ public class ZombieEntity extends MonsterEntity {
         this.updateDimensions(bl);
     }
 
+    public ZombieType getType() {
+        return ZombieType.byId(this.getSyncedData().get(TYPE));
+    }
+
     public boolean isVillager() {
-        return this.getSyncedData().get(TYPE) > 0;
+        return this.getType().isVillager();
     }
 
     public int getProfession() {
-        return this.getSyncedData().get(TYPE) - 1;
+        return this.getType().getProfession();
     }
 
-    public void setType(int i) {
-        this.getSyncedData().set(TYPE, i + 1);
-    }
-
-    public void m_5495393() {
-        this.getSyncedData().set(TYPE, 0);
+    public void setType(ZombieType zombieType) {
+        this.getSyncedData().set(TYPE, zombieType.getId());
     }
 
     @Override
@@ -192,7 +195,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (this.world.isSunny() && !this.world.isClient && !this.isBaby()) {
+        if (this.world.isSunny() && !this.world.isClient && !this.isBaby() && this.getType().isSunSensitive()) {
             float f = this.getBrightness(1.0F);
             BlockPos blockPos = this.getMount() instanceof BoatEntity
                 ? new BlockPos(this.x, Math.round(this.y), this.z).up()
@@ -284,8 +287,14 @@ public class ZombieEntity extends MonsterEntity {
         boolean bl = super.tryDamage(entity);
         if (bl) {
             int i = this.world.getDifficulty().getId();
-            if (this.getItemInMainHand() == null && this.isOnFire() && this.random.nextFloat() < i * 0.3F) {
-                entity.setOnFireFor(2 * i);
+            if (this.getItemInMainHand() == null) {
+                if (this.isOnFire() && this.random.nextFloat() < i * 0.3F) {
+                    entity.setOnFireFor(2 * i);
+                }
+
+                if (this.getType() == ZombieType.HUSK && entity instanceof LivingEntity) {
+                    ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 140 * i));
+                }
             }
         }
 
@@ -343,11 +352,7 @@ public class ZombieEntity extends MonsterEntity {
             nbtCompound.putBoolean("IsBaby", true);
         }
 
-        if (this.isVillager()) {
-            nbtCompound.putBoolean("IsVillager", true);
-            nbtCompound.putInt("VillagerProfession", this.getProfession());
-        }
-
+        nbtCompound.putInt("ZombieType", this.getType().getId());
         nbtCompound.putInt("ConversionTime", this.isConverting() ? this.ticksUntilConversion : -1);
         nbtCompound.putBoolean("CanBreakDoors", this.canBreakDoors());
     }
@@ -361,10 +366,14 @@ public class ZombieEntity extends MonsterEntity {
 
         if (nbtCompound.getBoolean("IsVillager")) {
             if (nbtCompound.contains("VillagerProfession", 99)) {
-                this.setType(nbtCompound.getInt("VillagerProfession"));
+                this.setType(ZombieType.byId(nbtCompound.getInt("VillagerProfession") + 1));
             } else {
-                this.setType(this.world.random.nextInt(5));
+                this.setType(ZombieType.byId(this.world.random.nextInt(5) + 1));
             }
+        }
+
+        if (nbtCompound.contains("ZombieType")) {
+            this.setType(ZombieType.byId(nbtCompound.getInt("ZombieType")));
         }
 
         if (nbtCompound.contains("ConversionTime", 99) && nbtCompound.getInt("ConversionTime") > -1) {
@@ -387,7 +396,7 @@ public class ZombieEntity extends MonsterEntity {
             zombieEntity.copyPositionAndRotationFrom(livingEntity);
             this.world.removeEntity(livingEntity);
             zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), new ZombieEntity.Data(false, true));
-            zombieEntity.setType(villagerEntity.getProfession());
+            zombieEntity.setType(ZombieType.byId(villagerEntity.getProfession() + 1));
             zombieEntity.setBaby(livingEntity.isBaby());
             zombieEntity.setNoAi(villagerEntity.isNoAi());
             if (villagerEntity.hasCustomName()) {
@@ -427,8 +436,17 @@ public class ZombieEntity extends MonsterEntity {
 
         if (entityData instanceof ZombieEntity.Data) {
             ZombieEntity.Data data = (ZombieEntity.Data)entityData;
-            if (data.villager) {
-                this.setType(this.random.nextInt(5));
+            boolean bl = this.getType() == ZombieType.HUSK;
+            if (!bl) {
+                Biome biome = this.world.getBiome(new BlockPos(this));
+                if (biome instanceof DesertBiome && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextInt(5) != 0) {
+                    this.setType(ZombieType.HUSK);
+                    bl = true;
+                }
+            }
+
+            if (!bl && data.villager) {
+                this.setType(ZombieType.byId(this.random.nextInt(5) + 1));
             }
 
             if (data.baby) {
@@ -619,13 +637,27 @@ public class ZombieEntity extends MonsterEntity {
         }
     }
 
+    @Override
+    public String getName() {
+        return this.hasCustomName() ? this.getCustomName() : this.getType().getName().getString();
+    }
+
     class Data implements EntityData {
-        public boolean baby = false;
-        public boolean villager = false;
+        public boolean baby;
+        public boolean villager;
 
         private Data(boolean bl, boolean bl2) {
             this.baby = bl;
             this.villager = bl2;
+        }
+    }
+
+    public static class HuskType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            ZombieEntity zombieEntity = new ZombieEntity(world);
+            zombieEntity.setType(ZombieType.HUSK);
+            return zombieEntity;
         }
     }
 }

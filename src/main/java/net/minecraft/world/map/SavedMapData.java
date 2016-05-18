@@ -25,7 +25,7 @@ public class SavedMapData extends SavedData {
     public byte scale;
     public byte[] colors = new byte[16384];
     public List<SavedMapData.Holder> holders = Lists.newArrayList();
-    private Map<PlayerEntity, SavedMapData.Holder> holdersByPlayer = Maps.newHashMap();
+    private final Map<PlayerEntity, SavedMapData.Holder> holdersByPlayer = Maps.newHashMap();
     public Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
 
     public SavedMapData(String string) {
@@ -148,7 +148,7 @@ public class SavedMapData extends SavedData {
         byte c = (byte)(h * 2.0F + 0.5);
         int k = 63;
         byte l;
-        if (g >= -k && h >= -k && g <= k && h <= k) {
+        if (g >= -63.0F && h >= -63.0F && g <= 63.0F && h <= 63.0F) {
             f += f < 0.0 ? -8.0 : 8.0;
             l = (byte)(f * 16.0 / 360.0);
             if (this.dimension < 0) {
@@ -163,20 +163,20 @@ public class SavedMapData extends SavedData {
 
             i = 6;
             l = 0;
-            if (g <= -k) {
-                b = (byte)(k * 2 + 2.5);
+            if (g <= -63.0F) {
+                b = -128;
             }
 
-            if (h <= -k) {
-                c = (byte)(k * 2 + 2.5);
+            if (h <= -63.0F) {
+                c = -128;
             }
 
-            if (g >= k) {
-                b = (byte)(k * 2 + 1);
+            if (g >= 63.0F) {
+                b = 127;
             }
 
-            if (h >= k) {
-                c = (byte)(k * 2 + 1);
+            if (h >= 63.0F) {
+                c = 127;
             }
         }
 
@@ -211,8 +211,8 @@ public class SavedMapData extends SavedData {
     public class Holder {
         public final PlayerEntity player;
         private boolean dirty = true;
-        private int dirtyMinX = 0;
-        private int dirtyMinY = 0;
+        private int dirtyMinX;
+        private int dirtyMinY;
         private int dirtyMaxX = 127;
         private int dirtyMaxY = 127;
         private int ticks;

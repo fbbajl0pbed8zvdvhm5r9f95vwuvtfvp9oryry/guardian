@@ -143,7 +143,7 @@ public class SquidEntity extends WaterMobEntity {
                 this.velocityZ = 0.0;
                 if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                     this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY);
-                } else {
+                } else if (!this.isNoGravity()) {
                     this.velocityY -= 0.08;
                 }
 
@@ -185,7 +185,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     static class SwimAroundGoal extends Goal {
-        private SquidEntity squid;
+        private final SquidEntity squid;
 
         public SwimAroundGoal(SquidEntity squidEntity) {
             this.squid = squidEntity;

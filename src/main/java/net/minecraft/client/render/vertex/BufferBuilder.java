@@ -48,7 +48,7 @@ public class BufferBuilder {
             int k = this.byteBuffer.capacity();
             int l = k % 2097152;
             int m = l + (((this.intBuffer.position() + i) * 4 - l) / 2097152 + 1) * 2097152;
-            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size " + k + " bytes, new size " + m + " bytes.");
+            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", k, m);
             int n = this.intBuffer.position();
             ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(m);
             ((Buffer)this.byteBuffer).position(0);
@@ -93,7 +93,7 @@ public class BufferBuilder {
         int l = this.format.getVertexSize();
         int[] is = new int[l];
 
-        for (int m = 0; (m = bitSet.nextClearBit(m)) < integers.length; m++) {
+        for (int m = bitSet.nextClearBit(0); m < integers.length; m = bitSet.nextClearBit(m + 1)) {
             int n = integers[m];
             if (n != m) {
                 ((Buffer)this.intBuffer).limit(n * l + l);

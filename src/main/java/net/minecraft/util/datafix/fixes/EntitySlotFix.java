@@ -14,10 +14,8 @@ public class EntitySlotFix extends EntityNbtKeyFix {
 
     @Override
     NbtCompound runFix(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-        int j = 0;
-
-        for (int k = this.slotInventoryId.length; j < k; j++) {
-            nbtCompound = DataFixes.runCompound(dataFixer, nbtCompound, i, this.slotInventoryId[j]);
+        for (String string : this.slotInventoryId) {
+            nbtCompound = DataFixes.runCompound(dataFixer, nbtCompound, i, string);
         }
 
         return nbtCompound;

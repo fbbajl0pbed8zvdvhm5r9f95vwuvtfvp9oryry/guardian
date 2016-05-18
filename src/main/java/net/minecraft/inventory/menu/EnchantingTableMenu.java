@@ -17,6 +17,8 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -34,9 +36,9 @@ public class EnchantingTableMenu extends InventoryMenu {
             EnchantingTableMenu.this.onContentsChanged(this);
         }
     };
-    private World world;
-    private BlockPos pos;
-    private Random random = new Random();
+    private final World world;
+    private final BlockPos pos;
+    private final Random random = new Random();
     public int seed;
     public int[] enchantingCosts = new int[3];
     public int[] enchantmentClues = new int[]{-1, -1, -1};
@@ -240,6 +242,10 @@ public class EnchantingTableMenu extends InventoryMenu {
                     this.inventory.markDirty();
                     this.seed = playerEntity.getEnchantingSeed();
                     this.onContentsChanged(this.inventory);
+                    this.world
+                        .playSound(
+                            null, this.pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F
+                        );
                 }
             }
 

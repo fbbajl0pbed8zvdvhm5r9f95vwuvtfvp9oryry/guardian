@@ -53,7 +53,7 @@ public class TestForBlocksCommand extends AbstractCommand {
             World world = commandSource.getCommandSourceWorld();
             if (world.isAreaLoaded(structureBox) && world.isAreaLoaded(structureBox2)) {
                 boolean bl = false;
-                if (strings.length > 9 && strings[9].equals("masked")) {
+                if (strings.length > 9 && "masked".equals(strings[9])) {
                     bl = true;
                 }
 

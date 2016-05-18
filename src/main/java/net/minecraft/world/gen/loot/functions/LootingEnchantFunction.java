@@ -16,10 +16,12 @@ import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 
 public class LootingEnchantFunction extends LootItemFunction {
     private final RandomNumberBounds count;
+    private final int limit;
 
-    public LootingEnchantFunction(LootItemCondition[] lootItemConditions, RandomNumberBounds randomNumberBounds) {
+    public LootingEnchantFunction(LootItemCondition[] lootItemConditions, RandomNumberBounds randomNumberBounds, int i) {
         super(lootItemConditions);
         this.count = randomNumberBounds;
+        this.limit = i;
     }
 
     @Override
@@ -33,6 +35,9 @@ public class LootingEnchantFunction extends LootItemFunction {
 
             float f = i * this.count.getFloat(random);
             itemStack.size = itemStack.size + Math.round(f);
+            if (this.limit != 0 && itemStack.size > this.limit) {
+                itemStack.size = this.limit;
+            }
         }
 
         return itemStack;
@@ -45,13 +50,17 @@ public class LootingEnchantFunction extends LootItemFunction {
 
         public void serialize(JsonObject jsonObject, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext jsonSerializationContext) {
             jsonObject.add("count", jsonSerializationContext.serialize(lootingEnchantFunction.count));
+            if (lootingEnchantFunction.limit > 0) {
+                jsonObject.add("limit", jsonSerializationContext.serialize(lootingEnchantFunction.limit));
+            }
         }
 
         public LootingEnchantFunction deserialize(
             JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
         ) {
+            int i = JsonUtils.getIntegerOrDefault(jsonObject, "limit", 0);
             return new LootingEnchantFunction(
-                lootItemConditions, JsonUtils.deserialize(jsonObject, "count", jsonDeserializationContext, RandomNumberBounds.class)
+                lootItemConditions, JsonUtils.deserialize(jsonObject, "count", jsonDeserializationContext, RandomNumberBounds.class), i
             );
         }
     }

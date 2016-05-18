@@ -19,7 +19,7 @@ public enum PathBlockingType {
     DOOR_WOOD_CLOSED(-1.0F),
     DOOR_IRON_CLOSED(-1.0F);
 
-    private float penalty;
+    private final float penalty;
 
     PathBlockingType(float f) {
         this.penalty = f;

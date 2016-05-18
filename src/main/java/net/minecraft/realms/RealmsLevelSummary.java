@@ -6,7 +6,7 @@ import net.minecraft.world.storage.WorldSaveInfo;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLevelSummary implements Comparable<RealmsLevelSummary> {
-    private WorldSaveInfo levelSummary;
+    private final WorldSaveInfo levelSummary;
 
     public RealmsLevelSummary(WorldSaveInfo worldSaveInfo) {
         this.levelSummary = worldSaveInfo;

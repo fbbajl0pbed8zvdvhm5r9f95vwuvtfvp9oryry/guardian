@@ -167,7 +167,7 @@ public class ChickenEntity extends AnimalEntity {
         float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
         float h = 0.1F;
         float i = 0.0F;
-        entity.setPosition(this.x + h * f, this.y + this.height * 0.5F + entity.getRideHeight() + i, this.z - h * g);
+        entity.setPosition(this.x + 0.1F * f, this.y + this.height * 0.5F + entity.getRideHeight() + 0.0, this.z - 0.1F * g);
         if (entity instanceof LivingEntity) {
             ((LivingEntity)entity).bodyYaw = this.bodyYaw;
         }

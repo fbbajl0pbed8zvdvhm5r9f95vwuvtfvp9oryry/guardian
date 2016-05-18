@@ -22,8 +22,8 @@ import org.lwjgl.BufferUtils;
 public class Program {
     private final Program.Type type;
     private final String name;
-    private int id;
-    private int references = 0;
+    private final int id;
+    private int references;
 
     private Program(Program.Type type, int i, String string) {
         this.type = type;
@@ -99,15 +99,15 @@ public class Program {
             return this.name;
         }
 
-        protected String getExtension() {
+        private String getExtension() {
             return this.extension;
         }
 
-        protected int getGlType() {
+        private int getGlType() {
             return this.glType;
         }
 
-        protected Map<String, Program> getPrograms() {
+        private Map<String, Program> getPrograms() {
             return this.programs;
         }
     }

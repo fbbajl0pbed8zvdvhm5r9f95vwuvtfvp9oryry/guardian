@@ -48,7 +48,8 @@ public abstract class DecorationEntity extends Entity {
         Validate.notNull(direction);
         Validate.isTrue(direction.getAxis().isHorizontal());
         this.dir = direction;
-        this.lastYaw = this.yaw = this.dir.getIdHorizontal() * 90;
+        this.yaw = this.dir.getIdHorizontal() * 90;
+        this.lastYaw = this.yaw;
         this.updateShape();
     }
 

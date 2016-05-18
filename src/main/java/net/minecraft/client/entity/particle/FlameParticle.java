@@ -9,7 +9,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends Particle {
-    private float initialSize;
+    private final float initialSize;
 
     protected FlameParticle(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, g, h, i);
@@ -20,7 +20,9 @@ public class FlameParticle extends Particle {
         this.y = this.y + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.z = this.z + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.initialSize = this.size;
-        this.red = this.green = this.blue = 1.0F;
+        this.red = 1.0F;
+        this.green = 1.0F;
+        this.blue = 1.0F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2)) + 4;
         this.setTextureCoordinates(48);
     }

@@ -5,7 +5,7 @@ import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 
 public class AvoidSunlightGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
 
     public AvoidSunlightGoal(PathFinderMobEntity pathFinderMobEntity) {
         this.entity = pathFinderMobEntity;

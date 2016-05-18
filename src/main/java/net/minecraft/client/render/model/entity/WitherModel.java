@@ -11,8 +11,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WitherModel extends Model {
-    private ModelPart[] body;
-    private ModelPart[] skulls;
+    private final ModelPart[] body;
+    private final ModelPart[] skulls;
 
     public WitherModel(float f) {
         this.textureWidth = 64;

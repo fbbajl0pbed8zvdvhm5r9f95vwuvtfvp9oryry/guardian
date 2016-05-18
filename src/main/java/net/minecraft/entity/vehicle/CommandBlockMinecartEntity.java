@@ -69,7 +69,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
             return CommandBlockMinecartEntity.this.world.getServer();
         }
     };
-    private int lastExecuted = 0;
+    private int lastExecuted;
 
     public CommandBlockMinecartEntity(World world) {
         super(world);

@@ -10,7 +10,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class TransparentBlock extends Block {
-    private boolean culling;
+    private final boolean culling;
 
     protected TransparentBlock(Material material, boolean bl) {
         this(material, bl, material.getColor());

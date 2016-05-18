@@ -9,8 +9,8 @@ import net.minecraft.world.BossEvent;
 
 @Environment(EnvType.CLIENT)
 public class ClientBossEvent extends BossEvent {
-    protected float targetProgress = 0.0F;
-    protected long lastProgressUpdateTime = 0L;
+    protected float targetProgress;
+    protected long lastProgressUpdateTime;
 
     public ClientBossEvent(BossEventS2CPacket bossEventS2CPacket) {
         super(bossEventS2CPacket.getId(), bossEventS2CPacket.getName(), bossEventS2CPacket.getColor(), bossEventS2CPacket.getOverlay());

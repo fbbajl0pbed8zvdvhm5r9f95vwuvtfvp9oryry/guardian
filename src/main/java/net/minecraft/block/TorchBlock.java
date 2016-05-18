@@ -169,8 +169,8 @@ public class TorchBlock extends Block {
         double h = 0.27;
         if (direction.getAxis().isHorizontal()) {
             Direction direction2 = direction.getOpposite();
-            world.addParticle(ParticleType.SMOKE_NORMAL, d + h * direction2.getOffsetX(), e + g, f + h * direction2.getOffsetZ(), 0.0, 0.0, 0.0);
-            world.addParticle(ParticleType.FLAME, d + h * direction2.getOffsetX(), e + g, f + h * direction2.getOffsetZ(), 0.0, 0.0, 0.0);
+            world.addParticle(ParticleType.SMOKE_NORMAL, d + 0.27 * direction2.getOffsetX(), e + 0.22, f + 0.27 * direction2.getOffsetZ(), 0.0, 0.0, 0.0);
+            world.addParticle(ParticleType.FLAME, d + 0.27 * direction2.getOffsetX(), e + 0.22, f + 0.27 * direction2.getOffsetZ(), 0.0, 0.0, 0.0);
         } else {
             world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, 0.0, 0.0, 0.0);
             world.addParticle(ParticleType.FLAME, d, e, f, 0.0, 0.0, 0.0);

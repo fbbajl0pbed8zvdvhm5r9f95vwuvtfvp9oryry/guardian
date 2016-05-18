@@ -14,7 +14,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
     private PlayerInfoS2CPacket.Action action;
@@ -63,7 +63,7 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
         for (int j = 0; j < i; j++) {
             GameProfile gameProfile = null;
             int k = 0;
-            WorldSettings.GameMode gameMode = null;
+            GameMode gameMode = null;
             Text text = null;
             switch (this.action) {
                 case ADD_PLAYER:
@@ -81,7 +81,7 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
                         }
                     }
 
-                    gameMode = WorldSettings.GameMode.byId(packetByteBuf.readVarInt());
+                    gameMode = GameMode.byId(packetByteBuf.readVarInt());
                     k = packetByteBuf.readVarInt();
                     if (packetByteBuf.readBoolean()) {
                         text = packetByteBuf.readText();
@@ -89,7 +89,7 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
                     break;
                 case UPDATE_GAME_MODE:
                     gameProfile = new GameProfile(packetByteBuf.readUuid(), null);
-                    gameMode = WorldSettings.GameMode.byId(packetByteBuf.readVarInt());
+                    gameMode = GameMode.byId(packetByteBuf.readVarInt());
                     break;
                 case UPDATE_PING:
                     gameProfile = new GameProfile(packetByteBuf.readUuid(), null);
@@ -193,11 +193,11 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public class Entry {
         private final int ping;
-        private final WorldSettings.GameMode gameMode;
+        private final GameMode gameMode;
         private final GameProfile profile;
         private final Text displayName;
 
-        public Entry(GameProfile gameProfile, int i, WorldSettings.GameMode gameMode, @Nullable Text text) {
+        public Entry(GameProfile gameProfile, int i, GameMode gameMode, @Nullable Text text) {
             this.profile = gameProfile;
             this.ping = i;
             this.gameMode = gameMode;
@@ -212,7 +212,7 @@ public class PlayerInfoS2CPacket implements Packet<ClientPlayPacketHandler> {
             return this.ping;
         }
 
-        public WorldSettings.GameMode getGameMode() {
+        public GameMode getGameMode() {
             return this.gameMode;
         }
 

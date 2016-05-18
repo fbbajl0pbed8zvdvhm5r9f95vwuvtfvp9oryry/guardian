@@ -27,6 +27,17 @@ public class StructureManager {
         this.dir = string;
     }
 
+    public StructureTemplate getOrCreate(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
+        StructureTemplate structureTemplate = this.getStructure(minecraftServer, identifier);
+        if (structureTemplate == null) {
+            structureTemplate = new StructureTemplate();
+            this.templates.put(identifier.getPath(), structureTemplate);
+        }
+
+        return structureTemplate;
+    }
+
+    @Nullable
     public StructureTemplate getStructure(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
         String string = identifier.getPath();
         if (this.templates.containsKey(string)) {
@@ -39,13 +50,7 @@ public class StructureManager {
             this.loadGeneratedStructure(identifier);
         }
 
-        if (this.templates.containsKey(string)) {
-            return this.templates.get(string);
-        }
-
-        StructureTemplate structureTemplate = new StructureTemplate();
-        this.templates.put(string, structureTemplate);
-        return structureTemplate;
+        return this.templates.containsKey(string) ? this.templates.get(string) : null;
     }
 
     public boolean loadFromNbt(MinecraftServer minecraftServer, Identifier identifier) {
@@ -124,6 +129,10 @@ public class StructureManager {
         }
 
         return true;
+    }
+
+    public void remove(Identifier identifier) {
+        this.templates.remove(identifier.getPath());
     }
 }
 

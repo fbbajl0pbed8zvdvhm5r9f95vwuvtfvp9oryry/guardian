@@ -2,8 +2,8 @@ package net.minecraft.locale;
 
 @Deprecated
 public class I18n {
-    private static Language LANGUAGE = Language.getInstance();
-    private static Language DEFAULT_LANGUAGE = new Language();
+    private static final Language LANGUAGE = Language.getInstance();
+    private static final Language DEFAULT_LANGUAGE = new Language();
 
     @Deprecated
     public static String translate(String string) {

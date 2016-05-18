@@ -51,11 +51,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class RabbitEntity extends AnimalEntity {
     private static final DataAttribute<Integer> RABBIT_TYPE = SyncedData.registerSerializer(RabbitEntity.class, DataSerializers.INTEGER);
-    private int jumpTicks = 0;
-    private int jumpDuration = 0;
-    private boolean lastOnGround = false;
-    private int jumpDelayTicks = 0;
-    private int ticksBeforeHungry = 0;
+    private int jumpTicks;
+    private int jumpDuration;
+    private boolean lastOnGround;
+    private int jumpDelayTicks;
+    private int ticksBeforeHungry;
 
     public RabbitEntity(World world) {
         super(world);
@@ -434,7 +434,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     static class FleeEntityGoal<T extends Entity> extends net.minecraft.entity.ai.goal.FleeEntityGoal<T> {
-        private RabbitEntity rabbit;
+        private final RabbitEntity rabbit;
 
         public FleeEntityGoal(RabbitEntity rabbitEntity, Class<T> class_, float f, double d, double e) {
             super(rabbitEntity, class_, f, d, e);
@@ -448,8 +448,8 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     public class JumpControl extends net.minecraft.entity.ai.control.JumpControl {
-        private RabbitEntity rabbit;
-        private boolean canJump = false;
+        private final RabbitEntity rabbit;
+        private boolean canJump;
 
         public JumpControl(RabbitEntity rabbitEntity) {
             super(rabbitEntity);
@@ -478,7 +478,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
-        private RabbitEntity rabbit;
+        private final RabbitEntity rabbit;
         private double rabbitSpeed;
 
         public MovementControl(RabbitEntity rabbitEntity) {
@@ -511,7 +511,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     static class PanicGoal extends EscapeDangerGoal {
-        private RabbitEntity rabbit;
+        private final RabbitEntity rabbit;
 
         public PanicGoal(RabbitEntity rabbitEntity, double d) {
             super(rabbitEntity, d);
@@ -528,7 +528,7 @@ public class RabbitEntity extends AnimalEntity {
     static class RaidFarmGoal extends GoToBlockGoal {
         private final RabbitEntity rabbit;
         private boolean hungry;
-        private boolean hasTarget = false;
+        private boolean hasTarget;
 
         public RaidFarmGoal(RabbitEntity rabbitEntity) {
             super(rabbitEntity, 0.7F, 16);

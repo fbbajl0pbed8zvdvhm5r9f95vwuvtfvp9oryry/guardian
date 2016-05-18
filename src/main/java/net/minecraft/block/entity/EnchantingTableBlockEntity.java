@@ -24,7 +24,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     public float pageRotation;
     public float lastPageRotation;
     public float rotation;
-    private static Random RANDOM = new Random();
+    private static final Random RANDOM = new Random();
     private String customName;
 
     @Override
@@ -99,7 +99,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
         this.lastPageAngle = this.pageAngle;
         float h = (this.flip - this.pageAngle) * 0.4F;
         float i = 0.2F;
-        h = MathHelper.clamp(h, -i, i);
+        h = MathHelper.clamp(h, -0.2F, 0.2F);
         this.lastFlip = this.lastFlip + (h - this.lastFlip) * 0.9F;
         this.pageAngle = this.pageAngle + this.lastFlip;
     }

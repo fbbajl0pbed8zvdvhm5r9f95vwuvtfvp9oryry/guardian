@@ -16,7 +16,7 @@ public abstract class Model {
     public boolean riding;
     public boolean isBaby = true;
     public List<ModelPart> parts = Lists.newArrayList();
-    private Map<String, TexturePos> texturePositions = Maps.newHashMap();
+    private final Map<String, TexturePos> texturePositions = Maps.newHashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
 

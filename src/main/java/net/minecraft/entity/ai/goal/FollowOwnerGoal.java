@@ -14,11 +14,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FollowOwnerGoal extends Goal {
-    private TameableEntity pet;
+    private final TameableEntity pet;
     private LivingEntity owner;
     World world;
-    private double speed;
-    private PathNavigation navigation;
+    private final double speed;
+    private final PathNavigation navigation;
     private int updateTimer;
     float maxDistance;
     float minDistance;

@@ -12,7 +12,7 @@ public abstract class GoToBlockGoal extends Goal {
     private int maxActiveTicks;
     protected BlockPos target = BlockPos.ORIGIN;
     private boolean reachedTarget;
-    private int range;
+    private final int range;
 
     public GoToBlockGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i) {
         this.entity = pathFinderMobEntity;

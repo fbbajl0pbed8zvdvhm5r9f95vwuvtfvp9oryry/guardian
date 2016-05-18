@@ -30,7 +30,7 @@ public class CreeperChargeLayer implements EntityRenderLayer<CreeperEntity> {
             GlStateManager.matrixMode(5888);
             GlStateManager.enableBlend();
             float n = 0.5F;
-            GlStateManager.color4f(n, n, n, 1.0F);
+            GlStateManager.color4f(0.5F, 0.5F, 0.5F, 1.0F);
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.model.copyPropertiesFrom(this.parent.getModel());

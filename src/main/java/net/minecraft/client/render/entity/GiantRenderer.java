@@ -13,7 +13,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class GiantRenderer extends MobRenderer<GiantEntity> {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
-    private float scale;
+    private final float scale;
 
     public GiantRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f, float g) {
         super(entityRenderDispatcher, model, f * g);

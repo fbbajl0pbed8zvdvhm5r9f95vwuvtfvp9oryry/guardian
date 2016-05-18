@@ -241,17 +241,17 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             SidedInventory sidedInventory = (SidedInventory)inventory;
             int[] is = sidedInventory.getSlots(direction);
 
-            for (int i = 0; i < is.length; i++) {
-                ItemStack itemStack = sidedInventory.getItem(is[i]);
+            for (int k : is) {
+                ItemStack itemStack = sidedInventory.getItem(k);
                 if (itemStack == null || itemStack.size != itemStack.getMaxSize()) {
                     return false;
                 }
             }
         } else {
-            int j = inventory.getSize();
+            int l = inventory.getSize();
 
-            for (int k = 0; k < j; k++) {
-                ItemStack itemStack2 = inventory.getItem(k);
+            for (int m = 0; m < l; m++) {
+                ItemStack itemStack2 = inventory.getItem(m);
                 if (itemStack2 == null || itemStack2.size != itemStack2.getMaxSize()) {
                     return false;
                 }
@@ -266,16 +266,16 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             SidedInventory sidedInventory = (SidedInventory)inventory;
             int[] is = sidedInventory.getSlots(direction);
 
-            for (int i = 0; i < is.length; i++) {
-                if (sidedInventory.getItem(is[i]) != null) {
+            for (int k : is) {
+                if (sidedInventory.getItem(k) != null) {
                     return false;
                 }
             }
         } else {
-            int j = inventory.getSize();
+            int l = inventory.getSize();
 
-            for (int k = 0; k < j; k++) {
-                if (inventory.getItem(k) != null) {
+            for (int m = 0; m < l; m++) {
+                if (inventory.getItem(m) != null) {
                     return false;
                 }
             }
@@ -296,16 +296,16 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
                 SidedInventory sidedInventory = (SidedInventory)inventory;
                 int[] is = sidedInventory.getSlots(direction);
 
-                for (int i = 0; i < is.length; i++) {
-                    if (pullItems(hopper, inventory, is[i], direction)) {
+                for (int k : is) {
+                    if (pullItems(hopper, inventory, k, direction)) {
                         return true;
                     }
                 }
             } else {
-                int j = inventory.getSize();
+                int l = inventory.getSize();
 
-                for (int k = 0; k < j; k++) {
-                    if (pullItems(hopper, inventory, k, direction)) {
+                for (int m = 0; m < l; m++) {
+                    if (pullItems(hopper, inventory, m, direction)) {
                         return true;
                     }
                 }

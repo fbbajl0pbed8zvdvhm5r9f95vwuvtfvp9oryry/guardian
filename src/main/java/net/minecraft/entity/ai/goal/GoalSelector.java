@@ -15,7 +15,7 @@ public class GoalSelector {
     private final Profiler profiler;
     private int ticks;
     private int constantThree = 3;
-    private int disabledControlFlags = 0;
+    private int disabledControlFlags;
 
     public GoalSelector(Profiler profiler) {
         this.profiler = profiler;

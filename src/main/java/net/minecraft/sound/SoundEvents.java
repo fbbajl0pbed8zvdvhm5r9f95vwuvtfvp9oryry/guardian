@@ -93,6 +93,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_HURT;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_HURT_LAND;
     public static final SoundEvent ITEM_ELYTRA_FLYING;
+    public static final SoundEvent BLOCK_ENCHANTMENT_TABLE_USE;
     public static final SoundEvent BLOCK_ENDERCHEST_CLOSE;
     public static final SoundEvent BLOCK_ENDERCHEST_OPEN;
     public static final SoundEvent ENTITY_ENDERDRAGON_AMBIENT;
@@ -276,6 +277,12 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PLAYER_SMALL_FALL;
     public static final SoundEvent ENTITY_PLAYER_SPLASH;
     public static final SoundEvent ENTITY_PLAYER_SWIM;
+    public static final SoundEvent ENTITY_POLAR_BEAR_AMBIENT;
+    public static final SoundEvent ENTITY_POLAR_BEAR_BABY_AMBIENT;
+    public static final SoundEvent ENTITY_POLAR_BEAR_DEATH;
+    public static final SoundEvent ENTITY_POLAR_BEAR_HURT;
+    public static final SoundEvent ENTITY_POLAR_BEAR_STEP;
+    public static final SoundEvent ENTITY_POLAR_BEAR_WARNING;
     public static final SoundEvent BLOCK_PORTAL_AMBIENT;
     public static final SoundEvent BLOCK_PORTAL_TRAVEL;
     public static final SoundEvent BLOCK_PORTAL_TRIGGER;
@@ -552,6 +559,7 @@ public class SoundEvents {
         ENTITY_ELDER_GUARDIAN_HURT = getOrThrow("entity.elder_guardian.hurt");
         ENTITY_ELDER_GUARDIAN_HURT_LAND = getOrThrow("entity.elder_guardian.hurt_land");
         ITEM_ELYTRA_FLYING = getOrThrow("item.elytra.flying");
+        BLOCK_ENCHANTMENT_TABLE_USE = getOrThrow("block.enchantment_table.use");
         BLOCK_ENDERCHEST_CLOSE = getOrThrow("block.enderchest.close");
         BLOCK_ENDERCHEST_OPEN = getOrThrow("block.enderchest.open");
         ENTITY_ENDERDRAGON_AMBIENT = getOrThrow("entity.enderdragon.ambient");
@@ -735,6 +743,12 @@ public class SoundEvents {
         ENTITY_PLAYER_SMALL_FALL = getOrThrow("entity.player.small_fall");
         ENTITY_PLAYER_SPLASH = getOrThrow("entity.player.splash");
         ENTITY_PLAYER_SWIM = getOrThrow("entity.player.swim");
+        ENTITY_POLAR_BEAR_AMBIENT = getOrThrow("entity.polar_bear.ambient");
+        ENTITY_POLAR_BEAR_BABY_AMBIENT = getOrThrow("entity.polar_bear.baby_ambient");
+        ENTITY_POLAR_BEAR_DEATH = getOrThrow("entity.polar_bear.death");
+        ENTITY_POLAR_BEAR_HURT = getOrThrow("entity.polar_bear.hurt");
+        ENTITY_POLAR_BEAR_STEP = getOrThrow("entity.polar_bear.step");
+        ENTITY_POLAR_BEAR_WARNING = getOrThrow("entity.polar_bear.warning");
         BLOCK_PORTAL_AMBIENT = getOrThrow("block.portal.ambient");
         BLOCK_PORTAL_TRAVEL = getOrThrow("block.portal.travel");
         BLOCK_PORTAL_TRIGGER = getOrThrow("block.portal.trigger");

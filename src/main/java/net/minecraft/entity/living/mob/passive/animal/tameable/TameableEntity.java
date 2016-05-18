@@ -53,7 +53,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        String string = "";
+        String string;
         if (nbtCompound.contains("OwnerUUID", 8)) {
             string = nbtCompound.getString("OwnerUUID");
         } else {

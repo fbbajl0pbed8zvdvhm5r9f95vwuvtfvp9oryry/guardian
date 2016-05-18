@@ -26,6 +26,7 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -126,7 +127,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.9.4");
+        LOGGER.info("Starting integrated minecraft server version 16w20a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -189,7 +190,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public WorldSettings.GameMode getDefaultGameMode() {
+    public GameMode getDefaultGameMode() {
         return this.settings.getGameMode();
     }
 
@@ -256,7 +257,7 @@ public class IntegratedServer extends MinecraftServer {
                             return "Definitely; Client brand changed to '" + string + "'";
                         } else {
                             string = IntegratedServer.this.getServerModName();
-                            if (!string.equals("vanilla")) {
+                            if (!"vanilla".equals(string)) {
                                 return "Definitely; Server brand changed to '" + string + "'";
                             } else {
                                 return Minecraft.class.getSigners() == null
@@ -290,7 +291,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public String publish(WorldSettings.GameMode gameMode, boolean bl) {
+    public String publish(GameMode gameMode, boolean bl) {
         try {
             int i = -1;
 
@@ -304,7 +305,7 @@ public class IntegratedServer extends MinecraftServer {
             }
 
             this.getConnection().bind(null, i);
-            LOGGER.info("Started on " + i);
+            LOGGER.info("Started on {}", new Object[]{i});
             this.published = true;
             this.pinger = new LanServerPinger(this.getServerMotd(), i + "");
             this.pinger.start();
@@ -348,7 +349,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void setDefaultGameMode(WorldSettings.GameMode gameMode) {
+    public void setDefaultGameMode(GameMode gameMode) {
         super.setDefaultGameMode(gameMode);
         this.getPlayerManager().setDefaultGameMode(gameMode);
     }

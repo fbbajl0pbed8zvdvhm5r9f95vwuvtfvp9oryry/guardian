@@ -14,10 +14,8 @@ public class EntityInventoryFix extends EntityNbtKeyFix {
 
     @Override
     NbtCompound runFix(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-        int j = 0;
-
-        for (int k = this.inventoryIds.length; j < k; j++) {
-            nbtCompound = DataFixes.runList(dataFixer, nbtCompound, i, this.inventoryIds[j]);
+        for (String string : this.inventoryIds) {
+            nbtCompound = DataFixes.runList(dataFixer, nbtCompound, i, string);
         }
 
         return nbtCompound;

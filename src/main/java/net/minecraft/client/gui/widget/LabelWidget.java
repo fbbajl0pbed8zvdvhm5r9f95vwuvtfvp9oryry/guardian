@@ -16,16 +16,16 @@ public class LabelWidget extends GuiElement {
     protected int height = 20;
     public int x;
     public int y;
-    private List<String> text;
+    private final List<String> text;
     public int id;
     private boolean centered;
     public boolean visible = true;
     private boolean hasBorder;
-    private int textColor;
+    private final int textColor;
     private int fillColor;
     private int lineColor1;
     private int lineColor2;
-    private TextRenderer textRenderer;
+    private final TextRenderer textRenderer;
     private int offset;
 
     public LabelWidget(TextRenderer textRenderer, int i, int j, int k, int l, int m, int n) {

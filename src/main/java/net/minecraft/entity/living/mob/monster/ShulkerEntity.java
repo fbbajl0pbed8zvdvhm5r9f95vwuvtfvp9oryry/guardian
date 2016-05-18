@@ -240,9 +240,15 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 }
             }
 
-            this.prevX = this.lastX = this.x = blockPos.getX() + 0.5;
-            this.prevY = this.lastY = this.y = blockPos.getY();
-            this.prevZ = this.lastZ = this.z = blockPos.getZ() + 0.5;
+            this.x = blockPos.getX() + 0.5;
+            this.y = blockPos.getY();
+            this.z = blockPos.getZ() + 0.5;
+            this.lastX = this.x;
+            this.lastY = this.y;
+            this.lastZ = this.z;
+            this.prevX = this.x;
+            this.prevY = this.y;
+            this.prevZ = this.z;
             double d = 0.5 - MathHelper.sin((0.5F + this.openProgress) * (float) Math.PI) * 0.5;
             double e = 0.5 - MathHelper.sin((0.5F + this.prevOpenProgress) * (float) Math.PI) * 0.5;
             double h = d - e;
@@ -252,7 +258,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             Direction direction4 = this.getAttachedFace();
             switch (direction4) {
                 case DOWN:
-                default:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0 + d, this.z + 0.5));
                     l = h;
                     break;
@@ -362,9 +367,15 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                     this.teleportLerpTimer = 6;
                 }
 
-                this.prevX = this.lastX = this.x = blockPos.getX() + 0.5;
-                this.prevY = this.lastY = this.y = blockPos.getY();
-                this.prevZ = this.lastZ = this.z = blockPos.getZ() + 0.5;
+                this.x = blockPos.getX() + 0.5;
+                this.y = blockPos.getY();
+                this.z = blockPos.getZ() + 0.5;
+                this.lastX = this.x;
+                this.lastY = this.y;
+                this.lastZ = this.z;
+                this.prevX = this.x;
+                this.prevY = this.y;
+                this.prevZ = this.z;
             }
         }
 

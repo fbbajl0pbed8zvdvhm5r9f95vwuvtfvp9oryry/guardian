@@ -47,11 +47,9 @@ public class ProgramManager {
         int i = GLX.getProgram(effect.getId(), GLX.GL_LINK_STATUS);
         if (i == 0) {
             LOGGER.warn(
-                "Error encountered when linking program containing VS "
-                    + effect.getVertexProgram().getName()
-                    + " and FS "
-                    + effect.getFragmentProgram().getName()
-                    + ". Log output:"
+                "Error encountered when linking program containing VS {} and FS {}. Log output:",
+                effect.getVertexProgram().getName(),
+                effect.getFragmentProgram().getName()
             );
             LOGGER.warn(GLX.getProgramInfoLog(effect.getId(), 32768));
         }

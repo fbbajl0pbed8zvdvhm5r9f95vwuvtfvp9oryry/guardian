@@ -11,9 +11,9 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class ChestScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/generic_54.png");
-    private Inventory playerInventory;
-    private Inventory inventory;
-    private int rows;
+    private final Inventory playerInventory;
+    private final Inventory inventory;
+    private final int rows;
 
     public ChestScreen(Inventory inventory, Inventory inventory2) {
         super(new ChestMenu(inventory, inventory2, Minecraft.getInstance().player));
@@ -21,9 +21,9 @@ public class ChestScreen extends InventoryMenuScreen {
         this.inventory = inventory2;
         this.passEvents = false;
         int i = 222;
-        int j = i - 108;
+        int j = 114;
         this.rows = inventory2.getSize() / 9;
-        this.backgroundHeight = j + this.rows * 18;
+        this.backgroundHeight = 114 + this.rows * 18;
     }
 
     @Override

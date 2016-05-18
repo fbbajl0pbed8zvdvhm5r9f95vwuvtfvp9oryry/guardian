@@ -190,12 +190,12 @@ public abstract class MobSpawner {
         nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
         nbtCompound.put("SpawnData", this.spawnEntry.getProperties().copy());
         NbtList nbtList = new NbtList();
-        if (!this.spawnPotentials.isEmpty()) {
+        if (this.spawnPotentials.isEmpty()) {
+            nbtList.addElement(this.spawnEntry.toNbt());
+        } else {
             for (MobSpawnerEntry mobSpawnerEntry : this.spawnPotentials) {
                 nbtList.addElement(mobSpawnerEntry.toNbt());
             }
-        } else {
-            nbtList.addElement(this.spawnEntry.toNbt());
         }
 
         nbtCompound.put("SpawnPotentials", nbtList);

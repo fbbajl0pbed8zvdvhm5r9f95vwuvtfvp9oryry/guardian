@@ -113,7 +113,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private int starsGlList = -1;
     private int lightSkyGlList = -1;
     private int darkSkyGlList = -1;
-    private VertexFormat skyVertexFormat;
+    private final VertexFormat skyVertexFormat;
     private VertexBuffer starsBuffer;
     private VertexBuffer lightSkyBuffer;
     private VertexBuffer darkSkyBuffer;
@@ -134,24 +134,24 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private double cameraZ = Double.MIN_VALUE;
     private double cameraPitch = Double.MIN_VALUE;
     private double cameraYaw = Double.MIN_VALUE;
-    private ChunkRenderDispatcher chunkRenderDispatcher = null;
+    private ChunkRenderDispatcher chunkRenderDispatcher;
     private RenderChunkList chunkList;
     private int lastViewDistance = -1;
     private int entityRenderCooldown = 2;
     private int entityCount;
     private int renderedEntityCount;
     private int culledEntityCount;
-    private boolean captureFrustum = false;
+    private boolean captureFrustum;
     private FrustumData capturedFrustum;
     private final Vector4f[] frustumPoints = new Vector4f[8];
     private final Vector3d frustumPos = new Vector3d();
-    private boolean useVbo = false;
+    private boolean useVbo;
     RenderChunkFactory chunkFactory;
     private double lastCameraX;
     private double lastCameraY;
     private double lastCameraZ;
     private boolean viewChanged = true;
-    private boolean hasEntityOutlines = false;
+    private boolean hasEntityOutlines;
     private final Set<BlockPos> lightChanges = Sets.newHashSet();
 
     public WorldRenderer(Minecraft minecraft) {
@@ -207,11 +207,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 this.entityOutline.resize(this.minecraft.width, this.minecraft.height);
                 this.entityOutlineRenderTarget = this.entityOutline.getTempTarget("final");
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to load shader: " + identifier, iOException);
+                LOGGER.warn("Failed to load shader: {}", identifier, iOException);
                 this.entityOutline = null;
                 this.entityOutlineRenderTarget = null;
             } catch (JsonSyntaxException jsonSyntaxException) {
-                LOGGER.warn("Failed to load shader: " + identifier, jsonSyntaxException);
+                LOGGER.warn("Failed to load shader: {}", identifier, jsonSyntaxException);
                 this.entityOutline = null;
                 this.entityOutlineRenderTarget = null;
             }
@@ -488,7 +488,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             double g = entity.lastZ + (entity.z - entity.lastZ) * f;
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
-                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), f);
+                .prepare(
+                    this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.crosshairTarget, f
+                );
             this.entityRenderDispatcher
                 .prepare(this.world, this.minecraft.textRenderer, this.minecraft.getCamera(), this.minecraft.targetEntity, this.minecraft.options, f);
             this.entityCount = 0;
@@ -777,7 +779,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 WorldRenderer.RenderChunkInfo renderChunkInfo2 = queue.poll();
                 RenderChunk renderChunk3 = renderChunkInfo2.chunk;
                 Direction direction2 = renderChunkInfo2.sourceDir;
-                BlockPos blockPos3 = renderChunk3.getOrigin();
                 this.compiledChunks.add(renderChunkInfo2);
 
                 for (Direction direction3 : Direction.values()) {
@@ -811,8 +812,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             RenderChunk renderChunk5 = renderChunkInfo4.chunk;
             if (renderChunk5.isDirty() || set2.contains(renderChunk5)) {
                 this.viewChanged = true;
-                BlockPos blockPos4 = renderChunk5.getOrigin().add(8, 8, 8);
-                boolean bl5 = blockPos4.squaredDistanceTo(blockPos) < 768.0;
+                BlockPos blockPos3 = renderChunk5.getOrigin().add(8, 8, 8);
+                boolean bl5 = blockPos3.squaredDistanceTo(blockPos) < 768.0;
                 if (!renderChunk5.isDirtyFromPlayer() && !bl5) {
                     this.dirtyChunks.add(renderChunk5);
                 } else {
@@ -1807,53 +1808,96 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).nextVertex();
         bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
         bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
-        tesselator.end();
-        bufferBuilder.begin(3, DefaultVertexFormat.POSITION);
         bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
         bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
         bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).nextVertex();
         bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
         bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
-        tesselator.end();
-        bufferBuilder.begin(1, DefaultVertexFormat.POSITION);
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
         bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).nextVertex();
         bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
+        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).nextVertex();
         tesselator.end();
     }
 
-    public static void renderOutlineShape(Box box, int i, int j, int k, int l) {
+    public static void renderOutlineShape(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
+        addVerticesForOutlineShape(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
         tesselator.end();
-        bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
+    }
+
+    public static void addVerticesForOutlineShape(
+        BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
+    ) {
+        bufferBuilder.vertex(d, e, f).color(j, k, l, 0.0F).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, 0.0F).nextVertex();
+    }
+
+    public static void renderShape(Box box, float f, float g, float h, float i) {
+        renderShape(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, f, g, h, i);
+    }
+
+    public static void renderShape(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
+        addVerticesForShape(bufferBuilder, d, e, f, g, h, i, j, k, l, m);
         tesselator.end();
-        bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).color(i, j, k, l).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).color(i, j, k, l).nextVertex();
-        tesselator.end();
+    }
+
+    public static void addVerticesForShape(
+        BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
+    ) {
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
     }
 
     private void setDirty(int i, int j, int k, int l, int m, int n, boolean bl) {

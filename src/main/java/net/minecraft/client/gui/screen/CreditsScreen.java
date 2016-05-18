@@ -32,7 +32,7 @@ public class CreditsScreen extends Screen {
     private int ticksOpen;
     private List<String> creditTextLines;
     private int creditsHeight;
-    private float speed = 0.5F;
+    private final float speed = 0.5F;
 
     @Override
     public void tick() {
@@ -46,7 +46,7 @@ public class CreditsScreen extends Screen {
 
         soundManager.tick();
         this.ticksOpen++;
-        float f = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        float f = (this.creditsHeight + this.height + this.height + 24) / 0.5F;
         if (this.ticksOpen > f) {
             this.respawn();
         }
@@ -76,25 +76,25 @@ public class CreditsScreen extends Screen {
             Resource resource = null;
 
             try {
-                String string = "";
-                String string2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
+                String string = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 int i = 274;
                 resource = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt"));
                 InputStream inputStream = resource.asStream();
                 BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
                 Random random = new Random(8124371L);
 
-                while ((string = bufferedReader.readLine()) != null) {
-                    string = string.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                String string2;
+                while ((string2 = bufferedReader.readLine()) != null) {
+                    string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
 
-                    while (string.contains(string2)) {
-                        int j = string.indexOf(string2);
-                        String string3 = string.substring(0, j);
-                        String string4 = string.substring(j + string2.length());
-                        string = string3 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4;
+                    while (string2.contains(string)) {
+                        int j = string2.indexOf(string);
+                        String string3 = string2.substring(0, j);
+                        String string4 = string2.substring(j + string.length());
+                        string2 = string3 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4;
                     }
 
-                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string, i));
+                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string2, 274));
                     this.creditTextLines.add("");
                 }
 
@@ -107,10 +107,10 @@ public class CreditsScreen extends Screen {
                 inputStream = this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream();
                 bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
 
-                while ((string = bufferedReader.readLine()) != null) {
-                    string = string.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
-                    string = string.replaceAll("\t", "    ");
-                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string, i));
+                while ((string2 = bufferedReader.readLine()) != null) {
+                    string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                    string2 = string2.replaceAll("\t", "    ");
+                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string2, 274));
                     this.creditTextLines.add("");
                 }
 
@@ -130,11 +130,11 @@ public class CreditsScreen extends Screen {
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         int k = this.width;
-        float g = 0.0F - (this.ticksOpen + f) * 0.5F * this.speed;
-        float h = this.height - (this.ticksOpen + f) * 0.5F * this.speed;
+        float g = 0.0F - (this.ticksOpen + f) * 0.5F * 0.5F;
+        float h = this.height - (this.ticksOpen + f) * 0.5F * 0.5F;
         float l = 0.015625F;
         float m = (this.ticksOpen + f - 0.0F) * 0.02F;
-        float n = (this.creditsHeight + this.height + this.height + 24) / this.speed;
+        float n = (this.creditsHeight + this.height + this.height + 24) / 0.5F;
         float o = (n - 20.0F - (this.ticksOpen + f)) * 0.005F;
         if (o < m) {
             m = o;
@@ -146,10 +146,10 @@ public class CreditsScreen extends Screen {
 
         m *= m;
         m = m * 96.0F / 255.0F;
-        bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * l).color(m, m, m, 1.0F).nextVertex();
-        bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * l, g * l).color(m, m, m, 1.0F).nextVertex();
-        bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * l, h * l).color(m, m, m, 1.0F).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * l).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * 0.015625F).color(m, m, m, 1.0F).nextVertex();
         tesselator.end();
     }
 
@@ -159,9 +159,9 @@ public class CreditsScreen extends Screen {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         int k = 274;
-        int l = this.width / 2 - k / 2;
+        int l = this.width / 2 - 137;
         int m = this.height + 50;
-        float g = -(this.ticksOpen + f) * this.speed;
+        float g = -(this.ticksOpen + f) * 0.5F;
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, g, 0.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
@@ -181,7 +181,7 @@ public class CreditsScreen extends Screen {
             if (n + g + 12.0F + 8.0F > 0.0F && n + g < this.height) {
                 String string = this.creditTextLines.get(o);
                 if (string.startsWith("[C]")) {
-                    this.textRenderer.drawWithShadow(string.substring(3), l + (k - this.textRenderer.getWidth(string.substring(3))) / 2, n, 16777215);
+                    this.textRenderer.drawWithShadow(string.substring(3), l + (274 - this.textRenderer.getWidth(string.substring(3))) / 2, n, 16777215);
                 } else {
                     this.textRenderer.random.setSeed(o * 4238972211L + this.ticksOpen / 4);
                     this.textRenderer.drawWithShadow(string, l, n, 16777215);

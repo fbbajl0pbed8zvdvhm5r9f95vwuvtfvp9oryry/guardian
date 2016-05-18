@@ -95,7 +95,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
     private void placeLeaves(World world, BlockPos blockPos, int i) {
         int j = 2;
 
-        for (int k = -j; k <= 0; k++) {
+        for (int k = -2; k <= 0; k++) {
             this.placeLeavesRingStrict(world, blockPos.up(k), i + 1 - k);
         }
     }

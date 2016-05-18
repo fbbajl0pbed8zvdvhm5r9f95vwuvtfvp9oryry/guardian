@@ -33,8 +33,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings;
 
 public class TargetSelector {
     private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([\\w=,!-]*)\\])?$");
@@ -191,15 +191,15 @@ public class TargetSelector {
             string = string.substring(1);
         }
 
-        WorldSettings.GameMode gameMode;
+        GameMode gameMode;
         try {
             int i = Integer.parseInt(string);
-            gameMode = WorldSettings.GameMode.byIdOrDefault(i, WorldSettings.GameMode.NOT_SET);
+            gameMode = GameMode.byIdOrDefault(i, GameMode.NOT_SET);
         } catch (Throwable throwable) {
-            gameMode = WorldSettings.GameMode.byKeyOrDefault(string, WorldSettings.GameMode.NOT_SET);
+            gameMode = GameMode.byKeyOrDefault(string, GameMode.NOT_SET);
         }
 
-        final WorldSettings.GameMode gameMode2 = gameMode;
+        final GameMode gameMode2 = gameMode;
         list.add(new Predicate<Entity>() {
             public boolean apply(@Nullable Entity entity) {
                 if (!(entity instanceof ServerPlayerEntity)) {
@@ -207,7 +207,7 @@ public class TargetSelector {
                 }
 
                 ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
-                WorldSettings.GameMode gameModex = serverPlayerEntity.interactionManager.getGameMode();
+                GameMode gameModex = serverPlayerEntity.interactionManager.getGameMode();
                 return bl ? gameModex != gameMode2 : gameModex == gameMode2;
             }
         });

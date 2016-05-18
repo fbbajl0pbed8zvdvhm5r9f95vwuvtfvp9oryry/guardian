@@ -35,6 +35,7 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -51,7 +52,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private ServerProperties properties;
     private Eula eula;
     private boolean generateStructures;
-    private WorldSettings.GameMode defaultGameMode;
+    private GameMode defaultGameMode;
     private boolean hasGui;
 
     public DedicatedServer(
@@ -100,7 +101,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.9.4");
+        LOGGER.info("Starting minecraft server version 16w20a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -136,9 +137,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         this.generateStructures = this.properties.getBoolean("generate-structures", true);
-        int i = this.properties.getInt("gamemode", WorldSettings.GameMode.SURVIVAL.getId());
-        this.defaultGameMode = WorldSettings.getGameModeById(i);
-        LOGGER.info("Default game type: " + this.defaultGameMode);
+        int i = this.properties.getInt("gamemode", GameMode.SURVIVAL.getId());
+        this.defaultGameMode = WorldSettings.getGameMode(i);
+        LOGGER.info("Default game type: {}", new Object[]{this.defaultGameMode});
         InetAddress inetAddress = null;
         if (!this.getServerIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getServerIp());
@@ -150,7 +151,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         LOGGER.info("Generating keypair");
         this.setKeyPair(EncryptionUtils.generateKeyPair());
-        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().isEmpty() ? "*" : this.getServerIp()) + ":" + this.getServerPort());
+        LOGGER.info("Starting Minecraft server on {}:{}", this.getServerIp().isEmpty() ? "*" : this.getServerIp(), this.getServerPort());
 
         try {
             this.getConnection().bind(inetAddress, this.getServerPort());
@@ -216,11 +217,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         SkullBlockEntity.setPlayerCache(this.getGameProfileCache());
         SkullBlockEntity.setSessionService(this.getSessionService());
         GameProfileCache.setOnlineMode(this.isOnlineMode());
-        LOGGER.info("Preparing level \"" + this.getWorldSaveName() + "\"");
+        LOGGER.info("Preparing level \"{}\"", new Object[]{this.getWorldSaveName()});
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, string3);
         long o = System.nanoTime() - l;
         String string4 = String.format("%.3fs", o / 1.0E9);
-        LOGGER.info("Done (" + string4 + ")! For help, type \"help\" or \"?\"");
+        LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", new Object[]{string4});
         if (this.properties.getBoolean("enable-query", false)) {
             LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);
@@ -257,11 +258,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
 
         string = this.properties.getString("resource-pack-sha1", "");
-        if (!string.equals("") && !string.matches("^[a-f0-9]{40}$")) {
+        if (!"".equals(string) && !string.matches("^[a-f0-9]{40}$")) {
             LOGGER.warn("Invalid sha1 for ressource-pack-sha1");
         }
 
-        if (!this.properties.getString("resource-pack", "").equals("") && string.equals("")) {
+        if (!"".equals(this.properties.getString("resource-pack", "")) && "".equals(string)) {
             LOGGER.warn(
                 "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
             );
@@ -271,7 +272,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public void setDefaultGameMode(WorldSettings.GameMode gameMode) {
+    public void setDefaultGameMode(GameMode gameMode) {
         super.setDefaultGameMode(gameMode);
         this.defaultGameMode = gameMode;
     }
@@ -282,7 +283,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public WorldSettings.GameMode getDefaultGameMode() {
+    public GameMode getDefaultGameMode() {
         return this.defaultGameMode;
     }
 
@@ -306,7 +307,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         crashReport.getSystemDetails().add("Is Modded", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 String string = DedicatedServer.this.getServerModName();
-                return !string.equals("vanilla") ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
+                return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
             }
         });
         crashReport.getSystemDetails().add("Type", new CrashReportDetail<String>() {
@@ -431,7 +432,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public String publish(WorldSettings.GameMode gameMode, boolean bl) {
+    public String publish(GameMode gameMode, boolean bl) {
         return "";
     }
 

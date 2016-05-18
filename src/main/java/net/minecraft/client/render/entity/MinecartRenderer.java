@@ -40,8 +40,8 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
         Vec3d vec3d = minecartEntity.snapPositionToRail(m, n, o);
         float q = minecartEntity.lastPitch + (minecartEntity.pitch - minecartEntity.lastPitch) * h;
         if (vec3d != null) {
-            Vec3d vec3d2 = minecartEntity.snapPositionToRailWithOffset(m, n, o, p);
-            Vec3d vec3d3 = minecartEntity.snapPositionToRailWithOffset(m, n, o, -p);
+            Vec3d vec3d2 = minecartEntity.snapPositionToRailWithOffset(m, n, o, 0.3F);
+            Vec3d vec3d3 = minecartEntity.snapPositionToRailWithOffset(m, n, o, -0.3F);
             if (vec3d2 == null) {
                 vec3d2 = vec3d;
             }
@@ -85,7 +85,7 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
             GlStateManager.pushMatrix();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float u = 0.75F;
-            GlStateManager.scalef(u, u, u);
+            GlStateManager.scalef(0.75F, 0.75F, 0.75F);
             GlStateManager.translatef(-0.5F, (t - 8) / 16.0F, 0.5F);
             this.renderBlockInMinecart(minecartEntity, h, blockState);
             GlStateManager.popMatrix();

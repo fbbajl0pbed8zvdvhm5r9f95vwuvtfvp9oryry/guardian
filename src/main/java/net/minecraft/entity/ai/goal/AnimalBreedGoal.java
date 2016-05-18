@@ -13,7 +13,7 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
-    private AnimalEntity animal;
+    private final AnimalEntity animal;
     World world;
     private AnimalEntity mate;
     int breedTimer;

@@ -12,15 +12,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class HorseMenu extends InventoryMenu {
-    private Inventory inventory;
-    private HorseBaseEntity horse;
+    private final Inventory inventory;
+    private final HorseBaseEntity horse;
 
     public HorseMenu(Inventory inventory, Inventory inventory2, final HorseBaseEntity horseBaseEntity, PlayerEntity playerEntity) {
         this.inventory = inventory2;
         this.horse = horseBaseEntity;
         int i = 3;
         inventory2.onOpen(playerEntity);
-        int j = (i - 4) * 18;
+        int j = -18;
         this.addSlot(new InventorySlot(inventory2, 0, 8, 18) {
             @Override
             public boolean isItemAllowed(@Nullable ItemStack itemStack) {
@@ -40,7 +40,7 @@ public class HorseMenu extends InventoryMenu {
             }
         });
         if (horseBaseEntity.hasChest()) {
-            for (int k = 0; k < i; k++) {
+            for (int k = 0; k < 3; k++) {
                 for (int l = 0; l < 5; l++) {
                     this.addSlot(new InventorySlot(inventory2, 2 + l + k * 5, 80 + l * 18, 18 + k * 18));
                 }
@@ -49,12 +49,12 @@ public class HorseMenu extends InventoryMenu {
 
         for (int m = 0; m < 3; m++) {
             for (int n = 0; n < 9; n++) {
-                this.addSlot(new InventorySlot(inventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + j));
+                this.addSlot(new InventorySlot(inventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
             }
         }
 
         for (int o = 0; o < 9; o++) {
-            this.addSlot(new InventorySlot(inventory, o, 8 + o * 18, 160 + j));
+            this.addSlot(new InventorySlot(inventory, o, 8 + o * 18, 142));
         }
     }
 

@@ -9,8 +9,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class WheatSeedsItem extends Item {
-    private Block plantBlock;
-    private Block soilBlock;
+    private final Block plantBlock;
+    private final Block soilBlock;
 
     public WheatSeedsItem(Block block, Block block2) {
         this.plantBlock = block;

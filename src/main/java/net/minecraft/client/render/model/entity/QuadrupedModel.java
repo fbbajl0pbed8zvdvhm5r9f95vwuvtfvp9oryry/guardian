@@ -50,7 +50,7 @@ public class QuadrupedModel extends Model {
             this.head.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
             this.body.render(k);
             this.backRightLeg.render(k);

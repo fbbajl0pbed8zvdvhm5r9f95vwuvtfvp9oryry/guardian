@@ -141,7 +141,10 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
                 this.parent.setChanged();
                 final int o = this.parent.getAppliedPacks().get(0).m_1667313() ? 1 : 0;
                 int p = this.getFormat();
-                if (p != 2) {
+                if (p == 2) {
+                    this.parent.getSiblingPacks(this).remove(this);
+                    this.parent.getAppliedPacks().add(o, this);
+                } else {
                     String string = I18n.translate("resourcePack.incompatible.confirm.title");
                     String string2 = I18n.translate("resourcePack.incompatible.confirm." + (p > 2 ? "new" : "old"));
                     this.minecraft.openScreen(new ConfirmScreen(new ConfirmationListener() {
@@ -155,9 +158,6 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
                             }
                         }
                     }, string, string2, 0));
-                } else {
-                    this.parent.getSiblingPacks(this).remove(this);
-                    this.parent.getAppliedPacks().add(o, this);
                 }
 
                 return true;

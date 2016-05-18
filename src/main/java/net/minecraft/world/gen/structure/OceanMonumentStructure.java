@@ -94,7 +94,7 @@ public class OceanMonumentStructure extends StructureFeature {
     }
 
     public static class Start extends StructureStart {
-        private Set<ChunkPos> placedMonuments = Sets.newHashSet();
+        private final Set<ChunkPos> placedMonuments = Sets.newHashSet();
         private boolean initialized;
 
         public Start() {

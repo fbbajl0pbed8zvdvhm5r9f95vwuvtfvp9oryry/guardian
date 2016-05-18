@@ -168,10 +168,10 @@ public class ArmorStandEntity extends LivingEntity {
         super.writeCustomNbt(nbtCompound);
         NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < this.armor.length; i++) {
+        for (ItemStack itemStack : this.armor) {
             NbtCompound nbtCompound2 = new NbtCompound();
-            if (this.armor[i] != null) {
-                this.armor[i].writeNbt(nbtCompound2);
+            if (itemStack != null) {
+                itemStack.writeNbt(nbtCompound2);
             }
 
             nbtList.addElement(nbtCompound2);
@@ -180,10 +180,10 @@ public class ArmorStandEntity extends LivingEntity {
         nbtCompound.put("ArmorItems", nbtList);
         NbtList nbtList2 = new NbtList();
 
-        for (int j = 0; j < this.itemsInHands.length; j++) {
+        for (ItemStack itemStack2 : this.itemsInHands) {
             NbtCompound nbtCompound3 = new NbtCompound();
-            if (this.itemsInHands[j] != null) {
-                this.itemsInHands[j].writeNbt(nbtCompound3);
+            if (itemStack2 != null) {
+                itemStack2.writeNbt(nbtCompound3);
             }
 
             nbtList2.addElement(nbtCompound3);
@@ -198,7 +198,6 @@ public class ArmorStandEntity extends LivingEntity {
         nbtCompound.putBoolean("Small", this.isSmall());
         nbtCompound.putBoolean("ShowArms", this.isShowArms());
         nbtCompound.putInt("DisabledSlots", this.getDisabledSlots);
-        nbtCompound.putBoolean("NoGravity", this.isNoGravity());
         nbtCompound.putBoolean("NoBasePlate", this.isBasePlateVisible());
         if (this.isMarker()) {
             nbtCompound.putBoolean("Marker", this.isMarker());
@@ -230,7 +229,6 @@ public class ArmorStandEntity extends LivingEntity {
         this.setSmall(nbtCompound.getBoolean("Small"));
         this.setShowArms(nbtCompound.getBoolean("ShowArms"));
         this.getDisabledSlots = nbtCompound.getInt("DisabledSlots");
-        this.setNoGravity(nbtCompound.getBoolean("NoGravity"));
         this.setArmsVisible(nbtCompound.getBoolean("NoBasePlate"));
         this.setMarker(nbtCompound.getBoolean("Marker"));
         this.marker = !this.isMarker();
@@ -658,14 +656,6 @@ public class ArmorStandEntity extends LivingEntity {
 
     public boolean isSmall() {
         return (this.syncedData.get(SHARED_FLAGS) & 1) != 0;
-    }
-
-    private void setNoGravity(boolean bl) {
-        this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 2, bl));
-    }
-
-    public boolean isNoGravity() {
-        return (this.syncedData.get(SHARED_FLAGS) & 2) != 0;
     }
 
     private void setShowArms(boolean bl) {

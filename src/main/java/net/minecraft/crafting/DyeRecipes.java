@@ -35,6 +35,7 @@ public class DyeRecipes {
             new ItemStack(Items.DYE, 1, DyeColor.RED.getMetadata()), new ItemStack(Blocks.RED_FLOWER, 1, FlowerBlock.Type.POPPY.getId())
         );
         craftingManager.registerShapeless(new ItemStack(Items.DYE, 3, DyeColor.WHITE.getMetadata()), Items.BONE);
+        craftingManager.registerShapeless(new ItemStack(Items.DYE, 9, DyeColor.WHITE.getMetadata()), Blocks.BONE_BLOCK);
         craftingManager.registerShapeless(
             new ItemStack(Items.DYE, 2, DyeColor.PINK.getMetadata()),
             new ItemStack(Items.DYE, 1, DyeColor.RED.getMetadata()),

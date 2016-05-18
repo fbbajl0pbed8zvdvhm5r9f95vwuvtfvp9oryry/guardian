@@ -37,7 +37,7 @@ import org.lwjgl.input.Mouse;
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/creative_inventory/tabs.png");
-    private static SimpleInventory INVENTORY = new SimpleInventory("tmp", true, 45);
+    private static final SimpleInventory INVENTORY = new SimpleInventory("tmp", true, 45);
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
     private float scrollPosition;
     private boolean hasScrollBar;
@@ -600,7 +600,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         GlStateManager.disableLighting();
-        this.drawTexture(l, m, j, k, 28, n);
+        this.drawTexture(l, m, j, k, 28, 32);
         this.drawOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
         l += 6;

@@ -9,8 +9,8 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
-    private String title;
-    private Text reason;
+    private final String title;
+    private final Text reason;
     private List<String> textLines;
     private final Screen parent;
     private int textHeight;

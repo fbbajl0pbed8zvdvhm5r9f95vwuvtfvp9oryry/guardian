@@ -145,8 +145,8 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     protected void markDirty() {
-        for (int i = 0; i < this.dirtyListeners.length; i++) {
-            this.dirtyListeners[i].run();
+        for (Runnable runnable : this.dirtyListeners) {
+            runnable.run();
         }
     }
 

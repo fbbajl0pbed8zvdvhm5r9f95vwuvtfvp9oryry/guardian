@@ -6,7 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PlantFeature extends Feature {
-    private PlantBlock plant;
+    private final PlantBlock plant;
 
     public PlantFeature(PlantBlock plantBlock) {
         this.plant = plantBlock;

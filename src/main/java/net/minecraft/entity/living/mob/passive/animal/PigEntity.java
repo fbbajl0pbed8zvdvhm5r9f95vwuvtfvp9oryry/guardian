@@ -200,10 +200,12 @@ public class PigEntity extends AnimalEntity {
     public void moveRelative(float f, float g) {
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (this.hasPassengers() && this.canBeControlledByRider()) {
-            this.lastYaw = this.yaw = entity.yaw;
+            this.yaw = entity.yaw;
+            this.lastYaw = this.yaw;
             this.pitch = entity.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
-            this.headYaw = this.bodyYaw = this.yaw;
+            this.bodyYaw = this.yaw;
+            this.headYaw = this.yaw;
             this.stepHeight = 1.0F;
             this.flyingSpeed = this.getSpeed() * 0.1F;
             if (this.isLogicalSideForUpdatingMovement()) {

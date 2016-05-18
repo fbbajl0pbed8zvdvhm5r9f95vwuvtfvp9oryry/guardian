@@ -8,7 +8,7 @@ import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 
 @Environment(EnvType.CLIENT)
 public class DownloadingTerrainScreen extends Screen {
-    private ClientPlayNetworkHandler networkHandler;
+    private final ClientPlayNetworkHandler networkHandler;
     private int ticks;
 
     public DownloadingTerrainScreen(ClientPlayNetworkHandler clientPlayNetworkHandler) {

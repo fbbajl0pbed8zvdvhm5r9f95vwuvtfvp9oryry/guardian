@@ -8,7 +8,7 @@ public enum BlockMirror {
     FRONT_BACK("mirror_front_back");
 
     private final String key;
-    private static String[] KEYS = new String[values().length];
+    private static final String[] KEYS = new String[values().length];
 
     BlockMirror(String string) {
         this.key = string;

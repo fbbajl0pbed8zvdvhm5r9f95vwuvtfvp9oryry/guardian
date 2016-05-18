@@ -12,8 +12,8 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class HopperScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/hopper.png");
-    private Inventory playerInventory;
-    private Inventory inventory;
+    private final Inventory playerInventory;
+    private final Inventory inventory;
 
     public HopperScreen(PlayerInventory playerInventory, Inventory inventory) {
         super(new HopperMenu(playerInventory, inventory, Minecraft.getInstance().player));

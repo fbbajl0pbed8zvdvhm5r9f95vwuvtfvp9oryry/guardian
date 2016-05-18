@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
@@ -21,6 +23,12 @@ public class GravelBlock extends FallingBlock {
     @Override
     public MapColor getMapColor(BlockState blockState) {
         return MapColor.STONE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getParticleColor(BlockState blockState) {
+        return -8356741;
     }
 }
 

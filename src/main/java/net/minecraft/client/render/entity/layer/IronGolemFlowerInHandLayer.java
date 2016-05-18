@@ -29,7 +29,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer<IronGolemEn
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(-0.9375F, -0.625F, -0.9375F);
             float m = 0.5F;
-            GlStateManager.scalef(m, -m, m);
+            GlStateManager.scalef(0.5F, -0.5F, 0.5F);
             int n = ironGolemEntity.getLightLevel(h);
             int o = n % 65536;
             int p = n / 65536;

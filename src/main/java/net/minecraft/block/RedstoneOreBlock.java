@@ -119,27 +119,27 @@ public class RedstoneOreBlock extends Block {
             double f = blockPos.getY() + random.nextFloat();
             double g = blockPos.getZ() + random.nextFloat();
             if (i == 0 && !world.getBlockState(blockPos.up()).isSolidRender()) {
-                f = blockPos.getY() + d + 1.0;
+                f = blockPos.getY() + 0.0625 + 1.0;
             }
 
             if (i == 1 && !world.getBlockState(blockPos.down()).isSolidRender()) {
-                f = blockPos.getY() - d;
+                f = blockPos.getY() - 0.0625;
             }
 
             if (i == 2 && !world.getBlockState(blockPos.south()).isSolidRender()) {
-                g = blockPos.getZ() + d + 1.0;
+                g = blockPos.getZ() + 0.0625 + 1.0;
             }
 
             if (i == 3 && !world.getBlockState(blockPos.north()).isSolidRender()) {
-                g = blockPos.getZ() - d;
+                g = blockPos.getZ() - 0.0625;
             }
 
             if (i == 4 && !world.getBlockState(blockPos.east()).isSolidRender()) {
-                e = blockPos.getX() + d + 1.0;
+                e = blockPos.getX() + 0.0625 + 1.0;
             }
 
             if (i == 5 && !world.getBlockState(blockPos.west()).isSolidRender()) {
-                e = blockPos.getX() - d;
+                e = blockPos.getX() - 0.0625;
             }
 
             if (e < blockPos.getX() || e > blockPos.getX() + 1 || f < 0.0 || f > blockPos.getY() + 1 || g < blockPos.getZ() || g > blockPos.getZ() + 1) {

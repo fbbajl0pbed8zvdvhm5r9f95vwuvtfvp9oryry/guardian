@@ -238,7 +238,7 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
                 Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
             } catch (Throwable throwable) {
-                LOGGER.error("Invalid icon for world " + this.info.getSaveName(), throwable);
+                LOGGER.error("Invalid icon for world {}", this.info.getSaveName(), throwable);
                 this.iconFile = null;
                 return;
             }

@@ -8,7 +8,6 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
 public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -18,7 +17,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int y;
     private int z;
     private float volume;
-    private int pitch;
+    private float pitch;
 
     public SoundEventS2CPacket() {
     }
@@ -31,8 +30,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.y = (int)(e * 8.0);
         this.z = (int)(f * 8.0);
         this.volume = g;
-        this.pitch = (int)(h * 63.0F);
-        h = MathHelper.clamp(h, 0.0F, 255.0F);
+        this.pitch = h;
     }
 
     @Override
@@ -43,7 +41,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.y = packetByteBuf.readInt();
         this.z = packetByteBuf.readInt();
         this.volume = packetByteBuf.readFloat();
-        this.pitch = packetByteBuf.readUnsignedByte();
+        this.pitch = packetByteBuf.readFloat();
     }
 
     @Override
@@ -54,7 +52,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeInt(this.y);
         packetByteBuf.writeInt(this.z);
         packetByteBuf.writeFloat(this.volume);
-        packetByteBuf.writeByte(this.pitch);
+        packetByteBuf.writeFloat(this.pitch);
     }
 
     @Environment(EnvType.CLIENT)
@@ -89,7 +87,7 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Environment(EnvType.CLIENT)
     public float getPitch() {
-        return this.pitch / 63.0F;
+        return this.pitch;
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

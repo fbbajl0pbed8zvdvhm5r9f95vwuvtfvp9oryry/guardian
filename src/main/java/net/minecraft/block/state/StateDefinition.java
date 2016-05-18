@@ -130,7 +130,6 @@ public class StateDefinition {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Property<?> getProperty(String string) {
         return this.properties.get(string);
     }

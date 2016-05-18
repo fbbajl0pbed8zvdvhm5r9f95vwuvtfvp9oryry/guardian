@@ -175,15 +175,13 @@ public class Stitcher {
         }
 
         public int getWidth() {
-            return this.rotated
-                ? Stitcher.smallestFittingMinTexel((int)(this.height * this.size), this.mipLevel)
-                : Stitcher.smallestFittingMinTexel((int)(this.width * this.size), this.mipLevel);
+            int i = this.rotated ? this.height : this.width;
+            return Stitcher.smallestFittingMinTexel((int)(i * this.size), this.mipLevel);
         }
 
         public int getHeight() {
-            return this.rotated
-                ? Stitcher.smallestFittingMinTexel((int)(this.width * this.size), this.mipLevel)
-                : Stitcher.smallestFittingMinTexel((int)(this.height * this.size), this.mipLevel);
+            int i = this.rotated ? this.width : this.height;
+            return Stitcher.smallestFittingMinTexel((int)(i * this.size), this.mipLevel);
         }
 
         public void toggleRotated() {

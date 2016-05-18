@@ -19,8 +19,8 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
     private static final Identifier TRAPPED_CHEST_LOCATION = new Identifier("textures/entity/chest/trapped.png");
     private static final Identifier CHRISTMAS_CHEST_LOCATION = new Identifier("textures/entity/chest/christmas.png");
     private static final Identifier CHEST_LOCATION = new Identifier("textures/entity/chest/normal.png");
-    private ChestModel singleChestModel = new ChestModel();
-    private ChestModel doubleChestModel = new LargeChestModel();
+    private final ChestModel singleChestModel = new ChestModel();
+    private final ChestModel doubleChestModel = new LargeChestModel();
     private boolean isChristmas;
 
     public ChestRenderer() {
@@ -35,9 +35,7 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
         int j;
-        if (!chestBlockEntity.hasWorld()) {
-            j = 0;
-        } else {
+        if (chestBlockEntity.hasWorld()) {
             Block block = chestBlockEntity.getBlock();
             j = chestBlockEntity.getBlockMetadata();
             if (block instanceof ChestBlock && j == 0) {
@@ -47,6 +45,8 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
             }
 
             chestBlockEntity.updateShape();
+        } else {
+            j = 0;
         }
 
         if (chestBlockEntity.northNeighbor == null && chestBlockEntity.westNeighbor == null) {

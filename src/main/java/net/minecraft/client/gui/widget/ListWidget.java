@@ -161,19 +161,19 @@ public abstract class ListWidget {
             float g = 32.0F;
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex(this.minX, this.maxY, 0.0)
-                .texture(this.minX / g, (this.maxY + (int)this.scrollAmount) / g)
+                .texture(this.minX / 32.0F, (this.maxY + (int)this.scrollAmount) / 32.0F)
                 .color(32, 32, 32, 255)
                 .nextVertex();
             bufferBuilder.vertex(this.maxX, this.maxY, 0.0)
-                .texture(this.maxX / g, (this.maxY + (int)this.scrollAmount) / g)
+                .texture(this.maxX / 32.0F, (this.maxY + (int)this.scrollAmount) / 32.0F)
                 .color(32, 32, 32, 255)
                 .nextVertex();
             bufferBuilder.vertex(this.maxX, this.minY, 0.0)
-                .texture(this.maxX / g, (this.minY + (int)this.scrollAmount) / g)
+                .texture(this.maxX / 32.0F, (this.minY + (int)this.scrollAmount) / 32.0F)
                 .color(32, 32, 32, 255)
                 .nextVertex();
             bufferBuilder.vertex(this.minX, this.minY, 0.0)
-                .texture(this.minX / g, (this.minY + (int)this.scrollAmount) / g)
+                .texture(this.minX / 32.0F, (this.minY + (int)this.scrollAmount) / 32.0F)
                 .color(32, 32, 32, 255)
                 .nextVertex();
             tesselator.end();
@@ -185,7 +185,6 @@ public abstract class ListWidget {
 
             this.renderList(m, n, i, j);
             GlStateManager.disableDepthTest();
-            int o = 4;
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
             GlStateManager.enableBlend();
@@ -198,17 +197,18 @@ public abstract class ListWidget {
             GlStateManager.disableAlphaTest();
             GlStateManager.shadeModel(7425);
             GlStateManager.disableTexture();
+            int o = 4;
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex(this.minX, this.minY + o, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).nextVertex();
-            bufferBuilder.vertex(this.maxX, this.minY + o, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(this.minX, this.minY + 4, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(this.maxX, this.minY + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).nextVertex();
             bufferBuilder.vertex(this.maxX, this.minY, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).nextVertex();
             bufferBuilder.vertex(this.minX, this.minY, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).nextVertex();
             tesselator.end();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex(this.minX, this.maxY, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).nextVertex();
             bufferBuilder.vertex(this.maxX, this.maxY, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-            bufferBuilder.vertex(this.maxX, this.maxY - o, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).nextVertex();
-            bufferBuilder.vertex(this.minX, this.maxY - o, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(this.maxX, this.maxY - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(this.minX, this.maxY - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).nextVertex();
             tesselator.end();
             int p = this.getMaxScroll();
             if (p > 0) {

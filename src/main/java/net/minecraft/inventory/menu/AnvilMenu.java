@@ -25,16 +25,16 @@ import org.apache.logging.log4j.Logger;
 
 public class AnvilMenu extends InventoryMenu {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Inventory resultInventory = new ResultInventory();
-    private Inventory repairInventory = new SimpleInventory("Repair", true, 2) {
+    private final Inventory resultInventory = new ResultInventory();
+    private final Inventory repairInventory = new SimpleInventory("Repair", true, 2) {
         @Override
         public void markDirty() {
             super.markDirty();
             AnvilMenu.this.onContentsChanged(this);
         }
     };
-    private World world;
-    private BlockPos pos;
+    private final World world;
+    private final BlockPos pos;
     public int repairCost;
     private int minRepairItemCount;
     private String itemName;

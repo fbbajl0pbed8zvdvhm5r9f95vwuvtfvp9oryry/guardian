@@ -17,26 +17,26 @@ import org.lwjgl.util.vector.Quaternion;
 public class GlStateManager {
     private static final FloatBuffer MATRIX_BUFFER = BufferUtils.createFloatBuffer(16);
     private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(4);
-    private static GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
-    private static GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
-    private static GlStateManager.GlState[] LIGHT_STATES = new GlStateManager.GlState[8];
-    private static GlStateManager.ColorMaterial COLOR_MATERIAL;
-    private static GlStateManager.Blend BLEND;
-    private static GlStateManager.Depth DEPTH;
-    private static GlStateManager.Fog FOG;
-    private static GlStateManager.Cull CULL;
-    private static GlStateManager.PolygonOffset POLYGON_OFFSET;
-    private static GlStateManager.ColorLogicOp COLOR_LOGIC;
-    private static GlStateManager.TexGen TEX_GEN;
-    private static GlStateManager.Clear CLEAR;
-    private static GlStateManager.Stencil STENCIL;
-    private static GlStateManager.GlState NORMALIZE;
+    private static final GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
+    private static final GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
+    private static final GlStateManager.GlState[] LIGHT_STATES = new GlStateManager.GlState[8];
+    private static final GlStateManager.ColorMaterial COLOR_MATERIAL;
+    private static final GlStateManager.Blend BLEND;
+    private static final GlStateManager.Depth DEPTH;
+    private static final GlStateManager.Fog FOG;
+    private static final GlStateManager.Cull CULL;
+    private static final GlStateManager.PolygonOffset POLYGON_OFFSET;
+    private static final GlStateManager.ColorLogicOp COLOR_LOGIC;
+    private static final GlStateManager.TexGen TEX_GEN;
+    private static final GlStateManager.Clear CLEAR;
+    private static final GlStateManager.Stencil STENCIL;
+    private static final GlStateManager.GlState NORMALIZE;
     private static int texture;
-    private static GlStateManager.Texture[] TEXTURES;
+    private static final GlStateManager.Texture[] TEXTURES;
     private static int shadeModel;
-    private static GlStateManager.GlState RESCALE_NORMAL;
-    private static GlStateManager.ColorMask COLOR_MASK;
-    private static GlStateManager.Color COLOR;
+    private static final GlStateManager.GlState RESCALE_NORMAL;
+    private static final GlStateManager.ColorMask COLOR_MASK;
+    private static final GlStateManager.Color COLOR;
 
     public static void pushLightingAttributes() {
         GL11.glPushAttrib(8256);
@@ -577,7 +577,10 @@ public class GlStateManager {
     }
 
     public static void clearColor() {
-        COLOR.r = COLOR.g = COLOR.b = COLOR.a = -1.0F;
+        COLOR.r = -1.0F;
+        COLOR.g = -1.0F;
+        COLOR.b = -1.0F;
+        COLOR.a = -1.0F;
     }
 
     public static void normalPointer(int i, int j, ByteBuffer byteBuffer) {
@@ -700,7 +703,6 @@ public class GlStateManager {
         CLEAR = new GlStateManager.Clear();
         STENCIL = new GlStateManager.Stencil();
         NORMALIZE = new GlStateManager.GlState(2977);
-        texture = 0;
         TEXTURES = new GlStateManager.Texture[8];
 
         for (int j = 0; j < 8; j++) {
@@ -739,7 +741,6 @@ public class GlStateManager {
     static class Clear {
         public double depth = 1.0;
         public GlStateManager.Color color = new GlStateManager.Color(0.0F, 0.0F, 0.0F, 0.0F);
-        public int stencil = 0;
 
         private Clear() {
         }
@@ -753,6 +754,7 @@ public class GlStateManager {
         public float a = 1.0F;
 
         public Color() {
+            this(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         public Color(float f, float g, float h, float i) {
@@ -854,7 +856,7 @@ public class GlStateManager {
         public GlStateManager.GlState state = new GlStateManager.GlState(2912);
         public int mode = 2048;
         public float density = 1.0F;
-        public float start = 0.0F;
+        public float start;
         public float end = 1.0F;
 
         private Fog() {
@@ -877,7 +879,7 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class GlState {
         private final int cap;
-        private boolean enabled = false;
+        private boolean enabled;
 
         public GlState(int i) {
             this.cap = i;
@@ -933,8 +935,8 @@ public class GlStateManager {
     static class PolygonOffset {
         public GlStateManager.GlState fill = new GlStateManager.GlState(32823);
         public GlStateManager.GlState line = new GlStateManager.GlState(10754);
-        public float factor = 0.0F;
-        public float units = 0.0F;
+        public float factor;
+        public float units;
 
         private PolygonOffset() {
         }
@@ -1123,7 +1125,6 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class StencilFunc {
         public int func = 519;
-        public int ref = 0;
         public int mask = -1;
 
         private StencilFunc() {
@@ -1164,7 +1165,7 @@ public class GlStateManager {
     @Environment(EnvType.CLIENT)
     static class Texture {
         public GlStateManager.GlState state = new GlStateManager.GlState(3553);
-        public int texture = 0;
+        public int texture;
 
         private Texture() {
         }

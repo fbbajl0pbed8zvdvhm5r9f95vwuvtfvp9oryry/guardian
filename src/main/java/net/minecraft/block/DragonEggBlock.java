@@ -48,7 +48,7 @@ public class DragonEggBlock extends Block {
     private void tryFall(World world, BlockPos blockPos) {
         if (FallingBlock.canFallThrough(world.getBlockState(blockPos.down())) && blockPos.getY() >= 0) {
             int i = 32;
-            if (!FallingBlock.fallImmediately && world.isAreaLoaded(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
+            if (!FallingBlock.fallImmediately && world.isAreaLoaded(blockPos.add(-32, -32, -32), blockPos.add(32, 32, 32))) {
                 world.addEntity(new FallingBlockEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, this.defaultState()));
             } else {
                 world.removeBlock(blockPos);

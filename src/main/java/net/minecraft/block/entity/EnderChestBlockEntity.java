@@ -33,9 +33,9 @@ public class EnderChestBlockEntity extends BlockEntity implements Tickable {
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
             float g = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += f;
+                this.animationProgress += 0.1F;
             } else {
-                this.animationProgress -= f;
+                this.animationProgress -= 0.1F;
             }
 
             if (this.animationProgress > 1.0F) {
@@ -43,7 +43,7 @@ public class EnderChestBlockEntity extends BlockEntity implements Tickable {
             }
 
             float h = 0.5F;
-            if (this.animationProgress < h && g >= h) {
+            if (this.animationProgress < 0.5F && g >= 0.5F) {
                 double l = i + 0.5;
                 double m = k + 0.5;
                 this.world

@@ -11,8 +11,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerModel extends Model {
-    private ModelPart base;
-    private ModelPart lid;
+    private final ModelPart base;
+    private final ModelPart lid;
     public ModelPart head;
 
     public ShulkerModel() {

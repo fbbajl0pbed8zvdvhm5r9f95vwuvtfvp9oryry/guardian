@@ -84,7 +84,7 @@ public class BannerRecipes {
                 }
 
                 NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", true);
-                NbtList nbtList = null;
+                NbtList nbtList;
                 if (nbtCompound.contains("Patterns", 9)) {
                     nbtList = nbtCompound.getList("Patterns", 10);
                 } else {

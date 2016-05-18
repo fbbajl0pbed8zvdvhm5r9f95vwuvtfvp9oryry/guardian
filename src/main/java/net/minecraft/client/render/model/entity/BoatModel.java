@@ -15,7 +15,7 @@ public class BoatModel extends Model implements WaterEffect {
     public ModelPart[] parts = new ModelPart[5];
     public ModelPart[] paddles = new ModelPart[2];
     public ModelPart water;
-    private int f_6150040 = MemoryTracker.getLists(1);
+    private final int f_6150040 = MemoryTracker.getLists(1);
 
     public BoatModel() {
         this.parts[0] = new ModelPart(this, 0, 0).setTextureSize(128, 64);
@@ -28,16 +28,16 @@ public class BoatModel extends Model implements WaterEffect {
         int k = 20;
         int l = 4;
         int m = 28;
-        this.parts[0].addBox(-m / 2, -k / 2 + 1, -3.0F, m, k - 4, 3, 0.0F);
-        this.parts[0].setPos(0.0F, l - 1, 1.0F);
-        this.parts[1].addBox(-i / 2 + 3, -j - 1, -1.0F, k - 2, j, 2, 0.0F);
-        this.parts[1].setPos(-i / 2 + 1, l, 4.0F);
-        this.parts[2].addBox(-i / 2 + 8, -j - 1, -1.0F, k - 4, j, 2, 0.0F);
-        this.parts[2].setPos(i / 2 - 1, l, 0.0F);
-        this.parts[3].addBox(-i / 2 + 2, -j - 1, -1.0F, i - 4, j, 2, 0.0F);
-        this.parts[3].setPos(0.0F, l, -k / 2 + 1);
-        this.parts[4].addBox(-i / 2 + 2, -j - 1, -1.0F, i - 4, j, 2, 0.0F);
-        this.parts[4].setPos(0.0F, l, k / 2 - 1);
+        this.parts[0].addBox(-14.0F, -9.0F, -3.0F, 28, 16, 3, 0.0F);
+        this.parts[0].setPos(0.0F, 3.0F, 1.0F);
+        this.parts[1].addBox(-13.0F, -7.0F, -1.0F, 18, 6, 2, 0.0F);
+        this.parts[1].setPos(-15.0F, 4.0F, 4.0F);
+        this.parts[2].addBox(-8.0F, -7.0F, -1.0F, 16, 6, 2, 0.0F);
+        this.parts[2].setPos(15.0F, 4.0F, 0.0F);
+        this.parts[3].addBox(-14.0F, -7.0F, -1.0F, 28, 6, 2, 0.0F);
+        this.parts[3].setPos(0.0F, 4.0F, -9.0F);
+        this.parts[4].addBox(-14.0F, -7.0F, -1.0F, 28, 6, 2, 0.0F);
+        this.parts[4].setPos(0.0F, 4.0F, 9.0F);
         this.parts[0].rotationX = (float) (Math.PI / 2);
         this.parts[1].rotationY = (float) (Math.PI * 3.0 / 2.0);
         this.parts[2].rotationY = (float) (Math.PI / 2);
@@ -47,10 +47,11 @@ public class BoatModel extends Model implements WaterEffect {
         this.paddles[1] = this.makePaddle(false);
         this.paddles[1].setPos(3.0F, -5.0F, -9.0F);
         this.paddles[1].rotationY = (float) Math.PI;
-        this.paddles[0].rotationZ = this.paddles[1].rotationZ = (float) (Math.PI / 16);
+        this.paddles[0].rotationZ = (float) (Math.PI / 16);
+        this.paddles[1].rotationZ = (float) (Math.PI / 16);
         this.water = new ModelPart(this, 0, 0).setTextureSize(128, 64);
-        this.water.addBox(-m / 2, -k / 2 + 1, -3.0F, m, k - 4, 3, 0.0F);
-        this.water.setPos(0.0F, l - 7, 1.0F);
+        this.water.addBox(-14.0F, -9.0F, -3.0F, 28, 16, 3, 0.0F);
+        this.water.setPos(0.0F, -3.0F, 1.0F);
         this.water.rotationX = (float) (Math.PI / 2);
     }
 
@@ -86,14 +87,14 @@ public class BoatModel extends Model implements WaterEffect {
         int j = 7;
         int k = 6;
         float f = -5.0F;
-        modelPart.addBox(-1.0F, 0.0F, f, 2, 2, i - 2);
-        modelPart.addBox(bl ? -1.001F : 0.001F, -k / 2, i - j + f, 1, k, j);
+        modelPart.addBox(-1.0F, 0.0F, -5.0F, 2, 2, 18);
+        modelPart.addBox(bl ? -1.001F : 0.001F, -3.0F, 8.0F, 1, 6, 7);
         return modelPart;
     }
 
     void animatePaddle(BoatEntity boatEntity, int i, float f, float g) {
         float h = 40.0F;
-        float j = boatEntity.interpolatePaddlePhase(i, g) * h;
+        float j = boatEntity.interpolatePaddlePhase(i, g) * 40.0F;
         ModelPart modelPart = this.paddles[i];
         modelPart.rotationX = (float)MathHelper.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (MathHelper.sin(-j) + 1.0F) / 2.0F);
         modelPart.rotationY = (float)MathHelper.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (MathHelper.sin(-j + 1.0F) + 1.0F) / 2.0F);

@@ -159,9 +159,9 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static boolean parseBoolean(String string) throws CommandException {
-        if (string.equals("true") || string.equals("1")) {
+        if ("true".equals(string) || "1".equals(string)) {
             return true;
-        } else if (!string.equals("false") && !string.equals("0")) {
+        } else if (!"false".equals(string) && !"0".equals(string)) {
             throw new CommandException("commands.generic.boolean.invalid", string);
         } else {
             return false;

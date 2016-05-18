@@ -40,12 +40,9 @@ public class SnooperScreen extends Screen {
         this.description = list.toArray(new String[list.size()]);
         this.snooperKeys.clear();
         this.snooperValues.clear();
-        this.buttons
-            .add(
-                this.snooperToggleButton = new ButtonWidget(
-                    1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED)
-                )
-            );
+        this.snooperToggleButton = this.addButton(
+            new ButtonWidget(1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED))
+        );
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")));
         boolean bl = this.minecraft.getServer() != null && this.minecraft.getServer().getSnooper() != null;
 

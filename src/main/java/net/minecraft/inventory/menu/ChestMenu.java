@@ -7,8 +7,8 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class ChestMenu extends InventoryMenu {
-    private Inventory inventory;
-    private int rows;
+    private final Inventory inventory;
+    private final int rows;
 
     public ChestMenu(Inventory inventory, Inventory inventory2, PlayerEntity playerEntity) {
         this.inventory = inventory2;

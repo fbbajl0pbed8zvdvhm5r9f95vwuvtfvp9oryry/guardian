@@ -80,7 +80,10 @@ public class ItemEntity extends Entity {
             this.lastX = this.x;
             this.lastY = this.y;
             this.lastZ = this.z;
-            this.velocityY -= 0.04F;
+            if (!this.isNoGravity()) {
+                this.velocityY -= 0.04F;
+            }
+
             this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
@@ -353,7 +356,7 @@ public class ItemEntity extends Entity {
         ItemStack itemStack = this.getSyncedData().get(ITEM).orNull();
         if (itemStack == null) {
             if (this.world != null) {
-                LOGGER.error("Item entity " + this.getNetworkId() + " has no item?!");
+                LOGGER.error("Item entity {} has no item?!", new Object[]{this.getNetworkId()});
             }
 
             return new ItemStack(Blocks.STONE);

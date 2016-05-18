@@ -95,10 +95,10 @@ public class MapRenderer {
             );
             GlStateManager.disableAlphaTest();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(i + 0 + f, j + 128 - f, -0.01F).texture(0.0, 1.0).nextVertex();
-            bufferBuilder.vertex(i + 128 - f, j + 128 - f, -0.01F).texture(1.0, 1.0).nextVertex();
-            bufferBuilder.vertex(i + 128 - f, j + 0 + f, -0.01F).texture(1.0, 0.0).nextVertex();
-            bufferBuilder.vertex(i + 0 + f, j + 0 + f, -0.01F).texture(0.0, 0.0).nextVertex();
+            bufferBuilder.vertex(0.0, 128.0, -0.01F).texture(0.0, 1.0).nextVertex();
+            bufferBuilder.vertex(128.0, 128.0, -0.01F).texture(1.0, 1.0).nextVertex();
+            bufferBuilder.vertex(128.0, 0.0, -0.01F).texture(1.0, 0.0).nextVertex();
+            bufferBuilder.vertex(0.0, 0.0, -0.01F).texture(0.0, 0.0).nextVertex();
             tesselator.end();
             GlStateManager.enableAlphaTest();
             GlStateManager.disableBlend();
@@ -108,7 +108,7 @@ public class MapRenderer {
             for (MapDecoration mapDecoration : this.mapData.decorations.values()) {
                 if (!bl || mapDecoration.getType() == 1) {
                     GlStateManager.pushMatrix();
-                    GlStateManager.translatef(i + mapDecoration.getX() / 2.0F + 64.0F, j + mapDecoration.getY() / 2.0F + 64.0F, -0.02F);
+                    GlStateManager.translatef(0.0F + mapDecoration.getX() / 2.0F + 64.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F, -0.02F);
                     GlStateManager.rotatef(mapDecoration.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
                     GlStateManager.scalef(4.0F, 4.0F, 3.0F);
                     GlStateManager.translatef(-0.125F, 0.125F, 0.0F);

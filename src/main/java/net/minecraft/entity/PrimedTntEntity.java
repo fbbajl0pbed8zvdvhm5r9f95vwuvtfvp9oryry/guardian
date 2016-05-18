@@ -53,7 +53,10 @@ public class PrimedTntEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        this.velocityY -= 0.04F;
+        if (!this.isNoGravity()) {
+            this.velocityY -= 0.04F;
+        }
+
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         this.velocityX *= 0.98F;
         this.velocityY *= 0.98F;
@@ -78,7 +81,7 @@ public class PrimedTntEntity extends Entity {
 
     private void explode() {
         float f = 4.0F;
-        this.world.explode(this, this.x, this.y + this.height / 16.0F, this.z, f, true);
+        this.world.explode(this, this.x, this.y + this.height / 16.0F, this.z, 4.0F, true);
     }
 
     @Override

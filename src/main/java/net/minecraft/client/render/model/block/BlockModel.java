@@ -43,7 +43,7 @@ public class BlockModel {
     private final List<BlockElement> elements;
     private final boolean gui3d;
     private final boolean ambientOcclusion;
-    private ModelTransformations transformations;
+    private final ModelTransformations transformations;
     private final List<ItemOverride> overrides;
     public String name = "";
     @VisibleForTesting
@@ -138,7 +138,7 @@ public class BlockModel {
     private String getTexture(String string, BlockModel.TextureContext textureContext) {
         if (this.isTextureReference(string)) {
             if (this == textureContext.current) {
-                LOGGER.warn("Unable to resolve texture due to upward reference: " + string + " in " + this.name);
+                LOGGER.warn("Unable to resolve texture due to upward reference: {} in {}", string, this.name);
                 return "missingno";
             }
 

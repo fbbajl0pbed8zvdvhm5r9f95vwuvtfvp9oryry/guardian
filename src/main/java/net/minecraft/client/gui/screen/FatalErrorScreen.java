@@ -7,8 +7,8 @@ import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class FatalErrorScreen extends Screen {
-    private String title;
-    private String description;
+    private final String title;
+    private final String description;
 
     public FatalErrorScreen(String string, String string2) {
         this.title = string;

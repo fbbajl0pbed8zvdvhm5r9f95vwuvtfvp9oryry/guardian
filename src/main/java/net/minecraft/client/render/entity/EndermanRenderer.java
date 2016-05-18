@@ -13,8 +13,8 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class EndermanRenderer extends MobRenderer<EndermanEntity> {
     private static final Identifier ENDERMAN_LOCATION = new Identifier("textures/entity/enderman/enderman.png");
-    private EndermanModel model;
-    private Random random = new Random();
+    private final EndermanModel model;
+    private final Random random = new Random();
 
     public EndermanRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new EndermanModel(0.0F), 0.5F);
@@ -29,8 +29,8 @@ public class EndermanRenderer extends MobRenderer<EndermanEntity> {
         this.model.angry = endermanEntity.isAngry();
         if (endermanEntity.isAngry()) {
             double i = 0.02;
-            d += this.random.nextGaussian() * i;
-            f += this.random.nextGaussian() * i;
+            d += this.random.nextGaussian() * 0.02;
+            f += this.random.nextGaussian() * 0.02;
         }
 
         super.render(endermanEntity, d, e, f, g, h);

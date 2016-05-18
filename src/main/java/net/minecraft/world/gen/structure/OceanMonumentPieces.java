@@ -42,10 +42,10 @@ public class OceanMonumentPieces {
             this.replaceFiller(world, structureBox, 1, 8, 0, 14, 8, 14, BASE);
             int i = 7;
             BlockState blockState = BASE_LIGHT;
-            this.fillWithOutline(world, structureBox, 0, i, 0, 0, i, 15, blockState, blockState, false);
-            this.fillWithOutline(world, structureBox, 15, i, 0, 15, i, 15, blockState, blockState, false);
-            this.fillWithOutline(world, structureBox, 1, i, 0, 15, i, 0, blockState, blockState, false);
-            this.fillWithOutline(world, structureBox, 1, i, 15, 14, i, 15, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 0, 7, 0, 0, 7, 15, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 15, 7, 0, 15, 7, 15, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 1, 7, 0, 15, 7, 0, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 1, 7, 15, 14, 7, 15, blockState, blockState, false);
 
             for (int j = 1; j <= 6; j++) {
                 blockState = BASE_LIGHT;
@@ -721,7 +721,7 @@ public class OceanMonumentPieces {
     public static class OceanMonument extends OceanMonumentPieces.OceanMonumentPiece {
         private OceanMonumentPieces.PieceDefinition source;
         private OceanMonumentPieces.PieceDefinition core;
-        private List<OceanMonumentPieces.OceanMonumentPiece> children = Lists.newArrayList();
+        private final List<OceanMonumentPieces.OceanMonumentPiece> children = Lists.newArrayList();
 
         public OceanMonument() {
         }
@@ -789,7 +789,7 @@ public class OceanMonumentPieces {
             for (int i = 0; i < 5; i++) {
                 for (int j = 0; j < 4; j++) {
                     int k = 0;
-                    int l = getPieceIndex(i, k, j);
+                    int l = getPieceIndex(i, 0, j);
                     pieceDefinitions[l] = new OceanMonumentPieces.PieceDefinition(l);
                 }
             }
@@ -797,7 +797,7 @@ public class OceanMonumentPieces {
             for (int m = 0; m < 5; m++) {
                 for (int n = 0; n < 4; n++) {
                     int o = 1;
-                    int p = getPieceIndex(m, o, n);
+                    int p = getPieceIndex(m, 1, n);
                     pieceDefinitions[p] = new OceanMonumentPieces.PieceDefinition(p);
                 }
             }
@@ -805,7 +805,7 @@ public class OceanMonumentPieces {
             for (int q = 1; q < 4; q++) {
                 for (int r = 0; r < 2; r++) {
                     int s = 2;
-                    int t = getPieceIndex(q, s, r);
+                    int t = getPieceIndex(q, 2, r);
                     pieceDefinitions[t] = new OceanMonumentPieces.PieceDefinition(t);
                 }
             }
@@ -824,10 +824,10 @@ public class OceanMonumentPieces {
                                 if (ab >= 0 && ab < 5 && cb >= 0 && cb < 5 && bb >= 0 && bb < 3) {
                                     int db = getPieceIndex(ab, bb, cb);
                                     if (pieceDefinitions[db] != null) {
-                                        if (cb != v) {
-                                            pieceDefinitions[x].updateConnection(direction.getOpposite(), pieceDefinitions[db]);
-                                        } else {
+                                        if (cb == v) {
                                             pieceDefinitions[x].updateConnection(direction, pieceDefinitions[db]);
+                                        } else {
+                                            pieceDefinitions[x].updateConnection(direction.getOpposite(), pieceDefinitions[db]);
                                         }
                                     }
                                 }
@@ -837,12 +837,12 @@ public class OceanMonumentPieces {
                 }
             }
 
-            OceanMonumentPieces.PieceDefinition pieceDefinition;
-            pieceDefinitions[TOP_CONNECT_INDEX].updateConnection(Direction.UP, pieceDefinition = new OceanMonumentPieces.PieceDefinition(1003));
-            OceanMonumentPieces.PieceDefinition pieceDefinition2;
-            pieceDefinitions[LEFT_CONNECT_INDEX].updateConnection(Direction.SOUTH, pieceDefinition2 = new OceanMonumentPieces.PieceDefinition(1001));
-            OceanMonumentPieces.PieceDefinition pieceDefinition3;
-            pieceDefinitions[RIGHT_CONNECT_INDEX].updateConnection(Direction.SOUTH, pieceDefinition3 = new OceanMonumentPieces.PieceDefinition(1002));
+            OceanMonumentPieces.PieceDefinition pieceDefinition = new OceanMonumentPieces.PieceDefinition(1003);
+            OceanMonumentPieces.PieceDefinition pieceDefinition2 = new OceanMonumentPieces.PieceDefinition(1001);
+            OceanMonumentPieces.PieceDefinition pieceDefinition3 = new OceanMonumentPieces.PieceDefinition(1002);
+            pieceDefinitions[TOP_CONNECT_INDEX].updateConnection(Direction.UP, pieceDefinition);
+            pieceDefinitions[LEFT_CONNECT_INDEX].updateConnection(Direction.SOUTH, pieceDefinition2);
+            pieceDefinitions[RIGHT_CONNECT_INDEX].updateConnection(Direction.SOUTH, pieceDefinition3);
             pieceDefinition.claimed = true;
             pieceDefinition2.claimed = true;
             pieceDefinition3.claimed = true;
@@ -973,8 +973,8 @@ public class OceanMonumentPieces {
                 this.setBlockState(world, BASE_DECO, i + 12, 9, 12, structureBox);
                 this.setBlockState(world, BASE_DECO, i + 12, 9, 15, structureBox);
                 this.setBlockState(world, BASE_DECO, i + 12, 9, 18, structureBox);
-                int l = bl ? i + 19 : i + 5;
-                int m = bl ? i + 5 : i + 19;
+                int l = i + (bl ? 19 : 5);
+                int m = i + (bl ? 5 : 19);
 
                 for (int n = 20; n >= 5; n -= 3) {
                     this.setBlockState(world, BASE_DECO, l, 5, n, structureBox);
@@ -1850,9 +1850,9 @@ public class OceanMonumentPieces {
                 int m = 5;
 
                 for (int n = 0; n < 2; n++) {
-                    this.setBlockState(world, BASE_LIGHT, k, m + 1, l, structureBox);
-                    this.setBlockState(world, LIGHT_SOURCE, k, m, l, structureBox);
-                    this.setBlockState(world, BASE_LIGHT, k, m - 1, l, structureBox);
+                    this.setBlockState(world, BASE_LIGHT, k, 6, 20, structureBox);
+                    this.setBlockState(world, LIGHT_SOURCE, k, 5, 20, structureBox);
+                    this.setBlockState(world, BASE_LIGHT, k, 4, 20, structureBox);
                     k = 13;
                 }
 

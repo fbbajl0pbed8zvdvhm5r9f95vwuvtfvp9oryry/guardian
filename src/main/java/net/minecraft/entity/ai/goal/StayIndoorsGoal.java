@@ -8,7 +8,7 @@ import net.minecraft.world.village.Village;
 import net.minecraft.world.village.VillageDoor;
 
 public class StayIndoorsGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     private VillageDoor door;
     private int x = -1;
     private int y = -1;

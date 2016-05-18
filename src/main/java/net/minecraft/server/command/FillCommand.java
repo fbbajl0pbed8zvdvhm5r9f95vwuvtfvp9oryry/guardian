@@ -94,14 +94,14 @@ public class FillCommand extends AbstractCommand {
                     for (int o = blockPos3.getX(); o <= blockPos4.getX(); o++) {
                         BlockPos blockPos5 = new BlockPos(o, n, m);
                         if (strings.length >= 9) {
-                            if (!strings[8].equals("outline") && !strings[8].equals("hollow")) {
-                                if (strings[8].equals("destroy")) {
+                            if (!"outline".equals(strings[8]) && !"hollow".equals(strings[8])) {
+                                if ("destroy".equals(strings[8])) {
                                     world.breakBlock(blockPos5, true);
-                                } else if (strings[8].equals("keep")) {
+                                } else if ("keep".equals(strings[8])) {
                                     if (!world.isAir(blockPos5)) {
                                         continue;
                                     }
-                                } else if (strings[8].equals("replace") && !block.hasBlockEntity()) {
+                                } else if ("replace".equals(strings[8]) && !block.hasBlockEntity()) {
                                     if (strings.length > 9) {
                                         Block block2 = AbstractCommand.parseBlock(commandSource, strings[9]);
                                         if (world.getBlockState(blockPos5).getBlock() != block2) {
@@ -123,7 +123,7 @@ public class FillCommand extends AbstractCommand {
                                 && n != blockPos4.getY()
                                 && m != blockPos3.getZ()
                                 && m != blockPos4.getZ()) {
-                                if (strings[8].equals("hollow")) {
+                                if ("hollow".equals(strings[8])) {
                                     world.setBlockState(blockPos5, Blocks.AIR.defaultState(), 2);
                                     list.add(blockPos5);
                                 }

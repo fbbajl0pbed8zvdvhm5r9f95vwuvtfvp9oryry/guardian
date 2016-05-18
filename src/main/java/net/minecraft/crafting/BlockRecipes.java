@@ -81,6 +81,7 @@ public class BlockRecipes {
         craftingManager.registerShaped(new ItemStack(Blocks.REDSTONE_LAMP, 1), " R ", "RGR", " R ", 'R', Items.REDSTONE, 'G', Blocks.GLOWSTONE);
         craftingManager.registerShaped(new ItemStack(Blocks.BEACON, 1), "GGG", "GSG", "OOO", 'G', Blocks.GLASS, 'S', Items.NETHER_STAR, 'O', Blocks.OBSIDIAN);
         craftingManager.registerShaped(new ItemStack(Blocks.NETHER_BRICKS, 1), "NN", "NN", 'N', Items.NETHERBRICK);
+        craftingManager.registerShaped(new ItemStack(Blocks.RED_NETHER_BRICK, 1), "NW", "WN", 'N', Items.NETHERBRICK, 'W', Items.NETHER_WART);
         craftingManager.registerShaped(
             new ItemStack(Blocks.STONE, 2, StoneBlock.Variant.DIORITE.getId()), "CQ", "QC", 'C', Blocks.COBBLESTONE, 'Q', Items.QUARTZ
         );
@@ -142,7 +143,8 @@ public class BlockRecipes {
         craftingManager.registerShaped(new ItemStack(Blocks.PURPUR_BLOCK, 4, 0), "FF", "FF", 'F', Items.CHORUS_FRUIT_POPPED);
         craftingManager.registerShaped(new ItemStack(Blocks.PURPUR_STAIRS, 4, 0), "#  ", "## ", "###", '#', Blocks.PURPUR_BLOCK);
         craftingManager.registerShaped(new ItemStack(Blocks.PURPUR_PILLAR, 1, 0), "#", "#", '#', Blocks.PURPUR_SLAB);
-        craftingManager.registerShaped(new ItemStack(Blocks.END_BRICKS, 4, 0), "##", "##", '#', Blocks.END_STONE);
+        craftingManager.registerShaped(new ItemStack(Blocks.MAGMA, 1, 0), "##", "##", '#', Items.MAGMA_CREAM);
+        craftingManager.registerShaped(new ItemStack(Blocks.NETHER_WART_BLOCK, 1, 0), "###", "###", "###", '#', Items.NETHER_WART);
     }
 }
 

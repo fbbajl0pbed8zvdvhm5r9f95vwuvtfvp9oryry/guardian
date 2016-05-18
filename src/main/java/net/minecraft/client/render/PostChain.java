@@ -29,9 +29,9 @@ import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PostChain {
-    private RenderTarget screenTarget;
-    private ResourceManager resourceManager;
-    private String name;
+    private final RenderTarget screenTarget;
+    private final ResourceManager resourceManager;
+    private final String name;
     private final List<PostPass> passes = Lists.newArrayList();
     private final Map<String, RenderTarget> customRenderTargets = Maps.newHashMap();
     private final List<RenderTarget> fullSizedTargets = Lists.newArrayList();

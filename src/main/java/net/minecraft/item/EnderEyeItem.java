@@ -61,7 +61,6 @@ public class EnderEyeItem extends Item {
             world.addParticle(ParticleType.SMOKE_NORMAL, d, e, j, 0.0, 0.0, 0.0);
         }
 
-        Direction direction2 = blockState.get(EndPortalFrameBlock.FACING);
         BlockPattern.Match match = EndPortalFrameBlock.getPortalPattern().find(world, blockPos);
         if (match != null) {
             BlockPos blockPos2 = match.getTopLeftFront().add(-3, 0, -3);

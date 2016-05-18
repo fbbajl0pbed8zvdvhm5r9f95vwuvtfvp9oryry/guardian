@@ -15,8 +15,8 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BlockModels {
-    private Map<Block, BlockModelProvider> providers = Maps.newIdentityHashMap();
-    private Set<Block> custom = Sets.newIdentityHashSet();
+    private final Map<Block, BlockModelProvider> providers = Maps.newIdentityHashMap();
+    private final Set<Block> custom = Sets.newIdentityHashSet();
 
     public void register(Block block, BlockModelProvider blockModelProvider) {
         this.providers.put(block, blockModelProvider);

@@ -17,7 +17,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
         .defaultState()
         .set(LeavesBlock.VARIANT, PlanksBlock.Variant.BIRCH)
         .set(LeavesBlock.CHECK_DECAY, false);
-    private boolean tall;
+    private final boolean tall;
 
     public BirchTreeFeature(boolean bl, boolean bl2) {
         super(bl);

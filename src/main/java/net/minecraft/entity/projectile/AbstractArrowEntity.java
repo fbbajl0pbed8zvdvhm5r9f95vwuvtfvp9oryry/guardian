@@ -119,8 +119,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this.velocityY = e;
         this.velocityZ = f;
         float j = MathHelper.sqrt(d * d + f * f);
-        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
         this.inBlockTicks = 0;
     }
 
@@ -129,8 +131,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         super.tick();
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+            this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
         }
 
         BlockPos blockPos = new BlockPos(this.blockX, this.blockY, this.blockZ);
@@ -240,9 +244,9 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     this.world
                         .addParticle(
                             ParticleType.WATER_BUBBLE,
-                            this.x - this.velocityX * m,
-                            this.y - this.velocityY * m,
-                            this.z - this.velocityZ * m,
+                            this.x - this.velocityX * 0.25,
+                            this.y - this.velocityY * 0.25,
+                            this.z - this.velocityZ * 0.25,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
@@ -259,7 +263,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.velocityX *= h;
             this.velocityY *= h;
             this.velocityZ *= h;
-            this.velocityY -= k;
+            if (!this.isNoGravity()) {
+                this.velocityY -= 0.05F;
+            }
+
             this.setPosition(this.x, this.y, this.z);
             this.checkBlockCollisions();
         }
@@ -280,8 +287,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
             this.lastPitch = this.pitch;
             this.lastYaw = this.yaw;
             this.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);

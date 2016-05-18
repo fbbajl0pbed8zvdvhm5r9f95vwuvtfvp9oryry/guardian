@@ -5,7 +5,7 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 
 public class FollowGolemGoal extends Goal {
-    private VillagerEntity villager;
+    private final VillagerEntity villager;
     private IronGolemEntity golem;
     private int golemLookingTicks;
     private boolean isFollowingGolem;

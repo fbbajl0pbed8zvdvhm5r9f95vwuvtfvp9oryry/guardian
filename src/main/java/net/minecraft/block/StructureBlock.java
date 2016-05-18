@@ -44,17 +44,25 @@ public class StructureBlock extends BlockWithBlockEntity {
         float g,
         float h
     ) {
-        return false;
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        return blockEntity instanceof StructureBlockEntity ? ((StructureBlockEntity)blockEntity).use(playerEntity) : false;
     }
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        if (!world.isClient) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof StructureBlockEntity) {
+                StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity;
+                structureBlockEntity.setAuthor(livingEntity);
+            }
+        }
     }
 
     @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return null;
+        return super.getPickItem(world, blockPos, blockState);
     }
 
     @Override
@@ -85,6 +93,38 @@ public class StructureBlock extends BlockWithBlockEntity {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, MODE);
+    }
+
+    @Override
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+        if (!world.isClient) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof StructureBlockEntity) {
+                StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity;
+                boolean bl = world.hasNeighborSignal(blockPos);
+                boolean bl2 = structureBlockEntity.isPowered();
+                if (bl && !bl2) {
+                    structureBlockEntity.setPowered(true);
+                    this.activate(structureBlockEntity);
+                } else if (!bl && bl2) {
+                    structureBlockEntity.setPowered(false);
+                }
+            }
+        }
+    }
+
+    private void activate(StructureBlockEntity structureBlockEntity) {
+        switch (structureBlockEntity.getMode()) {
+            case SAVE:
+                structureBlockEntity.saveStructure(false);
+                break;
+            case LOAD:
+                structureBlockEntity.loadStructure(false);
+                break;
+            case CORNER:
+                structureBlockEntity.unloadStructure();
+            case DATA:
+        }
     }
 }
 

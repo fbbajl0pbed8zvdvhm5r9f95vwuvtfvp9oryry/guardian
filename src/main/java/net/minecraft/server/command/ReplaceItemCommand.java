@@ -50,10 +50,10 @@ public class ReplaceItemCommand extends AbstractCommand {
         }
 
         boolean bl;
-        if (strings[0].equals("entity")) {
+        if ("entity".equals(strings[0])) {
             bl = false;
         } else {
-            if (!strings[0].equals("block")) {
+            if (!"block".equals(strings[0])) {
                 throw new IncorrectUsageException("commands.replaceitem.usage");
             }
 
@@ -151,12 +151,12 @@ public class ReplaceItemCommand extends AbstractCommand {
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "entity", "block");
-        } else if (strings.length == 2 && strings[0].equals("entity")) {
+        } else if (strings.length == 2 && "entity".equals(strings[0])) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
-        } else if (strings.length >= 2 && strings.length <= 4 && strings[0].equals("block")) {
+        } else if (strings.length >= 2 && strings.length <= 4 && "block".equals(strings[0])) {
             return suggestCoordinate(strings, 1, blockPos);
-        } else if ((strings.length != 3 || !strings[0].equals("entity")) && (strings.length != 5 || !strings[0].equals("block"))) {
-            return (strings.length != 4 || !strings[0].equals("entity")) && (strings.length != 6 || !strings[0].equals("block"))
+        } else if ((strings.length != 3 || !"entity".equals(strings[0])) && (strings.length != 5 || !"block".equals(strings[0]))) {
+            return (strings.length != 4 || !"entity".equals(strings[0])) && (strings.length != 6 || !"block".equals(strings[0]))
                 ? Collections.emptyList()
                 : suggestMatching(strings, Item.REGISTRY.keySet());
         } else {
@@ -166,7 +166,7 @@ public class ReplaceItemCommand extends AbstractCommand {
 
     @Override
     public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return strings.length > 0 && strings[0].equals("entity") && i == 1;
+        return strings.length > 0 && "entity".equals(strings[0]) && i == 1;
     }
 
     static {

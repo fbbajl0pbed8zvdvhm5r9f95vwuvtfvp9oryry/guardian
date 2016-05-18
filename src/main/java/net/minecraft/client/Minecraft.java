@@ -1,12 +1,12 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
+import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
@@ -27,7 +27,6 @@ import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
@@ -205,22 +204,24 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
     private final DataFixerUpper dfu = DataFixes.createDataFixerUpper();
+    @Nullable
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen;
-    private boolean logGlErrors = true;
+    private final boolean logGlErrors = true;
     private boolean crashed;
     private CrashReport crashReport;
     public int width;
     public int height;
-    private boolean connectedToRealms = false;
-    private TickTimer timer = new TickTimer(20.0F);
-    private Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
+    private boolean connectedToRealms;
+    private final TickTimer timer = new TickTimer(20.0F);
+    private final Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
     public ClientWorld world;
     public WorldRenderer worldRenderer;
     private EntityRenderDispatcher entityRenderDispatcher;
     private ItemRenderer itemRenderer;
     private ItemInHandRenderer itemInHandRenderer;
     public LocalClientPlayerEntity player;
+    @Nullable
     private Entity camera;
     public Entity targetEntity;
     public ParticleManager particleManager;
@@ -234,8 +235,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public GameRenderer gameRenderer;
     public DebugRenderer debugRenderer;
     private int attackCooldown;
-    private int initWidth;
-    private int initHeight;
+    private final int initWidth;
+    private final int initHeight;
+    @Nullable
     private IntegratedServer server;
     public ToastGui toast;
     public GameGui gui;
@@ -260,6 +262,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     long lastNanoTime = System.nanoTime();
     private final boolean is64Bit;
     private final boolean demo;
+    @Nullable
     private Connection connection;
     private boolean isIntegratedServerRunning;
     public final Profiler profiler = new Profiler();
@@ -280,18 +283,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
     private final Queue<FutureTask<?>> tasks = Queues.newArrayDeque();
-    private long f_8895172 = 0L;
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
-    public boolean f_1395113 = false;
-    public boolean f_0060232 = false;
-    public boolean f_8370368 = false;
     public boolean smartCull = true;
-    long timeAtLastSecond = getTime();
-    int fpsCounter;
+    private long timeAtLastSecond = getTime();
+    private int fpsCounter;
     private boolean pendingDebugCrash;
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
@@ -309,8 +308,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.proxy = runArgs.user.proxy == null ? Proxy.NO_PROXY : runArgs.user.proxy;
         this.sessionService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
         this.session = runArgs.user.session;
-        LOGGER.info("Setting user: " + this.session.getUsername());
-        LOGGER.debug("(Session ID is " + this.session.getSessionId() + ")");
+        LOGGER.info("Setting user: {}", new Object[]{this.session.getUsername()});
+        LOGGER.debug("(Session ID is {})", new Object[]{this.session.getSessionId()});
         this.demo = runArgs.game.demo;
         this.width = runArgs.display.width > 0 ? runArgs.display.width : 1;
         this.height = runArgs.display.height > 0 ? runArgs.display.height : 1;
@@ -375,7 +374,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    private void init() throws LWJGLException, IOException {
+    private void init() throws LWJGLException {
         this.options = new GameOptions(this, this.gameDir);
         this.defaultResourcePacks.add(this.defaultResourcePack);
         this.initTimerHackThread();
@@ -384,7 +383,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.height = this.options.overrideHeight;
         }
 
-        LOGGER.info("LWJGL Version: " + Sys.getVersion());
+        LOGGER.info("LWJGL Version: {}", new Object[]{Sys.getVersion()});
         this.initIcon();
         this.initDisplayMode();
         this.initDisplay();
@@ -504,7 +503,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.9.4");
+        Display.setTitle("Minecraft 16w20a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -703,7 +702,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.height = displayMode.getHeight();
     }
 
-    private void renderLoadingScreen(TextureManager textureManager) throws LWJGLException {
+    private void renderLoadingScreen(TextureManager textureManager) {
         Window window = new Window(this);
         int i = window.getScale();
         RenderTarget renderTarget = new RenderTarget(window.getWidth() * i, window.getHeight() * i, true);
@@ -725,7 +724,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.logoLocation = textureManager.register("logo", new DynamicTexture(ImageIO.read(inputStream)));
             textureManager.bind(this.logoLocation);
         } catch (IOException iOException) {
-            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_LOCATION, iOException);
+            LOGGER.error("Unable to load logo: {}", MOJANG_LOGO_LOCATION, iOException);
         } finally {
             IOUtils.closeQuietly(inputStream);
         }
@@ -741,7 +740,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         int j = 256;
         int k = 256;
-        this.draw((window.getWidth() - j) / 2, (window.getHeight() - k) / 2, 0, 0, j, k, 255, 255, 255, 255);
+        this.draw((window.getWidth() - 256) / 2, (window.getHeight() - 256) / 2, 0, 0, 256, 256, 255, 255, 255, 255);
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         renderTarget.unbindWrite();
@@ -752,14 +751,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public void draw(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
-        float f = 0.00390625F;
-        float g = 0.00390625F;
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(i, j + n, 0.0).texture(k * f, (l + n) * g).color(o, p, q, r).nextVertex();
-        bufferBuilder.vertex(i + m, j + n, 0.0).texture((k + m) * f, (l + n) * g).color(o, p, q, r).nextVertex();
-        bufferBuilder.vertex(i + m, j, 0.0).texture((k + m) * f, l * g).color(o, p, q, r).nextVertex();
-        bufferBuilder.vertex(i, j, 0.0).texture(k * f, l * g).color(o, p, q, r).nextVertex();
+        float f = 0.00390625F;
+        float g = 0.00390625F;
+        bufferBuilder.vertex(i, j + n, 0.0).texture(k * 0.00390625F, (l + n) * 0.00390625F).color(o, p, q, r).nextVertex();
+        bufferBuilder.vertex(i + m, j + n, 0.0).texture((k + m) * 0.00390625F, (l + n) * 0.00390625F).color(o, p, q, r).nextVertex();
+        bufferBuilder.vertex(i + m, j, 0.0).texture((k + m) * 0.00390625F, l * 0.00390625F).color(o, p, q, r).nextVertex();
+        bufferBuilder.vertex(i, j, 0.0).texture(k * 0.00390625F, l * 0.00390625F).color(o, p, q, r).nextVertex();
         Tesselator.getInstance().end();
     }
 
@@ -806,14 +805,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     private void logGlError(String string) {
-        if (this.logGlErrors) {
-            int i = GlStateManager.getError();
-            if (i != 0) {
-                String string2 = GLU.gluErrorString(i);
-                LOGGER.error("########## GL ERROR ##########");
-                LOGGER.error("@ " + string);
-                LOGGER.error(i + ": " + string2);
-            }
+        int i = GlStateManager.getError();
+        if (i != 0) {
+            String string2 = GLU.gluErrorString(i);
+            LOGGER.error("########## GL ERROR ##########");
+            LOGGER.error("@ {}", new Object[]{string});
+            LOGGER.error("{}: {}", i, string2);
         }
     }
 
@@ -924,7 +921,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 "%d fps (%d chunk update%s) T: %s%s%s%s%s",
                 currentFps,
                 RenderChunk.updateCounter,
-                RenderChunk.updateCounter != 1 ? "s" : "",
+                RenderChunk.updateCounter == 1 ? "" : "s",
                 this.options.fpsLimit == GameOptions.Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.fpsLimit,
                 this.options.vsync ? " vsync" : "",
                 this.options.fancyGraphics ? "" : " fast",
@@ -1006,12 +1003,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             Profiler.Result result = list.remove(0);
             if (i == 0) {
                 if (!result.location.isEmpty()) {
-                    int j = this.openProfilerSection.lastIndexOf(".");
+                    int j = this.openProfilerSection.lastIndexOf(46);
                     if (j >= 0) {
                         this.openProfilerSection = this.openProfilerSection.substring(0, j);
                     }
                 }
-            } else if (--i < list.size() && !list.get(i).location.equals("unspecified")) {
+            } else if (--i < list.size() && !"unspecified".equals(list.get(i).location)) {
                 if (!this.openProfilerSection.isEmpty()) {
                     this.openProfilerSection = this.openProfilerSection + ".";
                 }
@@ -1038,14 +1035,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             int i = 160;
-            int j = this.width - i - 10;
-            int k = this.height - i * 2;
+            int j = this.width - 160 - 10;
+            int k = this.height - 320;
             GlStateManager.enableBlend();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-            bufferBuilder.vertex(j - i * 1.1F, k - i * 0.6F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
-            bufferBuilder.vertex(j - i * 1.1F, k + i * 2, 0.0).color(200, 0, 0, 0).nextVertex();
-            bufferBuilder.vertex(j + i * 1.1F, k + i * 2, 0.0).color(200, 0, 0, 0).nextVertex();
-            bufferBuilder.vertex(j + i * 1.1F, k - i * 0.6F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j - 176.0F, k - 96.0F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j - 176.0F, k + 320, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j + 176.0F, k + 320, 0.0).color(200, 0, 0, 0).nextVertex();
+            bufferBuilder.vertex(j + 176.0F, k - 96.0F - 16.0F, 0.0).color(200, 0, 0, 0).nextVertex();
             tesselator.end();
             GlStateManager.disableBlend();
             double d = 0.0;
@@ -1062,8 +1059,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                 for (int s = n; s >= 0; s--) {
                     float f = (float)((d + result2.percentageOfParent * s / n) * (float) (Math.PI * 2) / 100.0);
-                    float g = MathHelper.sin(f) * i;
-                    float h = MathHelper.cos(f) * i * 0.5F;
+                    float g = MathHelper.sin(f) * 160.0F;
+                    float h = MathHelper.cos(f) * 160.0F * 0.5F;
                     bufferBuilder.vertex(j + g, k - h, 0.0).color(p, q, r, 255).nextVertex();
                 }
 
@@ -1072,8 +1069,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                 for (int t = n; t >= 0; t--) {
                     float u = (float)((d + result2.percentageOfParent * t / n) * (float) (Math.PI * 2) / 100.0);
-                    float v = MathHelper.sin(u) * i;
-                    float w = MathHelper.cos(u) * i * 0.5F;
+                    float v = MathHelper.sin(u) * 160.0F;
+                    float w = MathHelper.cos(u) * 160.0F * 0.5F;
                     bufferBuilder.vertex(j + v, k - w, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
                     bufferBuilder.vertex(j + v, k - w + 10.0F, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
                 }
@@ -1085,46 +1082,36 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             GlStateManager.enableTexture();
             String string = "";
-            if (!result.location.equals("unspecified")) {
+            if (!"unspecified".equals(result.location)) {
                 string = string + "[0] ";
             }
 
             if (result.location.isEmpty()) {
                 string = string + "ROOT ";
             } else {
-                string = string + result.location + " ";
+                string = string + result.location + ' ';
             }
 
             int x = 16777215;
-            this.textRenderer.drawWithShadow(string, j - i, k - i / 2 - 16, x);
-            this.textRenderer
-                .drawWithShadow(string = decimalFormat.format(result.percentageOfTotal) + "%", j + i - this.textRenderer.getWidth(string), k - i / 2 - 16, x);
+            this.textRenderer.drawWithShadow(string, j - 160, k - 80 - 16, 16777215);
+            string = decimalFormat.format(result.percentageOfTotal) + "%";
+            this.textRenderer.drawWithShadow(string, j + 160 - this.textRenderer.getWidth(string), k - 80 - 16, 16777215);
 
             for (int y = 0; y < list.size(); y++) {
                 Profiler.Result result3 = list.get(y);
-                String string2 = "";
-                if (result3.location.equals("unspecified")) {
-                    string2 = string2 + "[?] ";
+                StringBuilder stringBuilder = new StringBuilder();
+                if ("unspecified".equals(result3.location)) {
+                    stringBuilder.append("[?] ");
                 } else {
-                    string2 = string2 + "[" + (y + 1) + "] ";
+                    stringBuilder.append("[").append(y + 1).append("] ");
                 }
 
-                string2 = string2 + result3.location;
-                this.textRenderer.drawWithShadow(string2, j - i, k + i / 2 + y * 8 + 20, result3.getColor());
-                this.textRenderer
-                    .drawWithShadow(
-                        string2 = decimalFormat.format(result3.percentageOfParent) + "%",
-                        j + i - 50 - this.textRenderer.getWidth(string2),
-                        k + i / 2 + y * 8 + 20,
-                        result3.getColor()
-                    );
-                this.textRenderer
-                    .drawWithShadow(
-                        string2 = decimalFormat.format(result3.percentageOfTotal) + "%",
-                        j + i - this.textRenderer.getWidth(string2),
-                        k + i / 2 + y * 8 + 20,
-                        result3.getColor()
-                    );
+                String string2 = stringBuilder.append(result3.location).toString();
+                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + y * 8 + 20, result3.getColor());
+                string2 = decimalFormat.format(result3.percentageOfParent) + "%";
+                this.textRenderer.drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getWidth(string2), k + 80 + y * 8 + 20, result3.getColor());
+                string2 = decimalFormat.format(result3.percentageOfTotal) + "%";
+                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getWidth(string2), k + 80 + y * 8 + 20, result3.getColor());
             }
         }
     }
@@ -1202,7 +1189,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             break;
                         }
                     case MISS:
-                    default:
                         if (this.interactionManager.hasAttackCooldown()) {
                             this.attackCooldown = 10;
                         }
@@ -1602,6 +1588,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 return true;
             }
 
+            if (i == 34) {
+                boolean bl2 = this.debugRenderer.toggleRenderChunkBorders();
+                this.addDebugChatMessage("Chunk borders: {0}", bl2 ? "shown" : "hidden");
+                return true;
+            }
+
             if (i == 35) {
                 this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
                 this.addDebugChatMessage("Advanced tooltips: {0}", this.options.advancedItemTooltips ? "shown" : "hidden");
@@ -1631,6 +1623,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 chatGui.addMessage(new LiteralText("F3 + B = Show hitboxes"));
                 chatGui.addMessage(new LiteralText("F3 + D = Clear chat"));
                 chatGui.addMessage(new LiteralText("F3 + F = Cycle renderdistance (Shift to inverse)"));
+                chatGui.addMessage(new LiteralText("F3 + G = Show chunk boundaries"));
                 chatGui.addMessage(new LiteralText("F3 + H = Advanced tooltips"));
                 chatGui.addMessage(new LiteralText("F3 + N = Cycle creative <-> spectator"));
                 chatGui.addMessage(new LiteralText("F3 + P = Pause on lost focus"));
@@ -1849,7 +1842,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(110, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(201, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1902,9 +1895,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         BlockEntityRenderDispatcher.INSTANCE.setWorld(clientWorld);
         if (clientWorld != null) {
             if (!this.isIntegratedServerRunning) {
-                YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
-                MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-                GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
+                AuthenticationService authenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
+                MinecraftSessionService minecraftSessionService = authenticationService.createMinecraftSessionService();
+                GameProfileRepository gameProfileRepository = authenticationService.createProfileRepository();
                 GameProfileCache gameProfileCache = new GameProfileCache(
                     gameProfileRepository, new File(this.gameDir, MinecraftServer.USER_CACHE_FILE.getName())
                 );
@@ -1966,8 +1959,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.demo;
     }
 
+    @Nullable
     public ClientPlayNetworkHandler getNetworkHandler() {
-        return this.player != null ? this.player.networkHandler : null;
+        return this.player == null ? null : this.player.networkHandler;
     }
 
     public static boolean isDisplayGui() {
@@ -2142,7 +2136,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 new CrashReportDetail<String>() {
                     public String call() throws Exception {
                         String string = ClientBrandRetriever.getClientModName();
-                        if (!string.equals("vanilla")) {
+                        if (!"vanilla".equals(string)) {
                             return "Definitely; Client brand changed to '" + string + "'";
                         } else {
                             return Minecraft.class.getSigners() == null
@@ -2390,6 +2384,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.isIntegratedServerRunning && this.server != null;
     }
 
+    @Nullable
     public IntegratedServer getServer() {
         return this.server;
     }
@@ -2501,6 +2496,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.skinManager;
     }
 
+    @Nullable
     public Entity getCamera() {
         return this.camera;
     }
@@ -2512,17 +2508,17 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public <V> ListenableFuture<V> execute(Callable<V> callable) {
         Validate.notNull(callable);
-        if (!this.isOnSameThread()) {
-            ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
-            synchronized (this.tasks) {
-                this.tasks.add(listenableFutureTask);
-                return listenableFutureTask;
-            }
-        } else {
+        if (this.isOnSameThread()) {
             try {
                 return Futures.immediateFuture(callable.call());
             } catch (Exception exception) {
                 return Futures.immediateFailedCheckedFuture(exception);
+            }
+        } else {
+            ListenableFutureTask<V> listenableFutureTask = ListenableFutureTask.create(callable);
+            synchronized (this.tasks) {
+                this.tasks.add(listenableFutureTask);
+                return listenableFutureTask;
             }
         }
     }
@@ -2560,14 +2556,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public FrameTimeLogger getFrameTimeLogger() {
         return this.frameTimeLogger;
-    }
-
-    public static Map<String, String> getHttpRequestProperties() {
-        Map<String, String> map = Maps.newHashMap();
-        map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
-        map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.9.4");
-        return map;
     }
 
     public boolean isConnectedToRealms() {

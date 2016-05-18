@@ -157,7 +157,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     static class LookAroundGoal extends Goal {
-        private GhastEntity ghast;
+        private final GhastEntity ghast;
 
         public LookAroundGoal(GhastEntity ghastEntity) {
             this.ghast = ghastEntity;
@@ -172,21 +172,23 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         @Override
         public void tick() {
             if (this.ghast.getAttackTarget() == null) {
-                this.ghast.bodyYaw = this.ghast.yaw = -((float)MathHelper.fastAtan2(this.ghast.velocityX, this.ghast.velocityZ)) * (180.0F / (float)Math.PI);
+                this.ghast.yaw = -((float)MathHelper.fastAtan2(this.ghast.velocityX, this.ghast.velocityZ)) * (180.0F / (float)Math.PI);
+                this.ghast.bodyYaw = this.ghast.yaw;
             } else {
                 LivingEntity livingEntity = this.ghast.getAttackTarget();
                 double d = 64.0;
-                if (livingEntity.squaredDistanceTo(this.ghast) < d * d) {
+                if (livingEntity.squaredDistanceTo(this.ghast) < 4096.0) {
                     double e = livingEntity.x - this.ghast.x;
                     double f = livingEntity.z - this.ghast.z;
-                    this.ghast.bodyYaw = this.ghast.yaw = -((float)MathHelper.fastAtan2(e, f)) * (180.0F / (float)Math.PI);
+                    this.ghast.yaw = -((float)MathHelper.fastAtan2(e, f)) * (180.0F / (float)Math.PI);
+                    this.ghast.bodyYaw = this.ghast.yaw;
                 }
             }
         }
     }
 
     static class MoveAroundGoal extends Goal {
-        private GhastEntity ghast;
+        private final GhastEntity ghast;
 
         public MoveAroundGoal(GhastEntity ghastEntity) {
             this.ghast = ghastEntity;
@@ -223,7 +225,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
-        private GhastEntity ghast;
+        private final GhastEntity ghast;
         private int cooldown;
 
         public MovementControl(GhastEntity ghastEntity) {
@@ -270,7 +272,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     static class ShootFireballGoal extends Goal {
-        private GhastEntity ghast;
+        private final GhastEntity ghast;
         public int chargeTicks;
 
         public ShootFireballGoal(GhastEntity ghastEntity) {
@@ -296,7 +298,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         public void tick() {
             LivingEntity livingEntity = this.ghast.getAttackTarget();
             double d = 64.0;
-            if (livingEntity.squaredDistanceTo(this.ghast) < d * d && this.ghast.canSee(livingEntity)) {
+            if (livingEntity.squaredDistanceTo(this.ghast) < 4096.0 && this.ghast.canSee(livingEntity)) {
                 World world = this.ghast.world;
                 this.chargeTicks++;
                 if (this.chargeTicks == 10) {
@@ -306,15 +308,15 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                 if (this.chargeTicks == 20) {
                     double e = 4.0;
                     Vec3d vec3d = this.ghast.getRotationVec(1.0F);
-                    double f = livingEntity.x - (this.ghast.x + vec3d.x * e);
+                    double f = livingEntity.x - (this.ghast.x + vec3d.x * 4.0);
                     double g = livingEntity.getShape().minY + livingEntity.height / 2.0F - (0.5 + this.ghast.y + this.ghast.height / 2.0F);
-                    double h = livingEntity.z - (this.ghast.z + vec3d.z * e);
+                    double h = livingEntity.z - (this.ghast.z + vec3d.z * 4.0);
                     world.doEvent(null, 1016, new BlockPos(this.ghast), 0);
                     FireballEntity fireballEntity = new FireballEntity(world, this.ghast, f, g, h);
                     fireballEntity.explosionPower = this.ghast.getFireballStrength();
-                    fireballEntity.x = this.ghast.x + vec3d.x * e;
+                    fireballEntity.x = this.ghast.x + vec3d.x * 4.0;
                     fireballEntity.y = this.ghast.y + this.ghast.height / 2.0F + 0.5;
-                    fireballEntity.z = this.ghast.z + vec3d.z * e;
+                    fireballEntity.z = this.ghast.z + vec3d.z * 4.0;
                     world.addEntity(fireballEntity);
                     this.chargeTicks = -40;
                 }

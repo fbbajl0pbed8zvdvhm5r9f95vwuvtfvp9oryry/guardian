@@ -5,8 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class IntegerProperty extends AbstractProperty<Integer> {
     private final ImmutableSet<Integer> values;
@@ -56,7 +54,6 @@ public class IntegerProperty extends AbstractProperty<Integer> {
         return new IntegerProperty(string, i, j);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Optional<Integer> getValue(String string) {
         try {

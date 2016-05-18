@@ -52,10 +52,10 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-            bufferBuilder.vertex(0.0F - o, 0.0F - p, 0.0).texture(j, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(n - o, 0.0F - p, 0.0).texture(k, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(n - o, 1.0F - p, 0.0).texture(k, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.0F - o, 1.0F - p, 0.0).texture(j, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, -0.25, 0.0).texture(j, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, -0.25, 0.0).texture(k, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, 0.75, 0.0).texture(k, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(j, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
             tesselator.end();
             GlStateManager.disableBlend();
             GlStateManager.disableRescaleNormal();

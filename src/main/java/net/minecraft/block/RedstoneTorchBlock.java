@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
-    private static Map<World, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
+    private static final Map<World, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
     private final boolean lit;
 
     private boolean shouldBurnOut(World world, BlockPos blockPos, boolean bl) {

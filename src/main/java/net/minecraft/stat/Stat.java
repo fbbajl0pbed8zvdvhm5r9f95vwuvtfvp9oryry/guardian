@@ -19,7 +19,7 @@ public class Stat {
     private final StatFormatter formatter;
     private final ScoreboardCriterion criterion;
     private Class<? extends StatProgress> progressType;
-    private static NumberFormat NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
+    private static final NumberFormat NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
     public static StatFormatter NUMBER_FORMATTER = new StatFormatter() {
         @Environment(EnvType.CLIENT)
         @Override
@@ -27,7 +27,7 @@ public class Stat {
             return Stat.NUMBER_FORMAT.format(i);
         }
     };
-    private static DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00");
+    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00");
     public static StatFormatter TIME_FORMATTER = new StatFormatter() {
         @Environment(EnvType.CLIENT)
         @Override

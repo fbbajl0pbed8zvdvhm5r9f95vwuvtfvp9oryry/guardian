@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
+import com.google.common.collect.Sets;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
@@ -48,7 +48,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             ) {
                 mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
             }
-        } else if (!this.mob.onGround) {
+        } else if (this.mob.onGround) {
+            i = MathHelper.floor(this.mob.getShape().minY + 0.5);
+        } else {
             BlockPos blockPos = new BlockPos(this.mob);
 
             while (
@@ -62,14 +64,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
 
             i = blockPos.up().getY();
-        } else {
-            i = MathHelper.floor(this.mob.getShape().minY + 0.5);
         }
 
         BlockPos blockPos2 = new BlockPos(this.mob);
         PathBlockingType pathBlockingType = this.getBlockingType(this.mob, blockPos2.getX(), i, blockPos2.getZ());
         if (this.mob.getPathfindingPenalty(pathBlockingType) < 0.0F) {
-            Set<BlockPos> set = new HashSet<>();
+            Set<BlockPos> set = Sets.newHashSet();
             set.add(new BlockPos(this.mob.getShape().minX, i, this.mob.getShape().minZ));
             set.add(new BlockPos(this.mob.getShape().minX, i, this.mob.getShape().maxZ));
             set.add(new BlockPos(this.mob.getShape().maxX, i, this.mob.getShape().minZ));

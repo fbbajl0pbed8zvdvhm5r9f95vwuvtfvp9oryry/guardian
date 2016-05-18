@@ -254,9 +254,7 @@ public enum NetworkProtocol {
         }
     };
 
-    private static int MIN_ID = -1;
-    private static int MAX_ID = 2;
-    private static final NetworkProtocol[] BY_ID = new NetworkProtocol[MAX_ID - MIN_ID + 1];
+    private static final NetworkProtocol[] BY_ID = new NetworkProtocol[4];
     private static final Map<Class<? extends Packet<?>>, NetworkProtocol> BY_PACKET = Maps.newHashMap();
     private final int id;
     private final Map<PacketFlow, BiMap<Integer, Class<? extends Packet<?>>>> packets = Maps.newEnumMap(PacketFlow.class);
@@ -297,7 +295,7 @@ public enum NetworkProtocol {
     }
 
     public static NetworkProtocol byId(int i) {
-        return i >= MIN_ID && i <= MAX_ID ? BY_ID[i - MIN_ID] : null;
+        return i >= -1 && i <= 2 ? BY_ID[i - -1] : null;
     }
 
     public static NetworkProtocol byPacket(Packet<?> packet) {
@@ -307,11 +305,11 @@ public enum NetworkProtocol {
     static {
         for (NetworkProtocol networkProtocol : values()) {
             int k = networkProtocol.getId();
-            if (k < MIN_ID || k > MAX_ID) {
+            if (k < -1 || k > 2) {
                 throw new Error("Invalid protocol ID " + Integer.toString(k));
             }
 
-            BY_ID[k - MIN_ID] = networkProtocol;
+            BY_ID[k - -1] = networkProtocol;
 
             for (PacketFlow packetFlow : networkProtocol.packets.keySet()) {
                 for (Class<? extends Packet<?>> class_ : networkProtocol.packets.get(packetFlow).values()) {

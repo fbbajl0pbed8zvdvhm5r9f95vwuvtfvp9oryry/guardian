@@ -65,12 +65,12 @@ public class HumanoidModel extends Model {
         GlStateManager.pushMatrix();
         if (this.isBaby) {
             float l = 2.0F;
-            GlStateManager.scalef(1.5F / l, 1.5F / l, 1.5F / l);
+            GlStateManager.scalef(0.75F, 0.75F, 0.75F);
             GlStateManager.translatef(0.0F, 16.0F * k, 0.0F);
             this.head.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
             this.body.render(k);
             this.rightArm.render(k);
@@ -173,7 +173,6 @@ public class HumanoidModel extends Model {
         if (this.attackAnimationProgress > 0.0F) {
             Arm arm = this.getMainArm(entity);
             ModelPart modelPart = this.getArmModel(arm);
-            ModelPart modelPart2 = this.getArmModel(arm.opposite());
             float m = this.attackAnimationProgress;
             this.body.rotationY = MathHelper.sin(MathHelper.sqrt(m) * (float) (Math.PI * 2)) * 0.2F;
             if (arm == Arm.LEFT) {

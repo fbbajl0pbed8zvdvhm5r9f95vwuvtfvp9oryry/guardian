@@ -54,6 +54,7 @@ public class NetherChunkGenerator implements ChunkGenerator {
     private final UpsideDownGlowstoneClusterFeature upsideDownGlowstoneCluster = new UpsideDownGlowstoneClusterFeature();
     private final GlowstoneClusterFeature glowstoneCluster = new GlowstoneClusterFeature();
     private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE.defaultState(), 14, BlockPredicate.of(Blocks.NETHERRACK));
+    private final Feature magmaVein = new VeinFeature(Blocks.MAGMA.defaultState(), 33, BlockPredicate.of(Blocks.NETHERRACK));
     private final LiquidPocketFeature exposedLavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, true);
     private final LiquidPocketFeature lavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, false);
     private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
@@ -83,35 +84,35 @@ public class NetherChunkGenerator implements ChunkGenerator {
     public void buildTerrain(int i, int j, BlockStateStorage blockStateStorage) {
         int k = 4;
         int l = this.world.getSeaLevel() / 2 + 1;
-        int m = k + 1;
+        int m = 5;
         int n = 17;
-        int o = k + 1;
-        this.heightMap = this.generateHeightMap(this.heightMap, i * k, 0, j * k, m, n, o);
+        int o = 5;
+        this.heightMap = this.generateHeightMap(this.heightMap, i * 4, 0, j * 4, 5, 17, 5);
 
-        for (int p = 0; p < k; p++) {
-            for (int q = 0; q < k; q++) {
+        for (int p = 0; p < 4; p++) {
+            for (int q = 0; q < 4; q++) {
                 for (int r = 0; r < 16; r++) {
                     double d = 0.125;
-                    double e = this.heightMap[((p + 0) * o + q + 0) * n + r + 0];
-                    double f = this.heightMap[((p + 0) * o + q + 1) * n + r + 0];
-                    double g = this.heightMap[((p + 1) * o + q + 0) * n + r + 0];
-                    double h = this.heightMap[((p + 1) * o + q + 1) * n + r + 0];
-                    double s = (this.heightMap[((p + 0) * o + q + 0) * n + r + 1] - e) * d;
-                    double t = (this.heightMap[((p + 0) * o + q + 1) * n + r + 1] - f) * d;
-                    double u = (this.heightMap[((p + 1) * o + q + 0) * n + r + 1] - g) * d;
-                    double v = (this.heightMap[((p + 1) * o + q + 1) * n + r + 1] - h) * d;
+                    double e = this.heightMap[((p + 0) * 5 + q + 0) * 17 + r + 0];
+                    double f = this.heightMap[((p + 0) * 5 + q + 1) * 17 + r + 0];
+                    double g = this.heightMap[((p + 1) * 5 + q + 0) * 17 + r + 0];
+                    double h = this.heightMap[((p + 1) * 5 + q + 1) * 17 + r + 0];
+                    double s = (this.heightMap[((p + 0) * 5 + q + 0) * 17 + r + 1] - e) * 0.125;
+                    double t = (this.heightMap[((p + 0) * 5 + q + 1) * 17 + r + 1] - f) * 0.125;
+                    double u = (this.heightMap[((p + 1) * 5 + q + 0) * 17 + r + 1] - g) * 0.125;
+                    double v = (this.heightMap[((p + 1) * 5 + q + 1) * 17 + r + 1] - h) * 0.125;
 
                     for (int w = 0; w < 8; w++) {
                         double x = 0.25;
                         double y = e;
                         double z = f;
-                        double ab = (g - e) * x;
-                        double bb = (h - f) * x;
+                        double ab = (g - e) * 0.25;
+                        double bb = (h - f) * 0.25;
 
                         for (int cb = 0; cb < 4; cb++) {
                             double db = 0.25;
                             double eb = y;
-                            double fb = (z - y) * db;
+                            double fb = (z - y) * 0.25;
 
                             for (int gb = 0; gb < 4; gb++) {
                                 BlockState blockState = null;
@@ -147,9 +148,9 @@ public class NetherChunkGenerator implements ChunkGenerator {
     public void buildSurfaces(int i, int j, BlockStateStorage blockStateStorage) {
         int k = this.world.getSeaLevel() + 1;
         double d = 0.03125;
-        this.sandBuffer = this.perlinNoise2.getRegion(this.sandBuffer, i * 16, j * 16, 0, 16, 16, 1, d, d, 1.0);
-        this.gravelBuffer = this.perlinNoise2.getRegion(this.gravelBuffer, i * 16, 109, j * 16, 16, 1, 16, d, 1.0, d);
-        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, i * 16, j * 16, 0, 16, 16, 1, d * 2.0, d * 2.0, d * 2.0);
+        this.sandBuffer = this.perlinNoise2.getRegion(this.sandBuffer, i * 16, j * 16, 0, 16, 16, 1, 0.03125, 0.03125, 1.0);
+        this.gravelBuffer = this.perlinNoise2.getRegion(this.gravelBuffer, i * 16, 109, j * 16, 16, 1, 16, 0.03125, 1.0, 0.03125);
+        this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, i * 16, j * 16, 0, 16, 16, 1, 0.0625, 0.0625, 0.0625);
 
         for (int l = 0; l < 16; l++) {
             for (int m = 0; m < 16; m++) {
@@ -239,9 +240,9 @@ public class NetherChunkGenerator implements ChunkGenerator {
         double e = 2053.236;
         this.scaleNoiseBuffer = this.scaleNoise.getRegion(this.scaleNoiseBuffer, i, j, k, l, 1, n, 1.0, 0.0, 1.0);
         this.depthNoiseBuffer = this.depthNoise.getRegion(this.depthNoiseBuffer, i, j, k, l, 1, n, 100.0, 0.0, 100.0);
-        this.perlinNoiseBuffer = this.perlinNoise1.getRegion(this.perlinNoiseBuffer, i, j, k, l, m, n, d / 80.0, e / 60.0, d / 80.0);
-        this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, i, j, k, l, m, n, d, e, d);
-        this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, i, j, k, l, m, n, d, e, d);
+        this.perlinNoiseBuffer = this.perlinNoise1.getRegion(this.perlinNoiseBuffer, i, j, k, l, m, n, 8.555150000000001, 34.2206, 8.555150000000001);
+        this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, i, j, k, l, m, n, 684.412, 2053.236, 684.412);
+        this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, i, j, k, l, m, n, 684.412, 2053.236, 684.412);
         int o = 0;
         double[] es = new double[m];
 
@@ -263,32 +264,32 @@ public class NetherChunkGenerator implements ChunkGenerator {
                 double g = 0.0;
 
                 for (int s = 0; s < m; s++) {
-                    double h = 0.0;
-                    double t = es[s];
-                    double u = this.minLimitPerlinNoiseBuffer[o] / 512.0;
-                    double v = this.maxLimitPerlinNoiseBuffer[o] / 512.0;
-                    double w = (this.perlinNoiseBuffer[o] / 10.0 + 1.0) / 2.0;
-                    if (w < 0.0) {
-                        h = u;
-                    } else if (w > 1.0) {
-                        h = v;
+                    double h = es[s];
+                    double t = this.minLimitPerlinNoiseBuffer[o] / 512.0;
+                    double u = this.maxLimitPerlinNoiseBuffer[o] / 512.0;
+                    double v = (this.perlinNoiseBuffer[o] / 10.0 + 1.0) / 2.0;
+                    double w;
+                    if (v < 0.0) {
+                        w = t;
+                    } else if (v > 1.0) {
+                        w = u;
                     } else {
-                        h = u + (v - u) * w;
+                        w = t + (u - t) * v;
                     }
 
-                    h -= t;
+                    w -= h;
                     if (s > m - 4) {
-                        double x = (s - (m - 4)) / 3.0F;
-                        h = h * (1.0 - x) + -10.0 * x;
+                        double z = (s - (m - 4)) / 3.0F;
+                        w = w * (1.0 - z) + -10.0 * z;
                     }
 
-                    if (s < g) {
-                        double y = (g - s) / 4.0;
-                        y = MathHelper.clamp(y, 0.0, 1.0);
-                        h = h * (1.0 - y) + -10.0 * y;
+                    if (s < 0.0) {
+                        double ab = (0.0 - s) / 4.0;
+                        ab = MathHelper.clamp(ab, 0.0, 1.0);
+                        w = w * (1.0 - ab) + -10.0 * ab;
                     }
 
-                    ds[o] = h;
+                    ds[o] = w;
                     o++;
                 }
             }
@@ -300,25 +301,28 @@ public class NetherChunkGenerator implements ChunkGenerator {
     @Override
     public void populateChunk(int i, int j) {
         FallingBlock.fallImmediately = true;
-        BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
+        int k = i * 16;
+        int l = j * 16;
+        BlockPos blockPos = new BlockPos(k, 0, l);
+        Biome biome = this.world.getBiome(blockPos.add(16, 0, 16));
         ChunkPos chunkPos = new ChunkPos(i, j);
         this.fortress.place(this.world, this.random, chunkPos);
 
-        for (int k = 0; k < 8; k++) {
+        for (int m = 0; m < 8; m++) {
             this.lavaPocket
                 .place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int l = 0; l < this.random.nextInt(this.random.nextInt(10) + 1) + 1; l++) {
+        for (int n = 0; n < this.random.nextInt(this.random.nextInt(10) + 1) + 1; n++) {
             this.firePatch.place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int m = 0; m < this.random.nextInt(this.random.nextInt(10) + 1); m++) {
+        for (int o = 0; o < this.random.nextInt(this.random.nextInt(10) + 1); o++) {
             this.upsideDownGlowstoneCluster
                 .place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int n = 0; n < 10; n++) {
+        for (int p = 0; p < 10; p++) {
             this.glowstoneCluster
                 .place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
@@ -331,15 +335,22 @@ public class NetherChunkGenerator implements ChunkGenerator {
             this.redMushroom.place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
 
-        for (int o = 0; o < 16; o++) {
+        for (int q = 0; q < 16; q++) {
             this.quartzOreVein.place(this.world, this.random, blockPos.add(this.random.nextInt(16), this.random.nextInt(108) + 10, this.random.nextInt(16)));
         }
 
-        for (int p = 0; p < 16; p++) {
+        int r = this.world.getSeaLevel() / 2 + 1;
+
+        for (int s = 0; s < 4; s++) {
+            this.magmaVein.place(this.world, this.random, blockPos.add(this.random.nextInt(16), r - 5 + this.random.nextInt(10), this.random.nextInt(16)));
+        }
+
+        for (int t = 0; t < 16; t++) {
             this.exposedLavaPocket
                 .place(this.world, this.random, blockPos.add(this.random.nextInt(16), this.random.nextInt(108) + 10, this.random.nextInt(16)));
         }
 
+        biome.decorate(this.world, this.random, new BlockPos(k, 0, l));
         FallingBlock.fallImmediately = false;
     }
 

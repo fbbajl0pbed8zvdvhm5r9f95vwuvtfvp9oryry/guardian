@@ -4,15 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
+import net.minecraft.client.render.entity.layer.StrayOverlayLayer;
 import net.minecraft.client.render.model.entity.SkeletonModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonType;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonRenderer extends UndeadMobRenderer<SkeletonEntity> {
     private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
     private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
+    private static final Identifier f_6686119 = new Identifier("textures/entity/skeleton/stray.png");
 
     public SkeletonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new SkeletonModel(), 0.5F);
@@ -24,10 +27,11 @@ public class SkeletonRenderer extends UndeadMobRenderer<SkeletonEntity> {
                 this.outerModel = new SkeletonModel(1.0F, true);
             }
         });
+        this.addLayer(new StrayOverlayLayer(this));
     }
 
     protected void applyScale(SkeletonEntity skeletonEntity, float f) {
-        if (skeletonEntity.getType() == 1) {
+        if (skeletonEntity.getType() == SkeletonType.WITHER) {
             GlStateManager.scalef(1.2F, 1.2F, 1.2F);
         }
     }
@@ -38,7 +42,12 @@ public class SkeletonRenderer extends UndeadMobRenderer<SkeletonEntity> {
     }
 
     protected Identifier getTextureLocation(SkeletonEntity skeletonEntity) {
-        return skeletonEntity.getType() == 1 ? WITHER_SKELETON_LOCATION : SKELETON_LOCATION;
+        SkeletonType skeletonType = skeletonEntity.getType();
+        if (skeletonType == SkeletonType.WITHER) {
+            return WITHER_SKELETON_LOCATION;
+        } else {
+            return skeletonType == SkeletonType.STRAY ? f_6686119 : SKELETON_LOCATION;
+        }
     }
 }
 

@@ -53,9 +53,9 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
-import net.minecraft.world.WorldSettings;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
@@ -82,7 +82,7 @@ public abstract class PlayerManager {
     private boolean enforceWhitelist;
     protected int maxPlayerCount;
     private int viewDistance;
-    private WorldSettings.GameMode defaultGameMode;
+    private GameMode defaultGameMode;
     private boolean allowCommands;
     private int pingUpdateTime;
 
@@ -108,18 +108,13 @@ public abstract class PlayerManager {
         }
 
         LOGGER.info(
-            serverPlayerEntity.getName()
-                + "["
-                + string2
-                + "] logged in with entity id "
-                + serverPlayerEntity.getNetworkId()
-                + " at ("
-                + serverPlayerEntity.x
-                + ", "
-                + serverPlayerEntity.y
-                + ", "
-                + serverPlayerEntity.z
-                + ")"
+            "{}[{}] logged in with entity id {} at ({}, {}, {})",
+            serverPlayerEntity.getName(),
+            string2,
+            serverPlayerEntity.getNetworkId(),
+            serverPlayerEntity.x,
+            serverPlayerEntity.y,
+            serverPlayerEntity.z
         );
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         WorldData worldData = serverWorld.getData();
@@ -151,10 +146,10 @@ public abstract class PlayerManager {
         this.updateScoreboard((ServerScoreboard)serverWorld.getScoreboard(), serverPlayerEntity);
         this.server.forcePlayerSampleUpdate();
         TranslatableText translatableText;
-        if (!serverPlayerEntity.getName().equalsIgnoreCase(string)) {
-            translatableText = new TranslatableText("multiplayer.player.joined.renamed", serverPlayerEntity.getDisplayName(), string);
-        } else {
+        if (serverPlayerEntity.getName().equalsIgnoreCase(string)) {
             translatableText = new TranslatableText("multiplayer.player.joined", serverPlayerEntity.getDisplayName());
+        } else {
+            translatableText = new TranslatableText("multiplayer.player.joined.renamed", serverPlayerEntity.getDisplayName(), string);
         }
 
         translatableText.getStyle().setColor(Formatting.YELLOW);
@@ -527,15 +522,15 @@ public abstract class PlayerManager {
         float g = entity.yaw;
         serverWorld.profiler.push("moving");
         if (entity.dimension == -1) {
-            d = MathHelper.clamp(d / f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-            e = MathHelper.clamp(e / f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+            d = MathHelper.clamp(d / 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+            e = MathHelper.clamp(e / 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
             entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
             if (entity.isAlive()) {
                 serverWorld.tickEntity(entity, false);
             }
         } else if (entity.dimension == 0) {
-            d = MathHelper.clamp(d * f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
-            e = MathHelper.clamp(e * f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+            d = MathHelper.clamp(d * 8.0, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+            e = MathHelper.clamp(e * 8.0, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
             entity.setPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
             if (entity.isAlive()) {
                 serverWorld.tickEntity(entity, false);
@@ -825,7 +820,7 @@ public abstract class PlayerManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setDefaultGameMode(WorldSettings.GameMode gameMode) {
+    public void setDefaultGameMode(GameMode gameMode) {
         this.defaultGameMode = gameMode;
     }
 
@@ -836,7 +831,7 @@ public abstract class PlayerManager {
             serverPlayerEntity.interactionManager.setGameMode(this.defaultGameMode);
         }
 
-        serverPlayerEntity.interactionManager.setGameModeIfNotSet(world.getData().getDefaultGamemode());
+        serverPlayerEntity.interactionManager.setGameModeIfNotSet(world.getData().getDefaultGameMode());
     }
 
     public NbtCompound getSingleplayerData() {
@@ -869,7 +864,7 @@ public abstract class PlayerManager {
         ServerPlayerStats serverPlayerStats = uUID == null ? null : this.stats.get(uUID);
         if (serverPlayerStats == null) {
             File file = new File(this.server.getWorld(0).getStorage().getDirectory(), "stats");
-            File file2 = new File(file, uUID.toString() + ".json");
+            File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
                 File file3 = new File(file, playerEntity.getName() + ".json");
                 if (file3.exists() && file3.isFile()) {

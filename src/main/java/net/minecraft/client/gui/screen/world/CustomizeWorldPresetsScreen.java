@@ -23,7 +23,7 @@ public class CustomizeWorldPresetsScreen extends Screen {
     private CustomizeWorldPresetsScreen.PresetsWidget presets;
     private ButtonWidget usePresetButton;
     private TextFieldWidget presetField;
-    private CustomizeWorldScreen parent;
+    private final CustomizeWorldScreen parent;
     protected String title = "Customize World Presets";
     private String sharePresetText;
     private String presetListText;
@@ -43,12 +43,9 @@ public class CustomizeWorldPresetsScreen extends Screen {
         this.presets = new CustomizeWorldPresetsScreen.PresetsWidget();
         this.presetField.setMaxLength(2000);
         this.presetField.setText(this.parent.getOverworldGeneratorOptions());
-        this.buttons
-            .add(
-                this.usePresetButton = new ButtonWidget(
-                    0, this.width / 2 - 102, this.height - 27, 100, 20, I18n.translate("createWorld.customize.presets.select")
-                )
-            );
+        this.usePresetButton = this.addButton(
+            new ButtonWidget(0, this.width / 2 - 102, this.height - 27, 100, 20, I18n.translate("createWorld.customize.presets.select"))
+        );
         this.buttons.add(new ButtonWidget(1, this.width / 2 + 3, this.height - 27, 100, 20, I18n.translate("gui.cancel")));
         this.updateButtons();
     }

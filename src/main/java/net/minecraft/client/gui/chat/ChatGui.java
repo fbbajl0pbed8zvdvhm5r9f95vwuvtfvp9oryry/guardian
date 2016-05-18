@@ -41,20 +41,20 @@ public class ChatGui extends GuiElement {
     public void render(int i) {
         if (this.minecraft.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN) {
             int j = this.getVisibleLineCount();
-            boolean bl = false;
-            int k = 0;
-            int l = this.trimmedMessages.size();
+            int k = this.trimmedMessages.size();
             float f = this.minecraft.options.chatOpacity * 0.9F + 0.1F;
-            if (l > 0) {
+            if (k > 0) {
+                boolean bl = false;
                 if (this.isChatFocused()) {
                     bl = true;
                 }
 
                 float g = this.getChatScale();
-                int m = MathHelper.ceil(this.getWidth() / g);
+                int l = MathHelper.ceil(this.getWidth() / g);
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(2.0F, 8.0F, 0.0F);
                 GlStateManager.scalef(g, g, 1.0F);
+                int m = 0;
 
                 for (int n = 0; n + this.scroll < this.trimmedMessages.size() && n < j; n++) {
                     ChatMessage chatMessage = this.trimmedMessages.get(n + this.scroll);
@@ -72,14 +72,14 @@ public class ChatGui extends GuiElement {
                             }
 
                             p = (int)(p * f);
-                            k++;
+                            m++;
                             if (p > 3) {
                                 int q = 0;
                                 int r = -n * 9;
-                                fill(q - 2, r - 9, q + m + 4, r, p / 2 << 24);
+                                fill(-2, r - 9, 0 + l + 4, r, p / 2 << 24);
                                 String string = chatMessage.getText().getFormattedString();
                                 GlStateManager.enableBlend();
-                                this.minecraft.textRenderer.drawWithShadow(string, q, r - 8, 16777215 + (p << 24));
+                                this.minecraft.textRenderer.drawWithShadow(string, 0.0F, r - 8, 16777215 + (p << 24));
                                 GlStateManager.disableAlphaTest();
                                 GlStateManager.disableBlend();
                             }
@@ -90,9 +90,9 @@ public class ChatGui extends GuiElement {
                 if (bl) {
                     int s = this.minecraft.textRenderer.fontHeight;
                     GlStateManager.translatef(-3.0F, 0.0F, 0.0F);
-                    int t = l * s + l;
-                    int u = k * s + k;
-                    int v = this.scroll * u / l;
+                    int t = k * s + k;
+                    int u = m * s + m;
+                    int v = this.scroll * u / k;
                     int w = u * u / t;
                     if (t != u) {
                         int x = v > 0 ? 170 : 96;
@@ -119,7 +119,7 @@ public class ChatGui extends GuiElement {
 
     public void addMessage(Text text, int i) {
         this.addMessage(text, i, this.minecraft.gui.getTicks(), false);
-        LOGGER.info("[CHAT] " + f_6095497.join(f_3032463.split(text.getString())));
+        LOGGER.info("[CHAT] {}", new Object[]{f_6095497.join(f_3032463.split(text.getString()))});
     }
 
     private void addMessage(Text text, int i, int j, boolean bl) {
@@ -271,13 +271,13 @@ public class ChatGui extends GuiElement {
     public static int getWidth(float f) {
         int i = 320;
         int j = 40;
-        return MathHelper.floor(f * (i - j) + j);
+        return MathHelper.floor(f * 280.0F + 40.0F);
     }
 
     public static int getHeight(float f) {
         int i = 180;
         int j = 20;
-        return MathHelper.floor(f * (i - j) + j);
+        return MathHelper.floor(f * 160.0F + 20.0F);
     }
 
     public int getVisibleLineCount() {

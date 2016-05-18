@@ -72,8 +72,9 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     protected void initGoals() {
+        this.sitGoal = new SitGoal(this);
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(2, this.sitGoal = new SitGoal(this));
+        this.goalSelector.addGoal(2, this.sitGoal);
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));

@@ -6,6 +6,7 @@ import net.minecraft.block.FlowerBlock;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public class PlainsBiome extends Biome {
     protected boolean mutated;
@@ -14,7 +15,8 @@ public class PlainsBiome extends Biome {
         super(settings);
         this.mutated = bl;
         this.passiveEntries.add(new Biome.SpawnEntry(HorseBaseEntity.class, 5, 2, 6));
-        this.decorator.treeAttempts = -999;
+        this.decorator.treeAttempts = 0;
+        this.decorator.extraTreeChance = 0.05F;
         this.decorator.flowerAttempts = 4;
         this.decorator.grassAttempts = 10;
     }
@@ -78,6 +80,11 @@ public class PlainsBiome extends Biome {
         }
 
         super.decorate(world, random, blockPos);
+    }
+
+    @Override
+    public AbstractTreeFeature pickTree(Random random) {
+        return random.nextInt(3) == 0 ? LARGE_TREE : TREE;
     }
 }
 

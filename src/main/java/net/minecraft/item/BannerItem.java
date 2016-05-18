@@ -126,7 +126,7 @@ public class BannerItem extends BlockItem {
 
     public static DyeColor getBaseColor(ItemStack itemStack) {
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
-        DyeColor dyeColor = null;
+        DyeColor dyeColor;
         if (nbtCompound != null && nbtCompound.contains("Base")) {
             dyeColor = DyeColor.byMetadata(nbtCompound.getInt("Base"));
         } else {

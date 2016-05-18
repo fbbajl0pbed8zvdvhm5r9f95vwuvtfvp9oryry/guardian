@@ -25,7 +25,7 @@ public class ResourcePacksScreen extends Screen {
     private List<ResourcePackEntry> appliedPacks;
     private AvailableResourcePackListWidget availablePacksWidget;
     private AppliedResourcePackListWidget appliedPacksWidget;
-    private boolean changed = false;
+    private boolean changed;
 
     public ResourcePacksScreen(Screen screen) {
         this.parent = screen;

@@ -53,8 +53,8 @@ import org.apache.logging.log4j.Logger;
 public class EntityMap {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
-    private Set<TrackedEntity> entities = Sets.newHashSet();
-    private Int2ObjectHashMap<TrackedEntity> entitiesById = new Int2ObjectHashMap<>();
+    private final Set<TrackedEntity> entities = Sets.newHashSet();
+    private final Int2ObjectHashMap<TrackedEntity> entitiesById = new Int2ObjectHashMap<>();
     private int viewDistance;
 
     public EntityMap(ServerWorld serverWorld) {

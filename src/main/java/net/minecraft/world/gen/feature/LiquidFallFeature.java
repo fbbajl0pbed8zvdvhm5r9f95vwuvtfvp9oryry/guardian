@@ -9,7 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class LiquidFallFeature extends Feature {
-    private Block liquid;
+    private final Block liquid;
 
     public LiquidFallFeature(Block block) {
         this.liquid = block;

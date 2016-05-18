@@ -12,9 +12,9 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class HorseScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/horse.png");
-    private Inventory armorInventory;
-    private Inventory chestInventory;
-    private HorseBaseEntity horse;
+    private final Inventory armorInventory;
+    private final Inventory chestInventory;
+    private final HorseBaseEntity horse;
     private float mouseX;
     private float mouseY;
 

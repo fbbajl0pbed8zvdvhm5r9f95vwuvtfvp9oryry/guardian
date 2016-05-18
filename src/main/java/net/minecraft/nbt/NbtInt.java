@@ -4,7 +4,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 
-public class NbtInt extends NbtElement.Number {
+public class NbtInt extends NbtNumber {
     private int value;
 
     NbtInt() {
@@ -35,8 +35,7 @@ public class NbtInt extends NbtElement.Number {
         return "" + this.value;
     }
 
-    @Override
-    public NbtElement copy() {
+    public NbtInt copy() {
         return new NbtInt(this.value);
     }
 

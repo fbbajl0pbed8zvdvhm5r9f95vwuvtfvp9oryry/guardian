@@ -25,25 +25,25 @@ public class CreeperModel extends Model {
         int i = 6;
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, f);
-        this.head.setPos(0.0F, i, 0.0F);
+        this.head.setPos(0.0F, 6.0F, 0.0F);
         this.hat = new ModelPart(this, 32, 0);
         this.hat.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, f + 0.5F);
-        this.hat.setPos(0.0F, i, 0.0F);
+        this.hat.setPos(0.0F, 6.0F, 0.0F);
         this.body = new ModelPart(this, 16, 16);
         this.body.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, f);
-        this.body.setPos(0.0F, i, 0.0F);
+        this.body.setPos(0.0F, 6.0F, 0.0F);
         this.rightBackLeg = new ModelPart(this, 0, 16);
         this.rightBackLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
-        this.rightBackLeg.setPos(-2.0F, 12 + i, 4.0F);
+        this.rightBackLeg.setPos(-2.0F, 18.0F, 4.0F);
         this.leftBackleg = new ModelPart(this, 0, 16);
         this.leftBackleg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
-        this.leftBackleg.setPos(2.0F, 12 + i, 4.0F);
+        this.leftBackleg.setPos(2.0F, 18.0F, 4.0F);
         this.rightFrontLeg = new ModelPart(this, 0, 16);
         this.rightFrontLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
-        this.rightFrontLeg.setPos(-2.0F, 12 + i, -4.0F);
+        this.rightFrontLeg.setPos(-2.0F, 18.0F, -4.0F);
         this.leftFrontLeg = new ModelPart(this, 0, 16);
         this.leftFrontLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 6, 4, f);
-        this.leftFrontLeg.setPos(2.0F, 12 + i, -4.0F);
+        this.leftFrontLeg.setPos(2.0F, 18.0F, -4.0F);
     }
 
     @Override

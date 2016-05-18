@@ -6,6 +6,7 @@ import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.DesertWellFeature;
+import net.minecraft.world.gen.feature.FossilFeature;
 
 public class DesertBiome extends Biome {
     public DesertBiome(Biome.Settings settings) {
@@ -29,6 +30,10 @@ public class DesertBiome extends Biome {
             int j = random.nextInt(16) + 8;
             BlockPos blockPos2 = world.getHeight(blockPos.add(i, 0, j)).up();
             new DesertWellFeature().place(world, random, blockPos2);
+        }
+
+        if (random.nextInt(64) == 0) {
+            new FossilFeature().place(world, random, blockPos);
         }
     }
 }

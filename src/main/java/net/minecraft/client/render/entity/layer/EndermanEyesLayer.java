@@ -25,9 +25,9 @@ public class EndermanEyesLayer implements EntityRenderLayer<EndermanEntity> {
         GlStateManager.disableLighting();
         GlStateManager.depthMask(!endermanEntity.isInvisible());
         int m = 61680;
-        int n = m % 65536;
-        int o = m / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
+        int n = 61680;
+        int o = 0;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 61680.0F, 0.0F);
         GlStateManager.enableLighting();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.parent.getModel().render(endermanEntity, f, g, i, j, k, l);

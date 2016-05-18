@@ -55,6 +55,7 @@ import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.render.debug.PathfindingRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -108,6 +109,7 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.AnimalInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.MenuInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.EmptyMenuProvider;
@@ -224,6 +226,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.WorldChunk;
@@ -246,7 +249,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private boolean started;
     private final Map<UUID, PlayerInfo> onlinePlayers = Maps.newHashMap();
     public int maxPlayerCount = 20;
-    private boolean hasAchievements = false;
+    private boolean hasAchievements;
     private final Random random = new Random();
 
     public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
@@ -405,8 +408,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (entitys != null) {
                 int i = addEntityS2CPacket.getId() - entity.getNetworkId();
 
-                for (int j = 0; j < entitys.length; j++) {
-                    entitys[j].setNetworkId(entitys[j].getNetworkId() + i);
+                for (Entity entity3 : entitys) {
+                    entity3.setNetworkId(entity3.getNetworkId() + i);
                 }
             }
 
@@ -415,9 +418,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
             if (addEntityS2CPacket.getData() > 0) {
                 if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91) {
-                    Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData() - 1);
-                    if (entity3 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
-                        ((AbstractArrowEntity)entity).shooter = entity3;
+                    Entity entity4 = this.world.getEntity(addEntityS2CPacket.getData() - 1);
+                    if (entity4 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
+                        ((AbstractArrowEntity)entity).shooter = entity4;
                     }
                 }
 
@@ -505,9 +508,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         RemoteClientPlayerEntity remoteClientPlayerEntity = new RemoteClientPlayerEntity(
             this.minecraft.world, this.getOnlinePlayer(addPlayerS2CPacket.getUuid()).getProfile()
         );
-        remoteClientPlayerEntity.lastX = remoteClientPlayerEntity.prevX = d;
-        remoteClientPlayerEntity.lastY = remoteClientPlayerEntity.prevY = e;
-        remoteClientPlayerEntity.lastZ = remoteClientPlayerEntity.prevZ = f;
+        remoteClientPlayerEntity.lastX = d;
+        remoteClientPlayerEntity.prevX = d;
+        remoteClientPlayerEntity.lastY = e;
+        remoteClientPlayerEntity.prevY = e;
+        remoteClientPlayerEntity.lastZ = f;
+        remoteClientPlayerEntity.prevZ = f;
         EntityMap.updatePosition(remoteClientPlayerEntity, d, e, f);
         remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
         this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
@@ -815,13 +821,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         float h = addMobS2CPacket.getPitch() * 360 / 256.0F;
         LivingEntity livingEntity = (LivingEntity)Entities.create(addMobS2CPacket.getType(), this.minecraft.world);
         EntityMap.updatePosition(livingEntity, d, e, f);
-        livingEntity.bodyYaw = livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
+        livingEntity.bodyYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
+        livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
         Entity[] entitys = livingEntity.getParts();
         if (entitys != null) {
             int i = addMobS2CPacket.getId() - livingEntity.getNetworkId();
 
-            for (int j = 0; j < entitys.length; j++) {
-                entitys[j].setNetworkId(entitys[j].getNetworkId() + i);
+            for (Entity entity : entitys) {
+                entity.setNetworkId(entity.getNetworkId() + i);
             }
         }
 
@@ -865,7 +872,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             for (int k : entityPassengersS2CPacket.getPassengerIds()) {
                 Entity entity2 = this.world.getEntity(k);
                 if (entity2 == null) {
-                    LOGGER.warn("Received unknown passenger for " + entity);
+                    LOGGER.warn("Received unknown passenger for {}", new Object[]{entity});
                 } else {
                     entity2.startRiding(entity, true);
                     if (entity2 == this.minecraft.player && !bl) {
@@ -984,10 +991,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             localClientPlayerEntity.openMenu(new EmptyMenuProvider(openInventoryMenuS2CPacket.getMenuType(), openInventoryMenuS2CPacket.getDisplayName()));
             localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
         } else {
-            MenuInventory menuInventory = new MenuInventory(
+            Inventory inventory = new MenuInventory(
                 openInventoryMenuS2CPacket.getMenuType(), openInventoryMenuS2CPacket.getDisplayName(), openInventoryMenuS2CPacket.getSize()
             );
-            localClientPlayerEntity.openChestMenu(menuInventory);
+            localClientPlayerEntity.openChestMenu(inventory);
             localClientPlayerEntity.menu.networkId = openInventoryMenuS2CPacket.getMenuId();
         }
     }
@@ -1149,7 +1156,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.getData().setRaining(false);
             this.world.setRain(1.0F);
         } else if (i == 3) {
-            this.minecraft.interactionManager.setGameMode(WorldSettings.GameMode.byId(j));
+            this.minecraft.interactionManager.setGameMode(GameMode.byId(j));
         } else if (i == 4) {
             if (j == 0) {
                 this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
@@ -1625,7 +1632,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             int j = packetByteBuf2.readInt();
             float f = packetByteBuf2.readFloat();
             Path path = Path.fromPacket(packetByteBuf2);
-            this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
+            ((PathfindingRenderer)this.minecraft.debugRenderer.pathfindingRenderer).addPath(j, path, f);
         } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
             PacketByteBuf packetByteBuf3 = customPayloadS2CPacket.getData();
             String string = packetByteBuf3.readString(32767);
@@ -1749,7 +1756,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         particleS2CPacket.getParameters()
                     );
             } catch (Throwable throwable) {
-                LOGGER.warn("Could not spawn particle effect " + particleS2CPacket.getType());
+                LOGGER.warn("Could not spawn particle effect {}", new Object[]{particleS2CPacket.getType()});
             }
         } else {
             for (int i = 0; i < particleS2CPacket.getCount(); i++) {
@@ -1774,7 +1781,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                             particleS2CPacket.getParameters()
                         );
                 } catch (Throwable throwable2) {
-                    LOGGER.warn("Could not spawn particle effect " + particleS2CPacket.getType());
+                    LOGGER.warn("Could not spawn particle effect {}", new Object[]{particleS2CPacket.getType()});
                     return;
                 }
             }

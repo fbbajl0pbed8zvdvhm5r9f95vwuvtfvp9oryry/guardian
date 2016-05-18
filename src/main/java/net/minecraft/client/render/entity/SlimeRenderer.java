@@ -24,7 +24,7 @@ public class SlimeRenderer extends MobRenderer<SlimeEntity> {
 
     protected void applyScale(SlimeEntity slimeEntity, float f) {
         float g = 0.999F;
-        GlStateManager.scalef(g, g, g);
+        GlStateManager.scalef(0.999F, 0.999F, 0.999F);
         float h = slimeEntity.getSize();
         float i = (slimeEntity.lastStretch + (slimeEntity.stretch - slimeEntity.lastStretch) * f) / (h * 0.5F + 1.0F);
         float j = 1.0F / (i + 1.0F);

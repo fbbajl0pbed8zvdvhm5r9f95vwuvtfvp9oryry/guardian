@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -27,6 +28,7 @@ public class Particle {
     protected double velocityZ;
     private Box shape = EMPTY_SHAPE;
     protected boolean onGround;
+    protected boolean hasPhysics;
     protected boolean removed;
     protected float shapeWidth = 0.6F;
     protected float shapeHeight = 1.8F;
@@ -44,9 +46,12 @@ public class Particle {
     protected float blue;
     protected float alpha = 1.0F;
     protected TextureAtlasSprite sprite;
+    protected float roll;
+    protected float lastRoll;
     public static double lerpCameraX;
     public static double lerpCameraY;
     public static double lerpCameraZ;
+    public static Vec3d cameraPos;
 
     protected Particle(World world, double d, double e, double f) {
         this.world = world;
@@ -55,12 +60,15 @@ public class Particle {
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
-        this.red = this.green = this.blue = 1.0F;
+        this.red = 1.0F;
+        this.green = 1.0F;
+        this.blue = 1.0F;
         this.offsetU = this.random.nextFloat() * 3.0F;
         this.offsetV = this.random.nextFloat() * 3.0F;
         this.size = (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
         this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
         this.age = 0;
+        this.hasPhysics = true;
     }
 
     public Particle(World world, double d, double e, double f, double g, double h, double i) {
@@ -156,22 +164,43 @@ public class Particle {
         int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;
-        bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
+        Vec3d[] vec3ds = new Vec3d[]{
+            new Vec3d(-g * p - j * p, -h * p, -i * p - k * p),
+            new Vec3d(-g * p + j * p, h * p, -i * p + k * p),
+            new Vec3d(g * p + j * p, h * p, i * p + k * p),
+            new Vec3d(g * p - j * p, -h * p, i * p - k * p)
+        };
+        if (this.roll != 0.0F) {
+            float w = this.roll + (this.roll - this.lastRoll) * f;
+            float x = MathHelper.cos(w * 0.5F);
+            float y = MathHelper.sin(w * 0.5F) * (float)cameraPos.x;
+            float z = MathHelper.sin(w * 0.5F) * (float)cameraPos.y;
+            float ab = MathHelper.sin(w * 0.5F) * (float)cameraPos.z;
+            Vec3d vec3d = new Vec3d(y, z, ab);
+
+            for (int bb = 0; bb < 4; bb++) {
+                vec3ds[bb] = vec3d.scale(2.0 * vec3ds[bb].dot(vec3d))
+                    .add(vec3ds[bb].scale(x * x - vec3d.dot(vec3d)))
+                    .add(vec3d.cross(vec3ds[bb]).scale(2.0F * x));
+            }
+        }
+
+        bufferBuilder.vertex(q + vec3ds[0].x, r + vec3ds[0].y, s + vec3ds[0].z)
             .texture(m, o)
             .color(this.red, this.green, this.blue, this.alpha)
             .texture(u, v)
             .nextVertex();
-        bufferBuilder.vertex(q - g * p + j * p, r + h * p, s - i * p + k * p)
+        bufferBuilder.vertex(q + vec3ds[1].x, r + vec3ds[1].y, s + vec3ds[1].z)
             .texture(m, n)
             .color(this.red, this.green, this.blue, this.alpha)
             .texture(u, v)
             .nextVertex();
-        bufferBuilder.vertex(q + g * p + j * p, r + h * p, s + i * p + k * p)
+        bufferBuilder.vertex(q + vec3ds[2].x, r + vec3ds[2].y, s + vec3ds[2].z)
             .texture(l, n)
             .color(this.red, this.green, this.blue, this.alpha)
             .texture(u, v)
             .nextVertex();
-        bufferBuilder.vertex(q + g * p - j * p, r - h * p, s + i * p - k * p)
+        bufferBuilder.vertex(q + vec3ds[3].x, r + vec3ds[3].y, s + vec3ds[3].z)
             .texture(l, o)
             .color(this.red, this.green, this.blue, this.alpha)
             .texture(u, v)
@@ -251,25 +280,30 @@ public class Particle {
         double g = d;
         double h = e;
         double i = f;
-        List<Box> list = this.world.getCollisions(null, this.getShape().expanded(d, e, f));
+        if (this.hasPhysics) {
+            List<Box> list = this.world.getCollisions(null, this.getShape().expanded(d, e, f));
 
-        for (Box box : list) {
-            e = box.intersectY(this.getShape(), e);
+            for (Box box : list) {
+                e = box.intersectY(this.getShape(), e);
+            }
+
+            this.setShape(this.getShape().moved(0.0, e, 0.0));
+
+            for (Box box2 : list) {
+                d = box2.intersectX(this.getShape(), d);
+            }
+
+            this.setShape(this.getShape().moved(d, 0.0, 0.0));
+
+            for (Box box3 : list) {
+                f = box3.intersectZ(this.getShape(), f);
+            }
+
+            this.setShape(this.getShape().moved(0.0, 0.0, f));
+        } else {
+            this.setShape(this.getShape().moved(d, e, f));
         }
 
-        this.setShape(this.getShape().moved(0.0, e, 0.0));
-
-        for (Box box2 : list) {
-            d = box2.intersectX(this.getShape(), d);
-        }
-
-        this.setShape(this.getShape().moved(d, 0.0, 0.0));
-
-        for (Box box3 : list) {
-            f = box3.intersectZ(this.getShape(), f);
-        }
-
-        this.setShape(this.getShape().moved(0.0, 0.0, f));
         this.setPosFromShape();
         this.onGround = h != e && h < 0.0;
         if (g != d) {

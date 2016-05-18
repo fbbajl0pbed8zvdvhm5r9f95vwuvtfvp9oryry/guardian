@@ -3,9 +3,6 @@ package net.minecraft.client.entity.particle;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -28,13 +25,6 @@ public class SpellParticle extends Particle {
     @Override
     public boolean hasNoDepth() {
         return true;
-    }
-
-    @Override
-    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = (this.age + f) / this.lifetime * 32.0F;
-        l = MathHelper.clamp(l, 0.0F, 1.0F);
-        super.render(bufferBuilder, entity, f, g, h, i, j, k);
     }
 
     @Override

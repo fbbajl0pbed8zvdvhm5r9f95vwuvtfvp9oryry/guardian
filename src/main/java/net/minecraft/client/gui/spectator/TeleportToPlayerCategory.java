@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToPlayerCategory implements SpectatorMenuCategory, SpectatorMenuItem {
@@ -30,7 +30,7 @@ public class TeleportToPlayerCategory implements SpectatorMenuCategory, Spectato
 
     public TeleportToPlayerCategory(Collection<PlayerInfo> collection) {
         for (PlayerInfo playerInfo : PLAYER_ORDERING.sortedCopy(collection)) {
-            if (playerInfo.getGameMode() != WorldSettings.GameMode.SPECTATOR) {
+            if (playerInfo.getGameMode() != GameMode.SPECTATOR) {
                 this.items.add(new PlayerMenuItem(playerInfo.getProfile()));
             }
         }

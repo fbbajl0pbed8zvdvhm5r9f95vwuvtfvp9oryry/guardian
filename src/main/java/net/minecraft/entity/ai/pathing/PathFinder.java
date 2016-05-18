@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.pathing;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
@@ -10,7 +10,7 @@ import net.minecraft.world.WorldView;
 
 public class PathFinder {
     private final BinaryHeap heap = new BinaryHeap();
-    private final Set<PathNode> nodes = new HashSet<>();
+    private final Set<PathNode> nodes = Sets.newHashSet();
     private final PathNode[] neighbors = new PathNode[32];
     private final NodeEvaluator nodeEvaluator;
 

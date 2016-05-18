@@ -13,6 +13,7 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -102,7 +103,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     protected float jumpStrength;
     private boolean jumping;
     private boolean skeletonTrap;
-    private int getSkeletonTrapTicks = 0;
+    private int getSkeletonTrapTicks;
     private float eatingGrassAnimationProgress;
     private float lastEatingGrassAnimationProgress;
     private float angryAnimationProgress;
@@ -111,8 +112,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     private float lastEatingAnimationProgress;
     private int soundTicks;
     private String baseTexturePath;
-    private String[] armoredTexturePaths = new String[3];
-    private boolean hasArmoredTexture = false;
+    private final String[] armoredTexturePaths = new String[3];
+    @Environment(EnvType.CLIENT)
+    private boolean hasArmoredTexture;
 
     public HorseBaseEntity(World world) {
         super(world);
@@ -883,7 +885,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
 
         this.lastAngryAnimationProgress = this.angryAnimationProgress;
         if (this.isAngry()) {
-            this.lastEatingGrassAnimationProgress = this.eatingGrassAnimationProgress = 0.0F;
+            this.eatingGrassAnimationProgress = 0.0F;
+            this.lastEatingGrassAnimationProgress = this.eatingGrassAnimationProgress;
             this.angryAnimationProgress = this.angryAnimationProgress + ((1.0F - this.angryAnimationProgress) * 0.4F + 0.05F);
             if (this.angryAnimationProgress > 1.0F) {
                 this.angryAnimationProgress = 1.0F;
@@ -984,10 +987,12 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     public void moveRelative(float f, float g) {
         if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
             LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
-            this.lastYaw = this.yaw = livingEntity.yaw;
+            this.yaw = livingEntity.yaw;
+            this.lastYaw = this.yaw;
             this.pitch = livingEntity.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
-            this.headYaw = this.bodyYaw = this.yaw;
+            this.bodyYaw = this.yaw;
+            this.headYaw = this.bodyYaw;
             f = livingEntity.sidewaysSpeed * 0.5F;
             g = livingEntity.forwardSpeed;
             if (g <= 0.0F) {
@@ -1099,13 +1104,16 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         this.setBred(nbtCompound.getBoolean("Bred"));
         this.setHasChest(nbtCompound.getBoolean("ChestedHorse"));
         this.setHasBred(nbtCompound.getBoolean("HasReproduced"));
-        this.setType(HorseType.byId(nbtCompound.getInt("Type")));
+        if (nbtCompound.contains("Type")) {
+            this.setType(HorseType.byId(nbtCompound.getInt("Type")));
+        }
+
         this.setVariant(nbtCompound.getInt("Variant"));
         this.setTemper(nbtCompound.getInt("Temper"));
         this.setTame(nbtCompound.getBoolean("Tame"));
         this.setSkeletonTrap(nbtCompound.getBoolean("SkeletonTrap"));
         this.getSkeletonTrapTicks = nbtCompound.getInt("SkeletonTrapTime");
-        String string = "";
+        String string;
         if (nbtCompound.contains("OwnerUUID", 8)) {
             string = nbtCompound.getString("OwnerUUID");
         } else {
@@ -1228,19 +1236,21 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
-        HorseType horseType = HorseType.HORSE;
+        HorseType horseType = this.getType();
         int i = 0;
         if (entityData instanceof HorseBaseEntity.Data) {
             horseType = ((HorseBaseEntity.Data)entityData).type;
             i = ((HorseBaseEntity.Data)entityData).variant & 0xFF | this.random.nextInt(5) << 8;
         } else {
-            if (this.random.nextInt(10) == 0) {
-                horseType = HorseType.DONKEY;
-            } else {
-                int j = this.random.nextInt(7);
-                int k = this.random.nextInt(5);
-                horseType = HorseType.HORSE;
-                i = j | k << 8;
+            if (horseType == HorseType.HORSE) {
+                if (this.random.nextInt(10) == 0) {
+                    horseType = HorseType.DONKEY;
+                } else {
+                    int j = this.random.nextInt(7);
+                    int k = this.random.nextInt(5);
+                    horseType = HorseType.HORSE;
+                    i = j | k << 8;
+                }
             }
 
             entityData = new HorseBaseEntity.Data(horseType, i);
@@ -1493,6 +1503,42 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         public Data(HorseType horseType, int i) {
             this.type = horseType;
             this.variant = i;
+        }
+    }
+
+    public static class DonkeyType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
+            horseBaseEntity.setType(HorseType.DONKEY);
+            return horseBaseEntity;
+        }
+    }
+
+    public static class MuleType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
+            horseBaseEntity.setType(HorseType.MULE);
+            return horseBaseEntity;
+        }
+    }
+
+    public static class SkeletonHorseType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
+            horseBaseEntity.setType(HorseType.SKELETON);
+            return horseBaseEntity;
+        }
+    }
+
+    public static class ZombieHorseType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
+            horseBaseEntity.setType(HorseType.ZOMBIE);
+            return horseBaseEntity;
         }
     }
 }

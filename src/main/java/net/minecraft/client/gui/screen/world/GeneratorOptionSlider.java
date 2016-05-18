@@ -11,7 +11,7 @@ import net.minecraft.client.resource.language.I18n;
 public class GeneratorOptionSlider extends ButtonWidget {
     private float amount = 1.0F;
     public boolean hovered;
-    private String key;
+    private final String key;
     private final float min;
     private final float max;
     private final OverworldGeneratorOptionsWidget.Controller controller;

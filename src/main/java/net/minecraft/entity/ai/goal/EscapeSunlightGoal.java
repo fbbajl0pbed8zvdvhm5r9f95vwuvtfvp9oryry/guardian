@@ -9,12 +9,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EscapeSunlightGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     private double targetX;
     private double targetY;
     private double targetZ;
-    private double speed;
-    private World world;
+    private final double speed;
+    private final World world;
 
     public EscapeSunlightGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this.entity = pathFinderMobEntity;

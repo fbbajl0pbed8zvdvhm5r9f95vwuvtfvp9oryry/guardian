@@ -103,7 +103,9 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
 
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
-        if (direction != Direction.UP) {
+        if (direction == Direction.UP) {
+            GlStateManager.translatef(f + 0.5F, g, h + 0.5F);
+        } else {
             switch (direction) {
                 case NORTH:
                     GlStateManager.translatef(f + 0.5F, g + 0.25F, h + 0.74F);
@@ -121,8 +123,6 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
                     GlStateManager.translatef(f + 0.26F, g + 0.25F, h + 0.5F);
                     i = 90.0F;
             }
-        } else {
-            GlStateManager.translatef(f + 0.5F, g, h + 0.5F);
         }
 
         float m = 0.0625F;
@@ -133,7 +133,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
             GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
         }
 
-        model.render(null, l, 0.0F, 0.0F, i, 0.0F, m);
+        model.render(null, l, 0.0F, 0.0F, i, 0.0F, 0.0625F);
         if (j == 3) {
             GlStateManager.unsetProfile(GlStateManager.Profile.PLAYER_SKIN);
         }

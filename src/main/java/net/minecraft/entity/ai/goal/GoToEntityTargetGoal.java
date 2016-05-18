@@ -6,13 +6,13 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class GoToEntityTargetGoal extends Goal {
-    private PathFinderMobEntity entity;
+    private final PathFinderMobEntity entity;
     private LivingEntity targetEntity;
     private double targetX;
     private double targetY;
     private double targetZ;
-    private double speed;
-    private float maxDistance;
+    private final double speed;
+    private final float maxDistance;
 
     public GoToEntityTargetGoal(PathFinderMobEntity pathFinderMobEntity, double d, float f) {
         this.entity = pathFinderMobEntity;

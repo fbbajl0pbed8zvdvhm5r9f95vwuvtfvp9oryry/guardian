@@ -88,11 +88,11 @@ public class TextFieldWidget extends GuiElement {
         int i = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
         int j = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
         int k = this.maxLength - this.text.length() - (i - j);
-        int l = 0;
         if (!this.text.isEmpty()) {
             string2 = string2 + this.text.substring(0, i);
         }
 
+        int l;
         if (k < string3.length()) {
             string2 = string2 + string3.substring(0, k);
             l = k;

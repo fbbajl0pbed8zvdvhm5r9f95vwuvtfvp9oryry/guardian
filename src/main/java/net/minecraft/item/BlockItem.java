@@ -88,14 +88,12 @@ public class BlockItem extends Item {
         if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity != null) {
-                if (!world.isClient
-                    && blockEntity.requireOpForPlacingWithNbt()
-                    && (playerEntity == null || !minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile()))) {
+                if (!world.isClient && blockEntity.requireOpForPlacingWithNbt() && (playerEntity == null || !playerEntity.canUseMasterBlocks())) {
                     return false;
                 }
 
                 NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-                NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
+                NbtCompound nbtCompound2 = nbtCompound.copy();
                 NbtCompound nbtCompound3 = (NbtCompound)itemStack.getNbt().get("BlockEntityTag");
                 nbtCompound.merge(nbtCompound3);
                 nbtCompound.putInt("x", blockPos.getX());

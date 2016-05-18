@@ -31,11 +31,10 @@ public abstract class Layer {
         layer = new AddMushroomIslandLayer(5L, layer);
         layer = new AddDeepOceanLayer(4L, layer);
         layer = NormalZoomLayer.zoom(1000L, layer, 0);
-        OverworldGeneratorOptions overworldGeneratorOptions = null;
         int i = 4;
         int j = i;
         if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED && !string.isEmpty()) {
-            overworldGeneratorOptions = OverworldGeneratorOptions.Builder.fromJson(string).build();
+            OverworldGeneratorOptions overworldGeneratorOptions = OverworldGeneratorOptions.Builder.fromJson(string).build();
             i = overworldGeneratorOptions.biomeSize;
             j = overworldGeneratorOptions.riverSize;
         }

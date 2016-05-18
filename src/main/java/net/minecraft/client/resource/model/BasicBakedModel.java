@@ -86,8 +86,8 @@ public class BasicBakedModel implements BakedModel {
         private final ItemOverrides overrides;
         private final boolean ambientOcclusion;
         private TextureAtlasSprite particleIcon;
-        private boolean gui3d;
-        private ModelTransformations transforms;
+        private final boolean gui3d;
+        private final ModelTransformations transforms;
 
         public Builder(BlockModel blockModel, ItemOverrides itemOverrides) {
             this(blockModel.usesAmbientOcclusion(), blockModel.isGui3d(), blockModel.getTransformations(), itemOverrides);

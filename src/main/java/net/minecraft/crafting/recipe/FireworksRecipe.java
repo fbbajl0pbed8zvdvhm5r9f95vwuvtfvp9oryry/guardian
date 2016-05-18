@@ -61,7 +61,7 @@ public class FireworksRecipe implements Recipe {
         }
 
         if (j >= 1 && i == 1 && m == 0) {
-            this.result = new ItemStack(Items.FIREWORKS);
+            this.result = new ItemStack(Items.FIREWORKS, 3);
             if (l > 0) {
                 NbtCompound nbtCompound = new NbtCompound();
                 NbtCompound nbtCompound2 = new NbtCompound();

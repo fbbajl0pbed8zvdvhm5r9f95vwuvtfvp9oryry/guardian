@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CommandBlock;
+import net.minecraft.block.StructureBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
@@ -20,16 +21,16 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings;
 
 public class ServerPlayerInteractionManager {
     public World world;
     public ServerPlayerEntity player;
-    private WorldSettings.GameMode gameMode = WorldSettings.GameMode.NOT_SET;
+    private GameMode gameMode = GameMode.NOT_SET;
     private boolean isMiningBlock;
     private int miningStartTime;
     private BlockPos target = BlockPos.ORIGIN;
@@ -43,7 +44,7 @@ public class ServerPlayerInteractionManager {
         this.world = world;
     }
 
-    public void setGameMode(WorldSettings.GameMode gameMode) {
+    public void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
         gameMode.apply(this.player.abilities);
         this.player.syncAbilities();
@@ -51,7 +52,7 @@ public class ServerPlayerInteractionManager {
         this.world.updatePlayersSleepingStatus();
     }
 
-    public WorldSettings.GameMode getGameMode() {
+    public GameMode getGameMode() {
         return this.gameMode;
     }
 
@@ -63,8 +64,8 @@ public class ServerPlayerInteractionManager {
         return this.gameMode.isCreative();
     }
 
-    public void setGameModeIfNotSet(WorldSettings.GameMode gameMode) {
-        if (this.gameMode == WorldSettings.GameMode.NOT_SET) {
+    public void setGameModeIfNotSet(GameMode gameMode) {
+        if (this.gameMode == GameMode.NOT_SET) {
             this.gameMode = gameMode;
         }
 
@@ -120,7 +121,7 @@ public class ServerPlayerInteractionManager {
             BlockState blockState = this.world.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (this.gameMode.restrictsWorldModification()) {
-                if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
+                if (this.gameMode == GameMode.SPECTATOR) {
                     return;
                 }
 
@@ -199,13 +200,14 @@ public class ServerPlayerInteractionManager {
 
         BlockState blockState = this.world.getBlockState(blockPos);
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
-        if (blockState.getBlock() instanceof CommandBlock && !this.player.canUseCommand(2, "")) {
+        Block block = blockState.getBlock();
+        if ((block instanceof CommandBlock || block instanceof StructureBlock) && !this.player.canUseMasterBlocks()) {
             this.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             return false;
         }
 
         if (this.gameMode.restrictsWorldModification()) {
-            if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
+            if (this.gameMode == GameMode.SPECTATOR) {
                 return false;
             }
 
@@ -215,7 +217,7 @@ public class ServerPlayerInteractionManager {
                     return false;
                 }
 
-                if (!itemStack.hasMineBlockOverride(blockState.getBlock())) {
+                if (!itemStack.hasMineBlockOverride(block)) {
                     return false;
                 }
             }
@@ -245,7 +247,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {
-        if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
+        if (this.gameMode == GameMode.SPECTATOR) {
             return InteractionResult.PASS;
         }
 
@@ -291,7 +293,7 @@ public class ServerPlayerInteractionManager {
         float g,
         float h
     ) {
-        if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
+        if (this.gameMode == GameMode.SPECTATOR) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof LockableMenuProvider) {
                 Block block = world.getBlockState(blockPos).getBlock();
@@ -320,13 +322,20 @@ public class ServerPlayerInteractionManager {
 
             if (itemStack == null) {
                 return InteractionResult.PASS;
-            } else if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+            }
+
+            if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
                 return InteractionResult.PASS;
-            } else if (itemStack.getItem() instanceof BlockItem
-                && ((BlockItem)itemStack.getItem()).getBlock() instanceof CommandBlock
-                && !playerEntity.canUseCommand(2, "")) {
-                return InteractionResult.FAIL;
-            } else if (this.isCreative()) {
+            }
+
+            if (itemStack.getItem() instanceof BlockItem && !playerEntity.canUseMasterBlocks()) {
+                Block block2 = ((BlockItem)itemStack.getItem()).getBlock();
+                if (block2 instanceof CommandBlock || block2 instanceof StructureBlock) {
+                    return InteractionResult.FAIL;
+                }
+            }
+
+            if (this.isCreative()) {
                 int i = itemStack.getMetadata();
                 int j = itemStack.size;
                 InteractionResult interactionResult = itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);

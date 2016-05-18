@@ -3,7 +3,6 @@ package net.minecraft.world.gen.structure;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerPotBlock;
@@ -43,7 +42,7 @@ public class TemplePieces {
     }
 
     public static class DesertPyramid extends TemplePieces.ScatteredStructurePiece {
-        private boolean[] hasChest = new boolean[4];
+        private final boolean[] hasChest = new boolean[4];
 
         public DesertPyramid() {
         }
@@ -108,7 +107,7 @@ public class TemplePieces {
             for (int j = 0; j < this.width; j++) {
                 for (int k = 0; k < this.depth; k++) {
                     int l = -5;
-                    this.fillColumnDown(world, Blocks.SANDSTONE.defaultState(), j, l, k, structureBox);
+                    this.fillColumnDown(world, Blocks.SANDSTONE.defaultState(), j, -5, k, structureBox);
                 }
             }
 
@@ -450,14 +449,15 @@ public class TemplePieces {
             BlockRotation[] blockRotations = BlockRotation.values();
             MinecraftServer minecraftServer = world.getServer();
             StructureManager structureManager = world.getStorage().getStructureManager();
-            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings(
-                BlockMirror.NONE, blockRotations[random.nextInt(blockRotations.length)], false, Blocks.BARRIER, structureBox2
-            );
-            StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, TOP_LOCATION);
+            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
+                .setRotation(blockRotations[random.nextInt(blockRotations.length)])
+                .setIgnoredBlock(Blocks.STRUCTURE_VOID)
+                .setBox(structureBox2);
+            StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, TOP_LOCATION);
             structureTemplate.placeInChunk(world, blockPos, structurePlaceSettings);
             if (random.nextDouble() < 0.5) {
-                StructureTemplate structureTemplate2 = structureManager.getStructure(minecraftServer, MIDDLE_LOCATION);
-                StructureTemplate structureTemplate3 = structureManager.getStructure(minecraftServer, BOTTOM_LOCATION);
+                StructureTemplate structureTemplate2 = structureManager.getOrCreate(minecraftServer, MIDDLE_LOCATION);
+                StructureTemplate structureTemplate3 = structureManager.getOrCreate(minecraftServer, BOTTOM_LOCATION);
                 int i = random.nextInt(8) + 4;
 
                 for (int j = 0; j < i; j++) {
@@ -497,7 +497,7 @@ public class TemplePieces {
         private boolean hasHiddenChest;
         private boolean hasPrimaryTrap;
         private boolean hasSecondaryTrap;
-        private static TemplePieces.JungleTemple.CobblestonePicker COBBLESTONE_PICKER = new TemplePieces.JungleTemple.CobblestonePicker();
+        private static final TemplePieces.JungleTemple.CobblestonePicker COBBLESTONE_PICKER = new TemplePieces.JungleTemple.CobblestonePicker();
 
         public JungleTemple() {
         }

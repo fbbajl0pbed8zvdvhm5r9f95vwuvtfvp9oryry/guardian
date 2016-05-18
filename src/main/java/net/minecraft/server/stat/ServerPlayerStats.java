@@ -34,7 +34,7 @@ public class ServerPlayerStats extends PlayerStats {
     private final File file;
     private final Set<Stat> dirtyStats = Sets.newHashSet();
     private int lastUpdate = -300;
-    private boolean dirty = false;
+    private boolean dirty;
 
     public ServerPlayerStats(MinecraftServer minecraftServer, File file) {
         this.server = minecraftServer;
@@ -47,9 +47,9 @@ public class ServerPlayerStats extends PlayerStats {
                 this.counters.clear();
                 this.counters.putAll(this.deserialize(FileUtils.readFileToString(this.file)));
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read statistics file " + this.file, iOException);
+                LOGGER.error("Couldn't read statistics file {}", this.file, iOException);
             } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse statistics file " + this.file, jsonParseException);
+                LOGGER.error("Couldn't parse statistics file {}", this.file, jsonParseException);
             }
         }
     }
@@ -121,14 +121,14 @@ public class ServerPlayerStats extends PlayerStats {
                             statProgress.update(jsonObject2.get("progress"));
                             statCounter.setProgress(statProgress);
                         } catch (Throwable throwable) {
-                            LOGGER.warn("Invalid statistic progress in " + this.file, throwable);
+                            LOGGER.warn("Invalid statistic progress in {}", this.file, throwable);
                         }
                     }
                 }
 
                 map.put(stat, statCounter);
             } else {
-                LOGGER.warn("Invalid statistic in " + this.file + ": Don't know what " + entry.getKey() + " is");
+                LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, entry.getKey());
             }
         }
 
@@ -146,7 +146,7 @@ public class ServerPlayerStats extends PlayerStats {
                 try {
                     jsonObject2.add("progress", entry.getValue().<StatProgress>getProgress().toJson());
                 } catch (Throwable throwable) {
-                    LOGGER.warn("Couldn't save statistic " + entry.getKey().getDecoratedName() + ": error serializing progress", throwable);
+                    LOGGER.warn("Couldn't save statistic {}: error serializing progress", entry.getKey().getDecoratedName(), throwable);
                 }
 
                 jsonObject.add(entry.getKey().key, jsonObject2);

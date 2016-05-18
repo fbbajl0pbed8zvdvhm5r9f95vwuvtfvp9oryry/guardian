@@ -9,8 +9,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.StringSerializable;
 
 public class EnumProperty<T extends Enum<T> & StringSerializable> extends AbstractProperty<T> {
@@ -36,7 +34,6 @@ public class EnumProperty<T extends Enum<T> & StringSerializable> extends Abstra
         return this.values;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Optional<T> getValue(String string) {
         return Optional.fromNullable(this.valuesByName.get(string));

@@ -67,7 +67,7 @@ public class WeightedBakedModel implements BakedModel {
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private List<WeightedBakedModel.ModelEntry> entries = Lists.newArrayList();
+        private final List<WeightedBakedModel.ModelEntry> entries = Lists.newArrayList();
 
         public WeightedBakedModel.Builder add(BakedModel bakedModel, int i) {
             this.entries.add(new WeightedBakedModel.ModelEntry(bakedModel, i));

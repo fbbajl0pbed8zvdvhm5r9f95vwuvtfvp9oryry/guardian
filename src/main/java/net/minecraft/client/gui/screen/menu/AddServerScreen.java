@@ -20,7 +20,7 @@ public class AddServerScreen extends Screen {
     private TextFieldWidget addressField;
     private TextFieldWidget serverNameField;
     private ButtonWidget resourcePackButton;
-    private Predicate<String> addressFilter = new Predicate<String>() {
+    private final Predicate<String> addressFilter = new Predicate<String>() {
         public boolean apply(@Nullable String string) {
             if (StringUtils.isStringEmpty(string)) {
                 return true;
@@ -57,15 +57,14 @@ public class AddServerScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 18, I18n.translate("addServer.add")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 18, I18n.translate("gui.cancel")));
-        this.buttons
-            .add(
-                this.resourcePackButton = new ButtonWidget(
-                    2,
-                    this.width / 2 - 100,
-                    this.height / 4 + 72,
-                    I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
-                )
-            );
+        this.resourcePackButton = this.addButton(
+            new ButtonWidget(
+                2,
+                this.width / 2 - 100,
+                this.height / 4 + 72,
+                I18n.translate("addServer.resourcePack") + ": " + this.server.getResourcePackStatus().getMessage().getFormattedString()
+            )
+        );
         this.serverNameField = new TextFieldWidget(0, this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);

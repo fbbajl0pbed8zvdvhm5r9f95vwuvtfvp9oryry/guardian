@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.server.integrated.LanServerPinger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,31 +19,6 @@ import org.apache.logging.log4j.Logger;
 public class LanServerQueryManager {
     private static final AtomicInteger threadId = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
-
-    @Environment(EnvType.CLIENT)
-    public static class LanServer {
-        private String motd;
-        private String port;
-        private long lastTickTime;
-
-        public LanServer(String string, String string2) {
-            this.motd = string;
-            this.port = string2;
-            this.lastTickTime = Minecraft.getTime();
-        }
-
-        public String getMotd() {
-            return this.motd;
-        }
-
-        public String getPort() {
-            return this.port;
-        }
-
-        public void tick() {
-            this.lastTickTime = Minecraft.getTime();
-        }
-    }
 
     @Environment(EnvType.CLIENT)
     public static class LanServerDetector extends Thread {
@@ -79,7 +53,7 @@ public class LanServerQueryManager {
                 }
 
                 String string = new String(datagramPacket.getData(), datagramPacket.getOffset(), datagramPacket.getLength());
-                LanServerQueryManager.LOGGER.debug(datagramPacket.getAddress() + ": " + string);
+                LanServerQueryManager.LOGGER.debug("{}: {}", datagramPacket.getAddress(), string);
                 this.serverList.addServer(string, datagramPacket.getAddress());
             }
 
@@ -94,7 +68,7 @@ public class LanServerQueryManager {
 
     @Environment(EnvType.CLIENT)
     public static class LanServerList {
-        private List<LanServerQueryManager.LanServer> servers = Lists.newArrayList();
+        private final List<LanServerEntry> servers = Lists.newArrayList();
         boolean dirty;
 
         public synchronized boolean needsUpdate() {
@@ -105,7 +79,7 @@ public class LanServerQueryManager {
             this.dirty = false;
         }
 
-        public synchronized List<LanServerQueryManager.LanServer> getServers() {
+        public synchronized List<LanServerEntry> getServers() {
             return Collections.unmodifiableList(this.servers);
         }
 
@@ -116,16 +90,16 @@ public class LanServerQueryManager {
                 string3 = inetAddress.getHostAddress() + ":" + string3;
                 boolean bl = false;
 
-                for (LanServerQueryManager.LanServer lanServer : this.servers) {
-                    if (lanServer.getPort().equals(string3)) {
-                        lanServer.tick();
+                for (LanServerEntry lanServerEntry : this.servers) {
+                    if (lanServerEntry.getAddress().equals(string3)) {
+                        lanServerEntry.updatePingTime();
                         bl = true;
                         break;
                     }
                 }
 
                 if (!bl) {
-                    this.servers.add(new LanServerQueryManager.LanServer(string2, string3));
+                    this.servers.add(new LanServerEntry(string2, string3));
                     this.dirty = true;
                 }
             }

@@ -20,22 +20,18 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
         Village village = this.golem.getVillage();
         if (village == null) {
             return false;
-        }
-
-        this.target = village.getNearestAttacker(this.golem);
-        if (this.target instanceof CreeperEntity) {
-            return false;
-        }
-
-        if (!this.canTarget(this.target, false)) {
-            if (this.mob.getRandom().nextInt(20) == 0) {
+        } else {
+            this.target = village.getNearestAttacker(this.golem);
+            if (this.target instanceof CreeperEntity) {
+                return false;
+            } else if (this.canTarget(this.target, false)) {
+                return true;
+            } else if (this.mob.getRandom().nextInt(20) == 0) {
                 this.target = village.getNearestPlayer(this.golem);
                 return this.canTarget(this.target, false);
             } else {
                 return false;
             }
-        } else {
-            return true;
         }
     }
 

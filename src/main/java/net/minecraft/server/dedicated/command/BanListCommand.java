@@ -35,7 +35,7 @@ public class BanListCommand extends AbstractCommand {
 
     @Override
     public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length >= 1 && strings[0].equalsIgnoreCase("ips")) {
+        if (strings.length >= 1 && "ips".equalsIgnoreCase(strings[0])) {
             commandSource.sendMessage(new TranslatableText("commands.banlist.ips", minecraftServer.getPlayerManager().getIpBans().getNames().length));
             commandSource.sendMessage(new LiteralText(listArgs(minecraftServer.getPlayerManager().getIpBans().getNames())));
         } else {

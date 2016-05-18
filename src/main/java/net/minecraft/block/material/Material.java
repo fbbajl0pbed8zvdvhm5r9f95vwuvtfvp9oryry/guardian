@@ -43,6 +43,7 @@ public class Material {
     }).setRequiresTool().setDestroyOnPistonMove();
     public static final Material PISTON = new Material(MapColor.STONE).setBlocksPistonMove();
     public static final Material BARRIER = new Material(MapColor.AIR).setRequiresTool().setBlocksPistonMove();
+    public static final Material STRUCTURE_VOID = new AirMaterial(MapColor.AIR);
     private boolean flammable;
     private boolean replaceable;
     private boolean translucent;

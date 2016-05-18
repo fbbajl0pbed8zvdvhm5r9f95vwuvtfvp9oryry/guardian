@@ -96,7 +96,9 @@ public class BatEntity extends AmbientMobEntity {
     public void tick() {
         super.tick();
         if (this.isRoosting()) {
-            this.velocityX = this.velocityY = this.velocityZ = 0.0;
+            this.velocityX = 0.0;
+            this.velocityY = 0.0;
+            this.velocityZ = 0.0;
             this.y = MathHelper.floor(this.y) + 1.0 - this.height;
         } else {
             this.velocityY *= 0.6F;
@@ -109,10 +111,7 @@ public class BatEntity extends AmbientMobEntity {
         BlockPos blockPos = new BlockPos(this);
         BlockPos blockPos2 = blockPos.up();
         if (this.isRoosting()) {
-            if (!this.world.getBlockState(blockPos2).isSolid()) {
-                this.setRoosting(false);
-                this.world.doEvent(null, 1025, blockPos, 0);
-            } else {
+            if (this.world.getBlockState(blockPos2).isSolid()) {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
                 }
@@ -121,6 +120,9 @@ public class BatEntity extends AmbientMobEntity {
                     this.setRoosting(false);
                     this.world.doEvent(null, 1025, blockPos, 0);
                 }
+            } else {
+                this.setRoosting(false);
+                this.world.doEvent(null, 1025, blockPos, 0);
             }
         } else {
             if (this.hangPos != null && (!this.world.isAir(this.hangPos) || this.hangPos.getY() < 1)) {

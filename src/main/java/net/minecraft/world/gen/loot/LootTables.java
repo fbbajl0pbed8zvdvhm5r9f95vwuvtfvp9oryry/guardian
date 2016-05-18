@@ -58,7 +58,7 @@ public class LootTables {
 
         public LootTable load(Identifier identifier) throws Exception {
             if (identifier.getPath().contains(".")) {
-                LootTables.LOGGER.debug("Invalid loot table name '" + identifier + "' (can't contain periods)");
+                LootTables.LOGGER.debug("Invalid loot table name '{}' (can't contain periods)", new Object[]{identifier});
                 return LootTable.EMPTY;
             }
 
@@ -84,18 +84,18 @@ public class LootTables {
                     try {
                         string = Files.toString(file, Charsets.UTF_8);
                     } catch (IOException iOException) {
-                        LootTables.LOGGER.warn("Couldn't load loot table " + identifier + " from " + file, iOException);
+                        LootTables.LOGGER.warn("Couldn't load loot table {} from {}", identifier, file, iOException);
                         return LootTable.EMPTY;
                     }
 
                     try {
                         return LootTables.GSON.fromJson(string, LootTable.class);
                     } catch (JsonParseException jsonParseException) {
-                        LootTables.LOGGER.error("Couldn't load loot table " + identifier + " from " + file, jsonParseException);
+                        LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, jsonParseException);
                         return LootTable.EMPTY;
                     }
                 } else {
-                    LootTables.LOGGER.warn("Expected to find loot table " + identifier + " at " + file + " but it was a folder.");
+                    LootTables.LOGGER.warn("Expected to find loot table {} at {} but it was a folder.", identifier, file);
                     return LootTable.EMPTY;
                 }
             } else {
@@ -111,14 +111,14 @@ public class LootTables {
                 try {
                     string = Resources.toString(uRL, Charsets.UTF_8);
                 } catch (IOException iOException) {
-                    LootTables.LOGGER.warn("Couldn't load loot table " + identifier + " from " + uRL, iOException);
+                    LootTables.LOGGER.warn("Couldn't load loot table {} from {}", identifier, uRL, iOException);
                     return LootTable.EMPTY;
                 }
 
                 try {
                     return LootTables.GSON.fromJson(string, LootTable.class);
                 } catch (JsonParseException jsonParseException) {
-                    LootTables.LOGGER.error("Couldn't load loot table " + identifier + " from " + uRL, jsonParseException);
+                    LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, uRL, jsonParseException);
                     return LootTable.EMPTY;
                 }
             } else {

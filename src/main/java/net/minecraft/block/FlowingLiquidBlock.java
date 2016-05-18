@@ -188,7 +188,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
         if (block instanceof DoorBlock || block == Blocks.STANDING_SIGN || block == Blocks.LADDER || block == Blocks.REEDS) {
             return true;
         } else {
-            return block.material == Material.PORTAL ? true : block.material.blocksMovement();
+            return block.material != Material.PORTAL && block.material != Material.STRUCTURE_VOID ? block.material.blocksMovement() : true;
         }
     }
 

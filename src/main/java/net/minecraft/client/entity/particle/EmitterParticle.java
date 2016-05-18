@@ -9,10 +9,10 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EmitterParticle extends Particle {
-    private Entity target;
+    private final Entity target;
     private int age;
-    private int lifetime;
-    private ParticleType type;
+    private final int lifetime;
+    private final ParticleType type;
 
     public EmitterParticle(World world, Entity entity, ParticleType particleType) {
         super(world, entity.x, entity.getShape().minY + entity.height / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);

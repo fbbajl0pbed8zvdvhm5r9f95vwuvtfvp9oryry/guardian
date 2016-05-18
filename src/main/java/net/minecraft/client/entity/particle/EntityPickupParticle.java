@@ -12,12 +12,12 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EntityPickupParticle extends Particle {
-    private Entity entity;
-    private Entity collector;
+    private final Entity entity;
+    private final Entity collector;
     private int age;
-    private int lifetime;
-    private float offsetY;
-    private EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+    private final int lifetime;
+    private final float offsetY;
+    private final EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
 
     public EntityPickupParticle(World world, Entity entity, Entity entity2, float f) {
         super(world, entity.x, entity.y, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);

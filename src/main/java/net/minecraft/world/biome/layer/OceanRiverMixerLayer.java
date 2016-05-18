@@ -5,8 +5,8 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 
 public class OceanRiverMixerLayer extends Layer {
-    private Layer biomeLayer;
-    private Layer riverLayer;
+    private final Layer biomeLayer;
+    private final Layer riverLayer;
 
     public OceanRiverMixerLayer(long l, Layer layer, Layer layer2) {
         super(l);

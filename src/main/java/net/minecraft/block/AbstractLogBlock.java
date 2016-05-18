@@ -24,9 +24,9 @@ public abstract class AbstractLogBlock extends AxisBlock {
     @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         int i = 4;
-        int j = i + 1;
-        if (world.isAreaLoaded(blockPos.add(-j, -j, -j), blockPos.add(j, j, j))) {
-            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
+        int j = 5;
+        if (world.isAreaLoaded(blockPos.add(-5, -5, -5), blockPos.add(5, 5, 5))) {
+            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-4, -4, -4), blockPos.add(4, 4, 4))) {
                 BlockState blockState2 = world.getBlockState(blockPos2);
                 if (blockState2.getMaterial() == Material.LEAVES && !blockState2.get(AbstractLeavesBlock.CHECK_DECAY)) {
                     world.setBlockState(blockPos2, blockState2.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);

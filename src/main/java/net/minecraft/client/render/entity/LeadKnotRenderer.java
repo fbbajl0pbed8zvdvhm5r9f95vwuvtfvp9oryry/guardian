@@ -10,7 +10,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
     private static final Identifier LEAD_KNOT_LOCATION = new Identifier("textures/entity/lead_knot.png");
-    private LeashModel model = new LeashModel();
+    private final LeashModel model = new LeashModel();
 
     public LeadKnotRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
@@ -30,7 +30,7 @@ public class LeadKnotRenderer extends EntityRenderer<LeadKnotEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(leadKnotEntity));
         }
 
-        this.model.render(leadKnotEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, i);
+        this.model.render(leadKnotEntity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();

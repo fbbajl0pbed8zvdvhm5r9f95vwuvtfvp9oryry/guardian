@@ -25,10 +25,10 @@ public class BatRenderer extends MobRenderer<BatEntity> {
     }
 
     protected void applyRotation(BatEntity batEntity, float f, float g, float h) {
-        if (!batEntity.isRoosting()) {
-            GlStateManager.translatef(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
-        } else {
+        if (batEntity.isRoosting()) {
             GlStateManager.translatef(0.0F, -0.1F, 0.0F);
+        } else {
+            GlStateManager.translatef(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
         }
 
         super.applyRotation(batEntity, f, g, h);

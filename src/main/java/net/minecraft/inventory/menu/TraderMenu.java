@@ -14,8 +14,8 @@ import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
 
 public class TraderMenu extends InventoryMenu {
-    private Trader trader;
-    private TraderInventory inventory;
+    private final Trader trader;
+    private final TraderInventory inventory;
     private final World world;
 
     public TraderMenu(PlayerInventory playerInventory, Trader trader, World world) {

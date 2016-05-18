@@ -19,8 +19,12 @@ public class MobAppearanceParticle extends Particle {
 
     protected MobAppearanceParticle(World world, double d, double e, double f) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
-        this.red = this.green = this.blue = 1.0F;
-        this.velocityX = this.velocityY = this.velocityZ = 0.0;
+        this.red = 1.0F;
+        this.green = 1.0F;
+        this.blue = 1.0F;
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
         this.gravity = 0.0F;
         this.lifetime = 30;
     }
@@ -52,7 +56,7 @@ public class MobAppearanceParticle extends Particle {
             GlStateManager.enableDepthTest();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             float n = 240.0F;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, n);
+            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
             GlStateManager.pushMatrix();
             float o = 0.05F + 0.5F * MathHelper.sin(m * (float) Math.PI);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, o);
@@ -60,9 +64,11 @@ public class MobAppearanceParticle extends Particle {
             GlStateManager.rotatef(180.0F - entity.yaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(60.0F - 150.0F * m - entity.pitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.4F, -1.5F);
-            GlStateManager.scalef(l, l, l);
-            this.mob.yaw = this.mob.lastYaw = 0.0F;
-            this.mob.headYaw = this.mob.lastHeadYaw = 0.0F;
+            GlStateManager.scalef(0.42553192F, 0.42553192F, 0.42553192F);
+            this.mob.yaw = 0.0F;
+            this.mob.headYaw = 0.0F;
+            this.mob.lastYaw = 0.0F;
+            this.mob.lastHeadYaw = 0.0F;
             entityRenderDispatcher.render(this.mob, 0.0, 0.0, 0.0, 0.0F, f, false);
             GlStateManager.popMatrix();
             GlStateManager.enableDepthTest();

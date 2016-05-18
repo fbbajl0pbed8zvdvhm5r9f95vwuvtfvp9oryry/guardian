@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
 
 public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
     private static final Logger LOGGER = LogManager.getLogger();
-    private ConnectionListener connection;
+    private final ConnectionListener connection;
 
     public LegacyQueryHandler(ConnectionListener connectionListener) {
         this.connection = connectionListener;

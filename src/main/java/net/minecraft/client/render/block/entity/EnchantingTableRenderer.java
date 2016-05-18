@@ -11,7 +11,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTableBlockEntity> {
     private static final Identifier BOOK_LOCATION = new Identifier("textures/entity/enchanting_table_book.png");
-    private EnchantingTableBookModel bookModel = new EnchantingTableBookModel();
+    private final EnchantingTableBookModel bookModel = new EnchantingTableBookModel();
 
     public void render(EnchantingTableBlockEntity enchantingTableBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.pushMatrix();

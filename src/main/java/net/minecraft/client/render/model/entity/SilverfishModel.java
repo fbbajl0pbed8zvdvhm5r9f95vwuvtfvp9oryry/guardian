@@ -9,9 +9,9 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SilverfishModel extends Model {
-    private ModelPart[] body;
-    private ModelPart[] scales;
-    private float[] radii = new float[7];
+    private final ModelPart[] body;
+    private final ModelPart[] scales;
+    private final float[] radii = new float[7];
     private static final int[][] SEGMENT_LOCATIONS = new int[][]{{3, 2, 2}, {4, 3, 2}, {6, 4, 3}, {3, 3, 3}, {2, 2, 3}, {2, 1, 2}, {1, 1, 2}};
     private static final int[][] SEGMENT_SIZES = new int[][]{{0, 0}, {0, 4}, {0, 9}, {0, 16}, {0, 22}, {11, 0}, {13, 4}};
 
@@ -53,12 +53,12 @@ public class SilverfishModel extends Model {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.setupAnimation(f, g, h, i, j, k, entity);
 
-        for (int l = 0; l < this.body.length; l++) {
-            this.body[l].render(k);
+        for (ModelPart modelPart : this.body) {
+            modelPart.render(k);
         }
 
-        for (int m = 0; m < this.scales.length; m++) {
-            this.scales[m].render(k);
+        for (ModelPart modelPart2 : this.scales) {
+            modelPart2.render(k);
         }
     }
 

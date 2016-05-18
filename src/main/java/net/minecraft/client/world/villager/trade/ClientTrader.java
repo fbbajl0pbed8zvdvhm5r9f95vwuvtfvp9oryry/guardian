@@ -13,10 +13,10 @@ import net.minecraft.world.village.trade.TraderInventory;
 
 @Environment(EnvType.CLIENT)
 public class ClientTrader implements Trader {
-    private TraderInventory traderInventory;
-    private PlayerEntity player;
+    private final TraderInventory traderInventory;
+    private final PlayerEntity player;
     private TradeOffers offers;
-    private Text customName;
+    private final Text customName;
 
     public ClientTrader(PlayerEntity playerEntity, Text text) {
         this.player = playerEntity;

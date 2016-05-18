@@ -29,7 +29,7 @@ public class ModelPart {
     public List<Box> boxes = Lists.newArrayList();
     public List<ModelPart> children;
     public final String id;
-    private Model model;
+    private final Model model;
     public float translateX;
     public float translateY;
     public float translateZ;

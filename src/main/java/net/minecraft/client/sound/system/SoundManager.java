@@ -172,7 +172,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             LOGGER.warn("File {} does not exist, cannot add it to event {}", identifier2, identifier);
             return false;
         } catch (IOException iOException) {
-            LOGGER.warn("Could not load sound file " + identifier2 + ", cannot add it to event " + identifier, iOException);
+            LOGGER.warn("Could not load sound file {}, cannot add it to event {}", identifier2, identifier, iOException);
             return false;
         } finally {
             IOUtils.closeQuietly(resource);

@@ -221,7 +221,7 @@ public class PlayerInventory implements Inventory {
         if (itemStack2 == null) {
             itemStack2 = new ItemStack(item, 0, itemStack.getMetadata());
             if (itemStack.hasNbt()) {
-                itemStack2.setNbt((NbtCompound)itemStack.getNbt().copy());
+                itemStack2.setNbt(itemStack.getNbt().copy());
             }
 
             this.setItem(j, itemStack2);
@@ -265,12 +265,10 @@ public class PlayerInventory implements Inventory {
     }
 
     public void tick() {
-        for (int i = 0; i < this.compartments.length; i++) {
-            ItemStack[] itemStacks = this.compartments[i];
-
-            for (int j = 0; j < itemStacks.length; j++) {
-                if (itemStacks[j] != null) {
-                    itemStacks[j].tick(this.player.world, this.player, j, this.selectedSlot == j);
+        for (ItemStack[] itemStacks2 : this.compartments) {
+            for (int k = 0; k < itemStacks2.length; k++) {
+                if (itemStacks2[k] != null) {
+                    itemStacks2[k].tick(this.player.world, this.player, k, this.selectedSlot == k);
                 }
             }
         }
@@ -557,8 +555,8 @@ public class PlayerInventory implements Inventory {
 
     public boolean contains(ItemStack itemStack) {
         for (ItemStack[] itemStacks2 : this.compartments) {
-            for (int k = 0; k < itemStacks2.length; k++) {
-                if (itemStacks2[k] != null && itemStacks2[k].matchesItem(itemStack)) {
+            for (ItemStack itemStack2 : itemStacks2) {
+                if (itemStack2 != null && itemStack2.matchesItem(itemStack)) {
                     return true;
                 }
             }

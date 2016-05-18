@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -41,6 +43,7 @@ import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -77,11 +80,12 @@ import org.apache.logging.log4j.Logger;
 
 public class Entities {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<String, Class<? extends Entity>> KEY_TO_TYPE = Maps.newHashMap();
+    private static final Map<String, EntityType> KEY_TO_TYPE = Maps.newHashMap();
     private static final Map<Class<? extends Entity>, String> TYPE_TO_KEY = Maps.newHashMap();
-    private static final Map<Integer, Class<? extends Entity>> ID_TO_TYPE = Maps.newHashMap();
+    private static final Map<Integer, EntityType> ID_TO_TYPE = Maps.newHashMap();
     private static final Map<Class<? extends Entity>, Integer> TYPE_TO_ID = Maps.newHashMap();
     private static final Map<String, Integer> KEY_TO_ID = Maps.newHashMap();
+    private static final Map<String, String> f_3282562 = Maps.newHashMap();
     public static final Map<String, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
 
     private static void register(Class<? extends Entity> class_, String string, int i) {
@@ -101,9 +105,13 @@ public class Entities {
             throw new IllegalArgumentException("Cannot register null clazz for id: " + i);
         }
 
-        KEY_TO_TYPE.put(string, class_);
+        if ((class_.getModifiers() & 1024) != 1024) {
+            EntityType entityType = new EntityType.Simple(class_);
+            KEY_TO_TYPE.put(string, entityType);
+            ID_TO_TYPE.put(i, entityType);
+        }
+
         TYPE_TO_KEY.put(class_, string);
-        ID_TO_TYPE.put(i, class_);
         TYPE_TO_ID.put(class_, i);
         KEY_TO_ID.put(string, i);
     }
@@ -113,77 +121,54 @@ public class Entities {
         SPAWN_EGG_DATA.put(string, new Entities.SpawnEggData(string, j, k));
     }
 
+    private static void m_7445673(String string, String string2, int i, int j, EntityType entityType) {
+        KEY_TO_TYPE.put(string2, entityType);
+        SPAWN_EGG_DATA.put(string2, new Entities.SpawnEggData(string2, i, j));
+        f_3282562.put(string2, string);
+    }
+
     @Nullable
     public static Entity createSilently(String string, World world) {
-        Entity entity = null;
-
-        try {
-            Class<? extends Entity> class_ = KEY_TO_TYPE.get(string);
-            if (class_ != null) {
-                entity = class_.getConstructor(World.class).newInstance(world);
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
-        }
-
-        return entity;
+        EntityType entityType = KEY_TO_TYPE.get(string);
+        return entityType != null ? entityType.create(world) : null;
     }
 
     @Nullable
     public static Entity create(NbtCompound nbtCompound, World world) {
         Entity entity = null;
-
-        try {
-            Class<? extends Entity> class_ = KEY_TO_TYPE.get(nbtCompound.getString("id"));
-            if (class_ != null) {
-                entity = class_.getConstructor(World.class).newInstance(world);
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
+        EntityType entityType = KEY_TO_TYPE.get(nbtCompound.getString("id"));
+        if (entityType != null) {
+            entity = entityType.create(world);
         }
 
         if (entity != null) {
             entity.readNbt(nbtCompound);
         } else {
-            LOGGER.warn("Skipping Entity with id " + nbtCompound.getString("id"));
+            LOGGER.warn("Skipping Entity with id {}", new Object[]{nbtCompound.getString("id")});
         }
 
         return entity;
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public static Entity create(int i, World world) {
+        EntityType entityType = ID_TO_TYPE.get(i);
         Entity entity = null;
-
-        try {
-            Class<? extends Entity> class_ = getType(i);
-            if (class_ != null) {
-                entity = class_.getConstructor(World.class).newInstance(world);
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
+        if (entityType != null) {
+            entity = entityType.create(world);
         }
 
         if (entity == null) {
-            LOGGER.warn("Skipping Entity with id " + i);
+            LOGGER.warn("Skipping Entity with id {}", new Object[]{i});
         }
 
         return entity;
-    }
-
-    @Nullable
-    public static Entity m_3989684(String string, World world) {
-        return create(getId(string), world);
     }
 
     public static int getId(Entity entity) {
         Integer integer = TYPE_TO_ID.get(entity.getClass());
         return integer == null ? 0 : integer;
-    }
-
-    @Nullable
-    public static Class<? extends Entity> getType(int i) {
-        return ID_TO_TYPE.get(i);
     }
 
     public static String getKey(Entity entity) {
@@ -194,23 +179,21 @@ public class Entities {
         return TYPE_TO_KEY.get(class_);
     }
 
+    public static void init() {
+    }
+
+    @Environment(EnvType.CLIENT)
     public static int getId(String string) {
         Integer integer = KEY_TO_ID.get(string);
         return integer == null ? 90 : integer;
     }
 
-    public static void init() {
-    }
-
-    public static List<String> getKeys() {
+    public static List<String> getKeys(boolean bl) {
         Set<String> set = KEY_TO_TYPE.keySet();
         List<String> list = Lists.newArrayList();
-
-        for (String string : set) {
-            Class<? extends Entity> class_ = KEY_TO_TYPE.get(string);
-            if ((class_.getModifiers() & 1024) != 1024) {
-                list.add(string);
-            }
+        list.addAll(set);
+        if (!bl) {
+            list.removeAll(f_3282562.keySet());
         }
 
         list.add("LightningBolt");
@@ -225,11 +208,11 @@ public class Entities {
             string2 = "LightningBolt";
         }
 
-        return string.equals(string2);
+        return string.equals(string2) ? true : string2.equals(f_3282562.get(string));
     }
 
     public static boolean isKey(String string) {
-        return "Player".equals(string) || getKeys().contains(string);
+        return "Player".equals(string) || getKeys(false).contains(string);
     }
 
     static {
@@ -298,8 +281,18 @@ public class Entities {
         register(IronGolemEntity.class, "VillagerGolem", 99);
         registerWithSpawnEgg(HorseBaseEntity.class, "EntityHorse", 100, 12623485, 15656192);
         registerWithSpawnEgg(RabbitEntity.class, "Rabbit", 101, 10051392, 7555121);
+        registerWithSpawnEgg(PolarBearEntity.class, "PolarBear", 102, 15921906, 9803152);
         registerWithSpawnEgg(VillagerEntity.class, "Villager", 120, 5651507, 12422002);
         register(EnderCrystalEntity.class, "EnderCrystal", 200);
+        m_7445673("Skeleton", "WitherSkeleton", 1315860, 4672845, new SkeletonEntity.WitherSkeletonType());
+        m_7445673("Skeleton", "Stray", 6387319, 14543594, new SkeletonEntity.StrayType());
+        m_7445673("Zombie", "Husk", 7958625, 15125652, new ZombieEntity.HuskType());
+        m_7445673("Guardian", "ElderGuardian", 13552826, 7632531, new GuardianEntity.ElderGuardianType());
+        m_7445673("Ozelot", "Cat", 15378745, 14383392, new OcelotEntity.OcelotType());
+        m_7445673("EntityHorse", "Donkey", 5457209, 8811878, new HorseBaseEntity.DonkeyType());
+        m_7445673("EntityHorse", "Mule", 1769984, 5321501, new HorseBaseEntity.MuleType());
+        m_7445673("EntityHorse", "SkeletonHorse", 6842447, 15066584, new HorseBaseEntity.SkeletonHorseType());
+        m_7445673("EntityHorse", "ZombieHorse", 3232308, 9945732, new HorseBaseEntity.ZombieHorseType());
     }
 
     public static class SpawnEggData {

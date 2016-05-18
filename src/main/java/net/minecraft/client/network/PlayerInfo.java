@@ -16,13 +16,13 @@ import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Text;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class PlayerInfo {
     private final GameProfile profile;
     Map<Type, Identifier> TEXTURE_TYPES = Maps.newEnumMap(Type.class);
-    private WorldSettings.GameMode gameMode;
+    private GameMode gameMode;
     private int ping;
     private boolean waitingForTextures;
     private String modelType;
@@ -48,11 +48,11 @@ public class PlayerInfo {
         return this.profile;
     }
 
-    public WorldSettings.GameMode getGameMode() {
+    public GameMode getGameMode() {
         return this.gameMode;
     }
 
-    protected void setGameMode(WorldSettings.GameMode gameMode) {
+    protected void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
     }
 

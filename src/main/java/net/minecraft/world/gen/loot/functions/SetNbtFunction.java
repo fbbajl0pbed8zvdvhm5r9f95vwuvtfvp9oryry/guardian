@@ -26,7 +26,7 @@ public class SetNbtFunction extends LootItemFunction {
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound == null) {
-            nbtCompound = (NbtCompound)this.nbt.copy();
+            nbtCompound = this.nbt.copy();
         } else {
             nbtCompound.merge(this.nbt);
         }

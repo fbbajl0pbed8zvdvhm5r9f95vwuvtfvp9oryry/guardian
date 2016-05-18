@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -59,15 +60,17 @@ public class GuardianEntity extends MonsterEntity {
         this.xpDrop = 10;
         this.setSize(0.85F, 0.85F);
         this.movementControl = new GuardianEntity.GuardianMovementControl(this);
-        this.prevTailAngle = this.tailAngle = this.random.nextFloat();
+        this.tailAngle = this.random.nextFloat();
+        this.prevTailAngle = this.tailAngle;
     }
 
     @Override
     protected void initGoals() {
+        WanderThroughVillageGoal wanderThroughVillageGoal = new WanderThroughVillageGoal(this, 1.0);
+        this.wanderGoal = new WanderAroundGoal(this, 1.0, 80);
         this.goalSelector.addGoal(4, new GuardianEntity.GuardianAttackEntityGoal(this));
-        WanderThroughVillageGoal wanderThroughVillageGoal;
-        this.goalSelector.addGoal(5, wanderThroughVillageGoal = new WanderThroughVillageGoal(this, 1.0));
-        this.goalSelector.addGoal(7, this.wanderGoal = new WanderAroundGoal(this, 1.0, 80));
+        this.goalSelector.addGoal(5, wanderThroughVillageGoal);
+        this.goalSelector.addGoal(7, this.wanderGoal);
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, GuardianEntity.class, 12.0F, 0.01F));
         this.goalSelector.addGoal(9, new LookAroundGoal(this));
@@ -88,7 +91,9 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.setElder(nbtCompound.getBoolean("Elder"));
+        if (nbtCompound.contains("Elder")) {
+            this.setElder(nbtCompound.getBoolean("Elder"));
+        }
     }
 
     @Override
@@ -155,7 +160,8 @@ public class GuardianEntity extends MonsterEntity {
     @Environment(EnvType.CLIENT)
     public void setGhost() {
         this.setElder(true);
-        this.prevSpikesExtension = this.spikesExtension = 1.0F;
+        this.spikesExtension = 1.0F;
+        this.prevSpikesExtension = this.spikesExtension;
     }
 
     private void setBeamTag(int i) {
@@ -450,8 +456,18 @@ public class GuardianEntity extends MonsterEntity {
         }
     }
 
+    public static class ElderGuardianType implements EntityType {
+        @Override
+        public Entity create(World world) {
+            GuardianEntity guardianEntity = new GuardianEntity(world);
+            guardianEntity.setElder(true);
+            guardianEntity.heal(guardianEntity.getMaxHealth());
+            return guardianEntity;
+        }
+    }
+
     static class GuardianAttackEntityGoal extends Goal {
-        private GuardianEntity guardianEntity;
+        private final GuardianEntity guardianEntity;
         private int attackChargeTicks;
 
         public GuardianAttackEntityGoal(GuardianEntity guardianEntity) {
@@ -521,7 +537,7 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     static class GuardianMovementControl extends MovementControl {
-        private GuardianEntity guardianEntity;
+        private final GuardianEntity guardianEntity;
 
         public GuardianMovementControl(GuardianEntity guardianEntity) {
             super(guardianEntity);
@@ -573,7 +589,7 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     static class GuardianTargetValidator implements Predicate<LivingEntity> {
-        private GuardianEntity guardianEntity;
+        private final GuardianEntity guardianEntity;
 
         public GuardianTargetValidator(GuardianEntity guardianEntity) {
             this.guardianEntity = guardianEntity;

@@ -4,7 +4,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
 public class SitGoal extends Goal {
-    private TameableEntity pet;
+    private final TameableEntity pet;
     private boolean enabledWithOwner;
 
     public SitGoal(TameableEntity tameableEntity) {

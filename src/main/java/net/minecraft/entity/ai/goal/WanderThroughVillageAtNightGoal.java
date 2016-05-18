@@ -13,12 +13,12 @@ import net.minecraft.world.village.Village;
 import net.minecraft.world.village.VillageDoor;
 
 public class WanderThroughVillageAtNightGoal extends Goal {
-    private PathFinderMobEntity entity;
-    private double speed;
+    private final PathFinderMobEntity entity;
+    private final double speed;
     private Path path;
     private VillageDoor villageDoor;
-    private boolean friendly;
-    private List<VillageDoor> doors = Lists.newArrayList();
+    private final boolean friendly;
+    private final List<VillageDoor> doors = Lists.newArrayList();
 
     public WanderThroughVillageAtNightGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl) {
         this.entity = pathFinderMobEntity;

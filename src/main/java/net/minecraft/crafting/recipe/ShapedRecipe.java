@@ -3,7 +3,6 @@ package net.minecraft.crafting.recipe;
 import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class ShapedRecipe implements Recipe {
@@ -99,7 +98,7 @@ public class ShapedRecipe implements Recipe {
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack2 = craftingInventory.getItem(i);
                 if (itemStack2 != null && itemStack2.hasNbt()) {
-                    itemStack.setNbt((NbtCompound)itemStack2.getNbt().copy());
+                    itemStack.setNbt(itemStack2.getNbt().copy());
                 }
             }
         }

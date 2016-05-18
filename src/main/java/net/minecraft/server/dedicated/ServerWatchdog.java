@@ -34,9 +34,7 @@ public class ServerWatchdog implements Runnable {
             long m = MinecraftServer.getTimeMillis();
             long n = m - l;
             if (n > this.maxTickTime) {
-                LOGGER.fatal(
-                    "A single server tick took " + String.format("%.2f", (float)n / 1000.0F) + " seconds (should be max " + String.format("%.2f", 0.05F) + ")"
-                );
+                LOGGER.fatal("A single server tick took {} seconds (should be max {})", String.format("%.2f", (float)n / 1000.0F), String.format("%.2f", 0.05F));
                 LOGGER.fatal("Considering it to be crashed, server will forcibly shutdown.");
                 ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
                 ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);
@@ -61,7 +59,7 @@ public class ServerWatchdog implements Runnable {
                     "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
                 );
                 if (crashReport.writeToFile(file)) {
-                    LOGGER.error("This crash report has been saved to: " + file.getAbsolutePath());
+                    LOGGER.error("This crash report has been saved to: {}", new Object[]{file.getAbsolutePath()});
                 } else {
                     LOGGER.error("We were unable to save this crash report to disk.");
                 }

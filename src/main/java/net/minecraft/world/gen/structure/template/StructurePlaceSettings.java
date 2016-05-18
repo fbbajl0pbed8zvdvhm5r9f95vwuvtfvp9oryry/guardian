@@ -1,39 +1,44 @@
 package net.minecraft.world.gen.structure.template;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class StructurePlaceSettings {
-    private BlockMirror mirror;
-    private BlockRotation rotation;
-    private boolean ignoreEntities;
+    private BlockMirror mirror = BlockMirror.NONE;
+    private BlockRotation rotation = BlockRotation.NONE;
+    private boolean ignoreEntities = false;
+    @Nullable
     private Block ignoredBlock;
+    @Nullable
     private ChunkPos pos;
+    @Nullable
     private StructureBox box;
-    private boolean removeStructureBlocks;
-
-    public StructurePlaceSettings() {
-        this(BlockMirror.NONE, BlockRotation.NONE, false, null, null);
-    }
-
-    public StructurePlaceSettings(BlockMirror blockMirror, BlockRotation blockRotation, boolean bl, @Nullable Block block, @Nullable StructureBox structureBox) {
-        this.rotation = blockRotation;
-        this.mirror = blockMirror;
-        this.ignoreEntities = bl;
-        this.ignoredBlock = block;
-        this.pos = null;
-        this.box = structureBox;
-        this.removeStructureBlocks = true;
-    }
+    private boolean removeStructureBlocks = true;
+    private float integrity = 1.0F;
+    @Nullable
+    private Random random;
+    @Nullable
+    private Long seed;
 
     public StructurePlaceSettings copy() {
-        return new StructurePlaceSettings(this.mirror, this.rotation, this.ignoreEntities, this.ignoredBlock, this.box)
-            .setPos(this.pos)
-            .setKeepLiquids(this.removeStructureBlocks);
+        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
+        structurePlaceSettings.mirror = this.mirror;
+        structurePlaceSettings.rotation = this.rotation;
+        structurePlaceSettings.ignoreEntities = this.ignoreEntities;
+        structurePlaceSettings.ignoredBlock = this.ignoredBlock;
+        structurePlaceSettings.pos = this.pos;
+        structurePlaceSettings.box = this.box;
+        structurePlaceSettings.removeStructureBlocks = this.removeStructureBlocks;
+        structurePlaceSettings.integrity = this.integrity;
+        structurePlaceSettings.random = this.random;
+        structurePlaceSettings.seed = this.seed;
+        return structurePlaceSettings;
     }
 
     public StructurePlaceSettings setMirror(BlockMirror blockMirror) {
@@ -66,6 +71,16 @@ public class StructurePlaceSettings {
         return this;
     }
 
+    public StructurePlaceSettings setRandom(@Nullable Random random) {
+        this.random = random;
+        return this;
+    }
+
+    public StructurePlaceSettings setIntegrity(float f) {
+        this.integrity = f;
+        return this;
+    }
+
     public BlockMirror getMirror() {
         return this.mirror;
     }
@@ -77,6 +92,28 @@ public class StructurePlaceSettings {
 
     public BlockRotation getRotation() {
         return this.rotation;
+    }
+
+    public Random getRandom(@Nullable BlockPos blockPos) {
+        if (this.random != null) {
+            return this.random;
+        }
+
+        if (this.seed != null) {
+            return new Random(this.seed);
+        }
+
+        if (blockPos == null) {
+            return new Random(System.currentTimeMillis());
+        }
+
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        return new Random(i * i * 4987142 + i * 5947611 + j * j * 4392871L + j * 389711 ^ 987234911L);
+    }
+
+    public float getIntegrity() {
+        return this.integrity;
     }
 
     public boolean ignoreEntities() {

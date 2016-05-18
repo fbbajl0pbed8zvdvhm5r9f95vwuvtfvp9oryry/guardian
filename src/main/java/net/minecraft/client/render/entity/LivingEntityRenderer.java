@@ -30,7 +30,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     protected Model model;
     protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
     protected List<EntityRenderLayer<T>> layers = Lists.newArrayList();
-    protected boolean solidRender = false;
+    protected boolean solidRender;
 
     public LivingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
         super(entityRenderDispatcher);
@@ -338,7 +338,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         } else {
             String string = Formatting.strip(livingEntity.getName());
             if (string != null
-                && (string.equals("Dinnerbone") || string.equals("Grumm"))
+                && ("Dinnerbone".equals(string) || "Grumm".equals(string))
                 && (!(livingEntity instanceof PlayerEntity) || ((PlayerEntity)livingEntity).isModelPartVisible(PlayerModelPart.CAPE))) {
                 GlStateManager.translatef(0.0F, livingEntity.height + 0.1F, 0.0F);
                 GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);

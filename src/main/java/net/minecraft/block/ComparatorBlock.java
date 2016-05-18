@@ -115,7 +115,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState2 = world.getBlockState(blockPos2);
-        Block block = blockState2.getBlock();
         if (blockState2.isAnalogSignalSource()) {
             i = blockState2.getAnalogSignal(world, blockPos2);
         } else if (i < 15 && blockState2.isSolid()) {

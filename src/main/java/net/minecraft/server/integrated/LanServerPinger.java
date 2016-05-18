@@ -38,7 +38,7 @@ public class LanServerPinger extends Thread {
                 DatagramPacket datagramPacket = new DatagramPacket(bs, bs.length, inetAddress, 4445);
                 this.socket.send(datagramPacket);
             } catch (IOException iOException) {
-                LOGGER.warn("LanServerPinger: " + iOException.getMessage());
+                LOGGER.warn("LanServerPinger: {}", new Object[]{iOException.getMessage()});
                 break;
             }
 

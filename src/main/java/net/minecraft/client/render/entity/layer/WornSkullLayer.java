@@ -46,7 +46,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                 float m = 2.0F;
                 float n = 1.4F;
                 GlStateManager.translatef(0.0F, 0.5F * l, 0.0F);
-                GlStateManager.scalef(n / m, n / m, n / m);
+                GlStateManager.scalef(0.7F, 0.7F, 0.7F);
                 GlStateManager.translatef(0.0F, 16.0F * l, 0.0F);
             }
 
@@ -54,7 +54,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (item == Items.SKULL) {
                 float o = 1.1875F;
-                GlStateManager.scalef(o, -o, -o);
+                GlStateManager.scalef(1.1875F, -1.1875F, -1.1875F);
                 if (bl) {
                     GlStateManager.translatef(0.0F, 0.0625F, 0.0F);
                 }
@@ -78,7 +78,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                 float p = 0.625F;
                 GlStateManager.translatef(0.0F, -0.25F, 0.0F);
                 GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.scalef(p, -p, -p);
+                GlStateManager.scalef(0.625F, -0.625F, -0.625F);
                 if (bl) {
                     GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
                 }

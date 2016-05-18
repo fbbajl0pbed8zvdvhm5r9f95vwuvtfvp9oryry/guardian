@@ -95,8 +95,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.velocityY = e;
         this.velocityZ = f;
         float j = MathHelper.sqrt(d * d + f * f);
-        this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-        this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
         this.ticksInBlock = 0;
     }
 
@@ -108,8 +110,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.velocityZ = f;
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float g = MathHelper.sqrt(d * d + f * f);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
         }
     }
 
@@ -233,9 +237,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
                 this.world
                     .addParticle(
                         ParticleType.WATER_BUBBLE,
-                        this.x - this.velocityX * k,
-                        this.y - this.velocityY * k,
-                        this.z - this.velocityZ * k,
+                        this.x - this.velocityX * 0.25,
+                        this.y - this.velocityY * 0.25,
+                        this.z - this.velocityZ * 0.25,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
@@ -248,7 +252,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.velocityX *= g;
         this.velocityY *= g;
         this.velocityZ *= g;
-        this.velocityY -= h;
+        if (!this.isNoGravity()) {
+            this.velocityY -= h;
+        }
+
         this.setPosition(this.x, this.y, this.z);
     }
 

@@ -5,10 +5,10 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 
 public class WorldChunkSection {
-    private int offsetY;
+    private final int offsetY;
     private int nonAirBlockCount;
     private int randomTickingBlockCount;
-    private PalettedContainer blockStates;
+    private final PalettedContainer blockStates;
     private ChunkNibbleStorage blockLight;
     private ChunkNibbleStorage skyLight;
 
