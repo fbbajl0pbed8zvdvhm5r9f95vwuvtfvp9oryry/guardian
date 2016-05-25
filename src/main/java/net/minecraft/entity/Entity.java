@@ -133,7 +133,7 @@ public abstract class Entity implements CommandSource {
     protected boolean firstTick;
     protected boolean immuneToFire;
     protected SyncedData syncedData;
-    private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
+    protected static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
     private static final DataAttribute<Integer> BREATH = SyncedData.registerSerializer(Entity.class, DataSerializers.INTEGER);
     private static final DataAttribute<String> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.STRING);
     private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);

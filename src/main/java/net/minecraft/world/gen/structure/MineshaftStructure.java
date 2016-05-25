@@ -33,7 +33,7 @@ public class MineshaftStructure extends StructureFeature {
 
     @Override
     protected StructureStart createStructure(int i, int j) {
-        Biome biome = this.world.getBiome(new BlockPos(i, 64, j));
+        Biome biome = this.world.getBiome(new BlockPos((i << 4) + 8, 64, (j << 4) + 8));
         MineshaftStructure.Variant variant = biome instanceof MesaBiome ? MineshaftStructure.Variant.MESA : MineshaftStructure.Variant.NORMAL;
         return new MineshaftStart(this.world, this.random, i, j, variant);
     }

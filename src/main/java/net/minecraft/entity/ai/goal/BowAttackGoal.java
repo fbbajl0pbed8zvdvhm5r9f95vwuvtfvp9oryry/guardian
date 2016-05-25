@@ -51,7 +51,7 @@ public class BowAttackGoal extends Goal {
 
     @Override
     public void stop() {
-        super.start();
+        super.stop();
         this.mobEntity.setAggressive(false);
         this.targetVisibleTicks = 0;
         this.attackCountdown = -1;

@@ -24,7 +24,7 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 
 public class EndCityPieces {
-    public static final StructureManager STRUCTURE_MANAGER = new StructureManager();
+    public static final StructureManager STRUCTURE_MANAGER = new StructureManager("structures");
     private static final StructurePlaceSettings OVERWRITE = new StructurePlaceSettings().setIgnoreEntities(true);
     private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).setIgnoredBlock(Blocks.AIR);
     private static final EndCityPieces.SectionGenerator HOUSE_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {

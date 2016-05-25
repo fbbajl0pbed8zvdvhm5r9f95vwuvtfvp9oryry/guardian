@@ -43,23 +43,21 @@ public class BufferBuilder {
     }
 
     private void grow(int i) {
-        int j = (this.vertexCount + 1) * this.format.getVertexSize() + this.format.getOffset(this.color);
-        if (i > this.intBuffer.remaining() || j >= this.byteBuffer.capacity()) {
-            int k = this.byteBuffer.capacity();
-            int l = k % 2097152;
-            int m = l + (((this.intBuffer.position() + i) * 4 - l) / 2097152 + 1) * 2097152;
-            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", k, m);
-            int n = this.intBuffer.position();
-            ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(m);
+        if (MathHelper.roundUp(i, 4) / 4 > this.intBuffer.remaining() || this.vertexCount * this.format.getVertexSize() + i > this.byteBuffer.capacity()) {
+            int j = this.byteBuffer.capacity();
+            int k = j + MathHelper.roundUp(i, 2097152);
+            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", j, k);
+            int l = this.intBuffer.position();
+            ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(k);
             ((Buffer)this.byteBuffer).position(0);
             byteBuffer.put(this.byteBuffer);
             ((Buffer)byteBuffer).rewind();
             this.byteBuffer = byteBuffer;
             this.floatBuffer = this.byteBuffer.asFloatBuffer().asReadOnlyBuffer();
             this.intBuffer = this.byteBuffer.asIntBuffer();
-            ((Buffer)this.intBuffer).position(n);
+            ((Buffer)this.intBuffer).position(l);
             this.shortBuffer = this.byteBuffer.asShortBuffer();
-            ((Buffer)this.shortBuffer).position(n << 1);
+            ((Buffer)this.shortBuffer).position(l << 1);
         }
     }
 
@@ -157,7 +155,7 @@ public class BufferBuilder {
 
     public void setState(BufferBuilder.State state) {
         ((Buffer)this.intBuffer).clear();
-        this.grow(state.getBuffer().length);
+        this.grow(state.getBuffer().length * 4);
         this.intBuffer.put(state.getBuffer());
         this.vertexCount = state.getVertexCount();
         this.format = new VertexFormat(state.getFormat());
@@ -367,7 +365,7 @@ public class BufferBuilder {
     }
 
     public void vertices(int[] is) {
-        this.grow(is.length);
+        this.grow(is.length * 4);
         ((Buffer)this.intBuffer).position(this.getBufferIndex());
         this.intBuffer.put(is);
         this.vertexCount = this.vertexCount + is.length / this.format.getIntSize();
@@ -375,7 +373,7 @@ public class BufferBuilder {
 
     public void nextVertex() {
         this.vertexCount++;
-        this.grow(this.format.getIntSize());
+        this.grow(this.format.getVertexSize());
     }
 
     public BufferBuilder vertex(double d, double e, double f) {

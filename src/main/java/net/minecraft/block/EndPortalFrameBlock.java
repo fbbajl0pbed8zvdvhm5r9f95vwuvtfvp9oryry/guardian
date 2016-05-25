@@ -113,7 +113,7 @@ public class EndPortalFrameBlock extends Block {
     public static BlockPattern getPortalPattern() {
         if (PORTAL_PATTERN == null) {
             PORTAL_PATTERN = BlockPatternBuilder.start()
-                .aisle("?vvv?", ">   <", ">   <", ">   <", "?^^^?")
+                .aisle("?vvv?", ">???<", ">???<", ">???<", "?^^^?")
                 .with('?', BlockPointer.hasState(BlockStatePredicate.ALWAYS))
                 .with(
                     '^',
@@ -139,7 +139,6 @@ public class EndPortalFrameBlock extends Block {
                         BlockStatePredicate.of(Blocks.END_PORTAL_FRAME).with(EYE, Predicates.equalTo(true)).with(FACING, Predicates.equalTo(Direction.EAST))
                     )
                 )
-                .with(' ', BlockPointer.hasState(Blocks.AIR.defaultState()))
                 .build();
         }
 

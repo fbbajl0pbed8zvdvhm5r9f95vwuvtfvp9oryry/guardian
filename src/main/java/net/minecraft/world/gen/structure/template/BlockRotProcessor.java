@@ -17,7 +17,7 @@ public class BlockRotProcessor implements StructureProcessor {
     @Nullable
     @Override
     public StructureTemplate.StructureBlock process(World world, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock) {
-        return this.random.nextFloat() <= this.integrity ? structureBlock : null;
+        return !(this.integrity >= 1.0F) && !(this.random.nextFloat() <= this.integrity) ? null : structureBlock;
     }
 }
 

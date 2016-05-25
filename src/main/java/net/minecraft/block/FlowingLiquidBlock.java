@@ -113,7 +113,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
     private void spreadTo(World world, BlockPos blockPos, BlockState blockState, int i) {
         if (this.canSpreadTo(world, blockPos, blockState)) {
-            if (blockState.getBlock() != Blocks.AIR) {
+            if (blockState.getMaterial() != Material.AIR) {
                 if (this.material == Material.LAVA) {
                     this.fizz(world, blockPos);
                 } else {

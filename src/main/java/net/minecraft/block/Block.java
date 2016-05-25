@@ -1298,7 +1298,7 @@ public class Block {
         );
         register(216, "bone_block", new BoneBlock().setKey("boneBlock"));
         register(217, "structure_void", new StructureVoidBlock().setKey("structureVoid"));
-        register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock").setLight(1.0F));
+        register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock"));
         REGISTRY.validate();
 
         for (Block block16 : REGISTRY) {

@@ -12,6 +12,7 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
+import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.living.LivingEntity;
@@ -252,7 +253,7 @@ public class SkullBlock extends BlockWithBlockEntity {
             this.basePattern = BlockPatternBuilder.start()
                 .aisle("   ", "###", "~#~")
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SOUL_SAND)))
-                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .with('~', BlockPointer.hasState(MaterialPredicate.of(Material.AIR)))
                 .build();
         }
 
@@ -265,7 +266,7 @@ public class SkullBlock extends BlockWithBlockEntity {
                 .aisle("^^^", "###", "~#~")
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SOUL_SAND)))
                 .with('^', WITHER_SKULL_PREDICATE)
-                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .with('~', BlockPointer.hasState(MaterialPredicate.of(Material.AIR)))
                 .build();
         }
 

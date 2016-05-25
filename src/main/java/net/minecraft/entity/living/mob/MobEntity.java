@@ -275,7 +275,8 @@ public abstract class MobEntity extends LivingEntity {
             if (this.ticks % 5 == 0) {
                 boolean bl = !(this.getControllingPassenger() instanceof MobEntity);
                 boolean bl2 = !(this.getMount() instanceof BoatEntity);
-                this.goalSelector.setControlFlag(5, bl && bl2);
+                this.goalSelector.setControlFlag(1, bl);
+                this.goalSelector.setControlFlag(4, bl && bl2);
                 this.goalSelector.setControlFlag(2, bl);
             }
         }
@@ -831,12 +832,12 @@ public abstract class MobEntity extends LivingEntity {
     public static EquipmentSlot getEquipmentSlot(ItemStack itemStack) {
         if (itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN) || itemStack.getItem() == Items.SKULL) {
             return EquipmentSlot.HEAD;
-        } else if (itemStack.getItem() == Items.ELYTRA) {
-            return EquipmentSlot.CHEST;
         } else if (itemStack.getItem() instanceof ArmorItem) {
             return ((ArmorItem)itemStack.getItem()).slot;
+        } else if (itemStack.getItem() == Items.ELYTRA) {
+            return EquipmentSlot.CHEST;
         } else {
-            return itemStack.getItem() == Items.ELYTRA ? EquipmentSlot.CHEST : EquipmentSlot.MAIN_HAND;
+            return itemStack.getItem() == Items.SHIELD ? EquipmentSlot.OFF_HAND : EquipmentSlot.MAIN_HAND;
         }
     }
 

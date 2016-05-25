@@ -21,7 +21,7 @@ public class MinecartItem extends Item {
 
         @Override
         public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-            Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+            Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
             World world = iBlockSource.getWorld();
             double d = iBlockSource.getX() + direction.getOffsetX() * 1.125;
             double e = Math.floor(iBlockSource.getY()) + direction.getOffsetY();

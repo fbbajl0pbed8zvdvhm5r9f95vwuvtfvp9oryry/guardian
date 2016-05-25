@@ -45,7 +45,8 @@ public class ChorusFlowerBlock extends Block {
                 if (i < 5 && random.nextInt(1) == 0) {
                     boolean bl = false;
                     boolean bl2 = false;
-                    Block block = world.getBlockState(blockPos.down()).getBlock();
+                    BlockState blockState2 = world.getBlockState(blockPos.down());
+                    Block block = blockState2.getBlock();
                     if (block == Blocks.END_STONE) {
                         bl = true;
                     } else if (block == Blocks.CHORUS_PLANT) {
@@ -71,7 +72,7 @@ public class ChorusFlowerBlock extends Block {
                         if (j < 2 || random.nextInt(l) >= j) {
                             bl = true;
                         }
-                    } else if (block == Blocks.AIR) {
+                    } else if (blockState2.getMaterial() == Material.AIR) {
                         bl = true;
                     }
 
@@ -150,16 +151,18 @@ public class ChorusFlowerBlock extends Block {
     }
 
     public boolean canSurviveAt(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos.down()).getBlock();
+        BlockState blockState = world.getBlockState(blockPos.down());
+        Block block = blockState.getBlock();
         if (block != Blocks.CHORUS_PLANT && block != Blocks.END_STONE) {
-            if (block == Blocks.AIR) {
+            if (blockState.getMaterial() == Material.AIR) {
                 int i = 0;
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    Block block2 = world.getBlockState(blockPos.offset(direction)).getBlock();
+                    BlockState blockState2 = world.getBlockState(blockPos.offset(direction));
+                    Block block2 = blockState2.getBlock();
                     if (block2 == Blocks.CHORUS_PLANT) {
                         i++;
-                    } else if (block2 != Blocks.AIR) {
+                    } else if (blockState2.getMaterial() != Material.AIR) {
                         return false;
                     }
                 }

@@ -79,7 +79,7 @@ public class EnderPearlEntity extends ThrownEntity {
                     }
 
                     if (livingEntity.isRiding()) {
-                        this.stopRiding();
+                        livingEntity.stopRiding();
                     }
 
                     livingEntity.teleport(this.x, this.y, this.z);

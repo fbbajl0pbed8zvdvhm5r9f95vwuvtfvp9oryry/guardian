@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
@@ -81,8 +80,7 @@ public class FollowOwnerGoal extends Goal {
 
     private boolean canTeleportTo(BlockPos blockPos) {
         BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return block == Blocks.AIR ? true : !blockState.isCube();
+        return blockState.getMaterial() == Material.AIR ? true : !blockState.isCube();
     }
 
     @Override

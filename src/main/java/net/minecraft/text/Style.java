@@ -174,7 +174,8 @@ public class Style {
             && this.obfuscated == null
             && this.color == null
             && this.clickEvent == null
-            && this.hoverEvent == null;
+            && this.hoverEvent == null
+            && this.insertion == null;
     }
 
     @Nullable

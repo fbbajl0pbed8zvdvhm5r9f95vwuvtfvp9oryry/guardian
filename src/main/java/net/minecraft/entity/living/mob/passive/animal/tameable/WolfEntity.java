@@ -394,7 +394,7 @@ public class WolfEntity extends TameableEntity {
         if (this.isAngry()) {
             return 1.5393804F;
         } else {
-            return this.isTamed() ? (0.55F - (20.0F - this.syncedData.get(HEALTH)) * 0.02F) * (float) Math.PI : (float) (Math.PI / 5);
+            return this.isTamed() ? (0.55F - (this.getMaxHealth() - this.syncedData.get(HEALTH)) * 0.02F) * (float) Math.PI : (float) (Math.PI / 5);
         }
     }
 
@@ -468,11 +468,6 @@ public class WolfEntity extends TameableEntity {
 
     public boolean isBegging() {
         return this.syncedData.get(BEGGING);
-    }
-
-    @Override
-    protected boolean canDespawn() {
-        return !this.isTamed() && this.ticks > 2400;
     }
 
     @Override

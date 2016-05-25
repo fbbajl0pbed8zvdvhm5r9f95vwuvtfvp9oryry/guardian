@@ -13,6 +13,7 @@ import net.minecraft.block.StemBlock;
 import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -137,7 +138,12 @@ public class BlockColors {
 
     public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
         BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
-        return blockColor == null ? -1 : blockColor.getColor(blockState, worldView, blockPos, i);
+        if (blockColor != null) {
+            return blockColor.getColor(blockState, worldView, blockPos, i);
+        }
+
+        MapColor mapColor = blockState.getMapColor();
+        return mapColor != null ? mapColor.color : -1;
     }
 
     public void register(BlockColor blockColor, Block... blocks) {

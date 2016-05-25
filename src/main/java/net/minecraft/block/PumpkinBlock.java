@@ -10,6 +10,7 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
+import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
@@ -176,7 +177,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
             this.ironGolemBodyPattern = BlockPatternBuilder.start()
                 .aisle("~ ~", "###", "~#~")
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
-                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .with('~', BlockPointer.hasState(MaterialPredicate.of(Material.AIR)))
                 .build();
         }
 
@@ -189,7 +190,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
                 .aisle("~^~", "###", "~#~")
                 .with('^', BlockPointer.hasState(IS_GOLEM_BLOCK))
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.IRON_BLOCK)))
-                .with('~', BlockPointer.hasState(BlockStatePredicate.of(Blocks.AIR)))
+                .with('~', BlockPointer.hasState(MaterialPredicate.of(Material.AIR)))
                 .build();
         }
 

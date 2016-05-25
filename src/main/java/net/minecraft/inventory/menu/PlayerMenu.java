@@ -139,6 +139,10 @@ public class PlayerMenu extends InventoryMenu {
                 if (!this.moveItem(itemStack2, j, j + 1, false)) {
                     return null;
                 }
+            } else if (equipmentSlot == EquipmentSlot.OFF_HAND && !this.slots.get(45).hasItem()) {
+                if (!this.moveItem(itemStack2, 45, 46, false)) {
+                    return null;
+                }
             } else if (i >= 9 && i < 36) {
                 if (!this.moveItem(itemStack2, 36, 45, false)) {
                     return null;

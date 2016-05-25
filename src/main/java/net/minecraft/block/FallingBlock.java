@@ -84,7 +84,7 @@ public class FallingBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (random.nextInt(4) == 0) {
+        if (random.nextInt(16) == 0) {
             BlockPos blockPos2 = blockPos.down();
             if (canFallThrough(world.getBlockState(blockPos2))) {
                 double d = blockPos.getX() + random.nextFloat();

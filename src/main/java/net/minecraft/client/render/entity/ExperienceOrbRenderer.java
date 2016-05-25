@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -26,6 +27,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d, (float)e, (float)f);
             this.bindTexture(experienceOrbEntity);
+            Lighting.turnOn();
             int i = experienceOrbEntity.getSize();
             float j = (i % 4 * 16 + 0) / 64.0F;
             float k = (i % 4 * 16 + 16) / 64.0F;

@@ -29,9 +29,7 @@ import net.minecraft.world.gen.loot.LootContext;
 
 public class FishingBobberEntity extends Entity {
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
-    private int blockX = -1;
-    private int blockY = -1;
-    private int blockZ = -1;
+    private BlockPos blockPos = new BlockPos(-1, -1, -1);
     private Block inBlock;
     private boolean inGround;
     public PlayerEntity thrower;
@@ -41,7 +39,6 @@ public class FishingBobberEntity extends Entity {
     private int catchTimer;
     private int fishTravelTimer;
     private float fishAngle;
-    public Entity hookedEntity;
     private int lerpSteps;
     private double lerpX;
     private double lerpY;
@@ -54,6 +51,7 @@ public class FishingBobberEntity extends Entity {
     private double lerpVelocityY;
     @Environment(EnvType.CLIENT)
     private double lerpVelocityZ;
+    public Entity hookedEntity;
 
     public FishingBobberEntity(World world) {
         super(world);
@@ -209,7 +207,7 @@ public class FishingBobberEntity extends Entity {
             this.setRotation(this.yaw, this.pitch);
         } else {
             if (this.inGround) {
-                if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.inBlock) {
+                if (this.world.getBlockState(this.blockPos).getBlock() == this.inBlock) {
                     this.inBlockTicks++;
                     if (this.inBlockTicks == 1200) {
                         this.remove();
@@ -244,7 +242,7 @@ public class FishingBobberEntity extends Entity {
 
                 for (int j = 0; j < list.size(); j++) {
                     Entity entity2 = list.get(j);
-                    if (entity2.hasCollision() && (entity2 != this.thrower || this.inAirTicks >= 5)) {
+                    if (this.canHitEntity(entity2) && (entity2 != this.thrower || this.inAirTicks >= 5)) {
                         Box box = entity2.getShape().expand(0.3F);
                         HitResult hitResult2 = box.clip(vec3d, vec3d2);
                         if (hitResult2 != null) {
@@ -417,11 +415,15 @@ public class FishingBobberEntity extends Entity {
         }
     }
 
+    protected boolean canHitEntity(Entity entity) {
+        return entity.hasCollision() || entity instanceof ItemEntity;
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("xTile", this.blockX);
-        nbtCompound.putInt("yTile", this.blockY);
-        nbtCompound.putInt("zTile", this.blockZ);
+        nbtCompound.putInt("xTile", this.blockPos.getX());
+        nbtCompound.putInt("yTile", this.blockPos.getY());
+        nbtCompound.putInt("zTile", this.blockPos.getZ());
         Identifier identifier = Block.REGISTRY.getKey(this.inBlock);
         nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
@@ -429,9 +431,7 @@ public class FishingBobberEntity extends Entity {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockX = nbtCompound.getInt("xTile");
-        this.blockY = nbtCompound.getInt("yTile");
-        this.blockZ = nbtCompound.getInt("zTile");
+        this.blockPos = new BlockPos(nbtCompound.getInt("xTile"), nbtCompound.getInt("yTile"), nbtCompound.getInt("zTile"));
         if (nbtCompound.contains("inTile", 8)) {
             this.inBlock = Block.byKey(nbtCompound.getString("inTile"));
         } else {
@@ -485,16 +485,6 @@ public class FishingBobberEntity extends Entity {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void doEvent(byte b) {
-        if (b == 31 && this.world.isClient && this.hookedEntity instanceof PlayerEntity && ((PlayerEntity)this.hookedEntity).isLocal()) {
-            this.pullHookedEntity();
-        }
-
-        super.doEvent(b);
-    }
-
     protected void pullHookedEntity() {
         double d = this.thrower.x - this.x;
         double e = this.thrower.y - this.y;
@@ -504,6 +494,16 @@ public class FishingBobberEntity extends Entity {
         this.hookedEntity.velocityX += d * 0.1;
         this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * 0.1 + MathHelper.sqrt(g) * 0.08);
         this.hookedEntity.velocityZ += f * 0.1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 31 && this.world.isClient && this.hookedEntity instanceof PlayerEntity && ((PlayerEntity)this.hookedEntity).isLocal()) {
+            this.pullHookedEntity();
+        }
+
+        super.doEvent(b);
     }
 
     @Override

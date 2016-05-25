@@ -1,6 +1,7 @@
 package net.minecraft.entity.vehicle;
 
 import com.google.common.collect.Maps;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,6 +12,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -311,10 +313,27 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             }
 
             this.setRotation(this.yaw, this.pitch);
-
-            for (Entity entity : this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F))) {
-                if (!this.hasPassenger(entity) && entity.isPushable() && entity instanceof MinecartEntity) {
-                    entity.push(this);
+            if (this.getMinecartType() == MinecartEntity.Type.RIDEABLE && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01) {
+                List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), EntityFilter.canBePushedBy(this));
+                if (!list.isEmpty()) {
+                    for (int q = 0; q < list.size(); q++) {
+                        Entity entity = list.get(q);
+                        if (!(entity instanceof PlayerEntity)
+                            && !(entity instanceof IronGolemEntity)
+                            && !(entity instanceof MinecartEntity)
+                            && !this.hasPassengers()
+                            && !entity.isRiding()) {
+                            entity.startRiding(this);
+                        } else {
+                            entity.push(this);
+                        }
+                    }
+                }
+            } else {
+                for (Entity entity2 : this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F))) {
+                    if (!this.hasPassenger(entity2) && entity2.isPushable() && entity2 instanceof MinecartEntity) {
+                        entity2.push(this);
+                    }
                 }
             }
 
@@ -654,16 +673,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         if (!this.world.isClient) {
             if (!entity.noClip && !this.noClip) {
                 if (!this.hasPassenger(entity)) {
-                    if (entity instanceof LivingEntity
-                        && this.getMinecartType() == MinecartEntity.Type.RIDEABLE
-                        && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
-                        && !(entity instanceof PlayerEntity)
-                        && !(entity instanceof IronGolemEntity)
-                        && !this.hasPassengers()
-                        && !entity.isRiding()) {
-                        entity.startRiding(this);
-                    }
-
                     double d = entity.x - this.x;
                     double e = entity.z - this.z;
                     double f = d * d + e * e;

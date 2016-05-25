@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonParseException;
 import io.netty.buffer.Unpooled;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -360,7 +361,7 @@ public class BookEditScreen extends Screen {
     protected void mouseClicked(int i, int j, int k) {
         if (k == 0) {
             Text text = this.getHoveredText(i, j);
-            if (this.handleClickEvent(text)) {
+            if (text != null && this.handleClickEvent(text)) {
                 return;
             }
         }
@@ -370,7 +371,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     protected boolean handleClickEvent(Text text) {
-        ClickEvent clickEvent = text == null ? null : text.getStyle().getClickEvent();
+        ClickEvent clickEvent = text.getStyle().getClickEvent();
         if (clickEvent == null) {
             return false;
         }
@@ -399,6 +400,7 @@ public class BookEditScreen extends Screen {
         }
     }
 
+    @Nullable
     public Text getHoveredText(int i, int j) {
         if (this.lines == null) {
             return null;

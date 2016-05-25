@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -185,7 +186,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.teleportLerpTimer = 0;
         } else if (!this.world.isClient) {
             BlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getBlock() != Blocks.AIR) {
+            if (blockState.getMaterial() != Material.AIR) {
                 if (blockState.getBlock() == Blocks.MOVING_BLOCK) {
                     Direction direction = blockState.get(PistonBaseBlock.FACING);
                     blockPos = blockPos.offset(direction);

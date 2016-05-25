@@ -9,6 +9,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Culler;
@@ -331,7 +332,7 @@ public class EntityRenderDispatcher {
                     throw new CrashException(CrashReport.of(throwable2, "Post-rendering entity in world"));
                 }
 
-                if (this.renderHitboxes && !entity.isInvisible() && !bl) {
+                if (this.renderHitboxes && !entity.isInvisible() && !bl && !Minecraft.getInstance().hasReducedDebugInfo()) {
                     try {
                         this.renderHitbox(entity, d, e, f, g, h);
                     } catch (Throwable throwable3) {
