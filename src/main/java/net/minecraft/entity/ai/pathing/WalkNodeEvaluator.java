@@ -182,7 +182,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
         if (pathNode == null && l > 0 && pathBlockingType != PathBlockingType.FENCE && pathBlockingType != PathBlockingType.TRAPDOOR) {
             pathNode = this.getValidNode(i, j + 1, k, l - 1, d, direction);
-            if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE)) {
+            if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE) && this.mob.width < 1.0F) {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;
                 Box box = new Box(h - g, j + 0.001, m - g, h + g, j + this.mob.height, m + g);
@@ -325,7 +325,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         Block block = worldView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
                         if (block == Blocks.CACTUS) {
                             pathBlockingType = PathBlockingType.DANGER_CACTUS;
-                        } else if (block == Blocks.FIRE) {
+                        } else if (block == Blocks.FIRE || block == Blocks.MAGMA) {
                             pathBlockingType = PathBlockingType.DANGER_FIRE;
                         }
                     }
@@ -350,7 +350,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return PathBlockingType.TRAPDOOR;
         }
 
-        if (block == Blocks.FIRE) {
+        if (block == Blocks.FIRE || block == Blocks.MAGMA) {
             return PathBlockingType.DAMAGE_FIRE;
         }
 

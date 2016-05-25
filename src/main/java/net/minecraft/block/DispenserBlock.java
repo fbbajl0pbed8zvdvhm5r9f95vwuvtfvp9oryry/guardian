@@ -181,15 +181,11 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     public static IPosition getDispensePos(IBlockSource iBlockSource) {
-        Direction direction = getDirection(iBlockSource.getBlockMetadata());
+        Direction direction = iBlockSource.getBlockState().get(FACING);
         double d = iBlockSource.getX() + 0.7 * direction.getOffsetX();
         double e = iBlockSource.getY() + 0.7 * direction.getOffsetY();
         double f = iBlockSource.getZ() + 0.7 * direction.getOffsetZ();
         return new Position(d, e, f);
-    }
-
-    public static Direction getDirection(int i) {
-        return Direction.byId(i & 7);
     }
 
     @Override
@@ -209,7 +205,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, getDirection(i)).set(TRIGGERED, (i & 8) > 0);
+        return this.defaultState().set(FACING, Direction.byId(i & 7)).set(TRIGGERED, (i & 8) > 0);
     }
 
     @Override

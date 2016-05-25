@@ -13,14 +13,17 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer pathfindingRenderer;
     public final DebugRenderer.SimpleDebugRenderer waterRenderer;
     public final DebugRenderer.SimpleDebugRenderer chunkBorderRenderer;
+    public final DebugRenderer.SimpleDebugRenderer heightMapRenderer;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
     private boolean renderWater;
+    private boolean renderHeightMap;
 
     public DebugRenderer(Minecraft minecraft) {
         this.pathfindingRenderer = new PathfindingRenderer(minecraft);
         this.waterRenderer = new WaterRenderer(minecraft);
         this.chunkBorderRenderer = new ChunkBorderRenderer(minecraft);
+        this.heightMapRenderer = new HeightMapRenderer(minecraft);
     }
 
     public boolean shouldRender() {
@@ -37,12 +40,16 @@ public class DebugRenderer {
             this.pathfindingRenderer.render(f, l);
         }
 
-        if (this.renderChunkBorders) {
+        if (this.renderChunkBorders && !Minecraft.getInstance().hasReducedDebugInfo()) {
             this.chunkBorderRenderer.render(f, l);
         }
 
         if (this.renderWater) {
             this.waterRenderer.render(f, l);
+        }
+
+        if (this.renderHeightMap) {
+            this.heightMapRenderer.render(f, l);
         }
     }
 

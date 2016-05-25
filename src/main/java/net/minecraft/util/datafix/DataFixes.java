@@ -3,6 +3,7 @@ package net.minecraft.util.datafix;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
+import net.minecraft.util.datafix.fixes.CookedFishedIdFix;
 import net.minecraft.util.datafix.fixes.EntityHealthFix;
 import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.datafix.fixes.EntityRidingToPassengersFix;
@@ -20,6 +21,7 @@ import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SpawnEggFix;
 import net.minecraft.util.datafix.fixes.StringUuidFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
+import net.minecraft.util.datafix.fixes.ZombieVillagerTypeFix;
 
 public class DataFixes {
     private static void addFixes(DataFixerUpper dataFixerUpper) {
@@ -38,10 +40,12 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new EntityRidingToPassengersFix());
         dataFixerUpper.register(References.ENTITY, new ArmorStandSilentFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new WrittenBookPagesStrictJsonFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new CookedFishedIdFix());
+        dataFixerUpper.register(References.ENTITY, new ZombieVillagerTypeFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(501);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(503);
         dataFixerUpper.register(References.LEVEL, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {

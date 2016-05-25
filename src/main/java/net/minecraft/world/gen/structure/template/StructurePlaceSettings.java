@@ -71,6 +71,11 @@ public class StructurePlaceSettings {
         return this;
     }
 
+    public StructurePlaceSettings setSeed(@Nullable Long long_) {
+        this.seed = long_;
+        return this;
+    }
+
     public StructurePlaceSettings setRandom(@Nullable Random random) {
         this.random = random;
         return this;
@@ -100,7 +105,7 @@ public class StructurePlaceSettings {
         }
 
         if (this.seed != null) {
-            return new Random(this.seed);
+            return this.seed == 0L ? new Random(System.currentTimeMillis()) : new Random(this.seed);
         }
 
         if (blockPos == null) {
@@ -120,6 +125,7 @@ public class StructurePlaceSettings {
         return this.ignoreEntities;
     }
 
+    @Nullable
     public Block getIgnoredBlock() {
         return this.ignoredBlock;
     }

@@ -70,10 +70,7 @@ public class TargetFinder {
                     }
                 }
 
-                o += MathHelper.floor(pathFinderMobEntity.x);
-                p += MathHelper.floor(pathFinderMobEntity.y);
-                q += MathHelper.floor(pathFinderMobEntity.z);
-                BlockPos blockPos2 = new BlockPos(o, p, q);
+                BlockPos blockPos2 = new BlockPos(o + pathFinderMobEntity.x, p + pathFinderMobEntity.y, q + pathFinderMobEntity.z);
                 if ((!bl2 || pathFinderMobEntity.isValidGoalTarget(blockPos2)) && pathNavigation.isStableDestination(blockPos2)) {
                     float g = pathFinderMobEntity.getPathfindingFavor(blockPos2);
                     if (g > f) {
@@ -87,7 +84,7 @@ public class TargetFinder {
             }
         }
 
-        return bl ? new Vec3d(k, l, m) : null;
+        return bl ? new Vec3d(k + pathFinderMobEntity.x, l + pathFinderMobEntity.y, m + pathFinderMobEntity.z) : null;
     }
 }
 

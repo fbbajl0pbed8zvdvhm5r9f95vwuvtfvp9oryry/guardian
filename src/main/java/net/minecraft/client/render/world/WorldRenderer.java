@@ -1780,7 +1780,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            GlStateManager.color4f(0.0F, 0.0F, 0.0F, 0.4F);
             GlStateManager.lineWidth(2.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);
@@ -1790,7 +1789,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
                 double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
                 double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-                renderOutlineShape(blockState.getOutlineShape(this.world, blockPos).expand(0.002F).moved(-d, -e, -g));
+                renderOutlineShape(blockState.getOutlineShape(this.world, blockPos).expand(0.002F).moved(-d, -e, -g), 0.0F, 0.0F, 0.0F, 0.4F);
             }
 
             GlStateManager.depthMask(true);
@@ -1799,27 +1798,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
     }
 
-    public static void renderOutlineShape(Box box) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        bufferBuilder.begin(3, DefaultVertexFormat.POSITION);
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).nextVertex();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).nextVertex();
-        tesselator.end();
+    public static void renderOutlineShape(Box box, float f, float g, float h, float i) {
+        renderOutlineShape(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, f, g, h, i);
     }
 
     public static void renderOutlineShape(double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
@@ -1844,11 +1824,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
         bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
         bufferBuilder.vertex(d, h, f).color(j, k, l, m).nextVertex();
-        bufferBuilder.vertex(d, h, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, 0.0F).nextVertex();
         bufferBuilder.vertex(d, e, i).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, 0.0F).nextVertex();
         bufferBuilder.vertex(g, e, i).color(j, k, l, m).nextVertex();
-        bufferBuilder.vertex(g, h, i).color(j, k, l, m).nextVertex();
-        bufferBuilder.vertex(g, h, f).color(j, k, l, m).nextVertex();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, 0.0F).nextVertex();
         bufferBuilder.vertex(g, e, f).color(j, k, l, m).nextVertex();
         bufferBuilder.vertex(g, e, f).color(j, k, l, 0.0F).nextVertex();
     }

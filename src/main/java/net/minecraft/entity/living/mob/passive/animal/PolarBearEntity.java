@@ -212,6 +212,12 @@ public class PolarBearEntity extends AnimalEntity {
         }
 
         @Override
+        public void stop() {
+            PolarBearEntity.this.setWarning(false);
+            super.stop();
+        }
+
+        @Override
         protected double getReach(LivingEntity livingEntity) {
             return 4.0F + livingEntity.width;
         }

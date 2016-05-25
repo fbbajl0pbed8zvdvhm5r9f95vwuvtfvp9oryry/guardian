@@ -637,7 +637,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         itemStack = this.player.getItemInHand(interactionHand);
         if (itemStack != null && itemStack.size == 0) {
             this.player.setItemInHand(interactionHand, null);
-            ItemStack var9 = null;
         }
     }
 
@@ -1382,6 +1381,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     structureBlockEntity.setIgnoreEntities(packetByteBuf6.readBoolean());
                     structureBlockEntity.setShowAir(packetByteBuf6.readBoolean());
                     structureBlockEntity.setShowBoundingBox(packetByteBuf6.readBoolean());
+                    structureBlockEntity.setIntegrity(MathHelper.clamp(packetByteBuf6.readFloat(), 0.0F, 1.0F));
+                    structureBlockEntity.setSeed(packetByteBuf6.readVarLong());
                     if (n == 2) {
                         if (structureBlockEntity.saveStructure()) {
                             this.player.addMessage(new TranslatableText("structure_block.save_success", structureBlockEntity.getName()));

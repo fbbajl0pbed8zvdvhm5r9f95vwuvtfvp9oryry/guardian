@@ -172,7 +172,7 @@ public class Bootstrap {
         DispenserBlock.BEHAVIORS.put(Items.SPAWN_EGG, new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 double d = iBlockSource.getX() + direction.getOffsetX();
                 double e = iBlockSource.getPos().getY() + 0.2F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
@@ -189,7 +189,7 @@ public class Bootstrap {
         DispenserBlock.BEHAVIORS.put(Items.FIREWORKS, new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 double d = iBlockSource.getX() + direction.getOffsetX();
                 double e = iBlockSource.getPos().getY() + 0.2F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
@@ -207,7 +207,7 @@ public class Bootstrap {
         DispenserBlock.BEHAVIORS.put(Items.FIRE_CHARGE, new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 IPosition iPosition = DispenserBlock.getDispensePos(iBlockSource);
                 double d = iPosition.getX() + direction.getOffsetX() * 0.3F;
                 double e = iPosition.getY() + direction.getOffsetY() * 0.3F;
@@ -239,7 +239,7 @@ public class Bootstrap {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 BucketItem bucketItem = (BucketItem)itemStack.getItem();
-                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 if (bucketItem.place(null, iBlockSource.getWorld(), blockPos)) {
                     itemStack.setItem(Items.BUCKET);
                     itemStack.size = 1;
@@ -257,7 +257,7 @@ public class Bootstrap {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
-                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 Material material = blockState.getMaterial();
@@ -289,7 +289,7 @@ public class Bootstrap {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
-                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 if (world.isAir(blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
                     if (itemStack.takeDamage(1, world.random)) {
@@ -321,7 +321,7 @@ public class Bootstrap {
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 if (DyeColor.WHITE == DyeColor.byMetadata(itemStack.getMetadata())) {
                     World world = iBlockSource.getWorld();
-                    BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                    BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                     if (DyeItem.fertilize(itemStack, world, blockPos)) {
                         if (!world.isClient) {
                             world.doEvent(2005, blockPos, 0);
@@ -349,7 +349,7 @@ public class Bootstrap {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
-                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 world.addEntity(primedTntEntity);
                 world.playSound(null, primedTntEntity.x, primedTntEntity.y, primedTntEntity.z, SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
@@ -363,7 +363,7 @@ public class Bootstrap {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
-                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+                Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 BlockPos blockPos = iBlockSource.getPos().offset(direction);
                 SkullBlock skullBlock = Blocks.SKULL;
                 if (world.isAir(blockPos) && skullBlock.canSpawn(world, blockPos, itemStack)) {
@@ -418,7 +418,7 @@ public class Bootstrap {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
-                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 PumpkinBlock pumpkinBlock = (PumpkinBlock)Blocks.PUMPKIN;
                 if (world.isAir(blockPos) && pumpkinBlock.canSpawnGolem(world, blockPos)) {
                     if (!world.isClient) {
@@ -488,7 +488,7 @@ public class Bootstrap {
 
         @Override
         public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-            Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+            Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
             World world = iBlockSource.getWorld();
             double d = iBlockSource.getX() + direction.getOffsetX() * 1.125F;
             double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;

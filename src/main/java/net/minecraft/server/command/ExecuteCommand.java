@@ -53,6 +53,10 @@ public class ExecuteCommand extends AbstractCommand {
             Block block = parseBlock(commandSource, strings[8]);
             int k = parseInt(strings[9], -1, 15);
             BlockPos blockPos2 = new BlockPos(g, h, j);
+            if (!world.isChunkLoaded(blockPos2)) {
+                throw new CommandException("commands.execute.failed", "detect", entity.getName());
+            }
+
             BlockState blockState = world.getBlockState(blockPos2);
             if (blockState.getBlock() != block || k >= 0 && blockState.getBlock().getMetadataFromState(blockState) != k) {
                 throw new CommandException("commands.execute.failed", "detect", entity.getName());

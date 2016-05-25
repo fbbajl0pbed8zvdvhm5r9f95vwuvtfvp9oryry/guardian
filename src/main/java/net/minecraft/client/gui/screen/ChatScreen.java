@@ -112,7 +112,7 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
     protected void mouseClicked(int i, int j, int k) {
         if (k == 0) {
             Text text = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
-            if (this.handleClickEvent(text)) {
+            if (text != null && this.handleClickEvent(text)) {
                 return;
             }
         }

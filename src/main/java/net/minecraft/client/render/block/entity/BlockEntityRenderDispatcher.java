@@ -21,6 +21,7 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashException;
@@ -118,6 +119,7 @@ public class BlockEntityRenderDispatcher {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             try {
+                Lighting.turnOn();
                 blockEntityRenderer.render(blockEntity, d, e, f, g, i);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering Block Entity");

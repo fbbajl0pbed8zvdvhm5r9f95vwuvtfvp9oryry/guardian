@@ -45,6 +45,8 @@ public class StructureBlockEntity extends BlockEntity {
     private boolean powered;
     private boolean showAir;
     private boolean showBoundingBox = true;
+    private float integrity = 1.0F;
+    private long seed = 0L;
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
@@ -65,6 +67,8 @@ public class StructureBlockEntity extends BlockEntity {
         nbtCompound.putBoolean("powered", this.powered);
         nbtCompound.putBoolean("showair", this.showAir);
         nbtCompound.putBoolean("showboundingbox", this.showBoundingBox);
+        nbtCompound.putFloat("integrity", this.integrity);
+        nbtCompound.putLong("seed", this.seed);
         return nbtCompound;
     }
 
@@ -105,6 +109,13 @@ public class StructureBlockEntity extends BlockEntity {
         this.powered = nbtCompound.getBoolean("powered");
         this.showAir = nbtCompound.getBoolean("showair");
         this.showBoundingBox = nbtCompound.getBoolean("showboundingbox");
+        if (nbtCompound.contains("integrity")) {
+            this.integrity = nbtCompound.getFloat("integrity");
+        } else {
+            this.integrity = 1.0F;
+        }
+
+        this.seed = nbtCompound.getLong("seed");
         this.updateState();
     }
 
@@ -244,6 +255,24 @@ public class StructureBlockEntity extends BlockEntity {
         return this.ignoreEntities;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getIntegrity() {
+        return this.integrity;
+    }
+
+    public void setIntegrity(float f) {
+        this.integrity = f;
+    }
+
+    public void setSeed(long l) {
+        this.seed = l;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long getSeed() {
+        return this.seed;
+    }
+
     public boolean findSize() {
         if (this.mode != StructureBlockEntity.Mode.SAVE) {
             return false;
@@ -358,11 +387,7 @@ public class StructureBlockEntity extends BlockEntity {
             StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, new Identifier(this.structureName));
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
             structureTemplate.setAuthor(this.author);
-            if (bl) {
-                structureManager.save(minecraftServer, new Identifier(this.structureName));
-            }
-
-            return true;
+            return !bl || structureManager.save(minecraftServer, new Identifier(this.structureName));
         } else {
             return false;
         }
@@ -408,6 +433,10 @@ public class StructureBlockEntity extends BlockEntity {
                 .setPos(null)
                 .setIgnoredBlock(null)
                 .setKeepLiquids(false);
+            if (this.integrity < 1.0F) {
+                structurePlaceSettings.setIntegrity(MathHelper.clamp(this.integrity, 0.0F, 1.0F)).setSeed(this.seed);
+            }
+
             structureTemplate.placeInChunk(this.world, blockPos2, structurePlaceSettings);
             return true;
         } else {
@@ -491,11 +520,7 @@ public class StructureBlockEntity extends BlockEntity {
         }
 
         public static StructureBlockEntity.Mode byId(int i) {
-            if (i < 0 || i >= BY_ID.length) {
-                i = 0;
-            }
-
-            return BY_ID[i];
+            return i >= 0 && i < BY_ID.length ? BY_ID[i] : BY_ID[0];
         }
 
         static {

@@ -69,7 +69,7 @@ public abstract class PathNavigation {
 
     @Nullable
     public final Path findPath(double d, double e, double f) {
-        return this.findPath(new BlockPos(MathHelper.floor(d), (int)e, MathHelper.floor(f)));
+        return this.findPath(new BlockPos(d, e, f));
     }
 
     @Nullable
@@ -116,13 +116,12 @@ public abstract class PathNavigation {
     }
 
     public boolean moveTo(double d, double e, double f, double g) {
-        Path path = this.findPath(MathHelper.floor(d), (int)e, MathHelper.floor(f));
-        return this.moveAlong(path, g);
+        return this.moveAlong(this.findPath(d, e, f), g);
     }
 
     public boolean moveTo(Entity entity, double d) {
         Path path = this.findPath(entity);
-        return path != null ? this.moveAlong(path, d) : false;
+        return path != null && this.moveAlong(path, d);
     }
 
     public boolean moveAlong(@Nullable Path path, double d) {

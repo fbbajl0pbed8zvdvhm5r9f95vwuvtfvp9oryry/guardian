@@ -50,13 +50,5 @@ public class BlockPointer {
             }
         };
     }
-
-    public static Predicate<BlockPointer> hasState(final BlockState blockState) {
-        return new Predicate<BlockPointer>() {
-            public boolean apply(@Nullable BlockPointer blockPointer) {
-                return blockPointer != null && blockPointer.getState().equals(blockState);
-            }
-        };
-    }
 }
 

@@ -174,7 +174,7 @@ public class TripwireHookBlock extends Block {
             for (int l = 1; l < j; l++) {
                 BlockPos blockPos4 = blockPos.offset(direction, l);
                 BlockState blockState5 = blockStates[l];
-                if (blockState5 != null && world.getBlockState(blockPos4).getBlock() != Blocks.AIR) {
+                if (blockState5 != null && world.getBlockState(blockPos4).getMaterial() != Material.AIR) {
                     world.setBlockState(blockPos4, blockState5.set(ATTACHED, bl5), 3);
                 }
             }

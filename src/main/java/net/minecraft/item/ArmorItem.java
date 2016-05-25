@@ -55,13 +55,11 @@ public class ArmorItem extends Item {
     private final ArmorItem.Tier tier;
 
     public static ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
-        BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        Box box = new Box(i, j, k, i + 1, j + 1, k + 1);
+        BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
         List<LivingEntity> list = iBlockSource.getWorld()
-            .getEntitiesOfType(LivingEntity.class, box, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack)));
+            .getEntitiesOfType(
+                LivingEntity.class, new Box(blockPos), Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack))
+            );
         if (list.isEmpty()) {
             return null;
         }

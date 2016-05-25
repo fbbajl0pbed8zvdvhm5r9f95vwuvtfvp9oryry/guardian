@@ -456,6 +456,8 @@ public abstract class LivingEntity extends Entity {
 
             nbtCompound.put("ActiveEffects", nbtList);
         }
+
+        nbtCompound.putBoolean("FallFlying", this.isFallFlying());
     }
 
     @Override
@@ -487,6 +489,10 @@ public abstract class LivingEntity extends Entity {
         if (nbtCompound.contains("Team", 8)) {
             String string = nbtCompound.getString("Team");
             this.world.getScoreboard().addMemberToTeam(this.getUuidString(), string);
+        }
+
+        if (nbtCompound.getBoolean("FallFlying")) {
+            this.setFlag(7, true);
         }
     }
 
@@ -1028,6 +1034,7 @@ public abstract class LivingEntity extends Entity {
         return this.damageTracker;
     }
 
+    @Nullable
     public LivingEntity getLastAttacker() {
         if (this.damageTracker.getInitialAttacker() != null) {
             return this.damageTracker.getInitialAttacker();

@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 
 public interface IBlockSource extends WorldPosition {
@@ -15,7 +16,7 @@ public interface IBlockSource extends WorldPosition {
 
     BlockPos getPos();
 
-    int getBlockMetadata();
+    BlockState getBlockState();
 
     <T extends BlockEntity> T getBlockEntity();
 }

@@ -107,6 +107,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean rowing;
     private boolean autoJumpEnabled = true;
     private int ticksToNextAutojump;
+    private boolean falling;
 
     public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
         super(world, clientPlayNetworkHandler.getProfile());
@@ -499,6 +500,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 this.clearItemInUse();
             }
         }
+
+        if (SHARED_FLAGS.equals(dataAttribute) && this.isFallFlying() && !this.falling) {
+            this.minecraft.getSoundManager().play(new ElytraOnPlayerSoundInstance(this));
+        }
     }
 
     public boolean isRidingRideableMob() {
@@ -728,10 +733,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
             if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_FALL_FLYING));
-                this.minecraft.getSoundManager().play(new ElytraOnPlayerSoundInstance(this));
             }
         }
 
+        this.falling = this.isFallFlying();
         if (this.abilities.flying && this.isCamera()) {
             if (this.input.sneaking) {
                 this.input.movementSideways = (float)(this.input.movementSideways / 0.3);

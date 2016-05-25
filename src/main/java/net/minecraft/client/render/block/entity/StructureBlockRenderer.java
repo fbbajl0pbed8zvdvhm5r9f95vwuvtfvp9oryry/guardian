@@ -119,6 +119,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         BufferBuilder bufferBuilder,
         boolean bl
     ) {
+        GlStateManager.lineWidth(bl ? 3.0F : 1.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
         World world = structureBlockEntity.getWorld();
         BlockPos blockPos2 = structureBlockEntity.getPos();
@@ -137,13 +138,10 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                 double l = blockPos4.getY() - blockPos2.getY() + 0.55F + e + g;
                 double m = blockPos4.getZ() - blockPos2.getZ() + 0.55F + f + g;
                 if (bl) {
-                    GlStateManager.lineWidth(3.0F);
                     WorldRenderer.addVerticesForOutlineShape(bufferBuilder, h, i, j, k, l, m, 0.0F, 0.0F, 0.0F, 1.0F);
                 } else if (bl2) {
-                    GlStateManager.lineWidth(1.0F);
                     WorldRenderer.addVerticesForOutlineShape(bufferBuilder, h, i, j, k, l, m, 0.5F, 0.5F, 1.0F, 1.0F);
                 } else {
-                    GlStateManager.lineWidth(1.0F);
                     WorldRenderer.addVerticesForOutlineShape(bufferBuilder, h, i, j, k, l, m, 1.0F, 0.25F, 0.25F, 1.0F);
                 }
             }

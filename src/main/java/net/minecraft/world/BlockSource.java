@@ -39,9 +39,8 @@ public class BlockSource implements IBlockSource {
     }
 
     @Override
-    public int getBlockMetadata() {
-        BlockState blockState = this.world.getBlockState(this.pos);
-        return blockState.getBlock().getMetadataFromState(blockState);
+    public BlockState getBlockState() {
+        return this.world.getBlockState(this.pos);
     }
 
     @Override
