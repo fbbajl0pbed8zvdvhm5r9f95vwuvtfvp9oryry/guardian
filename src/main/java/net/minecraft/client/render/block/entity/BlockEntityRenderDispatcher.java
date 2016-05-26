@@ -101,6 +101,7 @@ public class BlockEntityRenderDispatcher {
 
     public void render(BlockEntity blockEntity, float f, int i) {
         if (blockEntity.squaredDistanceTo(this.cameraX, this.cameraY, this.cameraZ) < blockEntity.getSquaredViewDistance()) {
+            Lighting.turnOn();
             int j = this.world.getLightColor(blockEntity.getPos(), 0);
             int k = j % 65536;
             int l = j / 65536;
@@ -119,7 +120,6 @@ public class BlockEntityRenderDispatcher {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             try {
-                Lighting.turnOn();
                 blockEntityRenderer.render(blockEntity, d, e, f, g, i);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering Block Entity");

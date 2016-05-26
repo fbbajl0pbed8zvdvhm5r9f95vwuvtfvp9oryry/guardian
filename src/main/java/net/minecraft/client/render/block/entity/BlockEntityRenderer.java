@@ -5,6 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
@@ -30,8 +32,21 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     public void render(T blockEntity, double d, double e, double f, float g, int i) {
         Text text = blockEntity.getDisplayName();
         if (text != null && this.dispatcher.crosshairTarget != null && blockEntity.getPos().equals(this.dispatcher.crosshairTarget.getPos())) {
+            this.glTexture(true);
             this.renderNameTag(blockEntity, text.getFormattedString(), d, e, f, 12);
+            this.glTexture(false);
         }
+    }
+
+    protected void glTexture(boolean bl) {
+        GlStateManager.activeTexture(GLX.GL_TEXTURE1);
+        if (bl) {
+            GlStateManager.disableTexture();
+        } else {
+            GlStateManager.enableTexture();
+        }
+
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 
     protected void bindTexture(Identifier identifier) {

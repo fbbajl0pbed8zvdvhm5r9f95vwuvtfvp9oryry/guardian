@@ -408,7 +408,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("16w21a", 202));
+                this.status.setVersion(new ServerStatus.Version("16w21b", 203));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -765,7 +765,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "16w21a";
+        return "16w21b";
     }
 
     public int getPlayerCount() {
