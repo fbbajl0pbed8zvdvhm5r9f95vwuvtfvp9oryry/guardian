@@ -70,7 +70,7 @@ public class FallingDustParticle extends Particle {
                 return null;
             }
 
-            int k = Minecraft.getInstance().getBlockColors().get(blockState, null, null, 0);
+            int k = Minecraft.getInstance().getBlockColors().get(blockState);
             if (blockState.getBlock() instanceof FallingBlock) {
                 k = ((FallingBlock)blockState.getBlock()).getParticleColor(blockState);
             }

@@ -23,18 +23,6 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
             BlockPos blockPos2 = structureBlockEntity.getSize();
             if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
                 if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.getMode() == StructureBlockEntity.Mode.LOAD) {
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuffer();
-                    GlStateManager.disableFog();
-                    GlStateManager.disableLighting();
-                    GlStateManager.disableTexture();
-                    GlStateManager.enableBlend();
-                    GlStateManager.blendFuncSeparate(
-                        GlStateManager.SourceFactor.SRC_ALPHA,
-                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                        GlStateManager.SourceFactor.ONE,
-                        GlStateManager.DestFactor.ZERO
-                    );
                     double h = 0.01;
                     double j = blockPos.getX();
                     double k = blockPos.getZ();
@@ -89,6 +77,19 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     int t = 255;
                     int u = 223;
                     int v = 127;
+                    Tesselator tesselator = Tesselator.getInstance();
+                    BufferBuilder bufferBuilder = tesselator.getBuffer();
+                    GlStateManager.disableFog();
+                    GlStateManager.disableLighting();
+                    GlStateManager.disableTexture();
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFuncSeparate(
+                        GlStateManager.SourceFactor.SRC_ALPHA,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                        GlStateManager.SourceFactor.ONE,
+                        GlStateManager.DestFactor.ZERO
+                    );
+                    this.glTexture(true);
                     if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.showBoundingBox()) {
                         this.m_7078443(tesselator, bufferBuilder, p, l, q, r, m, s, 255, 223, 127);
                     }
@@ -98,6 +99,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                         this.m_5065170(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, false);
                     }
 
+                    this.glTexture(false);
                     GlStateManager.lineWidth(1.0F);
                     GlStateManager.enableLighting();
                     GlStateManager.enableTexture();

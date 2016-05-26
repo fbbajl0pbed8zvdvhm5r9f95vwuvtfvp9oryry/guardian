@@ -14,6 +14,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class TpCommand extends AbstractCommand {
     @Override
@@ -66,14 +67,17 @@ public class TpCommand extends AbstractCommand {
             }
 
             if (entity2.world != null) {
-                Entity entity4 = commandSource.asEntity();
-                Entity entity5 = entity4 == null ? entity2 : entity4;
                 int j = i;
-                AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(entity5.x, strings[j++], true);
-                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(entity5.y, strings[j++], -512, 512, false);
-                AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(entity5.z, strings[j++], true);
-                AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(entity5.yaw, strings.length > j ? strings[j++] : "~", false);
-                AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(entity5.pitch, strings.length > j ? strings[j] : "~", false);
+                int k = 4096;
+                Vec3d vec3d = commandSource.getCommandSourcePos();
+                Entity entity4 = commandSource.asEntity();
+                float f = entity4 != null ? entity4.yaw : entity2.yaw;
+                float g = entity4 != null ? entity4.pitch : entity2.pitch;
+                AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(vec3d.x, strings[j++], true);
+                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(vec3d.y, strings[j++], -4096, 4096, false);
+                AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(vec3d.z, strings[j++], true);
+                AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(f, strings.length > j ? strings[j++] : "~", false);
+                AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(g, strings.length > j ? strings[j] : "~", false);
                 if (entity2 instanceof ServerPlayerEntity) {
                     Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
                     if (coordinate.isRelative()) {
@@ -96,36 +100,30 @@ public class TpCommand extends AbstractCommand {
                         set.add(PlayerMoveS2CPacket.Argument.YAW);
                     }
 
-                    float f = (float)coordinate4.getInput();
+                    float h = (float)coordinate4.getInput();
                     if (!coordinate4.isRelative()) {
-                        f = MathHelper.wrapDegrees(f);
+                        h = MathHelper.wrapDegrees(h);
                     }
 
-                    float g = (float)coordinate5.getInput();
+                    float l = (float)coordinate5.getInput();
                     if (!coordinate5.isRelative()) {
-                        g = MathHelper.wrapDegrees(g);
+                        l = MathHelper.wrapDegrees(l);
                     }
 
                     entity2.stopRiding();
-                    double d = entity4 != null && coordinate.isRelative() ? entity4.x - entity2.x + coordinate.getInput() : coordinate.getInput();
-                    double e = entity4 != null && coordinate2.isRelative() ? entity4.y - entity2.y + coordinate2.getInput() : coordinate2.getInput();
-                    double h = entity4 != null && coordinate3.isRelative() ? entity4.z - entity2.z + coordinate3.getInput() : coordinate3.getInput();
-                    ((ServerPlayerEntity)entity2).networkHandler.teleport(d, e, h, f, g, set);
-                    entity2.setHeadYaw(f);
-                    if (entity4 != null) {
-                        entity2.velocityY = 0.0;
-                        entity2.onGround = true;
-                    }
+                    ((ServerPlayerEntity)entity2).networkHandler.teleport(coordinate.getInput(), coordinate2.getInput(), coordinate3.getInput(), h, l, set);
+                    entity2.setHeadYaw(h);
                 } else {
-                    float k = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
-                    float l = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
-                    l = MathHelper.clamp(l, -90.0F, 90.0F);
-                    entity2.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), k, l);
-                    entity2.setHeadYaw(k);
-                    if (entity4 != null) {
-                        entity2.velocityY = 0.0;
-                        entity2.onGround = true;
-                    }
+                    float m = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
+                    float n = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
+                    n = MathHelper.clamp(n, -90.0F, 90.0F);
+                    entity2.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), m, n);
+                    entity2.setHeadYaw(m);
+                }
+
+                if (entity2 != entity4) {
+                    entity2.velocityY = 0.0;
+                    entity2.onGround = true;
                 }
 
                 sendSuccess(

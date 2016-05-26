@@ -136,14 +136,19 @@ public class BlockColors {
         return blockColors;
     }
 
-    public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
+    public int get(BlockState blockState) {
         BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
         if (blockColor != null) {
-            return blockColor.getColor(blockState, worldView, blockPos, i);
+            return blockColor.getColor(blockState, null, null, 0);
         }
 
         MapColor mapColor = blockState.getMapColor();
         return mapColor != null ? mapColor.color : -1;
+    }
+
+    public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
+        BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
+        return blockColor == null ? -1 : blockColor.getColor(blockState, worldView, blockPos, i);
     }
 
     public void register(BlockColor blockColor, Block... blocks) {
