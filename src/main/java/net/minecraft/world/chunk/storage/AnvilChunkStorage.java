@@ -19,8 +19,10 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -96,7 +98,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 504);
+            nbtCompound.putInt("DataVersion", 506);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -165,6 +167,34 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         } finally {
             this.saving = false;
         }
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.CHUNK, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if (nbtCompound.contains("Level", 10)) {
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
+                    if (nbtCompound2.contains("Entities", 9)) {
+                        NbtList nbtList = nbtCompound2.getList("Entities", 10);
+
+                        for (int j = 0; j < nbtList.size(); j++) {
+                            nbtList.setElement(j, dataFixer.run(References.ENTITY, (NbtCompound)nbtList.getElement(j), i));
+                        }
+                    }
+
+                    if (nbtCompound2.contains("TileEntities", 9)) {
+                        NbtList nbtList2 = nbtCompound2.getList("TileEntities", 10);
+
+                        for (int k = 0; k < nbtList2.size(); k++) {
+                            nbtList2.setElement(k, dataFixer.run(References.BLOCK_ENTITY, (NbtCompound)nbtList2.getElement(k), i));
+                        }
+                    }
+                }
+
+                return nbtCompound;
+            }
+        });
     }
 
     private void writeChunkToNbt(WorldChunk worldChunk, World world, NbtCompound nbtCompound) {

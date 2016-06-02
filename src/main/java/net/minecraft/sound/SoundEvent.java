@@ -269,6 +269,10 @@ public class SoundEvent {
         register("entity.hostile.small_fall");
         register("entity.hostile.splash");
         register("entity.hostile.swim");
+        register("entity.husk.ambient");
+        register("entity.husk.death");
+        register("entity.husk.hurt");
+        register("entity.husk.step");
         register("entity.irongolem.attack");
         register("entity.irongolem.death");
         register("entity.irongolem.hurt");
@@ -381,6 +385,10 @@ public class SoundEvent {
         register("entity.squid.ambient");
         register("entity.squid.death");
         register("entity.squid.hurt");
+        register("entity.stray.ambient");
+        register("entity.stray.death");
+        register("entity.stray.hurt");
+        register("entity.stray.step");
         register("entity.tnt.primed");
         register("entity.villager.ambient");
         register("entity.villager.death");
@@ -399,6 +407,10 @@ public class SoundEvent {
         register("entity.wither.hurt");
         register("entity.wither.shoot");
         register("entity.wither.spawn");
+        register("entity.wither_skeleton.ambient");
+        register("entity.wither_skeleton.death");
+        register("entity.wither_skeleton.hurt");
+        register("entity.wither_skeleton.step");
         register("entity.wolf.ambient");
         register("entity.wolf.death");
         register("entity.wolf.growl");

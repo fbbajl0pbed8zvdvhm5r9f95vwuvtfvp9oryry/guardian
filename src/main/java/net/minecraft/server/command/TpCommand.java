@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -14,7 +15,6 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 
 public class TpCommand extends AbstractCommand {
     @Override
@@ -69,63 +69,12 @@ public class TpCommand extends AbstractCommand {
             if (entity2.world != null) {
                 int j = i;
                 int k = 4096;
-                Vec3d vec3d = commandSource.getCommandSourcePos();
-                Entity entity4 = commandSource.asEntity();
-                float f = entity4 != null ? entity4.yaw : entity2.yaw;
-                float g = entity4 != null ? entity4.pitch : entity2.pitch;
-                AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(vec3d.x, strings[j++], true);
-                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(vec3d.y, strings[j++], -4096, 4096, false);
-                AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(vec3d.z, strings[j++], true);
-                AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(f, strings.length > j ? strings[j++] : "~", false);
-                AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(g, strings.length > j ? strings[j] : "~", false);
-                if (entity2 instanceof ServerPlayerEntity) {
-                    Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
-                    if (coordinate.isRelative()) {
-                        set.add(PlayerMoveS2CPacket.Argument.X);
-                    }
-
-                    if (coordinate2.isRelative()) {
-                        set.add(PlayerMoveS2CPacket.Argument.Y);
-                    }
-
-                    if (coordinate3.isRelative()) {
-                        set.add(PlayerMoveS2CPacket.Argument.Z);
-                    }
-
-                    if (coordinate5.isRelative()) {
-                        set.add(PlayerMoveS2CPacket.Argument.PITCH);
-                    }
-
-                    if (coordinate4.isRelative()) {
-                        set.add(PlayerMoveS2CPacket.Argument.YAW);
-                    }
-
-                    float h = (float)coordinate4.getInput();
-                    if (!coordinate4.isRelative()) {
-                        h = MathHelper.wrapDegrees(h);
-                    }
-
-                    float l = (float)coordinate5.getInput();
-                    if (!coordinate5.isRelative()) {
-                        l = MathHelper.wrapDegrees(l);
-                    }
-
-                    entity2.stopRiding();
-                    ((ServerPlayerEntity)entity2).networkHandler.teleport(coordinate.getInput(), coordinate2.getInput(), coordinate3.getInput(), h, l, set);
-                    entity2.setHeadYaw(h);
-                } else {
-                    float m = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
-                    float n = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
-                    n = MathHelper.clamp(n, -90.0F, 90.0F);
-                    entity2.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), m, n);
-                    entity2.setHeadYaw(m);
-                }
-
-                if (entity2 != entity4) {
-                    entity2.velocityY = 0.0;
-                    entity2.onGround = true;
-                }
-
+                AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(entity2.x, strings[j++], true);
+                AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(entity2.y, strings[j++], -4096, 4096, false);
+                AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(entity2.z, strings[j++], true);
+                AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(entity2.yaw, strings.length > j ? strings[j++] : "~", false);
+                AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(entity2.pitch, strings.length > j ? strings[j] : "~", false);
+                teleport(entity2, coordinate, coordinate2, coordinate3, coordinate4, coordinate5);
                 sendSuccess(
                     commandSource,
                     this,
@@ -136,6 +85,63 @@ public class TpCommand extends AbstractCommand {
                     coordinate3.getCoordinate()
                 );
             }
+        }
+    }
+
+    private static void teleport(
+        Entity entity,
+        AbstractCommand.Coordinate coordinate,
+        AbstractCommand.Coordinate coordinate2,
+        AbstractCommand.Coordinate coordinate3,
+        AbstractCommand.Coordinate coordinate4,
+        AbstractCommand.Coordinate coordinate5
+    ) {
+        if (entity instanceof ServerPlayerEntity) {
+            Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
+            if (coordinate.isRelative()) {
+                set.add(PlayerMoveS2CPacket.Argument.X);
+            }
+
+            if (coordinate2.isRelative()) {
+                set.add(PlayerMoveS2CPacket.Argument.Y);
+            }
+
+            if (coordinate3.isRelative()) {
+                set.add(PlayerMoveS2CPacket.Argument.Z);
+            }
+
+            if (coordinate5.isRelative()) {
+                set.add(PlayerMoveS2CPacket.Argument.PITCH);
+            }
+
+            if (coordinate4.isRelative()) {
+                set.add(PlayerMoveS2CPacket.Argument.YAW);
+            }
+
+            float f = (float)coordinate4.getInput();
+            if (!coordinate4.isRelative()) {
+                f = MathHelper.wrapDegrees(f);
+            }
+
+            float g = (float)coordinate5.getInput();
+            if (!coordinate5.isRelative()) {
+                g = MathHelper.wrapDegrees(g);
+            }
+
+            entity.stopRiding();
+            ((ServerPlayerEntity)entity).networkHandler.teleport(coordinate.getInput(), coordinate2.getInput(), coordinate3.getInput(), f, g, set);
+            entity.setHeadYaw(f);
+        } else {
+            float h = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
+            float i = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
+            i = MathHelper.clamp(i, -90.0F, 90.0F);
+            entity.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), h, i);
+            entity.setHeadYaw(h);
+        }
+
+        if (!(entity instanceof LivingEntity) || !((LivingEntity)entity).isFallFlying()) {
+            entity.velocityY = 0.0;
+            entity.onGround = true;
         }
     }
 

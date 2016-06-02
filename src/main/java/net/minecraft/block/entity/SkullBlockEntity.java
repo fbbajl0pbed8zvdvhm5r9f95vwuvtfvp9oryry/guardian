@@ -7,12 +7,16 @@ import com.mojang.authlib.properties.Property;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
+import net.minecraft.block.SkullBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.math.Direction;
 
 public class SkullBlockEntity extends BlockEntity implements Tickable {
     private int skullType;
@@ -149,6 +153,20 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
 
     public void setRotation(int i) {
         this.rotation = i;
+    }
+
+    @Override
+    public void mirror(BlockMirror blockMirror) {
+        if (this.world != null && this.world.getBlockState(this.getPos()).get(SkullBlock.FACING) == Direction.UP) {
+            this.rotation = blockMirror.apply(this.rotation, 16);
+        }
+    }
+
+    @Override
+    public void rotate(BlockRotation blockRotation) {
+        if (this.world != null && this.world.getBlockState(this.getPos()).get(SkullBlock.FACING) == Direction.UP) {
+            this.rotation = blockRotation.apply(this.rotation, 16);
+        }
     }
 }
 

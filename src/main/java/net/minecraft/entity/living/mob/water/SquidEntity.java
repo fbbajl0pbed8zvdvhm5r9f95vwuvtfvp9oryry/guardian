@@ -6,9 +6,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -34,6 +36,10 @@ public class SquidEntity extends WaterMobEntity {
         this.setSize(0.8F, 0.8F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Squid");
     }
 
     @Override

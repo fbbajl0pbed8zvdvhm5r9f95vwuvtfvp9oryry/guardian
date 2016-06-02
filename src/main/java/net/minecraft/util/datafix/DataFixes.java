@@ -1,20 +1,88 @@
 package net.minecraft.util.datafix;
 
+import net.minecraft.block.JukeboxBlock;
+import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
+import net.minecraft.block.entity.FlowerPotBlockEntity;
+import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.entity.MovingBlockEntity;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FireworksEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.SnowGolemEntity;
+import net.minecraft.entity.living.mob.ambient.BatEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.EndermiteEntity;
+import net.minecraft.entity.living.mob.monster.GhastEntity;
+import net.minecraft.entity.living.mob.monster.GiantEntity;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.MonsterEntity;
+import net.minecraft.entity.living.mob.monster.ShulkerEntity;
+import net.minecraft.entity.living.mob.monster.SilverfishEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.living.mob.passive.animal.CowEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
+import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.entity.projectile.EnderPearlEntity;
+import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.projectile.SpectralArrowEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
+import net.minecraft.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
+import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.entity.vehicle.RideableMinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.CookedFishedIdFix;
 import net.minecraft.util.datafix.fixes.EntityHealthFix;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.datafix.fixes.EntityRidingToPassengersFix;
-import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.datafix.fixes.EquipmentToArmorAndHandFix;
 import net.minecraft.util.datafix.fixes.HorseSaddleFix;
-import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
-import net.minecraft.util.datafix.fixes.ItemSpawnFix;
 import net.minecraft.util.datafix.fixes.MinecartIdFix;
 import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdFix;
+import net.minecraft.util.datafix.fixes.OptionsForceVboFix;
 import net.minecraft.util.datafix.fixes.PaintingItemFrameDirectionFix;
 import net.minecraft.util.datafix.fixes.PotionIdFix;
 import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
@@ -22,6 +90,8 @@ import net.minecraft.util.datafix.fixes.SpawnEggFix;
 import net.minecraft.util.datafix.fixes.StringUuidFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerTypeFix;
+import net.minecraft.world.WorldData;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public class DataFixes {
     private static void addFixes(DataFixerUpper dataFixerUpper) {
@@ -42,170 +112,84 @@ public class DataFixes {
         dataFixerUpper.register(References.ITEM_INSTANCE, new WrittenBookPagesStrictJsonFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new CookedFishedIdFix());
         dataFixerUpper.register(References.ENTITY, new ZombieVillagerTypeFix());
+        dataFixerUpper.register(References.OPTIONS, new OptionsForceVboFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(504);
-        dataFixerUpper.register(References.LEVEL, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (nbtCompound.contains("Player", 10)) {
-                    nbtCompound.put("Player", dataFixer.run(References.PLAYER, nbtCompound.getCompound("Player"), i));
-                }
-
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.PLAYER, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                DataFixes.runList(dataFixer, nbtCompound, i, "Inventory");
-                DataFixes.runList(dataFixer, nbtCompound, i, "EnderItems");
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.CHUNK, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (nbtCompound.contains("Level", 10)) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
-                    if (nbtCompound2.contains("Entities", 9)) {
-                        NbtList nbtList = nbtCompound2.getList("Entities", 10);
-
-                        for (int j = 0; j < nbtList.size(); j++) {
-                            nbtList.setElement(j, dataFixer.run(References.ENTITY, (NbtCompound)nbtList.getElement(j), i));
-                        }
-                    }
-
-                    if (nbtCompound2.contains("TileEntities", 9)) {
-                        NbtList nbtList2 = nbtCompound2.getList("TileEntities", 10);
-
-                        for (int k = 0; k < nbtList2.size(); k++) {
-                            nbtList2.setElement(k, dataFixer.run(References.BLOCK_ENTITY, (NbtCompound)nbtList2.getElement(k), i));
-                        }
-                    }
-                }
-
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("Item", "Item"));
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("ThrownPotion", "Potion"));
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("ItemFrame", "Item"));
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("FireworksRocketEntity", "FireworksItem"));
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("TippedArrow", "Item"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("MinecartChest", "Items"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("MinecartHopper", "Items"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Enderman", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("ArmorStand", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Bat", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Blaze", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("CaveSpider", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Chicken", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Cow", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Creeper", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("EnderDragon", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Endermite", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Ghast", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Giant", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Guardian", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("LavaSlime", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Mob", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Monster", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("MushroomCow", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Ozelot", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Pig", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("PigZombie", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Rabbit", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Sheep", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Shulker", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Silverfish", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Skeleton", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Slime", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("SnowMan", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Spider", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Squid", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("VillagerGolem", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Witch", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("WitherBoss", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Wolf", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Zombie", "ArmorItems", "HandItems"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("EntityHorse", "ArmorItems", "HandItems", "Items"));
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("EntityHorse", "ArmorItem", "SaddleItem"));
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Villager", "ArmorItems", "HandItems", "Inventory"));
-        dataFixerUpper.register(References.ENTITY, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("Villager".equals(nbtCompound.getString("id")) && nbtCompound.contains("Offers", 10)) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Offers");
-                    if (nbtCompound2.contains("Recipes", 9)) {
-                        NbtList nbtList = nbtCompound2.getList("Recipes", 10);
-
-                        for (int j = 0; j < nbtList.size(); j++) {
-                            NbtCompound nbtCompound3 = nbtList.getCompound(j);
-                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "buy");
-                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "buyB");
-                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "sell");
-                            nbtList.setElement(j, nbtCompound3);
-                        }
-                    }
-                }
-
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.ENTITY, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("MinecartSpawner".equals(nbtCompound.getString("id"))) {
-                    nbtCompound.putString("id", "MobSpawner");
-                    dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
-                    nbtCompound.putString("id", "MinecartSpawner");
-                }
-
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.ENTITY, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("MinecartCommandBlock".equals(nbtCompound.getString("id"))) {
-                    nbtCompound.putString("id", "Control");
-                    dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
-                    nbtCompound.putString("id", "MinecartCommandBlock");
-                }
-
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Furnace", "Items"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Chest", "Items"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Trap", "Items"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Dropper", "Items"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Cauldron", "Items"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Hopper", "Items"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntitySlotFix("RecordPlayer", "RecordItem"));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("MobSpawner".equals(nbtCompound.getString("id"))) {
-                    if (nbtCompound.contains("SpawnPotentials", 9)) {
-                        NbtList nbtList = nbtCompound.getList("SpawnPotentials", 10);
-
-                        for (int j = 0; j < nbtList.size(); j++) {
-                            NbtCompound nbtCompound2 = nbtList.getCompound(j);
-                            nbtCompound2.put("Entity", dataFixer.run(References.ENTITY, nbtCompound2.getCompound("Entity"), i));
-                        }
-                    }
-
-                    nbtCompound.put("SpawnData", dataFixer.run(References.ENTITY, nbtCompound.getCompound("SpawnData"), i));
-                }
-
-                return nbtCompound;
-            }
-        });
-        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemBlockEntityTagFix());
-        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemSpawnFix());
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(506);
+        WorldData.registerSchema(dataFixerUpper);
+        PlayerEntity.registerSchema(dataFixerUpper);
+        AnvilChunkStorage.registerSchema(dataFixerUpper);
+        ItemStack.registerSchema(dataFixerUpper);
+        ArmorStandEntity.registerSchema(dataFixerUpper);
+        AbstractArrowEntity.registerSchema(dataFixerUpper);
+        BatEntity.registerSchema(dataFixerUpper);
+        BlazeEntity.registerSchema(dataFixerUpper);
+        CaveSpiderEntity.registerSchema(dataFixerUpper);
+        ChickenEntity.registerSchema(dataFixerUpper);
+        CowEntity.registerSchema(dataFixerUpper);
+        CreeperEntity.registerSchema(dataFixerUpper);
+        DragonFireballEntity.registerSchema(dataFixerUpper);
+        EnderDragonEntity.registerSchema(dataFixerUpper);
+        EndermanEntity.registerSchema(dataFixerUpper);
+        EndermiteEntity.registerSchema(dataFixerUpper);
+        FallingBlockEntity.registerSchema(dataFixerUpper);
+        FireballEntity.registerSchema(dataFixerUpper);
+        FireworksEntity.registerSchema(dataFixerUpper);
+        GhastEntity.registerSchema(dataFixerUpper);
+        GiantEntity.registerSchema(dataFixerUpper);
+        GuardianEntity.registerSchema(dataFixerUpper);
+        HorseBaseEntity.m_81199167(dataFixerUpper);
+        ItemEntity.registerSchema(dataFixerUpper);
+        ItemFrameEntity.registerSchema(dataFixerUpper);
+        MagmaCubeEntity.registerSchema(dataFixerUpper);
+        ChestMinecartEntity.registerSchema(dataFixerUpper);
+        CommandBlockMinecartEntity.registerSchema(dataFixerUpper);
+        FurnaceMinecartEntity.registerSchema(dataFixerUpper);
+        HopperMinecartEntity.registerSchema(dataFixerUpper);
+        RideableMinecartEntity.registerSchema(dataFixerUpper);
+        SpawnerMinecartEntity.registerSchema(dataFixerUpper);
+        TntMinecartEntity.registerSchema(dataFixerUpper);
+        MobEntity.m_53079959(dataFixerUpper);
+        MonsterEntity.m_84577623(dataFixerUpper);
+        MooshroomEntity.registerSchema(dataFixerUpper);
+        OcelotEntity.registerSchema(dataFixerUpper);
+        PigEntity.registerSchema(dataFixerUpper);
+        ZombiePigmanEntity.registerSchema(dataFixerUpper);
+        RabbitEntity.registerSchema(dataFixerUpper);
+        SheepEntity.registerSchema(dataFixerUpper);
+        ShulkerEntity.registerSchema(dataFixerUpper);
+        SilverfishEntity.registerSchema(dataFixerUpper);
+        SkeletonEntity.m_70491377(dataFixerUpper);
+        SlimeEntity.registerSchema(dataFixerUpper);
+        SmallFireballEntity.registerSchema(dataFixerUpper);
+        SnowGolemEntity.registerSchema(dataFixerUpper);
+        SnowballEntity.registerSchema(dataFixerUpper);
+        SpectralArrowEntity.registerSchema(dataFixerUpper);
+        SpiderEntity.registerSchema(dataFixerUpper);
+        SquidEntity.registerSchema(dataFixerUpper);
+        EggEntity.registerSchema(dataFixerUpper);
+        EnderPearlEntity.registerSchema(dataFixerUpper);
+        ExperienceBottleEntity.registerSchema(dataFixerUpper);
+        PotionEntity.registerSchema(dataFixerUpper);
+        ArrowEntity.registerSchema(dataFixerUpper);
+        VillagerEntity.registerSchema(dataFixerUpper);
+        IronGolemEntity.registerSchema(dataFixerUpper);
+        WitchEntity.registerSchema(dataFixerUpper);
+        WitherEntity.registerSchema(dataFixerUpper);
+        WitherSkullEntity.registerSchema(dataFixerUpper);
+        WolfEntity.registerSchema(dataFixerUpper);
+        ZombieEntity.registerSchema(dataFixerUpper);
+        MovingBlockEntity.registerSchema(dataFixerUpper);
+        FlowerPotBlockEntity.registerSchema(dataFixerUpper);
+        FurnaceBlockEntity.registerSchema(dataFixerUpper);
+        ChestBlockEntity.registerSchema(dataFixerUpper);
+        DispenserBlockEntity.registerSchema(dataFixerUpper);
+        DropperBlockEntity.registerSchema(dataFixerUpper);
+        BrewingStandBlockEntity.registerSchema(dataFixerUpper);
+        HopperBlockEntity.registerSchema(dataFixerUpper);
+        JukeboxBlock.registerSchema(dataFixerUpper);
+        MobSpawnerBlockEntity.registerSchema(dataFixerUpper);
         addFixes(dataFixerUpper);
         return dataFixerUpper;
     }

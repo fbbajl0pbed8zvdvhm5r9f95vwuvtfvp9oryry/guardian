@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -45,6 +46,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.SERVER)
 public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private final List<PendingCommand> pendingCommands = Collections.synchronizedList(Lists.newArrayList());
     private QueryResponseHandler queryResponseHandler;
     private final Console console = new Console(this);
@@ -101,7 +103,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 16w21b");
+        LOGGER.info("Starting minecraft server version 1.10-pre1");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -245,24 +247,22 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     public String getResourcePackHashFromProperties() {
-        String string = "";
-        if (this.properties.has("resource-pack-hash") && !this.properties.has("resource-pack-sha1")) {
-            LOGGER.warn("ressource-pack-hash is depricated. Please use ressource-pack-sha1 instead.");
-            string = this.properties.getString("resource-pack-hash", "");
-            string = this.properties.getString("resource-pack-sha1", string);
-            this.properties.remove("resource-pack-hash");
+        if (this.properties.has("resource-pack-hash")) {
+            if (this.properties.has("resource-pack-sha1")) {
+                LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
+            } else {
+                LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
+                this.properties.getString("resource-pack-sha1", this.properties.getString("resource-pack-hash", ""));
+                this.properties.remove("resource-pack-hash");
+            }
         }
 
-        if (this.properties.has("resource-pack-hash") && this.properties.has("resource-pack-sha1")) {
-            LOGGER.warn("ressource-pack-hash is depricated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
-        }
-
-        string = this.properties.getString("resource-pack-sha1", "");
-        if (!"".equals(string) && !string.matches("^[a-f0-9]{40}$")) {
+        String string = this.properties.getString("resource-pack-sha1", "");
+        if (!string.isEmpty() && !SHA1.matcher(string).matches()) {
             LOGGER.warn("Invalid sha1 for ressource-pack-sha1");
         }
 
-        if (!"".equals(this.properties.getString("resource-pack", "")) && "".equals(string)) {
+        if (!this.properties.getString("resource-pack", "").isEmpty() && string.isEmpty()) {
             LOGGER.warn(
                 "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
             );

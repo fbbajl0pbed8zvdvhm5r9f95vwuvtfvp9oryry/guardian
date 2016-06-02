@@ -16,6 +16,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -95,6 +98,10 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
 
     public void setCustomName(String string) {
         this.customName = string;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Chest", "Items"));
     }
 
     @Override

@@ -7,7 +7,9 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -17,6 +19,10 @@ public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World world) {
         super(world);
         this.setSize(0.7F, 0.5F);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "CaveSpider");
     }
 
     @Override

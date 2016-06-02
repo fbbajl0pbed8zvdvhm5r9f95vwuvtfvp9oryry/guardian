@@ -10,6 +10,7 @@ import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -29,6 +30,10 @@ public class EnderPearlEntity extends ThrownEntity {
     @Environment(EnvType.CLIENT)
     public EnderPearlEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        ThrownEntity.registerSchema(dataFixerUpper, "ThrownEnderpearl");
     }
 
     @Override

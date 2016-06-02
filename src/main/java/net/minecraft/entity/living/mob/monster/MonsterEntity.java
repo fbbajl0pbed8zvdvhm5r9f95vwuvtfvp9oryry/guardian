@@ -5,6 +5,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
@@ -13,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -23,6 +25,10 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     public MonsterEntity(World world) {
         super(world);
         this.xpDrop = 5;
+    }
+
+    public static void m_84577623(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Monster");
     }
 
     @Override

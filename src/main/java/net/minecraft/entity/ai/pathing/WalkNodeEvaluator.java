@@ -163,7 +163,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockPos blockPos2 = blockPos.down();
         double e = j - (1.0 - this.world.getBlockState(blockPos2).getShape(this.world, blockPos2).maxY);
-        if (e - d > 1.0) {
+        if (e - d > 1.125) {
             return null;
         }
 
@@ -315,6 +315,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     && pathBlockingType2 != PathBlockingType.LAVA
                 ? PathBlockingType.WALKABLE
                 : PathBlockingType.OPEN;
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE) {
+                pathBlockingType = PathBlockingType.DAMAGE_FIRE;
+            }
+
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_CACTUS) {
+                pathBlockingType = PathBlockingType.DAMAGE_CACTUS;
+            }
         }
 
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();

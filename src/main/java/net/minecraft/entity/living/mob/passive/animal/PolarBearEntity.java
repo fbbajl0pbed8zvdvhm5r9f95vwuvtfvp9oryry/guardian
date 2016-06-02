@@ -237,7 +237,7 @@ public class PolarBearEntity extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return !PolarBearEntity.this.isBaby() ? false : super.canStart();
+            return !PolarBearEntity.this.isBaby() && !PolarBearEntity.this.isOnFire() ? false : super.canStart();
         }
     }
 

@@ -146,6 +146,8 @@ public abstract class LivingEntity extends Entity {
     protected int itemInUseDuration;
     protected int flyingTicks;
     private BlockPos pos;
+    private DamageSource lastDamageSource;
+    private long lastDamagedTime;
 
     @Override
     public void discard() {
@@ -797,7 +799,21 @@ public abstract class LivingEntity extends Entity {
             this.playHurtSound(damageSource);
         }
 
+        if (!bl || f > 0.0F) {
+            this.lastDamageSource = damageSource;
+            this.lastDamagedTime = this.world.getTime();
+        }
+
         return !bl || f > 0.0F;
+    }
+
+    @Nullable
+    public DamageSource getLastDamageSource() {
+        if (this.world.getTime() - this.lastDamagedTime > 40L) {
+            this.lastDamageSource = null;
+        }
+
+        return this.lastDamageSource;
     }
 
     protected void playHurtSound(DamageSource damageSource) {

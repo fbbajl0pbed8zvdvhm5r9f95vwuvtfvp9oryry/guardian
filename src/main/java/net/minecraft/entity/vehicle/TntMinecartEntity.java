@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -26,6 +27,10 @@ public class TntMinecartEntity extends MinecartEntity {
 
     public TntMinecartEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MinecartEntity.registerSchema(dataFixerUpper, "MinecartTNT");
     }
 
     @Override

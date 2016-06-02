@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -51,6 +52,9 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -96,15 +100,8 @@ public abstract class MobEntity extends LivingEntity {
         this.bodyControl = this.createBodyControl();
         this.entityNavigation = this.createNavigation(world);
         this.mobVisibilityCache = new MobVisibilityCache(this);
-
-        for (int i = 0; i < this.armorDropChances.length; i++) {
-            this.armorDropChances[i] = 0.085F;
-        }
-
-        for (int j = 0; j < this.handDropChances.length; j++) {
-            this.handDropChances[j] = 0.085F;
-        }
-
+        Arrays.fill(this.armorDropChances, 0.085F);
+        Arrays.fill(this.handDropChances, 0.085F);
         if (world != null && !world.isClient) {
             this.initGoals();
         }
@@ -311,6 +308,14 @@ public abstract class MobEntity extends LivingEntity {
                 this.dropItem(item, 1);
             }
         }
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "ArmorItems", "HandItems"));
+    }
+
+    public static void m_53079959(DataFixerUpper dataFixerUpper) {
+        registerSchema(dataFixerUpper, "Mob");
     }
 
     @Override
@@ -686,7 +691,8 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn() {
-        return true;
+        BlockState blockState = this.world.getBlockState(new BlockPos(this));
+        return blockState.canSpawn(this);
     }
 
     public boolean isUnobstructed() {

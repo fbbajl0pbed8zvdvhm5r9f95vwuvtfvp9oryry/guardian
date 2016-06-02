@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -17,6 +18,10 @@ public class ExperienceBottleEntity extends ThrownEntity {
 
     public ExperienceBottleEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        ThrownEntity.registerSchema(dataFixerUpper, "ThrowableExpBottle");
     }
 
     @Override

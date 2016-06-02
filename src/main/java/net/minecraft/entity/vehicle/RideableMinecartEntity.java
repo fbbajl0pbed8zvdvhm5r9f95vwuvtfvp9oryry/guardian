@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -13,6 +14,10 @@ public class RideableMinecartEntity extends MinecartEntity {
 
     public RideableMinecartEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MinecartEntity.registerSchema(dataFixerUpper, "MinecartRideable");
     }
 
     @Override

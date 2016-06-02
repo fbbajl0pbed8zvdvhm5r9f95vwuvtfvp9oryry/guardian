@@ -18,9 +18,9 @@ public enum BlockMirror {
         int k = j / 2;
         int l = i > k ? i - j : i;
         switch (this) {
-            case LEFT_RIGHT:
-                return (j - l) % j;
             case FRONT_BACK:
+                return (j - l) % j;
+            case LEFT_RIGHT:
                 return (k - l + j) % j;
             default:
                 return i;
@@ -36,7 +36,7 @@ public enum BlockMirror {
 
     public Direction apply(Direction direction) {
         switch (this) {
-            case LEFT_RIGHT:
+            case FRONT_BACK:
                 if (direction == Direction.WEST) {
                     return Direction.EAST;
                 } else {
@@ -46,7 +46,7 @@ public enum BlockMirror {
 
                     return direction;
                 }
-            case FRONT_BACK:
+            case LEFT_RIGHT:
                 if (direction == Direction.NORTH) {
                     return Direction.SOUTH;
                 } else {

@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -19,6 +20,10 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
 
     public ChestMinecartEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        InventoryMinecartEntity.registerSchema(dataFixerUpper, "MinecartChest");
     }
 
     @Override

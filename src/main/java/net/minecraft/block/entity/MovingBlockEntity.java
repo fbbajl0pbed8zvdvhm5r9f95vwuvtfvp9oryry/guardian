@@ -10,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -185,6 +186,9 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
             this.moveEntities();
         }
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
     }
 
     @Override

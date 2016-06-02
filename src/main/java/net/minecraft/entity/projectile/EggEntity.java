@@ -6,6 +6,7 @@ import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -20,6 +21,10 @@ public class EggEntity extends ThrownEntity {
 
     public EggEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        ThrownEntity.registerSchema(dataFixerUpper, "ThrownEgg");
     }
 
     @Override

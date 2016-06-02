@@ -159,11 +159,11 @@ public class StructureBlockEntity extends BlockEntity {
     public void setStructureName(String string) {
         String string2 = string;
 
-        for (char c : SharedConstants.INVALID_FILE_CHARS) {
+        for (char c : SharedConstants.INVALID_STRUCTURE_FILE_CHARS) {
             string2 = string2.replace(c, '_');
         }
 
-        this.structureName = string;
+        this.structureName = string2;
     }
 
     public void setAuthor(LivingEntity livingEntity) {
@@ -379,7 +379,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean saveStructure(boolean bl) {
-        if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient) {
+        if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             MinecraftServer minecraftServer = this.world.getServer();
@@ -398,7 +398,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean loadStructure(boolean bl) {
-        if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
+        if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
             BlockPos blockPos = this.getPos();
             BlockPos blockPos2 = blockPos.add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;

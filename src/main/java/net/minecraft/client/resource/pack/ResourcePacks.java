@@ -19,6 +19,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -51,6 +52,7 @@ public class ResourcePacks {
             return bl || bl2;
         }
     };
+    private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private final File dir;
     public final ResourcePack defaultPack;
     private final File serverPackDir;
@@ -93,7 +95,7 @@ public class ResourcePacks {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "16w21b");
+        map.put("X-Minecraft-Version", "1.10-pre1");
         return map;
     }
 
@@ -174,31 +176,19 @@ public class ResourcePacks {
 
     public ListenableFuture<Object> downloadServerPack(String string, String string2) {
         String string3 = DigestUtils.sha1Hex(string);
-        String string4 = string2.matches("^[a-f0-9]{40}$") ? string2 : "";
+        final String string4 = SHA1.matcher(string2).matches() ? string2 : "";
         final File file = new File(this.serverPackDir, string3);
         this.lock.lock();
 
         try {
             this.removeServerPack();
             if (file.exists()) {
-                try {
-                    String string5 = DigestUtils.sha1Hex(new FileInputStream(file));
-                    if (!"".equals(string4) && string5.equals(string4)) {
-                        LOGGER.info("Found file {} matching requested hash {}", file, string4);
-                        return this.applyServerPack(file);
-                    }
-
-                    if (!"".equals(string4) && !string5.equals(string4)) {
-                        LOGGER.warn("File {} had wrong hash (expected {}, found {}). Deleting it.", file, string4, string5);
-                        FileUtils.deleteQuietly(file);
-                    } else if ("".equals(string4)) {
-                        LOGGER.info("Found file {} without verification hash", new Object[]{file});
-                        return this.applyServerPack(file);
-                    }
-                } catch (IOException iOException) {
-                    LOGGER.warn("File {} couldn't be hashed. Deleting it.", file, iOException);
-                    FileUtils.deleteQuietly(file);
+                if (this.checkHash(string4, file)) {
+                    return this.applyServerPack(file);
                 }
+
+                LOGGER.warn("Deleting file {}", new Object[]{file});
+                FileUtils.deleteQuietly(file);
             }
 
             this.clearOldDownloads();
@@ -216,18 +206,57 @@ public class ResourcePacks {
             Futures.addCallback(this.serverPackFuture, new FutureCallback<Object>() {
                 @Override
                 public void onSuccess(@Nullable Object object) {
-                    ResourcePacks.this.applyServerPack(file);
-                    settableFuture.set(null);
+                    if (ResourcePacks.this.checkHash(string4, file)) {
+                        ResourcePacks.this.applyServerPack(file);
+                        settableFuture.set(null);
+                    } else {
+                        ResourcePacks.LOGGER.warn("Deleting file {}", new Object[]{file});
+                        FileUtils.deleteQuietly(file);
+                    }
                 }
 
                 @Override
                 public void onFailure(Throwable throwable) {
+                    FileUtils.deleteQuietly(file);
                     settableFuture.setException(throwable);
                 }
             });
             return this.serverPackFuture;
         } finally {
             this.lock.unlock();
+        }
+    }
+
+    private boolean checkHash(String string, File file) {
+        try {
+            String string2 = DigestUtils.sha1Hex(new FileInputStream(file));
+            if (string.isEmpty()) {
+                LOGGER.info("Found file {} without verification hash", new Object[]{file});
+                return true;
+            }
+
+            if (string2.toLowerCase().equals(string.toLowerCase())) {
+                LOGGER.info("Found file {} matching requested hash {}", file, string);
+                return true;
+            }
+
+            LOGGER.warn("File {} had wrong hash (expected {}, found {}).", file, string, string2);
+        } catch (IOException iOException) {
+            LOGGER.warn("File {} couldn't be hashed.", file, iOException);
+        }
+
+        return false;
+    }
+
+    private boolean loadServerPack(File file) {
+        ResourcePacks.Entry entry = new ResourcePacks.Entry(new ZippedResourcePack(file));
+
+        try {
+            entry.load();
+            return true;
+        } catch (Exception exception) {
+            LOGGER.warn("Server resourcepack is invalid, ignoring it", exception);
+            return false;
         }
     }
 
@@ -249,6 +278,10 @@ public class ResourcePacks {
     }
 
     public ListenableFuture<Object> applyServerPack(File file) {
+        if (!this.loadServerPack(file)) {
+            return Futures.immediateFailedFuture(new RuntimeException("Invalid resourcepack"));
+        }
+
         this.serverPack = new ZippedResourcePack(file);
         return Minecraft.getInstance().reloadResourcesAsync();
     }

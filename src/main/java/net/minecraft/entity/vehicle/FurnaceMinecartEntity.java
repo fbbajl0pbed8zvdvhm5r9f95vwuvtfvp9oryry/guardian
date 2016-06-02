@@ -13,6 +13,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -31,6 +32,10 @@ public class FurnaceMinecartEntity extends MinecartEntity {
 
     public FurnaceMinecartEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MinecartEntity.registerSchema(dataFixerUpper, "MinecartFurnace");
     }
 
     @Override

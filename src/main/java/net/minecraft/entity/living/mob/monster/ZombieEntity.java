@@ -38,6 +38,7 @@ import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -48,6 +49,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -286,14 +288,14 @@ public class ZombieEntity extends MonsterEntity {
     public boolean tryDamage(Entity entity) {
         boolean bl = super.tryDamage(entity);
         if (bl) {
-            int i = this.world.getDifficulty().getId();
+            float f = this.world.getLocalDifficulty(new BlockPos(this)).get();
             if (this.getItemInMainHand() == null) {
-                if (this.isOnFire() && this.random.nextFloat() < i * 0.3F) {
-                    entity.setOnFireFor(2 * i);
+                if (this.isOnFire() && this.random.nextFloat() < f * 0.3F) {
+                    entity.setOnFireFor(2 * (int)f);
                 }
 
                 if (this.getType() == ZombieType.HUSK && entity instanceof LivingEntity) {
-                    ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 140 * i));
+                    ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 140 * (int)f));
                 }
             }
         }
@@ -303,22 +305,23 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isVillager() ? SoundEvents.ENTITY_ZOMBIE_VILLAGER_AMBIENT : SoundEvents.ENTITY_ZOMBIE_AMBIENT;
+        return this.getType().getAmbientSound();
     }
 
     @Override
     protected SoundEvent getHurtSound() {
-        return this.isVillager() ? SoundEvents.ENTITY_ZOMBIE_VILLAGER_HURT : SoundEvents.ENTITY_ZOMBIE_HURT;
+        return this.getType().getHurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.isVillager() ? SoundEvents.ENTITY_ZOMBIE_VILLAGER_DEATH : SoundEvents.ENTITY_ZOMBIE_DEATH;
+        return this.getType().getDeathSound();
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound(this.isVillager() ? SoundEvents.ENTITY_ZOMBIE_VILLAGER_STEP : SoundEvents.ENTITY_ZOMBIE_STEP, 0.15F, 1.0F);
+        SoundEvent soundEvent = this.getType().getStepSound();
+        this.playSound(soundEvent, 0.15F, 1.0F);
     }
 
     @Override
@@ -343,6 +346,10 @@ public class ZombieEntity extends MonsterEntity {
                 this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_SHOVEL));
             }
         }
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Zombie");
     }
 
     @Override
@@ -524,11 +531,6 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
-    @Override
-    protected boolean canDespawn() {
-        return !this.isConverting();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -549,6 +551,11 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(b);
         }
+    }
+
+    @Override
+    protected boolean canDespawn() {
+        return !this.isConverting();
     }
 
     public boolean isConverting() {

@@ -90,11 +90,6 @@ public class Path {
         return true;
     }
 
-    public boolean isOnTarget(Vec3d vec3d) {
-        PathNode pathNode = this.getTarget();
-        return pathNode == null ? false : pathNode.x == (int)vec3d.x && pathNode.z == (int)vec3d.z;
-    }
-
     @Environment(EnvType.CLIENT)
     public PathNode[] getOpen() {
         return this.open;

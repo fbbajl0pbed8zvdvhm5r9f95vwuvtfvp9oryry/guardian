@@ -305,7 +305,7 @@ public class DoorBlock extends Block {
 
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
+        return blockMirror == BlockMirror.NONE ? blockState : blockState.rotate(blockMirror.rotation(blockState.get(FACING))).next(HINGE);
     }
 
     @Override

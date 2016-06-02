@@ -27,6 +27,7 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -413,6 +414,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         return entity;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        registerSchema(dataFixerUpper, "Arrow");
     }
 
     @Override

@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
@@ -223,6 +225,12 @@ public abstract class BlockEntity {
     @Nullable
     public Text getDisplayName() {
         return null;
+    }
+
+    public void rotate(BlockRotation blockRotation) {
+    }
+
+    public void mirror(BlockMirror blockMirror) {
     }
 
     static {

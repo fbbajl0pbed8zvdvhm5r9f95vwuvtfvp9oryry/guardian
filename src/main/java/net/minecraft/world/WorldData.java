@@ -10,6 +10,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
+import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -58,6 +62,19 @@ public class WorldData {
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.LEVEL, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if (nbtCompound.contains("Player", 10)) {
+                    nbtCompound.put("Player", dataFixer.run(References.PLAYER, nbtCompound.getCompound("Player"), i));
+                }
+
+                return nbtCompound;
+            }
+        });
     }
 
     public WorldData(NbtCompound nbtCompound) {
@@ -256,11 +273,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "16w21b");
-        nbtCompound3.putInt("Id", 504);
+        nbtCompound3.putString("Name", "1.10-pre1");
+        nbtCompound3.putInt("Id", 506);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 504);
+        nbtCompound.putInt("DataVersion", 506);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());

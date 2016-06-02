@@ -1343,7 +1343,10 @@ public abstract class Entity implements CommandSource {
             this.setBodyYaw(this.yaw);
             this.fallDistance = nbtCompound.getFloat("FallDistance");
             this.onFireTimer = nbtCompound.getShort("Fire");
-            this.setBreath(nbtCompound.getShort("Air"));
+            if (nbtCompound.contains("Air", 99)) {
+                this.setBreath(nbtCompound.getShort("Air"));
+            }
+
             this.onGround = nbtCompound.getBoolean("OnGround");
             if (nbtCompound.contains("Dimension")) {
                 this.dimension = nbtCompound.getInt("Dimension");

@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -22,6 +23,10 @@ public class SmallFireballEntity extends ProjectileEntity {
     public SmallFireballEntity(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, g, h, i);
         this.setSize(0.3125F, 0.3125F);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        ProjectileEntity.registerSchema(dataFixerUpper, "SmallFireball");
     }
 
     @Override

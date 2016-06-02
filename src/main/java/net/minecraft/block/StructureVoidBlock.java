@@ -16,8 +16,6 @@ public class StructureVoidBlock extends Block {
 
     protected StructureVoidBlock() {
         super(Material.STRUCTURE_VOID);
-        this.setUnbreakable();
-        this.setBlastResistance(6000001.0F);
     }
 
     @Override

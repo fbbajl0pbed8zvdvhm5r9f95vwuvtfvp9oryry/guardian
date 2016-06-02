@@ -15,6 +15,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -264,6 +265,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     }
 
     protected abstract void onCollision(HitResult hitResult);
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+    }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {

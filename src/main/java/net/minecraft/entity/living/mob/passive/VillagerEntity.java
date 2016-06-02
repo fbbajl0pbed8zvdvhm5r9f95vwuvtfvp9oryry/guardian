@@ -60,6 +60,12 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Pair;
+import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.DataFixes;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -421,6 +427,32 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(VILLAGER_DATA, 0);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Villager");
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Villager", "Inventory"));
+        dataFixerUpper.register(References.ENTITY, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if ("Villager".equals(nbtCompound.getString("id")) && nbtCompound.contains("Offers", 10)) {
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Offers");
+                    if (nbtCompound2.contains("Recipes", 9)) {
+                        NbtList nbtList = nbtCompound2.getList("Recipes", 10);
+
+                        for (int j = 0; j < nbtList.size(); j++) {
+                            NbtCompound nbtCompound3 = nbtList.getCompound(j);
+                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "buy");
+                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "buyB");
+                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "sell");
+                            nbtList.setElement(j, nbtCompound3);
+                        }
+                    }
+                }
+
+                return nbtCompound;
+            }
+        });
     }
 
     @Override

@@ -51,6 +51,10 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.UserConverter;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
+import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -1055,6 +1059,12 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         }
     }
 
+    public static void m_81199167(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "EntityHorse");
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("EntityHorse", "Items"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("EntityHorse", "ArmorItem", "SaddleItem"));
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -1290,6 +1300,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         return entity instanceof LivingEntity;
     }
 
+    @Override
+    public boolean canJump() {
+        return this.isSaddled();
+    }
+
     @Environment(EnvType.CLIENT)
     public float getGrassAnimationProgress(float f) {
         return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * f;
@@ -1325,11 +1340,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     }
 
     @Override
-    public boolean canJump() {
-        return this.isSaddled();
-    }
-
-    @Override
     public void startJumping(int i) {
         this.jumping = true;
         this.updateAnger();
@@ -1337,26 +1347,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
 
     @Override
     public void stopJumping() {
-    }
-
-    @Override
-    public void updateRiderPositon(Entity entity) {
-        super.updateRiderPositon(entity);
-        if (entity instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)entity;
-            this.bodyYaw = mobEntity.bodyYaw;
-        }
-
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float f = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
-            float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
-            float h = 0.7F * this.lastAngryAnimationProgress;
-            float i = 0.15F * this.lastAngryAnimationProgress;
-            entity.setPosition(this.x + h * f, this.y + this.getMountHeight() + entity.getRideHeight() + i, this.z - h * g);
-            if (entity instanceof LivingEntity) {
-                ((LivingEntity)entity).bodyYaw = this.bodyYaw;
-            }
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1389,6 +1379,26 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
             this.addTamingParticles(false);
         } else {
             super.doEvent(b);
+        }
+    }
+
+    @Override
+    public void updateRiderPositon(Entity entity) {
+        super.updateRiderPositon(entity);
+        if (entity instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)entity;
+            this.bodyYaw = mobEntity.bodyYaw;
+        }
+
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float f = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
+            float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
+            float h = 0.7F * this.lastAngryAnimationProgress;
+            float i = 0.15F * this.lastAngryAnimationProgress;
+            entity.setPosition(this.x + h * f, this.y + this.getMountHeight() + entity.getRideHeight() + i, this.z - h * g);
+            if (entity instanceof LivingEntity) {
+                ((LivingEntity)entity).bodyYaw = this.bodyYaw;
+            }
         }
     }
 

@@ -6,6 +6,10 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -33,6 +37,22 @@ public class SpawnerMinecartEntity extends MinecartEntity {
 
     public SpawnerMinecartEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        registerSchema(dataFixerUpper, "MinecartSpawner");
+        dataFixerUpper.register(References.ENTITY, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if ("MinecartSpawner".equals(nbtCompound.getString("id"))) {
+                    nbtCompound.putString("id", "MobSpawner");
+                    dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
+                    nbtCompound.putString("id", "MinecartSpawner");
+                }
+
+                return nbtCompound;
+            }
+        });
     }
 
     @Override
