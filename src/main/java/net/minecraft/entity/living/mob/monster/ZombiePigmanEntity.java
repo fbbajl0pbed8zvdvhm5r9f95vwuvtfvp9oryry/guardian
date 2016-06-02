@@ -11,6 +11,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -19,6 +20,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
@@ -104,6 +106,10 @@ public class ZombiePigmanEntity extends ZombieEntity {
         return this.world.isUnobstructed(this.getShape(), this)
             && this.world.getCollisions(this, this.getShape()).isEmpty()
             && !this.world.containsLiquid(this.getShape());
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "PigZombie");
     }
 
     @Override

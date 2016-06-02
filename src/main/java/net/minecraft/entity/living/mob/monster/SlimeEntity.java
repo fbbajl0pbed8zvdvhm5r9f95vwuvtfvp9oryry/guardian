@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -77,15 +78,15 @@ public class SlimeEntity extends MobEntity implements Monster {
         return this.syncedData.get(SIZE);
     }
 
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Slime");
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("Size", this.getSize() - 1);
         nbtCompound.putBoolean("wasOnGround", this.wasOnGround);
-    }
-
-    public boolean isTiny() {
-        return this.getSize() <= 1;
     }
 
     @Override
@@ -98,6 +99,10 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         this.setSize(i + 1);
         this.wasOnGround = nbtCompound.getBoolean("wasOnGround");
+    }
+
+    public boolean isTiny() {
+        return this.getSize() <= 1;
     }
 
     protected ParticleType getParticleType() {

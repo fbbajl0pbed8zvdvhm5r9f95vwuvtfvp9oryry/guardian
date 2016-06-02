@@ -6,6 +6,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.datafix.DataFixerUpper;
 
 public class FlowerPotBlockEntity extends BlockEntity {
     private Item plant;
@@ -17,6 +18,9 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public FlowerPotBlockEntity(Item item, int i) {
         this.plant = item;
         this.metadata = i;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
     }
 
     @Override

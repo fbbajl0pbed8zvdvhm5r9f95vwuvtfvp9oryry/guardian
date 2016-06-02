@@ -12,6 +12,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -142,6 +145,10 @@ public class FireworksEntity extends Entity {
         super.doEvent(b);
     }
 
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("FireworksRocketEntity", "FireworksItem"));
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Life", this.age);
@@ -170,15 +177,15 @@ public class FireworksEntity extends Entity {
         return super.getBrightness(f);
     }
 
-    @Override
-    public boolean canBePunched() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightLevel(float f) {
         return super.getLightLevel(f);
+    }
+
+    @Override
+    public boolean canBePunched() {
+        return false;
     }
 }
 

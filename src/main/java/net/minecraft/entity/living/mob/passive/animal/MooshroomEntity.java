@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -10,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -19,6 +21,10 @@ public class MooshroomEntity extends CowEntity {
         super(world);
         this.setSize(0.9F, 1.4F);
         this.spawnableBlock = Blocks.MYCELIUM;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "MushroomCow");
     }
 
     @Override

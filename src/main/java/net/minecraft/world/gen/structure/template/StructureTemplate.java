@@ -198,6 +198,8 @@ public class StructureTemplate {
                                 structureBlock2.nbt.putInt("y", blockPos2.getY());
                                 structureBlock2.nbt.putInt("z", blockPos2.getZ());
                                 blockEntity2.readNbt(structureBlock2.nbt);
+                                blockEntity2.mirror(structurePlaceSettings.getMirror());
+                                blockEntity2.rotate(structurePlaceSettings.getRotation());
                             }
                         }
                     }
@@ -247,17 +249,9 @@ public class StructureTemplate {
                 }
 
                 if (entity != null) {
-                    if (entity instanceof PaintingEntity) {
-                        entity.mirror(blockMirror);
-                        entity.rotate(blockRotation);
-                        entity.setPosition(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-                        entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, entity.yaw, entity.pitch);
-                    } else {
-                        float f = entity.mirror(blockMirror);
-                        f += entity.yaw - entity.rotate(blockRotation);
-                        entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
-                    }
-
+                    float f = entity.mirror(blockMirror);
+                    f += entity.yaw - entity.rotate(blockRotation);
+                    entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
                     world.addEntity(entity);
                 }
             }

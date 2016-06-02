@@ -202,10 +202,16 @@ public class Entities {
 
     public static boolean is(Entity entity, String string) {
         String string2 = getKey(entity);
-        if (string2 == null && entity instanceof PlayerEntity) {
-            string2 = "Player";
-        } else if (string2 == null && entity instanceof LightningBoltEntity) {
-            string2 = "LightningBolt";
+        if (string2 == null) {
+            if (entity instanceof PlayerEntity) {
+                string2 = "Player";
+            } else {
+                if (!(entity instanceof LightningBoltEntity)) {
+                    return false;
+                }
+
+                string2 = "LightningBolt";
+            }
         }
 
         return string.equals(string2) ? true : string2.equals(f_3282562.get(string));

@@ -26,6 +26,9 @@ import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
@@ -90,6 +93,10 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
     public void setCustomName(String string) {
         this.customName = string;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Furnace", "Items"));
     }
 
     @Override

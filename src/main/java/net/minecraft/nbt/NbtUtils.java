@@ -1,7 +1,6 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Optional;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -190,15 +189,18 @@ public final class NbtUtils {
             StateDefinition stateDefinition = block.stateDefinition();
 
             for (String string : nbtCompound2.getKeys()) {
-                Property property = stateDefinition.getProperty(string);
+                Property<?> property = stateDefinition.getProperty(string);
                 if (property != null) {
-                    Optional<Comparable<?>> optional = (Optional<Comparable<?>>)property.getValue(nbtCompound2.getString(string));
-                    blockState = blockState.set(property, optional.get());
+                    blockState = readProperty(blockState, property, nbtCompound2.getString(string));
                 }
             }
         }
 
         return blockState;
+    }
+
+    private static <T extends Comparable<T>> BlockState readProperty(BlockState blockState, Property<T> property, String string) {
+        return blockState.set(property, property.getValue(string).get());
     }
 
     public static NbtCompound writeBlockState(NbtCompound nbtCompound, BlockState blockState) {
@@ -207,15 +209,18 @@ public final class NbtUtils {
             NbtCompound nbtCompound2 = new NbtCompound();
 
             for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
-                Property property = entry.getKey();
-                Comparable comparable = entry.getValue();
-                nbtCompound2.putString(property.getName(), property.getName(comparable));
+                Property<?> property = entry.getKey();
+                nbtCompound2.putString(property.getName(), writeProperty(property, entry.getValue()));
             }
 
             nbtCompound.put("Properties", nbtCompound2);
         }
 
         return nbtCompound;
+    }
+
+    private static <T extends Comparable<T>> String writeProperty(Property<T> property, Comparable<?> comparable) {
+        return property.getName((T)comparable);
     }
 }
 

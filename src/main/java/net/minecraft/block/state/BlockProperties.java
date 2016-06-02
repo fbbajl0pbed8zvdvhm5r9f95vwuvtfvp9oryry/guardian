@@ -25,6 +25,8 @@ public interface BlockProperties {
 
     boolean isOpaque();
 
+    boolean canSpawn(Entity entity);
+
     int getOpacity();
 
     int getLight();

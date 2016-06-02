@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.World;
 
 public class ArrowEntity extends AbstractArrowEntity {
@@ -109,6 +110,10 @@ public class ArrowEntity extends AbstractArrowEntity {
 
     public int getColor() {
         return this.syncedData.get(COLOR);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        AbstractArrowEntity.registerSchema(dataFixerUpper, "TippedArrow");
     }
 
     @Override

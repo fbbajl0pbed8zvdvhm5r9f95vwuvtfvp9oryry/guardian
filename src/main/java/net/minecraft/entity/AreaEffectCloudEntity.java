@@ -29,6 +29,8 @@ public class AreaEffectCloudEntity extends Entity {
     private static final DataAttribute<Integer> POTION = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> WAITING = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> PARTICLE_TYPE = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> PARTICLE_PARAMETER_1 = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> PARTICLE_PARAMETER_2 = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
     private Potion potion = Potions.EMPTY;
     private final List<StatusEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
@@ -60,6 +62,8 @@ public class AreaEffectCloudEntity extends Entity {
         this.getSyncedData().register(RADIUS, 0.5F);
         this.getSyncedData().register(WAITING, false);
         this.getSyncedData().register(PARTICLE_TYPE, ParticleType.SPELL_MOB.getId());
+        this.getSyncedData().register(PARTICLE_PARAMETER_1, 0);
+        this.getSyncedData().register(PARTICLE_PARAMETER_2, 0);
     }
 
     public void setRadius(float f) {
@@ -112,6 +116,22 @@ public class AreaEffectCloudEntity extends Entity {
         this.getSyncedData().set(PARTICLE_TYPE, particleType.getId());
     }
 
+    public int getParticleParameter1() {
+        return this.getSyncedData().get(PARTICLE_PARAMETER_1);
+    }
+
+    public void setParticleParameter1(int i) {
+        this.getSyncedData().set(PARTICLE_PARAMETER_1, i);
+    }
+
+    public int getParticleParameter2() {
+        return this.getSyncedData().get(PARTICLE_PARAMETER_2);
+    }
+
+    public void setParticleParameter2(int i) {
+        this.getSyncedData().set(PARTICLE_PARAMETER_2, i);
+    }
+
     protected void setWaiting(boolean bl) {
         this.getSyncedData().set(WAITING, bl);
     }
@@ -135,10 +155,17 @@ public class AreaEffectCloudEntity extends Entity {
         float f = this.getRadius();
         if (this.world.isClient) {
             ParticleType particleType = this.getParticleType();
+            int[] is = new int[particleType.getParameterCount()];
+            if (is.length > 0) {
+                is[0] = this.getParticleParameter1();
+            }
+
+            if (is.length > 1) {
+                is[1] = this.getParticleParameter2();
+            }
+
             if (bl) {
                 if (this.random.nextBoolean()) {
-                    int[] is = new int[particleType.getParameterCount()];
-
                     for (int i = 0; i < 2; i++) {
                         float g = this.random.nextFloat() * (float) (Math.PI * 2);
                         float h = MathHelper.sqrt(this.random.nextFloat()) * 0.2F;
@@ -157,7 +184,6 @@ public class AreaEffectCloudEntity extends Entity {
                 }
             } else {
                 float p = (float) Math.PI * f * f;
-                int[] js = new int[particleType.getParameterCount()];
 
                 for (int q = 0; q < p; q++) {
                     float r = this.random.nextFloat() * (float) (Math.PI * 2);
@@ -180,7 +206,7 @@ public class AreaEffectCloudEntity extends Entity {
                                 (0.5 - this.random.nextDouble()) * 0.15,
                                 0.01F,
                                 (0.5 - this.random.nextDouble()) * 0.15,
-                                js
+                                is
                             );
                     }
                 }
@@ -327,6 +353,8 @@ public class AreaEffectCloudEntity extends Entity {
             ParticleType particleType = ParticleType.byName(nbtCompound.getString("Particle"));
             if (particleType != null) {
                 this.setParticleType(particleType);
+                this.setParticleParameter1(nbtCompound.getInt("ParticleParam1"));
+                this.setParticleParameter2(nbtCompound.getInt("ParticleParam2"));
             }
         }
 
@@ -362,6 +390,8 @@ public class AreaEffectCloudEntity extends Entity {
         nbtCompound.putFloat("RadiusPerTick", this.radiusPerTick);
         nbtCompound.putFloat("Radius", this.getRadius());
         nbtCompound.putString("Particle", this.getParticleType().getKey());
+        nbtCompound.putInt("ParticleParam1", this.getParticleParameter1());
+        nbtCompound.putInt("ParticleParam2", this.getParticleParameter2());
         if (this.ownerUuid != null) {
             nbtCompound.putUuid("OwnerUUID", this.ownerUuid);
         }

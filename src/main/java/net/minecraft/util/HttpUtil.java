@@ -126,6 +126,7 @@ public class HttpUtil {
                     byte[] bs = new byte[4096];
                     URL uRL = new URL(string);
                     httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
+                    httpURLConnection.setInstanceFollowRedirects(true);
                     float f = 0.0F;
                     float g = map.entrySet().size();
 

@@ -34,6 +34,10 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
+import net.minecraft.util.datafix.fixes.ItemSpawnFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -90,6 +94,11 @@ public final class ItemStack {
     }
 
     private ItemStack() {
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemBlockEntityTagFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemSpawnFix());
     }
 
     public ItemStack split(int i) {

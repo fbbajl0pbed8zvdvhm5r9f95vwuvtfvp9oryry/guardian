@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEntity> {
     public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, int i) {
-        if (Minecraft.getInstance().player.canUseMasterBlocks()) {
+        if (Minecraft.getInstance().player.canUseMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
             super.render(structureBlockEntity, d, e, f, g, i);
             BlockPos blockPos = structureBlockEntity.getStructurePos();
             BlockPos blockPos2 = structureBlockEntity.getSize();

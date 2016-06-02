@@ -15,6 +15,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +25,10 @@ import net.minecraft.world.World;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntitySlotFix("RecordPlayer", "RecordItem"));
+    }
 
     protected JukeboxBlock() {
         super(Material.WOOD, MapColor.DIRT);

@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -175,6 +176,7 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
+import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -203,7 +205,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
-    private final DataFixerUpper dfu = DataFixes.createDataFixerUpper();
+    private final DataFixerUpper dfu;
     @Nullable
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen;
@@ -325,6 +327,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         ImageIO.setUseCache(false);
         Bootstrap.init();
+        this.dfu = DataFixes.createDataFixerUpper();
     }
 
     public void run() {
@@ -503,7 +506,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 16w21b");
+        Display.setTitle("Minecraft 1.10-pre1");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1842,7 +1845,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(203, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(204, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2179,7 +2182,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 return Minecraft.this.profiler.profiling ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
             }
         });
-        crashReport.getSystemDetails().add("CPU", new Callable<String>() {
+        crashReport.getSystemDetails().add("CPU", new CrashReportDetail<String>() {
             public String call() {
                 return GLX.getCpuInfo();
             }
@@ -2349,6 +2352,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GlStateManager.getInteger(35071));
         GlStateManager.getError();
         snooper.putFixed("gl_max_texture_size", getMaxTextureSize());
+        GameProfile gameProfile = this.session.getProfile();
+        if (gameProfile != null && gameProfile.getId() != null) {
+            snooper.putFixed("uuid", Hashing.sha1().hashBytes(gameProfile.getId().toString().getBytes(Charsets.ISO_8859_1)).toString());
+        }
     }
 
     public static int getMaxTextureSize() {
@@ -2372,6 +2379,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.currentServerEntry = serverListEntry;
     }
 
+    @Nullable
     public ServerListEntry getCurrentServerEntry() {
         return this.currentServerEntry;
     }

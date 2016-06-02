@@ -37,6 +37,7 @@ import net.minecraft.server.command.SpreadPlayersCommand;
 import net.minecraft.server.command.StatsCommand;
 import net.minecraft.server.command.StopSoundCommand;
 import net.minecraft.server.command.SummonCommand;
+import net.minecraft.server.command.TeleportCommand;
 import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TellRawCommand;
 import net.minecraft.server.command.TestForBlockCommand;
@@ -85,6 +86,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new WeatherCommand());
         this.register(new ExperienceCommand());
         this.register(new TpCommand());
+        this.register(new TeleportCommand());
         this.register(new GiveCommand());
         this.register(new ReplaceItemCommand());
         this.register(new StatsCommand());

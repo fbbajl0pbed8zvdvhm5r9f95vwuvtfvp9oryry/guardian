@@ -504,7 +504,7 @@ public class StructureBlockScreen extends Screen {
     private static boolean shouldHandleNameFieldKeyPressed(char c) {
         boolean bl = true;
 
-        for (char d : SharedConstants.INVALID_FILE_CHARS) {
+        for (char d : SharedConstants.INVALID_STRUCTURE_FILE_CHARS) {
             if (d == c) {
                 bl = false;
                 break;

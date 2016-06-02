@@ -194,6 +194,10 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_HOSTILE_SMALL_FALL;
     public static final SoundEvent ENTITY_HOSTILE_SPLASH;
     public static final SoundEvent ENTITY_HOSTILE_SWIM;
+    public static final SoundEvent ENTITY_HUSK_AMBIENT;
+    public static final SoundEvent ENTITY_HUSK_DEATH;
+    public static final SoundEvent ENTITY_HUSK_HURT;
+    public static final SoundEvent ENTITY_HUSK_STEP;
     public static final SoundEvent ENTITY_IRONGOLEM_ATTACK;
     public static final SoundEvent ENTITY_IRONGOLEM_DEATH;
     public static final SoundEvent ENTITY_IRONGOLEM_HURT;
@@ -384,6 +388,10 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_STONE_PRESSUREPLATE_CLICK_OFF;
     public static final SoundEvent BLOCK_STONE_PRESSUREPLATE_CLICK_ON;
     public static final SoundEvent BLOCK_STONE_STEP;
+    public static final SoundEvent ENTITY_STRAY_AMBIENT;
+    public static final SoundEvent ENTITY_STRAY_DEATH;
+    public static final SoundEvent ENTITY_STRAY_HURT;
+    public static final SoundEvent ENTITY_STRAY_STEP;
     public static final SoundEvent ENCHANT_THORNS_HIT;
     public static final SoundEvent ENTITY_TNT_PRIMED;
     public static final SoundEvent BLOCK_TRIPWIRE_ATTACH;
@@ -412,6 +420,10 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_WITHER_HURT;
     public static final SoundEvent ENTITY_WITHER_SHOOT;
     public static final SoundEvent ENTITY_WITHER_SPAWN;
+    public static final SoundEvent ENTITY_WITHER_SKELETON_AMBIENT;
+    public static final SoundEvent ENTITY_WITHER_SKELETON_DEATH;
+    public static final SoundEvent ENTITY_WITHER_SKELETON_HURT;
+    public static final SoundEvent ENTITY_WITHER_SKELETON_STEP;
     public static final SoundEvent ENTITY_WOLF_AMBIENT;
     public static final SoundEvent ENTITY_WOLF_DEATH;
     public static final SoundEvent ENTITY_WOLF_GROWL;
@@ -660,6 +672,10 @@ public class SoundEvents {
         ENTITY_HOSTILE_SMALL_FALL = getOrThrow("entity.hostile.small_fall");
         ENTITY_HOSTILE_SPLASH = getOrThrow("entity.hostile.splash");
         ENTITY_HOSTILE_SWIM = getOrThrow("entity.hostile.swim");
+        ENTITY_HUSK_AMBIENT = getOrThrow("entity.husk.ambient");
+        ENTITY_HUSK_DEATH = getOrThrow("entity.husk.death");
+        ENTITY_HUSK_HURT = getOrThrow("entity.husk.hurt");
+        ENTITY_HUSK_STEP = getOrThrow("entity.husk.step");
         ENTITY_IRONGOLEM_ATTACK = getOrThrow("entity.irongolem.attack");
         ENTITY_IRONGOLEM_DEATH = getOrThrow("entity.irongolem.death");
         ENTITY_IRONGOLEM_HURT = getOrThrow("entity.irongolem.hurt");
@@ -850,6 +866,10 @@ public class SoundEvents {
         BLOCK_STONE_PRESSUREPLATE_CLICK_OFF = getOrThrow("block.stone_pressureplate.click_off");
         BLOCK_STONE_PRESSUREPLATE_CLICK_ON = getOrThrow("block.stone_pressureplate.click_on");
         BLOCK_STONE_STEP = getOrThrow("block.stone.step");
+        ENTITY_STRAY_AMBIENT = getOrThrow("entity.stray.ambient");
+        ENTITY_STRAY_DEATH = getOrThrow("entity.stray.death");
+        ENTITY_STRAY_HURT = getOrThrow("entity.stray.hurt");
+        ENTITY_STRAY_STEP = getOrThrow("entity.stray.step");
         ENCHANT_THORNS_HIT = getOrThrow("enchant.thorns.hit");
         ENTITY_TNT_PRIMED = getOrThrow("entity.tnt.primed");
         BLOCK_TRIPWIRE_ATTACH = getOrThrow("block.tripwire.attach");
@@ -878,6 +898,10 @@ public class SoundEvents {
         ENTITY_WITHER_HURT = getOrThrow("entity.wither.hurt");
         ENTITY_WITHER_SHOOT = getOrThrow("entity.wither.shoot");
         ENTITY_WITHER_SPAWN = getOrThrow("entity.wither.spawn");
+        ENTITY_WITHER_SKELETON_AMBIENT = getOrThrow("entity.wither_skeleton.ambient");
+        ENTITY_WITHER_SKELETON_DEATH = getOrThrow("entity.wither_skeleton.death");
+        ENTITY_WITHER_SKELETON_HURT = getOrThrow("entity.wither_skeleton.hurt");
+        ENTITY_WITHER_SKELETON_STEP = getOrThrow("entity.wither_skeleton.step");
         ENTITY_WOLF_AMBIENT = getOrThrow("entity.wolf.ambient");
         ENTITY_WOLF_DEATH = getOrThrow("entity.wolf.death");
         ENTITY_WOLF_GROWL = getOrThrow("entity.wolf.growl");

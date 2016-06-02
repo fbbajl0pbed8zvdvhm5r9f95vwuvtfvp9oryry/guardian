@@ -1,17 +1,18 @@
 package net.minecraft.client.options;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.Gson;
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,8 +25,10 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import org.apache.commons.io.IOUtils;
@@ -56,6 +59,7 @@ public class GameOptions {
             return null;
         }
     };
+    public static final Splitter COLON_SPLITTER = Splitter.on(':');
     private static final String[] GUI_SCALE_SETTINGS = new String[]{
         "options.guiScale.auto", "options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"
     };
@@ -83,7 +87,7 @@ public class GameOptions {
     public boolean snooperEnabled = true;
     public boolean fullscreen;
     public boolean vsync = true;
-    public boolean useVbo;
+    public boolean useVbo = true;
     public boolean reducedDebugInfo;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
@@ -577,280 +581,299 @@ public class GameOptions {
     }
 
     public void load() {
-        BufferedReader bufferedReader = null;
-
         try {
-            if (this.file.exists()) {
-                bufferedReader = new BufferedReader(new FileReader(this.file));
-                this.soundCategoryVolumes.clear();
-
-                String string;
-                while ((string = bufferedReader.readLine()) != null) {
-                    try {
-                        String[] strings = string.split(":");
-                        if ("mouseSensitivity".equals(strings[0])) {
-                            this.mouseSensitivity = this.parseFloat(strings[1]);
-                        }
-
-                        if ("fov".equals(strings[0])) {
-                            this.fov = this.parseFloat(strings[1]) * 40.0F + 70.0F;
-                        }
-
-                        if ("gamma".equals(strings[0])) {
-                            this.gamma = this.parseFloat(strings[1]);
-                        }
-
-                        if ("saturation".equals(strings[0])) {
-                            this.saturation = this.parseFloat(strings[1]);
-                        }
-
-                        if ("invertYMouse".equals(strings[0])) {
-                            this.invertMouseY = "true".equals(strings[1]);
-                        }
-
-                        if ("renderDistance".equals(strings[0])) {
-                            this.viewDistance = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("guiScale".equals(strings[0])) {
-                            this.guiScale = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("particles".equals(strings[0])) {
-                            this.particles = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("bobView".equals(strings[0])) {
-                            this.viewBobbing = "true".equals(strings[1]);
-                        }
-
-                        if ("anaglyph3d".equals(strings[0])) {
-                            this.anaglyph = "true".equals(strings[1]);
-                        }
-
-                        if ("maxFps".equals(strings[0])) {
-                            this.fpsLimit = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("fboEnable".equals(strings[0])) {
-                            this.fboEnable = "true".equals(strings[1]);
-                        }
-
-                        if ("difficulty".equals(strings[0])) {
-                            this.difficulty = Difficulty.byId(Integer.parseInt(strings[1]));
-                        }
-
-                        if ("fancyGraphics".equals(strings[0])) {
-                            this.fancyGraphics = "true".equals(strings[1]);
-                        }
-
-                        if ("ao".equals(strings[0])) {
-                            if ("true".equals(strings[1])) {
-                                this.ambientOcclusion = 2;
-                            } else if ("false".equals(strings[1])) {
-                                this.ambientOcclusion = 0;
-                            } else {
-                                this.ambientOcclusion = Integer.parseInt(strings[1]);
-                            }
-                        }
-
-                        if ("renderClouds".equals(strings[0])) {
-                            if ("true".equals(strings[1])) {
-                                this.cloudRenderMode = 2;
-                            } else if ("false".equals(strings[1])) {
-                                this.cloudRenderMode = 0;
-                            } else if ("fast".equals(strings[1])) {
-                                this.cloudRenderMode = 1;
-                            }
-                        }
-
-                        if ("attackIndicator".equals(strings[0])) {
-                            if ("0".equals(strings[1])) {
-                                this.attackIndicator = 0;
-                            } else if ("1".equals(strings[1])) {
-                                this.attackIndicator = 1;
-                            } else if ("2".equals(strings[1])) {
-                                this.attackIndicator = 2;
-                            }
-                        }
-
-                        if ("resourcePacks".equals(strings[0])) {
-                            this.resourcePacks = GSON.fromJson(string.substring(string.indexOf(58) + 1), STRING_LIST_TYPE);
-                            if (this.resourcePacks == null) {
-                                this.resourcePacks = Lists.newArrayList();
-                            }
-                        }
-
-                        if ("incompatibleResourcePacks".equals(strings[0])) {
-                            this.incompatibleResourcePacks = GSON.fromJson(string.substring(string.indexOf(58) + 1), STRING_LIST_TYPE);
-                            if (this.incompatibleResourcePacks == null) {
-                                this.incompatibleResourcePacks = Lists.newArrayList();
-                            }
-                        }
-
-                        if ("lastServer".equals(strings[0]) && strings.length >= 2) {
-                            this.lastServer = string.substring(string.indexOf(58) + 1);
-                        }
-
-                        if ("lang".equals(strings[0]) && strings.length >= 2) {
-                            this.language = strings[1];
-                        }
-
-                        if ("chatVisibility".equals(strings[0])) {
-                            this.chatVisibility = PlayerEntity.ChatVisibility.byIndex(Integer.parseInt(strings[1]));
-                        }
-
-                        if ("chatColors".equals(strings[0])) {
-                            this.chatColors = "true".equals(strings[1]);
-                        }
-
-                        if ("chatLinks".equals(strings[0])) {
-                            this.chatLinks = "true".equals(strings[1]);
-                        }
-
-                        if ("chatLinksPrompt".equals(strings[0])) {
-                            this.chatLinksPrompt = "true".equals(strings[1]);
-                        }
-
-                        if ("chatOpacity".equals(strings[0])) {
-                            this.chatOpacity = this.parseFloat(strings[1]);
-                        }
-
-                        if ("snooperEnabled".equals(strings[0])) {
-                            this.snooperEnabled = "true".equals(strings[1]);
-                        }
-
-                        if ("fullscreen".equals(strings[0])) {
-                            this.fullscreen = "true".equals(strings[1]);
-                        }
-
-                        if ("enableVsync".equals(strings[0])) {
-                            this.vsync = "true".equals(strings[1]);
-                        }
-
-                        if ("useVbo".equals(strings[0])) {
-                            this.useVbo = "true".equals(strings[1]);
-                        }
-
-                        if ("hideServerAddress".equals(strings[0])) {
-                            this.hideServerAddress = "true".equals(strings[1]);
-                        }
-
-                        if ("advancedItemTooltips".equals(strings[0])) {
-                            this.advancedItemTooltips = "true".equals(strings[1]);
-                        }
-
-                        if ("pauseOnLostFocus".equals(strings[0])) {
-                            this.pauseOnUnfocus = "true".equals(strings[1]);
-                        }
-
-                        if ("touchscreen".equals(strings[0])) {
-                            this.touchscreen = "true".equals(strings[1]);
-                        }
-
-                        if ("overrideHeight".equals(strings[0])) {
-                            this.overrideHeight = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("overrideWidth".equals(strings[0])) {
-                            this.overrideWidth = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("heldItemTooltips".equals(strings[0])) {
-                            this.itemInHandTooltips = "true".equals(strings[1]);
-                        }
-
-                        if ("chatHeightFocused".equals(strings[0])) {
-                            this.focusedChatHeight = this.parseFloat(strings[1]);
-                        }
-
-                        if ("chatHeightUnfocused".equals(strings[0])) {
-                            this.unfocusedChatHeight = this.parseFloat(strings[1]);
-                        }
-
-                        if ("chatScale".equals(strings[0])) {
-                            this.chatScale = this.parseFloat(strings[1]);
-                        }
-
-                        if ("chatWidth".equals(strings[0])) {
-                            this.chatWidth = this.parseFloat(strings[1]);
-                        }
-
-                        if ("showInventoryAchievementHint".equals(strings[0])) {
-                            this.showInventoryAchievementHint = "true".equals(strings[1]);
-                        }
-
-                        if ("mipmapLevels".equals(strings[0])) {
-                            this.mipmapLevels = Integer.parseInt(strings[1]);
-                        }
-
-                        if ("forceUnicodeFont".equals(strings[0])) {
-                            this.forceUnicodeFont = "true".equals(strings[1]);
-                        }
-
-                        if ("reducedDebugInfo".equals(strings[0])) {
-                            this.reducedDebugInfo = "true".equals(strings[1]);
-                        }
-
-                        if ("useNativeTransport".equals(strings[0])) {
-                            this.useNativeTransport = "true".equals(strings[1]);
-                        }
-
-                        if ("entityShadows".equals(strings[0])) {
-                            this.renderClouds = "true".equals(strings[1]);
-                        }
-
-                        if ("mainHand".equals(strings[0])) {
-                            this.mainArm = "left".equals(strings[1]) ? Arm.LEFT : Arm.RIGHT;
-                        }
-
-                        if ("showSubtitles".equals(strings[0])) {
-                            this.showSubtitles = "true".equals(strings[1]);
-                        }
-
-                        if ("realmsNotifications".equals(strings[0])) {
-                            this.realmsNotifications = "true".equals(strings[1]);
-                        }
-
-                        if ("enableWeakAttacks".equals(strings[0])) {
-                            this.enableWeakAttacks = "true".equals(strings[1]);
-                        }
-
-                        if ("autoJump".equals(strings[0])) {
-                            this.autoJump = "true".equals(strings[1]);
-                        }
-
-                        for (KeyBinding keyBinding : this.keyBindings) {
-                            if (strings[0].equals("key_" + keyBinding.getName())) {
-                                keyBinding.setKeyCode(Integer.parseInt(strings[1]));
-                            }
-                        }
-
-                        for (SoundCategory soundCategory : SoundCategory.values()) {
-                            if (strings[0].equals("soundCategory_" + soundCategory.getName())) {
-                                this.soundCategoryVolumes.put(soundCategory, this.parseFloat(strings[1]));
-                            }
-                        }
-
-                        for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
-                            if (strings[0].equals("modelPart_" + playerModelPart.getKey())) {
-                                this.setPlayerModelPart(playerModelPart, "true".equals(strings[1]));
-                            }
-                        }
-                    } catch (Exception exception) {
-                        LOGGER.warn("Skipping bad option: {}", new Object[]{string});
-                    }
-                }
-
-                KeyBinding.resetMapping();
+            if (!this.file.exists()) {
                 return;
             }
-        } catch (Exception exception2) {
-            LOGGER.error("Failed to load options", exception2);
-            return;
-        } finally {
-            IOUtils.closeQuietly(bufferedReader);
+
+            this.soundCategoryVolumes.clear();
+            List<String> list = IOUtils.readLines(new FileInputStream(this.file));
+            NbtCompound nbtCompound = new NbtCompound();
+
+            for (String string : list) {
+                try {
+                    Iterator<String> iterator2 = COLON_SPLITTER.omitEmptyStrings().limit(2).split(string).iterator();
+                    nbtCompound.putString(iterator2.next(), iterator2.next());
+                } catch (Exception exception) {
+                    LOGGER.warn("Skipping bad option: {}", new Object[]{string});
+                }
+            }
+
+            nbtCompound = this.runDataFix(nbtCompound);
+
+            for (String string2 : nbtCompound.getKeys()) {
+                String string3 = nbtCompound.getString(string2);
+
+                try {
+                    if ("mouseSensitivity".equals(string2)) {
+                        this.mouseSensitivity = this.parseFloat(string3);
+                    }
+
+                    if ("fov".equals(string2)) {
+                        this.fov = this.parseFloat(string3) * 40.0F + 70.0F;
+                    }
+
+                    if ("gamma".equals(string2)) {
+                        this.gamma = this.parseFloat(string3);
+                    }
+
+                    if ("saturation".equals(string2)) {
+                        this.saturation = this.parseFloat(string3);
+                    }
+
+                    if ("invertYMouse".equals(string2)) {
+                        this.invertMouseY = "true".equals(string3);
+                    }
+
+                    if ("renderDistance".equals(string2)) {
+                        this.viewDistance = Integer.parseInt(string3);
+                    }
+
+                    if ("guiScale".equals(string2)) {
+                        this.guiScale = Integer.parseInt(string3);
+                    }
+
+                    if ("particles".equals(string2)) {
+                        this.particles = Integer.parseInt(string3);
+                    }
+
+                    if ("bobView".equals(string2)) {
+                        this.viewBobbing = "true".equals(string3);
+                    }
+
+                    if ("anaglyph3d".equals(string2)) {
+                        this.anaglyph = "true".equals(string3);
+                    }
+
+                    if ("maxFps".equals(string2)) {
+                        this.fpsLimit = Integer.parseInt(string3);
+                    }
+
+                    if ("fboEnable".equals(string2)) {
+                        this.fboEnable = "true".equals(string3);
+                    }
+
+                    if ("difficulty".equals(string2)) {
+                        this.difficulty = Difficulty.byId(Integer.parseInt(string3));
+                    }
+
+                    if ("fancyGraphics".equals(string2)) {
+                        this.fancyGraphics = "true".equals(string3);
+                    }
+
+                    if ("ao".equals(string2)) {
+                        if ("true".equals(string3)) {
+                            this.ambientOcclusion = 2;
+                        } else if ("false".equals(string3)) {
+                            this.ambientOcclusion = 0;
+                        } else {
+                            this.ambientOcclusion = Integer.parseInt(string3);
+                        }
+                    }
+
+                    if ("renderClouds".equals(string2)) {
+                        if ("true".equals(string3)) {
+                            this.cloudRenderMode = 2;
+                        } else if ("false".equals(string3)) {
+                            this.cloudRenderMode = 0;
+                        } else if ("fast".equals(string3)) {
+                            this.cloudRenderMode = 1;
+                        }
+                    }
+
+                    if ("attackIndicator".equals(string2)) {
+                        if ("0".equals(string3)) {
+                            this.attackIndicator = 0;
+                        } else if ("1".equals(string3)) {
+                            this.attackIndicator = 1;
+                        } else if ("2".equals(string3)) {
+                            this.attackIndicator = 2;
+                        }
+                    }
+
+                    if ("resourcePacks".equals(string2)) {
+                        this.resourcePacks = GSON.fromJson(string3, STRING_LIST_TYPE);
+                        if (this.resourcePacks == null) {
+                            this.resourcePacks = Lists.newArrayList();
+                        }
+                    }
+
+                    if ("incompatibleResourcePacks".equals(string2)) {
+                        this.incompatibleResourcePacks = GSON.fromJson(string3, STRING_LIST_TYPE);
+                        if (this.incompatibleResourcePacks == null) {
+                            this.incompatibleResourcePacks = Lists.newArrayList();
+                        }
+                    }
+
+                    if ("lastServer".equals(string2)) {
+                        this.lastServer = string3;
+                    }
+
+                    if ("lang".equals(string2)) {
+                        this.language = string3;
+                    }
+
+                    if ("chatVisibility".equals(string2)) {
+                        this.chatVisibility = PlayerEntity.ChatVisibility.byIndex(Integer.parseInt(string3));
+                    }
+
+                    if ("chatColors".equals(string2)) {
+                        this.chatColors = "true".equals(string3);
+                    }
+
+                    if ("chatLinks".equals(string2)) {
+                        this.chatLinks = "true".equals(string3);
+                    }
+
+                    if ("chatLinksPrompt".equals(string2)) {
+                        this.chatLinksPrompt = "true".equals(string3);
+                    }
+
+                    if ("chatOpacity".equals(string2)) {
+                        this.chatOpacity = this.parseFloat(string3);
+                    }
+
+                    if ("snooperEnabled".equals(string2)) {
+                        this.snooperEnabled = "true".equals(string3);
+                    }
+
+                    if ("fullscreen".equals(string2)) {
+                        this.fullscreen = "true".equals(string3);
+                    }
+
+                    if ("enableVsync".equals(string2)) {
+                        this.vsync = "true".equals(string3);
+                    }
+
+                    if ("useVbo".equals(string2)) {
+                        this.useVbo = "true".equals(string3);
+                    }
+
+                    if ("hideServerAddress".equals(string2)) {
+                        this.hideServerAddress = "true".equals(string3);
+                    }
+
+                    if ("advancedItemTooltips".equals(string2)) {
+                        this.advancedItemTooltips = "true".equals(string3);
+                    }
+
+                    if ("pauseOnLostFocus".equals(string2)) {
+                        this.pauseOnUnfocus = "true".equals(string3);
+                    }
+
+                    if ("touchscreen".equals(string2)) {
+                        this.touchscreen = "true".equals(string3);
+                    }
+
+                    if ("overrideHeight".equals(string2)) {
+                        this.overrideHeight = Integer.parseInt(string3);
+                    }
+
+                    if ("overrideWidth".equals(string2)) {
+                        this.overrideWidth = Integer.parseInt(string3);
+                    }
+
+                    if ("heldItemTooltips".equals(string2)) {
+                        this.itemInHandTooltips = "true".equals(string3);
+                    }
+
+                    if ("chatHeightFocused".equals(string2)) {
+                        this.focusedChatHeight = this.parseFloat(string3);
+                    }
+
+                    if ("chatHeightUnfocused".equals(string2)) {
+                        this.unfocusedChatHeight = this.parseFloat(string3);
+                    }
+
+                    if ("chatScale".equals(string2)) {
+                        this.chatScale = this.parseFloat(string3);
+                    }
+
+                    if ("chatWidth".equals(string2)) {
+                        this.chatWidth = this.parseFloat(string3);
+                    }
+
+                    if ("showInventoryAchievementHint".equals(string2)) {
+                        this.showInventoryAchievementHint = "true".equals(string3);
+                    }
+
+                    if ("mipmapLevels".equals(string2)) {
+                        this.mipmapLevels = Integer.parseInt(string3);
+                    }
+
+                    if ("forceUnicodeFont".equals(string2)) {
+                        this.forceUnicodeFont = "true".equals(string3);
+                    }
+
+                    if ("reducedDebugInfo".equals(string2)) {
+                        this.reducedDebugInfo = "true".equals(string3);
+                    }
+
+                    if ("useNativeTransport".equals(string2)) {
+                        this.useNativeTransport = "true".equals(string3);
+                    }
+
+                    if ("entityShadows".equals(string2)) {
+                        this.renderClouds = "true".equals(string3);
+                    }
+
+                    if ("mainHand".equals(string2)) {
+                        this.mainArm = "left".equals(string3) ? Arm.LEFT : Arm.RIGHT;
+                    }
+
+                    if ("showSubtitles".equals(string2)) {
+                        this.showSubtitles = "true".equals(string3);
+                    }
+
+                    if ("realmsNotifications".equals(string2)) {
+                        this.realmsNotifications = "true".equals(string3);
+                    }
+
+                    if ("enableWeakAttacks".equals(string2)) {
+                        this.enableWeakAttacks = "true".equals(string3);
+                    }
+
+                    if ("autoJump".equals(string2)) {
+                        this.autoJump = "true".equals(string3);
+                    }
+
+                    for (KeyBinding keyBinding : this.keyBindings) {
+                        if (string2.equals("key_" + keyBinding.getName())) {
+                            keyBinding.setKeyCode(Integer.parseInt(string3));
+                        }
+                    }
+
+                    for (SoundCategory soundCategory : SoundCategory.values()) {
+                        if (string2.equals("soundCategory_" + soundCategory.getName())) {
+                            this.soundCategoryVolumes.put(soundCategory, this.parseFloat(string3));
+                        }
+                    }
+
+                    for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
+                        if (string2.equals("modelPart_" + playerModelPart.getKey())) {
+                            this.setPlayerModelPart(playerModelPart, "true".equals(string3));
+                        }
+                    }
+                } catch (Exception exception2) {
+                    LOGGER.warn("Skipping bad option: {}:{}", string2, string3);
+                }
+            }
+
+            KeyBinding.resetMapping();
+        } catch (Exception exception3) {
+            LOGGER.error("Failed to load options", exception3);
         }
+    }
+
+    private NbtCompound runDataFix(NbtCompound nbtCompound) {
+        int i = 0;
+
+        try {
+            i = Integer.parseInt(nbtCompound.getString("version"));
+        } catch (RuntimeException var4) {
+        }
+
+        return this.minecraft.getDataFixerUpper().run(References.OPTIONS, nbtCompound, i);
     }
 
     private float parseFloat(String string) {
@@ -866,6 +889,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
+            printWriter.println("version:506");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);

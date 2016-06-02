@@ -30,6 +30,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
@@ -38,6 +39,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -132,6 +134,10 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         super.onDataValueChanged(dataAttribute);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Enderman");
     }
 
     @Override
@@ -267,7 +273,11 @@ public class EndermanEntity extends MonsterEntity {
         super.dropEquipment(bl, i);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            this.dropItem(new ItemStack(blockState.getBlock(), 1, blockState.getBlock().getMetadataFromState(blockState)), 0.0F);
+            Item item = Item.byBlock(blockState.getBlock());
+            if (item != null) {
+                int j = item.hasCustomData() ? blockState.getBlock().getMetadataFromState(blockState) : 0;
+                this.dropItem(new ItemStack(item, 1, j), 0.0F);
+            }
         }
     }
 

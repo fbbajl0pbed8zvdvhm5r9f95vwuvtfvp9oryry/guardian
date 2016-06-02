@@ -18,6 +18,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -157,6 +160,11 @@ public class PotionEntity extends ThrownEntity {
         if (this.world.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
             this.world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
         }
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        ThrownEntity.registerSchema(dataFixerUpper, "ThrownPotion");
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("ThrownPotion", "Potion"));
     }
 
     @Override

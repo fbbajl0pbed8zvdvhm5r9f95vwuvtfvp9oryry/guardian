@@ -17,6 +17,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
@@ -77,6 +81,22 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
 
     public CommandBlockMinecartEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MinecartEntity.registerSchema(dataFixerUpper, "MinecartCommandBlock");
+        dataFixerUpper.register(References.ENTITY, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if ("MinecartCommandBlock".equals(nbtCompound.getString("id"))) {
+                    nbtCompound.putString("id", "Control");
+                    dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
+                    nbtCompound.putString("id", "MinecartCommandBlock");
+                }
+
+                return nbtCompound;
+            }
+        });
     }
 
     @Override

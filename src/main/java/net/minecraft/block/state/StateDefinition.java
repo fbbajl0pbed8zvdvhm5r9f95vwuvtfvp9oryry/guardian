@@ -241,6 +241,11 @@ public class StateDefinition {
         }
 
         @Override
+        public boolean canSpawn(Entity entity) {
+            return this.block.canSpawn(this, entity);
+        }
+
+        @Override
         public int getOpacity() {
             return this.block.getOpacity(this);
         }

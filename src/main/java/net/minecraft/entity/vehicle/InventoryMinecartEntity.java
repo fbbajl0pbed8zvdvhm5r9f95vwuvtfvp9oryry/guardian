@@ -15,6 +15,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
@@ -125,6 +128,11 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public void setDropContents(boolean bl) {
         this.dropContents = bl;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        MinecartEntity.registerSchema(dataFixerUpper, string);
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "Items"));
     }
 
     @Override

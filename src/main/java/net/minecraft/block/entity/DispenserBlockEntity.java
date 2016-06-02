@@ -11,6 +11,9 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 
 public class DispenserBlockEntity extends LootInventoryBlockEntity implements Inventory {
     private static final Random RANDOM = new Random();
@@ -96,6 +99,10 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
     @Override
     public boolean hasCustomName() {
         return this.customName != null;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Trap", "Items"));
     }
 
     @Override

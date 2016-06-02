@@ -4,7 +4,6 @@ import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.block.DiodeBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -16,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
@@ -55,39 +55,17 @@ public abstract class DecorationEntity extends Entity {
 
     protected void updateShape() {
         if (this.dir != null) {
-            double d = this.pos.getX() + 0.5;
-            double e = this.pos.getY() + 0.5;
-            double f = this.pos.getZ() + 0.5;
-            double g = 0.46875;
-            double h = this.getPositionOffset(this.getWidth());
-            double i = this.getPositionOffset(this.getHeight());
-            d -= this.dir.getOffsetX() * 0.46875;
-            f -= this.dir.getOffsetZ() * 0.46875;
-            e += i;
-            Direction direction = this.dir.counterClockwiseY();
-            d += h * direction.getOffsetX();
-            f += h * direction.getOffsetZ();
-            this.x = d;
-            this.y = e;
-            this.z = f;
-            double j = this.getWidth();
-            double k = this.getHeight();
-            double l = this.getWidth();
-            if (this.dir.getAxis() == Direction.Axis.Z) {
-                l = 1.0;
-            } else {
-                j = 1.0;
-            }
-
-            j /= 32.0;
-            k /= 32.0;
-            l /= 32.0;
-            this.setShape(new Box(d - j, e - k, f - l, d + j, e + k, f + l));
+            Direction direction = this.dir.getOpposite();
+            Direction direction2 = this.dir.counterClockwiseY();
+            this.x = this.pos.getX() + 0.5 + direction.getOffsetX() * 0.5 - direction2.getOffsetX() * 0.5;
+            this.y = this.pos.getY();
+            this.z = this.pos.getZ() + 0.5 + direction.getOffsetZ() * 0.5 - direction2.getOffsetZ() * 0.5;
+            double d = 0.0625;
+            double e = this.getHeight() / 16.0;
+            double f = this.getWidth() / 16.0 * direction2.getOffsetX() + this.dir.getOffsetX() * 0.0625;
+            double g = this.getWidth() / 16.0 * direction2.getOffsetZ() + this.dir.getOffsetZ() * 0.0625;
+            this.setShape(new Box(this.x, this.y, this.z, this.x + f, this.y + e, this.z + g));
         }
-    }
-
-    private double getPositionOffset(int i) {
-        return i % 32 == 0 ? 0.5 : 0.0;
     }
 
     @Override
@@ -113,14 +91,13 @@ public abstract class DecorationEntity extends Entity {
         int j = Math.max(1, this.getHeight() / 16);
         BlockPos blockPos = this.pos.offset(this.dir.getOpposite());
         Direction direction = this.dir.counterClockwiseY();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int k = 0; k < i; k++) {
             for (int l = 0; l < j; l++) {
-                int m = i > 2 ? -1 : 0;
-                int n = j > 2 ? -1 : 0;
-                BlockPos blockPos2 = blockPos.offset(direction, k + m).up(l + n);
-                BlockState blockState = this.world.getBlockState(blockPos2);
-                if (!blockState.getMaterial().isSolid() && !DiodeBlock.isDiode(blockState)) {
+                mutable.set(blockPos).move(direction, k).move(Direction.UP, l);
+                BlockState blockState = this.world.getBlockState(mutable);
+                if (!blockState.getMaterial().isSolid()) {
                     return false;
                 }
             }
@@ -239,7 +216,17 @@ public abstract class DecorationEntity extends Entity {
             }
         }
 
-        return super.rotate(blockRotation);
+        float f = MathHelper.wrapDegrees(this.yaw);
+        switch (blockRotation) {
+            case CLOCKWISE_180:
+                return f + 180.0F;
+            case COUNTERCLOCKWISE_90:
+                return f + 90.0F;
+            case CLOCKWISE_90:
+                return f + 270.0F;
+            default:
+                return f;
+        }
     }
 
     @Override

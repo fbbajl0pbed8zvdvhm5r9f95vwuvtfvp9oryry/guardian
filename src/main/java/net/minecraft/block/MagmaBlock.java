@@ -67,5 +67,10 @@ public class MagmaBlock extends Block {
             }
         }
     }
+
+    @Override
+    public boolean canSpawn(BlockState blockState, Entity entity) {
+        return entity.isImmuneToFire();
+    }
 }
 

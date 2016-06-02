@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,6 @@ public class FallingDustParticle extends Particle {
         this.lifetime = (int)(this.lifetime * 0.9F);
         this.rotation = ((float)Math.random() - 0.5F) * 0.1F;
         this.roll = (float)Math.random() * (float) (Math.PI * 2);
-        this.hasPhysics = false;
     }
 
     @Override
@@ -55,6 +55,10 @@ public class FallingDustParticle extends Particle {
 
         this.lastRoll = this.roll;
         this.roll = this.roll + (float) Math.PI * this.rotation * 2.0F;
+        if (this.onGround) {
+            this.lastRoll = this.roll = 0.0F;
+        }
+
         this.setTextureCoordinates(7 - this.age * 8 / this.lifetime);
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         this.velocityY -= 0.003F;
@@ -66,7 +70,7 @@ public class FallingDustParticle extends Particle {
         @Override
         public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
             BlockState blockState = Block.deserialize(is[0]);
-            if (blockState.getRenderType() == RenderType.INVISIBLE) {
+            if (blockState.getBlock() != Blocks.AIR && blockState.getRenderType() == RenderType.INVISIBLE) {
                 return null;
             }
 

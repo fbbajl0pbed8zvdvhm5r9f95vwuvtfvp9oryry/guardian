@@ -44,6 +44,7 @@ import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BossEvent;
@@ -101,6 +102,10 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.syncedData.register(TRACKED_ENTITY_ID_2, 0);
         this.syncedData.register(TRACKED_ENTITY_ID_3, 0);
         this.syncedData.register(INVUL_TIMER, 0);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "WitherBoss");
     }
 
     @Override

@@ -18,6 +18,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -159,6 +162,10 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
         this.inventory[3] = itemStack;
         this.world.doEvent(1035, blockPos, 0);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Cauldron", "Items"));
     }
 
     @Override

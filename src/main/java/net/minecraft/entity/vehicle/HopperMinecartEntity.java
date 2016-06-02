@@ -16,6 +16,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -138,6 +139,10 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(Item.byBlock(Blocks.HOPPER), 1, 0.0F);
         }
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        InventoryMinecartEntity.registerSchema(dataFixerUpper, "MinecartHopper");
     }
 
     @Override

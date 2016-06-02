@@ -116,6 +116,11 @@ public class Block {
     }
 
     @Deprecated
+    public boolean canSpawn(BlockState blockState, Entity entity) {
+        return true;
+    }
+
+    @Deprecated
     public int getOpacity(BlockState blockState) {
         return this.opacity;
     }
@@ -1280,7 +1285,7 @@ public class Block {
         register(
             214,
             "nether_wart_block",
-            new Block(Material.PLANT, MapColor.RED)
+            new Block(Material.GRASS, MapColor.RED)
                 .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
                 .setStrength(1.0F)
                 .setSounds(BlockSounds.WOOD)

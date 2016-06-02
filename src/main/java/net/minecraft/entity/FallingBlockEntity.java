@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -188,6 +189,9 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+    }
+
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         Block block = this.state != null ? this.state.getBlock() : Blocks.AIR;
@@ -238,19 +242,13 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    public void setHurtingEntities(boolean bl) {
-        this.hurtingEntities = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     public World getWorld() {
         return this.world;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderOnFire() {
-        return false;
+    public void setHurtingEntities(boolean bl) {
+        this.hurtingEntities = bl;
     }
 
     @Override
@@ -261,6 +259,12 @@ public class FallingBlockEntity extends Entity {
             crashReportCategory.add("Immitating block ID", Block.getId(block));
             crashReportCategory.add("Immitating block data", block.getMetadataFromState(this.state));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderOnFire() {
+        return false;
     }
 
     @Nullable

@@ -67,7 +67,7 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
         }
 
         this.path = this.navigation.findPath(vec3d.x, vec3d.y, vec3d.z);
-        return this.path == null ? false : this.path.isOnTarget(vec3d);
+        return this.path != null;
     }
 
     @Override

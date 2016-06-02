@@ -29,6 +29,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Rotation;
 import net.minecraft.util.math.Vec3d;
@@ -161,6 +164,10 @@ public class ArmorStandEntity extends LivingEntity {
 
         this.setEquipment(equipmentSlot, itemStack);
         return true;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("ArmorStand", "ArmorItems", "HandItems"));
     }
 
     @Override

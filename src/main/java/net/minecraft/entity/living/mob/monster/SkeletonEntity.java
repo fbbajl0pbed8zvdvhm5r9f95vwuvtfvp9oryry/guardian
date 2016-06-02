@@ -33,6 +33,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -46,9 +47,11 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -108,22 +111,23 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_SKELETON_AMBIENT;
+        return this.getType().getAmbientSound();
     }
 
     @Override
     protected SoundEvent getHurtSound() {
-        return SoundEvents.ENTITY_SKELETON_HURT;
+        return this.getType().getHurtSound();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_SKELETON_DEATH;
+        return this.getType().getDeathSound();
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound(SoundEvents.ENTITY_SKELETON_STEP, 0.15F, 1.0F);
+        SoundEvent soundEvent = this.getType().getStepSound();
+        this.playSound(soundEvent, 0.15F, 1.0F);
     }
 
     @Override
@@ -291,6 +295,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         arrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         int i = EnchantmentHelper.getLevel(Enchantments.POWER, this);
         int j = EnchantmentHelper.getLevel(Enchantments.PUNCH, this);
+        LocalDifficulty localDifficulty = this.world.getLocalDifficulty(new BlockPos(this));
         arrowEntity.setDamage(f * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
         if (i > 0) {
             arrowEntity.setDamage(arrowEntity.getDamage() + i * 0.5 + 0.5);
@@ -300,11 +305,16 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             arrowEntity.setPunchLevel(j);
         }
 
-        if (EnchantmentHelper.getLevel(Enchantments.FLAME, this) > 0 || this.getType() == SkeletonType.WITHER) {
+        boolean bl = this.isOnFire() && localDifficulty.m_0737530() && this.random.nextBoolean() || this.getType() == SkeletonType.WITHER;
+        bl = bl || EnchantmentHelper.getLevel(Enchantments.FLAME, this) > 0;
+        if (bl) {
             arrowEntity.setOnFireFor(100);
         }
 
-        if (this.getType() == SkeletonType.STRAY) {
+        ItemStack itemStack = this.getItemInHand(InteractionHand.OFF_HAND);
+        if (itemStack != null && itemStack.getItem() == Items.TIPPED_ARROW) {
+            arrowEntity.setEffects(itemStack);
+        } else if (this.getType() == SkeletonType.STRAY) {
             arrowEntity.addEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 600));
         }
 
@@ -328,6 +338,10 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         } else {
             this.setSize(0.6F, 1.99F);
         }
+    }
+
+    public static void m_9078694(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, "Skeleton");
     }
 
     @Override

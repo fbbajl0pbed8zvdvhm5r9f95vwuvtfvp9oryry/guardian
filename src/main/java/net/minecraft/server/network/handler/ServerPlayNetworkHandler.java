@@ -1292,8 +1292,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.world.setBlockState(blockPos, blockState.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
                         case AUTO:
-                            BlockState var67 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
-                            this.player.world.setBlockState(blockPos, var67.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
+                            BlockState var68 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, var68.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
                         case REDSTONE:
                             BlockState s = Blocks.COMMAND_BLOCK.defaultState();
@@ -1383,23 +1383,24 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     structureBlockEntity.setShowBoundingBox(packetByteBuf6.readBoolean());
                     structureBlockEntity.setIntegrity(MathHelper.clamp(packetByteBuf6.readFloat(), 0.0F, 1.0F));
                     structureBlockEntity.setSeed(packetByteBuf6.readVarLong());
+                    String string9 = structureBlockEntity.getName();
                     if (n == 2) {
                         if (structureBlockEntity.saveStructure()) {
-                            this.player.addMessage(new TranslatableText("structure_block.save_success", structureBlockEntity.getName()));
+                            this.player.addMessage(new TranslatableText("structure_block.save_success", string9));
                         } else {
-                            this.player.addMessage(new TranslatableText("structure_block.save_failure"));
+                            this.player.addMessage(new TranslatableText("structure_block.save_failure", string9));
                         }
                     } else if (n == 3) {
                         if (!structureBlockEntity.isStructureAvailable()) {
-                            this.player.addMessage(new TranslatableText("structure_block.load_not_found", structureBlockEntity.getName()));
+                            this.player.addMessage(new TranslatableText("structure_block.load_not_found", string9));
                         } else if (structureBlockEntity.loadStructure()) {
-                            this.player.addMessage(new TranslatableText("structure_block.load_success"));
+                            this.player.addMessage(new TranslatableText("structure_block.load_success", string9));
                         } else {
-                            this.player.addMessage(new TranslatableText("structure_block.load_prepare"));
+                            this.player.addMessage(new TranslatableText("structure_block.load_prepare", string9));
                         }
                     } else if (n == 4) {
                         if (structureBlockEntity.findSize()) {
-                            this.player.addMessage(new TranslatableText("structure_block.size_success"));
+                            this.player.addMessage(new TranslatableText("structure_block.size_success", string9));
                         } else {
                             this.player.addMessage(new TranslatableText("structure_block.size_failure"));
                         }

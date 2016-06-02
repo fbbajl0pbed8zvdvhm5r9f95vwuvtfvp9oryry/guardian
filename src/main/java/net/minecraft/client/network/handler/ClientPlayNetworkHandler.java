@@ -1459,27 +1459,24 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket) {
         final String string = resourcePackS2CPacket.getUrl();
         final String string2 = resourcePackS2CPacket.getHash();
-        if (this.checkServerResourcePackUri(string, string2)) {
+        if (this.checkServerResourcePackUri(string)) {
             if (string.startsWith("level://")) {
                 String string3 = string.substring("level://".length());
                 File file = new File(this.minecraft.gameDir, "saves");
                 File file2 = new File(file, string3);
                 if (file2.isFile()) {
-                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
-                    Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), this.createServerResourcePackDownloadCallback(string2));
+                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
+                    Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), this.createServerResourcePackDownloadCallback());
                 } else {
-                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
                 }
             } else {
-                if (this.minecraft.getCurrentServerEntry() != null
-                    && this.minecraft.getCurrentServerEntry().getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
-                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
-                    Futures.addCallback(
-                        this.minecraft.getResourcePacks().downloadServerPack(string, string2), this.createServerResourcePackDownloadCallback(string2)
-                    );
-                } else if (this.minecraft.getCurrentServerEntry() != null
-                    && this.minecraft.getCurrentServerEntry().getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
-                    this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
+                ServerListEntry serverListEntry = this.minecraft.getCurrentServerEntry();
+                if (serverListEntry != null && serverListEntry.getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
+                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
+                    Futures.addCallback(this.minecraft.getResourcePacks().downloadServerPack(string, string2), this.createServerResourcePackDownloadCallback());
+                } else if (serverListEntry != null && serverListEntry.getResourcePackStatus() != ServerListEntry.ResourcePackStatus.PROMPT) {
+                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.DECLINED));
                 } else {
                     this.minecraft
                         .execute(
@@ -1493,31 +1490,28 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                                                     @Override
                                                     public void confirmResult(boolean bl, int i) {
                                                         ClientPlayNetworkHandler.this.minecraft = Minecraft.getInstance();
+                                                        ServerListEntry serverListEntryx = ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry();
                                                         if (bl) {
-                                                            if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
-                                                                ClientPlayNetworkHandler.this.minecraft
-                                                                    .getCurrentServerEntry()
-                                                                    .setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
+                                                            if (serverListEntryx != null) {
+                                                                serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.ENABLED);
                                                             }
 
                                                             ClientPlayNetworkHandler.this.connection
-                                                                .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.ACCEPTED));
+                                                                .send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
                                                             Futures.addCallback(
                                                                 ClientPlayNetworkHandler.this.minecraft.getResourcePacks().downloadServerPack(string, string2),
-                                                                ClientPlayNetworkHandler.this.createServerResourcePackDownloadCallback(string2)
+                                                                ClientPlayNetworkHandler.this.createServerResourcePackDownloadCallback()
                                                             );
                                                         } else {
-                                                            if (ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry() != null) {
-                                                                ClientPlayNetworkHandler.this.minecraft
-                                                                    .getCurrentServerEntry()
-                                                                    .setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
+                                                            if (serverListEntryx != null) {
+                                                                serverListEntryx.setResourcePackStatus(ServerListEntry.ResourcePackStatus.DISABLED);
                                                             }
 
                                                             ClientPlayNetworkHandler.this.connection
-                                                                .send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.DECLINED));
+                                                                .send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.DECLINED));
                                                         }
 
-                                                        ServerList.update(ClientPlayNetworkHandler.this.minecraft.getCurrentServerEntry());
+                                                        ServerList.update(serverListEntryx);
                                                         ClientPlayNetworkHandler.this.minecraft.openScreen(null);
                                                     }
                                                 },
@@ -1534,12 +1528,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
     }
 
-    private boolean checkServerResourcePackUri(String string, String string2) {
+    private boolean checkServerResourcePackUri(String string) {
         try {
             URI uRI = new URI(string.replace(' ', '+'));
-            String string3 = uRI.getScheme();
-            boolean bl = "level".equals(string3);
-            if (!"http".equals(string3) && !"https".equals(string3) && !bl) {
+            String string2 = uRI.getScheme();
+            boolean bl = "level".equals(string2);
+            if (!"http".equals(string2) && !"https".equals(string2) && !bl) {
                 throw new URISyntaxException(string, "Wrong protocol");
             } else if (!bl || !string.contains("..") && string.endsWith("/resources.zip")) {
                 return true;
@@ -1547,21 +1541,21 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 throw new URISyntaxException(string, "Invalid levelstorage resourcepack path");
             }
         } catch (URISyntaxException uRISyntaxException) {
-            this.connection.send(new ResourcePackC2SPacket(string2, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+            this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
             return false;
         }
     }
 
-    private FutureCallback<Object> createServerResourcePackDownloadCallback(final String string) {
+    private FutureCallback<Object> createServerResourcePackDownloadCallback() {
         return new FutureCallback<Object>() {
             @Override
             public void onSuccess(@Nullable Object object) {
-                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string, ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
+                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.SUCCESSFULLY_LOADED));
             }
 
             @Override
             public void onFailure(Throwable throwable) {
-                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(string, ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                ClientPlayNetworkHandler.this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
             }
         };
     }
