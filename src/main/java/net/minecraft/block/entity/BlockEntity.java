@@ -73,7 +73,7 @@ public abstract class BlockEntity {
         return nbtCompound;
     }
 
-    public static BlockEntity fromNbt(NbtCompound nbtCompound) {
+    public static BlockEntity fromNbt(World world, NbtCompound nbtCompound) {
         BlockEntity blockEntity = null;
         String string = nbtCompound.getString("id");
 
@@ -88,6 +88,7 @@ public abstract class BlockEntity {
 
         if (blockEntity != null) {
             try {
+                blockEntity.load(world);
                 blockEntity.readNbt(nbtCompound);
             } catch (Throwable throwable2) {
                 LOGGER.error("Failed to load data for block entity {}", string, throwable2);
@@ -98,6 +99,9 @@ public abstract class BlockEntity {
         }
 
         return blockEntity;
+    }
+
+    protected void load(World world) {
     }
 
     public int getBlockMetadata() {

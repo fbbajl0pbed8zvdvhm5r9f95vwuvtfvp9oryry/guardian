@@ -11,7 +11,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -443,13 +442,11 @@ public class ZombieEntity extends MonsterEntity {
 
         if (entityData instanceof ZombieEntity.Data) {
             ZombieEntity.Data data = (ZombieEntity.Data)entityData;
-            boolean bl = this.getType() == ZombieType.HUSK;
-            if (!bl) {
-                Biome biome = this.world.getBiome(new BlockPos(this));
-                if (biome instanceof DesertBiome && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextInt(5) != 0) {
-                    this.setType(ZombieType.HUSK);
-                    bl = true;
-                }
+            boolean bl = false;
+            Biome biome = this.world.getBiome(new BlockPos(this));
+            if (biome instanceof DesertBiome && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextInt(5) != 0) {
+                this.setType(ZombieType.HUSK);
+                bl = true;
             }
 
             if (!bl && data.villager) {
@@ -656,15 +653,6 @@ public class ZombieEntity extends MonsterEntity {
         private Data(boolean bl, boolean bl2) {
             this.baby = bl;
             this.villager = bl2;
-        }
-    }
-
-    public static class HuskType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            ZombieEntity zombieEntity = new ZombieEntity(world);
-            zombieEntity.setType(ZombieType.HUSK);
-            return zombieEntity;
         }
     }
 }

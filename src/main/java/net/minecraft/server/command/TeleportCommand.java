@@ -112,7 +112,11 @@ public class TeleportCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length != 1 && strings.length != 2 ? Collections.emptyList() : suggestMatching(strings, minecraftServer.getPlayerNames());
+        if (strings.length == 1) {
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
+        } else {
+            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
+        }
     }
 
     @Override

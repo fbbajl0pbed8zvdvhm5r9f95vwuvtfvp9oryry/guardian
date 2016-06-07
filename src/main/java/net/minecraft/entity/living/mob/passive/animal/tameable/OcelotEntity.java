@@ -7,7 +7,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -126,9 +125,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        if (nbtCompound.contains("CatType")) {
-            this.setCatVariant(nbtCompound.getInt("CatType"));
-        }
+        this.setCatVariant(nbtCompound.getInt("CatType"));
     }
 
     @Nullable
@@ -201,7 +198,7 @@ public class OcelotEntity extends TameableEntity {
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
-                    this.m_21080543();
+                    this.setCatVariant(1 + this.world.random.nextInt(3));
                     this.setOwnerUuid(playerEntity.getUuid());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
@@ -223,9 +220,9 @@ public class OcelotEntity extends TameableEntity {
         if (this.isTamed()) {
             ocelotEntity.setOwnerUuid(this.getOwnerUuid());
             ocelotEntity.setTamed(true);
+            ocelotEntity.setCatVariant(this.getVariant());
         }
 
-        ocelotEntity.setCatVariant(this.getVariant());
         return ocelotEntity;
     }
 
@@ -258,10 +255,6 @@ public class OcelotEntity extends TameableEntity {
 
     public void setCatVariant(int i) {
         this.syncedData.set(COLLAR_COLOR, i);
-    }
-
-    public void m_21080543() {
-        this.setCatVariant(1 + this.random.nextInt(3));
     }
 
     @Override
@@ -329,15 +322,6 @@ public class OcelotEntity extends TameableEntity {
         }
 
         return entityData;
-    }
-
-    public static class OcelotType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            OcelotEntity ocelotEntity = new OcelotEntity(world);
-            ocelotEntity.m_21080543();
-            return ocelotEntity;
-        }
     }
 }
 

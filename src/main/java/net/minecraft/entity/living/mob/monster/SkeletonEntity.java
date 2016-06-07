@@ -10,7 +10,6 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -75,7 +74,6 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             SkeletonEntity.this.setAggressive(true);
         }
     };
-    private boolean f_19939044;
 
     public SkeletonEntity(World world) {
         super(world);
@@ -222,36 +220,24 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.BOW));
     }
 
-    public void m_20673866(SkeletonType skeletonType, LocalDifficulty localDifficulty) {
-        this.setType(skeletonType);
-        if (skeletonType == SkeletonType.WITHER) {
-            this.goalSelector.addGoal(4, this.meleeAttackGoal);
-            this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
-            this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
-        } else {
-            this.goalSelector.addGoal(4, this.rangeAttackGoal);
-            this.addRandomEquipment(localDifficulty);
-            this.enchantEquipment(localDifficulty);
-        }
-
-        this.f_19939044 = true;
-    }
-
     @Nullable
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
-        if (!this.f_19939044) {
-            if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
-                this.m_20673866(SkeletonType.WITHER, localDifficulty);
-            } else {
-                Biome biome = this.world.getBiome(new BlockPos(this));
-                if (biome instanceof IceBiome && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextInt(5) != 0) {
-                    this.m_20673866(SkeletonType.STRAY, localDifficulty);
-                } else {
-                    this.m_20673866(SkeletonType.NORMAL, localDifficulty);
-                }
+        if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
+            this.goalSelector.addGoal(4, this.meleeAttackGoal);
+            this.setType(SkeletonType.WITHER);
+            this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
+            this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
+        } else {
+            Biome biome = this.world.getBiome(new BlockPos(this));
+            if (biome instanceof IceBiome && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextInt(5) != 0) {
+                this.setType(SkeletonType.STRAY);
             }
+
+            this.goalSelector.addGoal(4, this.rangeAttackGoal);
+            this.addRandomEquipment(localDifficulty);
+            this.enchantEquipment(localDifficulty);
         }
 
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * localDifficulty.getMultiplier());
@@ -386,24 +372,6 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     public void setAggressive(boolean bl) {
         this.syncedData.set(AGGRESSIVE, bl);
-    }
-
-    public static class StrayType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            SkeletonEntity skeletonEntity = new SkeletonEntity(world);
-            skeletonEntity.m_20673866(SkeletonType.STRAY, world.getLocalDifficulty(BlockPos.ORIGIN));
-            return skeletonEntity;
-        }
-    }
-
-    public static class WitherSkeletonType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            SkeletonEntity skeletonEntity = new SkeletonEntity(world);
-            skeletonEntity.m_20673866(SkeletonType.WITHER, world.getLocalDifficulty(BlockPos.ORIGIN));
-            return skeletonEntity;
-        }
     }
 }
 

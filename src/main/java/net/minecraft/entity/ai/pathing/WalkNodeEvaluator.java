@@ -308,6 +308,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
         PathBlockingType pathBlockingType = this.getPathBlockingType(worldView, i, j, k);
         if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
+            Block block = worldView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
             PathBlockingType pathBlockingType2 = this.getPathBlockingType(worldView, i, j - 1, k);
             pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
                     && pathBlockingType2 != PathBlockingType.OPEN
@@ -315,7 +316,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     && pathBlockingType2 != PathBlockingType.LAVA
                 ? PathBlockingType.WALKABLE
                 : PathBlockingType.OPEN;
-            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE) {
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA) {
                 pathBlockingType = PathBlockingType.DAMAGE_FIRE;
             }
 
@@ -329,10 +330,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             for (int l = -1; l <= 1; l++) {
                 for (int m = -1; m <= 1; m++) {
                     if (l != 0 || m != 0) {
-                        Block block = worldView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
-                        if (block == Blocks.CACTUS) {
+                        Block block2 = worldView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
+                        if (block2 == Blocks.CACTUS) {
                             pathBlockingType = PathBlockingType.DANGER_CACTUS;
-                        } else if (block == Blocks.FIRE || block == Blocks.MAGMA) {
+                        } else if (block2 == Blocks.FIRE) {
                             pathBlockingType = PathBlockingType.DANGER_FIRE;
                         }
                     }
@@ -357,7 +358,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return PathBlockingType.TRAPDOOR;
         }
 
-        if (block == Blocks.FIRE || block == Blocks.MAGMA) {
+        if (block == Blocks.FIRE) {
             return PathBlockingType.DAMAGE_FIRE;
         }
 

@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -32,18 +33,21 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
-            if (!this.world.isClient && Entities.is(this, SpawnEggItem.readTypeFromNbt(itemStack))) {
-                PassiveEntity passiveEntity = this.makeChild(this);
-                if (passiveEntity != null) {
-                    passiveEntity.setBreedingAge(-24000);
-                    passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
-                    this.world.addEntity(passiveEntity);
-                    if (itemStack.hasCustomHoverName()) {
-                        passiveEntity.setCustomName(itemStack.getHoverName());
-                    }
+            if (!this.world.isClient) {
+                Class<? extends Entity> class_ = Entities.getType(Entities.getId(SpawnEggItem.readTypeFromNbt(itemStack)));
+                if (class_ != null && this.getClass() == class_) {
+                    PassiveEntity passiveEntity = this.makeChild(this);
+                    if (passiveEntity != null) {
+                        passiveEntity.setBreedingAge(-24000);
+                        passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                        this.world.addEntity(passiveEntity);
+                        if (itemStack.hasCustomHoverName()) {
+                            passiveEntity.setCustomName(itemStack.getHoverName());
+                        }
 
-                    if (!playerEntity.abilities.creativeMode) {
-                        itemStack.size--;
+                        if (!playerEntity.abilities.creativeMode) {
+                            itemStack.size--;
+                        }
                     }
                 }
             }

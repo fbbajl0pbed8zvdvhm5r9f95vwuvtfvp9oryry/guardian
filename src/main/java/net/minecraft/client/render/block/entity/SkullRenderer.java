@@ -134,10 +134,6 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         }
 
         model.render(null, l, 0.0F, 0.0F, i, 0.0F, 0.0625F);
-        if (j == 3) {
-            GlStateManager.unsetProfile(GlStateManager.Profile.PLAYER_SKIN);
-        }
-
         GlStateManager.popMatrix();
         if (k >= 0) {
             GlStateManager.matrixMode(5890);

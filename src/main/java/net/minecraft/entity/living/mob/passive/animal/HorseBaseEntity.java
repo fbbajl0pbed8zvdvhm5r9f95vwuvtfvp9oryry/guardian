@@ -13,7 +13,6 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -1114,10 +1113,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         this.setBred(nbtCompound.getBoolean("Bred"));
         this.setHasChest(nbtCompound.getBoolean("ChestedHorse"));
         this.setHasBred(nbtCompound.getBoolean("HasReproduced"));
-        if (nbtCompound.contains("Type")) {
-            this.setType(HorseType.byId(nbtCompound.getInt("Type")));
-        }
-
+        this.setType(HorseType.byId(nbtCompound.getInt("Type")));
         this.setVariant(nbtCompound.getInt("Variant"));
         this.setTemper(nbtCompound.getInt("Temper"));
         this.setTame(nbtCompound.getBoolean("Tame"));
@@ -1246,21 +1242,19 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
-        HorseType horseType = this.getType();
         int i = 0;
+        HorseType horseType;
         if (entityData instanceof HorseBaseEntity.Data) {
             horseType = ((HorseBaseEntity.Data)entityData).type;
             i = ((HorseBaseEntity.Data)entityData).variant & 0xFF | this.random.nextInt(5) << 8;
         } else {
-            if (horseType == HorseType.HORSE) {
-                if (this.random.nextInt(10) == 0) {
-                    horseType = HorseType.DONKEY;
-                } else {
-                    int j = this.random.nextInt(7);
-                    int k = this.random.nextInt(5);
-                    horseType = HorseType.HORSE;
-                    i = j | k << 8;
-                }
+            if (this.random.nextInt(10) == 0) {
+                horseType = HorseType.DONKEY;
+            } else {
+                int j = this.random.nextInt(7);
+                int k = this.random.nextInt(5);
+                horseType = HorseType.HORSE;
+                i = j | k << 8;
             }
 
             entityData = new HorseBaseEntity.Data(horseType, i);
@@ -1513,42 +1507,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener, 
         public Data(HorseType horseType, int i) {
             this.type = horseType;
             this.variant = i;
-        }
-    }
-
-    public static class DonkeyType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
-            horseBaseEntity.setType(HorseType.DONKEY);
-            return horseBaseEntity;
-        }
-    }
-
-    public static class MuleType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
-            horseBaseEntity.setType(HorseType.MULE);
-            return horseBaseEntity;
-        }
-    }
-
-    public static class SkeletonHorseType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
-            horseBaseEntity.setType(HorseType.SKELETON);
-            return horseBaseEntity;
-        }
-    }
-
-    public static class ZombieHorseType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(world);
-            horseBaseEntity.setType(HorseType.ZOMBIE);
-            return horseBaseEntity;
         }
     }
 }

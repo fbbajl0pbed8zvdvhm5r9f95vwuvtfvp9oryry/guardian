@@ -24,6 +24,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -48,6 +49,11 @@ public class PolarBearEntity extends AnimalEntity {
     @Override
     public PassiveEntity makeChild(PassiveEntity passiveEntity) {
         return new PolarBearEntity(this.world);
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return false;
     }
 
     @Override

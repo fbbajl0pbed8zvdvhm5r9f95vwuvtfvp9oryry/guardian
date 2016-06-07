@@ -176,7 +176,7 @@ public class Bootstrap {
                 double d = iBlockSource.getX() + direction.getOffsetX();
                 double e = iBlockSource.getPos().getY() + 0.2F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
-                Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), itemStack.getNbt("EntityTag", false), d, e, f);
+                Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), SpawnEggItem.readTypeFromNbt(itemStack), d, e, f);
                 if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
                     entity.setCustomName(itemStack.getHoverName());
                 }

@@ -9,11 +9,11 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public enum HorseType {
-    HORSE("horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH, BuiltInLootTables.HORSE),
-    DONKEY("donkey", "donkey", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH, BuiltInLootTables.HORSE),
-    MULE("mule", "mule", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH, BuiltInLootTables.HORSE),
+    HORSE("Horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH, BuiltInLootTables.HORSE),
+    DONKEY("Donkey", "donkey", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH, BuiltInLootTables.HORSE),
+    MULE("Mule", "mule", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH, BuiltInLootTables.HORSE),
     ZOMBIE(
-        "zombiehorse",
+        "ZombieHorse",
         "horse_zombie",
         SoundEvents.ENTITY_ZOMBIE_HORSE_AMBIENT,
         SoundEvents.ENTITY_ZOMBIE_HORSE_HURT,
@@ -21,7 +21,7 @@ public enum HorseType {
         BuiltInLootTables.ZOMBIE_HORSE
     ),
     SKELETON(
-        "skeletonhorse",
+        "SkeletonHorse",
         "horse_skeleton",
         SoundEvents.ENTITY_SKELETON_HORSE_AMBIENT,
         SoundEvents.ENTITY_SKELETON_HORSE_HURT,

@@ -77,10 +77,7 @@ public class SummonCommand extends AbstractCommand {
                 }
             }
 
-            if (Entities.isKey(string)) {
-                nbtCompound.putString("id", string);
-            }
-
+            nbtCompound.putString("id", string);
             Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, d, e, f, true);
             if (entity == null) {
                 throw new CommandException("commands.summon.failed");
@@ -98,7 +95,7 @@ public class SummonCommand extends AbstractCommand {
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, Entities.getKeys(false));
+            return suggestMatching(strings, Entities.getKeys());
         } else {
             return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
         }

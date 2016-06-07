@@ -41,6 +41,11 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
+    protected void load(World world) {
+        this.setWorld(world);
+    }
+
+    @Override
     public void readNbt(NbtCompound nbtCompound) {
         this.editable = false;
         super.readNbt(nbtCompound);
