@@ -143,6 +143,7 @@ public class BlockRecipes {
         craftingManager.registerShaped(new ItemStack(Blocks.PURPUR_BLOCK, 4, 0), "FF", "FF", 'F', Items.CHORUS_FRUIT_POPPED);
         craftingManager.registerShaped(new ItemStack(Blocks.PURPUR_STAIRS, 4, 0), "#  ", "## ", "###", '#', Blocks.PURPUR_BLOCK);
         craftingManager.registerShaped(new ItemStack(Blocks.PURPUR_PILLAR, 1, 0), "#", "#", '#', Blocks.PURPUR_SLAB);
+        craftingManager.registerShaped(new ItemStack(Blocks.END_BRICKS, 1, 0), "##", "##", '#', Blocks.END_STONE);
         craftingManager.registerShaped(new ItemStack(Blocks.MAGMA, 1, 0), "##", "##", '#', Items.MAGMA_CREAM);
         craftingManager.registerShaped(new ItemStack(Blocks.NETHER_WART_BLOCK, 1, 0), "###", "###", "###", '#', Items.NETHER_WART);
     }

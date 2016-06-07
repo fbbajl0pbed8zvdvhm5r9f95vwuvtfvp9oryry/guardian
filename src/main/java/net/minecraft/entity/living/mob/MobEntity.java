@@ -691,7 +691,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean canSpawn() {
-        BlockState blockState = this.world.getBlockState(new BlockPos(this));
+        BlockState blockState = this.world.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);
     }
 
@@ -1100,7 +1100,9 @@ public abstract class MobEntity extends LivingEntity {
 
     public static boolean isValidSlotForItem(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         EquipmentSlot equipmentSlot2 = getEquipmentSlot(itemStack);
-        return equipmentSlot2 == equipmentSlot || equipmentSlot2 == EquipmentSlot.MAIN_HAND && equipmentSlot == EquipmentSlot.OFF_HAND;
+        return equipmentSlot2 == equipmentSlot
+            || equipmentSlot2 == EquipmentSlot.MAIN_HAND && equipmentSlot == EquipmentSlot.OFF_HAND
+            || equipmentSlot2 == EquipmentSlot.OFF_HAND && equipmentSlot == EquipmentSlot.MAIN_HAND;
     }
 
     @Override

@@ -672,9 +672,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.doubleTapSprintTime = 0;
         }
 
+        boolean bl4 = false;
         if (this.ticksToNextAutojump > 0) {
             this.ticksToNextAutojump--;
-            this.pressedJumpTwiceTimer = 0;
+            bl4 = true;
             this.input.jumping = true;
         }
 
@@ -683,13 +684,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.pushAwayFrom(this.x - this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
         this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
         this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
-        boolean bl4 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
+        boolean bl5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if (this.onGround
             && !bl2
             && !bl3
             && this.input.movementForward >= 0.8F
             && !this.isSprinting()
-            && bl4
+            && bl5
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)) {
             if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
@@ -701,14 +702,14 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (!this.isSprinting()
             && this.input.movementForward >= 0.8F
-            && bl4
+            && bl5
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)
             && this.minecraft.options.sprintKey.isPressed()) {
             this.setSprinting(true);
         }
 
-        if (this.isSprinting() && (this.input.movementForward < 0.8F || this.collidingHorizontally || !bl4)) {
+        if (this.isSprinting() && (this.input.movementForward < 0.8F || this.collidingHorizontally || !bl5)) {
             this.setSprinting(false);
         }
 
@@ -718,7 +719,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                     this.abilities.flying = true;
                     this.syncAbilities();
                 }
-            } else if (!bl && this.input.jumping) {
+            } else if (!bl && this.input.jumping && !bl4) {
                 if (this.pressedJumpTwiceTimer == 0) {
                     this.pressedJumpTwiceTimer = 7;
                 } else {
@@ -837,7 +838,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                         float k = h * vec2f.y;
                         float l = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
                         float m = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
-                        vec3d3 = new Vec3d(j * m, vec3d3.y, k * m + j * l);
+                        vec3d3 = new Vec3d(j * m - k * l, vec3d3.y, k * m + j * l);
                         i = (float)vec3d3.squaredDistanceToOrigin();
                         if (i <= 0.001F) {
                             return;
@@ -856,16 +857,21 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                             BlockState blockState2 = this.world.getBlockState(blockPos);
                             if (blockState2.getCollisionShape(this.world, blockPos) == null) {
                                 float p = 7.0F;
-                                float q = Math.max(h * 7.0F, 1.0F / n);
+                                float q = 1.2F;
+                                if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
+                                    q += (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.75F;
+                                }
+
+                                float r = Math.max(h * 7.0F, 1.0F / n);
                                 Vec3d vec3d6 = vec3d;
-                                Vec3d vec3d7 = vec3d2.add(vec3d4.scale(q));
-                                float r = this.width;
-                                float s = this.height;
-                                Box box = new Box(vec3d6, vec3d7.add(0.0, s, 0.0)).grown(r, 0.0, r);
+                                Vec3d vec3d7 = vec3d2.add(vec3d4.scale(r));
+                                float s = this.width;
+                                float t = this.height;
+                                Box box = new Box(vec3d6, vec3d7.add(0.0, t, 0.0)).grown(s, 0.0, s);
                                 vec3d6 = vec3d6.add(0.0, 0.51F, 0.0);
                                 vec3d7 = vec3d7.add(0.0, 0.51F, 0.0);
                                 Vec3d vec3d8 = vec3d4.cross(new Vec3d(0.0, 1.0, 0.0));
-                                Vec3d vec3d9 = vec3d8.scale(r * 0.5F);
+                                Vec3d vec3d9 = vec3d8.scale(s * 0.5F);
                                 Vec3d vec3d10 = vec3d6.subtract(vec3d9);
                                 Vec3d vec3d11 = vec3d7.subtract(vec3d9);
                                 Vec3d vec3d12 = vec3d6.add(vec3d9);
@@ -874,38 +880,40 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                 if (!list.isEmpty()) {
                                 }
 
-                                float t = Float.MIN_VALUE;
+                                float u = Float.MIN_VALUE;
 
                                 for (Box box2 : list) {
                                     if (box2.insersects(vec3d10, vec3d11) || box2.insersects(vec3d12, vec3d13)) {
-                                        t = (float)box2.maxY;
+                                        u = (float)box2.maxY;
                                         Vec3d vec3d14 = box2.center();
                                         BlockPos blockPos2 = new BlockPos(vec3d14);
-                                        BlockPos blockPos3 = blockPos2.up();
-                                        BlockState blockState3 = this.world.getBlockState(blockPos3);
-                                        Box box3;
-                                        if ((box3 = blockState3.getCollisionShape(this.world, blockPos3)) != null) {
-                                            t = (float)box3.maxY;
-                                            if (t - this.getShape().minY > 1.2F) {
-                                                return;
-                                            }
-                                        }
 
-                                        BlockPos blockPos4 = blockPos2.up(2);
-                                        BlockState blockState4 = this.world.getBlockState(blockPos4);
-                                        if ((box3 = blockState4.getCollisionShape(this.world, blockPos3)) != null) {
-                                            t = (float)box3.maxY;
-                                            if (t - this.getShape().minY > 1.2F) {
-                                                return;
+                                        for (int v = 1; v < q; v++) {
+                                            BlockPos blockPos3 = blockPos2.up(v);
+                                            BlockState blockState3 = this.world.getBlockState(blockPos3);
+                                            Box box3;
+                                            if ((box3 = blockState3.getCollisionShape(this.world, blockPos3)) != null) {
+                                                u = (float)box3.maxY + blockPos3.getY();
+                                                if (u - this.getShape().minY > q) {
+                                                    return;
+                                                }
+                                            }
+
+                                            if (v > 1) {
+                                                blockPos = blockPos.up();
+                                                BlockState blockState4 = this.world.getBlockState(blockPos);
+                                                if (blockState4.getCollisionShape(this.world, blockPos) != null) {
+                                                    return;
+                                                }
                                             }
                                         }
                                         break;
                                     }
                                 }
 
-                                if (t != Float.MIN_VALUE) {
-                                    float u = (float)(t - this.getShape().minY);
-                                    if (!(u <= 0.5F) && !(u > 1.2)) {
+                                if (u != Float.MIN_VALUE) {
+                                    float w = (float)(u - this.getShape().minY);
+                                    if (!(w <= 0.5F) && !(w > q)) {
                                         this.ticksToNextAutojump = 1;
                                     }
                                 }

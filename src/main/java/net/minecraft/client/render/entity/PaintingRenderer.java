@@ -51,9 +51,8 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
     }
 
     private void renderPainting(PaintingEntity paintingEntity, int i, int j, int k, int l) {
-        GLX.renderCrosshair(64);
-        float f = 0.0F;
-        float g = 0.0F;
+        float f = -i / 2.0F;
+        float g = -j / 2.0F;
         float h = 0.5F;
         float m = 0.75F;
         float n = 0.8125F;
@@ -70,10 +69,10 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
 
         for (int y = 0; y < i / 16; y++) {
             for (int z = 0; z < j / 16; z++) {
-                float ab = 0.0F + (y + 1) * 16;
-                float bb = 0.0F + y * 16;
-                float cb = 0.0F + (z + 1) * 16;
-                float db = 0.0F + z * 16;
+                float ab = f + (y + 1) * 16;
+                float bb = f + y * 16;
+                float cb = g + (z + 1) * 16;
+                float db = g + z * 16;
                 this.applyBrightness(paintingEntity, (ab + bb) / 2.0F, (cb + db) / 2.0F);
                 float eb = (k + i - y * 16) / 256.0F;
                 float fb = (k + i - (y + 1) * 16) / 256.0F;
@@ -86,6 +85,26 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
                 bufferBuilder.vertex(bb, db, -0.5).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).nextVertex();
                 bufferBuilder.vertex(bb, cb, -0.5).texture(eb, hb).normal(0.0F, 0.0F, -1.0F).nextVertex();
                 bufferBuilder.vertex(ab, cb, -0.5).texture(fb, hb).normal(0.0F, 0.0F, -1.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, 0.5).texture(0.75, 0.0).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, 0.5).texture(0.8125, 0.0).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, 0.5).texture(0.8125, 0.0625).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, 0.5).texture(0.75, 0.0625).normal(0.0F, 0.0F, 1.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -0.5).texture(0.75, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -0.5).texture(0.8125, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, 0.5).texture(0.8125, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, 0.5).texture(0.75, 0.001953125).normal(0.0F, 1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, 0.5).texture(0.75, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, 0.5).texture(0.8125, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -0.5).texture(0.8125, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, -0.5).texture(0.75, 0.001953125).normal(0.0F, -1.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, 0.5).texture(0.7519531F, 0.0).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, 0.5).texture(0.7519531F, 0.0625).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, db, -0.5).texture(0.7519531F, 0.0625).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(ab, cb, -0.5).texture(0.7519531F, 0.0).normal(-1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, -0.5).texture(0.7519531F, 0.0).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, -0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, db, 0.5).texture(0.7519531F, 0.0625).normal(1.0F, 0.0F, 0.0F).nextVertex();
+                bufferBuilder.vertex(bb, cb, 0.5).texture(0.7519531F, 0.0).normal(1.0F, 0.0F, 0.0F).nextVertex();
                 tesselator.end();
             }
         }

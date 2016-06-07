@@ -27,6 +27,7 @@ public abstract class CommandSuggestions {
 
     public void useSuggestion() {
         if (this.replace) {
+            this.chatField.eraseCharacters(0);
             this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
             if (this.current >= this.suggestions.size()) {
                 this.current = 0;
@@ -72,6 +73,7 @@ public abstract class CommandSuggestions {
             String string2 = this.chatField.getText().substring(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false));
             String string3 = StringUtils.getCommonPrefix(strings);
             if (!string3.isEmpty() && !string2.equalsIgnoreCase(string3)) {
+                this.chatField.eraseCharacters(0);
                 this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
                 this.chatField.write(string3);
             } else if (!this.suggestions.isEmpty()) {

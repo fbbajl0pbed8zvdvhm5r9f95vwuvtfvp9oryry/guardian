@@ -109,7 +109,7 @@ public class PlaySoundCommand extends AbstractCommand {
         } else if (strings.length == 3) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length > 3 && strings.length <= 6 ? suggestCoordinate(strings, 2, blockPos) : Collections.emptyList();
+            return strings.length > 3 && strings.length <= 6 ? suggestCoordinate(strings, 3, blockPos) : Collections.emptyList();
         }
     }
 

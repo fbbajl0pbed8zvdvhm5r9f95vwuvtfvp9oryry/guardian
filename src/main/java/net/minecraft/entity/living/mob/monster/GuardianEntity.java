@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -97,9 +96,7 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        if (nbtCompound.contains("Elder")) {
-            this.setElder(nbtCompound.getBoolean("Elder"));
-        }
+        this.setElder(nbtCompound.getBoolean("Elder"));
     }
 
     @Override
@@ -459,16 +456,6 @@ public class GuardianEntity extends MonsterEntity {
             }
         } else {
             super.moveRelative(f, g);
-        }
-    }
-
-    public static class ElderGuardianType implements EntityType {
-        @Override
-        public Entity create(World world) {
-            GuardianEntity guardianEntity = new GuardianEntity(world);
-            guardianEntity.setElder(true);
-            guardianEntity.heal(guardianEntity.getMaxHealth());
-            return guardianEntity;
         }
     }
 

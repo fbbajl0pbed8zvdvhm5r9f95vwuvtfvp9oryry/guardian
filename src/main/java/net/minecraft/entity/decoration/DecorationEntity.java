@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.block.DiodeBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -55,17 +56,39 @@ public abstract class DecorationEntity extends Entity {
 
     protected void updateShape() {
         if (this.dir != null) {
-            Direction direction = this.dir.getOpposite();
-            Direction direction2 = this.dir.counterClockwiseY();
-            this.x = this.pos.getX() + 0.5 + direction.getOffsetX() * 0.5 - direction2.getOffsetX() * 0.5;
-            this.y = this.pos.getY();
-            this.z = this.pos.getZ() + 0.5 + direction.getOffsetZ() * 0.5 - direction2.getOffsetZ() * 0.5;
-            double d = 0.0625;
-            double e = this.getHeight() / 16.0;
-            double f = this.getWidth() / 16.0 * direction2.getOffsetX() + this.dir.getOffsetX() * 0.0625;
-            double g = this.getWidth() / 16.0 * direction2.getOffsetZ() + this.dir.getOffsetZ() * 0.0625;
-            this.setShape(new Box(this.x, this.y, this.z, this.x + f, this.y + e, this.z + g));
+            double d = this.pos.getX() + 0.5;
+            double e = this.pos.getY() + 0.5;
+            double f = this.pos.getZ() + 0.5;
+            double g = 0.46875;
+            double h = this.m_8080681(this.getWidth());
+            double i = this.m_8080681(this.getHeight());
+            d -= this.dir.getOffsetX() * 0.46875;
+            f -= this.dir.getOffsetZ() * 0.46875;
+            e += i;
+            Direction direction = this.dir.counterClockwiseY();
+            d += h * direction.getOffsetX();
+            f += h * direction.getOffsetZ();
+            this.x = d;
+            this.y = e;
+            this.z = f;
+            double j = this.getWidth();
+            double k = this.getHeight();
+            double l = this.getWidth();
+            if (this.dir.getAxis() == Direction.Axis.Z) {
+                l = 1.0;
+            } else {
+                j = 1.0;
+            }
+
+            j /= 32.0;
+            k /= 32.0;
+            l /= 32.0;
+            this.setShape(new Box(d - j, e - k, f - l, d + j, e + k, f + l));
         }
+    }
+
+    private double m_8080681(int i) {
+        return i % 32 == 0 ? 0.5 : 0.0;
     }
 
     @Override
@@ -95,9 +118,11 @@ public abstract class DecorationEntity extends Entity {
 
         for (int k = 0; k < i; k++) {
             for (int l = 0; l < j; l++) {
-                mutable.set(blockPos).move(direction, k).move(Direction.UP, l);
+                int m = (i - 1) / -2;
+                int n = (j - 1) / -2;
+                mutable.set(blockPos).move(direction, k + m).move(Direction.UP, l + n);
                 BlockState blockState = this.world.getBlockState(mutable);
-                if (!blockState.getMaterial().isSolid()) {
+                if (!blockState.getMaterial().isSolid() && !DiodeBlock.isDiode(blockState)) {
                     return false;
                 }
             }
