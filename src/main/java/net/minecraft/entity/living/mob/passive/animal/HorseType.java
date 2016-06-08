@@ -9,7 +9,9 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public enum HorseType {
-    HORSE("Horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH, BuiltInLootTables.HORSE),
+    HORSE(
+        "EntityHorse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH, BuiltInLootTables.HORSE
+    ),
     DONKEY("Donkey", "donkey", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH, BuiltInLootTables.HORSE),
     MULE("Mule", "mule", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH, BuiltInLootTables.HORSE),
     ZOMBIE(
@@ -37,12 +39,12 @@ public enum HorseType {
     private final Identifier loot;
 
     HorseType(String string, String string2, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3, Identifier identifier) {
-        this.loot = identifier;
         this.name = new TranslatableText("entity." + string + ".name");
         this.texture = new Identifier("textures/entity/horse/" + string2 + ".png");
         this.hurt = soundEvent2;
         this.ambient = soundEvent;
         this.death = soundEvent3;
+        this.loot = identifier;
     }
 
     public SoundEvent getAmbientSound() {
