@@ -102,7 +102,7 @@ public class NoteBlock extends BlockWithBlockEntity {
     @Override
     public boolean doEvent(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
         float f = (float)Math.pow(2.0, (j - 12) / 12.0);
-        world.playSound(null, blockPos, this.getInstrument(i), SoundCategory.BLOCKS, 3.0F, f);
+        world.playSound(null, blockPos, this.getInstrument(i), SoundCategory.RECORDS, 3.0F, f);
         world.addParticle(ParticleType.NOTE, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, j / 24.0, 0.0, 0.0);
         return true;
     }
