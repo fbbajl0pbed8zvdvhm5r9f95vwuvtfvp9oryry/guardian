@@ -43,7 +43,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     public static void setAll() {
         for (KeyBinding keyBinding : ALL) {
             try {
-                set(keyBinding.keyCode, Keyboard.isKeyDown(keyBinding.keyCode));
+                set(keyBinding.keyCode, keyBinding.keyCode < 256 && Keyboard.isKeyDown(keyBinding.keyCode));
             } catch (IndexOutOfBoundsException var3) {
             }
         }

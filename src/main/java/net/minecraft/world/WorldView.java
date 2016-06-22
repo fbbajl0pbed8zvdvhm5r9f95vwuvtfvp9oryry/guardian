@@ -24,9 +24,6 @@ public interface WorldView {
     @Environment(EnvType.CLIENT)
     Biome getBiome(BlockPos blockPos);
 
-    @Environment(EnvType.CLIENT)
-    boolean isEmpty();
-
     int getDirectSignal(BlockPos blockPos, Direction direction);
 
     @Environment(EnvType.CLIENT)

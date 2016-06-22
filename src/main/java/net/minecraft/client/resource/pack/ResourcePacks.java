@@ -95,7 +95,7 @@ public class ResourcePacks {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.10");
+        map.put("X-Minecraft-Version", "1.10.1");
         return map;
     }
 

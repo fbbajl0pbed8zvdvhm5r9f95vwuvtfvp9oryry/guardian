@@ -60,7 +60,7 @@ public class EntityHealthFix implements DataFix {
                     return nbtCompound;
                 }
 
-                f = nbtCompound.getFloat("Heath");
+                f = nbtCompound.getFloat("Health");
             }
 
             nbtCompound.putFloat("Health", f);

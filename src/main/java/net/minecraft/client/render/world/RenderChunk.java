@@ -23,12 +23,15 @@ import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.VertexBuffer;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.WorldChunk;
 
 @Environment(EnvType.CLIENT)
 public class RenderChunk {
@@ -49,7 +52,7 @@ public class RenderChunk {
     private BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
     private BlockPos.Mutable[] relativeOrigins = new BlockPos.Mutable[6];
     private boolean playerChanged;
-    private WorldView region;
+    private WorldRegion region;
 
     public RenderChunk(World world, WorldRenderer worldRenderer, int i) {
         for (int j = 0; j < this.relativeOrigins.length; j++) {
@@ -134,14 +137,22 @@ public class RenderChunk {
                 }
 
                 if (block.hasBlockEntity()) {
-                    BlockEntity blockEntity = this.region.getBlockEntity(new BlockPos(mutable));
-                    if (blockEntity != null) {
-                        BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
-                        if (blockEntityRenderer != null) {
-                            compiledChunk.addRenderableBlockEntity(blockEntity);
-                            if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
-                                set.add(blockEntity);
-                            }
+                    BlockEntity blockEntity = this.region.getBlockEntity(mutable, WorldChunk.BlockEntityCreationType.CHECK);
+                    if (blockEntity == null) {
+                        CrashReport crashReport = new CrashReport(
+                            "Server forgot to send required information to construct BlockEntity", new RuntimeException("Missing BlockEntity")
+                        );
+                        CrashReportCategory crashReportCategory = crashReport.addCategory("BlockEntity missing instance data");
+                        crashReportCategory.add("BlockState", blockState);
+                        crashReportCategory.add("Block coordinates", CrashReportCategory.formatPosition(mutable));
+                        throw new CrashException(crashReport);
+                    }
+
+                    BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
+                    if (blockEntityRenderer != null) {
+                        compiledChunk.addRenderableBlockEntity(blockEntity);
+                        if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
+                            set.add(blockEntity);
                         }
                     }
                 }
