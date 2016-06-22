@@ -35,12 +35,6 @@ public class FarmlandBlock extends Block {
         return SHAPE;
     }
 
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return FULL_BLOCK_SHAPE;
-    }
-
     @Override
     public boolean isSolidRender(BlockState blockState) {
         return false;

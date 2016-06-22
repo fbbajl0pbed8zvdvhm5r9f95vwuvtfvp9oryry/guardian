@@ -46,7 +46,6 @@ public class WorldRegion implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
     public boolean isEmpty() {
         return this.empty;
     }
@@ -54,9 +53,26 @@ public class WorldRegion implements WorldView {
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
+        return this.getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.IMMEDIATE);
+    }
+
+    @Nullable
+    public BlockEntity getBlockEntity(BlockPos blockPos, WorldChunk.BlockEntityCreationType blockEntityCreationType) {
         int i = (blockPos.getX() >> 4) - this.chunkX;
         int j = (blockPos.getZ() >> 4) - this.chunkZ;
-        return this.chunks[i][j].getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.IMMEDIATE);
+        return this.chunks[i][j].getBlockEntity(blockPos, blockEntityCreationType);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getLightColor(BlockPos blockPos, int i) {
+        int j = this.getBrightness(LightType.SKY, blockPos);
+        int k = this.getBrightness(LightType.BLOCK, blockPos);
+        if (k < i) {
+            k = i;
+        }
+
+        return j << 20 | k << 4;
     }
 
     @Override
@@ -75,16 +91,9 @@ public class WorldRegion implements WorldView {
         return Blocks.AIR.defaultState();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockPos blockPos, int i) {
-        int j = this.getBrightness(LightType.SKY, blockPos);
-        int k = this.getBrightness(LightType.BLOCK, blockPos);
-        if (k < i) {
-            k = i;
-        }
-
-        return j << 20 | k << 4;
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
     }
 
     @Environment(EnvType.CLIENT)
@@ -127,16 +136,6 @@ public class WorldRegion implements WorldView {
         }
     }
 
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
-    }
-
-    @Override
-    public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLight(LightType lightType, BlockPos blockPos) {
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
@@ -146,6 +145,11 @@ public class WorldRegion implements WorldView {
         } else {
             return lightType.defaultValue;
         }
+    }
+
+    @Override
+    public int getDirectSignal(BlockPos blockPos, Direction direction) {
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
     }
 
     @Environment(EnvType.CLIENT)

@@ -214,10 +214,11 @@ public class GameOptions {
     }
 
     public static boolean isPressed(KeyBinding keyBinding) {
-        if (keyBinding.getKeyCode() == 0) {
+        int i = keyBinding.getKeyCode();
+        if (i == 0 || i >= 256) {
             return false;
         } else {
-            return keyBinding.getKeyCode() < 0 ? Mouse.isButtonDown(keyBinding.getKeyCode() + 100) : Keyboard.isKeyDown(keyBinding.getKeyCode());
+            return i < 0 ? Mouse.isButtonDown(i + 100) : Keyboard.isKeyDown(i);
         }
     }
 
@@ -889,7 +890,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:510");
+            printWriter.println("version:511");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);

@@ -113,10 +113,6 @@ public class DragonFight {
     }
 
     public NbtCompound toNbt() {
-        if (this.shouldScanForLegacyFight) {
-            return new NbtCompound();
-        }
-
         NbtCompound nbtCompound = new NbtCompound();
         if (this.dragonId != null) {
             nbtCompound.putUuid("DragonUUID", this.dragonId);
@@ -253,7 +249,7 @@ public class DragonFight {
                     if (blockEntity instanceof EndPortalBlockEntity) {
                         BlockPattern.Match match = this.exitPortalPattern.find(this.world, blockEntity.getPos());
                         if (match != null) {
-                            BlockPos blockPos = match.getBlock(3, 3, 4).getPos();
+                            BlockPos blockPos = match.getBlock(3, 3, 3).getPos();
                             if (this.exitPortalPos == null && blockPos.getX() == 0 && blockPos.getZ() == 0) {
                                 this.exitPortalPos = blockPos;
                             }
@@ -272,7 +268,7 @@ public class DragonFight {
                 .find(this.world, new BlockPos(EndExitPortalFeature.PORTAL_POS.getX(), l, EndExitPortalFeature.PORTAL_POS.getZ()));
             if (match2 != null) {
                 if (this.exitPortalPos == null) {
-                    this.exitPortalPos = match2.getBlock(3, 3, 4).getPos();
+                    this.exitPortalPos = match2.getBlock(3, 3, 3).getPos();
                 }
 
                 return match2;
@@ -408,11 +404,11 @@ public class DragonFight {
                 if (match == null) {
                     LOGGER.debug("Couldn't find a portal, so we made one.");
                     this.placeExitPortal(true);
-                    blockPos = this.exitPortalPos;
                 } else {
                     LOGGER.debug("Found the exit portal & temporarily using it.");
-                    blockPos = match.getBlock(3, 3, 3).getPos();
                 }
+
+                blockPos = this.exitPortalPos;
             }
 
             List<EnderCrystalEntity> list = Lists.newArrayList();

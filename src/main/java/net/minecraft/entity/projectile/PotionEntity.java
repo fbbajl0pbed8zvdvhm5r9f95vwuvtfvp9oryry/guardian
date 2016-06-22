@@ -5,7 +5,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -30,7 +29,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class PotionEntity extends ThrownEntity {
-    private static final DataAttribute<Optional<ItemStack>> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<Optional<ItemStack>> ITEM = SyncedData.registerSerializer(PotionEntity.class, DataSerializers.ITEM_STACK);
     private static final Logger LOGGER = LogManager.getLogger();
 
     public PotionEntity(World world) {

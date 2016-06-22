@@ -25,6 +25,7 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class StructureBlockScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final int[] NAME_FIELD_KEYS = new int[]{203, 205, 14, 211, 199, 207};
     private final StructureBlockEntity structureBlock;
     private BlockMirror initialMirror = BlockMirror.NONE;
     private BlockRotation initialRotation = BlockRotation.NONE;
@@ -424,7 +425,7 @@ public class StructureBlockScreen extends Screen {
 
     @Override
     protected void keyPressed(char c, int i) {
-        if (this.nameField.isVisible() && shouldHandleNameFieldKeyPressed(c)) {
+        if (this.nameField.isVisible() && shouldHandleNameFieldKeyPressed(c, i)) {
             this.nameField.keyPressed(c, i);
         }
 
@@ -501,8 +502,14 @@ public class StructureBlockScreen extends Screen {
         }
     }
 
-    private static boolean shouldHandleNameFieldKeyPressed(char c) {
+    private static boolean shouldHandleNameFieldKeyPressed(char c, int i) {
         boolean bl = true;
+
+        for (int l : NAME_FIELD_KEYS) {
+            if (l == i) {
+                return true;
+            }
+        }
 
         for (char d : SharedConstants.INVALID_STRUCTURE_FILE_CHARS) {
             if (d == c) {

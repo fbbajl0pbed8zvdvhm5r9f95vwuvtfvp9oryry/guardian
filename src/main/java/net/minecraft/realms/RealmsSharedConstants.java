@@ -8,7 +8,7 @@ import net.minecraft.SharedConstants;
 public class RealmsSharedConstants {
     public static int f_91242517 = 210;
     public static int f_24381520 = 20;
-    public static String MC_VERSION = "1.10";
+    public static String MC_VERSION = "1.10.1";
     public static char[] INVALID_FILE_CHARS = SharedConstants.INVALID_FILE_CHARS;
 }
 

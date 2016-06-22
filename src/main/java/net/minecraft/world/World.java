@@ -2703,12 +2703,6 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
     public double getHorizonHeight() {
         return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }

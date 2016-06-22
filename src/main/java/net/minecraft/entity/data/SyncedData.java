@@ -18,8 +18,11 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class SyncedData {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Map<Class<? extends Entity>, Integer> ENTITY_IDS = Maps.newHashMap();
     private final Entity entity;
     private final Map<Integer, SyncedData.Entry<?>> entries = Maps.newHashMap();
@@ -32,17 +35,27 @@ public class SyncedData {
     }
 
     public static <T> DataAttribute<T> registerSerializer(Class<? extends Entity> class_, DataSerializer<T> dataSerializer) {
+        if (LOGGER.isDebugEnabled()) {
+            try {
+                Class<?> class_2 = Class.forName(Thread.currentThread().getStackTrace()[2].getClassName());
+                if (!class_2.equals(class_)) {
+                    LOGGER.debug("defineId called for: {} from {}", class_, class_2, new RuntimeException());
+                }
+            } catch (ClassNotFoundException var5) {
+            }
+        }
+
         int i;
         if (ENTITY_IDS.containsKey(class_)) {
             i = ENTITY_IDS.get(class_) + 1;
         } else {
             int j = 0;
-            Class<?> class_2 = class_;
+            Class<?> class_3 = class_;
 
-            while (class_2 != Entity.class) {
-                class_2 = class_2.getSuperclass();
-                if (ENTITY_IDS.containsKey(class_2)) {
-                    j = ENTITY_IDS.get(class_2) + 1;
+            while (class_3 != Entity.class) {
+                class_3 = class_3.getSuperclass();
+                if (ENTITY_IDS.containsKey(class_3)) {
+                    j = ENTITY_IDS.get(class_3) + 1;
                     break;
                 }
             }
