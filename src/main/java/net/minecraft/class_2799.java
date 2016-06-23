@@ -13,10 +13,12 @@ import net.minecraft.util.JsonHelper;
 
 public class class_2799 extends class_2795 {
     private final class_2789 field_13223;
+    private final int field_14891;
 
-    public class_2799(class_2816[] lvt1, class_2789 lvt2) {
+    public class_2799(class_2816[] lvt1, class_2789 lvt2, int i) {
         super(lvt1);
         this.field_13223 = lvt2;
+        this.field_14891 = i;
     }
 
     @Override
@@ -30,6 +32,9 @@ public class class_2799 extends class_2795 {
 
             float f = i * this.field_13223.method_12018(random);
             itemStack.count = itemStack.count + Math.round(f);
+            if (this.field_14891 != 0 && itemStack.count > this.field_14891) {
+                itemStack.count = this.field_14891;
+            }
         }
 
         return itemStack;
@@ -42,10 +47,14 @@ public class class_2799 extends class_2795 {
 
         public void method_12040(JsonObject jsonObject, class_2799 lvt2, JsonSerializationContext jsonSerializationContext) {
             jsonObject.add("count", jsonSerializationContext.serialize(lvt2.field_13223));
+            if (lvt2.field_14891 > 0) {
+                jsonObject.add("limit", jsonSerializationContext.serialize(lvt2.field_14891));
+            }
         }
 
         public class_2799 method_12041(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, class_2816[] lvt3) {
-            return new class_2799(lvt3, JsonHelper.deserialize(jsonObject, "count", jsonDeserializationContext, class_2789.class));
+            int i = JsonHelper.getInt(jsonObject, "limit", 0);
+            return new class_2799(lvt3, JsonHelper.deserialize(jsonObject, "count", jsonDeserializationContext, class_2789.class), i);
         }
     }
 }

@@ -8,8 +8,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.SERVER)
 public class DataStreamHelper {
-    private ByteArrayOutputStream byteArrayOutputStream;
-    private DataOutputStream dataOutputStream;
+    private final ByteArrayOutputStream byteArrayOutputStream;
+    private final DataOutputStream dataOutputStream;
 
     public DataStreamHelper(int i) {
         this.byteArrayOutputStream = new ByteArrayOutputStream(i);

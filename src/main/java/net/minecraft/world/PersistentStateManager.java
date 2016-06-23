@@ -16,10 +16,10 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtShort;
 
 public class PersistentStateManager {
-    private SaveHandler saveHandler;
+    private final SaveHandler saveHandler;
     protected Map<String, PersistentState> stateMap = Maps.newHashMap();
-    private List<PersistentState> states = Lists.newArrayList();
-    private Map<String, Short> idCounts = Maps.newHashMap();
+    private final List<PersistentState> states = Lists.newArrayList();
+    private final Map<String, Short> idCounts = Maps.newHashMap();
 
     public PersistentStateManager(SaveHandler saveHandler) {
         this.saveHandler = saveHandler;
@@ -40,7 +40,7 @@ public class PersistentStateManager {
                     try {
                         persistentState = clazz.getConstructor(String.class).newInstance(name);
                     } catch (Exception exception) {
-                        throw new RuntimeException("Failed to instantiate " + clazz.toString(), exception);
+                        throw new RuntimeException("Failed to instantiate " + clazz, exception);
                     }
 
                     FileInputStream fileInputStream = new FileInputStream(file);

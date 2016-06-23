@@ -82,10 +82,10 @@ public class InGameHud extends DrawableHelper {
     private int titleFadeInTicks;
     private int titleRemainTicks;
     private int titleFadeOutTicks;
-    private int renderHealthValue = 0;
-    private int lastHealthValue = 0;
-    private long lastHealthCheckTime = 0L;
-    private long heartJumpEndTick = 0L;
+    private int renderHealthValue;
+    private int lastHealthValue;
+    private long lastHealthCheckTime;
+    private long heartJumpEndTick;
 
     public InGameHud(MinecraftClient minecraftClient) {
         this.client = minecraftClient;
@@ -310,7 +310,6 @@ public class InGameHud extends DrawableHelper {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
         GlStateManager.enableAlphaTest();
-        String string = this.client.getVersionType();
     }
 
     private void method_12164(float f, Window window) {
@@ -377,7 +376,6 @@ public class InGameHud extends DrawableHelper {
                     int k = window.getWidth();
                     int l = 1;
                     int m = statusEffect.getIconLevel();
-                    float f = 1.0F;
                     if (statusEffect.method_2448()) {
                         i++;
                         k -= 25 * i;
@@ -388,6 +386,7 @@ public class InGameHud extends DrawableHelper {
                     }
 
                     GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                    float f = 1.0F;
                     if (statusEffectInstance.isAmbient()) {
                         this.drawTexture(k, l, 165, 166, 24, 24);
                     } else {
@@ -483,9 +482,9 @@ public class InGameHud extends DrawableHelper {
         this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
         float f = this.client.player.getMountJumpStrength();
         int i = 182;
-        int j = (int)(f * (i + 1));
+        int j = (int)(f * 183.0F);
         int k = window.getHeight() - 32 + 3;
-        this.drawTexture(x, k, 0, 84, i, 5);
+        this.drawTexture(x, k, 0, 84, 182, 5);
         if (j > 0) {
             this.drawTexture(x, k, 0, 89, j, 5);
         }
@@ -499,9 +498,9 @@ public class InGameHud extends DrawableHelper {
         int i = this.client.player.getNextLevelExperience();
         if (i > 0) {
             int j = 182;
-            int k = (int)(this.client.player.experienceProgress * (j + 1));
+            int k = (int)(this.client.player.experienceProgress * 183.0F);
             int l = window.getHeight() - 32 + 3;
-            this.drawTexture(x, l, 0, 64, j, 5);
+            this.drawTexture(x, l, 0, 64, 182, 5);
             if (k > 0) {
                 this.drawTexture(x, l, 0, 69, k, 5);
             }
@@ -510,16 +509,14 @@ public class InGameHud extends DrawableHelper {
         this.client.profiler.pop();
         if (this.client.player.experienceLevel > 0) {
             this.client.profiler.push("expLevel");
-            int m = 8453920;
             String string = "" + this.client.player.experienceLevel;
-            int n = (window.getWidth() - this.getFontRenderer().getStringWidth(string)) / 2;
-            int o = window.getHeight() - 31 - 4;
-            int p = 0;
-            this.getFontRenderer().draw(string, n + 1, o, 0);
-            this.getFontRenderer().draw(string, n - 1, o, 0);
-            this.getFontRenderer().draw(string, n, o + 1, 0);
-            this.getFontRenderer().draw(string, n, o - 1, 0);
-            this.getFontRenderer().draw(string, n, o, m);
+            int m = (window.getWidth() - this.getFontRenderer().getStringWidth(string)) / 2;
+            int n = window.getHeight() - 31 - 4;
+            this.getFontRenderer().draw(string, m + 1, n, 0);
+            this.getFontRenderer().draw(string, m - 1, n, 0);
+            this.getFontRenderer().draw(string, m, n + 1, 0);
+            this.getFontRenderer().draw(string, m, n - 1, 0);
+            this.getFontRenderer().draw(string, m, n, 8453920);
             this.client.profiler.pop();
         }
     }
@@ -563,7 +560,7 @@ public class InGameHud extends DrawableHelper {
 
     public void renderDemoTime(Window window) {
         this.client.profiler.push("demo");
-        String string = "";
+        String string;
         if (this.client.world.getLastUpdateTime() >= 120500L) {
             string = I18n.translate("demo.demoExpired");
         } else {
@@ -600,7 +597,7 @@ public class InGameHud extends DrawableHelper {
         int j = collection.size() * this.getFontRenderer().fontHeight;
         int k = window.getHeight() / 2 + j / 3;
         int l = 3;
-        int m = window.getWidth() - i - l;
+        int m = window.getWidth() - i - 3;
         int n = 0;
 
         for (ScoreboardPlayerScore scoreboardPlayerScore2 : collection) {
@@ -610,7 +607,7 @@ public class InGameHud extends DrawableHelper {
             String string3 = Formatting.RED + "" + scoreboardPlayerScore2.getScore();
             int o = m;
             int p = k - n * this.getFontRenderer().fontHeight;
-            int q = window.getWidth() - l + 2;
+            int q = window.getWidth() - 3 + 2;
             fill(o - 2, p, q, p + this.getFontRenderer().fontHeight, 1342177280);
             this.getFontRenderer().draw(string2, o, p, 553648127);
             this.getFontRenderer().draw(string3, q - this.getFontRenderer().getStringWidth(string3), p, 553648127);
@@ -646,103 +643,101 @@ public class InGameHud extends DrawableHelper {
             this.renderHealthValue = i;
             int j = this.lastHealthValue;
             this.random.setSeed(this.ticks * 312871);
-            boolean bl2 = false;
             HungerManager hungerManager = playerEntity.getHungerManager();
             int k = hungerManager.getFoodLevel();
-            int l = hungerManager.getPrevFoodLevel();
             EntityAttributeInstance entityAttributeInstance = playerEntity.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH);
-            int m = window.getWidth() / 2 - 91;
-            int n = window.getWidth() / 2 + 91;
-            int o = window.getHeight() - 39;
+            int l = window.getWidth() / 2 - 91;
+            int m = window.getWidth() / 2 + 91;
+            int n = window.getHeight() - 39;
             float f = (float)entityAttributeInstance.getValue();
-            int p = MathHelper.ceil(playerEntity.getAbsorption());
-            int q = MathHelper.ceil((f + p) / 2.0F / 10.0F);
-            int r = Math.max(10 - (q - 2), 3);
-            int s = o - (q - 1) * r - 10;
-            int t = o - 10;
-            int u = p;
-            int v = playerEntity.getArmorProtectionValue();
-            int w = -1;
+            int o = MathHelper.ceil(playerEntity.getAbsorption());
+            int p = MathHelper.ceil((f + o) / 2.0F / 10.0F);
+            int q = Math.max(10 - (p - 2), 3);
+            int r = n - (p - 1) * q - 10;
+            int s = n - 10;
+            int t = o;
+            int u = playerEntity.getArmorProtectionValue();
+            int v = -1;
             if (playerEntity.hasStatusEffect(StatusEffects.REGENERATION)) {
-                w = this.ticks % MathHelper.ceil(f + 5.0F);
+                v = this.ticks % MathHelper.ceil(f + 5.0F);
             }
 
             this.client.profiler.push("armor");
 
-            for (int x = 0; x < 10; x++) {
-                if (v > 0) {
-                    int y = m + x * 8;
-                    if (x * 2 + 1 < v) {
-                        this.drawTexture(y, s, 34, 9, 9, 9);
+            for (int w = 0; w < 10; w++) {
+                if (u > 0) {
+                    int x = l + w * 8;
+                    if (w * 2 + 1 < u) {
+                        this.drawTexture(x, r, 34, 9, 9, 9);
                     }
 
-                    if (x * 2 + 1 == v) {
-                        this.drawTexture(y, s, 25, 9, 9, 9);
+                    if (w * 2 + 1 == u) {
+                        this.drawTexture(x, r, 25, 9, 9, 9);
                     }
 
-                    if (x * 2 + 1 > v) {
-                        this.drawTexture(y, s, 16, 9, 9, 9);
+                    if (w * 2 + 1 > u) {
+                        this.drawTexture(x, r, 16, 9, 9, 9);
                     }
                 }
             }
 
             this.client.profiler.swap("health");
 
-            for (int z = MathHelper.ceil((f + p) / 2.0F) - 1; z >= 0; z--) {
-                int ab = 16;
+            for (int y = MathHelper.ceil((f + o) / 2.0F) - 1; y >= 0; y--) {
+                int z = 16;
                 if (playerEntity.hasStatusEffect(StatusEffects.POISON)) {
-                    ab += 36;
+                    z += 36;
                 } else if (playerEntity.hasStatusEffect(StatusEffects.WITHER)) {
-                    ab += 72;
+                    z += 72;
                 }
 
-                int bb = 0;
+                int ab = 0;
                 if (bl) {
-                    bb = 1;
+                    ab = 1;
                 }
 
-                int cb = MathHelper.ceil((z + 1) / 10.0F) - 1;
-                int db = m + z % 10 * 8;
-                int eb = o - cb * r;
+                int bb = MathHelper.ceil((y + 1) / 10.0F) - 1;
+                int cb = l + y % 10 * 8;
+                int db = n - bb * q;
                 if (i <= 4) {
-                    eb += this.random.nextInt(2);
+                    db += this.random.nextInt(2);
                 }
 
-                if (u <= 0 && z == w) {
-                    eb -= 2;
+                if (t <= 0 && y == v) {
+                    db -= 2;
                 }
 
-                int fb = 0;
+                int eb = 0;
                 if (playerEntity.world.getLevelProperties().isHardcore()) {
-                    fb = 5;
+                    eb = 5;
                 }
 
-                this.drawTexture(db, eb, 16 + bb * 9, 9 * fb, 9, 9);
+                this.drawTexture(cb, db, 16 + ab * 9, 9 * eb, 9, 9);
                 if (bl) {
-                    if (z * 2 + 1 < j) {
-                        this.drawTexture(db, eb, ab + 54, 9 * fb, 9, 9);
+                    if (y * 2 + 1 < j) {
+                        this.drawTexture(cb, db, z + 54, 9 * eb, 9, 9);
                     }
 
-                    if (z * 2 + 1 == j) {
-                        this.drawTexture(db, eb, ab + 63, 9 * fb, 9, 9);
+                    if (y * 2 + 1 == j) {
+                        this.drawTexture(cb, db, z + 63, 9 * eb, 9, 9);
                     }
                 }
 
-                if (u > 0) {
-                    if (u == p && p % 2 == 1) {
-                        this.drawTexture(db, eb, ab + 153, 9 * fb, 9, 9);
-                        u--;
+                if (t > 0) {
+                    if (t == o && o % 2 == 1) {
+                        this.drawTexture(cb, db, z + 153, 9 * eb, 9, 9);
+                        t--;
                     } else {
-                        this.drawTexture(db, eb, ab + 144, 9 * fb, 9, 9);
-                        u -= 2;
+                        this.drawTexture(cb, db, z + 144, 9 * eb, 9, 9);
+                        t -= 2;
                     }
                 } else {
-                    if (z * 2 + 1 < i) {
-                        this.drawTexture(db, eb, ab + 36, 9 * fb, 9, 9);
+                    if (y * 2 + 1 < i) {
+                        this.drawTexture(cb, db, z + 36, 9 * eb, 9, 9);
                     }
 
-                    if (z * 2 + 1 == i) {
-                        this.drawTexture(db, eb, ab + 45, 9 * fb, 9, 9);
+                    if (y * 2 + 1 == i) {
+                        this.drawTexture(cb, db, z + 45, 9 * eb, 9, 9);
                     }
                 }
             }
@@ -751,56 +746,42 @@ public class InGameHud extends DrawableHelper {
             if (entity == null) {
                 this.client.profiler.swap("food");
 
-                for (int gb = 0; gb < 10; gb++) {
-                    int hb = o;
-                    int ib = 16;
-                    int jb = 0;
+                for (int fb = 0; fb < 10; fb++) {
+                    int gb = n;
+                    int hb = 16;
+                    int ib = 0;
                     if (playerEntity.hasStatusEffect(StatusEffects.HUNGER)) {
-                        ib += 36;
-                        jb = 13;
+                        hb += 36;
+                        ib = 13;
                     }
 
                     if (playerEntity.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (k * 3 + 1) == 0) {
-                        hb += this.random.nextInt(3) - 1;
+                        gb += this.random.nextInt(3) - 1;
                     }
 
-                    if (bl2) {
-                        jb = 1;
+                    int jb = m - fb * 8 - 9;
+                    this.drawTexture(jb, gb, 16 + ib * 9, 27, 9, 9);
+                    if (fb * 2 + 1 < k) {
+                        this.drawTexture(jb, gb, hb + 36, 27, 9, 9);
                     }
 
-                    int kb = n - gb * 8 - 9;
-                    this.drawTexture(kb, hb, 16 + jb * 9, 27, 9, 9);
-                    if (bl2) {
-                        if (gb * 2 + 1 < l) {
-                            this.drawTexture(kb, hb, ib + 54, 27, 9, 9);
-                        }
-
-                        if (gb * 2 + 1 == l) {
-                            this.drawTexture(kb, hb, ib + 63, 27, 9, 9);
-                        }
-                    }
-
-                    if (gb * 2 + 1 < k) {
-                        this.drawTexture(kb, hb, ib + 36, 27, 9, 9);
-                    }
-
-                    if (gb * 2 + 1 == k) {
-                        this.drawTexture(kb, hb, ib + 45, 27, 9, 9);
+                    if (fb * 2 + 1 == k) {
+                        this.drawTexture(jb, gb, hb + 45, 27, 9, 9);
                     }
                 }
             }
 
             this.client.profiler.swap("air");
             if (playerEntity.isSubmergedIn(Material.WATER)) {
-                int lb = this.client.player.getAir();
-                int mb = MathHelper.ceil((lb - 2) * 10.0 / 300.0);
-                int nb = MathHelper.ceil(lb * 10.0 / 300.0) - mb;
+                int kb = this.client.player.getAir();
+                int lb = MathHelper.ceil((kb - 2) * 10.0 / 300.0);
+                int mb = MathHelper.ceil(kb * 10.0 / 300.0) - lb;
 
-                for (int ob = 0; ob < mb + nb; ob++) {
-                    if (ob < mb) {
-                        this.drawTexture(n - ob * 8 - 9, t, 16, 18, 9, 9);
+                for (int nb = 0; nb < lb + mb; nb++) {
+                    if (nb < lb) {
+                        this.drawTexture(m - nb * 8 - 9, s, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(n - ob * 8 - 9, t, 25, 18, 9, 9);
+                        this.drawTexture(m - nb * 8 - 9, s, 25, 18, 9, 9);
                     }
                 }
             }
@@ -836,18 +817,14 @@ public class InGameHud extends DrawableHelper {
                     for (int p = 0; p < o; p++) {
                         int q = 52;
                         int r = 0;
-                        if (bl) {
-                            r = 1;
-                        }
-
                         int s = l - p * 8 - 9;
-                        this.drawTexture(s, m, q + r * 9, 9, 9, 9);
+                        this.drawTexture(s, m, 52 + r * 9, 9, 9, 9);
                         if (p * 2 + 1 + n < i) {
-                            this.drawTexture(s, m, q + 36, 9, 9, 9);
+                            this.drawTexture(s, m, 88, 9, 9, 9);
                         }
 
                         if (p * 2 + 1 + n == i) {
-                            this.drawTexture(s, m, q + 45, 9, 9, 9);
+                            this.drawTexture(s, m, 97, 9, 9, 9);
                         }
                     }
 

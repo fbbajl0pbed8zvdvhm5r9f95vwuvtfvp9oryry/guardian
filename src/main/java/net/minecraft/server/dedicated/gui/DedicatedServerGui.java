@@ -34,7 +34,7 @@ import org.apache.logging.log4j.Logger;
 public class DedicatedServerGui extends JComponent {
     private static final Font FONT_MONOSPACE = new Font("Monospaced", 0, 12);
     private static final Logger LOGGER = LogManager.getLogger();
-    private MinecraftDedicatedServer server;
+    private final MinecraftDedicatedServer server;
 
     public static void create(final MinecraftDedicatedServer server) {
         try {

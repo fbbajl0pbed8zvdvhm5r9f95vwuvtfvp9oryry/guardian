@@ -68,7 +68,7 @@ public class ServerConfigHandler {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile profile, Exception exception) {
-                        ServerConfigHandler.LOGGER.warn("Could not lookup user whitelist entry for " + profile.getName(), exception);
+                        ServerConfigHandler.LOGGER.warn("Could not lookup user whitelist entry for {}", profile.getName(), exception);
                     }
                 };
                 lookupProfile(minecraftServer, Lists.newArrayList(string), profileLookupCallback);
@@ -106,7 +106,7 @@ public class ServerConfigHandler {
                 try {
                     bannedPlayerList.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + bannedPlayerList.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", bannedPlayerList.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -119,7 +119,7 @@ public class ServerConfigHandler {
                         server.getUserCache().add(profile);
                         String[] strings = map.get(profile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
-                            ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for " + profile.getName());
+                            ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", new Object[]{profile.getName()});
                             throw new ServerConfigHandler.ServerConfigException("Profile not in the conversionlist");
                         }
 
@@ -132,7 +132,7 @@ public class ServerConfigHandler {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile profile, Exception exception) {
-                        ServerConfigHandler.LOGGER.warn("Could not lookup user banlist entry for " + profile.getName(), exception);
+                        ServerConfigHandler.LOGGER.warn("Could not lookup user banlist entry for {}", profile.getName(), exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
                             throw new ServerConfigHandler.ServerConfigException(
                                 "Could not request user " + profile.getName() + " from backend systems", exception
@@ -164,7 +164,7 @@ public class ServerConfigHandler {
                 try {
                     bannedIpList.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + bannedIpList.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", bannedIpList.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -201,7 +201,7 @@ public class ServerConfigHandler {
                 try {
                     operatorList.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + operatorList.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", operatorList.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -216,7 +216,7 @@ public class ServerConfigHandler {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile profile, Exception exception) {
-                        ServerConfigHandler.LOGGER.warn("Could not lookup oplist entry for " + profile.getName(), exception);
+                        ServerConfigHandler.LOGGER.warn("Could not lookup oplist entry for {}", profile.getName(), exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
                             throw new ServerConfigHandler.ServerConfigException(
                                 "Could not request user " + profile.getName() + " from backend systems", exception
@@ -248,7 +248,7 @@ public class ServerConfigHandler {
                 try {
                     whitelist.load();
                 } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file " + whitelist.getFile().getName(), fileNotFoundException);
+                    LOGGER.warn("Could not load existing file {}", whitelist.getFile().getName(), fileNotFoundException);
                 }
             }
 
@@ -263,7 +263,7 @@ public class ServerConfigHandler {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile profile, Exception exception) {
-                        ServerConfigHandler.LOGGER.warn("Could not lookup user whitelist entry for " + profile.getName(), exception);
+                        ServerConfigHandler.LOGGER.warn("Could not lookup user whitelist entry for {}", profile.getName(), exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
                             throw new ServerConfigHandler.ServerConfigException(
                                 "Could not request user " + profile.getName() + " from backend systems", exception
@@ -322,7 +322,7 @@ public class ServerConfigHandler {
 
                     @Override
                     public void onProfileLookupFailed(GameProfile profile, Exception exception) {
-                        ServerConfigHandler.LOGGER.warn("Could not lookup user uuid for " + profile.getName(), exception);
+                        ServerConfigHandler.LOGGER.warn("Could not lookup user uuid for {}", profile.getName(), exception);
                         if (exception instanceof ProfileNotFoundException) {
                             String string = this.getPlayerFileName(profile);
                             this.convertPlayerFile(file3, string, string);
@@ -345,9 +345,9 @@ public class ServerConfigHandler {
                     private String getPlayerFileName(GameProfile profile) {
                         String string = null;
 
-                        for (int i = 0; i < strings.length; i++) {
-                            if (strings[i] != null && strings[i].equalsIgnoreCase(profile.getName())) {
-                                string = strings[i];
+                        for (String string2 : strings) {
+                            if (string2 != null && string2.equalsIgnoreCase(profile.getName())) {
+                                string = string2;
                                 break;
                             }
                         }
@@ -418,19 +418,19 @@ public class ServerConfigHandler {
         LOGGER.warn("**** FAILED TO START THE SERVER AFTER ACCOUNT CONVERSION!");
         LOGGER.warn("** please remove the following files and restart the server:");
         if (bl) {
-            LOGGER.warn("* " + BANNED_PLAYERS_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{BANNED_PLAYERS_FILE.getName()});
         }
 
         if (bl2) {
-            LOGGER.warn("* " + BANNED_IPS_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{BANNED_IPS_FILE.getName()});
         }
 
         if (bl3) {
-            LOGGER.warn("* " + OPERATORS_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{OPERATORS_FILE.getName()});
         }
 
         if (bl4) {
-            LOGGER.warn("* " + WHITE_LIST_FILE.getName());
+            LOGGER.warn("* {}", new Object[]{WHITE_LIST_FILE.getName()});
         }
 
         return false;

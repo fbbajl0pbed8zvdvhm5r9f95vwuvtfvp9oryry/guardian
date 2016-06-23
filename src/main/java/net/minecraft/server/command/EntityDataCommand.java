@@ -40,7 +40,7 @@ public class EntityDataCommand extends AbstractCommand {
         }
 
         NbtCompound nbtCompound = getEntityNbt(entity);
-        NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
+        NbtCompound nbtCompound2 = nbtCompound.copy();
 
         NbtCompound nbtCompound3;
         try {

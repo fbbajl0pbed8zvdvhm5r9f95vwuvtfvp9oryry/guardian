@@ -12,6 +12,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.particle.ParticleType;
+import net.minecraft.datafixer.DataFixerUpper;
+import net.minecraft.datafixer.schema.ItemListSchema;
+import net.minecraft.datafixer.schema.ItemSchema;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityGroup;
@@ -57,6 +60,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.level.storage.LevelDataType;
 
 public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryListener, class_2971 {
     private static final Predicate<Entity> EATING_GRASS_ENTITY_PREDICATE = new Predicate<Entity>() {
@@ -104,7 +108,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     protected float jumpStrength;
     private boolean jumping;
     private boolean field_14635;
-    private int field_14636 = 0;
+    private int field_14636;
     private float eatingGrassAnimationProgress;
     private float lastEatingGrassAnimationProgress;
     private float angryAnimationProgress;
@@ -113,8 +117,9 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     private float lastEatingAnimationProgress;
     private int soundTicks;
     private String field_6895;
-    private String[] field_6896 = new String[3];
-    private boolean field_11974 = false;
+    private final String[] field_6896 = new String[3];
+    @Environment(EnvType.CLIENT)
+    private boolean field_11974;
 
     public HorseBaseEntity(World world) {
         super(world);
@@ -885,7 +890,8 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
 
         this.lastAngryAnimationProgress = this.angryAnimationProgress;
         if (this.isAngry()) {
-            this.lastEatingGrassAnimationProgress = this.eatingGrassAnimationProgress = 0.0F;
+            this.eatingGrassAnimationProgress = 0.0F;
+            this.lastEatingGrassAnimationProgress = this.eatingGrassAnimationProgress;
             this.angryAnimationProgress = this.angryAnimationProgress + ((1.0F - this.angryAnimationProgress) * 0.4F + 0.05F);
             if (this.angryAnimationProgress > 1.0F) {
                 this.angryAnimationProgress = 1.0F;
@@ -986,10 +992,12 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     public void travel(float f, float g) {
         if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
             LivingEntity livingEntity = (LivingEntity)this.getPrimaryPassenger();
-            this.prevYaw = this.yaw = livingEntity.yaw;
+            this.yaw = livingEntity.yaw;
+            this.prevYaw = this.yaw;
             this.pitch = livingEntity.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
-            this.headYaw = this.bodyYaw = this.yaw;
+            this.bodyYaw = this.yaw;
+            this.headYaw = this.bodyYaw;
             f = livingEntity.sidewaysSpeed * 0.5F;
             g = livingEntity.forwardSpeed;
             if (g <= 0.0F) {
@@ -1052,6 +1060,12 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         }
     }
 
+    public static void registerDataFixes(DataFixerUpper dataFixer) {
+        MobEntity.method_13496(dataFixer, "EntityHorse");
+        dataFixer.addSchema(LevelDataType.ENTITY, new ItemListSchema("EntityHorse", "Items"));
+        dataFixer.addSchema(LevelDataType.ENTITY, new ItemSchema("EntityHorse", "ArmorItem", "SaddleItem"));
+    }
+
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
@@ -1107,7 +1121,7 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         this.setTame(nbt.getBoolean("Tame"));
         this.method_13133(nbt.getBoolean("SkeletonTrap"));
         this.field_14636 = nbt.getInt("SkeletonTrapTime");
-        String string = "";
+        String string;
         if (nbt.contains("OwnerUUID", 8)) {
             string = nbt.getString("OwnerUUID");
         } else {
@@ -1230,8 +1244,8 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     @Override
     public EntityData initialize(LocalDifficulty difficulty, @Nullable EntityData data) {
         data = super.initialize(difficulty, data);
-        HorseType horseType = HorseType.HORSE;
         int i = 0;
+        HorseType horseType;
         if (data instanceof HorseBaseEntity.Data) {
             horseType = ((HorseBaseEntity.Data)data).field_14637;
             i = ((HorseBaseEntity.Data)data).field_6909 & 0xFF | this.random.nextInt(5) << 8;
@@ -1282,6 +1296,11 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
         return entity instanceof LivingEntity;
     }
 
+    @Override
+    public boolean method_13089() {
+        return this.isSaddled();
+    }
+
     @Environment(EnvType.CLIENT)
     public float method_6289(float f) {
         return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * f;
@@ -1317,11 +1336,6 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
     }
 
     @Override
-    public boolean method_13089() {
-        return this.isSaddled();
-    }
-
-    @Override
     public void method_13090(int i) {
         this.jumping = true;
         this.updateAnger();
@@ -1329,26 +1343,6 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
 
     @Override
     public void method_13091() {
-    }
-
-    @Override
-    public void updatePassengerPosition(Entity passenger) {
-        super.updatePassengerPosition(passenger);
-        if (passenger instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)passenger;
-            this.bodyYaw = mobEntity.bodyYaw;
-        }
-
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float f = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
-            float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
-            float h = 0.7F * this.lastAngryAnimationProgress;
-            float i = 0.15F * this.lastAngryAnimationProgress;
-            passenger.updatePosition(this.x + h * f, this.y + this.getMountedHeightOffset() + passenger.getHeightOffset() + i, this.z - h * g);
-            if (passenger instanceof LivingEntity) {
-                ((LivingEntity)passenger).bodyYaw = this.bodyYaw;
-            }
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1381,6 +1375,26 @@ public class HorseBaseEntity extends AnimalEntity implements SimpleInventoryList
             this.spawnPlayerReactionParticles(false);
         } else {
             super.handleStatus(status);
+        }
+    }
+
+    @Override
+    public void updatePassengerPosition(Entity passenger) {
+        super.updatePassengerPosition(passenger);
+        if (passenger instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)passenger;
+            this.bodyYaw = mobEntity.bodyYaw;
+        }
+
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float f = MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0));
+            float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
+            float h = 0.7F * this.lastAngryAnimationProgress;
+            float i = 0.15F * this.lastAngryAnimationProgress;
+            passenger.updatePosition(this.x + h * f, this.y + this.getMountedHeightOffset() + passenger.getHeightOffset() + i, this.z - h * g);
+            if (passenger instanceof LivingEntity) {
+                ((LivingEntity)passenger).bodyYaw = this.bodyYaw;
+            }
         }
     }
 

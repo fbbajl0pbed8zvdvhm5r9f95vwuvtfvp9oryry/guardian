@@ -45,11 +45,7 @@ public class GlProgramManager {
         int i = GLX.gl20GetProgrami(program.getProgramRef(), GLX.linkStatus);
         if (i == 0) {
             LOGGER.warn(
-                "Error encountered when linking program containing VS "
-                    + program.getVsh().getName()
-                    + " and FS "
-                    + program.getFsh().getName()
-                    + ". Log output:"
+                "Error encountered when linking program containing VS {} and FS {}. Log output:", program.getVsh().getName(), program.getFsh().getName()
             );
             LOGGER.warn(GLX.gl20GetProgramInfoLog(program.getProgramRef(), 32768));
         }

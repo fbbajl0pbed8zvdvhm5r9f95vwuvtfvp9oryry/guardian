@@ -9,8 +9,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.StringIdentifiable;
 
 public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends AbstractProperty<T> {
@@ -36,7 +34,6 @@ public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Abstra
         return this.values;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Optional<T> method_11749(String string) {
         return Optional.fromNullable(this.byName.get(string));

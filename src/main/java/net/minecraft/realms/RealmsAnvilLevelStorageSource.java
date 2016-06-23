@@ -11,7 +11,7 @@ import net.minecraft.world.level.storage.LevelSummary;
 
 @Environment(EnvType.CLIENT)
 public class RealmsAnvilLevelStorageSource {
-    private LevelStorageAccess levelStorageSource;
+    private final LevelStorageAccess levelStorageSource;
 
     public RealmsAnvilLevelStorageSource(LevelStorageAccess levelStorageAccess) {
         this.levelStorageSource = levelStorageAccess;

@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.datafixer.DataFixerUpper;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
@@ -36,6 +37,10 @@ public class FireballEntity extends ExplosiveProjectileEntity {
             this.world.createExplosion(null, this.x, this.y, this.z, this.explosionPower, bl, bl);
             this.remove();
         }
+    }
+
+    public static void registerDataFixes(DataFixerUpper dataFixer) {
+        ExplosiveProjectileEntity.registerDataFixes(dataFixer, "Fireball");
     }
 
     @Override

@@ -24,9 +24,6 @@ public interface BlockView {
     @Environment(EnvType.CLIENT)
     Biome getBiome(BlockPos pos);
 
-    @Environment(EnvType.CLIENT)
-    boolean isEmpty();
-
     int getStrongRedstonePower(BlockPos pos, Direction direction);
 
     @Environment(EnvType.CLIENT)

@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.class_3039;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -85,7 +86,7 @@ public class FollowTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                             if (itemStack != null && itemStack.getItem() == Items.SKULL) {
                                 int i = itemStack.getDamage();
                                 boolean bl = FollowTargetGoal.this.mob instanceof SkeletonEntity
-                                    && ((SkeletonEntity)FollowTargetGoal.this.mob).getType() == 0
+                                    && ((SkeletonEntity)FollowTargetGoal.this.mob).method_13539() == class_3039.NORMAL
                                     && i == 0;
                                 boolean bl2 = FollowTargetGoal.this.mob instanceof ZombieEntity && i == 2;
                                 boolean bl3 = FollowTargetGoal.this.mob instanceof CreeperEntity && i == 4;

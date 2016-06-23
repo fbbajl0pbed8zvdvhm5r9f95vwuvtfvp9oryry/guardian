@@ -130,11 +130,7 @@ public class CommandBlock extends BlockWithEntity {
         float h
     ) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof CommandBlockBlockEntity) {
-            if (!playerEntity.abilities.creativeMode) {
-                return false;
-            }
-
+        if (blockEntity instanceof CommandBlockBlockEntity && playerEntity.method_13567()) {
             playerEntity.method_13260((CommandBlockBlockEntity)blockEntity);
             return true;
         } else {

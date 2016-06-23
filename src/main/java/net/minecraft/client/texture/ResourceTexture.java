@@ -39,7 +39,7 @@ public class ResourceTexture extends AbstractTexture {
                         bl2 = textureResourceMetadata.method_5981();
                     }
                 } catch (RuntimeException runtimeException) {
-                    LOGGER.warn("Failed reading metadata of: " + this.field_6555, runtimeException);
+                    LOGGER.warn("Failed reading metadata of: {}", this.field_6555, runtimeException);
                 }
             }
 

@@ -47,7 +47,7 @@ public class DragonEggBlock extends Block {
     private void scheduledTick(World world, BlockPos pos) {
         if (FallingBlock.canFallThough(world.getBlockState(pos.down())) && pos.getY() >= 0) {
             int i = 32;
-            if (!FallingBlock.instantFall && world.isRegionLoaded(pos.add(-i, -i, -i), pos.add(i, i, i))) {
+            if (!FallingBlock.instantFall && world.isRegionLoaded(pos.add(-32, -32, -32), pos.add(32, 32, 32))) {
                 world.spawnEntity(new FallingBlockEntity(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, this.getDefaultState()));
             } else {
                 world.setAir(pos);

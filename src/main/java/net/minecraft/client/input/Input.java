@@ -2,6 +2,7 @@ package net.minecraft.client.input;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.Vec2f;
 
 @Environment(EnvType.CLIENT)
 public class Input {
@@ -15,6 +16,10 @@ public class Input {
     public boolean sneaking;
 
     public void tick() {
+    }
+
+    public Vec2f method_13424() {
+        return new Vec2f(this.movementSideways, this.movementForward);
     }
 }
 

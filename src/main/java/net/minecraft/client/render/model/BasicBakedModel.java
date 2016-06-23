@@ -89,8 +89,8 @@ public class BasicBakedModel implements BakedModel {
         private final class_2876 field_13677;
         private final boolean ambientOcclusion;
         private Sprite sprite;
-        private boolean depth;
-        private ModelTransformation transformation;
+        private final boolean depth;
+        private final ModelTransformation transformation;
 
         public Builder(BlockModel blockModel, class_2876 lvt2) {
             this(blockModel.hasAmbientOcclusion(), blockModel.hasDepth(), blockModel.getTransformation(), lvt2);

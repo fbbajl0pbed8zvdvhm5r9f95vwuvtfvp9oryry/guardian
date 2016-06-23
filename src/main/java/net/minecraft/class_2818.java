@@ -40,11 +40,8 @@ public class class_2818 {
             return true;
         }
 
-        int i = 0;
-
-        for (int j = lvt0.length; i < j; i++) {
-            class_2816 lvt5 = lvt0[i];
-            if (!lvt5.method_12074(random, lvt2)) {
+        for (class_2816 lvt6 : lvt0) {
+            if (!lvt6.method_12074(random, lvt2)) {
                 return false;
             }
         }

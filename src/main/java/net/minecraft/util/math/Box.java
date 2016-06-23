@@ -31,6 +31,11 @@ public class Box {
         this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }
 
+    @Environment(EnvType.CLIENT)
+    public Box(Vec3d vec3d, Vec3d vec3d2) {
+        this(vec3d.x, vec3d.y, vec3d.z, vec3d2.x, vec3d2.y, vec3d2.z);
+    }
+
     public Box withMaxY(double maxY) {
         return new Box(this.minX, this.minY, this.minZ, this.maxX, maxY, this.maxZ);
     }
@@ -203,6 +208,18 @@ public class Box {
         return this.minX < maxX && this.maxX > minX && this.minY < maxY && this.maxY > minY && this.minZ < maxZ && this.maxZ > minZ;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean intersects(Vec3d vec1, Vec3d vec2) {
+        return this.intersects(
+            Math.min(vec1.x, vec2.x),
+            Math.min(vec1.y, vec2.y),
+            Math.min(vec1.z, vec2.z),
+            Math.max(vec1.x, vec2.x),
+            Math.max(vec1.y, vec2.y),
+            Math.max(vec1.z, vec2.z)
+        );
+    }
+
     public boolean contains(Vec3d vec) {
         if (vec.x <= this.minX || vec.x >= this.maxX) {
             return false;
@@ -313,6 +330,11 @@ public class Box {
             || Double.isNaN(this.maxX)
             || Double.isNaN(this.maxY)
             || Double.isNaN(this.maxZ);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getCenter() {
+        return new Vec3d(this.minX + (this.maxX - this.minX) * 0.5, this.minY + (this.maxY - this.minY) * 0.5, this.minZ + (this.maxZ - this.minZ) * 0.5);
     }
 }
 

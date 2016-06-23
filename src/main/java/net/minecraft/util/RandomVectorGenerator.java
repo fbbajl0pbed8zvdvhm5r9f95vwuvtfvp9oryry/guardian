@@ -66,10 +66,7 @@ public class RandomVectorGenerator {
                     }
                 }
 
-                o += MathHelper.floor(mob.x);
-                p += MathHelper.floor(mob.y);
-                q += MathHelper.floor(mob.z);
-                BlockPos blockPos2 = new BlockPos(o, p, q);
+                BlockPos blockPos2 = new BlockPos(o + mob.x, p + mob.y, q + mob.z);
                 if ((!bl2 || mob.isInWalkTargetRange(blockPos2)) && entityNavigation.method_13110(blockPos2)) {
                     float g = mob.getPathfindingFavor(blockPos2);
                     if (g > f) {
@@ -83,7 +80,7 @@ public class RandomVectorGenerator {
             }
         }
 
-        return bl ? new Vec3d(k, l, m) : null;
+        return bl ? new Vec3d(k + mob.x, l + mob.y, m + mob.z) : null;
     }
 }
 

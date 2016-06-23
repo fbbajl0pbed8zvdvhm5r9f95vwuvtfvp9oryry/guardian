@@ -53,7 +53,7 @@ public class BlockDataCommand extends AbstractCommand {
         }
 
         NbtCompound nbtCompound = blockEntity.toNbt(new NbtCompound());
-        NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
+        NbtCompound nbtCompound2 = nbtCompound.copy();
 
         NbtCompound nbtCompound3;
         try {

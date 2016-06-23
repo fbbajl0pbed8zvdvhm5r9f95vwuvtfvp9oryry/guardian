@@ -4,10 +4,10 @@ import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 
 public class BlockAction {
-    private BlockPos pos;
-    private Block block;
-    private int type;
-    private int data;
+    private final BlockPos pos;
+    private final Block block;
+    private final int type;
+    private final int data;
 
     public BlockAction(BlockPos blockPos, Block block, int i, int j) {
         this.pos = blockPos;

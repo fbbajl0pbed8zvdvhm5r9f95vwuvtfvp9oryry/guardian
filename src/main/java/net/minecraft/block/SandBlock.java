@@ -51,21 +51,35 @@ public class SandBlock extends FallingBlock {
         return new StateManager(this, sandType);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getColor(BlockState state) {
+        SandBlock.SandType sandType = state.get(SandBlock.sandType);
+        return sandType.method_13318();
+    }
+
     public enum SandType implements StringIdentifiable {
-        SAND(0, "sand", "default", MaterialColor.SAND),
-        RED_SAND(1, "red_sand", "red", MaterialColor.ORANGE);
+        SAND(0, "sand", "default", MaterialColor.SAND, -2370656),
+        RED_SAND(1, "red_sand", "red", MaterialColor.ORANGE, -5679071);
 
         private static final SandBlock.SandType[] TYPES = new SandBlock.SandType[values().length];
         private final int id;
         private final String name;
         private final MaterialColor color;
         private final String translationKey;
+        private final int field_14835;
 
-        SandType(int i, String string, String string2, MaterialColor materialColor) {
+        SandType(int i, String string, String string2, MaterialColor materialColor, int j) {
             this.id = i;
             this.name = string;
             this.color = materialColor;
             this.translationKey = string2;
+            this.field_14835 = j;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int method_13318() {
+            return this.field_14835;
         }
 
         public int getId() {

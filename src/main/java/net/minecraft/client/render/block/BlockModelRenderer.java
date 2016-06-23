@@ -272,7 +272,8 @@ public class BlockModelRenderer {
             BakedQuad bakedQuad = list.get(m);
             if (bl) {
                 this.method_9964(blockState, bakedQuad.getVertexData(), bakedQuad.getFace(), null, bitSet);
-                i = bitSet.get(0) ? blockState.method_11712(blockView, blockPos.offset(bakedQuad.getFace())) : blockState.method_11712(blockView, blockPos);
+                BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
+                i = blockState.method_11712(blockView, blockPos2);
             }
 
             bufferBuilder.putArray(bakedQuad.getVertexData());
@@ -359,10 +360,10 @@ public class BlockModelRenderer {
             BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
             BlockPos.Pooled pooled = BlockPos.Pooled.get();
             BlockModelRenderer.NeighborData neighborData = BlockModelRenderer.NeighborData.getData(direction);
-            BlockPos.Pooled pooled2 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_10869[0]);
-            BlockPos.Pooled pooled3 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_10869[1]);
-            BlockPos.Pooled pooled4 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_10869[2]);
-            BlockPos.Pooled pooled5 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_10869[3]);
+            BlockPos.Pooled pooled2 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[0]);
+            BlockPos.Pooled pooled3 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[1]);
+            BlockPos.Pooled pooled4 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[2]);
+            BlockPos.Pooled pooled5 = BlockPos.Pooled.method_12573(blockPos2).move(neighborData.field_14954[3]);
             int i = blockState.method_11712(blockView, pooled2);
             int j = blockState.method_11712(blockView, pooled3);
             int k = blockState.method_11712(blockView, pooled4);
@@ -381,7 +382,7 @@ public class BlockModelRenderer {
                 p = f;
                 q = i;
             } else {
-                BlockPos blockPos3 = pooled.set(pooled2).move(neighborData.field_10869[2]);
+                BlockPos blockPos3 = pooled.set(pooled2).move(neighborData.field_14954[2]);
                 p = blockView.getBlockState(blockPos3).getAmbientOcclusionLightLevel();
                 q = blockState.method_11712(blockView, blockPos3);
             }
@@ -392,7 +393,7 @@ public class BlockModelRenderer {
                 t = f;
                 u = i;
             } else {
-                BlockPos blockPos4 = pooled.set(pooled2).move(neighborData.field_10869[3]);
+                BlockPos blockPos4 = pooled.set(pooled2).move(neighborData.field_14954[3]);
                 t = blockView.getBlockState(blockPos4).getAmbientOcclusionLightLevel();
                 u = blockState.method_11712(blockView, blockPos4);
             }
@@ -403,7 +404,7 @@ public class BlockModelRenderer {
                 x = g;
                 y = j;
             } else {
-                BlockPos blockPos5 = pooled.set(pooled3).move(neighborData.field_10869[2]);
+                BlockPos blockPos5 = pooled.set(pooled3).move(neighborData.field_14954[2]);
                 x = blockView.getBlockState(blockPos5).getAmbientOcclusionLightLevel();
                 y = blockState.method_11712(blockView, blockPos5);
             }
@@ -414,7 +415,7 @@ public class BlockModelRenderer {
                 bb = g;
                 cb = j;
             } else {
-                BlockPos blockPos6 = pooled.set(pooled3).move(neighborData.field_10869[3]);
+                BlockPos blockPos6 = pooled.set(pooled3).move(neighborData.field_14954[3]);
                 bb = blockView.getBlockState(blockPos6).getAmbientOcclusionLightLevel();
                 cb = blockState.method_11712(blockView, blockPos6);
             }
@@ -433,52 +434,52 @@ public class BlockModelRenderer {
             pooled3.method_12576();
             pooled4.method_12576();
             pooled5.method_12576();
-            if (bitSet.get(1) && neighborData.field_10871) {
+            if (bitSet.get(1) && neighborData.field_14955) {
                 float jb = (m + f + t + eb) * 0.25F;
                 float kb = (h + f + p + eb) * 0.25F;
                 float lb = (h + g + x + eb) * 0.25F;
                 float mb = (m + g + bb + eb) * 0.25F;
-                float nb = fs[neighborData.field_10872[0].shape] * fs[neighborData.field_10872[1].shape];
-                float ob = fs[neighborData.field_10872[2].shape] * fs[neighborData.field_10872[3].shape];
-                float pb = fs[neighborData.field_10872[4].shape] * fs[neighborData.field_10872[5].shape];
-                float qb = fs[neighborData.field_10872[6].shape] * fs[neighborData.field_10872[7].shape];
-                float rb = fs[neighborData.field_10873[0].shape] * fs[neighborData.field_10873[1].shape];
-                float sb = fs[neighborData.field_10873[2].shape] * fs[neighborData.field_10873[3].shape];
-                float tb = fs[neighborData.field_10873[4].shape] * fs[neighborData.field_10873[5].shape];
-                float ub = fs[neighborData.field_10873[6].shape] * fs[neighborData.field_10873[7].shape];
-                float vb = fs[neighborData.field_10874[0].shape] * fs[neighborData.field_10874[1].shape];
-                float wb = fs[neighborData.field_10874[2].shape] * fs[neighborData.field_10874[3].shape];
-                float xb = fs[neighborData.field_10874[4].shape] * fs[neighborData.field_10874[5].shape];
-                float yb = fs[neighborData.field_10874[6].shape] * fs[neighborData.field_10874[7].shape];
-                float zb = fs[neighborData.field_10875[0].shape] * fs[neighborData.field_10875[1].shape];
-                float ac = fs[neighborData.field_10875[2].shape] * fs[neighborData.field_10875[3].shape];
-                float bc = fs[neighborData.field_10875[4].shape] * fs[neighborData.field_10875[5].shape];
-                float cc = fs[neighborData.field_10875[6].shape] * fs[neighborData.field_10875[7].shape];
-                this.brightness[translation.firstCorner] = jb * nb + kb * ob + lb * pb + mb * qb;
-                this.brightness[translation.secondCorner] = jb * rb + kb * sb + lb * tb + mb * ub;
-                this.brightness[translation.thirdCorner] = jb * vb + kb * wb + lb * xb + mb * yb;
-                this.brightness[translation.fourthCorner] = jb * zb + kb * ac + lb * bc + mb * cc;
+                float nb = fs[neighborData.field_14956[0].field_14962] * fs[neighborData.field_14956[1].field_14962];
+                float ob = fs[neighborData.field_14956[2].field_14962] * fs[neighborData.field_14956[3].field_14962];
+                float pb = fs[neighborData.field_14956[4].field_14962] * fs[neighborData.field_14956[5].field_14962];
+                float qb = fs[neighborData.field_14956[6].field_14962] * fs[neighborData.field_14956[7].field_14962];
+                float rb = fs[neighborData.field_14957[0].field_14962] * fs[neighborData.field_14957[1].field_14962];
+                float sb = fs[neighborData.field_14957[2].field_14962] * fs[neighborData.field_14957[3].field_14962];
+                float tb = fs[neighborData.field_14957[4].field_14962] * fs[neighborData.field_14957[5].field_14962];
+                float ub = fs[neighborData.field_14957[6].field_14962] * fs[neighborData.field_14957[7].field_14962];
+                float vb = fs[neighborData.field_14958[0].field_14962] * fs[neighborData.field_14958[1].field_14962];
+                float wb = fs[neighborData.field_14958[2].field_14962] * fs[neighborData.field_14958[3].field_14962];
+                float xb = fs[neighborData.field_14958[4].field_14962] * fs[neighborData.field_14958[5].field_14962];
+                float yb = fs[neighborData.field_14958[6].field_14962] * fs[neighborData.field_14958[7].field_14962];
+                float zb = fs[neighborData.field_14959[0].field_14962] * fs[neighborData.field_14959[1].field_14962];
+                float ac = fs[neighborData.field_14959[2].field_14962] * fs[neighborData.field_14959[3].field_14962];
+                float bc = fs[neighborData.field_14959[4].field_14962] * fs[neighborData.field_14959[5].field_14962];
+                float cc = fs[neighborData.field_14959[6].field_14962] * fs[neighborData.field_14959[7].field_14962];
+                this.brightness[translation.thirdCorner] = jb * nb + kb * ob + lb * pb + mb * qb;
+                this.brightness[translation.fourthCorner] = jb * rb + kb * sb + lb * tb + mb * ub;
+                this.brightness[translation.field_14960] = jb * vb + kb * wb + lb * xb + mb * yb;
+                this.brightness[translation.field_14961] = jb * zb + kb * ac + lb * bc + mb * cc;
                 int dc = this.getAmbientOcclusionBrightness(l, i, u, db);
                 int ec = this.getAmbientOcclusionBrightness(k, i, q, db);
                 int fc = this.getAmbientOcclusionBrightness(k, j, y, db);
                 int gc = this.getAmbientOcclusionBrightness(l, j, cb, db);
-                this.light[translation.firstCorner] = this.getBrightness(dc, ec, fc, gc, nb, ob, pb, qb);
-                this.light[translation.secondCorner] = this.getBrightness(dc, ec, fc, gc, rb, sb, tb, ub);
-                this.light[translation.thirdCorner] = this.getBrightness(dc, ec, fc, gc, vb, wb, xb, yb);
-                this.light[translation.fourthCorner] = this.getBrightness(dc, ec, fc, gc, zb, ac, bc, cc);
+                this.light[translation.thirdCorner] = this.getBrightness(dc, ec, fc, gc, nb, ob, pb, qb);
+                this.light[translation.fourthCorner] = this.getBrightness(dc, ec, fc, gc, rb, sb, tb, ub);
+                this.light[translation.field_14960] = this.getBrightness(dc, ec, fc, gc, vb, wb, xb, yb);
+                this.light[translation.field_14961] = this.getBrightness(dc, ec, fc, gc, zb, ac, bc, cc);
             } else {
                 float fb = (m + f + t + eb) * 0.25F;
                 float gb = (h + f + p + eb) * 0.25F;
                 float hb = (h + g + x + eb) * 0.25F;
                 float ib = (m + g + bb + eb) * 0.25F;
-                this.light[translation.firstCorner] = this.getAmbientOcclusionBrightness(l, i, u, db);
-                this.light[translation.secondCorner] = this.getAmbientOcclusionBrightness(k, i, q, db);
-                this.light[translation.thirdCorner] = this.getAmbientOcclusionBrightness(k, j, y, db);
-                this.light[translation.fourthCorner] = this.getAmbientOcclusionBrightness(l, j, cb, db);
-                this.brightness[translation.firstCorner] = fb;
-                this.brightness[translation.secondCorner] = gb;
-                this.brightness[translation.thirdCorner] = hb;
-                this.brightness[translation.fourthCorner] = ib;
+                this.light[translation.thirdCorner] = this.getAmbientOcclusionBrightness(l, i, u, db);
+                this.light[translation.fourthCorner] = this.getAmbientOcclusionBrightness(k, i, q, db);
+                this.light[translation.field_14960] = this.getAmbientOcclusionBrightness(k, j, y, db);
+                this.light[translation.field_14961] = this.getAmbientOcclusionBrightness(l, j, cb, db);
+                this.brightness[translation.thirdCorner] = fb;
+                this.brightness[translation.fourthCorner] = gb;
+                this.brightness[translation.field_14960] = hb;
+                this.brightness[translation.field_14961] = ib;
             }
         }
 
@@ -778,13 +779,13 @@ public class BlockModelRenderer {
             }
         );
 
-        protected final Direction[] field_10869;
-        protected final float field_10870;
-        protected final boolean field_10871;
-        protected final BlockModelRenderer.NeighborOrientation[] field_10872;
-        protected final BlockModelRenderer.NeighborOrientation[] field_10873;
-        protected final BlockModelRenderer.NeighborOrientation[] field_10874;
-        protected final BlockModelRenderer.NeighborOrientation[] field_10875;
+        private final Direction[] field_14954;
+        private final float field_10870;
+        private final boolean field_14955;
+        private final BlockModelRenderer.NeighborOrientation[] field_14956;
+        private final BlockModelRenderer.NeighborOrientation[] field_14957;
+        private final BlockModelRenderer.NeighborOrientation[] field_14958;
+        private final BlockModelRenderer.NeighborOrientation[] field_14959;
         private static final BlockModelRenderer.NeighborData[] field_10876 = new BlockModelRenderer.NeighborData[6];
 
         NeighborData(
@@ -796,13 +797,13 @@ public class BlockModelRenderer {
             BlockModelRenderer.NeighborOrientation[] neighborOrientations3,
             BlockModelRenderer.NeighborOrientation[] neighborOrientations4
         ) {
-            this.field_10869 = directions;
+            this.field_14954 = directions;
             this.field_10870 = f;
-            this.field_10871 = bl;
-            this.field_10872 = neighborOrientations;
-            this.field_10873 = neighborOrientations2;
-            this.field_10874 = neighborOrientations3;
-            this.field_10875 = neighborOrientations4;
+            this.field_14955 = bl;
+            this.field_14956 = neighborOrientations;
+            this.field_14957 = neighborOrientations2;
+            this.field_14958 = neighborOrientations3;
+            this.field_14959 = neighborOrientations4;
         }
 
         public static BlockModelRenderer.NeighborData getData(Direction direction) {
@@ -834,10 +835,10 @@ public class BlockModelRenderer {
         FLIP_WEST(Direction.WEST, true),
         FLIP_EAST(Direction.EAST, true);
 
-        protected final int shape;
+        private final int field_14962;
 
         NeighborOrientation(Direction direction, boolean bl) {
-            this.shape = direction.getId() + (bl ? Direction.values().length : 0);
+            this.field_14962 = direction.getId() + (bl ? Direction.values().length : 0);
         }
     }
 
@@ -850,17 +851,17 @@ public class BlockModelRenderer {
         WEST(3, 0, 1, 2),
         EAST(1, 2, 3, 0);
 
-        private final int firstCorner;
-        private final int secondCorner;
         private final int thirdCorner;
         private final int fourthCorner;
+        private final int field_14960;
+        private final int field_14961;
         private static final BlockModelRenderer.Translation[] ALL = new BlockModelRenderer.Translation[6];
 
         Translation(int i, int j, int k, int l) {
-            this.firstCorner = i;
-            this.secondCorner = j;
-            this.thirdCorner = k;
-            this.fourthCorner = l;
+            this.thirdCorner = i;
+            this.fourthCorner = j;
+            this.field_14960 = k;
+            this.field_14961 = l;
         }
 
         public static BlockModelRenderer.Translation getTranslations(Direction face) {

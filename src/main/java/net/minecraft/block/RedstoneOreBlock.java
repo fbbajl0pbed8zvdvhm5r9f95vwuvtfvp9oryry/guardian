@@ -118,27 +118,27 @@ public class RedstoneOreBlock extends Block {
             double f = pos.getY() + random.nextFloat();
             double g = pos.getZ() + random.nextFloat();
             if (i == 0 && !world.getBlockState(pos.up()).isFullBoundsCubeForCulling()) {
-                f = pos.getY() + d + 1.0;
+                f = pos.getY() + 0.0625 + 1.0;
             }
 
             if (i == 1 && !world.getBlockState(pos.down()).isFullBoundsCubeForCulling()) {
-                f = pos.getY() - d;
+                f = pos.getY() - 0.0625;
             }
 
             if (i == 2 && !world.getBlockState(pos.south()).isFullBoundsCubeForCulling()) {
-                g = pos.getZ() + d + 1.0;
+                g = pos.getZ() + 0.0625 + 1.0;
             }
 
             if (i == 3 && !world.getBlockState(pos.north()).isFullBoundsCubeForCulling()) {
-                g = pos.getZ() - d;
+                g = pos.getZ() - 0.0625;
             }
 
             if (i == 4 && !world.getBlockState(pos.east()).isFullBoundsCubeForCulling()) {
-                e = pos.getX() + d + 1.0;
+                e = pos.getX() + 0.0625 + 1.0;
             }
 
             if (i == 5 && !world.getBlockState(pos.west()).isFullBoundsCubeForCulling()) {
-                e = pos.getX() - d;
+                e = pos.getX() - 0.0625;
             }
 
             if (e < pos.getX() || e > pos.getX() + 1 || f < 0.0 || f > pos.getY() + 1 || g < pos.getZ() || g > pos.getZ() + 1) {

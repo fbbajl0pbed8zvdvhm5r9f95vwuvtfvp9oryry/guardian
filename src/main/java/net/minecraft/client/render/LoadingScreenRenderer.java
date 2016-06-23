@@ -14,12 +14,12 @@ import net.minecraft.util.ProgressListener;
 @Environment(EnvType.CLIENT)
 public class LoadingScreenRenderer implements ProgressListener {
     private String field_1028 = "";
-    private MinecraftClient client;
+    private final MinecraftClient client;
     private String title = "";
     private long field_1031 = MinecraftClient.getTime();
     private boolean field_1032;
-    private Window window;
-    private Framebuffer framebuffer;
+    private final Window window;
+    private final Framebuffer framebuffer;
 
     public LoadingScreenRenderer(MinecraftClient minecraftClient) {
         this.client = minecraftClient;
@@ -114,25 +114,25 @@ public class LoadingScreenRenderer implements ProgressListener {
                 this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
                 float f = 32.0F;
                 bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-                bufferBuilder.vertex(0.0, k, 0.0).texture(0.0, k / f).color(64, 64, 64, 255).next();
-                bufferBuilder.vertex(j, k, 0.0).texture(j / f, k / f).color(64, 64, 64, 255).next();
-                bufferBuilder.vertex(j, 0.0, 0.0).texture(j / f, 0.0).color(64, 64, 64, 255).next();
+                bufferBuilder.vertex(0.0, k, 0.0).texture(0.0, k / 32.0F).color(64, 64, 64, 255).next();
+                bufferBuilder.vertex(j, k, 0.0).texture(j / 32.0F, k / 32.0F).color(64, 64, 64, 255).next();
+                bufferBuilder.vertex(j, 0.0, 0.0).texture(j / 32.0F, 0.0).color(64, 64, 64, 255).next();
                 bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, 0.0).color(64, 64, 64, 255).next();
                 tessellator.draw();
                 if (percentage >= 0) {
                     int m = 100;
                     int n = 2;
-                    int o = j / 2 - m / 2;
+                    int o = j / 2 - 50;
                     int p = k / 2 + 16;
                     GlStateManager.disableTexture();
                     bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
                     bufferBuilder.vertex(o, p, 0.0).color(128, 128, 128, 255).next();
-                    bufferBuilder.vertex(o, p + n, 0.0).color(128, 128, 128, 255).next();
-                    bufferBuilder.vertex(o + m, p + n, 0.0).color(128, 128, 128, 255).next();
-                    bufferBuilder.vertex(o + m, p, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o, p + 2, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o + 100, p + 2, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o + 100, p, 0.0).color(128, 128, 128, 255).next();
                     bufferBuilder.vertex(o, p, 0.0).color(128, 255, 128, 255).next();
-                    bufferBuilder.vertex(o, p + n, 0.0).color(128, 255, 128, 255).next();
-                    bufferBuilder.vertex(o + percentage, p + n, 0.0).color(128, 255, 128, 255).next();
+                    bufferBuilder.vertex(o, p + 2, 0.0).color(128, 255, 128, 255).next();
+                    bufferBuilder.vertex(o + percentage, p + 2, 0.0).color(128, 255, 128, 255).next();
                     bufferBuilder.vertex(o + percentage, p, 0.0).color(128, 255, 128, 255).next();
                     tessellator.draw();
                     GlStateManager.enableTexture();

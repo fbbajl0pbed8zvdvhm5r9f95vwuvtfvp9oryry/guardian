@@ -160,11 +160,20 @@ public abstract class ListWidget {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             float f = 32.0F;
             bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-            bufferBuilder.vertex(this.xStart, this.yEnd, 0.0).texture(this.xStart / f, (this.yEnd + (int)this.scrollAmount) / f).color(32, 32, 32, 255).next();
-            bufferBuilder.vertex(this.xEnd, this.yEnd, 0.0).texture(this.xEnd / f, (this.yEnd + (int)this.scrollAmount) / f).color(32, 32, 32, 255).next();
-            bufferBuilder.vertex(this.xEnd, this.yStart, 0.0).texture(this.xEnd / f, (this.yStart + (int)this.scrollAmount) / f).color(32, 32, 32, 255).next();
+            bufferBuilder.vertex(this.xStart, this.yEnd, 0.0)
+                .texture(this.xStart / 32.0F, (this.yEnd + (int)this.scrollAmount) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
+            bufferBuilder.vertex(this.xEnd, this.yEnd, 0.0)
+                .texture(this.xEnd / 32.0F, (this.yEnd + (int)this.scrollAmount) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
+            bufferBuilder.vertex(this.xEnd, this.yStart, 0.0)
+                .texture(this.xEnd / 32.0F, (this.yStart + (int)this.scrollAmount) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
             bufferBuilder.vertex(this.xStart, this.yStart, 0.0)
-                .texture(this.xStart / f, (this.yStart + (int)this.scrollAmount) / f)
+                .texture(this.xStart / 32.0F, (this.yStart + (int)this.scrollAmount) / 32.0F)
                 .color(32, 32, 32, 255)
                 .next();
             tessellator.draw();
@@ -176,7 +185,6 @@ public abstract class ListWidget {
 
             this.renderList(k, l, mouseX, mouseY);
             GlStateManager.disableDepthTest();
-            int m = 4;
             this.renderHoleBackground(0, this.yStart, 255, 255);
             this.renderHoleBackground(this.yEnd, this.height, 255, 255);
             GlStateManager.enableBlend();
@@ -189,17 +197,18 @@ public abstract class ListWidget {
             GlStateManager.disableAlphaTest();
             GlStateManager.shadeModel(7425);
             GlStateManager.disableTexture();
+            int m = 4;
             bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-            bufferBuilder.vertex(this.xStart, this.yStart + m, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.xEnd, this.yStart + m, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.xStart, this.yStart + 4, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.xEnd, this.yStart + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).next();
             bufferBuilder.vertex(this.xEnd, this.yStart, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(this.xStart, this.yStart, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
             tessellator.draw();
             bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
             bufferBuilder.vertex(this.xStart, this.yEnd, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(this.xEnd, this.yEnd, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.xEnd, this.yEnd - m, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.xStart, this.yEnd - m, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.xEnd, this.yEnd - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.xStart, this.yEnd - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).next();
             tessellator.draw();
             int n = this.getMaxScroll();
             if (n > 0) {

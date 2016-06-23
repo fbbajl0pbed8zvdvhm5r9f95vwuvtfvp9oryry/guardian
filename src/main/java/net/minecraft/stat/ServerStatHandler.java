@@ -31,7 +31,7 @@ public class ServerStatHandler extends StatHandler {
     private final File file;
     private final Set<Stat> pendingStats = Sets.newHashSet();
     private int lastStatsUpdate = -300;
-    private boolean field_9036 = false;
+    private boolean field_9036;
 
     public ServerStatHandler(MinecraftServer minecraftServer, File file) {
         this.server = minecraftServer;
@@ -44,9 +44,9 @@ public class ServerStatHandler extends StatHandler {
                 this.stats.clear();
                 this.stats.putAll(this.method_8271(FileUtils.readFileToString(this.file)));
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read statistics file " + this.file, iOException);
+                LOGGER.error("Couldn't read statistics file {}", this.file, iOException);
             } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse statistics file " + this.file, jsonParseException);
+                LOGGER.error("Couldn't parse statistics file {}", this.file, jsonParseException);
             }
         }
     }
@@ -114,14 +114,14 @@ public class ServerStatHandler extends StatHandler {
                             jsonElementProvider.read(jsonObject2.get("progress"));
                             jsonIntSerializable.setJsonElementProvider(jsonElementProvider);
                         } catch (Throwable throwable) {
-                            LOGGER.warn("Invalid statistic progress in " + this.file, throwable);
+                            LOGGER.warn("Invalid statistic progress in {}", this.file, throwable);
                         }
                     }
                 }
 
                 map.put(stat, jsonIntSerializable);
             } else {
-                LOGGER.warn("Invalid statistic in " + this.file + ": Don't know what " + entry.getKey() + " is");
+                LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, entry.getKey());
             }
         }
 
@@ -139,7 +139,7 @@ public class ServerStatHandler extends StatHandler {
                 try {
                     jsonObject2.add("progress", entry.getValue().<JsonElementProvider>getJsonElementProvider().write());
                 } catch (Throwable throwable) {
-                    LOGGER.warn("Couldn't save statistic " + entry.getKey().getText() + ": error serializing progress", throwable);
+                    LOGGER.warn("Couldn't save statistic {}: error serializing progress", entry.getKey().getText(), throwable);
                 }
 
                 jsonObject.add(entry.getKey().name, jsonObject2);

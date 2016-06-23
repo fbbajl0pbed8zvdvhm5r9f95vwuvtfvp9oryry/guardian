@@ -72,7 +72,7 @@ public class FishItem extends FoodItem {
         private final float uncookedSaturation;
         private final int cookedHungerPoints;
         private final float cookedSaturation;
-        private boolean canBeCooked = false;
+        private boolean canBeCooked;
 
         FishType(int i, String string, int j, float f, int k, float g) {
             this.id = i;

@@ -35,13 +35,13 @@ public class WhitelistCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.whitelist.usage");
         }
 
-        if (args[0].equals("on")) {
+        if ("on".equals(args[0])) {
             minecraftServer.getPlayerManager().setWhitelistEnabled(true);
             run(commandSource, this, "commands.whitelist.enabled");
-        } else if (args[0].equals("off")) {
+        } else if ("off".equals(args[0])) {
             minecraftServer.getPlayerManager().setWhitelistEnabled(false);
             run(commandSource, this, "commands.whitelist.disabled");
-        } else if (args[0].equals("list")) {
+        } else if ("list".equals(args[0])) {
             commandSource.sendMessage(
                 new TranslatableText(
                     "commands.whitelist.list",
@@ -51,7 +51,7 @@ public class WhitelistCommand extends AbstractCommand {
             );
             String[] strings = minecraftServer.getPlayerManager().getWhitelistedNames();
             commandSource.sendMessage(new LiteralText(concat(strings)));
-        } else if (args[0].equals("add")) {
+        } else if ("add".equals(args[0])) {
             if (args.length < 2) {
                 throw new IncorrectUsageException("commands.whitelist.add.usage");
             }
@@ -63,7 +63,7 @@ public class WhitelistCommand extends AbstractCommand {
 
             minecraftServer.getPlayerManager().whitelist(gameProfile);
             run(commandSource, this, "commands.whitelist.add.success", args[1]);
-        } else if (args[0].equals("remove")) {
+        } else if ("remove".equals(args[0])) {
             if (args.length < 2) {
                 throw new IncorrectUsageException("commands.whitelist.remove.usage");
             }
@@ -75,7 +75,7 @@ public class WhitelistCommand extends AbstractCommand {
 
             minecraftServer.getPlayerManager().unWhitelist(gameProfile2);
             run(commandSource, this, "commands.whitelist.remove.success", args[1]);
-        } else if (args[0].equals("reload")) {
+        } else if ("reload".equals(args[0])) {
             minecraftServer.getPlayerManager().reloadWhitelist();
             run(commandSource, this, "commands.whitelist.reloaded");
         }
@@ -88,11 +88,11 @@ public class WhitelistCommand extends AbstractCommand {
         }
 
         if (strings.length == 2) {
-            if (strings[0].equals("remove")) {
+            if ("remove".equals(strings[0])) {
                 return method_2894(strings, server.getPlayerManager().getWhitelistedNames());
             }
 
-            if (strings[0].equals("add")) {
+            if ("add".equals(strings[0])) {
                 return method_2894(strings, server.getUserCache().getNames());
             }
         }

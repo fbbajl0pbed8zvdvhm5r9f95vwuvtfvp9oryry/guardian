@@ -9,7 +9,7 @@ import net.minecraft.util.Tickable;
 
 @Environment(EnvType.SERVER)
 public class PlayerListGui extends JList implements Tickable {
-    private MinecraftServer server;
+    private final MinecraftServer server;
     private int tick;
 
     public PlayerListGui(MinecraftServer minecraftServer) {

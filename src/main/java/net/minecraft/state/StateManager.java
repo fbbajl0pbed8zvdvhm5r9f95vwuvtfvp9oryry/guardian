@@ -135,7 +135,6 @@ public class StateManager {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Property<?> getProperty(String name) {
         return this.properties.get(name);
     }
@@ -244,6 +243,11 @@ public class StateManager {
         @Override
         public boolean isFullBlock() {
             return this.block.isFullBlock(this);
+        }
+
+        @Override
+        public boolean method_13361(Entity entity) {
+            return this.block.method_13315(this, entity);
         }
 
         @Override

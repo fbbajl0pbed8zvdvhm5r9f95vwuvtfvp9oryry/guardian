@@ -58,7 +58,7 @@ public class ChunkRenderThread implements Runnable {
         try {
             if (chunkBuilder.getRenderStatus() != ChunkBuilder.RenderStatus.PENDING) {
                 if (!chunkBuilder.method_10121()) {
-                    LOGGER.warn("Chunk render task was " + chunkBuilder.getRenderStatus() + " when I expected it to be pending; ignoring task");
+                    LOGGER.warn("Chunk render task was {} when I expected it to be pending; ignoring task", new Object[]{chunkBuilder.getRenderStatus()});
                 }
 
                 return;
@@ -105,7 +105,7 @@ public class ChunkRenderThread implements Runnable {
             try {
                 if (chunkBuilder.getRenderStatus() != ChunkBuilder.RenderStatus.COMPILING) {
                     if (!chunkBuilder.method_10121()) {
-                        LOGGER.warn("Chunk render task was " + chunkBuilder.getRenderStatus() + " when I expected it to be compiling; aborting task");
+                        LOGGER.warn("Chunk render task was {} when I expected it to be compiling; aborting task", new Object[]{chunkBuilder.getRenderStatus()});
                     }
 
                     this.method_10140(chunkBuilder);
@@ -170,7 +170,10 @@ public class ChunkRenderThread implements Runnable {
 
                                 if (!chunkBuilder.method_10121()) {
                                     ChunkRenderThread.LOGGER
-                                        .warn("Chunk render task was " + chunkBuilder.getRenderStatus() + " when I expected it to be uploading; aborting task");
+                                        .warn(
+                                            "Chunk render task was {} when I expected it to be uploading; aborting task",
+                                            new Object[]{chunkBuilder.getRenderStatus()}
+                                        );
                                 }
                             } finally {
                                 chunkBuilder.getLock().unlock();

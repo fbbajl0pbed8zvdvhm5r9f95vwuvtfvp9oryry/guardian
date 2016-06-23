@@ -7,7 +7,7 @@ import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
 public class LockButtonWidget extends ButtonWidget {
-    private boolean locked = false;
+    private boolean locked;
 
     public LockButtonWidget(int i, int j, int k) {
         super(i, j, k, 20, 20, "");

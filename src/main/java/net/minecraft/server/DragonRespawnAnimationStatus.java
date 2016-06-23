@@ -37,11 +37,11 @@ public enum DragonRespawnAnimationStatus {
         @Override
         public void play(ServerWorld world, DragonRespawnAnimation battle, List<EndCrystalEntity> crystals, int animationTicks, BlockPos pos) {
             int i = 40;
-            boolean bl = animationTicks % i == 0;
-            boolean bl2 = animationTicks % i == i - 1;
+            boolean bl = animationTicks % 40 == 0;
+            boolean bl2 = animationTicks % 40 == 39;
             if (bl || bl2) {
                 FillerBlockFeature.class_2756[] lvt9 = EndBiomeDecorator.method_11545(world);
-                int j = animationTicks / i;
+                int j = animationTicks / 40;
                 if (j < lvt9.length) {
                     FillerBlockFeature.class_2756 lvt11 = lvt9[j];
                     if (bl) {
@@ -52,8 +52,8 @@ public enum DragonRespawnAnimationStatus {
                         int k = 10;
 
                         for (BlockPos.Mutable mutable : BlockPos.mutableIterate(
-                            new BlockPos(lvt11.method_11826() - k, lvt11.method_11830() - k, lvt11.method_11828() - k),
-                            new BlockPos(lvt11.method_11826() + k, lvt11.method_11830() + k, lvt11.method_11828() + k)
+                            new BlockPos(lvt11.method_11826() - 10, lvt11.method_11830() - 10, lvt11.method_11828() - 10),
+                            new BlockPos(lvt11.method_11826() + 10, lvt11.method_11830() + 10, lvt11.method_11828() + 10)
                         )) {
                             world.setAir(mutable);
                         }

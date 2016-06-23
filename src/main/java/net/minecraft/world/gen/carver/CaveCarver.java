@@ -4,7 +4,6 @@ import com.google.common.base.Objects;
 import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SandBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -192,15 +191,6 @@ public class CaveCarver extends Carver {
                                                     chunkStorage.set(db, hb, fb, field_12958);
                                                 } else {
                                                     chunkStorage.set(db, hb, fb, field_12959);
-                                                    if (blockState3.getBlock() == Blocks.SAND) {
-                                                        chunkStorage.set(
-                                                            db,
-                                                            hb + 1,
-                                                            fb,
-                                                            blockState3.get(SandBlock.sandType) == SandBlock.SandType.RED_SAND ? field_12961 : field_12960
-                                                        );
-                                                    }
-
                                                     if (bl4 && chunkStorage.get(db, hb - 1, fb).getBlock() == Blocks.DIRT) {
                                                         mutable.setPosition(db + mainChunkX * 16, 0, fb + mainChunkZ * 16);
                                                         chunkStorage.set(db, hb - 1, fb, this.world.getBiome(mutable).topBlock.getBlock().getDefaultState());

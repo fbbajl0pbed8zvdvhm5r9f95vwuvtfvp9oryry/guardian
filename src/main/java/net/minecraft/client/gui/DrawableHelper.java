@@ -125,10 +125,10 @@ public class DrawableHelper {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(x + 0, y + height, this.zOffset).texture((u + 0) * f, (v + height) * g).next();
-        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture((u + width) * f, (v + height) * g).next();
-        bufferBuilder.vertex(x + width, y + 0, this.zOffset).texture((u + width) * f, (v + 0) * g).next();
-        bufferBuilder.vertex(x + 0, y + 0, this.zOffset).texture((u + 0) * f, (v + 0) * g).next();
+        bufferBuilder.vertex(x + 0, y + height, this.zOffset).texture((u + 0) * 0.00390625F, (v + height) * 0.00390625F).next();
+        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture((u + width) * 0.00390625F, (v + height) * 0.00390625F).next();
+        bufferBuilder.vertex(x + width, y + 0, this.zOffset).texture((u + width) * 0.00390625F, (v + 0) * 0.00390625F).next();
+        bufferBuilder.vertex(x + 0, y + 0, this.zOffset).texture((u + 0) * 0.00390625F, (v + 0) * 0.00390625F).next();
         tessellator.draw();
     }
 
@@ -138,10 +138,10 @@ public class DrawableHelper {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(x + 0.0F, y + height, this.zOffset).texture((u + 0) * f, (v + height) * g).next();
-        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture((u + width) * f, (v + height) * g).next();
-        bufferBuilder.vertex(x + width, y + 0.0F, this.zOffset).texture((u + width) * f, (v + 0) * g).next();
-        bufferBuilder.vertex(x + 0.0F, y + 0.0F, this.zOffset).texture((u + 0) * f, (v + 0) * g).next();
+        bufferBuilder.vertex(x + 0.0F, y + height, this.zOffset).texture((u + 0) * 0.00390625F, (v + height) * 0.00390625F).next();
+        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture((u + width) * 0.00390625F, (v + height) * 0.00390625F).next();
+        bufferBuilder.vertex(x + width, y + 0.0F, this.zOffset).texture((u + width) * 0.00390625F, (v + 0) * 0.00390625F).next();
+        bufferBuilder.vertex(x + 0.0F, y + 0.0F, this.zOffset).texture((u + 0) * 0.00390625F, (v + 0) * 0.00390625F).next();
         tessellator.draw();
     }
 

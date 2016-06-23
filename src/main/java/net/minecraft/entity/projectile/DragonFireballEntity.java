@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.ParticleType;
+import net.minecraft.datafixer.DataFixerUpper;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -28,6 +29,10 @@ public class DragonFireballEntity extends ExplosiveProjectileEntity {
     public DragonFireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
         super(world, livingEntity, d, e, f);
         this.setBounds(0.3125F, 0.3125F);
+    }
+
+    public static void registerDataFixes(DataFixerUpper dataFixer) {
+        ExplosiveProjectileEntity.registerDataFixes(dataFixer, "DragonFireball");
     }
 
     @Override

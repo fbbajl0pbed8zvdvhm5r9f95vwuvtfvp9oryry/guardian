@@ -176,15 +176,13 @@ public class TextureStitcher {
         }
 
         public int getWidth() {
-            return this.rotated
-                ? TextureStitcher.applyMipLevel((int)(this.height * this.scale), this.mipLevel)
-                : TextureStitcher.applyMipLevel((int)(this.width * this.scale), this.mipLevel);
+            int i = this.rotated ? this.height : this.width;
+            return TextureStitcher.applyMipLevel((int)(i * this.scale), this.mipLevel);
         }
 
         public int getHeight() {
-            return this.rotated
-                ? TextureStitcher.applyMipLevel((int)(this.width * this.scale), this.mipLevel)
-                : TextureStitcher.applyMipLevel((int)(this.height * this.scale), this.mipLevel);
+            int i = this.rotated ? this.width : this.height;
+            return TextureStitcher.applyMipLevel((int)(i * this.scale), this.mipLevel);
         }
 
         public void rotate() {

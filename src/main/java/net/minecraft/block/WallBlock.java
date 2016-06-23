@@ -198,7 +198,7 @@ public class WallBlock extends Block {
         private static final WallBlock.WallType[] TYPES = new WallBlock.WallType[values().length];
         private final int id;
         private final String name;
-        private String stateName;
+        private final String stateName;
 
         WallType(int i, String string, String string2) {
             this.id = i;

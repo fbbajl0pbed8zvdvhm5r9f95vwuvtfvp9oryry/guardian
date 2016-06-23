@@ -108,6 +108,11 @@ public class Vec3d {
         return !(h < 0.0) && !(h > 1.0) ? new Vec3d(this.x + e * h, this.y + f * h, this.z + g * h) : null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double squaredLength() {
+        return this.x * this.x + this.y * this.y + this.z * this.z;
+    }
+
     @Nullable
     public Vec3d method_12125(Vec3d vec3d, double d) {
         double e = vec3d.x - this.x;
@@ -181,6 +186,20 @@ public class Vec3d {
         double e = this.y;
         double h = this.z * f - this.x * g;
         return new Vec3d(d, e, h);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Vec3d fromPolar(Vec2f polar) {
+        return fromPolar(polar.x, polar.y);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Vec3d fromPolar(float x, float y) {
+        float f = MathHelper.cos(-y * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float g = MathHelper.sin(-y * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float h = -MathHelper.cos(-x * (float) (Math.PI / 180.0));
+        float i = MathHelper.sin(-x * (float) (Math.PI / 180.0));
+        return new Vec3d(g * h, i, f * h);
     }
 }
 

@@ -6,7 +6,7 @@ import net.minecraft.client.render.VertexFormatElement;
 
 @Environment(EnvType.CLIENT)
 public class RealmsVertexFormatElement {
-    private VertexFormatElement vertexFormatElement;
+    private final VertexFormatElement vertexFormatElement;
 
     public RealmsVertexFormatElement(VertexFormatElement vertexFormatElement) {
         this.vertexFormatElement = vertexFormatElement;

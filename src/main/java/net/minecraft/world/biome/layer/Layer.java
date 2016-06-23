@@ -31,11 +31,10 @@ public abstract class Layer {
         layer = new MushroomIslandLayer(5L, layer);
         layer = new class_1781(4L, layer);
         layer = class_84.method_148(1000L, layer, 0);
-        CustomizedWorldProperties customizedWorldProperties = null;
         int i = 4;
         int j = i;
         if (type == LevelGeneratorType.CUSTOMIZED && !string.isEmpty()) {
-            customizedWorldProperties = CustomizedWorldProperties.Builder.fromJson(string).build();
+            CustomizedWorldProperties customizedWorldProperties = CustomizedWorldProperties.Builder.fromJson(string).build();
             i = customizedWorldProperties.biomeSize;
             j = customizedWorldProperties.riverSize;
         }

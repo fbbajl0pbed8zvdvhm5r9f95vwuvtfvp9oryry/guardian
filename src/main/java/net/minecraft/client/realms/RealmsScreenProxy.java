@@ -14,7 +14,7 @@ import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsScreenProxy extends Screen {
-    private RealmsScreen realmsScreen;
+    private final RealmsScreen realmsScreen;
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
         this.realmsScreen = realmsScreen;

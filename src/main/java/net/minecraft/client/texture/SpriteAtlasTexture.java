@@ -90,10 +90,10 @@ public class SpriteAtlasTexture extends AbstractTexture implements TickableTextu
                 boolean bl = resource.getMetadata("animation") != null;
                 sprite.method_12491(lvt11, bl);
             } catch (RuntimeException runtimeException) {
-                LOGGER.error("Unable to parse metadata from " + identifier, runtimeException);
+                LOGGER.error("Unable to parse metadata from {}", identifier, runtimeException);
                 continue;
             } catch (IOException iOException) {
-                LOGGER.error("Using missing texture, unable to load " + identifier, iOException);
+                LOGGER.error("Using missing texture, unable to load {}", identifier, iOException);
                 continue;
             } finally {
                 IOUtils.closeQuietly(resource);
@@ -171,10 +171,10 @@ public class SpriteAtlasTexture extends AbstractTexture implements TickableTextu
             resource = resourceManager.getResource(identifier);
             sprite.method_12492(resource, this.maxTextureSize + 1);
         } catch (RuntimeException runtimeException) {
-            LOGGER.error("Unable to parse metadata from " + identifier, runtimeException);
+            LOGGER.error("Unable to parse metadata from {}", identifier, runtimeException);
             return false;
         } catch (IOException iOException) {
-            LOGGER.error("Using missing texture, unable to load " + identifier, iOException);
+            LOGGER.error("Using missing texture, unable to load {}", identifier, iOException);
             return false;
         } finally {
             IOUtils.closeQuietly(resource);

@@ -45,7 +45,7 @@ public class ConnectScreen extends Screen {
     }
 
     private void connect(final String address, final int port) {
-        LOGGER.info("Connecting to " + address + ", " + port);
+        LOGGER.info("Connecting to {}, {}", address, port);
         (new Thread("Server Connector #" + CONNECTOR_THREADS_COUNT.incrementAndGet()) {
                 @Override
                 public void run() {
@@ -64,7 +64,7 @@ public class ConnectScreen extends Screen {
                             .setPacketListener(
                                 new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.client, ConnectScreen.this.parent)
                             );
-                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(110, address, port, NetworkState.LOGIN));
+                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(210, address, port, NetworkState.LOGIN));
                         ConnectScreen.this.connection.send(new LoginHelloC2SPacket(ConnectScreen.this.client.getSession().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
                         if (ConnectScreen.this.connectingCancelled) {
@@ -86,7 +86,7 @@ public class ConnectScreen extends Screen {
                         ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
                         String string = exception.toString();
                         if (inetAddress != null) {
-                            String string2 = inetAddress.toString() + ":" + port;
+                            String string2 = inetAddress + ":" + port;
                             string = string.replaceAll(string2, "");
                         }
 

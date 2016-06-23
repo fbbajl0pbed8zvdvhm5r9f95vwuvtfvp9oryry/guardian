@@ -7,7 +7,7 @@ import net.minecraft.realms.RealmsButton;
 
 @Environment(EnvType.CLIENT)
 public class DelegatingRealmsButtonWidget extends ButtonWidget {
-    private RealmsButton realmsButton;
+    private final RealmsButton realmsButton;
 
     public DelegatingRealmsButtonWidget(RealmsButton realmsButton, int i, int j, int k, String string) {
         super(i, j, k, string);

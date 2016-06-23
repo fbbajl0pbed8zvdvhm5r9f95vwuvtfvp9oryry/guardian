@@ -90,11 +90,6 @@ public class HungerManager {
         return this.foodLevel;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getPrevFoodLevel() {
-        return this.prevFoodLevel;
-    }
-
     public boolean isNotFull() {
         return this.foodLevel < 20;
     }

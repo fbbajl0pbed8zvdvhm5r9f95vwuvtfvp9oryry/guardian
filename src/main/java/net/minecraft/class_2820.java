@@ -27,10 +27,8 @@ public class class_2820 implements class_2816 {
             return false;
         }
 
-        int i = 0;
-
-        for (int j = this.field_13245.length; i < j; i++) {
-            if (!this.field_13245[i].method_12102(random, entity)) {
+        for (class_2829 lvt7 : this.field_13245) {
+            if (!lvt7.method_12102(random, entity)) {
                 return false;
             }
         }

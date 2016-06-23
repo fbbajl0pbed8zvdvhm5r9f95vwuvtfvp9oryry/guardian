@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -34,6 +35,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
@@ -43,6 +45,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.SERVER)
 public class MinecraftDedicatedServer extends MinecraftServer implements DedicatedServer {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Pattern field_15001 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private final List<PendingServerCommand> commandQueue = Collections.synchronizedList(Lists.newArrayList());
     private QueryResponseHandler queryResponseHandler;
     private final Console field_13846 = new Console(this);
@@ -50,7 +53,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private AbstractPropertiesHandler abstractPropertiesHandler;
     private EulaReader eulaReader;
     private boolean shouldGenerateStructures;
-    private LevelInfo.GameMode defaultGameMode;
+    private GameMode field_2736;
     private boolean hasGui;
 
     public MinecraftDedicatedServer(
@@ -101,7 +104,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.9.4");
+        LOGGER.info("Starting minecraft server version 1.10.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -137,9 +140,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
 
         this.shouldGenerateStructures = this.abstractPropertiesHandler.getBooleanOrDefault("generate-structures", true);
-        int i = this.abstractPropertiesHandler.getIntOrDefault("gamemode", LevelInfo.GameMode.SURVIVAL.getId());
-        this.defaultGameMode = LevelInfo.getGameModeById(i);
-        LOGGER.info("Default game type: " + this.defaultGameMode);
+        int i = this.abstractPropertiesHandler.getIntOrDefault("gamemode", GameMode.SURVIVAL.getGameModeId());
+        this.field_2736 = LevelInfo.method_3754(i);
+        LOGGER.info("Default game type: {}", new Object[]{this.field_2736});
         InetAddress inetAddress = null;
         if (!this.getServerIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getServerIp());
@@ -151,7 +154,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         LOGGER.info("Generating keypair");
         this.setKeyPair(NetworkEncryptionUtils.generateServerKeyPair());
-        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().isEmpty() ? "*" : this.getServerIp()) + ":" + this.getServerPort());
+        LOGGER.info("Starting Minecraft server on {}:{}", this.getServerIp().isEmpty() ? "*" : this.getServerIp(), this.getServerPort());
 
         try {
             this.getNetworkIo().bind(inetAddress, this.getServerPort());
@@ -217,11 +220,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         SkullBlockEntity.method_11666(this.getUserCache());
         SkullBlockEntity.method_11665(this.getSessionService());
         UserCache.setUseRemote(this.isOnlineMode());
-        LOGGER.info("Preparing level \"" + this.getLevelName() + "\"");
+        LOGGER.info("Preparing level \"{}\"", new Object[]{this.getLevelName()});
         this.setupWorld(this.getLevelName(), this.getLevelName(), m, levelGeneratorType, string3);
         long o = System.nanoTime() - l;
         String string4 = String.format("%.3fs", o / 1.0E9);
-        LOGGER.info("Done (" + string4 + ")! For help, type \"help\" or \"?\"");
+        LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", new Object[]{string4});
         if (this.abstractPropertiesHandler.getBooleanOrDefault("enable-query", false)) {
             LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);
@@ -245,24 +248,22 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     public String method_12762() {
-        String string = "";
-        if (this.abstractPropertiesHandler.method_12760("resource-pack-hash") && !this.abstractPropertiesHandler.method_12760("resource-pack-sha1")) {
-            LOGGER.warn("ressource-pack-hash is depricated. Please use ressource-pack-sha1 instead.");
-            string = this.abstractPropertiesHandler.getOrDefault("resource-pack-hash", "");
-            string = this.abstractPropertiesHandler.getOrDefault("resource-pack-sha1", string);
-            this.abstractPropertiesHandler.method_12761("resource-pack-hash");
+        if (this.abstractPropertiesHandler.method_12760("resource-pack-hash")) {
+            if (this.abstractPropertiesHandler.method_12760("resource-pack-sha1")) {
+                LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
+            } else {
+                LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
+                this.abstractPropertiesHandler.getOrDefault("resource-pack-sha1", this.abstractPropertiesHandler.getOrDefault("resource-pack-hash", ""));
+                this.abstractPropertiesHandler.method_12761("resource-pack-hash");
+            }
         }
 
-        if (this.abstractPropertiesHandler.method_12760("resource-pack-hash") && this.abstractPropertiesHandler.method_12760("resource-pack-sha1")) {
-            LOGGER.warn("ressource-pack-hash is depricated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
-        }
-
-        string = this.abstractPropertiesHandler.getOrDefault("resource-pack-sha1", "");
-        if (!string.equals("") && !string.matches("^[a-f0-9]{40}$")) {
+        String string = this.abstractPropertiesHandler.getOrDefault("resource-pack-sha1", "");
+        if (!string.isEmpty() && !field_15001.matcher(string).matches()) {
             LOGGER.warn("Invalid sha1 for ressource-pack-sha1");
         }
 
-        if (!this.abstractPropertiesHandler.getOrDefault("resource-pack", "").equals("") && string.equals("")) {
+        if (!this.abstractPropertiesHandler.getOrDefault("resource-pack", "").isEmpty() && string.isEmpty()) {
             LOGGER.warn(
                 "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
             );
@@ -272,9 +273,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public void setDefaultGameMode(LevelInfo.GameMode gamemode) {
-        super.setDefaultGameMode(gamemode);
-        this.defaultGameMode = gamemode;
+    public void method_2999(GameMode gameMode) {
+        super.method_2999(gameMode);
+        this.field_2736 = gameMode;
     }
 
     @Override
@@ -283,8 +284,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public LevelInfo.GameMode getDefaultGameMode() {
-        return this.defaultGameMode;
+    public GameMode method_3026() {
+        return this.field_2736;
     }
 
     @Override
@@ -307,7 +308,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         report.getSystemDetailsSection().add("Is Modded", new CrashCallable<String>() {
             public String call() throws Exception {
                 String string = MinecraftDedicatedServer.this.getServerModName();
-                return !string.equals("vanilla") ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
+                return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
             }
         });
         report.getSystemDetailsSection().add("Type", new CrashCallable<String>() {
@@ -432,7 +433,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public String getPort(LevelInfo.GameMode gamemode, boolean cheatsAllowed) {
+    public String openToLAN(GameMode mode, boolean cheats) {
         return "";
     }
 

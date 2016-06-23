@@ -49,10 +49,10 @@ public class Profiler {
             }
 
             if (n > 100000000L) {
-                LOGGER.warn("Something's taking too long! '" + this.fullLocation + "' took aprox " + n / 1000000.0 + " ms");
+                LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", this.fullLocation, n / 1000000.0);
             }
 
-            this.fullLocation = !this.path.isEmpty() ? this.path.get(this.path.size() - 1) : "";
+            this.fullLocation = this.path.isEmpty() ? "" : this.path.get(this.path.size() - 1);
         }
     }
 

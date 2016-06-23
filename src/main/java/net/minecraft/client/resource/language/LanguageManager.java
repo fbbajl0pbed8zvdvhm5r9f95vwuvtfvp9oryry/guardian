@@ -24,7 +24,7 @@ public class LanguageManager implements ResourceReloadListener {
     private final MetadataSerializer serializer;
     private String currentLanguageCode;
     protected static final TranslationStorage translationStorage = new TranslationStorage();
-    private Map<String, LanguageDefinition> languageDefs = Maps.newHashMap();
+    private final Map<String, LanguageDefinition> languageDefs = Maps.newHashMap();
 
     public LanguageManager(MetadataSerializer metadataSerializer, String string) {
         this.serializer = metadataSerializer;
@@ -46,9 +46,9 @@ public class LanguageManager implements ResourceReloadListener {
                     }
                 }
             } catch (RuntimeException runtimeException) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: " + resourcePack.getName(), runtimeException);
+                LOGGER.warn("Unable to parse metadata section of resourcepack: {}", resourcePack.getName(), runtimeException);
             } catch (IOException iOException) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: " + resourcePack.getName(), iOException);
+                LOGGER.warn("Unable to parse metadata section of resourcepack: {}", resourcePack.getName(), iOException);
             }
         }
     }
@@ -77,7 +77,8 @@ public class LanguageManager implements ResourceReloadListener {
     }
 
     public LanguageDefinition getLanguage() {
-        return this.languageDefs.containsKey(this.currentLanguageCode) ? this.languageDefs.get(this.currentLanguageCode) : this.languageDefs.get("en_US");
+        String string = this.languageDefs.containsKey(this.currentLanguageCode) ? this.currentLanguageCode : "en_US";
+        return this.languageDefs.get(string);
     }
 
     public SortedSet<LanguageDefinition> getAllLanguages() {

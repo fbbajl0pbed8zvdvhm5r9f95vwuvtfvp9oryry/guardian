@@ -28,11 +28,11 @@ import org.apache.commons.io.IOUtils;
 @Environment(EnvType.CLIENT)
 public class TextRenderer implements ResourceReloadListener {
     private static final Identifier[] PAGES = new Identifier[256];
-    private int[] characterWidths = new int[256];
+    private final int[] characterWidths = new int[256];
     public int fontHeight = 9;
     public Random random = new Random();
-    private byte[] glyphWidths = new byte[65536];
-    private int[] colorCodes = new int[32];
+    private final byte[] glyphWidths = new byte[65536];
+    private final int[] colorCodes = new int[32];
     private final Identifier fontTexture;
     private final TextureManager textureManager;
     private float x;
@@ -117,7 +117,7 @@ public class TextRenderer implements ResourceReloadListener {
             int o = n % 16;
             int p = n / 16;
             if (n == 32) {
-                this.characterWidths[n] = 3 + m;
+                this.characterWidths[n] = 4;
             }
 
             int q;
@@ -137,7 +137,7 @@ public class TextRenderer implements ResourceReloadListener {
                 }
             }
 
-            this.characterWidths[n] = (int)(0.5 + ++q * f) + m;
+            this.characterWidths[n] = (int)(0.5 + ++q * f) + 1;
         }
     }
 

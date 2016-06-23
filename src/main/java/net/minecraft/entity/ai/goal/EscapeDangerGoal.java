@@ -11,7 +11,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EscapeDangerGoal extends Goal {
-    private PathAwareEntity mob;
+    private final PathAwareEntity mob;
     protected double speed;
     private double targetX;
     private double targetY;
@@ -29,24 +29,27 @@ public class EscapeDangerGoal extends Goal {
             return false;
         }
 
-        Vec3d vec3d = RandomVectorGenerator.method_2799(this.mob, 5, 4);
-        if (vec3d == null) {
-            return false;
-        }
-
-        this.targetX = vec3d.x;
-        this.targetY = vec3d.y;
-        this.targetZ = vec3d.z;
-        if (this.mob.isOnFire()) {
-            BlockPos blockPos = this.method_13100(this.mob.world, this.mob, 5, 4);
-            if (blockPos != null) {
-                this.targetX = blockPos.getX();
-                this.targetY = blockPos.getY();
-                this.targetZ = blockPos.getZ();
+        if (!this.mob.isOnFire()) {
+            Vec3d vec3d = RandomVectorGenerator.method_2799(this.mob, 5, 4);
+            if (vec3d == null) {
+                return false;
             }
-        }
 
-        return true;
+            this.targetX = vec3d.x;
+            this.targetY = vec3d.y;
+            this.targetZ = vec3d.z;
+            return true;
+        } else {
+            BlockPos blockPos = this.method_13100(this.mob.world, this.mob, 5, 4);
+            if (blockPos == null) {
+                return false;
+            }
+
+            this.targetX = blockPos.getX();
+            this.targetY = blockPos.getY();
+            this.targetZ = blockPos.getZ();
+            return true;
+        }
     }
 
     @Override

@@ -15,9 +15,9 @@ import net.minecraft.server.MinecraftServer;
 @Environment(EnvType.SERVER)
 public class PlayerStatsGui extends JComponent {
     private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
-    private int[] memoryUsePercentage = new int[256];
+    private final int[] memoryUsePercentage = new int[256];
     private int field_2763;
-    private String[] lines = new String[11];
+    private final String[] lines = new String[11];
     private final MinecraftServer server;
 
     public PlayerStatsGui(MinecraftServer minecraftServer) {
@@ -45,8 +45,8 @@ public class PlayerStatsGui extends JComponent {
     private double average(long[] ls) {
         long l = 0L;
 
-        for (int i = 0; i < ls.length; i++) {
-            l += ls[i];
+        for (long m : ls) {
+            l += m;
         }
 
         return (double)l / ls.length;

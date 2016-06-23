@@ -17,8 +17,8 @@ public class RconClient extends RconBase {
     private static final Logger LOGGER = LogManager.getLogger();
     private boolean authenticated;
     private Socket socket;
-    private byte[] packetBuffer = new byte[1460];
-    private String password;
+    private final byte[] packetBuffer = new byte[1460];
+    private final String password;
 
     RconClient(DedicatedServer dedicatedServer, Socket socket) {
         super(dedicatedServer, "RCON Client");

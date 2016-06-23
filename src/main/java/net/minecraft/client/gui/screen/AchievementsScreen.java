@@ -43,7 +43,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     protected double centeredX;
     protected double centeredY;
     private int isDragging;
-    private StatHandler handler;
+    private final StatHandler handler;
     private boolean downloadingStats = true;
 
     public AchievementsScreen(Screen screen, StatHandler statHandler) {
@@ -51,8 +51,12 @@ public class AchievementsScreen extends Screen implements StatsListener {
         this.handler = statHandler;
         int i = 141;
         int j = 141;
-        this.attemptedCenterX = this.targetCenterX = this.centeredX = AchievementsAndCriterions.TAKING_INVENTORY.column * 24 - i / 2 - 12;
-        this.attemptedCenterY = this.targetCenterY = this.centeredY = AchievementsAndCriterions.TAKING_INVENTORY.row * 24 - j / 2;
+        this.centeredX = AchievementsAndCriterions.TAKING_INVENTORY.column * 24 - 70 - 12;
+        this.attemptedCenterX = this.centeredX;
+        this.targetCenterX = this.centeredX;
+        this.centeredY = AchievementsAndCriterions.TAKING_INVENTORY.row * 24 - 70;
+        this.attemptedCenterY = this.centeredY;
+        this.targetCenterY = this.centeredY;
     }
 
     @Override
@@ -105,8 +109,10 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     } else {
                         this.targetCenterX = this.targetCenterX - (mouseX - this.targetMouseX) * this.fov;
                         this.targetCenterY = this.targetCenterY - (mouseY - this.targetMouseY) * this.fov;
-                        this.centeredX = this.attemptedCenterX = this.targetCenterX;
-                        this.centeredY = this.attemptedCenterY = this.targetCenterY;
+                        this.attemptedCenterX = this.targetCenterX;
+                        this.attemptedCenterY = this.targetCenterY;
+                        this.centeredX = this.targetCenterX;
+                        this.centeredY = this.targetCenterY;
                     }
 
                     this.targetMouseX = mouseX;
@@ -126,15 +132,16 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
             this.fov = MathHelper.clamp(this.fov, 1.0F, 2.0F);
             if (this.fov != f) {
-                float g = f - this.fov;
-                float h = f * this.originX;
-                float n = f * this.originY;
-                float o = this.fov * this.originX;
-                float p = this.fov * this.originY;
-                this.targetCenterX -= (o - h) * 0.5F;
-                this.targetCenterY -= (p - n) * 0.5F;
-                this.centeredX = this.attemptedCenterX = this.targetCenterX;
-                this.centeredY = this.attemptedCenterY = this.targetCenterY;
+                float g = f * this.originX;
+                float h = f * this.originY;
+                float n = this.fov * this.originX;
+                float o = this.fov * this.originY;
+                this.targetCenterX -= (n - g) * 0.5F;
+                this.targetCenterY -= (o - h) * 0.5F;
+                this.attemptedCenterX = this.targetCenterX;
+                this.attemptedCenterY = this.targetCenterY;
+                this.centeredX = this.targetCenterX;
+                this.centeredY = this.targetCenterY;
             }
 
             if (this.centeredX < MIN_PAN_X) {
@@ -323,23 +330,23 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 int mb = this.handler.getAchievementDepth(achievement3);
                 if (this.handler.hasAchievement(achievement3)) {
                     float nb = 0.75F;
-                    GlStateManager.color(nb, nb, nb, 1.0F);
+                    GlStateManager.color(0.75F, 0.75F, 0.75F, 1.0F);
                 } else if (this.handler.hasParentAchievement(achievement3)) {
                     float ob = 1.0F;
-                    GlStateManager.color(ob, ob, ob, 1.0F);
+                    GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 } else if (mb < 3) {
                     float pb = 0.3F;
-                    GlStateManager.color(pb, pb, pb, 1.0F);
+                    GlStateManager.color(0.3F, 0.3F, 0.3F, 1.0F);
                 } else if (mb == 3) {
                     float qb = 0.2F;
-                    GlStateManager.color(qb, qb, qb, 1.0F);
+                    GlStateManager.color(0.2F, 0.2F, 0.2F, 1.0F);
                 } else {
                     if (mb != 4) {
                         continue;
                     }
 
                     float rb = 0.1F;
-                    GlStateManager.color(rb, rb, rb, 1.0F);
+                    GlStateManager.color(0.1F, 0.1F, 0.1F, 1.0F);
                 }
 
                 this.client.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
@@ -351,7 +358,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
                 if (!this.handler.hasParentAchievement(achievement3)) {
                     float sb = 0.1F;
-                    GlStateManager.color(sb, sb, sb, 1.0F);
+                    GlStateManager.color(0.1F, 0.1F, 0.1F, 1.0F);
                     this.itemRenderer.setRenderingAchievement(false);
                 }
 

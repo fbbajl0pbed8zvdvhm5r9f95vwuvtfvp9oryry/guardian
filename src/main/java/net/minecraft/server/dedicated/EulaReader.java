@@ -31,7 +31,7 @@ public class EulaReader {
             properties.load(fileInputStream);
             bl = Boolean.parseBoolean(properties.getProperty("eula", "false"));
         } catch (Exception exception) {
-            LOGGER.warn("Failed to load " + eulaFile);
+            LOGGER.warn("Failed to load {}", new Object[]{eulaFile});
             this.createEulaFile();
         } finally {
             IOUtils.closeQuietly(fileInputStream);
@@ -56,7 +56,7 @@ public class EulaReader {
                 "By changing the setting below to TRUE you are indicating your agreement to our EULA (https://account.mojang.com/documents/minecraft_eula)."
             );
         } catch (Exception exception) {
-            LOGGER.warn("Failed to save " + this.eulaFile, exception);
+            LOGGER.warn("Failed to save {}", this.eulaFile, exception);
         } finally {
             IOUtils.closeQuietly(fileOutputStream);
         }

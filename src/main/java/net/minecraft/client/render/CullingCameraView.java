@@ -6,7 +6,7 @@ import net.minecraft.util.math.Box;
 
 @Environment(EnvType.CLIENT)
 public class CullingCameraView implements CameraView {
-    private BaseFrustum clipper;
+    private final BaseFrustum clipper;
     private double x;
     private double y;
     private double z;

@@ -92,9 +92,19 @@ public class PathMinHeap {
         return true;
     }
 
-    public boolean method_11932(Vec3d vec3d) {
-        PathNode pathNode = this.method_11934();
-        return pathNode == null ? false : pathNode.posX == (int)vec3d.x && pathNode.posZ == (int)vec3d.z;
+    @Environment(EnvType.CLIENT)
+    public PathNode[] method_13397() {
+        return this.field_13085;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public PathNode[] method_13398() {
+        return this.field_13086;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public PathNode method_13399() {
+        return this.field_13087;
     }
 
     @Environment(EnvType.CLIENT)

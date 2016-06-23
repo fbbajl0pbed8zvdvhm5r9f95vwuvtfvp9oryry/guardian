@@ -18,7 +18,7 @@ public class Scoreboard {
     private final ScoreboardObjective[] objectivesArray = new ScoreboardObjective[19];
     private final Map<String, Team> teams = Maps.newHashMap();
     private final Map<String, Team> teamsByPlayer = Maps.newHashMap();
-    private static String[] names = null;
+    private static String[] names;
 
     @Nullable
     public ScoreboardObjective getNullableObjective(String name) {
@@ -306,15 +306,15 @@ public class Scoreboard {
     }
 
     public static int getDisplaySlotId(String slotName) {
-        if (slotName.equalsIgnoreCase("list")) {
+        if ("list".equalsIgnoreCase(slotName)) {
             return 0;
         }
 
-        if (slotName.equalsIgnoreCase("sidebar")) {
+        if ("sidebar".equalsIgnoreCase(slotName)) {
             return 1;
         }
 
-        if (slotName.equalsIgnoreCase("belowName")) {
+        if ("belowName".equalsIgnoreCase(slotName)) {
             return 2;
         }
 

@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 public class RealmsConnect {
     private static final Logger LOGGER = LogManager.getLogger();
     private final RealmsScreen onlineScreen;
-    private volatile boolean aborted = false;
+    private volatile boolean aborted;
     private ClientConnection connection;
 
     public RealmsConnect(RealmsScreen realmsScreen) {
@@ -55,7 +55,7 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(110, string, i, NetworkState.LOGIN));
+                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(210, string, i, NetworkState.LOGIN));
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
@@ -84,7 +84,7 @@ public class RealmsConnect {
                         RealmsConnect.LOGGER.error("Couldn't connect to world", exception);
                         String stringx = exception.toString();
                         if (inetAddress != null) {
-                            String string2 = inetAddress.toString() + ":" + i;
+                            String string2 = inetAddress + ":" + i;
                             stringx = stringx.replaceAll(string2, "");
                         }
 

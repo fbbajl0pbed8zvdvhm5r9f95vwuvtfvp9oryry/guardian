@@ -5,8 +5,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class IntProperty extends AbstractProperty<Integer> {
     private final ImmutableSet<Integer> values;
@@ -56,7 +54,6 @@ public class IntProperty extends AbstractProperty<Integer> {
         return new IntProperty(name, min, max);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Optional<Integer> method_11749(String string) {
         try {

@@ -20,8 +20,8 @@ import net.minecraft.world.BlockView;
 @Environment(EnvType.CLIENT)
 public class FluidRenderer {
     private final BlockColors field_13549;
-    private Sprite[] lavaSprites = new Sprite[2];
-    private Sprite[] waterSprites = new Sprite[2];
+    private final Sprite[] lavaSprites = new Sprite[2];
+    private final Sprite[] waterSprites = new Sprite[2];
     private Sprite field_13550;
 
     public FluidRenderer(BlockColors blockColors) {
@@ -76,10 +76,10 @@ public class FluidRenderer {
             bl4 = true;
             float t = AbstractFluidBlock.method_11618(world, pos, material, state);
             Sprite sprite = t > -999.0F ? sprites[1] : sprites[0];
-            n -= s;
-            o -= s;
-            p -= s;
-            q -= s;
+            n -= 0.001F;
+            o -= 0.001F;
+            p -= 0.001F;
+            q -= 0.001F;
             float u;
             float w;
             float y;
@@ -114,9 +114,9 @@ public class FluidRenderer {
             int nb = state.method_11712(world, pos);
             int ob = nb >> 16 & 65535;
             int pb = nb & 65535;
-            float qb = k * f;
-            float rb = k * g;
-            float sb = k * h;
+            float qb = 1.0F * f;
+            float rb = 1.0F * g;
+            float sb = 1.0F * h;
             buffer.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(u, v).texture2(ob, pb).next();
             buffer.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(w, x).texture2(ob, pb).next();
             buffer.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(y, z).texture2(ob, pb).next();
@@ -137,10 +137,10 @@ public class FluidRenderer {
             int xb = state.method_11712(world, pos.down());
             int yb = xb >> 16 & 65535;
             int zb = xb & 65535;
-            buffer.vertex(d, e, r + 1.0).color(j, j, j, 1.0F).texture(tb, wb).texture2(yb, zb).next();
-            buffer.vertex(d, e, r).color(j, j, j, 1.0F).texture(tb, vb).texture2(yb, zb).next();
-            buffer.vertex(d + 1.0, e, r).color(j, j, j, 1.0F).texture(ub, vb).texture2(yb, zb).next();
-            buffer.vertex(d + 1.0, e, r + 1.0).color(j, j, j, 1.0F).texture(ub, wb).texture2(yb, zb).next();
+            buffer.vertex(d, e, r + 1.0).color(0.5F, 0.5F, 0.5F, 1.0F).texture(tb, wb).texture2(yb, zb).next();
+            buffer.vertex(d, e, r).color(0.5F, 0.5F, 0.5F, 1.0F).texture(tb, vb).texture2(yb, zb).next();
+            buffer.vertex(d + 1.0, e, r).color(0.5F, 0.5F, 0.5F, 1.0F).texture(ub, vb).texture2(yb, zb).next();
+            buffer.vertex(d + 1.0, e, r + 1.0).color(0.5F, 0.5F, 0.5F, 1.0F).texture(ub, wb).texture2(yb, zb).next();
             bl4 = true;
         }
 
@@ -184,27 +184,27 @@ public class FluidRenderer {
                     ec = q;
                     fc = d;
                     gc = d + 1.0;
-                    hc = r + s;
-                    ic = r + s;
+                    hc = r + 0.001F;
+                    ic = r + 0.001F;
                 } else if (ac == 1) {
                     dc = p;
                     ec = o;
                     fc = d + 1.0;
                     gc = d;
-                    hc = r + 1.0 - s;
-                    ic = r + 1.0 - s;
+                    hc = r + 1.0 - 0.001F;
+                    ic = r + 1.0 - 0.001F;
                 } else if (ac == 2) {
                     dc = o;
                     ec = n;
-                    fc = d + s;
-                    gc = d + s;
+                    fc = d + 0.001F;
+                    gc = d + 0.001F;
                     hc = r + 1.0;
                     ic = r;
                 } else {
                     dc = q;
                     ec = p;
-                    fc = d + 1.0 - s;
-                    gc = d + 1.0 - s;
+                    fc = d + 1.0 - 0.001F;
+                    gc = d + 1.0 - 0.001F;
                     hc = r;
                     ic = r + 1.0;
                 }
@@ -218,10 +218,10 @@ public class FluidRenderer {
                 int gd = state.method_11712(world, blockPos);
                 int hd = gd >> 16 & 65535;
                 int id = gd & 65535;
-                float jd = ac < 2 ? l : m;
-                float kd = k * jd * f;
-                float ld = k * jd * g;
-                float md = k * jd * h;
+                float jd = ac < 2 ? 0.8F : 0.6F;
+                float kd = 1.0F * jd * f;
+                float ld = 1.0F * jd * g;
+                float md = 1.0F * jd * h;
                 buffer.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture2(hd, id).next();
                 buffer.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture2(hd, id).next();
                 buffer.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture2(hd, id).next();

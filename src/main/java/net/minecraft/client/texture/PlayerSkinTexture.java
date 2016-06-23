@@ -82,7 +82,7 @@ public class PlayerSkinTexture extends ResourceTexture {
                         this.method_6994(this.field_6549.parseSkin(this.field_6550));
                     }
                 } catch (IOException iOException) {
-                    field_8079.error("Couldn't load skin " + this.field_8081, iOException);
+                    field_8079.error("Couldn't load skin {}", this.field_8081, iOException);
                     this.method_6993();
                 }
             } else {

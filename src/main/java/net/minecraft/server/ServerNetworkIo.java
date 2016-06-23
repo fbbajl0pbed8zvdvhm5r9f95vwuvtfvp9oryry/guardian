@@ -177,7 +177,7 @@ public class ServerNetworkIo {
                                 throw new CrashException(crashReport);
                             }
 
-                            LOGGER.warn("Failed to handle packet for " + clientConnection.getAddress(), exception);
+                            LOGGER.warn("Failed to handle packet for {}", clientConnection.getAddress(), exception);
                             final LiteralText literalText = new LiteralText("Internal server error");
                             clientConnection.send(new DisconnectS2CPacket(literalText), new GenericFutureListener<Future<? super Void>>() {
                                 @Override
