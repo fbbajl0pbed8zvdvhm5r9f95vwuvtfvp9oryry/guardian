@@ -26,7 +26,9 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldRegion;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.WorldChunk;
 
 public class FlowerPotBlock extends BlockWithBlockEntity {
     public static final IntegerProperty LEGACY_DATA = IntegerProperty.of("legacy_data", 0, 15);
@@ -245,7 +247,9 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         FlowerPotBlock.Contents contents = FlowerPotBlock.Contents.EMPTY;
-        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+        BlockEntity blockEntity = worldView instanceof WorldRegion
+            ? ((WorldRegion)worldView).getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.CHECK)
+            : worldView.getBlockEntity(blockPos);
         if (blockEntity instanceof FlowerPotBlockEntity) {
             FlowerPotBlockEntity flowerPotBlockEntity = (FlowerPotBlockEntity)blockEntity;
             Item item = flowerPotBlockEntity.getPlant();

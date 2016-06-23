@@ -1385,6 +1385,12 @@ public abstract class World implements WorldView {
             this.tickingBlockEntities.add(blockEntity);
         }
 
+        if (this.isClient) {
+            BlockPos blockPos = blockEntity.getPos();
+            BlockState blockState = this.getBlockState(blockPos);
+            this.notifyBlockChanged(blockPos, blockState, blockState, 2);
+        }
+
         return bl;
     }
 
