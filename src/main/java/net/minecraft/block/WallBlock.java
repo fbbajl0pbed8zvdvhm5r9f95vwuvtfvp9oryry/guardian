@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +12,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -150,9 +150,9 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (WallBlock.Variant variant : WallBlock.Variant.values()) {
-            list.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 

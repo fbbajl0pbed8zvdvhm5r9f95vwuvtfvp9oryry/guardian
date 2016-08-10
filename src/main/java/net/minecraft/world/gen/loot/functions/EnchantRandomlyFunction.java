@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -25,20 +26,17 @@ import org.apache.logging.log4j.Logger;
 
 public class EnchantRandomlyFunction extends LootItemFunction {
     private static final Logger LOGGER = LogManager.getLogger();
-    @Nullable
     private final List<Enchantment> enchantments;
 
     public EnchantRandomlyFunction(LootItemCondition[] lootItemConditions, @Nullable List<Enchantment> list) {
         super(lootItemConditions);
-        this.enchantments = list;
+        this.enchantments = list == null ? Collections.emptyList() : list;
     }
 
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
-        Enchantment enchantment3;
-        if (this.enchantments != null && !this.enchantments.isEmpty()) {
-            enchantment3 = this.enchantments.get(random.nextInt(this.enchantments.size()));
-        } else {
+        Enchantment enchantment2;
+        if (this.enchantments.isEmpty()) {
             List<Enchantment> list = Lists.newArrayList();
 
             for (Enchantment enchantment : Enchantment.REGISTRY) {
@@ -52,15 +50,17 @@ public class EnchantRandomlyFunction extends LootItemFunction {
                 return itemStack;
             }
 
-            enchantment3 = list.get(random.nextInt(list.size()));
+            enchantment2 = list.get(random.nextInt(list.size()));
+        } else {
+            enchantment2 = this.enchantments.get(random.nextInt(this.enchantments.size()));
         }
 
-        int i = MathHelper.nextInt(random, enchantment3.getMinLevel(), enchantment3.getMaxLevel());
+        int i = MathHelper.nextInt(random, enchantment2.getMinLevel(), enchantment2.getMaxLevel());
         if (itemStack.getItem() == Items.BOOK) {
-            itemStack.setItem(Items.ENCHANTED_BOOK);
-            Items.ENCHANTED_BOOK.addEnchantment(itemStack, new EnchantmentEntry(enchantment3, i));
+            itemStack = new ItemStack(Items.ENCHANTED_BOOK);
+            Items.ENCHANTED_BOOK.addEnchantment(itemStack, new EnchantmentEntry(enchantment2, i));
         } else {
-            itemStack.addEnchantment(enchantment3, i);
+            itemStack.addEnchantment(enchantment2, i);
         }
 
         return itemStack;
@@ -72,7 +72,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
         }
 
         public void serialize(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
-            if (enchantRandomlyFunction.enchantments != null && !enchantRandomlyFunction.enchantments.isEmpty()) {
+            if (!enchantRandomlyFunction.enchantments.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
                 for (Enchantment enchantment : enchantRandomlyFunction.enchantments) {
@@ -91,10 +91,8 @@ public class EnchantRandomlyFunction extends LootItemFunction {
         public EnchantRandomlyFunction deserialize(
             JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
         ) {
-            List<Enchantment> list = null;
+            List<Enchantment> list = Lists.newArrayList();
             if (jsonObject.has("enchantments")) {
-                list = Lists.newArrayList();
-
                 for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "enchantments")) {
                     String string = JsonUtils.asString(jsonElement, "enchantment");
                     Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(string));

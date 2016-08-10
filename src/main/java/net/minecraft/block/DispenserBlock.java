@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
@@ -84,7 +83,6 @@ public class DispenserBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -118,15 +116,14 @@ public class DispenserBlock extends BlockWithBlockEntity {
                 ItemStack itemStack = dispenserBlockEntity.getItem(i);
                 DispenseBehavior dispenseBehavior = this.getDispenseBehavior(itemStack);
                 if (dispenseBehavior != DispenseBehavior.NONE) {
-                    ItemStack itemStack2 = dispenseBehavior.dispense(blockSource, itemStack);
-                    dispenserBlockEntity.setItem(i, itemStack2.size <= 0 ? null : itemStack2);
+                    dispenserBlockEntity.setItem(i, dispenseBehavior.dispense(blockSource, itemStack));
                 }
             }
         }
     }
 
-    protected DispenseBehavior getDispenseBehavior(@Nullable ItemStack itemStack) {
-        return BEHAVIORS.get(itemStack == null ? null : itemStack.getItem());
+    protected DispenseBehavior getDispenseBehavior(ItemStack itemStack) {
+        return BEHAVIORS.get(itemStack.getItem());
     }
 
     @Override

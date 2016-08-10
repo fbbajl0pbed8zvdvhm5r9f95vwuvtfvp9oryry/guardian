@@ -52,6 +52,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntityInventoryFix;
@@ -77,9 +78,9 @@ public abstract class MobEntity extends LivingEntity {
     protected final GoalSelector targetSelector;
     private LivingEntity attackTarget;
     private final MobVisibilityCache mobVisibilityCache;
-    private final ItemStack[] itemsInHands = new ItemStack[2];
+    private final DefaultedList<ItemStack> itemsInHands = DefaultedList.of(2, ItemStack.EMPTY);
     protected float[] handDropChances = new float[2];
-    private final ItemStack[] armor = new ItemStack[4];
+    private final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
     protected float[] armorDropChances = new float[4];
     private boolean canPickupLoot;
     private boolean persistent;
@@ -213,14 +214,14 @@ public abstract class MobEntity extends LivingEntity {
         if (this.xpDrop > 0) {
             int i = this.xpDrop;
 
-            for (int j = 0; j < this.armor.length; j++) {
-                if (this.armor[j] != null && this.armorDropChances[j] <= 1.0F) {
+            for (int j = 0; j < this.armor.size(); j++) {
+                if (!this.armor.get(j).isEmpty() && this.armorDropChances[j] <= 1.0F) {
                     i += 1 + this.random.nextInt(3);
                 }
             }
 
-            for (int k = 0; k < this.itemsInHands.length; k++) {
-                if (this.itemsInHands[k] != null && this.handDropChances[k] <= 1.0F) {
+            for (int k = 0; k < this.itemsInHands.size(); k++) {
+                if (!this.itemsInHands.get(k).isEmpty() && this.handDropChances[k] <= 1.0F) {
                     i += 1 + this.random.nextInt(3);
                 }
             }
@@ -310,12 +311,8 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "ArmorItems", "HandItems"));
-    }
-
-    public static void m_4811043(DataFixerUpper dataFixerUpper) {
-        registerSchema(dataFixerUpper, "Mob");
+    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(class_, "ArmorItems", "HandItems"));
     }
 
     @Override
@@ -327,7 +324,7 @@ public abstract class MobEntity extends LivingEntity {
 
         for (ItemStack itemStack : this.armor) {
             NbtCompound nbtCompound2 = new NbtCompound();
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 itemStack.writeNbt(nbtCompound2);
             }
 
@@ -339,7 +336,7 @@ public abstract class MobEntity extends LivingEntity {
 
         for (ItemStack itemStack2 : this.itemsInHands) {
             NbtCompound nbtCompound3 = new NbtCompound();
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 itemStack2.writeNbt(nbtCompound3);
             }
 
@@ -401,16 +398,16 @@ public abstract class MobEntity extends LivingEntity {
         if (nbtCompound.contains("ArmorItems", 9)) {
             NbtList nbtList = nbtCompound.getList("ArmorItems", 10);
 
-            for (int i = 0; i < this.armor.length; i++) {
-                this.armor[i] = ItemStack.fromNbt(nbtList.getCompound(i));
+            for (int i = 0; i < this.armor.size(); i++) {
+                this.armor.set(i, new ItemStack(nbtList.getCompound(i)));
             }
         }
 
         if (nbtCompound.contains("HandItems", 9)) {
             NbtList nbtList2 = nbtCompound.getList("HandItems", 10);
 
-            for (int j = 0; j < this.itemsInHands.length; j++) {
-                this.itemsInHands[j] = ItemStack.fromNbt(nbtList2.getCompound(j));
+            for (int j = 0; j < this.itemsInHands.size(); j++) {
+                this.itemsInHands.set(j, new ItemStack(nbtList2.getCompound(j)));
             }
         }
 
@@ -494,7 +491,7 @@ public abstract class MobEntity extends LivingEntity {
         this.world.profiler.push("looting");
         if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity itemEntity : this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(1.0, 0.0, 1.0))) {
-                if (!itemEntity.removed && itemEntity.getItem() != null && !itemEntity.hasPickUpDelay()) {
+                if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
                     this.updateInventory(itemEntity);
                 }
             }
@@ -508,7 +505,7 @@ public abstract class MobEntity extends LivingEntity {
         EquipmentSlot equipmentSlot = getEquipmentSlot(itemStack);
         boolean bl = true;
         ItemStack itemStack2 = this.getEquipment(equipmentSlot);
-        if (itemStack2 != null) {
+        if (!itemStack2.isEmpty()) {
             if (equipmentSlot.getType() == EquipmentSlot.Type.HAND) {
                 if (itemStack.getItem() instanceof SwordItem && !(itemStack2.getItem() instanceof SwordItem)) {
                     bl = true;
@@ -553,7 +550,7 @@ public abstract class MobEntity extends LivingEntity {
                     d = 0.0;
             }
 
-            if (itemStack2 != null && this.random.nextFloat() - 0.1F < d) {
+            if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
                 this.dropItem(itemStack2, 0.0F);
             }
 
@@ -701,13 +698,13 @@ public abstract class MobEntity extends LivingEntity {
             && this.world.isUnobstructed(this.getShape(), this);
     }
 
-    public int getLimitPerChunk() {
-        return 4;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     @Override
@@ -727,37 +724,34 @@ public abstract class MobEntity extends LivingEntity {
 
     @Override
     public Iterable<ItemStack> getItemsInHands() {
-        return Arrays.asList(this.itemsInHands);
+        return this.itemsInHands;
     }
 
     @Override
     public Iterable<ItemStack> getArmor() {
-        return Arrays.asList(this.armor);
+        return this.armor;
     }
 
-    @Nullable
     @Override
     public ItemStack getEquipment(EquipmentSlot equipmentSlot) {
-        ItemStack itemStack = null;
         switch (equipmentSlot.getType()) {
             case HAND:
-                itemStack = this.itemsInHands[equipmentSlot.getId()];
-                break;
+                return this.itemsInHands.get(equipmentSlot.getId());
             case ARMOR:
-                itemStack = this.armor[equipmentSlot.getId()];
+                return this.armor.get(equipmentSlot.getId());
+            default:
+                return ItemStack.EMPTY;
         }
-
-        return itemStack;
     }
 
     @Override
-    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         switch (equipmentSlot.getType()) {
             case HAND:
-                this.itemsInHands[equipmentSlot.getId()] = itemStack;
+                this.itemsInHands.set(equipmentSlot.getId(), itemStack);
                 break;
             case ARMOR:
-                this.armor[equipmentSlot.getId()] = itemStack;
+                this.armor.set(equipmentSlot.getId(), itemStack);
         }
     }
 
@@ -778,7 +772,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             boolean bl2 = d > 1.0;
-            if (itemStack != null && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
+            if (!itemStack.isEmpty() && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
                 if (!bl2 && itemStack.isDamageable()) {
                     int l = Math.max(itemStack.getMaxDamage() - 25, 1);
                     int m = itemStack.getMaxDamage() - this.random.nextInt(this.random.nextInt(l) + 1);
@@ -824,7 +818,7 @@ public abstract class MobEntity extends LivingEntity {
                     }
 
                     bl = false;
-                    if (itemStack == null) {
+                    if (itemStack.isEmpty()) {
                         Item item = getEquipmentForSlot(equipmentSlot, i);
                         if (item != null) {
                             this.setEquipment(equipmentSlot, new ItemStack(item));
@@ -847,6 +841,7 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
+    @Nullable
     public static Item getEquipmentForSlot(EquipmentSlot equipmentSlot, int i) {
         switch (equipmentSlot) {
             case HEAD:
@@ -904,14 +899,14 @@ public abstract class MobEntity extends LivingEntity {
 
     protected void enchantEquipment(LocalDifficulty localDifficulty) {
         float f = localDifficulty.getMultiplier();
-        if (this.getItemInMainHand() != null && this.random.nextFloat() < 0.25F * f) {
+        if (!this.getItemInMainHand().isEmpty() && this.random.nextFloat() < 0.25F * f) {
             EnchantmentHelper.addRandomEnchantment(this.random, this.getItemInMainHand(), (int)(5.0F + f * this.random.nextInt(18)), false);
         }
 
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
                 ItemStack itemStack = this.getEquipment(equipmentSlot);
-                if (itemStack != null && this.random.nextFloat() < 0.5F * f) {
+                if (!itemStack.isEmpty() && this.random.nextFloat() < 0.5F * f) {
                     EnchantmentHelper.addRandomEnchantment(this.random, itemStack, (int)(5.0F + f * this.random.nextInt(18)), false);
                 }
             }
@@ -961,20 +956,23 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public final boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public final boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (this.isLeashed() && this.getLeashHolder() == playerEntity) {
             this.detachLeash(true, !playerEntity.abilities.creativeMode);
             return true;
-        } else if (itemStack != null && itemStack.getItem() == Items.LEAD && this.isTameable(playerEntity)) {
-            this.attachLeash(playerEntity, true);
-            itemStack.size--;
-            return true;
         } else {
-            return this.interactMob(playerEntity, interactionHand, itemStack) ? true : super.interact(playerEntity, itemStack, interactionHand);
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (itemStack.getItem() == Items.LEAD && this.isTameable(playerEntity)) {
+                this.attachLeash(playerEntity, true);
+                itemStack.decrease(1);
+                return true;
+            } else {
+                return this.interactMob(playerEntity, interactionHand) ? true : super.interact(playerEntity, interactionHand);
+            }
         }
     }
 
-    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         return false;
     }
 
@@ -1070,7 +1068,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public boolean replaceItem(int i, @Nullable ItemStack itemStack) {
+    public boolean replaceItem(int i, ItemStack itemStack) {
         EquipmentSlot equipmentSlot;
         if (i == 98) {
             equipmentSlot = EquipmentSlot.MAIN_HAND;
@@ -1090,7 +1088,7 @@ public abstract class MobEntity extends LivingEntity {
             equipmentSlot = EquipmentSlot.FEET;
         }
 
-        if (itemStack != null && !isValidSlotForItem(equipmentSlot, itemStack) && equipmentSlot != EquipmentSlot.HEAD) {
+        if (!itemStack.isEmpty() && !isValidSlotForItem(equipmentSlot, itemStack) && equipmentSlot != EquipmentSlot.HEAD) {
             return false;
         }
 

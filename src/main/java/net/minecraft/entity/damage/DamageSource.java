@@ -34,7 +34,7 @@ public class DamageSource {
     private boolean bypassesArmor;
     private boolean outOfWorld;
     private boolean unblockable;
-    private float exhaustion = 0.3F;
+    private float exhaustion = 0.1F;
     private boolean fire;
     private boolean isProjectile;
     private boolean scaledWithDifficulty;

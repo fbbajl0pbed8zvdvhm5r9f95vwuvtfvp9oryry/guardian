@@ -37,7 +37,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     public float pageRotationSpeed;
     public float nextTurningSpeed;
     public float turningSpeed;
-    ItemStack itemToEnchant;
+    private ItemStack itemToEnchant = ItemStack.EMPTY;
     private final Nameable inventory;
 
     public EnchantingTableScreen(PlayerInventory playerInventory, World world, Nameable nameable) {

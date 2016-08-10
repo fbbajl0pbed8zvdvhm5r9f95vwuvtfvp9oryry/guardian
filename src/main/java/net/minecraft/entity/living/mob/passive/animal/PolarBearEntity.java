@@ -263,7 +263,7 @@ public class PolarBearEntity extends AnimalEntity {
 
         @Override
         protected void setMobEntityTarget(PathFinderMobEntity pathFinderMobEntity, LivingEntity livingEntity) {
-            if (pathFinderMobEntity instanceof PolarBearEntity && !((PolarBearEntity)pathFinderMobEntity).isBaby()) {
+            if (pathFinderMobEntity instanceof PolarBearEntity && !pathFinderMobEntity.isBaby()) {
                 super.setMobEntityTarget(pathFinderMobEntity, livingEntity);
             }
         }

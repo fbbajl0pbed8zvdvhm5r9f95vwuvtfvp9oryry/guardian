@@ -1,0 +1,63 @@
+package net.minecraft.entity.living.mob.monster;
+
+import javax.annotation.Nullable;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+
+public class StrayEntity extends AbstractSkeletonEntity {
+    public StrayEntity(World world) {
+        super(world);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, StrayEntity.class);
+    }
+
+    @Override
+    public boolean canSpawn() {
+        return super.canSpawn() && this.world.hasSkyAccess(new BlockPos(this));
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.STRAY;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_STRAY_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_STRAY_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_STRAY_DEATH;
+    }
+
+    @Override
+    SoundEvent getStepSound() {
+        return SoundEvents.ENTITY_STRAY_STEP;
+    }
+
+    @Override
+    protected ArrowEntity createArrowProjectile(float f) {
+        ArrowEntity arrowEntity = super.createArrowProjectile(f);
+        arrowEntity.addEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 600));
+        return arrowEntity;
+    }
+}
+

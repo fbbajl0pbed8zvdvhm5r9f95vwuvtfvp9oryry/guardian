@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -84,10 +83,9 @@ public class FrostedIceBlock extends IceBlock {
         return new StateDefinition(this, AGE);
     }
 
-    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return null;
+        return ItemStack.EMPTY;
     }
 }
 

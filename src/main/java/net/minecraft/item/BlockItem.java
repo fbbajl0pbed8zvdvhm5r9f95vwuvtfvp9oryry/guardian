@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +12,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -33,15 +33,7 @@ public class BlockItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
@@ -49,9 +41,8 @@ public class BlockItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
-        if (itemStack.size != 0
-            && playerEntity.canUseItemOn(blockPos, direction, itemStack)
-            && world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && playerEntity.canUseItemOn(blockPos, direction, itemStack) && world.canPlace(this.block, blockPos, false, direction, null)) {
             int i = this.getBlockMetadata(itemStack.getMetadata());
             BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, i, playerEntity);
             if (world.setBlockState(blockPos, blockState2, 11)) {
@@ -70,7 +61,7 @@ public class BlockItem extends Item {
                     (blockSounds.getVolume() + 1.0F) / 2.0F,
                     blockSounds.getPitch() * 0.8F
                 );
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             return InteractionResult.SUCCESS;
@@ -119,7 +110,7 @@ public class BlockItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
-        return world.canPlace(this.block, blockPos, false, direction, null, itemStack);
+        return world.canPlace(this.block, blockPos, false, direction, null);
     }
 
     @Override
@@ -140,8 +131,8 @@ public class BlockItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        this.block.addToCreativeMenu(item, creativeModeTab, list);
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        this.block.addToCreativeMenu(item, creativeModeTab, defaultedList);
     }
 
     public Block getBlock() {

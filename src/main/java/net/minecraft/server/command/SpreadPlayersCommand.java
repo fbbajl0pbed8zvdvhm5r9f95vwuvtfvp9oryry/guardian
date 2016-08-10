@@ -104,7 +104,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
         for (Entity entity : list) {
             if (entity instanceof PlayerEntity) {
-                set.add(((PlayerEntity)entity).getTeam());
+                set.add(entity.getTeam());
             } else {
                 set.add(null);
             }
@@ -196,7 +196,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             Entity entity = list.get(j);
             SpreadPlayersCommand.Pile pile;
             if (bl) {
-                AbstractTeam abstractTeam = entity instanceof PlayerEntity ? ((PlayerEntity)entity).getTeam() : null;
+                AbstractTeam abstractTeam = entity instanceof PlayerEntity ? entity.getTeam() : null;
                 if (!map.containsKey(abstractTeam)) {
                     map.put(abstractTeam, piles[i++]);
                 }

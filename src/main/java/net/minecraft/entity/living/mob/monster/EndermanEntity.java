@@ -19,7 +19,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
@@ -70,7 +70,7 @@ public class EndermanEntity extends MonsterEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
-        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0, 0.0F));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.goalSelector.addGoal(10, new EndermanEntity.PlaceBlockGoal(this));
@@ -137,7 +137,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Enderman");
+        MobEntity.registerSchema(dataFixerUpper, EndermanEntity.class);
     }
 
     @Override
@@ -168,8 +168,8 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     private boolean isLookedAtBy(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.armor[3];
-        if (itemStack != null && itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
+        ItemStack itemStack = playerEntity.inventory.armor.get(3);
+        if (itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
             return false;
         }
 

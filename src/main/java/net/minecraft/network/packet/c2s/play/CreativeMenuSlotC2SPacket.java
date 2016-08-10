@@ -10,7 +10,7 @@ import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class CreativeMenuSlotC2SPacket implements Packet<ServerPlayPacketHandler> {
     private int slot;
-    private ItemStack item;
+    private ItemStack item = ItemStack.EMPTY;
 
     public CreativeMenuSlotC2SPacket() {
     }
@@ -18,7 +18,7 @@ public class CreativeMenuSlotC2SPacket implements Packet<ServerPlayPacketHandler
     @Environment(EnvType.CLIENT)
     public CreativeMenuSlotC2SPacket(int i, ItemStack itemStack) {
         this.slot = i;
-        this.item = itemStack != null ? itemStack.copy() : null;
+        this.item = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {

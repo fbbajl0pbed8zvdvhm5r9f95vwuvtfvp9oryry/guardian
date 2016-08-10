@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class BannerRecipes {
@@ -41,7 +42,7 @@ public class BannerRecipes {
 
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack = craftingInventory.getItem(i);
-                if (itemStack != null && itemStack.getItem() == Items.BANNER) {
+                if (itemStack.getItem() == Items.BANNER) {
                     if (bl) {
                         return false;
                     }
@@ -57,16 +58,15 @@ public class BannerRecipes {
             return !bl ? false : this.getPattern(craftingInventory) != null;
         }
 
-        @Nullable
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
-            ItemStack itemStack = null;
+            ItemStack itemStack = ItemStack.EMPTY;
 
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack2 = craftingInventory.getItem(i);
-                if (itemStack2 != null && itemStack2.getItem() == Items.BANNER) {
+                if (!itemStack2.isEmpty() && itemStack2.getItem() == Items.BANNER) {
                     itemStack = itemStack2.copy();
-                    itemStack.size = 1;
+                    itemStack.setSize(1);
                     break;
                 }
             }
@@ -77,13 +77,13 @@ public class BannerRecipes {
 
                 for (int k = 0; k < craftingInventory.getSize(); k++) {
                     ItemStack itemStack3 = craftingInventory.getItem(k);
-                    if (itemStack3 != null && itemStack3.getItem() == Items.DYE) {
+                    if (itemStack3.getItem() == Items.DYE) {
                         j = itemStack3.getMetadata();
                         break;
                     }
                 }
 
-                NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", true);
+                NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
                 NbtList nbtList;
                 if (nbtCompound.contains("Patterns", 9)) {
                     nbtList = nbtCompound.getList("Patterns", 10);
@@ -106,24 +106,23 @@ public class BannerRecipes {
             return 10;
         }
 
-        @Nullable
         @Override
         public ItemStack getResult() {
-            return null;
+            return ItemStack.EMPTY;
         }
 
         @Override
-        public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-            ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+        public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+            DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-            for (int i = 0; i < itemStacks.length; i++) {
+            for (int i = 0; i < defaultedList.size(); i++) {
                 ItemStack itemStack = craftingInventory.getItem(i);
-                if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                    itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+                if (itemStack.getItem().hasRecipeRemainder()) {
+                    defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
                 }
             }
 
-            return itemStacks;
+            return defaultedList;
         }
 
         @Nullable
@@ -137,7 +136,7 @@ public class BannerRecipes {
 
                         for (int k = 0; k < craftingInventory.getSize() && bl; k++) {
                             ItemStack itemStack = craftingInventory.getItem(k);
-                            if (itemStack != null && itemStack.getItem() != Items.BANNER) {
+                            if (itemStack.getItem() != Items.BANNER) {
                                 if (itemStack.getItem() == Items.DYE) {
                                     if (bl3) {
                                         bl = false;
@@ -166,7 +165,12 @@ public class BannerRecipes {
                             int n = m / 3;
                             int o = m % 3;
                             ItemStack itemStack2 = craftingInventory.getItem(m);
-                            if (itemStack2 != null && itemStack2.getItem() != Items.BANNER) {
+                            if (itemStack2.getItem() == Items.BANNER) {
+                                if (pattern.getPatterns()[n].charAt(o) != ' ') {
+                                    bl = false;
+                                    break;
+                                }
+                            } else {
                                 if (itemStack2.getItem() != Items.DYE) {
                                     bl = false;
                                     break;
@@ -183,9 +187,6 @@ public class BannerRecipes {
                                 }
 
                                 l = itemStack2.getMetadata();
-                            } else if (pattern.getPatterns()[n].charAt(o) != ' ') {
-                                bl = false;
-                                break;
                             }
                         }
                     } else {
@@ -208,23 +209,23 @@ public class BannerRecipes {
 
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
-            ItemStack itemStack = null;
-            ItemStack itemStack2 = null;
+            ItemStack itemStack = ItemStack.EMPTY;
+            ItemStack itemStack2 = ItemStack.EMPTY;
 
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack3 = craftingInventory.getItem(i);
-                if (itemStack3 != null) {
+                if (!itemStack3.isEmpty()) {
                     if (itemStack3.getItem() != Items.BANNER) {
                         return false;
                     }
 
-                    if (itemStack != null && itemStack2 != null) {
+                    if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
                         return false;
                     }
 
                     int j = BannerBlockEntity.getBaseColor(itemStack3);
                     boolean bl = BannerBlockEntity.getPatternCount(itemStack3) > 0;
-                    if (itemStack != null) {
+                    if (!itemStack.isEmpty()) {
                         if (bl) {
                             return false;
                         }
@@ -234,7 +235,7 @@ public class BannerRecipes {
                         }
 
                         itemStack2 = itemStack3;
-                    } else if (itemStack2 != null) {
+                    } else if (!itemStack2.isEmpty()) {
                         if (!bl) {
                             return false;
                         }
@@ -252,22 +253,21 @@ public class BannerRecipes {
                 }
             }
 
-            return itemStack != null && itemStack2 != null;
+            return !itemStack.isEmpty() && !itemStack2.isEmpty();
         }
 
-        @Nullable
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack = craftingInventory.getItem(i);
-                if (itemStack != null && BannerBlockEntity.getPatternCount(itemStack) > 0) {
+                if (!itemStack.isEmpty() && BannerBlockEntity.getPatternCount(itemStack) > 0) {
                     ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.size = 1;
+                    itemStack2.setSize(1);
                     return itemStack2;
                 }
             }
 
-            return null;
+            return ItemStack.EMPTY;
         }
 
         @Override
@@ -275,29 +275,29 @@ public class BannerRecipes {
             return 2;
         }
 
-        @Nullable
         @Override
         public ItemStack getResult() {
-            return null;
+            return ItemStack.EMPTY;
         }
 
         @Override
-        public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-            ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+        public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+            DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-            for (int i = 0; i < itemStacks.length; i++) {
+            for (int i = 0; i < defaultedList.size(); i++) {
                 ItemStack itemStack = craftingInventory.getItem(i);
-                if (itemStack != null) {
+                if (!itemStack.isEmpty()) {
                     if (itemStack.getItem().hasRecipeRemainder()) {
-                        itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+                        defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
                     } else if (itemStack.hasNbt() && BannerBlockEntity.getPatternCount(itemStack) > 0) {
-                        itemStacks[i] = itemStack.copy();
-                        itemStacks[i].size = 1;
+                        ItemStack itemStack2 = itemStack.copy();
+                        itemStack2.setSize(1);
+                        defaultedList.set(i, itemStack2);
                     }
                 }
             }
 
-            return itemStacks;
+            return defaultedList;
         }
     }
 }

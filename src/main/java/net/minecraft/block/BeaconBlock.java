@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
@@ -42,7 +41,6 @@ public class BeaconBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

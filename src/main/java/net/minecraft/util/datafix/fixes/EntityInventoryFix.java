@@ -7,8 +7,8 @@ import net.minecraft.util.datafix.DataFixes;
 public class EntityInventoryFix extends EntityNbtKeyFix {
     private final String[] inventoryIds;
 
-    public EntityInventoryFix(String string, String... strings) {
-        super("id", string);
+    public EntityInventoryFix(Class<?> class_, String... strings) {
+        super(class_);
         this.inventoryIds = strings;
     }
 

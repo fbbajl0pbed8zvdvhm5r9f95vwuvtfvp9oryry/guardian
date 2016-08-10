@@ -222,6 +222,7 @@ public class SavedMapData extends SavedData {
             this.player = playerEntity;
         }
 
+        @Nullable
         public Packet<?> createUpdatePacket(ItemStack itemStack) {
             if (this.dirty) {
                 this.dirty = false;

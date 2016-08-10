@@ -1,6 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -38,24 +37,23 @@ public class ChestMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i < this.rows * 9) {
                 if (!this.moveItem(itemStack2, this.rows * 9, this.slots.size(), true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (!this.moveItem(itemStack2, 0, this.rows * 9, false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }

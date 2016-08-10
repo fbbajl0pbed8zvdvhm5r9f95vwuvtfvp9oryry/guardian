@@ -1,6 +1,7 @@
 package net.minecraft.client.render.entity;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -114,6 +115,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBoltEntity> {
         GlStateManager.enableTexture();
     }
 
+    @Nullable
     protected Identifier getTextureLocation(LightningBoltEntity lightningBoltEntity) {
         return null;
     }

@@ -73,10 +73,9 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Environment(EnvType.CLIENT)

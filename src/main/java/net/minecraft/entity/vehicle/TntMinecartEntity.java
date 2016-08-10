@@ -30,7 +30,7 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, "MinecartTNT");
+        MinecartEntity.registerSchema(dataFixerUpper, TntMinecartEntity.class);
     }
 
     @Override

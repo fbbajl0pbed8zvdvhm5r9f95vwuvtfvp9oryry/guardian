@@ -18,7 +18,7 @@ import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -65,7 +65,7 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(7, new PounceAtTargetGoal(this, 0.3F));
         this.goalSelector.addGoal(8, new AttackGoal(this));
         this.goalSelector.addGoal(9, new AnimalBreedGoal(this, 0.8));
-        this.goalSelector.addGoal(10, new WanderAroundGoal(this, 0.8));
+        this.goalSelector.addGoal(10, new WaterAvoidingWanderAroundGoal(this, 0.8, 1.0000001E-5F));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.targetSelector.addGoal(1, new UntamedActiveTargetGoal<>(this, ChickenEntity.class, false, null));
     }
@@ -113,7 +113,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Ozelot");
+        MobEntity.registerSchema(dataFixerUpper, OcelotEntity.class);
     }
 
     @Override
@@ -182,17 +182,15 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (this.isTamed()) {
             if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if ((this.temptGoal == null || this.temptGoal.isActive())
-            && itemStack != null
-            && itemStack.getItem() == Items.FISH
-            && playerEntity.squaredDistanceTo(this) < 9.0) {
+        } else if ((this.temptGoal == null || this.temptGoal.isActive()) && itemStack.getItem() == Items.FISH && playerEntity.squaredDistanceTo(this) < 9.0) {
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             if (!this.world.isClient) {
@@ -212,7 +210,7 @@ public class OcelotEntity extends TameableEntity {
             return true;
         }
 
-        return super.interactMob(playerEntity, interactionHand, itemStack);
+        return super.interactMob(playerEntity, interactionHand);
     }
 
     public OcelotEntity makeChild(PassiveEntity passiveEntity) {
@@ -227,8 +225,8 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
-        return itemStack != null && itemStack.getItem() == Items.FISH;
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return itemStack.getItem() == Items.FISH;
     }
 
     @Override

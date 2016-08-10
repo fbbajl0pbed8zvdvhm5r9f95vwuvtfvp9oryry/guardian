@@ -1,11 +1,11 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -52,7 +52,7 @@ public class BeaconMenu extends InventoryMenu {
         super.close(playerEntity);
         if (playerEntity != null && !playerEntity.world.isClient) {
             ItemStack itemStack = this.paymentSlot.removeItem(this.paymentSlot.getMaxStackSize());
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 playerEntity.dropItem(itemStack, false);
             }
         }
@@ -63,44 +63,43 @@ public class BeaconMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i == 0) {
                 if (!this.moveItem(itemStack2, 1, 37, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
-            } else if (!this.paymentSlot.hasItem() && this.paymentSlot.isItemAllowed(itemStack2) && itemStack2.size == 1) {
+            } else if (!this.paymentSlot.hasItem() && this.paymentSlot.isItemAllowed(itemStack2) && itemStack2.getSize() == 1) {
                 if (!this.moveItem(itemStack2, 0, 1, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (i >= 1 && i < 28) {
                 if (!this.moveItem(itemStack2, 28, 37, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (i >= 28 && i < 37) {
                 if (!this.moveItem(itemStack2, 1, 28, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (!this.moveItem(itemStack2, 1, 37, false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }
 
-            if (itemStack2.size == itemStack.size) {
-                return null;
+            if (itemStack2.getSize() == itemStack.getSize()) {
+                return ItemStack.EMPTY;
             }
 
             inventorySlot.onItemRemoved(playerEntity, itemStack2);
@@ -115,13 +114,9 @@ public class BeaconMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
-            return itemStack == null
-                ? false
-                : itemStack.getItem() == Items.EMERALD
-                    || itemStack.getItem() == Items.DIAMOND
-                    || itemStack.getItem() == Items.GOLD_INGOT
-                    || itemStack.getItem() == Items.IRON_INGOT;
+        public boolean isItemAllowed(ItemStack itemStack) {
+            Item item = itemStack.getItem();
+            return item == Items.EMERALD || item == Items.DIAMOND || item == Items.GOLD_INGOT || item == Items.IRON_INGOT;
         }
 
         @Override

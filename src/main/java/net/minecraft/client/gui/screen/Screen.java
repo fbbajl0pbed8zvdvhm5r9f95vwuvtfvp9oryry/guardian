@@ -26,7 +26,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.entity.Entities;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -198,17 +197,17 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         if (text != null && text.getStyle().getHoverEvent() != null) {
             HoverEvent hoverEvent = text.getStyle().getHoverEvent();
             if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ITEM) {
-                ItemStack itemStack = null;
+                ItemStack itemStack = ItemStack.EMPTY;
 
                 try {
                     NbtElement nbtElement = SnbtParser.parse(hoverEvent.getValue().getString());
                     if (nbtElement instanceof NbtCompound) {
-                        itemStack = ItemStack.fromNbt((NbtCompound)nbtElement);
+                        itemStack = new ItemStack((NbtCompound)nbtElement);
                     }
                 } catch (NbtException var11) {
                 }
 
-                if (itemStack != null) {
+                if (!itemStack.isEmpty()) {
                     this.renderTooltip(itemStack, i, j);
                 } else {
                     this.renderTooltip(Formatting.RED + "Invalid Item!", i, j);
@@ -223,7 +222,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                             list.add(nbtCompound.getString("name"));
                             if (nbtCompound.contains("type", 8)) {
                                 String string = nbtCompound.getString("type");
-                                list.add("Type: " + string + " (" + Entities.getId(string) + ")");
+                                list.add("Type: " + string);
                             }
 
                             list.add(nbtCompound.getString("id"));

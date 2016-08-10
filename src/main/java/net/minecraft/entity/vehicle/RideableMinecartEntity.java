@@ -1,8 +1,6 @@
 package net.minecraft.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -17,11 +15,11 @@ public class RideableMinecartEntity extends MinecartEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, "MinecartRideable");
+        MinecartEntity.registerSchema(dataFixerUpper, RideableMinecartEntity.class);
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (playerEntity.isSneaking()) {
             return false;
         }

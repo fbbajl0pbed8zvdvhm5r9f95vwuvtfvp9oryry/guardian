@@ -19,14 +19,14 @@ public class EnderChestInventory extends SimpleInventory {
 
     public void readNbt(NbtList nbtList) {
         for (int i = 0; i < this.getSize(); i++) {
-            this.setItem(i, null);
+            this.setItem(i, ItemStack.EMPTY);
         }
 
         for (int j = 0; j < nbtList.size(); j++) {
             NbtCompound nbtCompound = nbtList.getCompound(j);
             int k = nbtCompound.getByte("Slot") & 255;
             if (k >= 0 && k < this.getSize()) {
-                this.setItem(k, ItemStack.fromNbt(nbtCompound));
+                this.setItem(k, new ItemStack(nbtCompound));
             }
         }
     }
@@ -36,7 +36,7 @@ public class EnderChestInventory extends SimpleInventory {
 
         for (int i = 0; i < this.getSize(); i++) {
             ItemStack itemStack = this.getItem(i);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putByte("Slot", (byte)i);
                 itemStack.writeNbt(nbtCompound);

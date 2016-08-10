@@ -9,7 +9,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -38,9 +38,9 @@ public class MobAppearanceParticle extends Particle {
     public void tick() {
         super.tick();
         if (this.mob == null) {
-            GuardianEntity guardianEntity = new GuardianEntity(this.world);
-            guardianEntity.setGhost();
-            this.mob = guardianEntity;
+            ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(this.world);
+            elderGuardianEntity.setElderGhost();
+            this.mob = elderGuardianEntity;
         }
     }
 

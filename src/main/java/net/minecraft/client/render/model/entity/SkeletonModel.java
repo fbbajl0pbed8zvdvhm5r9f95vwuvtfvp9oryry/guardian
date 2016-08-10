@@ -6,7 +6,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
@@ -43,7 +43,7 @@ public class SkeletonModel extends HumanoidModel {
         this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
         this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
         ItemStack itemStack = livingEntity.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemStack != null && itemStack.getItem() == Items.BOW && ((SkeletonEntity)livingEntity).isAggressive()) {
+        if (itemStack.getItem() == Items.BOW && ((AbstractSkeletonEntity)livingEntity).isAggressive()) {
             if (livingEntity.getMainArm() == Arm.RIGHT) {
                 this.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
             } else {
@@ -58,8 +58,8 @@ public class SkeletonModel extends HumanoidModel {
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
         ItemStack itemStack = ((LivingEntity)entity).getItemInMainHand();
-        SkeletonEntity skeletonEntity = (SkeletonEntity)entity;
-        if (skeletonEntity.isAggressive() && (itemStack == null || itemStack.getItem() != Items.BOW)) {
+        AbstractSkeletonEntity abstractSkeletonEntity = (AbstractSkeletonEntity)entity;
+        if (abstractSkeletonEntity.isAggressive() && (itemStack.isEmpty() || itemStack.getItem() != Items.BOW)) {
             float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
             float m = MathHelper.sin((1.0F - (1.0F - this.attackAnimationProgress) * (1.0F - this.attackAnimationProgress)) * (float) Math.PI);
             this.rightArm.rotationZ = 0.0F;

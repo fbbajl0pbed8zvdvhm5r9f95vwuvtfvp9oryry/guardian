@@ -25,7 +25,7 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
             && clientPlayerEntity.isModelPartVisible(PlayerModelPart.CAPE)
             && clientPlayerEntity.getCapeTextureLocation() != null) {
             ItemStack itemStack = clientPlayerEntity.getEquipment(EquipmentSlot.CHEST);
-            if (itemStack == null || itemStack.getItem() != Items.ELYTRA) {
+            if (itemStack.getItem() != Items.ELYTRA) {
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.parent.bindTexture(clientPlayerEntity.getCapeTextureLocation());
                 GlStateManager.pushMatrix();

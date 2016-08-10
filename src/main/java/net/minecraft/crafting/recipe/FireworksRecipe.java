@@ -2,21 +2,21 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class FireworksRecipe implements Recipe {
-    private ItemStack result;
+    private ItemStack result = ItemStack.EMPTY;
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
-        this.result = null;
+        this.result = ItemStack.EMPTY;
         int i = 0;
         int j = 0;
         int k = 0;
@@ -26,7 +26,7 @@ public class FireworksRecipe implements Recipe {
 
         for (int o = 0; o < craftingInventory.getSize(); o++) {
             ItemStack itemStack = craftingInventory.getItem(o);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 if (itemStack.getItem() == Items.GUNPOWDER) {
                     j++;
                 } else if (itemStack.getItem() == Items.FIREWORKS_CHARGE) {
@@ -69,10 +69,7 @@ public class FireworksRecipe implements Recipe {
 
                 for (int p = 0; p < craftingInventory.getSize(); p++) {
                     ItemStack itemStack2 = craftingInventory.getItem(p);
-                    if (itemStack2 != null
-                        && itemStack2.getItem() == Items.FIREWORKS_CHARGE
-                        && itemStack2.hasNbt()
-                        && itemStack2.getNbt().contains("Explosion", 10)) {
+                    if (itemStack2.getItem() == Items.FIREWORKS_CHARGE && itemStack2.hasNbt() && itemStack2.getNbt().contains("Explosion", 10)) {
                         nbtList.addElement(itemStack2.getNbt().getCompound("Explosion"));
                     }
                 }
@@ -93,7 +90,7 @@ public class FireworksRecipe implements Recipe {
 
             for (int q = 0; q < craftingInventory.getSize(); q++) {
                 ItemStack itemStack3 = craftingInventory.getItem(q);
-                if (itemStack3 != null) {
+                if (!itemStack3.isEmpty()) {
                     if (itemStack3.getItem() == Items.DYE) {
                         list.add(DyeItem.COLORS[itemStack3.getMetadata() & 15]);
                     } else if (itemStack3.getItem() == Items.GLOWSTONE_DUST) {
@@ -128,12 +125,12 @@ public class FireworksRecipe implements Recipe {
 
             for (int s = 0; s < craftingInventory.getSize(); s++) {
                 ItemStack itemStack4 = craftingInventory.getItem(s);
-                if (itemStack4 != null) {
+                if (!itemStack4.isEmpty()) {
                     if (itemStack4.getItem() == Items.DYE) {
                         list2.add(DyeItem.COLORS[itemStack4.getMetadata() & 15]);
                     } else if (itemStack4.getItem() == Items.FIREWORKS_CHARGE) {
                         this.result = itemStack4.copy();
-                        this.result.size = 1;
+                        this.result.setSize(1);
                     }
                 }
             }
@@ -144,7 +141,7 @@ public class FireworksRecipe implements Recipe {
                 js[t] = list2.get(t);
             }
 
-            if (this.result != null && this.result.hasNbt()) {
+            if (!this.result.isEmpty() && this.result.hasNbt()) {
                 NbtCompound nbtCompound5 = this.result.getNbt().getCompound("Explosion");
                 if (nbtCompound5 == null) {
                     return false;
@@ -160,7 +157,6 @@ public class FireworksRecipe implements Recipe {
         }
     }
 
-    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         return this.result.copy();
@@ -171,24 +167,23 @@ public class FireworksRecipe implements Recipe {
         return 10;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult() {
         return this.result;
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+            if (itemStack.getItem().hasRecipeRemainder()) {
+                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
             }
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 }
 

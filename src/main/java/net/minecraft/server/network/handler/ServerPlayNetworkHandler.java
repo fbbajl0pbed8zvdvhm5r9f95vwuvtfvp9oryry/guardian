@@ -555,11 +555,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 return;
             case RELEASE_USE_ITEM:
                 this.player.stopUsingItem();
-                ItemStack itemStack2 = this.player.getItemInMainHand();
-                if (itemStack2 != null && itemStack2.size == 0) {
-                    this.player.setItemInHand(InteractionHand.MAIN_HAND, null);
-                }
-
                 return;
             case START_DESTROY_BLOCK:
             case ABORT_DESTROY_BLOCK:
@@ -629,15 +624,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         } else {
             TranslatableText translatableText = new TranslatableText("build.tooHigh", this.server.getWorldHeight());
             translatableText.getStyle().setColor(Formatting.RED);
-            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(translatableText));
+            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(translatableText, (byte)2));
         }
 
         this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
         this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos.offset(direction)));
-        itemStack = this.player.getItemInHand(interactionHand);
-        if (itemStack != null && itemStack.size == 0) {
-            this.player.setItemInHand(interactionHand, null);
-        }
     }
 
     @Override
@@ -647,13 +638,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         InteractionHand interactionHand = playerUseItemC2SPacket.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
         this.player.updateLastActionTime();
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.player.interactionManager.useItem(this.player, serverWorld, itemStack, interactionHand);
-            itemStack = this.player.getItemInHand(interactionHand);
-            if (itemStack != null && itemStack.size == 0) {
-                this.player.setItemInHand(interactionHand, null);
-                ItemStack var6 = null;
-            }
         }
     }
 
@@ -864,7 +850,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             case START_FALL_FLYING:
                 if (!this.player.onGround && this.player.velocityY < 0.0 && !this.player.isFallFlying() && !this.player.isInWater()) {
                     ItemStack itemStack = this.player.getEquipment(EquipmentSlot.CHEST);
-                    if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
+                    if (itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                         this.player.setFlying();
                     }
                 } else {
@@ -893,11 +879,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.INTERACT) {
                     InteractionHand interactionHand = playerInteractEntityC2SPacket.getHand();
                     ItemStack itemStack = this.player.getItemInHand(interactionHand);
-                    this.player.interact((Entity)entity, itemStack, interactionHand);
+                    this.player.interact((Entity)entity, interactionHand);
                 } else if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.INTERACT_AT) {
                     InteractionHand interactionHand2 = playerInteractEntityC2SPacket.getHand();
                     ItemStack itemStack2 = this.player.getItemInHand(interactionHand2);
-                    entity.interactAt(this.player, playerInteractEntityC2SPacket.getOffset(), itemStack2, interactionHand2);
+                    entity.interactAt(this.player, playerInteractEntityC2SPacket.getOffset(), interactionHand2);
                 } else if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.ATTACK) {
                     if (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity || entity instanceof AbstractArrowEntity || entity == this.player
                         )
@@ -993,7 +979,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                     for (int j = 0; j < this.player.menu.slots.size(); j++) {
                         ItemStack itemStack2 = this.player.menu.slots.get(j).getItem();
-                        ItemStack itemStack3 = itemStack2 != null && itemStack2.size > 0 ? itemStack2 : null;
+                        ItemStack itemStack3 = itemStack2.isEmpty() ? null : itemStack2;
                         list2.add(itemStack3);
                     }
 
@@ -1019,7 +1005,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (this.player.interactionManager.isCreative()) {
             boolean bl = creativeMenuSlotC2SPacket.getSlotId() < 0;
             ItemStack itemStack = creativeMenuSlotC2SPacket.getItem();
-            if (itemStack != null && itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
+            if (!itemStack.isEmpty() && itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
                 NbtCompound nbtCompound = itemStack.getNbt().getCompound("BlockEntityTag");
                 if (nbtCompound.contains("x") && nbtCompound.contains("y") && nbtCompound.contains("z")) {
                     BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
@@ -1035,17 +1021,16 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             }
 
             boolean bl2 = creativeMenuSlotC2SPacket.getSlotId() >= 1 && creativeMenuSlotC2SPacket.getSlotId() <= 45;
-            boolean bl3 = itemStack == null || itemStack.getItem() != null;
-            boolean bl4 = itemStack == null || itemStack.getMetadata() >= 0 && itemStack.size <= 64 && itemStack.size > 0;
-            if (bl2 && bl3 && bl4) {
-                if (itemStack == null) {
-                    this.player.playerMenu.setItem(creativeMenuSlotC2SPacket.getSlotId(), null);
+            boolean bl3 = itemStack.isEmpty() || itemStack.getMetadata() >= 0 && itemStack.getSize() <= 64 && !itemStack.isEmpty();
+            if (bl2 && bl3) {
+                if (itemStack.isEmpty()) {
+                    this.player.playerMenu.setItem(creativeMenuSlotC2SPacket.getSlotId(), ItemStack.EMPTY);
                 } else {
                     this.player.playerMenu.setItem(creativeMenuSlotC2SPacket.getSlotId(), itemStack);
                 }
 
                 this.player.playerMenu.setSynced(this.player, true);
-            } else if (bl && bl3 && bl4 && this.dropItemCooldown < 200) {
+            } else if (bl && bl3 && this.dropItemCooldown < 200) {
                 this.dropItemCooldown += 20;
                 ItemEntity itemEntity = this.player.dropItem(itemStack, true);
                 if (itemEntity != null) {
@@ -1146,7 +1131,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
             try {
                 ItemStack itemStack = packetByteBuf.readItem();
-                if (itemStack == null) {
+                if (itemStack.isEmpty()) {
                     return;
                 }
 
@@ -1155,7 +1140,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
 
                 ItemStack itemStack2 = this.player.getItemInMainHand();
-                if (itemStack2 == null) {
+                if (itemStack2.isEmpty()) {
                     return;
                 }
 
@@ -1170,7 +1155,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
             try {
                 ItemStack itemStack3 = packetByteBuf2.readItem();
-                if (itemStack3 == null) {
+                if (itemStack3.isEmpty()) {
                     return;
                 }
 
@@ -1179,13 +1164,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
 
                 ItemStack itemStack4 = this.player.getItemInMainHand();
-                if (itemStack4 == null) {
+                if (itemStack4.isEmpty()) {
                     return;
                 }
 
                 if (itemStack3.getItem() == Items.WRITABLE_BOOK && itemStack4.getItem() == Items.WRITABLE_BOOK) {
-                    itemStack4.addToNbt("author", new NbtString(this.player.getName()));
-                    itemStack4.addToNbt("title", new NbtString(itemStack3.getNbt().getString("title")));
+                    ItemStack itemStack5 = new ItemStack(Items.WRITTEN_BOOK);
+                    itemStack5.addToNbt("author", new NbtString(this.player.getName()));
+                    itemStack5.addToNbt("title", new NbtString(itemStack3.getNbt().getString("title")));
                     NbtList nbtList = itemStack3.getNbt().getList("pages", 8);
 
                     for (int i = 0; i < nbtList.size(); i++) {
@@ -1195,8 +1181,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         nbtList.setElement(i, new NbtString(string2));
                     }
 
-                    itemStack4.addToNbt("pages", nbtList);
-                    itemStack4.setItem(Items.WRITTEN_BOOK);
+                    itemStack5.addToNbt("pages", nbtList);
+                    this.player.setEquipment(EquipmentSlot.MAIN_HAND, itemStack5);
                 }
             } catch (Exception exception2) {
                 LOGGER.error("Couldn't sign book", exception2);
@@ -1292,8 +1278,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.world.setBlockState(blockPos, blockState.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
                         case AUTO:
-                            BlockState var68 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
-                            this.player.world.setBlockState(blockPos, var68.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
+                            BlockState var69 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, var69.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
                         case REDSTONE:
                             BlockState s = Blocks.COMMAND_BLOCK.defaultState();
@@ -1386,23 +1372,23 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     String string9 = structureBlockEntity.getName();
                     if (n == 2) {
                         if (structureBlockEntity.saveStructure()) {
-                            this.player.addMessage(new TranslatableText("structure_block.save_success", string9));
+                            this.player.addMessage(new TranslatableText("structure_block.save_success", string9), false);
                         } else {
-                            this.player.addMessage(new TranslatableText("structure_block.save_failure", string9));
+                            this.player.addMessage(new TranslatableText("structure_block.save_failure", string9), false);
                         }
                     } else if (n == 3) {
                         if (!structureBlockEntity.isStructureAvailable()) {
-                            this.player.addMessage(new TranslatableText("structure_block.load_not_found", string9));
+                            this.player.addMessage(new TranslatableText("structure_block.load_not_found", string9), false);
                         } else if (structureBlockEntity.loadStructure()) {
-                            this.player.addMessage(new TranslatableText("structure_block.load_success", string9));
+                            this.player.addMessage(new TranslatableText("structure_block.load_success", string9), false);
                         } else {
-                            this.player.addMessage(new TranslatableText("structure_block.load_prepare", string9));
+                            this.player.addMessage(new TranslatableText("structure_block.load_prepare", string9), false);
                         }
                     } else if (n == 4) {
                         if (structureBlockEntity.findSize()) {
-                            this.player.addMessage(new TranslatableText("structure_block.size_success", string9));
+                            this.player.addMessage(new TranslatableText("structure_block.size_success", string9), false);
                         } else {
-                            this.player.addMessage(new TranslatableText("structure_block.size_failure"));
+                            this.player.addMessage(new TranslatableText("structure_block.size_failure"), false);
                         }
                     }
 

@@ -7,8 +7,8 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseType;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -62,15 +62,15 @@ public class HorseModel extends Model {
         this.dock = new ModelPart(this, 44, 0);
         this.dock.addBox(-1.0F, -1.0F, 0.0F, 2, 2, 3);
         this.dock.setPos(0.0F, 3.0F, 14.0F);
-        this.setModelRotation(this.dock, -1.134464F, 0.0F, 0.0F);
+        this.dock.rotationX = -1.134464F;
         this.tail = new ModelPart(this, 38, 7);
         this.tail.addBox(-1.5F, -2.0F, 3.0F, 3, 4, 7);
         this.tail.setPos(0.0F, 3.0F, 14.0F);
-        this.setModelRotation(this.tail, -1.134464F, 0.0F, 0.0F);
+        this.tail.rotationX = -1.134464F;
         this.skirt = new ModelPart(this, 24, 3);
         this.skirt.addBox(-1.5F, -4.5F, 9.0F, 3, 4, 7);
         this.skirt.setPos(0.0F, 3.0F, 14.0F);
-        this.setModelRotation(this.skirt, -1.40215F, 0.0F, 0.0F);
+        this.skirt.rotationX = (float) (-Math.PI * 4.0 / 9.0);
         this.leftThigh = new ModelPart(this, 78, 29);
         this.leftThigh.addBox(-2.5F, -2.0F, -2.5F, 4, 9, 5);
         this.leftThigh.setPos(4.0F, 9.0F, 11.0F);
@@ -110,45 +110,47 @@ public class HorseModel extends Model {
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-2.5F, -10.0F, -1.5F, 5, 5, 7);
         this.head.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.head, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.head.rotationX = (float) (Math.PI / 6);
         this.topJaw = new ModelPart(this, 24, 18);
         this.topJaw.addBox(-2.0F, -10.0F, -7.0F, 4, 3, 6);
         this.topJaw.setPos(0.0F, 3.95F, -10.0F);
-        this.setModelRotation(this.topJaw, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.topJaw.rotationX = (float) (Math.PI / 6);
         this.bottomJaw = new ModelPart(this, 24, 27);
         this.bottomJaw.addBox(-2.0F, -7.0F, -6.5F, 4, 2, 5);
         this.bottomJaw.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.bottomJaw, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.bottomJaw.rotationX = (float) (Math.PI / 6);
         this.head.addChild(this.topJaw);
         this.head.addChild(this.bottomJaw);
         this.donkeyLeftEar = new ModelPart(this, 0, 0);
         this.donkeyLeftEar.addBox(0.45F, -12.0F, 4.0F, 2, 3, 1);
         this.donkeyLeftEar.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.donkeyLeftEar, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.donkeyLeftEar.rotationX = (float) (Math.PI / 6);
         this.donkeyRightEar = new ModelPart(this, 0, 0);
         this.donkeyRightEar.addBox(-2.45F, -12.0F, 4.0F, 2, 3, 1);
         this.donkeyRightEar.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.donkeyRightEar, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.donkeyRightEar.rotationX = (float) (Math.PI / 6);
         this.muleEarLeft = new ModelPart(this, 0, 12);
         this.muleEarLeft.addBox(-2.0F, -16.0F, 4.0F, 2, 7, 1);
         this.muleEarLeft.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.muleEarLeft, (float) (Math.PI / 6), 0.0F, (float) (Math.PI / 12));
+        this.muleEarLeft.rotationX = (float) (Math.PI / 6);
+        this.muleEarLeft.rotationZ = (float) (Math.PI / 12);
         this.muleEarRight = new ModelPart(this, 0, 12);
         this.muleEarRight.addBox(0.0F, -16.0F, 4.0F, 2, 7, 1);
         this.muleEarRight.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.muleEarRight, (float) (Math.PI / 6), 0.0F, (float) (-Math.PI / 12));
+        this.muleEarRight.rotationX = (float) (Math.PI / 6);
+        this.muleEarRight.rotationZ = (float) (-Math.PI / 12);
         this.neck = new ModelPart(this, 0, 12);
         this.neck.addBox(-2.05F, -9.8F, -2.0F, 4, 14, 8);
         this.neck.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.neck, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.neck.rotationX = (float) (Math.PI / 6);
         this.leftDonkeyChest = new ModelPart(this, 0, 34);
         this.leftDonkeyChest.addBox(-3.0F, 0.0F, 0.0F, 8, 8, 3);
         this.leftDonkeyChest.setPos(-7.5F, 3.0F, 10.0F);
-        this.setModelRotation(this.leftDonkeyChest, 0.0F, (float) (Math.PI / 2), 0.0F);
+        this.leftDonkeyChest.rotationY = (float) (Math.PI / 2);
         this.rightDonkeyChest = new ModelPart(this, 0, 47);
         this.rightDonkeyChest.addBox(-3.0F, 0.0F, 0.0F, 8, 8, 3);
         this.rightDonkeyChest.setPos(4.5F, 3.0F, 10.0F);
-        this.setModelRotation(this.rightDonkeyChest, 0.0F, (float) (Math.PI / 2), 0.0F);
+        this.rightDonkeyChest.rotationY = (float) (Math.PI / 2);
         this.saddleSeat = new ModelPart(this, 80, 0);
         this.saddleSeat.addBox(-5.0F, 0.0F, -3.0F, 10, 1, 8);
         this.saddleSeat.setPos(0.0F, 2.0F, 2.0F);
@@ -173,11 +175,11 @@ public class HorseModel extends Model {
         this.leftSnaffleBit = new ModelPart(this, 74, 13);
         this.leftSnaffleBit.addBox(1.5F, -8.0F, -4.0F, 1, 2, 2);
         this.leftSnaffleBit.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.leftSnaffleBit, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.leftSnaffleBit.rotationX = (float) (Math.PI / 6);
         this.rightSnaffleBit = new ModelPart(this, 74, 13);
         this.rightSnaffleBit.addBox(-2.5F, -8.0F, -4.0F, 1, 2, 2);
         this.rightSnaffleBit.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.rightSnaffleBit, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.rightSnaffleBit.rotationX = (float) (Math.PI / 6);
         this.leftReign = new ModelPart(this, 44, 10);
         this.leftReign.addBox(2.6F, -6.0F, -6.0F, 0, 3, 16);
         this.leftReign.setPos(0.0F, 4.0F, -10.0F);
@@ -187,22 +189,21 @@ public class HorseModel extends Model {
         this.mane = new ModelPart(this, 58, 0);
         this.mane.addBox(-1.0F, -11.5F, 5.0F, 2, 16, 4);
         this.mane.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.mane, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.mane.rotationX = (float) (Math.PI / 6);
         this.halster = new ModelPart(this, 80, 12);
         this.halster.addBox(-2.5F, -10.1F, -7.0F, 5, 5, 12, 0.2F);
         this.halster.setPos(0.0F, 4.0F, -10.0F);
-        this.setModelRotation(this.halster, (float) (Math.PI / 6), 0.0F, 0.0F);
+        this.halster.rotationX = (float) (Math.PI / 6);
     }
 
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
-        HorseType horseType = horseBaseEntity.getType();
         float l = horseBaseEntity.getGrassAnimationProgress(0.0F);
-        boolean bl = horseBaseEntity.isOldEnoughForBreeding();
-        boolean bl2 = bl && horseBaseEntity.isSaddled();
-        boolean bl3 = bl && horseBaseEntity.hasChest();
-        boolean bl4 = horseType.isVehicle();
+        boolean bl = horseBaseEntity.isBaby();
+        boolean bl2 = !bl && horseBaseEntity.isSaddled();
+        boolean bl3 = horseBaseEntity instanceof ChestedHorseEntity;
+        boolean bl4 = !bl && bl3 && ((ChestedHorseEntity)horseBaseEntity).hasChest();
         float m = horseBaseEntity.getSize();
         boolean bl5 = horseBaseEntity.hasPassengers();
         if (bl2) {
@@ -222,7 +223,7 @@ public class HorseModel extends Model {
             }
         }
 
-        if (!bl) {
+        if (bl) {
             GlStateManager.pushMatrix();
             GlStateManager.scalef(m, 0.5F + m * 0.5F, m);
             GlStateManager.translatef(0.0F, 0.95F * (1.0F - m), 0.0F);
@@ -240,7 +241,7 @@ public class HorseModel extends Model {
         this.rightForearm.render(k);
         this.frontRightCannon.render(k);
         this.frontRightHoof.render(k);
-        if (!bl) {
+        if (bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
             GlStateManager.scalef(m, m, m);
@@ -253,7 +254,7 @@ public class HorseModel extends Model {
         this.skirt.render(k);
         this.neck.render(k);
         this.mane.render(k);
-        if (!bl) {
+        if (bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
             float n = 0.5F + m * m * 0.5F;
@@ -265,7 +266,7 @@ public class HorseModel extends Model {
             }
         }
 
-        if (bl4) {
+        if (bl3) {
             this.muleEarLeft.render(k);
             this.muleEarRight.render(k);
         } else {
@@ -274,20 +275,14 @@ public class HorseModel extends Model {
         }
 
         this.head.render(k);
-        if (!bl) {
+        if (bl) {
             GlStateManager.popMatrix();
         }
 
-        if (bl3) {
+        if (bl4) {
             this.leftDonkeyChest.render(k);
             this.rightDonkeyChest.render(k);
         }
-    }
-
-    private void setModelRotation(ModelPart modelPart, float f, float g, float h) {
-        modelPart.rotationX = f;
-        modelPart.rotationY = g;
-        modelPart.rotationZ = h;
     }
 
     private float tickRotation(float f, float g, float h) {
@@ -344,7 +339,7 @@ public class HorseModel extends Model {
         this.mainBody.rotationX = 0.0F;
         this.head.rotationX = (float) (Math.PI / 6) + m;
         this.head.rotationY = l * (float) (Math.PI / 180.0);
-        this.head.rotationX = o * ((float) (Math.PI / 12) + m) + n * 2.18166F + (1.0F - Math.max(o, n)) * this.head.rotationX;
+        this.head.rotationX = o * ((float) (Math.PI / 12) + m) + n * 2.1816616F + (1.0F - Math.max(o, n)) * this.head.rotationX;
         this.head.rotationY = o * l * (float) (Math.PI / 180.0) + (1.0F - Math.max(o, n)) * this.head.rotationY;
         this.head.y = o * -6.0F + n * 11.0F + (1.0F - Math.max(o, n)) * this.head.y;
         this.head.z = o * -1.0F + n * -10.0F + (1.0F - Math.max(o, n)) * this.head.z;
@@ -352,7 +347,7 @@ public class HorseModel extends Model {
         this.tail.z = o * 18.0F + p * this.tail.z;
         this.rightDonkeyChest.y = o * 5.5F + p * this.rightDonkeyChest.y;
         this.rightDonkeyChest.z = o * 15.0F + p * this.rightDonkeyChest.z;
-        this.mainBody.rotationX = o * -45.0F * (float) (Math.PI / 180.0) + p * this.mainBody.rotationX;
+        this.mainBody.rotationX = o * (float) (-Math.PI / 4) + p * this.mainBody.rotationX;
         this.donkeyLeftEar.y = this.head.y;
         this.donkeyRightEar.y = this.head.y;
         this.muleEarLeft.y = this.head.y;
@@ -387,37 +382,34 @@ public class HorseModel extends Model {
         this.mane.rotationY = this.head.rotationY;
         this.leftDonkeyChest.rotationX = t / 5.0F;
         this.rightDonkeyChest.rotationX = -t / 5.0F;
-        float u = (float) (Math.PI / 2);
-        float v = (float) (Math.PI * 3.0 / 2.0);
-        float w = (float) (-Math.PI / 3);
-        float x = (float) (Math.PI / 12) * o;
-        float y = MathHelper.cos(r * 0.6F + (float) Math.PI);
+        float u = (float) (Math.PI / 12) * o;
+        float v = MathHelper.cos(r * 0.6F + (float) Math.PI);
         this.leftForearm.y = -2.0F * o + 9.0F * p;
         this.leftForearm.z = -2.0F * o + -8.0F * p;
         this.rightForearm.y = this.leftForearm.y;
         this.rightForearm.z = this.leftForearm.z;
-        this.backLeftCannon.y = this.leftThigh.y + MathHelper.sin((float) (Math.PI / 2) + x + p * -s * 0.5F * g) * 7.0F;
-        this.backLeftCannon.z = this.leftThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + x + p * -s * 0.5F * g) * 7.0F;
-        this.backRightCannon.y = this.rightThigh.y + MathHelper.sin((float) (Math.PI / 2) + x + p * s * 0.5F * g) * 7.0F;
-        this.backRightCannon.z = this.rightThigh.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + x + p * s * 0.5F * g) * 7.0F;
-        float z = ((float) (-Math.PI / 3) + y) * o + t * p;
-        float ab = ((float) (-Math.PI / 3) + -y) * o + -t * p;
-        this.frontLeftCannon.y = this.leftForearm.y + MathHelper.sin((float) (Math.PI / 2) + z) * 7.0F;
-        this.frontLeftCannon.z = this.leftForearm.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + z) * 7.0F;
-        this.frontRightCannon.y = this.rightForearm.y + MathHelper.sin((float) (Math.PI / 2) + ab) * 7.0F;
-        this.frontRightCannon.z = this.rightForearm.z + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + ab) * 7.0F;
-        this.leftThigh.rotationX = x + -s * 0.5F * g * p;
+        this.backLeftCannon.y = this.leftThigh.y + MathHelper.sin((float) (Math.PI / 2) + u + p * -s * 0.5F * g) * 7.0F;
+        this.backLeftCannon.z = this.leftThigh.z + MathHelper.cos((float) (-Math.PI / 2) + u + p * -s * 0.5F * g) * 7.0F;
+        this.backRightCannon.y = this.rightThigh.y + MathHelper.sin((float) (Math.PI / 2) + u + p * s * 0.5F * g) * 7.0F;
+        this.backRightCannon.z = this.rightThigh.z + MathHelper.cos((float) (-Math.PI / 2) + u + p * s * 0.5F * g) * 7.0F;
+        float w = ((float) (-Math.PI / 3) + v) * o + t * p;
+        float x = ((float) (-Math.PI / 3) - v) * o + -t * p;
+        this.frontLeftCannon.y = this.leftForearm.y + MathHelper.sin((float) (Math.PI / 2) + w) * 7.0F;
+        this.frontLeftCannon.z = this.leftForearm.z + MathHelper.cos((float) (-Math.PI / 2) + w) * 7.0F;
+        this.frontRightCannon.y = this.rightForearm.y + MathHelper.sin((float) (Math.PI / 2) + x) * 7.0F;
+        this.frontRightCannon.z = this.rightForearm.z + MathHelper.cos((float) (-Math.PI / 2) + x) * 7.0F;
+        this.leftThigh.rotationX = u + -s * 0.5F * g * p;
         this.backLeftCannon.rotationX = -0.08726646F * o + (-s * 0.5F * g - Math.max(0.0F, s * 0.5F * g)) * p;
         this.backLeftHoof.rotationX = this.backLeftCannon.rotationX;
-        this.rightThigh.rotationX = x + s * 0.5F * g * p;
+        this.rightThigh.rotationX = u + s * 0.5F * g * p;
         this.backRightCannon.rotationX = -0.08726646F * o + (s * 0.5F * g - Math.max(0.0F, -s * 0.5F * g)) * p;
         this.backRightHoof.rotationX = this.backRightCannon.rotationX;
-        this.leftForearm.rotationX = z;
-        this.frontLeftCannon.rotationX = (this.leftForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F + y * 0.2F)) * o
+        this.leftForearm.rotationX = w;
+        this.frontLeftCannon.rotationX = (this.leftForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F + v * 0.2F)) * o
             + (t + Math.max(0.0F, s * 0.5F * g)) * p;
         this.frontLeftHoof.rotationX = this.frontLeftCannon.rotationX;
-        this.rightForearm.rotationX = ab;
-        this.frontRightCannon.rotationX = (this.rightForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F - y * 0.2F)) * o
+        this.rightForearm.rotationX = x;
+        this.frontRightCannon.rotationX = (this.rightForearm.rotationX + (float) Math.PI * Math.max(0.0F, 0.2F - v * 0.2F)) * o
             + (-t + Math.max(0.0F, -s * 0.5F * g)) * p;
         this.frontRightHoof.rotationX = this.frontRightCannon.rotationX;
         this.backLeftHoof.y = this.backLeftCannon.y;
@@ -489,7 +481,7 @@ public class HorseModel extends Model {
             }
         }
 
-        u = -1.3089F + g * 1.5F;
+        u = (float) (-Math.PI * 5.0 / 12.0) + g * 1.5F;
         if (u > 0.0F) {
             u = 0.0F;
         }
@@ -509,7 +501,7 @@ public class HorseModel extends Model {
         this.skirt.z = this.dock.z;
         this.dock.rotationX = u;
         this.tail.rotationX = u;
-        this.skirt.rotationX = -0.2618F + u;
+        this.skirt.rotationX = (float) (-Math.PI / 12) + u;
     }
 }
 

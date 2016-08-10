@@ -72,13 +72,13 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
         float h
     ) {
-        if (itemStack != null && itemStack.getItem() instanceof BlockItem) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && itemStack.getItem() instanceof BlockItem) {
             FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
             if (flowerPotBlockEntity == null) {
                 return false;
@@ -98,7 +98,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
             world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             playerEntity.incrementStat(Stats.FLOWERS_POTTED);
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             return true;
@@ -124,7 +124,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
         if (flowerPotBlockEntity != null) {
             ItemStack itemStack = flowerPotBlockEntity.getPickItem();
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 return itemStack;
             }
         }

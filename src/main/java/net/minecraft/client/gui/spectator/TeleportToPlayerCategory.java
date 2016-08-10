@@ -11,8 +11,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -43,7 +43,7 @@ public class TeleportToPlayerCategory implements SpectatorMenuCategory, Spectato
 
     @Override
     public Text getPrompt() {
-        return new LiteralText("Select a player to teleport to");
+        return new TranslatableText("spectatorMenu.teleport.prompt");
     }
 
     @Override
@@ -53,7 +53,7 @@ public class TeleportToPlayerCategory implements SpectatorMenuCategory, Spectato
 
     @Override
     public Text getDisplayName() {
-        return new LiteralText("Teleport to player");
+        return new TranslatableText("spectatorMenu.teleport");
     }
 
     @Override

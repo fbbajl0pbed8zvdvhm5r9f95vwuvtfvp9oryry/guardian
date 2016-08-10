@@ -12,7 +12,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
 import net.minecraft.entity.data.DataAttribute;
@@ -45,7 +45,7 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Spider");
+        MobEntity.registerSchema(dataFixerUpper, SpiderEntity.class);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class SpiderEntity extends MonsterEntity {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new SpiderEntity.SpiderAttackGoal(this));
-        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
+        this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));

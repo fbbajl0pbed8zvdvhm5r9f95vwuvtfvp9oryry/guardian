@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
+import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
 
 public class RegionFile {
@@ -78,6 +79,7 @@ public class RegionFile {
         }
     }
 
+    @Nullable
     public synchronized DataInputStream getChunkInputStream(int i, int j) {
         if (this.isOutsideRegion(i, j)) {
             return null;
@@ -120,6 +122,7 @@ public class RegionFile {
         }
     }
 
+    @Nullable
     public DataOutputStream getChunkOutputStream(int i, int j) {
         return this.isOutsideRegion(i, j)
             ? null

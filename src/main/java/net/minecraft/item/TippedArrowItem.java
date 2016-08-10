@@ -10,6 +10,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class TippedArrowItem extends ArrowItem {
@@ -22,9 +23,9 @@ public class TippedArrowItem extends ArrowItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (Potion potion : Potion.REGISTRY) {
-            list.add(PotionUtils.setPotion(new ItemStack(item), potion));
+            defaultedList.add(PotionUtils.setPotion(new ItemStack(item), potion));
         }
     }
 

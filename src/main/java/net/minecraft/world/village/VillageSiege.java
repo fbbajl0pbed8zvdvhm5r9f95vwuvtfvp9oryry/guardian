@@ -3,7 +3,6 @@ package net.minecraft.world.village;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.monster.ZombieType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -125,7 +124,6 @@ public class VillageSiege {
         try {
             zombieEntity = new ZombieEntity(this.world);
             zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
-            zombieEntity.setType(ZombieType.NORMAL);
         } catch (Exception exception) {
             exception.printStackTrace();
             return false;

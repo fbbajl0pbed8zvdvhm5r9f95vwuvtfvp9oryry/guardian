@@ -31,7 +31,6 @@ public abstract class BossEvent {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setName(Text text) {
         this.name = text;
     }
@@ -48,22 +47,22 @@ public abstract class BossEvent {
         return this.color;
     }
 
-    public BossEvent.BossBarOverlay getOverlay() {
-        return this.overlay;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setColor(BossEvent.BossBarColor bossBarColor) {
         this.color = bossBarColor;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setOverlay(BossEvent.BossBarOverlay bossBarOverlay) {
-        this.overlay = bossBarOverlay;
+    public BossEvent.BossBarOverlay getOverlay() {
+        return this.overlay;
     }
 
     public boolean hasScreenEffects() {
         return this.hasScreenEffects;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setOverlay(BossEvent.BossBarOverlay bossBarOverlay) {
+        this.overlay = bossBarOverlay;
     }
 
     public BossEvent setHasScreenEffects(boolean bl) {

@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -8,7 +7,6 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -30,7 +28,6 @@ public class CraftingTableBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -56,7 +53,7 @@ public class CraftingTableBlock extends Block {
 
         @Override
         public String getName() {
-            return null;
+            return "crafting_table";
         }
 
         @Override

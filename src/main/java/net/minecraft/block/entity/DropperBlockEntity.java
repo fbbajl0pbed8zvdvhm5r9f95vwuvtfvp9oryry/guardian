@@ -6,7 +6,7 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 
 public class DropperBlockEntity extends DispenserBlockEntity {
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Dropper", "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(DropperBlockEntity.class, "Items"));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.LivingEntity;
@@ -93,7 +94,7 @@ public abstract class TrackTargetGoal extends Goal {
         this.target = null;
     }
 
-    public static boolean isTarget(MobEntity mobEntity, LivingEntity livingEntity, boolean bl, boolean bl2) {
+    public static boolean isTarget(MobEntity mobEntity, @Nullable LivingEntity livingEntity, boolean bl, boolean bl2) {
         if (livingEntity == null) {
             return false;
         }
@@ -129,7 +130,7 @@ public abstract class TrackTargetGoal extends Goal {
         return !bl2 || mobEntity.getMobVisibilityCache().canSee(livingEntity);
     }
 
-    protected boolean canTarget(LivingEntity livingEntity, boolean bl) {
+    protected boolean canTarget(@Nullable LivingEntity livingEntity, boolean bl) {
         if (!isTarget(this.mob, livingEntity, bl, this.checkVisibility)) {
             return false;
         }

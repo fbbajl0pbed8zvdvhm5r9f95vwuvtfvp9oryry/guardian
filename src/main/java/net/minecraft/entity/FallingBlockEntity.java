@@ -124,7 +124,7 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil) {
-                            if (this.world.canPlace(block, blockPos2, true, Direction.UP, null, null)
+                            if (this.world.canPlace(block, blockPos2, true, Direction.UP, null)
                                 && !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down()))
                                 && this.world.setBlockState(blockPos2, this.state, 3)) {
                                 if (block instanceof FallingBlock) {
@@ -150,6 +150,8 @@ public class FallingBlockEntity extends Entity {
                             } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
                                 this.dropItem(new ItemStack(block, 1, block.getDropItemMetadata(this.state)), 0.0F);
                             }
+                        } else if (block instanceof FallingBlock) {
+                            ((FallingBlock)block).pop(this.world, blockPos2);
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isClient && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600) {

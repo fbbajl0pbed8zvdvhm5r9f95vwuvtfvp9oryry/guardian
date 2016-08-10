@@ -108,7 +108,7 @@ public class TripwireBlock extends Block {
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (!world.isClient) {
-            if (playerEntity.getItemInMainHand() != null && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
+            if (!playerEntity.getItemInMainHand().isEmpty() && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
                 world.setBlockState(blockPos, blockState.set(DISARMED, true), 4);
             }
         }

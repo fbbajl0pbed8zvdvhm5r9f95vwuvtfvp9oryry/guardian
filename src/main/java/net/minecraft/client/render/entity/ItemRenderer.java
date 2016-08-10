@@ -53,7 +53,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
-import net.minecraft.text.Formatting;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -108,10 +107,10 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private void render(BakedModel bakedModel, int i) {
-        this.render(bakedModel, i, null);
+        this.render(bakedModel, i, ItemStack.EMPTY);
     }
 
-    private void render(BakedModel bakedModel, int i, @Nullable ItemStack itemStack) {
+    private void render(BakedModel bakedModel, int i, ItemStack itemStack) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
@@ -125,7 +124,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItem(ItemStack itemStack, BakedModel bakedModel) {
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             GlStateManager.pushMatrix();
             GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
             if (bakedModel.isCustomRenderer()) {
@@ -183,8 +182,8 @@ public class ItemRenderer implements ResourceReloadListener {
         this.applyNormal(bufferBuilder, bakedQuad);
     }
 
-    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, @Nullable ItemStack itemStack) {
-        boolean bl = i == -1 && itemStack != null;
+    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack) {
+        boolean bl = i == -1 && !itemStack.isEmpty();
         int j = 0;
 
         for (int k = list.size(); j < k; j++) {
@@ -209,7 +208,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItemInHand(ItemStack itemStack, ModelTransformations.Type type) {
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             BakedModel bakedModel = this.getModel(itemStack, null, null);
             this.renderItemInHand(itemStack, bakedModel, type, false);
         }
@@ -227,14 +226,14 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderItemInHand(ItemStack itemStack, LivingEntity livingEntity, ModelTransformations.Type type, boolean bl) {
-        if (itemStack != null && livingEntity != null && itemStack.getItem() != null) {
+        if (!itemStack.isEmpty() && livingEntity != null) {
             BakedModel bakedModel = this.getModel(itemStack, livingEntity.world, livingEntity);
             this.renderItemInHand(itemStack, bakedModel, type, bl);
         }
     }
 
     protected void renderItemInHand(ItemStack itemStack, BakedModel bakedModel, ModelTransformations.Type type, boolean bl) {
-        if (itemStack.getItem() != null) {
+        if (!itemStack.isEmpty()) {
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -310,7 +309,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItem(@Nullable LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {
-        if (itemStack != null && itemStack.getItem() != null) {
+        if (!itemStack.isEmpty()) {
             this.zOffset += 50.0F;
 
             try {
@@ -350,13 +349,9 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItemDecorations(TextRenderer textRenderer, ItemStack itemStack, int i, int j, @Nullable String string) {
-        if (itemStack != null) {
-            if (itemStack.size != 1 || string != null) {
-                String string2 = string == null ? String.valueOf(itemStack.size) : string;
-                if (string == null && itemStack.size < 1) {
-                    string2 = Formatting.RED + String.valueOf(itemStack.size);
-                }
-
+        if (!itemStack.isEmpty()) {
+            if (itemStack.getSize() != 1 || string != null) {
+                String string2 = string == null ? String.valueOf(itemStack.getSize()) : string;
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableBlend();

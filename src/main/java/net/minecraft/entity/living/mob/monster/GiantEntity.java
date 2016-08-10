@@ -16,7 +16,7 @@ public class GiantEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Giant");
+        MobEntity.registerSchema(dataFixerUpper, GiantEntity.class);
     }
 
     @Override

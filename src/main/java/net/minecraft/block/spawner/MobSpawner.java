@@ -2,6 +2,7 @@ package net.minecraft.block.spawner;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -9,6 +10,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
@@ -30,12 +32,17 @@ public abstract class MobSpawner {
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
 
-    private String getType() {
-        return this.spawnEntry.getProperties().getString("id");
+    @Nullable
+    private Identifier getEntityId() {
+        String string = this.spawnEntry.getProperties().getString("id");
+        Identifier identifier = new Identifier(string);
+        return !StringUtils.isStringEmpty(string) && org.apache.commons.lang3.StringUtils.equals(string, identifier.toString()) ? identifier : null;
     }
 
-    public void setType(String string) {
-        this.spawnEntry.getProperties().putString("id", string);
+    public void setEntityId(@Nullable Identifier identifier) {
+        if (identifier != null) {
+            this.spawnEntry.getProperties().putString("id", identifier.toString());
+        }
     }
 
     private boolean isNearPlayer() {
@@ -176,8 +183,8 @@ public abstract class MobSpawner {
     }
 
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
-        String string = this.getType();
-        if (StringUtils.isStringEmpty(string)) {
+        Identifier identifier = this.getEntityId();
+        if (identifier == null) {
             return nbtCompound;
         }
 

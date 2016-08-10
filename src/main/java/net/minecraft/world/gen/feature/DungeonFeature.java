@@ -6,6 +6,11 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -15,7 +20,9 @@ import org.apache.logging.log4j.Logger;
 
 public class DungeonFeature extends Feature {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final String[] TYPES = new String[]{"Skeleton", "Zombie", "Zombie", "Spider"};
+    private static final Identifier[] TYPES = new Identifier[]{
+        Entities.getId(SkeletonEntity.class), Entities.getId(ZombieEntity.class), Entities.getId(ZombieEntity.class), Entities.getId(SpiderEntity.class)
+    };
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
@@ -103,7 +110,7 @@ public class DungeonFeature extends Feature {
             world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
             BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
             if (blockEntity2 instanceof MobSpawnerBlockEntity) {
-                ((MobSpawnerBlockEntity)blockEntity2).getSpawner().setType(this.pickDungeonType(random));
+                ((MobSpawnerBlockEntity)blockEntity2).getSpawner().setEntityId(this.pickDungeonType(random));
             } else {
                 LOGGER.error("Failed to fetch mob spawner entity at ({}, {}, {})", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }
@@ -114,7 +121,7 @@ public class DungeonFeature extends Feature {
         }
     }
 
-    private String pickDungeonType(Random random) {
+    private Identifier pickDungeonType(Random random) {
         return TYPES[random.nextInt(TYPES.length)];
     }
 }

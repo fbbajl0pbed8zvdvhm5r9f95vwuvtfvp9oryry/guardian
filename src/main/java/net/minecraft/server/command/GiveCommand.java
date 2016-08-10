@@ -71,15 +71,15 @@ public class GiveCommand extends AbstractCommand {
             playerEntity.playerMenu.updateListeners();
         }
 
-        if (bl && itemStack.size <= 0) {
-            itemStack.size = 1;
+        if (bl && itemStack.isEmpty()) {
+            itemStack.setSize(1);
             commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, i);
             ItemEntity itemEntity2 = playerEntity.dropItem(itemStack, false);
             if (itemEntity2 != null) {
                 itemEntity2.makeFakeItem();
             }
         } else {
-            commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, i - itemStack.size);
+            commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, i - itemStack.getSize());
             ItemEntity itemEntity = playerEntity.dropItem(itemStack, false);
             if (itemEntity != null) {
                 itemEntity.setNoPickUpDelay();

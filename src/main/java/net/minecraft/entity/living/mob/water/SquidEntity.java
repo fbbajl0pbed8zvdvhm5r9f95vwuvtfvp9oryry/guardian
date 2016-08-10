@@ -39,7 +39,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Squid");
+        MobEntity.registerSchema(dataFixerUpper, SquidEntity.class);
     }
 
     @Override

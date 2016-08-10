@@ -395,7 +395,7 @@ public class SoundEngine {
             protected URLConnection openConnection(URL uRL) {
                 return new URLConnection(uRL) {
                     @Override
-                    public void connect() throws IOException {
+                    public void connect() {
                     }
 
                     @Override

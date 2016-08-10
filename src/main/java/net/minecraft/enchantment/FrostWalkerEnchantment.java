@@ -50,7 +50,7 @@ public class FrostWalkerEnchantment extends Enchantment {
                         BlockState blockState2 = world.getBlockState(mutable2);
                         if (blockState2.getMaterial() == Material.WATER
                             && blockState2.get(LiquidBlock.LEVEL) == 0
-                            && world.canPlace(Blocks.FROSTED_ICE, mutable2, false, Direction.DOWN, null, null)) {
+                            && world.canPlace(Blocks.FROSTED_ICE, mutable2, false, Direction.DOWN, null)) {
                             world.setBlockState(mutable2, Blocks.FROSTED_ICE.defaultState());
                             world.scheduleTick(mutable2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
                         }

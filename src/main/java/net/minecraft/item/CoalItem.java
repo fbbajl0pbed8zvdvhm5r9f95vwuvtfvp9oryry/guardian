@@ -1,8 +1,8 @@
 package net.minecraft.item;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.DefaultedList;
 
 public class CoalItem extends Item {
     public CoalItem() {
@@ -18,9 +18,9 @@ public class CoalItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, 0));
-        list.add(new ItemStack(item, 1, 1));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item, 1, 0));
+        defaultedList.add(new ItemStack(item, 1, 1));
     }
 }
 

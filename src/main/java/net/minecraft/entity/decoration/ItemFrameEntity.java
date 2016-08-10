@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import com.google.common.base.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,7 +25,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
 public class ItemFrameEntity extends DecorationEntity {
-    private static final DataAttribute<Optional<ItemStack>> STACK = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<ItemStack> STACK = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.ITEM_STACK);
     private static final DataAttribute<Integer> ROTATION = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.INTEGER);
     private float setDropChance = 1.0F;
 
@@ -41,7 +40,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().register(STACK, Optional.absent());
+        this.getSyncedData().register(STACK, ItemStack.EMPTY);
         this.getSyncedData().register(ROTATION, 0);
     }
 
@@ -56,11 +55,11 @@ public class ItemFrameEntity extends DecorationEntity {
             return false;
         }
 
-        if (!damageSource.isExplosive() && this.getDisplayItem() != null) {
+        if (!damageSource.isExplosive() && !this.getDisplayItem().isEmpty()) {
             if (!this.world.isClient) {
                 this.dropItemOrItemFrame(damageSource.getAttacker(), false);
                 this.playSound(SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM, 1.0F, 1.0F);
-                this.setDisplayItem(null);
+                this.setDisplayItem(ItemStack.EMPTY);
             }
 
             return true;
@@ -113,7 +112,7 @@ public class ItemFrameEntity extends DecorationEntity {
                 this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
             }
 
-            if (itemStack != null && this.random.nextFloat() < this.setDropChance) {
+            if (!itemStack.isEmpty() && this.random.nextFloat() < this.setDropChance) {
                 itemStack = itemStack.copy();
                 this.removeItem(itemStack);
                 this.dropItem(itemStack, 0.0F);
@@ -122,7 +121,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     private void removeItem(ItemStack itemStack) {
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             if (itemStack.getItem() == Items.FILLED_MAP) {
                 SavedMapData savedMapData = ((FilledMapItem)itemStack.getItem()).getSavedMapData(itemStack, this.world);
                 savedMapData.decorations.remove("frame-" + this.getNetworkId());
@@ -132,25 +131,24 @@ public class ItemFrameEntity extends DecorationEntity {
         }
     }
 
-    @Nullable
     public ItemStack getDisplayItem() {
-        return this.getSyncedData().get(STACK).orNull();
+        return this.getSyncedData().get(STACK);
     }
 
-    public void setDisplayItem(@Nullable ItemStack itemStack) {
+    public void setDisplayItem(ItemStack itemStack) {
         this.setDisplayItem(itemStack, true);
     }
 
-    private void setDisplayItem(@Nullable ItemStack itemStack, boolean bl) {
-        if (itemStack != null) {
+    private void setDisplayItem(ItemStack itemStack, boolean bl) {
+        if (!itemStack.isEmpty()) {
             itemStack = itemStack.copy();
-            itemStack.size = 1;
+            itemStack.setSize(1);
             itemStack.setItemFrame(this);
         }
 
-        this.getSyncedData().set(STACK, Optional.fromNullable(itemStack));
+        this.getSyncedData().set(STACK, itemStack);
         this.getSyncedData().markDirty(STACK);
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.playSound(SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
         }
 
@@ -163,7 +161,7 @@ public class ItemFrameEntity extends DecorationEntity {
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (dataAttribute.equals(STACK)) {
             ItemStack itemStack = this.getDisplayItem();
-            if (itemStack != null && itemStack.getItemFrame() != this) {
+            if (!itemStack.isEmpty() && itemStack.getItemFrame() != this) {
                 itemStack.setItemFrame(this);
             }
         }
@@ -185,12 +183,12 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("ItemFrame", "Item"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(ItemFrameEntity.class, "Item"));
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        if (this.getDisplayItem() != null) {
+        if (!this.getDisplayItem().isEmpty()) {
             nbtCompound.put("Item", this.getDisplayItem().writeNbt(new NbtCompound()));
             nbtCompound.putByte("ItemRotation", (byte)this.rotation());
             nbtCompound.putFloat("ItemDropChance", this.setDropChance);
@@ -203,7 +201,7 @@ public class ItemFrameEntity extends DecorationEntity {
     public void readCustomNbt(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
         if (nbtCompound2 != null && !nbtCompound2.isEmpty()) {
-            this.setDisplayItem(ItemStack.fromNbt(nbtCompound2), false);
+            this.setDisplayItem(new ItemStack(nbtCompound2), false);
             this.setItemRotation(nbtCompound.getByte("ItemRotation"), false);
             if (nbtCompound.contains("ItemDropChance", 99)) {
                 this.setDropChance = nbtCompound.getFloat("ItemDropChance");
@@ -214,24 +212,27 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
-        if (this.getDisplayItem() == null) {
-            if (itemStack != null && !this.world.isClient) {
-                this.setDisplayItem(itemStack);
-                if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!this.world.isClient) {
+            if (this.getDisplayItem().isEmpty()) {
+                if (!itemStack.isEmpty()) {
+                    this.setDisplayItem(itemStack);
+                    if (!playerEntity.abilities.creativeMode) {
+                        itemStack.decrease(1);
+                    }
                 }
+            } else {
+                this.playSound(SoundEvents.ENTITY_ITEMFRAME_ROTATE_ITEM, 1.0F, 1.0F);
+                this.setItemRotation(this.rotation() + 1);
             }
-        } else if (!this.world.isClient) {
-            this.playSound(SoundEvents.ENTITY_ITEMFRAME_ROTATE_ITEM, 1.0F, 1.0F);
-            this.setItemRotation(this.rotation() + 1);
         }
 
         return true;
     }
 
     public int getAnalogSignal() {
-        return this.getDisplayItem() == null ? 0 : this.rotation() % 8 + 1;
+        return this.getDisplayItem().isEmpty() ? 0 : this.rotation() % 8 + 1;
     }
 }
 

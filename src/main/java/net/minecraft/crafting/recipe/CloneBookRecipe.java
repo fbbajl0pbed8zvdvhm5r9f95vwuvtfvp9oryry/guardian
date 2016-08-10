@@ -1,23 +1,23 @@
 package net.minecraft.crafting.recipe;
 
-import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class CloneBookRecipe implements Recipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
 
         for (int j = 0; j < craftingInventory.getSize(); j++) {
             ItemStack itemStack2 = craftingInventory.getItem(j);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.WRITTEN_BOOK) {
-                    if (itemStack != null) {
+                    if (!itemStack.isEmpty()) {
                         return false;
                     }
 
@@ -32,27 +32,26 @@ public class CloneBookRecipe implements Recipe {
             }
         }
 
-        return itemStack != null && i > 0;
+        return !itemStack.isEmpty() && i > 0;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         int i = 0;
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
 
         for (int j = 0; j < craftingInventory.getSize(); j++) {
             ItemStack itemStack2 = craftingInventory.getItem(j);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.WRITTEN_BOOK) {
-                    if (itemStack != null) {
-                        return null;
+                    if (!itemStack.isEmpty()) {
+                        return ItemStack.EMPTY;
                     }
 
                     itemStack = itemStack2;
                 } else {
                     if (itemStack2.getItem() != Items.WRITABLE_BOOK) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
 
                     i++;
@@ -60,7 +59,7 @@ public class CloneBookRecipe implements Recipe {
             }
         }
 
-        if (itemStack != null && i >= 1 && WrittenBookItem.getGeneration(itemStack) < 2) {
+        if (!itemStack.isEmpty() && i >= 1 && WrittenBookItem.getGeneration(itemStack) < 2) {
             ItemStack itemStack3 = new ItemStack(Items.WRITTEN_BOOK, i);
             itemStack3.setNbt(itemStack.getNbt().copy());
             itemStack3.getNbt().putInt("generation", WrittenBookItem.getGeneration(itemStack) + 1);
@@ -70,7 +69,7 @@ public class CloneBookRecipe implements Recipe {
 
             return itemStack3;
         } else {
-            return null;
+            return ItemStack.EMPTY;
         }
     }
 
@@ -79,26 +78,26 @@ public class CloneBookRecipe implements Recipe {
         return 9;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult() {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null && itemStack.getItem() instanceof WrittenBookItem) {
-                itemStacks[i] = itemStack.copy();
-                itemStacks[i].size = 1;
+            if (itemStack.getItem() instanceof WrittenBookItem) {
+                ItemStack itemStack2 = itemStack.copy();
+                itemStack2.setSize(1);
+                defaultedList.set(i, itemStack2);
                 break;
             }
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 }
 

@@ -207,6 +207,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.loadingStage = string;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public synchronized String getLoadingStage() {
         return this.loadingStage;
@@ -408,7 +409,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.10.2", 210));
+                this.status.setVersion(new ServerStatus.Version("16w32a", 301));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -765,7 +766,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "1.10.2";
+        return "16w32a";
     }
 
     public int getPlayerCount() {

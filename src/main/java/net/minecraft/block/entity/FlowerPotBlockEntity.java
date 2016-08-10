@@ -60,9 +60,8 @@ public class FlowerPotBlockEntity extends BlockEntity {
         this.metadata = i;
     }
 
-    @Nullable
     public ItemStack getPickItem() {
-        return this.plant == null ? null : new ItemStack(this.plant, 1, this.metadata);
+        return this.plant == null ? ItemStack.EMPTY : new ItemStack(this.plant, 1, this.metadata);
     }
 
     @Nullable

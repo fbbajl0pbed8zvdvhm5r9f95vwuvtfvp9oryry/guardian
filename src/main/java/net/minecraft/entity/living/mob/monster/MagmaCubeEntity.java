@@ -21,7 +21,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "LavaSlime");
+        MobEntity.registerSchema(dataFixerUpper, MagmaCubeEntity.class);
     }
 
     @Override

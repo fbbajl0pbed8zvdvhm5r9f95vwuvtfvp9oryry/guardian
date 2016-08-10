@@ -32,7 +32,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
     @Override
     public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
         int p = this.getFormat();
-        if (p != 2) {
+        if (p != 3) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GuiElement.fill(j - 1, k - 1, j + l - 9, k + m + 1, -8978432);
         }
@@ -48,10 +48,10 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             int q = n - j;
             int r = o - k;
-            if (p < 2) {
+            if (p < 3) {
                 string = INCOMPATIBLE_GENERIC.getFormattedString();
                 string2 = INCOMPATIBLE_TOO_OLD.getFormattedString();
-            } else if (p > 2) {
+            } else if (p > 3) {
                 string = INCOMPATIBLE_GENERIC.getFormattedString();
                 string2 = INCOMPATIBLE_TOO_NEW.getFormattedString();
             }
@@ -141,12 +141,12 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
                 this.parent.setChanged();
                 final int o = this.parent.getAppliedPacks().get(0).m_1667313() ? 1 : 0;
                 int p = this.getFormat();
-                if (p == 2) {
+                if (p == 3) {
                     this.parent.getSiblingPacks(this).remove(this);
                     this.parent.getAppliedPacks().add(o, this);
                 } else {
                     String string = I18n.translate("resourcePack.incompatible.confirm.title");
-                    String string2 = I18n.translate("resourcePack.incompatible.confirm." + (p > 2 ? "new" : "old"));
+                    String string2 = I18n.translate("resourcePack.incompatible.confirm." + (p > 3 ? "new" : "old"));
                     this.minecraft.openScreen(new ConfirmScreen(new ConfirmationListener() {
                         @Override
                         public void confirmResult(boolean bl, int ix) {

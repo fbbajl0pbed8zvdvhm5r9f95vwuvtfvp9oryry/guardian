@@ -37,7 +37,7 @@ public class BlockEntityItemRenderer {
             this.banner.set(itemStack);
             BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
         } else if (itemStack.getItem() == Items.SHIELD) {
-            if (itemStack.getNbt("BlockEntityTag", false) != null) {
+            if (itemStack.getNbt("BlockEntityTag") != null) {
                 this.banner.set(itemStack);
                 Minecraft.getInstance()
                     .getTextureManager()

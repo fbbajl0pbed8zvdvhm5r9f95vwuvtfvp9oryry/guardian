@@ -102,10 +102,6 @@ public class ReplaceItemCommand extends AbstractCommand {
             }
         }
 
-        if (itemStack.getItem() == null) {
-            itemStack = null;
-        }
-
         if (bl) {
             commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
             BlockPos blockPos = parseBlockPos(commandSource, strings, 1, false);
@@ -127,7 +123,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             }
 
             if (!entity.replaceItem(k, itemStack)) {
-                throw new CommandException("commands.replaceitem.failed", string, l, itemStack == null ? "Air" : itemStack.getDisplayName());
+                throw new CommandException("commands.replaceitem.failed", string, l, itemStack.isEmpty() ? "Air" : itemStack.getDisplayName());
             }
 
             if (entity instanceof PlayerEntity) {
@@ -136,7 +132,7 @@ public class ReplaceItemCommand extends AbstractCommand {
         }
 
         commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, l);
-        sendSuccess(commandSource, this, "commands.replaceitem.success", string, l, itemStack == null ? "Air" : itemStack.getDisplayName());
+        sendSuccess(commandSource, this, "commands.replaceitem.success", string, l, itemStack.isEmpty() ? "Air" : itemStack.getDisplayName());
     }
 
     private int getSlot(String string) throws CommandException {

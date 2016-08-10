@@ -28,13 +28,15 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         super(world);
     }
 
+    @Nullable
     public abstract PassiveEntity makeChild(PassiveEntity passiveEntity);
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
-                Class<? extends Entity> class_ = Entities.getType(Entities.getId(SpawnEggItem.readTypeFromNbt(itemStack)));
+                Class<? extends Entity> class_ = Entities.REGISTRY.get(SpawnEggItem.readTypeFromNbt(itemStack));
                 if (class_ != null && this.getClass() == class_) {
                     PassiveEntity passiveEntity = this.makeChild(this);
                     if (passiveEntity != null) {
@@ -46,7 +48,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
                         }
 
                         if (!playerEntity.abilities.creativeMode) {
-                            itemStack.size--;
+                            itemStack.decrease(1);
                         }
                     }
                 }

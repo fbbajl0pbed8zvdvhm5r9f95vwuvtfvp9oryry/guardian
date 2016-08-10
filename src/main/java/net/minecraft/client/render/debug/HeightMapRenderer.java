@@ -38,7 +38,7 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         );
         GlStateManager.disableTexture();
         BlockPos blockPos = new BlockPos(playerEntity.x, 0.0, playerEntity.z);
-        Iterable<BlockPos> iterable = BlockPos.Mutable.iterateRegion(blockPos.add(-40, 0, -40), blockPos.add(40, 0, 40));
+        Iterable<BlockPos> iterable = BlockPos.iterateRegion(blockPos.add(-40, 0, -40), blockPos.add(40, 0, 40));
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);

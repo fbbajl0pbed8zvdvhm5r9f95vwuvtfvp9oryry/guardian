@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -78,24 +77,24 @@ public class TntBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
         float h
     ) {
-        if (itemStack != null && (itemStack.getItem() == Items.FLINT_AND_STEEL || itemStack.getItem() == Items.FIRE_CHARGE)) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && (itemStack.getItem() == Items.FLINT_AND_STEEL || itemStack.getItem() == Items.FIRE_CHARGE)) {
             this.ignite(world, blockPos, blockState.set(EXPLODE, true), playerEntity);
             world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
             if (itemStack.getItem() == Items.FLINT_AND_STEEL) {
                 itemStack.takeDamageAndBreak(1, playerEntity);
             } else if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             return true;
         } else {
-            return super.use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h);
+            return super.use(world, blockPos, blockState, playerEntity, interactionHand, direction, f, g, h);
         }
     }
 

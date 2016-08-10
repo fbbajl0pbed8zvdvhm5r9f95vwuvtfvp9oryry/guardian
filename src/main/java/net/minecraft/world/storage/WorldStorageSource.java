@@ -2,6 +2,7 @@ package net.minecraft.world.storage;
 
 import java.io.File;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ProgressListener;
@@ -22,6 +23,7 @@ public interface WorldStorageSource {
     @Environment(EnvType.CLIENT)
     void flush();
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     WorldData getData(String string);
 

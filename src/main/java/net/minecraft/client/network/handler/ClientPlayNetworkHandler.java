@@ -215,6 +215,7 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -378,7 +379,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 62) {
             entity = new EggEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 73) {
-            entity = new PotionEntity(this.world, d, e, f, null);
+            entity = new PotionEntity(this.world, d, e, f, ItemStack.EMPTY);
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 75) {
             entity = new ExperienceBottleEntity(this.world, d, e, f);
@@ -740,30 +741,20 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (entity != null) {
-            if (entity instanceof ExperienceOrbEntity) {
-                this.world
-                    .playSound(
-                        entity.x,
-                        entity.y,
-                        entity.z,
-                        SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
-                        SoundCategory.PLAYERS,
-                        0.2F,
-                        ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
-                        false
-                    );
-            } else {
-                this.world
-                    .playSound(
-                        entity.x,
-                        entity.y,
-                        entity.z,
-                        SoundEvents.ENTITY_ITEM_PICKUP,
-                        SoundCategory.PLAYERS,
-                        0.2F,
-                        ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
-                        false
-                    );
+            SoundEvent soundEvent = entity instanceof ExperienceOrbEntity ? SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP : SoundEvents.ENTITY_ITEM_PICKUP;
+            this.world
+                .playSound(
+                    entity.x,
+                    entity.y,
+                    entity.z,
+                    soundEvent,
+                    SoundCategory.PLAYERS,
+                    0.2F,
+                    ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
+                    false
+                );
+            if (entity instanceof ItemEntity) {
+                ((ItemEntity)entity).getItem().setSize(entityPickupS2CPacket.getCount());
             }
 
             this.minecraft.particleManager.add(new EntityPickupParticle(this.world, entity, livingEntity, 0.5F));
@@ -820,28 +811,32 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         float g = addMobS2CPacket.getYaw() * 360 / 256.0F;
         float h = addMobS2CPacket.getPitch() * 360 / 256.0F;
         LivingEntity livingEntity = (LivingEntity)Entities.create(addMobS2CPacket.getType(), this.minecraft.world);
-        EntityMap.updatePosition(livingEntity, d, e, f);
-        livingEntity.bodyYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
-        livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
-        Entity[] entitys = livingEntity.getParts();
-        if (entitys != null) {
-            int i = addMobS2CPacket.getId() - livingEntity.getNetworkId();
+        if (livingEntity != null) {
+            EntityMap.updatePosition(livingEntity, d, e, f);
+            livingEntity.bodyYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
+            livingEntity.headYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
+            Entity[] entitys = livingEntity.getParts();
+            if (entitys != null) {
+                int i = addMobS2CPacket.getId() - livingEntity.getNetworkId();
 
-            for (Entity entity : entitys) {
-                entity.setNetworkId(entity.getNetworkId() + i);
+                for (Entity entity : entitys) {
+                    entity.setNetworkId(entity.getNetworkId() + i);
+                }
             }
-        }
 
-        livingEntity.setNetworkId(addMobS2CPacket.getId());
-        livingEntity.setUuid(addMobS2CPacket.getUuid());
-        livingEntity.updatePositionAndAngles(d, e, f, g, h);
-        livingEntity.velocityX = addMobS2CPacket.getVelocityX() / 8000.0F;
-        livingEntity.velocityY = addMobS2CPacket.getVelocityY() / 8000.0F;
-        livingEntity.velocityZ = addMobS2CPacket.getVelocityZ() / 8000.0F;
-        this.world.forceEntity(addMobS2CPacket.getId(), livingEntity);
-        List<SyncedData.Entry<?>> list = addMobS2CPacket.getDataEntries();
-        if (list != null) {
-            livingEntity.getSyncedData().update(list);
+            livingEntity.setNetworkId(addMobS2CPacket.getId());
+            livingEntity.setUuid(addMobS2CPacket.getUuid());
+            livingEntity.updatePositionAndAngles(d, e, f, g, h);
+            livingEntity.velocityX = addMobS2CPacket.getVelocityX() / 8000.0F;
+            livingEntity.velocityY = addMobS2CPacket.getVelocityY() / 8000.0F;
+            livingEntity.velocityZ = addMobS2CPacket.getVelocityZ() / 8000.0F;
+            this.world.forceEntity(addMobS2CPacket.getId(), livingEntity);
+            List<SyncedData.Entry<?>> list = addMobS2CPacket.getDataEntries();
+            if (list != null) {
+                livingEntity.getSyncedData().update(list);
+            }
+        } else {
+            LOGGER.warn("Skipping Entity with id {}", new Object[]{addMobS2CPacket.getType()});
         }
     }
 
@@ -871,9 +866,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
             for (int k : entityPassengersS2CPacket.getPassengerIds()) {
                 Entity entity2 = this.world.getEntity(k);
-                if (entity2 == null) {
-                    LOGGER.warn("Received unknown passenger for {}", new Object[]{entity});
-                } else {
+                if (entity2 != null) {
                     entity2.startRiding(entity, true);
                     if (entity2 == this.minecraft.player && !bl) {
                         this.minecraft
@@ -1003,10 +996,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleInventoryMenuSlotContent(InventoryMenuSlotContentS2CPacket inventoryMenuSlotContentS2CPacket) {
         PacketUtils.ensureOnSameThread(inventoryMenuSlotContentS2CPacket, this, this.minecraft);
         PlayerEntity playerEntity = this.minecraft.player;
+        ItemStack itemStack = inventoryMenuSlotContentS2CPacket.getItem();
+        int i = inventoryMenuSlotContentS2CPacket.getSlotId();
         if (inventoryMenuSlotContentS2CPacket.getMenuId() == -1) {
-            playerEntity.inventory.setCursorItem(inventoryMenuSlotContentS2CPacket.getItem());
+            playerEntity.inventory.setCursorItem(itemStack);
         } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == -2) {
-            playerEntity.inventory.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
+            playerEntity.inventory.setItem(i, itemStack);
         } else {
             boolean bl = false;
             if (this.minecraft.screen instanceof CreativeInventoryScreen) {
@@ -1014,19 +1009,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 bl = creativeInventoryScreen.getSelectedTab() != CreativeModeTab.INVENTORY.getId();
             }
 
-            if (inventoryMenuSlotContentS2CPacket.getMenuId() == 0
-                && inventoryMenuSlotContentS2CPacket.getSlotId() >= 36
-                && inventoryMenuSlotContentS2CPacket.getSlotId() < 45) {
-                ItemStack itemStack = playerEntity.playerMenu.getSlot(inventoryMenuSlotContentS2CPacket.getSlotId()).getItem();
-                if (inventoryMenuSlotContentS2CPacket.getItem() != null
-                    && (itemStack == null || itemStack.size < inventoryMenuSlotContentS2CPacket.getItem().size)) {
-                    inventoryMenuSlotContentS2CPacket.getItem().popAnimationTime = 5;
+            if (inventoryMenuSlotContentS2CPacket.getMenuId() == 0 && inventoryMenuSlotContentS2CPacket.getSlotId() >= 36 && i < 45) {
+                if (!itemStack.isEmpty()) {
+                    ItemStack itemStack2 = playerEntity.playerMenu.getSlot(i).getItem();
+                    if (itemStack2.isEmpty() || itemStack2.getSize() < itemStack.getSize()) {
+                        itemStack.setPopAnimationTime(5);
+                    }
                 }
 
-                playerEntity.playerMenu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
+                playerEntity.playerMenu.setItem(i, itemStack);
             } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == playerEntity.menu.networkId
                 && (inventoryMenuSlotContentS2CPacket.getMenuId() != 0 || !bl)) {
-                playerEntity.menu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
+                playerEntity.menu.setItem(i, itemStack);
             }
         }
     }
@@ -1146,7 +1140,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         float f = gameEventS2CPacket.getData();
         int j = MathHelper.floor(f + 0.5F);
         if (i >= 0 && i < GameEventS2CPacket.EVENT_MESSAGES.length && GameEventS2CPacket.EVENT_MESSAGES[i] != null) {
-            playerEntity.addMessage(new TranslatableText(GameEventS2CPacket.EVENT_MESSAGES[i]));
+            playerEntity.addMessage(new TranslatableText(GameEventS2CPacket.EVENT_MESSAGES[i]), false);
         }
 
         if (i == 1) {
@@ -1618,7 +1612,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
                 ? this.minecraft.player.getItemInOffHand()
                 : this.minecraft.player.getItemInMainHand();
-            if (itemStack != null && itemStack.getItem() == Items.WRITTEN_BOOK) {
+            if (itemStack.getItem() == Items.WRITTEN_BOOK) {
                 this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
             }
         } else if ("MC|DebugPath".equals(customPayloadS2CPacket.getChannel())) {

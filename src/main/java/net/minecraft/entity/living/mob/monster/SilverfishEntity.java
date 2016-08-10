@@ -36,7 +36,7 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Silverfish");
+        MobEntity.registerSchema(dataFixerUpper, SilverfishEntity.class);
     }
 
     @Override
@@ -119,6 +119,12 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
+    public void setBodyYaw(float f) {
+        this.yaw = f;
+        super.setBodyYaw(f);
+    }
+
+    @Override
     public float getPathfindingFavor(BlockPos blockPos) {
         return this.world.getBlockState(blockPos.down()).getBlock() == Blocks.STONE ? 10.0F : super.getPathfindingFavor(blockPos);
     }
@@ -144,35 +150,33 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     static class InfestStoneGoal extends WanderAroundGoal {
-        private final SilverfishEntity silverfish;
         private Direction dir;
         private boolean infest;
 
         public InfestStoneGoal(SilverfishEntity silverfishEntity) {
             super(silverfishEntity, 1.0, 10);
-            this.silverfish = silverfishEntity;
             this.setControls(1);
         }
 
         @Override
         public boolean canStart() {
-            if (!this.silverfish.world.getGameRules().getBoolean("mobGriefing")) {
+            if (!this.entity.world.getGameRules().getBoolean("mobGriefing")) {
                 return false;
             }
 
-            if (this.silverfish.getAttackTarget() != null) {
+            if (this.entity.getAttackTarget() != null) {
                 return false;
             }
 
-            if (!this.silverfish.getNavigation().isDone()) {
+            if (!this.entity.getNavigation().isDone()) {
                 return false;
             }
 
-            Random random = this.silverfish.getRandom();
+            Random random = this.entity.getRandom();
             if (random.nextInt(10) == 0) {
                 this.dir = Direction.pick(random);
-                BlockPos blockPos = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
-                BlockState blockState = this.silverfish.world.getBlockState(blockPos);
+                BlockPos blockPos = new BlockPos(this.entity.x, this.entity.y + 0.5, this.entity.z).offset(this.dir);
+                BlockState blockState = this.entity.world.getBlockState(blockPos);
                 if (InfestedBlock.canBeInfested(blockState)) {
                     this.infest = true;
                     return true;
@@ -193,15 +197,15 @@ public class SilverfishEntity extends MonsterEntity {
             if (!this.infest) {
                 super.start();
             } else {
-                World world = this.silverfish.world;
-                BlockPos blockPos = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.dir);
+                World world = this.entity.world;
+                BlockPos blockPos = new BlockPos(this.entity.x, this.entity.y + 0.5, this.entity.z).offset(this.dir);
                 BlockState blockState = world.getBlockState(blockPos);
                 if (InfestedBlock.canBeInfested(blockState)) {
                     world.setBlockState(
                         blockPos, Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock.Variant.byHostState(blockState)), 3
                     );
-                    this.silverfish.animateSpawn();
-                    this.silverfish.remove();
+                    this.entity.animateSpawn();
+                    this.entity.remove();
                 }
             }
         }
@@ -234,9 +238,9 @@ public class SilverfishEntity extends MonsterEntity {
                 Random random = this.silverfish.getRandom();
                 BlockPos blockPos = new BlockPos(this.silverfish);
 
-                for (int i = 0; i <= 5 && i >= -5; i = i <= 0 ? 1 - i : 0 - i) {
-                    for (int j = 0; j <= 10 && j >= -10; j = j <= 0 ? 1 - j : 0 - j) {
-                        for (int k = 0; k <= 10 && k >= -10; k = k <= 0 ? 1 - k : 0 - k) {
+                for (int i = 0; i <= 5 && i >= -5; i = (i <= 0 ? 1 : 0) - i) {
+                    for (int j = 0; j <= 10 && j >= -10; j = (j <= 0 ? 1 : 0) - j) {
+                        for (int k = 0; k <= 10 && k >= -10; k = (k <= 0 ? 1 : 0) - k) {
                             BlockPos blockPos2 = blockPos.add(j, i, k);
                             BlockState blockState = world.getBlockState(blockPos2);
                             if (blockState.getBlock() == Blocks.MONSTER_EGG) {

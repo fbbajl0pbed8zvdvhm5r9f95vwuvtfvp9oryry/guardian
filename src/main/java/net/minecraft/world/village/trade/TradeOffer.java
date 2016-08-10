@@ -1,6 +1,5 @@
 package net.minecraft.world.village.trade;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
@@ -8,9 +7,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 
 public class TradeOffer {
-    private ItemStack primaryPayment;
-    private ItemStack secondaryPayment;
-    private ItemStack result;
+    private ItemStack primaryPayment = ItemStack.EMPTY;
+    private ItemStack secondaryPayment = ItemStack.EMPTY;
+    private ItemStack result = ItemStack.EMPTY;
     private int uses;
     private int maxUses;
     private boolean rewardXp;
@@ -19,11 +18,11 @@ public class TradeOffer {
         this.readNbt(nbtCompound);
     }
 
-    public TradeOffer(ItemStack itemStack, @Nullable ItemStack itemStack2, ItemStack itemStack3) {
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3) {
         this(itemStack, itemStack2, itemStack3, 0, 7);
     }
 
-    public TradeOffer(ItemStack itemStack, @Nullable ItemStack itemStack2, ItemStack itemStack3, int i, int j) {
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j) {
         this.primaryPayment = itemStack;
         this.secondaryPayment = itemStack2;
         this.result = itemStack3;
@@ -33,7 +32,7 @@ public class TradeOffer {
     }
 
     public TradeOffer(ItemStack itemStack, ItemStack itemStack2) {
-        this(itemStack, null, itemStack2);
+        this(itemStack, ItemStack.EMPTY, itemStack2);
     }
 
     public TradeOffer(ItemStack itemStack, Item item) {
@@ -49,7 +48,7 @@ public class TradeOffer {
     }
 
     public boolean hasSecondaryPayment() {
-        return this.secondaryPayment != null;
+        return !this.secondaryPayment.isEmpty();
     }
 
     public ItemStack getResult() {
@@ -87,11 +86,11 @@ public class TradeOffer {
 
     public void readNbt(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("buy");
-        this.primaryPayment = ItemStack.fromNbt(nbtCompound2);
+        this.primaryPayment = new ItemStack(nbtCompound2);
         NbtCompound nbtCompound3 = nbtCompound.getCompound("sell");
-        this.result = ItemStack.fromNbt(nbtCompound3);
+        this.result = new ItemStack(nbtCompound3);
         if (nbtCompound.contains("buyB", 10)) {
-            this.secondaryPayment = ItemStack.fromNbt(nbtCompound.getCompound("buyB"));
+            this.secondaryPayment = new ItemStack(nbtCompound.getCompound("buyB"));
         }
 
         if (nbtCompound.contains("uses", 99)) {
@@ -115,7 +114,7 @@ public class TradeOffer {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.put("buy", this.primaryPayment.writeNbt(new NbtCompound()));
         nbtCompound.put("sell", this.result.writeNbt(new NbtCompound()));
-        if (this.secondaryPayment != null) {
+        if (!this.secondaryPayment.isEmpty()) {
             nbtCompound.put("buyB", this.secondaryPayment.writeNbt(new NbtCompound()));
         }
 

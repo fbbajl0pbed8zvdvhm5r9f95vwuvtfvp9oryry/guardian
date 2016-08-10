@@ -43,13 +43,8 @@ public class PlayerMenu extends InventoryMenu {
                 }
 
                 @Override
-                public boolean isItemAllowed(@Nullable ItemStack itemStack) {
-                    if (itemStack == null) {
-                        return false;
-                    }
-
-                    EquipmentSlot equipmentSlotx = MobEntity.getEquipmentSlot(itemStack);
-                    return equipmentSlotx == equipmentSlot;
+                public boolean isItemAllowed(ItemStack itemStack) {
+                    return equipmentSlot == MobEntity.getEquipmentSlot(itemStack);
                 }
 
                 @Nullable
@@ -72,11 +67,6 @@ public class PlayerMenu extends InventoryMenu {
         }
 
         this.addSlot(new InventorySlot(playerInventory, 40, 77, 62) {
-            @Override
-            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
-                return super.isItemAllowed(itemStack);
-            }
-
             @Nullable
             @Environment(EnvType.CLIENT)
             @Override
@@ -98,12 +88,12 @@ public class PlayerMenu extends InventoryMenu {
 
         for (int i = 0; i < 4; i++) {
             ItemStack itemStack = this.craftingInventory.removeItemQuietly(i);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 playerEntity.dropItem(itemStack, false);
             }
         }
 
-        this.resultInventory.setItem(0, null);
+        this.resultInventory.setItem(0, ItemStack.EMPTY);
     }
 
     @Override
@@ -111,10 +101,9 @@ public class PlayerMenu extends InventoryMenu {
         return true;
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
@@ -122,50 +111,53 @@ public class PlayerMenu extends InventoryMenu {
             EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
             if (i == 0) {
                 if (!this.moveItem(itemStack2, 9, 45, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
             } else if (i >= 1 && i < 5) {
                 if (!this.moveItem(itemStack2, 9, 45, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (i >= 5 && i < 9) {
                 if (!this.moveItem(itemStack2, 9, 45, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR && !this.slots.get(8 - equipmentSlot.getId()).hasItem()) {
                 int j = 8 - equipmentSlot.getId();
                 if (!this.moveItem(itemStack2, j, j + 1, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (equipmentSlot == EquipmentSlot.OFF_HAND && !this.slots.get(45).hasItem()) {
                 if (!this.moveItem(itemStack2, 45, 46, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (i >= 9 && i < 36) {
                 if (!this.moveItem(itemStack2, 36, 45, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (i >= 36 && i < 45) {
                 if (!this.moveItem(itemStack2, 9, 36, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (!this.moveItem(itemStack2, 9, 45, false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }
 
-            if (itemStack2.size == itemStack.size) {
-                return null;
+            if (itemStack2.getSize() == itemStack.getSize()) {
+                return ItemStack.EMPTY;
             }
 
-            inventorySlot.onItemRemoved(playerEntity, itemStack2);
+            ItemStack itemStack3 = inventorySlot.onItemRemoved(playerEntity, itemStack2);
+            if (i == 0) {
+                playerEntity.dropItem(itemStack3, false);
+            }
         }
 
         return itemStack;

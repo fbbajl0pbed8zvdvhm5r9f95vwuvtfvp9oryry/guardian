@@ -18,21 +18,14 @@ public class FireChargeItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         if (world.isClient) {
             return InteractionResult.SUCCESS;
         }
 
         blockPos = blockPos.offset(direction);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             return InteractionResult.FAIL;
         }
@@ -45,7 +38,7 @@ public class FireChargeItem extends Item {
         }
 
         if (!playerEntity.abilities.creativeMode) {
-            itemStack.size--;
+            itemStack.decrease(1);
         }
 
         return InteractionResult.SUCCESS;

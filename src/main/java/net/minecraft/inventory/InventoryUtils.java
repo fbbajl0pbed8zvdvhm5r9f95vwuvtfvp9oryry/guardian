@@ -21,7 +21,7 @@ public class InventoryUtils {
     private static void dropItems(World world, double d, double e, double f, Inventory inventory) {
         for (int i = 0; i < inventory.getSize(); i++) {
             ItemStack itemStack = inventory.getItem(i);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 dropItem(world, d, e, f, itemStack);
             }
         }
@@ -32,19 +32,9 @@ public class InventoryUtils {
         float h = RANDOM.nextFloat() * 0.8F + 0.1F;
         float i = RANDOM.nextFloat() * 0.8F + 0.1F;
 
-        while (itemStack.size > 0) {
-            int j = RANDOM.nextInt(21) + 10;
-            if (j > itemStack.size) {
-                j = itemStack.size;
-            }
-
-            itemStack.size -= j;
-            ItemEntity itemEntity = new ItemEntity(world, d + g, e + h, f + i, new ItemStack(itemStack.getItem(), j, itemStack.getMetadata()));
-            if (itemStack.hasNbt()) {
-                itemEntity.getItem().setNbt(itemStack.getNbt().copy());
-            }
-
-            float k = 0.05F;
+        while (!itemStack.isEmpty()) {
+            ItemEntity itemEntity = new ItemEntity(world, d + g, e + h, f + i, itemStack.split(RANDOM.nextInt(21) + 10));
+            float j = 0.05F;
             itemEntity.velocityX = RANDOM.nextGaussian() * 0.05F;
             itemEntity.velocityY = RANDOM.nextGaussian() * 0.05F + 0.2F;
             itemEntity.velocityZ = RANDOM.nextGaussian() * 0.05F;

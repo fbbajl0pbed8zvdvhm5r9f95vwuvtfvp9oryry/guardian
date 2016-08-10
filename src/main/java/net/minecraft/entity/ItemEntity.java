@@ -1,6 +1,5 @@
 package net.minecraft.entity;
 
-import com.google.common.base.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,7 +30,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final DataAttribute<Optional<ItemStack>> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
     private int age;
     private int pickUpDelay;
     private int health = 5;
@@ -62,17 +61,17 @@ public class ItemEntity extends Entity {
     public ItemEntity(World world) {
         super(world);
         this.setSize(0.25F, 0.25F);
-        this.setItem(new ItemStack(Blocks.AIR, 0));
+        this.setItem(ItemStack.EMPTY);
     }
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().register(ITEM, Optional.absent());
+        this.getSyncedData().register(ITEM, ItemStack.EMPTY);
     }
 
     @Override
     public void tick() {
-        if (this.getItem() == null) {
+        if (this.getItem().isEmpty()) {
             this.remove();
         } else {
             super.tick();
@@ -83,11 +82,19 @@ public class ItemEntity extends Entity {
             this.lastX = this.x;
             this.lastY = this.y;
             this.lastZ = this.z;
+            double d = this.velocityX;
+            double e = this.velocityY;
+            double f = this.velocityZ;
             if (!this.isNoGravity()) {
                 this.velocityY -= 0.04F;
             }
 
-            this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
+            if (!this.world.isClient) {
+                this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
+            } else {
+                this.noClip = false;
+            }
+
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
@@ -103,18 +110,18 @@ public class ItemEntity extends Entity {
                 }
             }
 
-            float f = 0.98F;
+            float g = 0.98F;
             if (this.onGround) {
-                f = this.world
+                g = this.world
                         .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                         .getBlock()
                         .slipperiness
                     * 0.98F;
             }
 
-            this.velocityX *= f;
+            this.velocityX *= g;
             this.velocityY *= 0.98F;
-            this.velocityZ *= f;
+            this.velocityZ *= g;
             if (this.onGround) {
                 this.velocityY *= -0.5;
             }
@@ -124,6 +131,16 @@ public class ItemEntity extends Entity {
             }
 
             this.checkWaterCollisions();
+            if (!this.world.isClient) {
+                double h = this.velocityX - d;
+                double i = this.velocityY - e;
+                double j = this.velocityZ - f;
+                double k = h * h + i * i + j * j;
+                if (k > 0.01) {
+                    this.velocityDirty = true;
+                }
+            }
+
             if (!this.world.isClient && this.age >= 6000) {
                 this.remove();
             }
@@ -169,15 +186,15 @@ public class ItemEntity extends Entity {
                     return false;
                 }
 
-                if (itemStack2.size < itemStack.size) {
+                if (itemStack2.getSize() < itemStack.getSize()) {
                     return itemEntity.mergeWith(this);
                 }
 
-                if (itemStack2.size + itemStack.size > itemStack2.getMaxSize()) {
+                if (itemStack2.getSize() + itemStack.getSize() > itemStack2.getMaxSize()) {
                     return false;
                 }
 
-                itemStack2.size = itemStack2.size + itemStack.size;
+                itemStack2.increase(itemStack.getSize());
                 itemEntity.pickUpDelay = Math.max(itemEntity.pickUpDelay, this.pickUpDelay);
                 itemEntity.age = Math.min(itemEntity.age, this.age);
                 itemEntity.setItem(itemStack2);
@@ -221,7 +238,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (this.getItem() != null && this.getItem().getItem() == Items.NETHER_STAR && damageSource.isExplosive()) {
+        if (!this.getItem().isEmpty() && this.getItem().getItem() == Items.NETHER_STAR && damageSource.isExplosive()) {
             return false;
         }
 
@@ -235,7 +252,7 @@ public class ItemEntity extends Entity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("Item", "Item"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(ItemEntity.class, "Item"));
     }
 
     @Override
@@ -251,7 +268,7 @@ public class ItemEntity extends Entity {
             nbtCompound.putString("Owner", this.owner);
         }
 
-        if (this.getItem() != null) {
+        if (!this.getItem().isEmpty()) {
             nbtCompound.put("Item", this.getItem().writeNbt(new NbtCompound()));
         }
     }
@@ -273,8 +290,8 @@ public class ItemEntity extends Entity {
         }
 
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
-        this.setItem(ItemStack.fromNbt(nbtCompound2));
-        if (this.getItem() == null) {
+        this.setItem(new ItemStack(nbtCompound2));
+        if (this.getItem().isEmpty()) {
             this.remove();
         }
     }
@@ -283,7 +300,7 @@ public class ItemEntity extends Entity {
     public void onPlayerCollision(PlayerEntity playerEntity) {
         if (!this.world.isClient) {
             ItemStack itemStack = this.getItem();
-            int i = itemStack.size;
+            int i = itemStack.getSize();
             if (this.pickUpDelay == 0
                 && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(playerEntity.getName()))
                 && playerEntity.inventory.addItem(itemStack)) {
@@ -329,8 +346,9 @@ public class ItemEntity extends Entity {
                 }
 
                 playerEntity.sendPickup(this, i);
-                if (itemStack.size <= 0) {
+                if (itemStack.isEmpty()) {
                     this.remove();
+                    itemStack.setSize(i);
                 }
 
                 playerEntity.incrementStat(Stats.itemPickedUp(itemStack.getItem()), i);
@@ -360,20 +378,11 @@ public class ItemEntity extends Entity {
     }
 
     public ItemStack getItem() {
-        ItemStack itemStack = this.getSyncedData().get(ITEM).orNull();
-        if (itemStack == null) {
-            if (this.world != null) {
-                LOGGER.error("Item entity {} has no item?!", new Object[]{this.getNetworkId()});
-            }
-
-            return new ItemStack(Blocks.STONE);
-        } else {
-            return itemStack;
-        }
+        return this.getSyncedData().get(ITEM);
     }
 
-    public void setItem(@Nullable ItemStack itemStack) {
-        this.getSyncedData().set(ITEM, Optional.fromNullable(itemStack));
+    public void setItem(ItemStack itemStack) {
+        this.getSyncedData().set(ITEM, itemStack);
         this.getSyncedData().markDirty(ITEM);
     }
 

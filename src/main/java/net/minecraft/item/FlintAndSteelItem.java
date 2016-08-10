@@ -20,17 +20,10 @@ public class FlintAndSteelItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         blockPos = blockPos.offset(direction);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             return InteractionResult.FAIL;
         }

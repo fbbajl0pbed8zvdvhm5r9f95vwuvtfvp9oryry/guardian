@@ -9,7 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
 
-public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K>, Iterable<K> {
+public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K> {
     private static final Object NULL = null;
     private K[] keys;
     private int[] values;
@@ -24,7 +24,7 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
         this.byId = (K[])(new Object[i]);
     }
 
-    public int getId(K object) {
+    public int getId(@Nullable K object) {
         return this.getValue(this.indexOf(object, this.hash(object)));
     }
 
@@ -89,11 +89,11 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
         }
     }
 
-    private int hash(K object) {
+    private int hash(@Nullable K object) {
         return (MathHelper.idealHash(System.identityHashCode(object)) & 2147483647) % this.keys.length;
     }
 
-    private int indexOf(K object, int i) {
+    private int indexOf(@Nullable K object, int i) {
         for (int j = i; j < this.keys.length; j++) {
             if (this.keys[j] == object) {
                 return j;

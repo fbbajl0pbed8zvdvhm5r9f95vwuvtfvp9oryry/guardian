@@ -45,7 +45,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.disableTexture();
         GlStateManager.lineWidth(6.0F);
 
-        for (BlockPos blockPos2 : BlockPos.PooledMutable.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
+        for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             BlockState blockState = world.getBlockState(blockPos2);
             if (blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER) {
                 double d = BoatEntity.m_8352054(blockState, world, blockPos2);
@@ -60,7 +60,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        for (BlockPos blockPos3 : BlockPos.PooledMutable.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
+        for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             BlockState blockState2 = world.getBlockState(blockPos3);
             if (blockState2.getBlock() == Blocks.WATER || blockState2.getBlock() == Blocks.FLOWING_WATER) {
                 Integer integer = blockState2.get(LiquidBlock.LEVEL);

@@ -1,17 +1,18 @@
 package net.minecraft.entity.ai.goal;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class WanderAroundGoal extends Goal {
-    private final PathFinderMobEntity entity;
-    private double targetX;
-    private double targetY;
-    private double targetZ;
-    private final double speed;
-    private int interval;
-    private boolean shouldUpdateGoal;
+    protected final PathFinderMobEntity entity;
+    protected double targetX;
+    protected double targetY;
+    protected double targetZ;
+    protected final double speed;
+    protected int interval;
+    protected boolean shouldUpdateGoal;
 
     public WanderAroundGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this(pathFinderMobEntity, d, 120);
@@ -36,7 +37,7 @@ public class WanderAroundGoal extends Goal {
             }
         }
 
-        Vec3d vec3d = TargetFinder.getTarget(this.entity, 10, 7);
+        Vec3d vec3d = this.getTarget();
         if (vec3d == null) {
             return false;
         }
@@ -46,6 +47,11 @@ public class WanderAroundGoal extends Goal {
         this.targetZ = vec3d.z;
         this.shouldUpdateGoal = false;
         return true;
+    }
+
+    @Nullable
+    protected Vec3d getTarget() {
+        return TargetFinder.getTarget(this.entity, 10, 7);
     }
 
     @Override

@@ -187,7 +187,7 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Bat");
+        MobEntity.registerSchema(dataFixerUpper, BatEntity.class);
     }
 
     @Override

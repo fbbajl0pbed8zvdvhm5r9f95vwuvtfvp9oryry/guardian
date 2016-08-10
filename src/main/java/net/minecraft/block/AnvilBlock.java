@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -20,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -63,7 +62,7 @@ public class AnvilBlock extends FallingBlock {
             if (!world.isClient) {
                 LOGGER.warn(String.format("Invalid damage property for anvil at %s. Found %d, must be in [0, 1, 2]", blockPos, i >> 2));
                 if (livingEntity instanceof PlayerEntity) {
-                    ((PlayerEntity)livingEntity).sendMessage(new TranslatableText("Invalid damage property. Please pick in [0, 1, 2]"));
+                    livingEntity.sendMessage(new TranslatableText("Invalid damage property. Please pick in [0, 1, 2]"));
                 }
             }
 
@@ -78,7 +77,6 @@ public class AnvilBlock extends FallingBlock {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -104,10 +102,10 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item));
-        list.add(new ItemStack(item, 1, 1));
-        list.add(new ItemStack(item, 1, 2));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item));
+        defaultedList.add(new ItemStack(item, 1, 1));
+        defaultedList.add(new ItemStack(item, 1, 2));
     }
 
     @Override
@@ -120,15 +118,20 @@ public class AnvilBlock extends FallingBlock {
         world.doEvent(1031, blockPos, 0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return true;
+    public void pop(World world, BlockPos blockPos) {
+        world.doEvent(1029, blockPos, 0);
     }
 
     @Override
     public BlockState getStateFromMetadata(int i) {
         return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(DAMAGE, (i & 15) >> 2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return true;
     }
 
     @Override

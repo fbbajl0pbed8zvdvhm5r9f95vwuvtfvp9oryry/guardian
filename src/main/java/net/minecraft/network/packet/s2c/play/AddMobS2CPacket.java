@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
@@ -35,7 +36,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     public AddMobS2CPacket(LivingEntity livingEntity) {
         this.id = livingEntity.getNetworkId();
         this.uuid = livingEntity.getUuid();
-        this.type = (byte)Entities.getId(livingEntity);
+        this.type = Entities.REGISTRY.getId((Class<? extends Entity>)livingEntity.getClass());
         this.x = livingEntity.x;
         this.y = livingEntity.y;
         this.z = livingEntity.z;
@@ -80,7 +81,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
         this.uuid = packetByteBuf.readUuid();
-        this.type = packetByteBuf.readByte() & 255;
+        this.type = packetByteBuf.readVarInt();
         this.x = packetByteBuf.readDouble();
         this.y = packetByteBuf.readDouble();
         this.z = packetByteBuf.readDouble();
@@ -97,7 +98,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeUuid(this.uuid);
-        packetByteBuf.writeByte(this.type & 0xFF);
+        packetByteBuf.writeVarInt(this.type);
         packetByteBuf.writeDouble(this.x);
         packetByteBuf.writeDouble(this.y);
         packetByteBuf.writeDouble(this.z);
@@ -117,10 +118,6 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Nullable
     @Environment(EnvType.CLIENT)
     public List<SyncedData.Entry<?>> getDataEntries() {
-        if (this.dataEntries == null) {
-            this.dataEntries = this.syncedData.getAll();
-        }
-
         return this.dataEntries;
     }
 

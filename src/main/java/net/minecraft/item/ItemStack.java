@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -46,11 +47,13 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public final class ItemStack {
+    public static final ItemStack EMPTY = new ItemStack((Item)null);
     public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.##");
-    public int size;
-    public int popAnimationTime;
-    private Item item;
+    private int size;
+    private int popAnimationTime;
+    private final Item item;
     private NbtCompound nbt;
+    private boolean cachedIsEmpty;
     private int metadata;
     private ItemFrameEntity itemFrame;
     private Block cachedMineBlockOverride;
@@ -80,20 +83,41 @@ public final class ItemStack {
 
     public ItemStack(Item item, int i, int j) {
         this.item = item;
-        this.size = i;
         this.metadata = j;
+        this.size = i;
         if (this.metadata < 0) {
             this.metadata = 0;
         }
+
+        this.cacheIsEmpty();
     }
 
-    public static ItemStack fromNbt(NbtCompound nbtCompound) {
-        ItemStack itemStack = new ItemStack();
-        itemStack.readNbt(nbtCompound);
-        return itemStack.getItem() != null ? itemStack : null;
+    private void cacheIsEmpty() {
+        this.cachedIsEmpty = this.isEmpty();
     }
 
-    private ItemStack() {
+    public ItemStack(NbtCompound nbtCompound) {
+        this.item = Item.byKey(nbtCompound.getString("id"));
+        this.size = nbtCompound.getByte("Count");
+        this.metadata = Math.max(0, nbtCompound.getShort("Damage"));
+        if (nbtCompound.contains("tag", 10)) {
+            this.nbt = nbtCompound.getCompound("tag");
+            if (this.item != null) {
+                this.item.validateNbt(nbtCompound);
+            }
+        }
+
+        this.cacheIsEmpty();
+    }
+
+    public boolean isEmpty() {
+        if (this == EMPTY) {
+            return true;
+        } else if (this.item == null || this.item == Item.byBlock(Blocks.AIR)) {
+            return true;
+        } else {
+            return this.size <= 0 ? true : this.metadata < -32768 || this.metadata > 65535;
+        }
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -102,24 +126,21 @@ public final class ItemStack {
     }
 
     public ItemStack split(int i) {
-        i = Math.min(i, this.size);
-        ItemStack itemStack = new ItemStack(this.item, i, this.metadata);
-        if (this.nbt != null) {
-            itemStack.nbt = this.nbt.copy();
-        }
-
-        this.size -= i;
+        int j = Math.min(i, this.size);
+        ItemStack itemStack = this.copy();
+        itemStack.setSize(j);
+        this.decrease(j);
         return itemStack;
     }
 
     public Item getItem() {
-        return this.item;
+        return this.cachedIsEmpty ? Item.byBlock(Blocks.AIR) : this.item;
     }
 
     public InteractionResult useOn(
         PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
-        InteractionResult interactionResult = this.getItem().useOn(this, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+        InteractionResult interactionResult = this.getItem().useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
         if (interactionResult == InteractionResult.SUCCESS) {
             playerEntity.incrementStat(Stats.itemUsed(this.item));
         }
@@ -132,10 +153,9 @@ public final class ItemStack {
     }
 
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        return this.getItem().startUsing(this, world, playerEntity, interactionHand);
+        return this.getItem().startUsing(world, playerEntity, interactionHand);
     }
 
-    @Nullable
     public ItemStack finishUsing(World world, LivingEntity livingEntity) {
         return this.getItem().finishUsing(this, world, livingEntity);
     }
@@ -150,22 +170,6 @@ public final class ItemStack {
         }
 
         return nbtCompound;
-    }
-
-    public void readNbt(NbtCompound nbtCompound) {
-        this.item = Item.byKey(nbtCompound.getString("id"));
-        this.size = nbtCompound.getByte("Count");
-        this.metadata = nbtCompound.getShort("Damage");
-        if (this.metadata < 0) {
-            this.metadata = 0;
-        }
-
-        if (nbtCompound.contains("tag", 10)) {
-            this.nbt = nbtCompound.getCompound("tag");
-            if (this.item != null) {
-                this.item.validateNbt(this.nbt);
-            }
-        }
     }
 
     public int getMaxSize() {
@@ -241,14 +245,10 @@ public final class ItemStack {
             if (this.isDamageable()) {
                 if (this.takeDamage(i, livingEntity.getRandom())) {
                     livingEntity.onBrokenItem(this);
-                    this.size--;
+                    this.decrease(1);
                     if (livingEntity instanceof PlayerEntity) {
                         PlayerEntity playerEntity = (PlayerEntity)livingEntity;
                         playerEntity.incrementStat(Stats.itemBroken(this.item));
-                    }
-
-                    if (this.size < 0) {
-                        this.size = 0;
                     }
 
                     this.metadata = 0;
@@ -288,21 +288,21 @@ public final class ItemStack {
         return itemStack;
     }
 
-    public static boolean matchesNbt(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        if (itemStack == null && itemStack2 == null) {
+    public static boolean matchesNbt(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack.isEmpty() && itemStack2.isEmpty()) {
             return true;
-        } else if (itemStack == null || itemStack2 == null) {
+        } else if (itemStack.isEmpty() || itemStack2.isEmpty()) {
             return false;
         } else {
             return itemStack.nbt == null && itemStack2.nbt != null ? false : itemStack.nbt == null || itemStack.nbt.equals(itemStack2.nbt);
         }
     }
 
-    public static boolean matches(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        if (itemStack == null && itemStack2 == null) {
+    public static boolean matches(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack.isEmpty() && itemStack2.isEmpty()) {
             return true;
         } else {
-            return itemStack != null && itemStack2 != null ? itemStack.matches(itemStack2) : false;
+            return !itemStack.isEmpty() && !itemStack2.isEmpty() ? itemStack.matches(itemStack2) : false;
         }
     }
 
@@ -318,41 +318,37 @@ public final class ItemStack {
         }
     }
 
-    public static boolean matchesItem(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
+    public static boolean matchesItem(ItemStack itemStack, ItemStack itemStack2) {
         if (itemStack == itemStack2) {
             return true;
         } else {
-            return itemStack != null && itemStack2 != null ? itemStack.matchesItem(itemStack2) : false;
+            return !itemStack.isEmpty() && !itemStack2.isEmpty() ? itemStack.matchesItem(itemStack2) : false;
         }
     }
 
-    public static boolean matchesItemIgnoreDamage(@Nullable ItemStack itemStack, @Nullable ItemStack itemStack2) {
+    public static boolean matchesItemIgnoreDamage(ItemStack itemStack, ItemStack itemStack2) {
         if (itemStack == itemStack2) {
             return true;
         } else {
-            return itemStack != null && itemStack2 != null ? itemStack.matchesItemIgnoreDamage(itemStack2) : false;
+            return !itemStack.isEmpty() && !itemStack2.isEmpty() ? itemStack.matchesItemIgnoreDamage(itemStack2) : false;
         }
     }
 
-    public boolean matchesItem(@Nullable ItemStack itemStack) {
-        return itemStack != null && this.item == itemStack.item && this.metadata == itemStack.metadata;
+    public boolean matchesItem(ItemStack itemStack) {
+        return !itemStack.isEmpty() && this.item == itemStack.item && this.metadata == itemStack.metadata;
     }
 
-    public boolean matchesItemIgnoreDamage(@Nullable ItemStack itemStack) {
-        return !this.isDamageable() ? this.matchesItem(itemStack) : itemStack != null && this.item == itemStack.item;
+    public boolean matchesItemIgnoreDamage(ItemStack itemStack) {
+        return !this.isDamageable() ? this.matchesItem(itemStack) : !itemStack.isEmpty() && this.item == itemStack.item;
     }
 
     public String getTranslationKey() {
         return this.item.getTranslationKey(this);
     }
 
-    public static ItemStack copyOf(ItemStack itemStack) {
-        return itemStack == null ? null : itemStack.copy();
-    }
-
     @Override
     public String toString() {
-        return this.size + "x" + this.item.getTranslationKey() + "@" + this.metadata;
+        return this.size + "x" + this.getItem().getTranslationKey() + "@" + this.metadata;
     }
 
     public void tick(World world, Entity entity, int i, boolean bl) {
@@ -383,7 +379,7 @@ public final class ItemStack {
     }
 
     public boolean hasNbt() {
-        return this.nbt != null;
+        return !this.cachedIsEmpty && this.nbt != null;
     }
 
     @Nullable
@@ -391,16 +387,19 @@ public final class ItemStack {
         return this.nbt;
     }
 
-    public NbtCompound getNbt(String string, boolean bl) {
+    public NbtCompound getOrCreateNbt(String string) {
         if (this.nbt != null && this.nbt.contains(string, 10)) {
             return this.nbt.getCompound(string);
-        } else if (bl) {
-            NbtCompound nbtCompound = new NbtCompound();
-            this.addToNbt(string, nbtCompound);
-            return nbtCompound;
-        } else {
-            return null;
         }
+
+        NbtCompound nbtCompound = new NbtCompound();
+        this.addToNbt(string, nbtCompound);
+        return nbtCompound;
+    }
+
+    @Nullable
+    public NbtCompound getNbt(String string) {
+        return this.nbt != null && this.nbt.contains(string, 10) ? this.nbt.getCompound(string) : null;
     }
 
     public NbtList getEnchantments() {
@@ -513,7 +512,7 @@ public final class ItemStack {
                 NbtCompound nbtCompound = this.nbt.getCompound("display");
                 if (nbtCompound.contains("color", 3)) {
                     if (bl) {
-                        list.add("Color: #" + String.format("%06X", nbtCompound.getInt("color")));
+                        list.add(I18n.translate("item.color", String.format("#%06X", nbtCompound.getInt("color"))));
                     } else {
                         list.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }
@@ -631,12 +630,12 @@ public final class ItemStack {
 
         if (bl) {
             if (this.isDamaged()) {
-                list.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
+                list.add(I18n.translate("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
             list.add(Formatting.DARK_GRAY + Item.REGISTRY.getKey(this.item).toString());
             if (this.hasNbt()) {
-                list.add(Formatting.DARK_GRAY + "NBT: " + this.getNbt().getKeys().size() + " tag(s)");
+                list.add(Formatting.DARK_GRAY + I18n.translate("item.nbt_tags", this.getNbt().getKeys().size()));
             }
         }
 
@@ -698,7 +697,7 @@ public final class ItemStack {
 
     @Nullable
     public ItemFrameEntity getItemFrame() {
-        return this.itemFrame;
+        return this.cachedIsEmpty ? null : this.itemFrame;
     }
 
     public int getRepairCost() {
@@ -736,7 +735,7 @@ public final class ItemStack {
         return multimap;
     }
 
-    public void addAttributeModifier(String string, AttributeModifier attributeModifier, EquipmentSlot equipmentSlot) {
+    public void addAttributeModifier(String string, AttributeModifier attributeModifier, @Nullable EquipmentSlot equipmentSlot) {
         if (this.nbt == null) {
             this.nbt = new NbtCompound();
         }
@@ -753,11 +752,6 @@ public final class ItemStack {
         }
 
         nbtList.addElement(nbtCompound);
-    }
-
-    @Deprecated
-    public void setItem(Item item) {
-        this.item = item;
     }
 
     public Text getDisplayName() {
@@ -818,6 +812,32 @@ public final class ItemStack {
 
         this.cachedPlaceOnBlockOverrideResult = false;
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getPopAnimationTime() {
+        return this.popAnimationTime;
+    }
+
+    public void setPopAnimationTime(int i) {
+        this.popAnimationTime = i;
+    }
+
+    public int getSize() {
+        return this.cachedIsEmpty ? 0 : this.size;
+    }
+
+    public void setSize(int i) {
+        this.size = i;
+        this.cacheIsEmpty();
+    }
+
+    public void increase(int i) {
+        this.setSize(this.size + i);
+    }
+
+    public void decrease(int i) {
+        this.increase(-i);
     }
 }
 

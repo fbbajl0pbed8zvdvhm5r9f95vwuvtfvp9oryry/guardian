@@ -1,22 +1,22 @@
 package net.minecraft.crafting.recipe;
 
-import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class CloneMapRecipe implements Recipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
 
         for (int j = 0; j < craftingInventory.getSize(); j++) {
             ItemStack itemStack2 = craftingInventory.getItem(j);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.FILLED_MAP) {
-                    if (itemStack != null) {
+                    if (!itemStack.isEmpty()) {
                         return false;
                     }
 
@@ -31,27 +31,26 @@ public class CloneMapRecipe implements Recipe {
             }
         }
 
-        return itemStack != null && i > 0;
+        return !itemStack.isEmpty() && i > 0;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         int i = 0;
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
 
         for (int j = 0; j < craftingInventory.getSize(); j++) {
             ItemStack itemStack2 = craftingInventory.getItem(j);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.FILLED_MAP) {
-                    if (itemStack != null) {
-                        return null;
+                    if (!itemStack.isEmpty()) {
+                        return ItemStack.EMPTY;
                     }
 
                     itemStack = itemStack2;
                 } else {
                     if (itemStack2.getItem() != Items.EMPTY_MAP) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
 
                     i++;
@@ -59,7 +58,7 @@ public class CloneMapRecipe implements Recipe {
             }
         }
 
-        if (itemStack != null && i >= 1) {
+        if (!itemStack.isEmpty() && i >= 1) {
             ItemStack itemStack3 = new ItemStack(Items.FILLED_MAP, i + 1, itemStack.getMetadata());
             if (itemStack.hasCustomHoverName()) {
                 itemStack3.setHoverName(itemStack.getHoverName());
@@ -67,7 +66,7 @@ public class CloneMapRecipe implements Recipe {
 
             return itemStack3;
         } else {
-            return null;
+            return ItemStack.EMPTY;
         }
     }
 
@@ -76,24 +75,23 @@ public class CloneMapRecipe implements Recipe {
         return 9;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult() {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+            if (itemStack.getItem().hasRecipeRemainder()) {
+                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
             }
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 }
 

@@ -1,7 +1,5 @@
 package net.minecraft.entity;
 
-import com.google.common.base.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.DataAttribute;
@@ -19,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FireworksEntity extends Entity {
-    private static final DataAttribute<Optional<ItemStack>> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
     private int age;
     private int maxAge;
 
@@ -30,7 +28,7 @@ public class FireworksEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(FIREWORKS_ITEM, Optional.absent());
+        this.syncedData.register(FIREWORKS_ITEM, ItemStack.EMPTY);
     }
 
     @Environment(EnvType.CLIENT)
@@ -39,14 +37,14 @@ public class FireworksEntity extends Entity {
         return d < 4096.0;
     }
 
-    public FireworksEntity(World world, double d, double e, double f, @Nullable ItemStack itemStack) {
+    public FireworksEntity(World world, double d, double e, double f, ItemStack itemStack) {
         super(world);
         this.age = 0;
         this.setSize(0.25F, 0.25F);
         this.setPosition(d, e, f);
         int i = 1;
-        if (itemStack != null && itemStack.hasNbt()) {
-            this.syncedData.set(FIREWORKS_ITEM, Optional.of(itemStack));
+        if (!itemStack.isEmpty() && itemStack.hasNbt()) {
+            this.syncedData.set(FIREWORKS_ITEM, itemStack);
             NbtCompound nbtCompound = itemStack.getNbt();
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Fireworks");
             i += nbtCompound2.getByte("Flight");
@@ -133,9 +131,9 @@ public class FireworksEntity extends Entity {
     @Override
     public void doEvent(byte b) {
         if (b == 17 && this.world.isClient) {
-            ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM).orNull();
+            ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
             NbtCompound nbtCompound = null;
-            if (itemStack != null && itemStack.hasNbt()) {
+            if (!itemStack.isEmpty() && itemStack.hasNbt()) {
                 nbtCompound = itemStack.getNbt().getCompound("Fireworks");
             }
 
@@ -146,15 +144,15 @@ public class FireworksEntity extends Entity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("FireworksRocketEntity", "FireworksItem"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(FireworksEntity.class, "FireworksItem"));
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Life", this.age);
         nbtCompound.putInt("LifeTime", this.maxAge);
-        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM).orNull();
-        if (itemStack != null) {
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        if (!itemStack.isEmpty()) {
             nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
         }
     }
@@ -165,9 +163,9 @@ public class FireworksEntity extends Entity {
         this.maxAge = nbtCompound.getInt("LifeTime");
         NbtCompound nbtCompound2 = nbtCompound.getCompound("FireworksItem");
         if (nbtCompound2 != null) {
-            ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
-            if (itemStack != null) {
-                this.syncedData.set(FIREWORKS_ITEM, Optional.of(itemStack));
+            ItemStack itemStack = new ItemStack(nbtCompound2);
+            if (!itemStack.isEmpty()) {
+                this.syncedData.set(FIREWORKS_ITEM, itemStack);
             }
         }
     }

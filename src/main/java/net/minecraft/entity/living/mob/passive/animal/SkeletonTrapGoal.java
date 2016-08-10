@@ -11,10 +11,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LocalDifficulty;
 
 public class SkeletonTrapGoal extends Goal {
-    private final HorseBaseEntity horse;
+    private final SkeletonHorseEntity horse;
 
-    public SkeletonTrapGoal(HorseBaseEntity horseBaseEntity) {
-        this.horse = horseBaseEntity;
+    public SkeletonTrapGoal(SkeletonHorseEntity skeletonHorseEntity) {
+        this.horse = skeletonHorseEntity;
     }
 
     @Override
@@ -25,8 +25,7 @@ public class SkeletonTrapGoal extends Goal {
     @Override
     public void tick() {
         LocalDifficulty localDifficulty = this.horse.world.getLocalDifficulty(new BlockPos(this.horse));
-        this.horse.setSkeletonTrap(false);
-        this.horse.setType(HorseType.SKELETON);
+        this.horse.setIsTrap(false);
         this.horse.setTame(true);
         this.horse.setBreedingAge(0);
         this.horse.world.addGlobalEntity(new LightningBoltEntity(this.horse.world, this.horse.x, this.horse.y, this.horse.z, true));
@@ -42,16 +41,15 @@ public class SkeletonTrapGoal extends Goal {
     }
 
     private HorseBaseEntity createHorse(LocalDifficulty localDifficulty) {
-        HorseBaseEntity horseBaseEntity = new HorseBaseEntity(this.horse.world);
-        horseBaseEntity.initialize(localDifficulty, null);
-        horseBaseEntity.setPosition(this.horse.x, this.horse.y, this.horse.z);
-        horseBaseEntity.invulnerableTimer = 60;
-        horseBaseEntity.setPersistent();
-        horseBaseEntity.setType(HorseType.SKELETON);
-        horseBaseEntity.setTame(true);
-        horseBaseEntity.setBreedingAge(0);
-        horseBaseEntity.world.addEntity(horseBaseEntity);
-        return horseBaseEntity;
+        SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this.horse.world);
+        skeletonHorseEntity.initialize(localDifficulty, null);
+        skeletonHorseEntity.setPosition(this.horse.x, this.horse.y, this.horse.z);
+        skeletonHorseEntity.invulnerableTimer = 60;
+        skeletonHorseEntity.setPersistent();
+        skeletonHorseEntity.setTame(true);
+        skeletonHorseEntity.setBreedingAge(0);
+        skeletonHorseEntity.world.addEntity(skeletonHorseEntity);
+        return skeletonHorseEntity;
     }
 
     private SkeletonEntity createSkeleton(LocalDifficulty localDifficulty, HorseBaseEntity horseBaseEntity) {
@@ -60,7 +58,7 @@ public class SkeletonTrapGoal extends Goal {
         skeletonEntity.setPosition(horseBaseEntity.x, horseBaseEntity.y, horseBaseEntity.z);
         skeletonEntity.invulnerableTimer = 60;
         skeletonEntity.setPersistent();
-        if (skeletonEntity.getEquipment(EquipmentSlot.HEAD) == null) {
+        if (skeletonEntity.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             skeletonEntity.setEquipment(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         }
 

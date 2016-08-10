@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -18,7 +19,7 @@ public abstract class PurpurSlabBlock extends SlabBlock {
     public static final EnumProperty<PurpurSlabBlock.Variant> VARIANT = EnumProperty.of("variant", PurpurSlabBlock.Variant.class);
 
     public PurpurSlabBlock() {
-        super(Material.STONE);
+        super(Material.STONE, MapColor.MAGENTA);
         BlockState blockState = this.stateDefinition.any();
         if (!this.isDouble()) {
             blockState = blockState.set(HALF, SlabBlock.Half.BOTTOM);

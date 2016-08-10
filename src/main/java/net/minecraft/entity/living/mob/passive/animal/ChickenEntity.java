@@ -12,7 +12,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -56,7 +56,7 @@ public class ChickenEntity extends AnimalEntity {
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, false, BREEDING_INGREDIENT));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
-        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(7, new LookAroundGoal(this));
     }
@@ -132,8 +132,8 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
-        return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return BREEDING_INGREDIENT.contains(itemStack.getItem());
     }
 
     @Override
@@ -142,7 +142,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Chicken");
+        MobEntity.registerSchema(dataFixerUpper, ChickenEntity.class);
     }
 
     @Override

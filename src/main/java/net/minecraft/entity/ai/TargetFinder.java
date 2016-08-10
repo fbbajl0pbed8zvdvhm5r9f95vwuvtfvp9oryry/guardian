@@ -2,6 +2,7 @@ package net.minecraft.entity.ai;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -14,6 +15,11 @@ public class TargetFinder {
     @Nullable
     public static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j) {
         return getTarget(pathFinderMobEntity, i, j, null);
+    }
+
+    @Nullable
+    public static Vec3d getTargetOnLand(PathFinderMobEntity pathFinderMobEntity, int i, int j) {
+        return getTarget(pathFinderMobEntity, i, j, null, false);
     }
 
     @Nullable
@@ -30,13 +36,13 @@ public class TargetFinder {
 
     @Nullable
     private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, @Nullable Vec3d vec3d) {
+        return getTarget(pathFinderMobEntity, i, j, vec3d, true);
+    }
+
+    @Nullable
+    private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, @Nullable Vec3d vec3d, boolean bl) {
         PathNavigation pathNavigation = pathFinderMobEntity.getNavigation();
         Random random = pathFinderMobEntity.getRandom();
-        boolean bl = false;
-        int k = 0;
-        int l = 0;
-        int m = 0;
-        float f = -99999.0F;
         boolean bl2;
         if (pathFinderMobEntity.inVillage()) {
             double d = pathFinderMobEntity.getPos()
@@ -49,6 +55,12 @@ public class TargetFinder {
         } else {
             bl2 = false;
         }
+
+        boolean bl4 = false;
+        float f = -99999.0F;
+        int k = 0;
+        int l = 0;
+        int m = 0;
 
         for (int n = 0; n < 10; n++) {
             int o = random.nextInt(2 * i + 1) - i;
@@ -72,19 +84,44 @@ public class TargetFinder {
 
                 BlockPos blockPos2 = new BlockPos(o + pathFinderMobEntity.x, p + pathFinderMobEntity.y, q + pathFinderMobEntity.z);
                 if ((!bl2 || pathFinderMobEntity.isValidGoalTarget(blockPos2)) && pathNavigation.isStableDestination(blockPos2)) {
+                    if (!bl) {
+                        blockPos2 = moveAboveSolid(blockPos2, pathFinderMobEntity);
+                        if (isWater(blockPos2, pathFinderMobEntity)) {
+                            continue;
+                        }
+                    }
+
                     float g = pathFinderMobEntity.getPathfindingFavor(blockPos2);
                     if (g > f) {
                         f = g;
                         k = o;
                         l = p;
                         m = q;
-                        bl = true;
+                        bl4 = true;
                     }
                 }
             }
         }
 
-        return bl ? new Vec3d(k + pathFinderMobEntity.x, l + pathFinderMobEntity.y, m + pathFinderMobEntity.z) : null;
+        return bl4 ? new Vec3d(k + pathFinderMobEntity.x, l + pathFinderMobEntity.y, m + pathFinderMobEntity.z) : null;
+    }
+
+    private static BlockPos moveAboveSolid(BlockPos blockPos, PathFinderMobEntity pathFinderMobEntity) {
+        if (!pathFinderMobEntity.world.getBlockState(blockPos).getMaterial().isSolid()) {
+            return blockPos;
+        }
+
+        BlockPos blockPos2 = blockPos.up();
+
+        while (blockPos2.getY() < pathFinderMobEntity.world.getHeight() && pathFinderMobEntity.world.getBlockState(blockPos2).getMaterial().isSolid()) {
+            blockPos2 = blockPos2.up();
+        }
+
+        return blockPos2;
+    }
+
+    private static boolean isWater(BlockPos blockPos, PathFinderMobEntity pathFinderMobEntity) {
+        return pathFinderMobEntity.world.getBlockState(blockPos).getMaterial() == Material.WATER;
     }
 }
 

@@ -22,9 +22,9 @@ public class InventorySlot {
     }
 
     public void onQuickMoved(ItemStack itemStack, ItemStack itemStack2) {
-        if (itemStack != null && itemStack2 != null) {
+        if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
             if (itemStack.getItem() == itemStack2.getItem()) {
-                int i = itemStack2.size - itemStack.size;
+                int i = itemStack2.getSize() - itemStack.getSize();
                 if (i > 0) {
                     this.onQuickMoved(itemStack, i);
                 }
@@ -38,24 +38,24 @@ public class InventorySlot {
     protected void checkAchievements(ItemStack itemStack) {
     }
 
-    public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+    public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.markDirty();
+        return itemStack;
     }
 
-    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+    public boolean isItemAllowed(ItemStack itemStack) {
         return true;
     }
 
-    @Nullable
     public ItemStack getItem() {
         return this.inventory.getItem(this.id);
     }
 
     public boolean hasItem() {
-        return this.getItem() != null;
+        return !this.getItem().isEmpty();
     }
 
-    public void setItem(@Nullable ItemStack itemStack) {
+    public void setItem(ItemStack itemStack) {
         this.inventory.setItem(this.id, itemStack);
         this.markDirty();
     }

@@ -34,9 +34,9 @@ public class LootingEnchantFunction extends LootItemFunction {
             }
 
             float f = i * this.count.getFloat(random);
-            itemStack.size = itemStack.size + Math.round(f);
-            if (this.limit != 0 && itemStack.size > this.limit) {
-                itemStack.size = this.limit;
+            itemStack.increase(Math.round(f));
+            if (this.limit != 0 && itemStack.getSize() > this.limit) {
+                itemStack.setSize(this.limit);
             }
         }
 

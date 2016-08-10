@@ -8,7 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.PrismarineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -1392,12 +1392,11 @@ public class OceanMonumentPieces {
             int m = this.transformY(j);
             int n = this.transformZ(i, k);
             if (structureBox.contains(new BlockPos(l, m, n))) {
-                GuardianEntity guardianEntity = new GuardianEntity(world);
-                guardianEntity.setElder(true);
-                guardianEntity.heal(guardianEntity.getMaxHealth());
-                guardianEntity.setPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
-                guardianEntity.initialize(world.getLocalDifficulty(new BlockPos(guardianEntity)), null);
-                world.addEntity(guardianEntity);
+                ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(world);
+                elderGuardianEntity.heal(elderGuardianEntity.getMaxHealth());
+                elderGuardianEntity.setPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
+                elderGuardianEntity.initialize(world.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null);
+                world.addEntity(elderGuardianEntity);
                 return true;
             } else {
                 return false;

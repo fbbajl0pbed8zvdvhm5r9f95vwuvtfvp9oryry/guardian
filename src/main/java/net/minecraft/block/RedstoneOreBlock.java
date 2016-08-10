@@ -53,14 +53,13 @@ public class RedstoneOreBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
         float h
     ) {
         this.interact(world, blockPos);
-        return super.use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h);
+        return super.use(world, blockPos, blockState, playerEntity, interactionHand, direction, f, g, h);
     }
 
     private void interact(World world, BlockPos blockPos) {
@@ -153,7 +152,6 @@ public class RedstoneOreBlock extends Block {
         return new ItemStack(Blocks.REDSTONE_ORE);
     }
 
-    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Item.byBlock(Blocks.REDSTONE_ORE), 1, this.getDropItemMetadata(blockState));

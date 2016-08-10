@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -25,6 +24,7 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -36,7 +36,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
     private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
     private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
-    private ItemStack[] inventory = new ItemStack[3];
+    private DefaultedList<ItemStack> inventory = DefaultedList.of(3, ItemStack.EMPTY);
     private int fuelTime;
     private int totalFuelTime;
     private int cookTime;
@@ -45,33 +45,31 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
     @Override
     public int getSize() {
-        return this.inventory.length;
+        return this.inventory.size();
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return this.inventory[i];
+        return this.inventory.get(i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.split(this.inventory, i, j);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
-        boolean bl = itemStack != null && itemStack.matchesItem(this.inventory[i]) && ItemStack.matchesNbt(itemStack, this.inventory[i]);
-        this.inventory[i] = itemStack;
-        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
-            itemStack.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        ItemStack itemStack2 = this.inventory.get(i);
+        boolean bl = !itemStack.isEmpty() && itemStack.matchesItem(itemStack2) && ItemStack.matchesNbt(itemStack, itemStack2);
+        this.inventory.set(i, itemStack);
+        if (itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
         }
 
         if (i == 0 && !bl) {
@@ -96,27 +94,27 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Furnace", "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(FurnaceBlockEntity.class, "Items"));
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         NbtList nbtList = nbtCompound.getList("Items", 10);
-        this.inventory = new ItemStack[this.getSize()];
+        this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound2 = nbtList.getCompound(i);
             int j = nbtCompound2.getByte("Slot");
-            if (j >= 0 && j < this.inventory.length) {
-                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+            if (j >= 0 && j < this.inventory.size()) {
+                this.inventory.set(j, new ItemStack(nbtCompound2));
             }
         }
 
         this.fuelTime = nbtCompound.getShort("BurnTime");
         this.cookTime = nbtCompound.getShort("CookTime");
         this.totalCookTime = nbtCompound.getShort("CookTimeTotal");
-        this.totalFuelTime = getFuelTime(this.inventory[1]);
+        this.totalFuelTime = getFuelTime(this.inventory.get(1));
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
@@ -130,11 +128,12 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         nbtCompound.putShort("CookTimeTotal", (short)this.totalCookTime);
         NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < this.inventory.length; i++) {
-            if (this.inventory[i] != null) {
+        for (int i = 0; i < this.inventory.size(); i++) {
+            ItemStack itemStack = this.inventory.get(i);
+            if (!itemStack.isEmpty()) {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putByte("Slot", (byte)i);
-                this.inventory[i].writeNbt(nbtCompound2);
+                itemStack.writeNbt(nbtCompound2);
                 nbtList.addElement(nbtCompound2);
             }
         }
@@ -170,17 +169,18 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         }
 
         if (!this.world.isClient) {
-            if (this.hasFuel() || this.inventory[1] != null && this.inventory[0] != null) {
+            ItemStack itemStack = this.inventory.get(1);
+            if (this.hasFuel() || !itemStack.isEmpty() && !this.inventory.get(0).isEmpty()) {
                 if (!this.hasFuel() && this.canCook()) {
-                    this.fuelTime = getFuelTime(this.inventory[1]);
+                    this.fuelTime = getFuelTime(itemStack);
                     this.totalFuelTime = this.fuelTime;
                     if (this.hasFuel()) {
                         bl2 = true;
-                        if (this.inventory[1] != null) {
-                            this.inventory[1].size--;
-                            if (this.inventory[1].size == 0) {
-                                Item item = this.inventory[1].getItem().getRecipeRemainder();
-                                this.inventory[1] = item != null ? new ItemStack(item) : null;
+                        if (!itemStack.isEmpty()) {
+                            itemStack.decrease(1);
+                            if (itemStack.isEmpty()) {
+                                Item item = itemStack.getItem().getRecipeRemainder();
+                                this.inventory.set(1, item == null ? ItemStack.EMPTY : new ItemStack(item));
                             }
                         }
                     }
@@ -190,7 +190,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                     this.cookTime++;
                     if (this.cookTime == this.totalCookTime) {
                         this.cookTime = 0;
-                        this.totalCookTime = this.getTotalCookTime(this.inventory[0]);
+                        this.totalCookTime = this.getTotalCookTime(this.inventory.get(0));
                         this.finishCooking();
                         bl2 = true;
                     }
@@ -212,54 +212,56 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         }
     }
 
-    public int getTotalCookTime(@Nullable ItemStack itemStack) {
+    public int getTotalCookTime(ItemStack itemStack) {
         return 200;
     }
 
     private boolean canCook() {
-        if (this.inventory[0] == null) {
+        if (this.inventory.get(0).isEmpty()) {
             return false;
         } else {
-            ItemStack itemStack = SmeltingManager.getInstance().getResult(this.inventory[0]);
-            if (itemStack == null) {
-                return false;
-            } else if (this.inventory[2] == null) {
-                return true;
-            } else if (!this.inventory[2].matchesItem(itemStack)) {
+            ItemStack itemStack = SmeltingManager.getInstance().getResult(this.inventory.get(0));
+            if (itemStack.isEmpty()) {
                 return false;
             } else {
-                return this.inventory[2].size < this.getMaxStackSize() && this.inventory[2].size < this.inventory[2].getMaxSize()
-                    ? true
-                    : this.inventory[2].size < itemStack.getMaxSize();
+                ItemStack itemStack2 = this.inventory.get(2);
+                if (itemStack2.isEmpty()) {
+                    return true;
+                } else if (!itemStack2.matchesItem(itemStack)) {
+                    return false;
+                } else {
+                    return itemStack2.getSize() < this.getMaxStackSize() && itemStack2.getSize() < itemStack2.getMaxSize()
+                        ? true
+                        : itemStack2.getSize() < itemStack.getMaxSize();
+                }
             }
         }
     }
 
     public void finishCooking() {
         if (this.canCook()) {
-            ItemStack itemStack = SmeltingManager.getInstance().getResult(this.inventory[0]);
-            if (this.inventory[2] == null) {
-                this.inventory[2] = itemStack.copy();
-            } else if (this.inventory[2].getItem() == itemStack.getItem()) {
-                this.inventory[2].size++;
+            ItemStack itemStack = this.inventory.get(0);
+            ItemStack itemStack2 = SmeltingManager.getInstance().getResult(itemStack);
+            ItemStack itemStack3 = this.inventory.get(2);
+            if (itemStack3.isEmpty()) {
+                this.inventory.set(2, itemStack2.copy());
+            } else if (itemStack3.getItem() == itemStack2.getItem()) {
+                itemStack3.increase(1);
             }
 
-            if (this.inventory[0].getItem() == Item.byBlock(Blocks.SPONGE)
-                && this.inventory[0].getMetadata() == 1
-                && this.inventory[1] != null
-                && this.inventory[1].getItem() == Items.BUCKET) {
-                this.inventory[1] = new ItemStack(Items.WATER_BUCKET);
+            if (itemStack.getItem() == Item.byBlock(Blocks.SPONGE)
+                && itemStack.getMetadata() == 1
+                && !this.inventory.get(1).isEmpty()
+                && this.inventory.get(1).getItem() == Items.BUCKET) {
+                this.inventory.set(1, new ItemStack(Items.WATER_BUCKET));
             }
 
-            this.inventory[0].size--;
-            if (this.inventory[0].size <= 0) {
-                this.inventory[0] = null;
-            }
+            itemStack.decrease(1);
         }
     }
 
     public static int getFuelTime(ItemStack itemStack) {
-        if (itemStack == null) {
+        if (itemStack.isEmpty()) {
             return 0;
         }
 
@@ -327,8 +329,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
             return true;
         }
 
-        ItemStack itemStack2 = this.inventory[1];
-        return isFuel(itemStack) || FurnaceFuelSlot.isBucket(itemStack) && (itemStack2 == null || itemStack2.getItem() != Items.BUCKET);
+        ItemStack itemStack2 = this.inventory.get(1);
+        return isFuel(itemStack) || FurnaceFuelSlot.isBucket(itemStack) && itemStack2.getItem() != Items.BUCKET;
     }
 
     @Override
@@ -407,9 +409,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.inventory.length; i++) {
-            this.inventory[i] = null;
-        }
+        this.inventory.clear();
     }
 }
 

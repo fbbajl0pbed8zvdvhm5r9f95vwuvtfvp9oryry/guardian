@@ -270,9 +270,9 @@ public class VineBlock extends Block {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
-        if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
+        if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.blockMined(this));
             dropItem(world, blockPos, new ItemStack(Blocks.VINE, 1, 0));
         } else {

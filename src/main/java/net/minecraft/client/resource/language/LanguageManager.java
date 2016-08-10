@@ -54,8 +54,8 @@ public class LanguageManager implements ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        List<String> list = Lists.newArrayList("en_US");
-        if (!"en_US".equals(this.currentCode)) {
+        List<String> list = Lists.newArrayList("en_us");
+        if (!"en_us".equals(this.currentCode)) {
             list.add(this.currentCode);
         }
 
@@ -76,7 +76,7 @@ public class LanguageManager implements ResourceReloadListener {
     }
 
     public Language getLanguage() {
-        String string = this.languages.containsKey(this.currentCode) ? this.currentCode : "en_US";
+        String string = this.languages.containsKey(this.currentCode) ? this.currentCode : "en_us";
         return this.languages.get(string);
     }
 

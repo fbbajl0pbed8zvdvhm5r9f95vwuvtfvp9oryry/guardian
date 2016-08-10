@@ -1,6 +1,5 @@
 package net.minecraft.inventory.slot;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
@@ -22,14 +21,14 @@ public class TradeResultSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+    public boolean isItemAllowed(ItemStack itemStack) {
         return false;
     }
 
     @Override
     public ItemStack removeItem(int i) {
         if (this.hasItem()) {
-            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().size);
+            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().getSize());
         }
 
         return super.removeItem(i);
@@ -48,7 +47,7 @@ public class TradeResultSlot extends InventorySlot {
     }
 
     @Override
-    public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+    public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.checkAchievements(itemStack);
         TradeOffer tradeOffer = this.traderInventory.getOffer();
         if (tradeOffer != null) {
@@ -57,32 +56,26 @@ public class TradeResultSlot extends InventorySlot {
             if (this.acceptPayment(tradeOffer, itemStack2, itemStack3) || this.acceptPayment(tradeOffer, itemStack3, itemStack2)) {
                 this.trader.trade(tradeOffer);
                 playerEntity.incrementStat(Stats.TRADED_WITH_VILLAGER);
-                if (itemStack2 != null && itemStack2.size <= 0) {
-                    itemStack2 = null;
-                }
-
-                if (itemStack3 != null && itemStack3.size <= 0) {
-                    itemStack3 = null;
-                }
-
                 this.traderInventory.setItem(0, itemStack2);
                 this.traderInventory.setItem(1, itemStack3);
             }
         }
+
+        return itemStack;
     }
 
     private boolean acceptPayment(TradeOffer tradeOffer, ItemStack itemStack, ItemStack itemStack2) {
         ItemStack itemStack3 = tradeOffer.getPrimaryPayment();
         ItemStack itemStack4 = tradeOffer.getSecondaryPayment();
-        if (itemStack != null && itemStack.getItem() == itemStack3.getItem() && itemStack.size >= itemStack3.size) {
-            if (itemStack4 != null && itemStack2 != null && itemStack4.getItem() == itemStack2.getItem() && itemStack2.size >= itemStack4.size) {
-                itemStack.size = itemStack.size - itemStack3.size;
-                itemStack2.size = itemStack2.size - itemStack4.size;
+        if (itemStack.getItem() == itemStack3.getItem() && itemStack.getSize() >= itemStack3.getSize()) {
+            if (!itemStack4.isEmpty() && !itemStack2.isEmpty() && itemStack4.getItem() == itemStack2.getItem() && itemStack2.getSize() >= itemStack4.getSize()) {
+                itemStack.decrease(itemStack3.getSize());
+                itemStack2.decrease(itemStack4.getSize());
                 return true;
             }
 
-            if (itemStack4 == null && itemStack2 == null) {
-                itemStack.size = itemStack.size - itemStack3.size;
+            if (itemStack4.isEmpty() && itemStack2.isEmpty()) {
+                itemStack.decrease(itemStack3.getSize());
                 return true;
             }
         }

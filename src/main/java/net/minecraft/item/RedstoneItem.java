@@ -15,22 +15,15 @@ public class RedstoneItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         boolean bl = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
         BlockPos blockPos2 = bl ? blockPos : blockPos.offset(direction);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (playerEntity.canUseItemOn(blockPos2, direction, itemStack)
-            && world.canPlace(world.getBlockState(blockPos2).getBlock(), blockPos2, false, direction, null, itemStack)
+            && world.canPlace(world.getBlockState(blockPos2).getBlock(), blockPos2, false, direction, null)
             && Blocks.REDSTONE_WIRE.canBePlaced(world, blockPos2)) {
-            itemStack.size--;
+            itemStack.decrease(1);
             world.setBlockState(blockPos2, Blocks.REDSTONE_WIRE.defaultState());
             return InteractionResult.SUCCESS;
         } else {

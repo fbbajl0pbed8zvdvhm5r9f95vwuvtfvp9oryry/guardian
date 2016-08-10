@@ -20,22 +20,15 @@ public class WheatSeedsItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (direction == Direction.UP
             && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
             && world.getBlockState(blockPos).getBlock() == this.soilBlock
             && world.isAir(blockPos.up())) {
             world.setBlockState(blockPos.up(), this.plantBlock.defaultState());
-            itemStack.size--;
+            itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.FAIL;

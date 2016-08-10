@@ -46,9 +46,11 @@ public class FillCommand extends AbstractCommand {
         BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
         BlockPos blockPos2 = parseBlockPos(commandSource, strings, 3, false);
         Block block = AbstractCommand.parseBlock(commandSource, strings[6]);
-        int i = 0;
+        BlockState blockState;
         if (strings.length >= 8) {
-            i = parseInt(strings[7], 0, 15);
+            blockState = parseBlockState(block, strings[7]);
+        } else {
+            blockState = block.defaultState();
         }
 
         BlockPos blockPos3 = new BlockPos(
@@ -57,17 +59,17 @@ public class FillCommand extends AbstractCommand {
         BlockPos blockPos4 = new BlockPos(
             Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
         );
-        int j = (blockPos4.getX() - blockPos3.getX() + 1) * (blockPos4.getY() - blockPos3.getY() + 1) * (blockPos4.getZ() - blockPos3.getZ() + 1);
-        if (j > 32768) {
-            throw new CommandException("commands.fill.tooManyBlocks", j, 32768);
+        int i = (blockPos4.getX() - blockPos3.getX() + 1) * (blockPos4.getY() - blockPos3.getY() + 1) * (blockPos4.getZ() - blockPos3.getZ() + 1);
+        if (i > 32768) {
+            throw new CommandException("commands.fill.tooManyBlocks", i, 32768);
         }
 
         if (blockPos3.getY() >= 0 && blockPos4.getY() < 256) {
             World world = commandSource.getCommandSourceWorld();
 
-            for (int k = blockPos3.getZ(); k <= blockPos4.getZ(); k += 16) {
-                for (int l = blockPos3.getX(); l <= blockPos4.getX(); l += 16) {
-                    if (!world.isChunkLoaded(new BlockPos(l, blockPos4.getY() - blockPos3.getY(), k))) {
+            for (int j = blockPos3.getZ(); j <= blockPos4.getZ(); j += 16) {
+                for (int k = blockPos3.getX(); k <= blockPos4.getX(); k += 16) {
+                    if (!world.isChunkLoaded(new BlockPos(k, blockPos4.getY() - blockPos3.getY(), j))) {
                         throw new CommandException("commands.fill.outOfWorld");
                     }
                 }
@@ -87,12 +89,12 @@ public class FillCommand extends AbstractCommand {
             }
 
             List<BlockPos> list = Lists.newArrayList();
-            j = 0;
+            i = 0;
 
-            for (int m = blockPos3.getZ(); m <= blockPos4.getZ(); m++) {
-                for (int n = blockPos3.getY(); n <= blockPos4.getY(); n++) {
-                    for (int o = blockPos3.getX(); o <= blockPos4.getX(); o++) {
-                        BlockPos blockPos5 = new BlockPos(o, n, m);
+            for (int l = blockPos3.getZ(); l <= blockPos4.getZ(); l++) {
+                for (int m = blockPos3.getY(); m <= blockPos4.getY(); m++) {
+                    for (int n = blockPos3.getX(); n <= blockPos4.getX(); n++) {
+                        BlockPos blockPos5 = new BlockPos(n, m, l);
                         if (strings.length >= 9) {
                             if (!"outline".equals(strings[8]) && !"hollow".equals(strings[8])) {
                                 if ("destroy".equals(strings[8])) {
@@ -101,28 +103,22 @@ public class FillCommand extends AbstractCommand {
                                     if (!world.isAir(blockPos5)) {
                                         continue;
                                     }
-                                } else if ("replace".equals(strings[8]) && !block.hasBlockEntity()) {
-                                    if (strings.length > 9) {
-                                        Block block2 = AbstractCommand.parseBlock(commandSource, strings[9]);
-                                        if (world.getBlockState(blockPos5).getBlock() != block2) {
-                                            continue;
-                                        }
-                                    }
-
-                                    if (strings.length > 10) {
-                                        int p = AbstractCommand.parseInt(strings[10]);
-                                        BlockState blockState = world.getBlockState(blockPos5);
-                                        if (blockState.getBlock().getMetadataFromState(blockState) != p) {
-                                            continue;
-                                        }
+                                } else if ("replace".equals(strings[8]) && !block.hasBlockEntity() && strings.length > 9) {
+                                    Block block2 = AbstractCommand.parseBlock(commandSource, strings[9]);
+                                    if (world.getBlockState(blockPos5).getBlock() != block2
+                                        || strings.length > 10
+                                            && !"-1".equals(strings[10])
+                                            && !"*".equals(strings[10])
+                                            && !AbstractCommand.parseBlockStatePredicate(block2, strings[10]).apply(world.getBlockState(blockPos5))) {
+                                        continue;
                                     }
                                 }
-                            } else if (o != blockPos3.getX()
-                                && o != blockPos4.getX()
-                                && n != blockPos3.getY()
-                                && n != blockPos4.getY()
-                                && m != blockPos3.getZ()
-                                && m != blockPos4.getZ()) {
+                            } else if (n != blockPos3.getX()
+                                && n != blockPos4.getX()
+                                && m != blockPos3.getY()
+                                && m != blockPos4.getY()
+                                && l != blockPos3.getZ()
+                                && l != blockPos4.getZ()) {
                                 if ("hollow".equals(strings[8])) {
                                     world.setBlockState(blockPos5, Blocks.AIR.defaultState(), 2);
                                     list.add(blockPos5);
@@ -140,10 +136,9 @@ public class FillCommand extends AbstractCommand {
                             world.setBlockState(blockPos5, Blocks.BARRIER.defaultState(), block == Blocks.BARRIER ? 2 : 4);
                         }
 
-                        BlockState blockState2 = block.getStateFromMetadata(i);
-                        if (world.setBlockState(blockPos5, blockState2, 2)) {
+                        if (world.setBlockState(blockPos5, blockState, 2)) {
                             list.add(blockPos5);
-                            j++;
+                            i++;
                             if (bl) {
                                 BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
                                 if (blockEntity2 != null) {
@@ -163,12 +158,12 @@ public class FillCommand extends AbstractCommand {
                 world.onBlockChanged(blockPos6, block3);
             }
 
-            if (j <= 0) {
+            if (i <= 0) {
                 throw new CommandException("commands.fill.failed");
             }
 
-            commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, j);
-            sendSuccess(commandSource, this, "commands.fill.success", j);
+            commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, i);
+            sendSuccess(commandSource, this, "commands.fill.success", i);
         } else {
             throw new CommandException("commands.fill.outOfWorld");
         }

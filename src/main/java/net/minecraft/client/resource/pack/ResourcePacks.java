@@ -79,7 +79,7 @@ public class ResourcePacks {
 
             for (ResourcePacks.Entry entry : this.availablePacks) {
                 if (entry.getName().equals(string)) {
-                    if (entry.getFormat() == 2 || gameOptions.incompatibleResourcePacks.contains(entry.getName())) {
+                    if (entry.getFormat() == 3 || gameOptions.incompatibleResourcePacks.contains(entry.getName())) {
                         this.appliedPacks.add(entry);
                         break;
                     }
@@ -95,7 +95,7 @@ public class ResourcePacks {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.10.2");
+        map.put("X-Minecraft-Version", "16w32a");
         return map;
     }
 
@@ -111,6 +111,25 @@ public class ResourcePacks {
 
     private List<File> collectAvailablePackFiles() {
         return this.dir.isDirectory() ? Arrays.asList(this.dir.listFiles(FILE_FILTER)) : Collections.emptyList();
+    }
+
+    private ResourcePack loadPack(File file) {
+        ResourcePack resourcePack;
+        if (file.isDirectory()) {
+            resourcePack = new DirectoryResourcePack(file);
+        } else {
+            resourcePack = new ZippedResourcePack(file);
+        }
+
+        try {
+            ResourcePackMetadata resourcePackMetadata = resourcePack.getMetadataSection(this.metadataSerializers, "pack");
+            if (resourcePackMetadata != null && resourcePackMetadata.getFormat() == 2) {
+                return new LegacyResourcePack(resourcePack);
+            }
+        } catch (Exception var4) {
+        }
+
+        return resourcePack;
     }
 
     public void load() {
@@ -249,7 +268,7 @@ public class ResourcePacks {
     }
 
     private boolean loadServerPack(File file) {
-        ResourcePacks.Entry entry = new ResourcePacks.Entry(new ZippedResourcePack(file));
+        ResourcePacks.Entry entry = new ResourcePacks.Entry(file);
 
         try {
             entry.load();
@@ -286,6 +305,7 @@ public class ResourcePacks {
         return Minecraft.getInstance().reloadResourcesAsync();
     }
 
+    @Nullable
     public ResourcePack getServerPack() {
         return this.serverPack;
     }
@@ -315,7 +335,7 @@ public class ResourcePacks {
         private Identifier iconLocation;
 
         private Entry(File file) {
-            this(file.isDirectory() ? new DirectoryResourcePack(file) : new ZippedResourcePack(file));
+            this(ResourcePacks.this.loadPack(file));
         }
 
         private Entry(ResourcePack resourcePack) {

@@ -2,9 +2,9 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShapelessRecipe implements Recipe {
@@ -16,24 +16,23 @@ public class ShapelessRecipe implements Recipe {
         this.ingredients = list;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult() {
         return this.result;
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+            if (itemStack.getItem().hasRecipeRemainder()) {
+                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
             }
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 
     @Override
@@ -43,7 +42,7 @@ public class ShapelessRecipe implements Recipe {
         for (int i = 0; i < craftingInventory.getHeight(); i++) {
             for (int j = 0; j < craftingInventory.getWidth(); j++) {
                 ItemStack itemStack = craftingInventory.getItem(j, i);
-                if (itemStack != null) {
+                if (!itemStack.isEmpty()) {
                     boolean bl = false;
 
                     for (ItemStack itemStack2 : list) {
@@ -65,7 +64,6 @@ public class ShapelessRecipe implements Recipe {
         return list.isEmpty();
     }
 
-    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         return this.result.copy();

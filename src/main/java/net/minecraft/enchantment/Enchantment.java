@@ -40,18 +40,17 @@ public abstract class Enchantment {
         this.slots = equipmentSlots;
     }
 
-    @Nullable
-    public Iterable<ItemStack> getEquipment(LivingEntity livingEntity) {
+    public List<ItemStack> getEquipment(LivingEntity livingEntity) {
         List<ItemStack> list = Lists.newArrayList();
 
         for (EquipmentSlot equipmentSlot : this.slots) {
             ItemStack itemStack = livingEntity.getEquipment(equipmentSlot);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 list.add(itemStack);
             }
         }
 
-        return list.size() > 0 ? list : null;
+        return list;
     }
 
     public Enchantment.Rarity getRarity() {

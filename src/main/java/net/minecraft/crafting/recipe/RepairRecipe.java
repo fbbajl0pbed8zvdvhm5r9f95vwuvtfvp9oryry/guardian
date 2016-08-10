@@ -2,10 +2,10 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class RepairRecipe implements Recipe {
@@ -15,11 +15,14 @@ public class RepairRecipe implements Recipe {
 
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 list.add(itemStack);
                 if (list.size() > 1) {
                     ItemStack itemStack2 = list.get(0);
-                    if (itemStack.getItem() != itemStack2.getItem() || itemStack2.size != 1 || itemStack.size != 1 || !itemStack2.getItem().isDamageable()) {
+                    if (itemStack.getItem() != itemStack2.getItem()
+                        || itemStack2.getSize() != 1
+                        || itemStack.getSize() != 1
+                        || !itemStack2.getItem().isDamageable()) {
                         return false;
                     }
                 }
@@ -29,19 +32,21 @@ public class RepairRecipe implements Recipe {
         return list.size() == 2;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         List<ItemStack> list = Lists.newArrayList();
 
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 list.add(itemStack);
                 if (list.size() > 1) {
                     ItemStack itemStack2 = list.get(0);
-                    if (itemStack.getItem() != itemStack2.getItem() || itemStack2.size != 1 || itemStack.size != 1 || !itemStack2.getItem().isDamageable()) {
-                        return null;
+                    if (itemStack.getItem() != itemStack2.getItem()
+                        || itemStack2.getSize() != 1
+                        || itemStack.getSize() != 1
+                        || !itemStack2.getItem().isDamageable()) {
+                        return ItemStack.EMPTY;
                     }
                 }
             }
@@ -50,7 +55,7 @@ public class RepairRecipe implements Recipe {
         if (list.size() == 2) {
             ItemStack itemStack3 = list.get(0);
             ItemStack itemStack4 = list.get(1);
-            if (itemStack3.getItem() == itemStack4.getItem() && itemStack3.size == 1 && itemStack4.size == 1 && itemStack3.getItem().isDamageable()) {
+            if (itemStack3.getItem() == itemStack4.getItem() && itemStack3.getSize() == 1 && itemStack4.getSize() == 1 && itemStack3.getItem().isDamageable()) {
                 Item item = itemStack3.getItem();
                 int j = item.getMaxDamage() - itemStack3.getDamage();
                 int k = item.getMaxDamage() - itemStack4.getDamage();
@@ -64,7 +69,7 @@ public class RepairRecipe implements Recipe {
             }
         }
 
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -72,24 +77,23 @@ public class RepairRecipe implements Recipe {
         return 4;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult() {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+            if (itemStack.getItem().hasRecipeRemainder()) {
+                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
             }
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 }
 

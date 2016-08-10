@@ -24,9 +24,10 @@ public class ExperienceBottleItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.abilities.creativeMode) {
-            itemStack.size--;
+            itemStack.decrease(1);
         }
 
         world.playSound(

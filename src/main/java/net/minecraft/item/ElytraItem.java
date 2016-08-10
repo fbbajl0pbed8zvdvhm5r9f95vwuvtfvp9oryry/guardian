@@ -39,12 +39,13 @@ public class ElytraItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
         ItemStack itemStack2 = playerEntity.getEquipment(equipmentSlot);
-        if (itemStack2 == null) {
+        if (itemStack2.isEmpty()) {
             playerEntity.setEquipment(equipmentSlot, itemStack.copy());
-            itemStack.size = 0;
+            itemStack.setSize(0);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);

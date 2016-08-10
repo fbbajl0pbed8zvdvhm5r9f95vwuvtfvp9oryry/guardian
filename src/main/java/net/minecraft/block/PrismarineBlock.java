@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -12,6 +11,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 
 public class PrismarineBlock extends Block {
@@ -58,10 +58,10 @@ public class PrismarineBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, ROUGH_VARIANT));
-        list.add(new ItemStack(item, 1, BRICKS_VARIANT));
-        list.add(new ItemStack(item, 1, DARK_VARIANT));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item, 1, ROUGH_VARIANT));
+        defaultedList.add(new ItemStack(item, 1, BRICKS_VARIANT));
+        defaultedList.add(new ItemStack(item, 1, DARK_VARIANT));
     }
 
     public enum Variant implements StringSerializable {

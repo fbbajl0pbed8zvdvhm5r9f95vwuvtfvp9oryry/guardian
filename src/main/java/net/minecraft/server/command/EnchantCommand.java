@@ -53,7 +53,7 @@ public class EnchantCommand extends AbstractCommand {
 
         int i = 1;
         ItemStack itemStack = livingEntity.getItemInMainHand();
-        if (itemStack == null) {
+        if (itemStack.isEmpty()) {
             throw new CommandException("commands.enchant.noItem");
         }
 

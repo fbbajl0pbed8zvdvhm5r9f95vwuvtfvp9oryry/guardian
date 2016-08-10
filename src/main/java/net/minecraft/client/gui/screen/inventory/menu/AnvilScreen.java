@@ -152,9 +152,9 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     public void onSlotChanged(InventoryMenu inventoryMenu, int i, ItemStack itemStack) {
         if (i == 0) {
-            this.renameTextField.setText(itemStack == null ? "" : itemStack.getHoverName());
-            this.renameTextField.setEditable(itemStack != null);
-            if (itemStack != null) {
+            this.renameTextField.setText(itemStack.isEmpty() ? "" : itemStack.getHoverName());
+            this.renameTextField.setEditable(!itemStack.isEmpty());
+            if (!itemStack.isEmpty()) {
                 this.sendRenameUpdates();
             }
         }

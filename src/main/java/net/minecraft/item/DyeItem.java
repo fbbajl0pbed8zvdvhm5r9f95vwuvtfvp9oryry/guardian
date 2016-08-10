@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -14,6 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -39,16 +39,9 @@ public class DyeItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
             return InteractionResult.FAIL;
         }
@@ -72,7 +65,7 @@ public class DyeItem extends Item {
                         BlockState blockState2 = Blocks.COCOA.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
                         world.setBlockState(blockPos, blockState2, 10);
                         if (!playerEntity.abilities.creativeMode) {
-                            itemStack.size--;
+                            itemStack.decrease(1);
                         }
                     }
 
@@ -98,7 +91,7 @@ public class DyeItem extends Item {
                         fertilizable.grow(world, world.random, blockPos, blockState);
                     }
 
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 }
 
                 return true;
@@ -140,7 +133,7 @@ public class DyeItem extends Item {
             DyeColor dyeColor = DyeColor.byMetadata(itemStack.getMetadata());
             if (!sheepEntity.isSheared() && sheepEntity.getColor() != dyeColor) {
                 sheepEntity.setColor(dyeColor);
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             return true;
@@ -151,9 +144,9 @@ public class DyeItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 0; i < 16; i++) {
-            list.add(new ItemStack(item, 1, i));
+            defaultedList.add(new ItemStack(item, 1, i));
         }
     }
 }

@@ -18,21 +18,14 @@ import net.minecraft.world.World;
 public class FireworksItem extends Item {
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         if (!world.isClient) {
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             FireworksEntity fireworksEntity = new FireworksEntity(world, blockPos.getX() + f, blockPos.getY() + g, blockPos.getZ() + h, itemStack);
             world.addEntity(fireworksEntity);
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
         }
 

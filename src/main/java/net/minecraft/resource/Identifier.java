@@ -9,7 +9,7 @@ public class Identifier {
 
     protected Identifier(int i, String... strings) {
         this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0].toLowerCase();
-        this.path = strings[1];
+        this.path = strings[1].toLowerCase();
         Validate.notNull(this.path);
     }
 

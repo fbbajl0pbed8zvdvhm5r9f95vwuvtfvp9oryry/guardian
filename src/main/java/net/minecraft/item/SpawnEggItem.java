@@ -1,12 +1,13 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FenceBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
@@ -19,9 +20,12 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
@@ -29,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.StringUtils;
 
 public class SpawnEggItem extends Item {
     public SpawnEggItem() {
@@ -38,7 +43,7 @@ public class SpawnEggItem extends Item {
     @Override
     public String getName(ItemStack itemStack) {
         String string = ("" + I18n.translate(this.getTranslationKey() + ".name")).trim();
-        String string2 = readTypeFromNbt(itemStack);
+        String string2 = Entities.getName(readTypeFromNbt(itemStack));
         if (string2 != null) {
             string = string + " " + I18n.translate("entity." + string2 + ".name");
         }
@@ -48,16 +53,9 @@ public class SpawnEggItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (world.isClient) {
             return InteractionResult.SUCCESS;
         }
@@ -67,25 +65,35 @@ public class SpawnEggItem extends Item {
         }
 
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() == Blocks.MOB_SPAWNER) {
+        Block block = blockState.getBlock();
+        if (block == Blocks.MOB_SPAWNER) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof MobSpawnerBlockEntity) {
                 MobSpawner mobSpawner = ((MobSpawnerBlockEntity)blockEntity).getSpawner();
-                mobSpawner.setType(readTypeFromNbt(itemStack));
+                mobSpawner.setEntityId(readTypeFromNbt(itemStack));
                 blockEntity.markDirty();
                 world.notifyBlockChanged(blockPos, blockState, blockState, 3);
                 if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 }
 
                 return InteractionResult.SUCCESS;
             }
         }
 
-        blockPos = blockPos.offset(direction);
         double d = 0.0;
-        if (direction == Direction.UP && blockState instanceof FenceBlock) {
-            d = 0.5;
+        if (direction == Direction.UP) {
+            List<Box> list = Lists.newArrayList();
+            blockState.addCollisions(world, blockPos, new Box(blockPos), list, null);
+            double e = blockPos.getY();
+
+            for (Box box : list) {
+                e = Math.max(box.maxY, e);
+            }
+
+            d = e - blockPos.getY();
+        } else {
+            blockPos = blockPos.offset(direction);
         }
 
         Entity entity = spawnEntity(world, readTypeFromNbt(itemStack), blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5);
@@ -96,7 +104,7 @@ public class SpawnEggItem extends Item {
 
             updateEntityNbt(world, playerEntity, itemStack, entity);
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
         }
 
@@ -124,7 +132,8 @@ public class SpawnEggItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (world.isClient) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
@@ -148,7 +157,7 @@ public class SpawnEggItem extends Item {
 
                 updateEntityNbt(world, playerEntity, itemStack, entity);
                 if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 }
 
                 playerEntity.incrementStat(Stats.itemUsed(this));
@@ -162,13 +171,13 @@ public class SpawnEggItem extends Item {
     }
 
     @Nullable
-    public static Entity spawnEntity(World world, @Nullable String string, double d, double e, double f) {
-        if (string != null && Entities.SPAWN_EGG_DATA.containsKey(string)) {
+    public static Entity spawnEntity(World world, @Nullable Identifier identifier, double d, double e, double f) {
+        if (identifier != null && Entities.SPAWN_EGG_DATA.containsKey(identifier)) {
             Entity entity = null;
 
             for (int i = 0; i < 1; i++) {
-                entity = Entities.create(string, world);
-                if (entity instanceof LivingEntity) {
+                entity = Entities.create(identifier, world);
+                if (entity instanceof MobEntity) {
                     MobEntity mobEntity = (MobEntity)entity;
                     entity.setPositionAndAngles(d, e, f, MathHelper.wrapDegrees(world.random.nextFloat() * 360.0F), 0.0F);
                     mobEntity.headYaw = mobEntity.yaw;
@@ -187,25 +196,25 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (Entities.SpawnEggData spawnEggData : Entities.SPAWN_EGG_DATA.values()) {
             ItemStack itemStack = new ItemStack(item, 1);
             writeTypeToNbt(itemStack, spawnEggData.id);
-            list.add(itemStack);
+            defaultedList.add(itemStack);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static void writeTypeToNbt(ItemStack itemStack, String string) {
+    public static void writeTypeToNbt(ItemStack itemStack, Identifier identifier) {
         NbtCompound nbtCompound = itemStack.hasNbt() ? itemStack.getNbt() : new NbtCompound();
         NbtCompound nbtCompound2 = new NbtCompound();
-        nbtCompound2.putString("id", string);
+        nbtCompound2.putString("id", identifier.toString());
         nbtCompound.put("EntityTag", nbtCompound2);
         itemStack.setNbt(nbtCompound);
     }
 
     @Nullable
-    public static String readTypeFromNbt(ItemStack itemStack) {
+    public static Identifier readTypeFromNbt(ItemStack itemStack) {
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound == null) {
             return null;
@@ -216,7 +225,13 @@ public class SpawnEggItem extends Item {
         }
 
         NbtCompound nbtCompound2 = nbtCompound.getCompound("EntityTag");
-        return !nbtCompound2.contains("id", 8) ? null : nbtCompound2.getString("id");
+        if (!nbtCompound2.contains("id", 8)) {
+            return null;
+        }
+
+        String string = nbtCompound2.getString("id");
+        Identifier identifier = new Identifier(string);
+        return !StringUtils.equals(string, identifier.toString()) ? null : identifier;
     }
 }
 

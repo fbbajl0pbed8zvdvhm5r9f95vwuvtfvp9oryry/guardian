@@ -11,7 +11,7 @@ import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -33,7 +33,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
     @Override
     public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         ItemStack itemStack = livingEntity.getEquipment(EquipmentSlot.HEAD);
-        if (itemStack != null && itemStack.getItem() != null) {
+        if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
             Minecraft minecraft = Minecraft.getInstance();
             GlStateManager.pushMatrix();
@@ -41,7 +41,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
 
-            boolean bl = livingEntity instanceof VillagerEntity || livingEntity instanceof ZombieEntity && ((ZombieEntity)livingEntity).isVillager();
+            boolean bl = livingEntity instanceof VillagerEntity || livingEntity instanceof ZombieVillagerEntity;
             if (livingEntity.isBaby() && !(livingEntity instanceof VillagerEntity)) {
                 float m = 2.0F;
                 float n = 1.4F;

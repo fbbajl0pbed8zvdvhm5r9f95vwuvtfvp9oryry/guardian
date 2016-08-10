@@ -1,7 +1,10 @@
 package net.minecraft.world.biome;
 
+import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.StrayEntity;
 import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.util.math.BlockPos;
@@ -26,6 +29,17 @@ public class IceBiome extends Biome {
         this.passiveEntries.clear();
         this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 10, 2, 3));
         this.passiveEntries.add(new Biome.SpawnEntry(PolarBearEntity.class, 1, 1, 2));
+        Iterator<Biome.SpawnEntry> iterator = this.monsterEntries.iterator();
+
+        while (iterator.hasNext()) {
+            Biome.SpawnEntry spawnEntry = iterator.next();
+            if (spawnEntry.type == SkeletonEntity.class) {
+                iterator.remove();
+            }
+        }
+
+        this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 25, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(StrayEntity.class, 100, 4, 4));
     }
 
     @Override

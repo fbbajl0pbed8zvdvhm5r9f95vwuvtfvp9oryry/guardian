@@ -3,6 +3,7 @@ package net.minecraft.world.village;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
@@ -141,6 +142,7 @@ public class SavedVillageData extends SavedData {
         }
     }
 
+    @Nullable
     private VillageDoor getDoor(BlockPos blockPos) {
         for (VillageDoor villageDoor : this.pendingDoors) {
             if (villageDoor.getPos().getX() == blockPos.getX()

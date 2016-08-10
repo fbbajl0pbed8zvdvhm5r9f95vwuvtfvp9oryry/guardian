@@ -246,12 +246,12 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
-    public PacketByteBuf writeItem(@Nullable ItemStack itemStack) {
-        if (itemStack == null) {
+    public PacketByteBuf writeItem(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
             this.writeShort(-1);
         } else {
             this.writeShort(Item.getId(itemStack.getItem()));
-            this.writeByte(itemStack.size);
+            this.writeByte(itemStack.getSize());
             this.writeShort(itemStack.getMetadata());
             NbtCompound nbtCompound = null;
             if (itemStack.getItem().isDamageable() || itemStack.getItem().shouldSyncNbt()) {
@@ -264,17 +264,16 @@ public class PacketByteBuf extends ByteBuf {
         return this;
     }
 
-    @Nullable
     public ItemStack readItem() {
-        ItemStack itemStack = null;
         int i = this.readShort();
-        if (i >= 0) {
-            int j = this.readByte();
-            int k = this.readShort();
-            itemStack = new ItemStack(Item.byId(i), j, k);
-            itemStack.setNbt(this.readNbtCompound());
+        if (i < 0) {
+            return ItemStack.EMPTY;
         }
 
+        int j = this.readByte();
+        int k = this.readShort();
+        ItemStack itemStack = new ItemStack(Item.byId(i), j, k);
+        itemStack.setNbt(this.readNbtCompound());
         return itemStack;
     }
 

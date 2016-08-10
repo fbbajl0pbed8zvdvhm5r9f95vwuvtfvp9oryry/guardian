@@ -1,8 +1,8 @@
 package net.minecraft.crafting.recipe;
 
-import javax.annotation.Nullable;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShapedRecipe implements Recipe {
@@ -16,27 +16,33 @@ public class ShapedRecipe implements Recipe {
         this.width = i;
         this.height = j;
         this.ingredients = itemStacks;
+
+        for (int k = 0; k < this.ingredients.length; k++) {
+            if (this.ingredients[k] == null) {
+                this.ingredients[k] = ItemStack.EMPTY;
+            }
+        }
+
         this.result = itemStack;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult() {
         return this.result;
     }
 
     @Override
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+            if (itemStack.getItem().hasRecipeRemainder()) {
+                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
             }
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 
     @Override
@@ -61,7 +67,7 @@ public class ShapedRecipe implements Recipe {
             for (int l = 0; l < 3; l++) {
                 int m = k - i;
                 int n = l - j;
-                ItemStack itemStack = null;
+                ItemStack itemStack = ItemStack.EMPTY;
                 if (m >= 0 && n >= 0 && m < this.width && n < this.height) {
                     if (bl) {
                         itemStack = this.ingredients[this.width - m - 1 + n * this.width];
@@ -71,8 +77,8 @@ public class ShapedRecipe implements Recipe {
                 }
 
                 ItemStack itemStack2 = craftingInventory.getItem(k, l);
-                if (itemStack2 != null || itemStack != null) {
-                    if (itemStack2 == null && itemStack != null || itemStack2 != null && itemStack == null) {
+                if (!itemStack2.isEmpty() || !itemStack.isEmpty()) {
+                    if (itemStack2.isEmpty() != itemStack.isEmpty()) {
                         return false;
                     }
 
@@ -90,14 +96,13 @@ public class ShapedRecipe implements Recipe {
         return true;
     }
 
-    @Nullable
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
         ItemStack itemStack = this.getResult().copy();
         if (this.copyNbt) {
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack2 = craftingInventory.getItem(i);
-                if (itemStack2 != null && itemStack2.hasNbt()) {
+                if (!itemStack2.isEmpty() && itemStack2.hasNbt()) {
                     itemStack.setNbt(itemStack2.getNbt().copy());
                 }
             }

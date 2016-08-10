@@ -10,6 +10,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -34,22 +35,14 @@ public class ShieldItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
-        return super.useOn(itemStack, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+        return super.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
     }
 
     @Override
     public String getName(ItemStack itemStack) {
-        if (itemStack.getNbt("BlockEntityTag", false) != null) {
+        if (itemStack.getNbt("BlockEntityTag") != null) {
             String string = "item.shield.";
             DyeColor dyeColor = BannerItem.getBaseColor(itemStack);
             string = string + dyeColor.getName() + ".name";
@@ -67,9 +60,9 @@ public class ShieldItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         ItemStack itemStack = new ItemStack(item, 1, 0);
-        list.add(itemStack);
+        defaultedList.add(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
@@ -89,7 +82,8 @@ public class ShieldItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         playerEntity.setHandInUse(interactionHand);
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }

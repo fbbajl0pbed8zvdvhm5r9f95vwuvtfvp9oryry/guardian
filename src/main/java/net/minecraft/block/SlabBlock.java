@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
@@ -22,7 +23,11 @@ public abstract class SlabBlock extends Block {
     protected static final Box TOP_SHAPE = new Box(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
 
     public SlabBlock(Material material) {
-        super(material);
+        this(material, material.getColor());
+    }
+
+    public SlabBlock(Material material, MapColor mapColor) {
+        super(material, mapColor);
         this.opaqueCube = this.isDouble();
         this.setOpacity(255);
     }

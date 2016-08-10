@@ -29,8 +29,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseType;
+import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -343,13 +342,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     BlockPos blockPos = this.findLightningTarget(new BlockPos(j + (l & 15), 0, k + (l >> 8 & 15)));
                     if (this.isRaining(blockPos)) {
                         LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
-                        if (this.random.nextDouble() < localDifficulty.get() * 0.05) {
-                            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(this);
-                            horseBaseEntity.setType(HorseType.SKELETON);
-                            horseBaseEntity.setSkeletonTrap(true);
-                            horseBaseEntity.setBreedingAge(0);
-                            horseBaseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-                            this.addEntity(horseBaseEntity);
+                        if (this.getGameRules().getBoolean("doMobSpawning") && this.random.nextDouble() < localDifficulty.get() * 0.01) {
+                            SkeletonHorseEntity skeletonHorseEntity = new SkeletonHorseEntity(this);
+                            skeletonHorseEntity.setIsTrap(true);
+                            skeletonHorseEntity.setBreedingAge(0);
+                            skeletonHorseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                            this.addEntity(skeletonHorseEntity);
                             this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ(), true));
                         } else {
                             this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false));
@@ -792,6 +790,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
     }
 
+    @Nullable
     public BlockPos getForcedSpawnPoint() {
         return this.dimension.getForcedSpawnPoint();
     }

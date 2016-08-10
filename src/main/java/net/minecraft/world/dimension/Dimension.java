@@ -139,6 +139,7 @@ public abstract class Dimension {
         return true;
     }
 
+    @Nullable
     public BlockPos getForcedSpawnPoint() {
         return null;
     }

@@ -82,13 +82,13 @@ public class CauldronBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
         float h
     ) {
-        if (itemStack == null) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.isEmpty()) {
             return true;
         }
 
@@ -108,8 +108,8 @@ public class CauldronBlock extends Block {
         } else if (item == Items.BUCKET) {
             if (i == 3 && !world.isClient) {
                 if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
-                    if (itemStack.size == 0) {
+                    itemStack.decrease(1);
+                    if (itemStack.isEmpty()) {
                         playerEntity.setItemInHand(interactionHand, new ItemStack(Items.WATER_BUCKET));
                     } else if (!playerEntity.inventory.addItem(new ItemStack(Items.WATER_BUCKET))) {
                         playerEntity.dropItem(new ItemStack(Items.WATER_BUCKET), false);
@@ -126,7 +126,8 @@ public class CauldronBlock extends Block {
                 if (!playerEntity.abilities.creativeMode) {
                     ItemStack itemStack2 = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
                     playerEntity.incrementStat(Stats.CAULDRONS_USED);
-                    if (--itemStack.size == 0) {
+                    itemStack.decrease(1);
+                    if (itemStack.isEmpty()) {
                         playerEntity.setItemInHand(interactionHand, itemStack2);
                     } else if (!playerEntity.inventory.addItem(itemStack2)) {
                         playerEntity.dropItem(itemStack2, false);
@@ -153,14 +154,14 @@ public class CauldronBlock extends Block {
             if (i > 0 && item instanceof BannerItem) {
                 if (BannerBlockEntity.getPatternCount(itemStack) > 0 && !world.isClient) {
                     ItemStack itemStack3 = itemStack.copy();
-                    itemStack3.size = 1;
+                    itemStack3.setSize(1);
                     BannerBlockEntity.removeLastPattern(itemStack3);
                     playerEntity.incrementStat(Stats.BANNER_CLEANED);
                     if (!playerEntity.abilities.creativeMode) {
-                        itemStack.size--;
+                        itemStack.decrease(1);
                     }
 
-                    if (itemStack.size == 0) {
+                    if (itemStack.isEmpty()) {
                         playerEntity.setItemInHand(interactionHand, itemStack3);
                     } else if (!playerEntity.inventory.addItem(itemStack3)) {
                         playerEntity.dropItem(itemStack3, false);

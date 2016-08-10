@@ -753,7 +753,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "EnderDragon");
+        MobEntity.registerSchema(dataFixerUpper, EnderDragonEntity.class);
     }
 
     @Override

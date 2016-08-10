@@ -368,6 +368,9 @@ public class DragonFight {
         if (enderDragonEntity.getUuid().equals(this.dragonId)) {
             this.bossEvent.setProgress(enderDragonEntity.getHealth() / enderDragonEntity.getMaxHealth());
             this.ticksSinceBossEventUpdate = 0;
+            if (enderDragonEntity.hasCustomName()) {
+                this.bossEvent.setName(enderDragonEntity.getDisplayName());
+            }
         }
     }
 

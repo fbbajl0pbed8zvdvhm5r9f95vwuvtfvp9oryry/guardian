@@ -240,10 +240,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return null;
     }
 
-    @Nullable
     @Override
     protected ItemStack spawnItem(ItemEntity itemEntity) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     public void sendChat(String string) {
@@ -275,7 +274,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public void doCloseMenu() {
-        this.inventory.setCursorItem(null);
+        this.inventory.setCursorItem(ItemStack.EMPTY);
         super.closeMenu();
         this.minecraft.openScreen(null);
     }
@@ -355,8 +354,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void addMessage(Text text) {
-        this.minecraft.gui.getChat().addMessage(text);
+    public void addMessage(Text text, boolean bl) {
+        if (bl) {
+            this.minecraft.gui.setOverlayMessage(text, false);
+        } else {
+            this.minecraft.gui.getChat().addMessage(text);
+        }
     }
 
     @Override
@@ -465,7 +468,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void setHandInUse(InteractionHand interactionHand) {
         ItemStack itemStack = this.getItemInHand(interactionHand);
-        if (itemStack != null && !this.isUsingItem()) {
+        if (!itemStack.isEmpty() && !this.isUsingItem()) {
             super.setHandInUse(interactionHand);
             this.usingItem = true;
             this.activeHand = interactionHand;
@@ -597,7 +600,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public boolean isSneaking() {
-        boolean bl = this.input != null ? this.input.sneaking : false;
+        boolean bl = this.input != null && this.input.sneaking;
         return bl && !this.sleeping;
     }
 
@@ -732,7 +735,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
         if (this.input.jumping && !bl && !this.onGround && this.velocityY < 0.0 && !this.isFallFlying() && !this.abilities.flying) {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
-            if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
+            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, PlayerMovementActionC2SPacket.Action.START_FALL_FLYING));
             }
         }

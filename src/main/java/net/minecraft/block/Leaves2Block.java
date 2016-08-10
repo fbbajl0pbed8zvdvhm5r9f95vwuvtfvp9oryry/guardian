@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.base.Predicate;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -50,9 +50,9 @@ public class Leaves2Block extends AbstractLeavesBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, 0));
-        list.add(new ItemStack(item, 1, 1));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item, 1, 0));
+        defaultedList.add(new ItemStack(item, 1, 1));
     }
 
     @Override
@@ -92,9 +92,9 @@ public class Leaves2Block extends AbstractLeavesBlock {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
-        if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
+        if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.blockMined(this));
             dropItem(world, blockPos, new ItemStack(Item.byBlock(this), 1, blockState.get(VARIANT).getId() - 4));
         } else {

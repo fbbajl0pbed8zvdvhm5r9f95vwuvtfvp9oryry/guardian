@@ -88,13 +88,14 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (this.world.isClient) {
             return true;
         }
 
         boolean bl = false;
-        if (itemStack != null && itemStack.getItem() == Items.LEAD) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.LEAD) {
             double d = 7.0;
 
             for (MobEntity mobEntity : this.world

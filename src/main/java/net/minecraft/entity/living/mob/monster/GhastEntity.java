@@ -140,7 +140,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Ghast");
+        MobEntity.registerSchema(dataFixerUpper, GhastEntity.class);
     }
 
     @Override

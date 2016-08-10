@@ -23,7 +23,7 @@ public class GlassBottleItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         List<AreaEffectCloudEntity> list = world.getEntitiesOfType(
             AreaEffectCloudEntity.class, playerEntity.getShape().expand(2.0), new Predicate<AreaEffectCloudEntity>() {
                 public boolean apply(@Nullable AreaEffectCloudEntity areaEffectCloudEntity) {
@@ -31,6 +31,7 @@ public class GlassBottleItem extends Item {
                 }
             }
         );
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!list.isEmpty()) {
             AreaEffectCloudEntity areaEffectCloudEntity = list.get(0);
             areaEffectCloudEntity.setRadius(areaEffectCloudEntity.getRadius() - 0.5F);
@@ -59,9 +60,9 @@ public class GlassBottleItem extends Item {
     }
 
     protected ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, ItemStack itemStack2) {
-        itemStack.size--;
+        itemStack.decrease(1);
         playerEntity.incrementStat(Stats.itemUsed(this));
-        if (itemStack.size <= 0) {
+        if (itemStack.isEmpty()) {
             return itemStack2;
         }
 

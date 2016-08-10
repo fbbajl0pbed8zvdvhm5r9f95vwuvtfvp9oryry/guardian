@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -13,7 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class SelectWorldScreen extends Screen implements ConfirmationListener {
+public class SelectWorldScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     protected Screen parent;
     protected String title = "Select world";

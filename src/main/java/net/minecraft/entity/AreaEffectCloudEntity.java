@@ -176,9 +176,9 @@ public class AreaEffectCloudEntity extends Entity {
                             int m = l >> 16 & 0xFF;
                             int n = l >> 8 & 0xFF;
                             int o = l & 0xFF;
-                            this.world.addParticle(ParticleType.SPELL_MOB, this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
+                            this.world.addParticle(ParticleType.SPELL_MOB, true, this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
                         } else {
-                            this.world.addParticle(particleType, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0, is);
+                            this.world.addParticle(particleType, true, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0, is);
                         }
                     }
                 }
@@ -195,11 +195,12 @@ public class AreaEffectCloudEntity extends Entity {
                         int w = v >> 16 & 0xFF;
                         int x = v >> 8 & 0xFF;
                         int y = v & 0xFF;
-                        this.world.addParticle(ParticleType.SPELL_MOB, this.x + t, this.y, this.z + u, w / 255.0F, x / 255.0F, y / 255.0F);
+                        this.world.addParticle(ParticleType.SPELL_MOB, true, this.x + t, this.y, this.z + u, w / 255.0F, x / 255.0F, y / 255.0F);
                     } else {
                         this.world
                             .addParticle(
                                 particleType,
+                                true,
                                 this.x + t,
                                 this.y,
                                 this.z + u,

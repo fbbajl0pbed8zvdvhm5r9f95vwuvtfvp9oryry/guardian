@@ -20,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -118,45 +119,38 @@ public class TargetSelector {
 
     private static <T extends Entity> boolean hasTypeArg(CommandSource commandSource, Map<String, String> map) {
         String string = getArg(map, "type");
-        string = string != null && string.startsWith("!") ? string.substring(1) : string;
-        if (string != null && !Entities.isKey(string)) {
-            TranslatableText translatableText = new TranslatableText("commands.generic.entity.invalidType", string);
-            translatableText.getStyle().setColor(Formatting.RED);
-            commandSource.sendMessage(translatableText);
-            return false;
-        } else {
+        if (string == null) {
             return true;
         }
+
+        Identifier identifier = new Identifier(string.startsWith("!") ? string.substring(1) : string);
+        if (Entities.exists(identifier)) {
+            return true;
+        }
+
+        TranslatableText translatableText = new TranslatableText("commands.generic.entity.invalidType", identifier);
+        translatableText.getStyle().setColor(Formatting.RED);
+        commandSource.sendMessage(translatableText);
+        return false;
     }
 
     private static List<Predicate<Entity>> getTypePredicates(Map<String, String> map, String string) {
-        List<Predicate<Entity>> list = Lists.newArrayList();
         String string2 = getArg(map, "type");
-        final boolean bl = string2 != null && string2.startsWith("!");
-        if (bl) {
-            string2 = string2.substring(1);
-        }
-
-        final String string3 = string2;
-        boolean bl2 = !string.equals("e");
-        boolean bl3 = string.equals("r") && string2 != null;
-        if ((string2 == null || !string.equals("e")) && !bl3) {
-            if (bl2) {
-                list.add(new Predicate<Entity>() {
-                    public boolean apply(@Nullable Entity entity) {
-                        return entity instanceof PlayerEntity;
-                    }
-                });
-            }
-        } else {
-            list.add(new Predicate<Entity>() {
+        if (string2 == null || !string.equals("e") && !string.equals("r")) {
+            return !string.equals("e") ? Collections.singletonList(new Predicate<Entity>() {
                 public boolean apply(@Nullable Entity entity) {
-                    return Entities.is(entity, string3) != bl;
+                    return entity instanceof PlayerEntity;
                 }
-            });
+            }) : Collections.emptyList();
         }
 
-        return list;
+        final boolean bl = string2.startsWith("!");
+        final Identifier identifier = new Identifier(bl ? string2.substring(1) : string2);
+        return Collections.singletonList(new Predicate<Entity>() {
+            public boolean apply(@Nullable Entity entity) {
+                return Entities.is(entity, identifier) != bl;
+            }
+        });
     }
 
     private static List<Predicate<Entity>> getXpPredicates(Map<String, String> map) {

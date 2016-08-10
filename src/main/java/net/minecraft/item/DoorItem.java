@@ -22,15 +22,7 @@ public class DoorItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         if (direction != Direction.UP) {
             return InteractionResult.FAIL;
@@ -42,6 +34,7 @@ public class DoorItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (playerEntity.canUseItemOn(blockPos, direction, itemStack) && this.block.canBePlaced(world, blockPos)) {
             Direction direction2 = Direction.byRotation(playerEntity.yaw);
             int i = direction2.getOffsetX();
@@ -52,7 +45,7 @@ public class DoorItem extends Item {
             world.playSound(
                 playerEntity, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
             );
-            itemStack.size--;
+            itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.FAIL;

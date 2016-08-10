@@ -18,7 +18,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -79,7 +79,7 @@ public class RabbitEntity extends AnimalEntity {
         this.goalSelector.addGoal(4, new RabbitEntity.FleeEntityGoal<>(this, WolfEntity.class, 10.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new RabbitEntity.FleeEntityGoal<>(this, MonsterEntity.class, 4.0F, 2.2, 2.2));
         this.goalSelector.addGoal(5, new RabbitEntity.RaidFarmGoal(this));
-        this.goalSelector.addGoal(6, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
     }
 
@@ -244,7 +244,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Rabbit");
+        MobEntity.registerSchema(dataFixerUpper, RabbitEntity.class);
     }
 
     @Override
@@ -326,8 +326,8 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
-        return itemStack != null && this.isTempting(itemStack.getItem());
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return this.isTempting(itemStack.getItem());
     }
 
     public int getSkin() {

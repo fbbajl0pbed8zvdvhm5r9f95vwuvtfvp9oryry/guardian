@@ -12,7 +12,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 public class StructurePlaceSettings {
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
-    private boolean ignoreEntities = false;
+    private boolean ignoreEntities;
     @Nullable
     private Block ignoredBlock;
     @Nullable

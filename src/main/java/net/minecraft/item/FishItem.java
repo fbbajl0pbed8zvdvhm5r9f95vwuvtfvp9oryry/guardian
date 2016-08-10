@@ -1,13 +1,13 @@
 package net.minecraft.item;
 
 import com.google.common.collect.Maps;
-import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class FishItem extends FoodItem {
@@ -44,10 +44,10 @@ public class FishItem extends FoodItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (FishItem.Type type : FishItem.Type.values()) {
             if (!this.cooked || type.canBeCooked()) {
-                list.add(new ItemStack(this, 1, type.getId()));
+                defaultedList.add(new ItemStack(this, 1, type.getId()));
             }
         }
     }
@@ -71,7 +71,7 @@ public class FishItem extends FoodItem {
         private final float saturationForRaw;
         private final int hungerPointsForCooked;
         private final float saturationForCooked;
-        private boolean canBeCooked;
+        private final boolean canBeCooked;
 
         Type(int i, String string, int j, float f, int k, float g) {
             this.id = i;

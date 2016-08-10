@@ -186,7 +186,7 @@ public class GameOptions {
     public float saturation;
     public int guiScale;
     public int particles;
-    public String language = "en_US";
+    public String language = "en_us";
     public boolean forceUnicodeFont;
 
     public GameOptions(Minecraft minecraft, File file) {
@@ -507,7 +507,7 @@ public class GameOptions {
                 }
             } else {
                 if (option == GameOptions.Option.FRAMERATE_LIMIT) {
-                    return f == option.max ? string + I18n.translate("options.framerateLimit.max") : string + (int)f + " fps";
+                    return f == option.max ? string + I18n.translate("options.framerateLimit.max") : string + I18n.translate("options.framerate", (int)f);
                 }
 
                 if (option == GameOptions.Option.RENDER_CLOUDS) {
@@ -531,7 +531,7 @@ public class GameOptions {
                 } else if (option == GameOptions.Option.CHAT_WIDTH) {
                     return string + ChatGui.getWidth(g) + "px";
                 } else if (option == GameOptions.Option.RENDER_DISTANCE) {
-                    return string + (int)f + " chunks";
+                    return string + I18n.translate("options.chunks", (int)f);
                 } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
                     return f == 0.0F ? string + I18n.translate("options.off") : string + (int)f;
                 } else {
@@ -890,7 +890,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:512");
+            printWriter.println("version:800");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);

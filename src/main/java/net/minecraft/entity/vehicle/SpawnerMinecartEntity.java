@@ -5,7 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entities;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -40,11 +42,11 @@ public class SpawnerMinecartEntity extends MinecartEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        registerSchema(dataFixerUpper, "MinecartSpawner");
+        registerSchema(dataFixerUpper, SpawnerMinecartEntity.class);
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("MinecartSpawner".equals(nbtCompound.getString("id"))) {
+                if (Entities.getId(SpawnerMinecartEntity.class).equals(new Identifier(nbtCompound.getString("id")))) {
                     nbtCompound.putString("id", "MobSpawner");
                     dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
                     nbtCompound.putString("id", "MinecartSpawner");

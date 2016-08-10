@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.pathing;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -28,6 +29,7 @@ public class Path {
         return this.currentIndex >= this.length;
     }
 
+    @Nullable
     public PathNode getTarget() {
         return this.length > 0 ? this.nodes[this.length - 1] : null;
     }

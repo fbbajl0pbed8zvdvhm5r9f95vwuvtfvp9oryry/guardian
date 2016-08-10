@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CommandBlock;
@@ -127,7 +126,7 @@ public class ServerPlayerInteractionManager {
 
                 if (!this.player.canModifyWorld()) {
                     ItemStack itemStack = this.player.getItemInMainHand();
-                    if (itemStack == null) {
+                    if (itemStack.isEmpty()) {
                         return;
                     }
 
@@ -194,7 +193,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean tryMineBlock(BlockPos blockPos) {
-        if (this.gameMode.isCreative() && this.player.getItemInMainHand() != null && this.player.getItemInMainHand().getItem() instanceof SwordItem) {
+        if (this.gameMode.isCreative() && !this.player.getItemInMainHand().isEmpty() && this.player.getItemInMainHand().getItem() instanceof SwordItem) {
             return false;
         }
 
@@ -213,7 +212,7 @@ public class ServerPlayerInteractionManager {
 
             if (!this.player.canModifyWorld()) {
                 ItemStack itemStack = this.player.getItemInMainHand();
-                if (itemStack == null) {
+                if (itemStack.isEmpty()) {
                     return false;
                 }
 
@@ -229,13 +228,10 @@ public class ServerPlayerInteractionManager {
             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, blockPos));
         } else {
             ItemStack itemStack2 = this.player.getItemInMainHand();
-            ItemStack itemStack3 = itemStack2 == null ? null : itemStack2.copy();
+            ItemStack itemStack3 = itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy();
             boolean bl2 = this.player.canMineBlock(blockState);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 itemStack2.mineBlock(this.world, blockState, blockPos, this.player);
-                if (itemStack2.size == 0) {
-                    this.player.setItemInHand(InteractionHand.MAIN_HAND, null);
-                }
             }
 
             if (bl && bl2) {
@@ -255,24 +251,24 @@ public class ServerPlayerInteractionManager {
             return InteractionResult.PASS;
         }
 
-        int i = itemStack.size;
+        int i = itemStack.getSize();
         int j = itemStack.getMetadata();
         InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.startUsing(world, playerEntity, interactionHand);
         ItemStack itemStack2 = interactionResultHolder.getObject();
-        if (itemStack2 == itemStack && itemStack2.size == i && itemStack2.getUseDuration() <= 0 && itemStack2.getMetadata() == j) {
+        if (itemStack2 == itemStack && itemStack2.getSize() == i && itemStack2.getUseDuration() <= 0 && itemStack2.getMetadata() == j) {
             return interactionResultHolder.getResult();
         }
 
         playerEntity.setItemInHand(interactionHand, itemStack2);
         if (this.isCreative()) {
-            itemStack2.size = i;
+            itemStack2.setSize(i);
             if (itemStack2.isDamageable()) {
                 itemStack2.setDamage(j);
             }
         }
 
-        if (itemStack2.size == 0) {
-            playerEntity.setItemInHand(interactionHand, null);
+        if (itemStack2.isEmpty()) {
+            playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
         }
 
         if (!playerEntity.isUsingItem()) {
@@ -285,7 +281,7 @@ public class ServerPlayerInteractionManager {
     public InteractionResult useBlock(
         PlayerEntity playerEntity,
         World world,
-        @Nullable ItemStack itemStack,
+        ItemStack itemStack,
         InteractionHand interactionHand,
         BlockPos blockPos,
         Direction direction,
@@ -313,14 +309,14 @@ public class ServerPlayerInteractionManager {
 
             return InteractionResult.PASS;
         } else {
-            if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand() == null && playerEntity.getItemInOffHand() == null) {
+            if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand().isEmpty() && playerEntity.getItemInOffHand().isEmpty()) {
                 BlockState blockState = world.getBlockState(blockPos);
-                if (blockState.getBlock().use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h)) {
+                if (blockState.getBlock().use(world, blockPos, blockState, playerEntity, interactionHand, direction, f, g, h)) {
                     return InteractionResult.SUCCESS;
                 }
             }
 
-            if (itemStack == null) {
+            if (itemStack.isEmpty()) {
                 return InteractionResult.PASS;
             }
 
@@ -337,10 +333,10 @@ public class ServerPlayerInteractionManager {
 
             if (this.isCreative()) {
                 int i = itemStack.getMetadata();
-                int j = itemStack.size;
+                int j = itemStack.getSize();
                 InteractionResult interactionResult = itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
                 itemStack.setDamage(i);
-                itemStack.size = j;
+                itemStack.setSize(j);
                 return interactionResult;
             } else {
                 return itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);

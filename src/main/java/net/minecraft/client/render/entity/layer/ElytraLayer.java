@@ -24,7 +24,7 @@ public class ElytraLayer implements EntityRenderLayer<ClientPlayerEntity> {
 
     public void render(ClientPlayerEntity clientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
         ItemStack itemStack = clientPlayerEntity.getEquipment(EquipmentSlot.CHEST);
-        if (itemStack != null && itemStack.getItem() == Items.ELYTRA) {
+        if (itemStack.getItem() == Items.ELYTRA) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
             if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {

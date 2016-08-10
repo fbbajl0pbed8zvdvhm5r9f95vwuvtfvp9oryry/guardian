@@ -13,7 +13,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonType;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -85,11 +84,9 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                         @Nullable
                         public Double apply(@Nullable PlayerEntity playerEntity) {
                             ItemStack itemStack = playerEntity.getEquipment(EquipmentSlot.HEAD);
-                            if (itemStack != null && itemStack.getItem() == Items.SKULL) {
+                            if (itemStack.getItem() == Items.SKULL) {
                                 int i = itemStack.getDamage();
-                                boolean bl = ActiveTargetGoal.this.mob instanceof SkeletonEntity
-                                    && ((SkeletonEntity)ActiveTargetGoal.this.mob).getType() == SkeletonType.NORMAL
-                                    && i == 0;
+                                boolean bl = ActiveTargetGoal.this.mob instanceof SkeletonEntity && i == 0;
                                 boolean bl2 = ActiveTargetGoal.this.mob instanceof ZombieEntity && i == 2;
                                 boolean bl3 = ActiveTargetGoal.this.mob instanceof CreeperEntity && i == 4;
                                 if (bl || bl2 || bl3) {

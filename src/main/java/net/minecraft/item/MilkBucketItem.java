@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
@@ -15,11 +14,10 @@ public class MilkBucketItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
-    @Nullable
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         if (livingEntity instanceof PlayerEntity && !((PlayerEntity)livingEntity).abilities.creativeMode) {
-            itemStack.size--;
+            itemStack.decrease(1);
         }
 
         if (!world.isClient) {
@@ -30,7 +28,7 @@ public class MilkBucketItem extends Item {
             ((PlayerEntity)livingEntity).incrementStat(Stats.itemUsed(this));
         }
 
-        return itemStack.size <= 0 ? new ItemStack(Items.BUCKET) : itemStack;
+        return itemStack.isEmpty() ? new ItemStack(Items.BUCKET) : itemStack;
     }
 
     @Override
@@ -44,9 +42,9 @@ public class MilkBucketItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         playerEntity.setHandInUse(interactionHand);
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, playerEntity.getItemInHand(interactionHand));
     }
 }
 

@@ -275,7 +275,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
-                if (itemStack != null && itemStack.getItem().isNetworkSynced()) {
+                if (!itemStack.isEmpty() && itemStack.getItem().isNetworkSynced()) {
                     Packet<?> packet = ((NetworkSyncedItem)itemStack.getItem()).getUpdatePacket(itemStack, this.world, this);
                     if (packet != null) {
                         this.networkHandler.sendPacket(packet);
@@ -612,7 +612,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openMenu(MenuProvider menuProvider) {
         if (menuProvider instanceof Lootable && ((Lootable)menuProvider).getLootTableId() != null && this.isSpectator()) {
-            this.sendMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)));
+            this.addMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)), true);
         } else {
             this.incrementSyncId();
             this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, menuProvider.getMenuType(), menuProvider.getDisplayName()));
@@ -625,7 +625,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openChestMenu(Inventory inventory) {
         if (inventory instanceof Lootable && ((Lootable)inventory).getLootTableId() != null && this.isSpectator()) {
-            this.sendMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)));
+            this.addMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)), true);
         } else {
             if (this.menu != this.playerMenu) {
                 this.closeMenu();
@@ -819,13 +819,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void addMessage(Text text) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text));
+    public void addMessage(Text text, boolean bl) {
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, (byte)(bl ? 2 : 0)));
     }
 
     @Override
     protected void consumeItem() {
-        if (this.itemInUse != null && this.isUsingItem()) {
+        if (!this.itemInUse.isEmpty() && this.isUsingItem()) {
             this.networkHandler.sendPacket(new EntityEventS2CPacket(this, (byte)9));
             super.consumeItem();
         }

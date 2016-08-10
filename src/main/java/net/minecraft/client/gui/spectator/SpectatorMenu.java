@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorMenu {
@@ -121,7 +122,7 @@ public class SpectatorMenu {
 
         @Override
         public Text getDisplayName() {
-            return new LiteralText("Close menu");
+            return new TranslatableText("spectatorMenu.close");
         }
 
         @Override
@@ -153,7 +154,7 @@ public class SpectatorMenu {
 
         @Override
         public Text getDisplayName() {
-            return this.slot < 0 ? new LiteralText("Previous Page") : new LiteralText("Next Page");
+            return this.slot < 0 ? new TranslatableText("spectatorMenu.previous_page") : new TranslatableText("spectatorMenu.next_page");
         }
 
         @Override

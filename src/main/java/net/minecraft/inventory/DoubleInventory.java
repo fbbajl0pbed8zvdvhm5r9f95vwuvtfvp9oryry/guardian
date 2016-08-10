@@ -1,6 +1,5 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
@@ -63,26 +62,23 @@ public class DoubleInventory implements LockableMenuProvider {
         return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
         return i >= this.inventory1.getSize() ? this.inventory2.getItem(i - this.inventory1.getSize()) : this.inventory1.getItem(i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return i >= this.inventory1.getSize() ? this.inventory2.removeItem(i - this.inventory1.getSize(), j) : this.inventory1.removeItem(i, j);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return i >= this.inventory1.getSize() ? this.inventory2.removeItemQuietly(i - this.inventory1.getSize()) : this.inventory1.removeItemQuietly(i);
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
+    public void setItem(int i, ItemStack itemStack) {
         if (i >= this.inventory1.getSize()) {
             this.inventory2.setItem(i - this.inventory1.getSize(), itemStack);
         } else {

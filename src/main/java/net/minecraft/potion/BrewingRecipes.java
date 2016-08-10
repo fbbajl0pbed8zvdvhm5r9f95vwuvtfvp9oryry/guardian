@@ -3,7 +3,6 @@ package net.minecraft.potion;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.item.FishItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -15,7 +14,7 @@ public class BrewingRecipes {
     private static final List<BrewingRecipes.Recipe<Item>> BOTTLE_RECIPES = Lists.newArrayList();
     private static final List<BrewingRecipes.Ingredient> BOTTLE_ITEMS = Lists.newArrayList();
     private static final Predicate<ItemStack> BOTTLE_ITEM_PREDICATE = new Predicate<ItemStack>() {
-        public boolean apply(@Nullable ItemStack itemStack) {
+        public boolean apply(ItemStack itemStack) {
             for (BrewingRecipes.Ingredient ingredient : BrewingRecipes.BOTTLE_ITEMS) {
                 if (ingredient.apply(itemStack)) {
                     return true;
@@ -86,9 +85,8 @@ public class BrewingRecipes {
         return false;
     }
 
-    @Nullable
-    public static ItemStack applyIngredient(ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        if (itemStack2 != null) {
+    public static ItemStack applyIngredient(ItemStack itemStack, ItemStack itemStack2) {
+        if (!itemStack2.isEmpty()) {
             Potion potion = PotionUtils.getPotion(itemStack2);
             Item item = itemStack2.getItem();
             int i = 0;
@@ -208,8 +206,8 @@ public class BrewingRecipes {
             this.metadata = i;
         }
 
-        public boolean apply(@Nullable ItemStack itemStack) {
-            return itemStack != null && itemStack.getItem() == this.item && (this.metadata == -1 || this.metadata == itemStack.getMetadata());
+        public boolean apply(ItemStack itemStack) {
+            return itemStack.getItem() == this.item && (this.metadata == -1 || this.metadata == itemStack.getMetadata());
         }
     }
 

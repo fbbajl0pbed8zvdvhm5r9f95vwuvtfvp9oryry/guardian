@@ -59,10 +59,9 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
-    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return null;
+        return ItemStack.EMPTY;
     }
 }
 

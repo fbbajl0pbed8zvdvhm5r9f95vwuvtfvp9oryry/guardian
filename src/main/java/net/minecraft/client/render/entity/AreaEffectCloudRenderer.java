@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -15,6 +16,7 @@ public class AreaEffectCloudRenderer extends EntityRenderer<AreaEffectCloudEntit
         super.render(areaEffectCloudEntity, d, e, f, g, h);
     }
 
+    @Nullable
     protected Identifier getTextureLocation(AreaEffectCloudEntity areaEffectCloudEntity) {
         return null;
     }

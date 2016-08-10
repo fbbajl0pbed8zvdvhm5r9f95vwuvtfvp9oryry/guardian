@@ -20,14 +20,14 @@ public class TradeOffers extends ArrayList<TradeOffer> {
     }
 
     @Nullable
-    public TradeOffer get(ItemStack itemStack, @Nullable ItemStack itemStack2, int i) {
+    public TradeOffer get(ItemStack itemStack, ItemStack itemStack2, int i) {
         if (i > 0 && i < this.size()) {
             TradeOffer tradeOffer = this.get(i);
             return !this.acceptsPayment(itemStack, tradeOffer.getPrimaryPayment())
-                    || (itemStack2 != null || tradeOffer.hasSecondaryPayment())
+                    || (!itemStack2.isEmpty() || tradeOffer.hasSecondaryPayment())
                         && (!tradeOffer.hasSecondaryPayment() || !this.acceptsPayment(itemStack2, tradeOffer.getSecondaryPayment()))
-                    || itemStack.size < tradeOffer.getPrimaryPayment().size
-                    || tradeOffer.hasSecondaryPayment() && itemStack2.size < tradeOffer.getSecondaryPayment().size
+                    || itemStack.getSize() < tradeOffer.getPrimaryPayment().getSize()
+                    || tradeOffer.hasSecondaryPayment() && itemStack2.getSize() < tradeOffer.getSecondaryPayment().getSize()
                 ? null
                 : tradeOffer;
         }
@@ -35,12 +35,12 @@ public class TradeOffers extends ArrayList<TradeOffer> {
         for (int j = 0; j < this.size(); j++) {
             TradeOffer tradeOffer2 = this.get(j);
             if (this.acceptsPayment(itemStack, tradeOffer2.getPrimaryPayment())
-                && itemStack.size >= tradeOffer2.getPrimaryPayment().size
+                && itemStack.getSize() >= tradeOffer2.getPrimaryPayment().getSize()
                 && (
-                    !tradeOffer2.hasSecondaryPayment() && itemStack2 == null
+                    !tradeOffer2.hasSecondaryPayment() && itemStack2.isEmpty()
                         || tradeOffer2.hasSecondaryPayment()
                             && this.acceptsPayment(itemStack2, tradeOffer2.getSecondaryPayment())
-                            && itemStack2.size >= tradeOffer2.getSecondaryPayment().size
+                            && itemStack2.getSize() >= tradeOffer2.getSecondaryPayment().getSize()
                 )) {
                 return tradeOffer2;
             }
@@ -62,8 +62,8 @@ public class TradeOffers extends ArrayList<TradeOffer> {
             packetByteBuf.writeItem(tradeOffer.getPrimaryPayment());
             packetByteBuf.writeItem(tradeOffer.getResult());
             ItemStack itemStack = tradeOffer.getSecondaryPayment();
-            packetByteBuf.writeBoolean(itemStack != null);
-            if (itemStack != null) {
+            packetByteBuf.writeBoolean(!itemStack.isEmpty());
+            if (!itemStack.isEmpty()) {
                 packetByteBuf.writeItem(itemStack);
             }
 
@@ -81,7 +81,7 @@ public class TradeOffers extends ArrayList<TradeOffer> {
         for (int j = 0; j < i; j++) {
             ItemStack itemStack = packetByteBuf.readItem();
             ItemStack itemStack2 = packetByteBuf.readItem();
-            ItemStack itemStack3 = null;
+            ItemStack itemStack3 = ItemStack.EMPTY;
             if (packetByteBuf.readBoolean()) {
                 itemStack3 = packetByteBuf.readItem();
             }

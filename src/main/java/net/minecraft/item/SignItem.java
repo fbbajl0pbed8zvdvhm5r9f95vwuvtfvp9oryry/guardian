@@ -22,20 +22,13 @@ public class SignItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.getBlock().canBeReplaced(world, blockPos);
         if (direction != Direction.DOWN && (blockState.getMaterial().isSolid() || bl) && (!bl || direction == Direction.UP)) {
             blockPos = blockPos.offset(direction);
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.STANDING_SIGN.canBePlaced(world, blockPos)) {
                 return InteractionResult.FAIL;
             }
@@ -52,7 +45,7 @@ public class SignItem extends Item {
                 world.setBlockState(blockPos, Blocks.WALL_SIGN.defaultState().set(WallSignBlock.FACING, direction), 11);
             }
 
-            itemStack.size--;
+            itemStack.decrease(1);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof SignBlockEntity && !BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack)) {
                 playerEntity.openSignEditor((SignBlockEntity)blockEntity);

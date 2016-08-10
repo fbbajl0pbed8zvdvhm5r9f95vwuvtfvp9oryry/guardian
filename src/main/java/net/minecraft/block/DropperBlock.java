@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
@@ -18,7 +17,7 @@ public class DropperBlock extends DispenserBlock {
     private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
 
     @Override
-    protected DispenseBehavior getDispenseBehavior(@Nullable ItemStack itemStack) {
+    protected DispenseBehavior getDispenseBehavior(ItemStack itemStack) {
         return this.dispenseBehavior;
     }
 
@@ -37,23 +36,18 @@ public class DropperBlock extends DispenserBlock {
                 world.doEvent(1001, blockPos, 0);
             } else {
                 ItemStack itemStack = dispenserBlockEntity.getItem(i);
-                if (itemStack != null) {
+                if (!itemStack.isEmpty()) {
                     Direction direction = world.getBlockState(blockPos).get(FACING);
                     BlockPos blockPos2 = blockPos.offset(direction);
                     Inventory inventory = HopperBlockEntity.getInventoryAt(world, blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                     ItemStack itemStack2;
                     if (inventory == null) {
                         itemStack2 = this.dispenseBehavior.dispense(blockSource, itemStack);
-                        if (itemStack2 != null && itemStack2.size <= 0) {
-                            itemStack2 = null;
-                        }
                     } else {
                         itemStack2 = HopperBlockEntity.pushItem(inventory, itemStack.copy().split(1), direction.getOpposite());
-                        if (itemStack2 == null) {
+                        if (itemStack2.isEmpty()) {
                             itemStack2 = itemStack.copy();
-                            if (--itemStack2.size <= 0) {
-                                itemStack2 = null;
-                            }
+                            itemStack2.decrease(1);
                         } else {
                             itemStack2 = itemStack.copy();
                         }

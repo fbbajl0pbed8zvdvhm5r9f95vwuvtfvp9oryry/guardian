@@ -43,14 +43,9 @@ public class TestForBlockCommand extends AbstractCommand {
 
         commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
         BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
-        Block block = Block.byKey(strings[3]);
+        Block block = parseBlock(commandSource, strings[3]);
         if (block == null) {
             throw new InvalidNumberException("commands.setblock.notFound", strings[3]);
-        }
-
-        int i = -1;
-        if (strings.length >= 5) {
-            i = parseInt(strings[4], -1, 15);
         }
 
         World world = commandSource.getCommandSourceWorld();
@@ -79,27 +74,33 @@ public class TestForBlockCommand extends AbstractCommand {
             );
         }
 
-        if (i > -1) {
-            int j = blockState.getBlock().getMetadataFromState(blockState);
-            if (j != i) {
-                throw new CommandException("commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), j, i);
+        if (strings.length >= 5 && !AbstractCommand.parseBlockStatePredicate(block, strings[4]).apply(blockState)) {
+            try {
+                int i = blockState.getBlock().getMetadataFromState(blockState);
+                throw new CommandException(
+                    "commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, Integer.parseInt(strings[4])
+                );
+            } catch (NumberFormatException numberFormatException) {
+                throw new CommandException(
+                    "commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), strings[4], blockState.toString()
+                );
             }
+        } else {
+            if (bl) {
+                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                if (blockEntity == null) {
+                    throw new CommandException("commands.testforblock.failed.tileEntity", blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                }
+
+                NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
+                if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
+                    throw new CommandException("commands.testforblock.failed.nbt", blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                }
+            }
+
+            commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
+            sendSuccess(commandSource, this, "commands.testforblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
-
-        if (bl) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity == null) {
-                throw new CommandException("commands.testforblock.failed.tileEntity", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            }
-
-            NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
-            if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
-                throw new CommandException("commands.testforblock.failed.nbt", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            }
-        }
-
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
-        sendSuccess(commandSource, this, "commands.testforblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
     @Override

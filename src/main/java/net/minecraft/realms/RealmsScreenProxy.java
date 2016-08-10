@@ -15,7 +15,7 @@ public class RealmsScreenProxy extends Screen {
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
         this.delegate = realmsScreen;
-        super.buttons = Collections.synchronizedList(Lists.newArrayList());
+        this.buttons = Collections.synchronizedList(Lists.newArrayList());
     }
 
     public RealmsScreen getDelegate() {
@@ -114,17 +114,17 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void clear() {
-        super.buttons.clear();
+        this.buttons.clear();
     }
 
     public void addButton(RealmsButton realmsButton) {
-        super.buttons.add(realmsButton.getProxy());
+        this.buttons.add(realmsButton.getProxy());
     }
 
     public List<RealmsButton> getButtons() {
-        List<RealmsButton> list = Lists.newArrayListWithExpectedSize(super.buttons.size());
+        List<RealmsButton> list = Lists.newArrayListWithExpectedSize(this.buttons.size());
 
-        for (ButtonWidget buttonWidget : super.buttons) {
+        for (ButtonWidget buttonWidget : this.buttons) {
             list.add(((RealmsButtonProxy)buttonWidget).get());
         }
 
@@ -132,7 +132,7 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void removeButton(RealmsButton realmsButton) {
-        super.buttons.remove(realmsButton.getProxy());
+        this.buttons.remove(realmsButton.getProxy());
     }
 
     @Override

@@ -35,6 +35,7 @@ public class TheEndDimension extends Dimension {
         return 0.0F;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     @Override
     public float[] getSunriseColor(float f, float g) {

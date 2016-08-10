@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -12,6 +11,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 
 public class ColoredBlock extends Block {
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
@@ -29,9 +29,9 @@ public class ColoredBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DyeColor dyeColor : DyeColor.values()) {
-            list.add(new ItemStack(item, 1, dyeColor.getId()));
+            defaultedList.add(new ItemStack(item, 1, dyeColor.getId()));
         }
     }
 

@@ -18,7 +18,7 @@ public class ItemSpawnFix implements Schema {
             String string = nbtCompound.getString("id");
             String string2;
             if ("minecraft:armor_stand".equals(string)) {
-                string2 = "ArmorStand";
+                string2 = i < 515 ? "ArmorStand" : "minecraft:armor_stand";
             } else {
                 if (!"minecraft:spawn_egg".equals(string)) {
                     return nbtCompound;

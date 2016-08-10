@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -13,7 +12,6 @@ public class ChorusFruitItem extends FoodItem {
         super(i, f, false);
     }
 
-    @Nullable
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         ItemStack itemStack2 = super.finishUsing(itemStack, world, livingEntity);

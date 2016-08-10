@@ -167,7 +167,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             if (entity2.hasCollision()) {
                 if (entity2 == this.collidedEntity) {
                     bl = true;
-                } else if (this.ticks < 2 && this.collidedEntity == null) {
+                } else if (this.thrower != null && this.ticks < 2 && this.collidedEntity == null) {
                     this.collidedEntity = entity2;
                     bl = true;
                 } else {

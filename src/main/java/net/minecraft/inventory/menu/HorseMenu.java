@@ -1,10 +1,11 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseArmorTier;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -23,23 +24,23 @@ public class HorseMenu extends InventoryMenu {
         int j = -18;
         this.addSlot(new InventorySlot(inventory2, 0, 8, 18) {
             @Override
-            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
-                return super.isItemAllowed(itemStack) && itemStack.getItem() == Items.SADDLE && !this.hasItem();
+            public boolean isItemAllowed(ItemStack itemStack) {
+                return itemStack.getItem() == Items.SADDLE && !this.hasItem();
             }
         });
         this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
             @Override
-            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
-                return super.isItemAllowed(itemStack) && horseBaseEntity.getType().setHasChest() && HorseArmorTier.isArmor(itemStack.getItem());
+            public boolean isItemAllowed(ItemStack itemStack) {
+                return horseBaseEntity instanceof HorseEntity && HorseArmorTier.isArmor(itemStack.getItem());
             }
 
             @Environment(EnvType.CLIENT)
             @Override
             public boolean isActive() {
-                return horseBaseEntity.getType().setHasChest();
+                return horseBaseEntity instanceof HorseEntity;
             }
         });
-        if (horseBaseEntity.hasChest()) {
+        if (horseBaseEntity instanceof ChestedHorseEntity && ((ChestedHorseEntity)horseBaseEntity).hasChest()) {
             for (int k = 0; k < 3; k++) {
                 for (int l = 0; l < 5; l++) {
                     this.addSlot(new InventorySlot(inventory2, 2 + l + k * 5, 80 + l * 18, 18 + k * 18));
@@ -63,32 +64,31 @@ public class HorseMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity) && this.horse.isAlive() && this.horse.distanceTo(playerEntity) < 8.0F;
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i < this.inventory.getSize()) {
                 if (!this.moveItem(itemStack2, this.inventory.getSize(), this.slots.size(), true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (this.getSlot(1).isItemAllowed(itemStack2) && !this.getSlot(1).hasItem()) {
                 if (!this.moveItem(itemStack2, 1, 2, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (this.getSlot(0).isItemAllowed(itemStack2)) {
                 if (!this.moveItem(itemStack2, 0, 1, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (this.inventory.getSize() <= 2 || !this.moveItem(itemStack2, 2, this.inventory.getSize(), false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }

@@ -6,6 +6,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -34,7 +35,7 @@ public class FallbackResourceManager implements ResourceManager {
 
     @Override
     public Set<String> getNamespaces() {
-        return null;
+        return Collections.emptySet();
     }
 
     @Override

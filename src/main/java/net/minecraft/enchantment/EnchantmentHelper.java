@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
@@ -29,8 +28,8 @@ public class EnchantmentHelper {
     private static final EnchantmentHelper.ProtectionWildcard PROTECTION_WILDCARD = new EnchantmentHelper.ProtectionWildcard();
     private static final EnchantmentHelper.DamageWildcard DAMAGE_WILDCARD = new EnchantmentHelper.DamageWildcard();
 
-    public static int getLevel(Enchantment enchantment, @Nullable ItemStack itemStack) {
-        if (itemStack == null) {
+    public static int getLevel(Enchantment enchantment, ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
             return 0;
         }
 
@@ -91,7 +90,7 @@ public class EnchantmentHelper {
     }
 
     private static void applyAttackModifier(EnchantmentHelper.AttackModifier attackModifier, ItemStack itemStack) {
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             NbtList nbtList = itemStack.getEnchantments();
             if (nbtList != null) {
                 for (int i = 0; i < nbtList.size(); i++) {
@@ -207,22 +206,21 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.FROST_WALKER, livingEntity) > 0;
     }
 
-    @Nullable
     public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
-        Iterable<ItemStack> iterable = enchantment.getEquipment(livingEntity);
-        if (iterable == null) {
-            return null;
+        List<ItemStack> list = enchantment.getEquipment(livingEntity);
+        if (list.isEmpty()) {
+            return ItemStack.EMPTY;
         }
 
-        List<ItemStack> list = Lists.newArrayList();
+        List<ItemStack> list2 = Lists.newArrayList();
 
-        for (ItemStack itemStack : iterable) {
-            if (itemStack != null && getLevel(enchantment, itemStack) > 0) {
-                list.add(itemStack);
+        for (ItemStack itemStack : list) {
+            if (!itemStack.isEmpty() && getLevel(enchantment, itemStack) > 0) {
+                list2.add(itemStack);
             }
         }
 
-        return list.isEmpty() ? null : list.get(livingEntity.getRandom().nextInt(list.size()));
+        return list2.isEmpty() ? ItemStack.EMPTY : list2.get(livingEntity.getRandom().nextInt(list2.size()));
     }
 
     public static int getRequiredXpLevel(Random random, int i, int j, ItemStack itemStack) {
@@ -245,10 +243,10 @@ public class EnchantmentHelper {
     }
 
     public static ItemStack addRandomEnchantment(Random random, ItemStack itemStack, int i, boolean bl) {
-        boolean bl2 = itemStack.getItem() == Items.BOOK;
         List<EnchantmentEntry> list = getEnchantmentEntries(random, itemStack, i, bl);
+        boolean bl2 = itemStack.getItem() == Items.BOOK;
         if (bl2) {
-            itemStack.setItem(Items.ENCHANTED_BOOK);
+            itemStack = new ItemStack(Items.ENCHANTED_BOOK);
         }
 
         for (EnchantmentEntry enchantmentEntry : list) {

@@ -1,5 +1,6 @@
 package net.minecraft.client.world.villager.trade;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -33,13 +34,14 @@ public class ClientTrader implements Trader {
     public void setCustomer(PlayerEntity playerEntity) {
     }
 
+    @Nullable
     @Override
     public TradeOffers getOffers(PlayerEntity playerEntity) {
         return this.offers;
     }
 
     @Override
-    public void setOffers(TradeOffers tradeOffers) {
+    public void setOffers(@Nullable TradeOffers tradeOffers) {
         this.offers = tradeOffers;
     }
 

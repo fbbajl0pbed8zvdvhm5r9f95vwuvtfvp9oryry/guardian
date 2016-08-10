@@ -16,6 +16,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -37,7 +38,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
 
     @Override
     public Text getPrompt() {
-        return new LiteralText("Select a team to teleport to");
+        return new TranslatableText("spectatorMenu.team_teleport.prompt");
     }
 
     @Override
@@ -47,7 +48,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
 
     @Override
     public Text getDisplayName() {
-        return new LiteralText("Teleport to team member");
+        return new TranslatableText("spectatorMenu.team_teleport");
     }
 
     @Override

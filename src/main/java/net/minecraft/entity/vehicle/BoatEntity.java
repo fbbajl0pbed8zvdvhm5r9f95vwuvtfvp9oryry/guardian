@@ -618,7 +618,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (!this.world.isClient && !playerEntity.isSneaking() && this.ticksUnderwater < 60.0F) {
             playerEntity.startRiding(this);
         }

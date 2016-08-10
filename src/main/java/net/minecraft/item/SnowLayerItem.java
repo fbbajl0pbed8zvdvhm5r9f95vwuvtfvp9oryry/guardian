@@ -22,17 +22,10 @@ public class SnowLayerItem extends BlockItem {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
-        if (itemStack.size != 0 && playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
             BlockPos blockPos2 = blockPos;
@@ -57,13 +50,13 @@ public class SnowLayerItem extends BlockItem {
                             (blockSounds.getVolume() + 1.0F) / 2.0F,
                             blockSounds.getPitch() * 0.8F
                         );
-                        itemStack.size--;
+                        itemStack.decrease(1);
                         return InteractionResult.SUCCESS;
                     }
                 }
             }
 
-            return super.useOn(itemStack, playerEntity, world, blockPos2, interactionHand, direction, f, g, h);
+            return super.useOn(playerEntity, world, blockPos2, interactionHand, direction, f, g, h);
         } else {
             return InteractionResult.FAIL;
         }

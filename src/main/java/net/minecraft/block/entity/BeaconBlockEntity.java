@@ -53,7 +53,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     private StatusEffect primaryEffect;
     @Nullable
     private StatusEffect secondaryEffect;
-    private ItemStack inventory;
+    private ItemStack inventory = ItemStack.EMPTY;
     private String customName;
 
     @Override
@@ -255,41 +255,37 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return 1;
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return i == 0 ? this.inventory : null;
+        return i == 0 ? this.inventory : ItemStack.EMPTY;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (i != 0 || this.inventory == null) {
-            return null;
-        } else if (j >= this.inventory.size) {
+        if (i != 0 || this.inventory.isEmpty()) {
+            return ItemStack.EMPTY;
+        } else if (j >= this.inventory.getSize()) {
             ItemStack itemStack = this.inventory;
-            this.inventory = null;
+            this.inventory = ItemStack.EMPTY;
             return itemStack;
         } else {
-            this.inventory.size -= j;
-            return new ItemStack(this.inventory.getItem(), j, this.inventory.getMetadata());
+            return this.inventory.split(j);
         }
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         if (i == 0) {
             ItemStack itemStack = this.inventory;
-            this.inventory = null;
+            this.inventory = ItemStack.EMPTY;
             return itemStack;
         } else {
-            return null;
+            return ItemStack.EMPTY;
         }
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
+    public void setItem(int i, ItemStack itemStack) {
         if (i == 0) {
             this.inventory = itemStack;
         }
@@ -382,7 +378,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     @Override
     public void clear() {
-        this.inventory = null;
+        this.inventory = ItemStack.EMPTY;
     }
 
     @Override

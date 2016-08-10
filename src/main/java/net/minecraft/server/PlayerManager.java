@@ -118,7 +118,6 @@ public abstract class PlayerManager {
         );
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         WorldData worldData = serverWorld.getData();
-        BlockPos blockPos = serverWorld.getSpawnPoint();
         this.copyGameMode(serverPlayerEntity, null, serverWorld);
         ServerPlayNetworkHandler serverPlayNetworkHandler = new ServerPlayNetworkHandler(this.server, connection, serverPlayerEntity);
         serverPlayNetworkHandler.sendPacket(
@@ -137,7 +136,6 @@ public abstract class PlayerManager {
             new CustomPayloadS2CPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(this.getServer().getServerModName()))
         );
         serverPlayNetworkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
-        serverPlayNetworkHandler.sendPacket(new SpawnPointS2CPacket(blockPos));
         serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(serverPlayerEntity.abilities));
         serverPlayNetworkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
         this.updatePermissions(serverPlayerEntity);
@@ -765,6 +763,8 @@ public abstract class PlayerManager {
         serverPlayerEntity.networkHandler.sendPacket(new WorldBorderS2CPacket(worldBorder, WorldBorderS2CPacket.Type.INITIALIZE));
         serverPlayerEntity.networkHandler
             .sendPacket(new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")));
+        BlockPos blockPos = serverWorld.getSpawnPoint();
+        serverPlayerEntity.networkHandler.sendPacket(new SpawnPointS2CPacket(blockPos));
         if (serverWorld.isRaining()) {
             serverPlayerEntity.networkHandler.sendPacket(new GameEventS2CPacket(1, 0.0F));
             serverPlayerEntity.networkHandler.sendPacket(new GameEventS2CPacket(7, serverWorld.getRain(1.0F)));

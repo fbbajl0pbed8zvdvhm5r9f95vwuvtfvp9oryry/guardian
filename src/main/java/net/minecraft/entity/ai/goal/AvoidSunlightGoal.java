@@ -13,7 +13,7 @@ public class AvoidSunlightGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.entity.world.isSunny() && this.entity.getEquipment(EquipmentSlot.HEAD) == null;
+        return this.entity.world.isSunny() && this.entity.getEquipment(EquipmentSlot.HEAD).isEmpty();
     }
 
     @Override

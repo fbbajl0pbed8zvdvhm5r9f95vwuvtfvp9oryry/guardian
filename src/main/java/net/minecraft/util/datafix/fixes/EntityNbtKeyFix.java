@@ -1,21 +1,29 @@
 package net.minecraft.util.datafix.fixes;
 
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.Schema;
 
 public abstract class EntityNbtKeyFix implements Schema {
-    private final String entityId;
-    private final String f_7385438;
+    private final Identifier entityId;
 
-    public EntityNbtKeyFix(String string, String string2) {
-        this.entityId = string;
-        this.f_7385438 = string2;
+    public EntityNbtKeyFix(Class<?> class_) {
+        if (Entity.class.isAssignableFrom(class_)) {
+            this.entityId = Entities.getId((Class<? extends Entity>)class_);
+        } else if (BlockEntity.class.isAssignableFrom(class_)) {
+            this.entityId = BlockEntity.getKey((Class<? extends BlockEntity>)class_);
+        } else {
+            this.entityId = null;
+        }
     }
 
     @Override
     public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-        if (nbtCompound.getString(this.entityId).equals(this.f_7385438)) {
+        if (new Identifier(nbtCompound.getString("id")).equals(this.entityId)) {
             nbtCompound = this.runFix(dataFixer, nbtCompound, i);
         }
 

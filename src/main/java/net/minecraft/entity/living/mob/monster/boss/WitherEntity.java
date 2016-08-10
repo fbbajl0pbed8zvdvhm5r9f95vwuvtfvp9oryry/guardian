@@ -21,7 +21,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -88,7 +88,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(0, new WitherEntity.DescendAtHalfHealthGoal());
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
-        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(7, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
@@ -105,7 +105,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "WitherBoss");
+        MobEntity.registerSchema(dataFixerUpper, WitherEntity.class);
     }
 
     @Override
@@ -118,6 +118,9 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.setInvulnerabilityTimer(nbtCompound.getInt("Invul"));
+        if (this.hasCustomName()) {
+            this.bossBar.setName(this.getDisplayName());
+        }
     }
 
     @Override

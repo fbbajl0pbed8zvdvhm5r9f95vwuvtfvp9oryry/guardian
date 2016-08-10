@@ -3,7 +3,8 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.FlowerBlock;
-import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -14,7 +15,8 @@ public class PlainsBiome extends Biome {
     protected PlainsBiome(boolean bl, Biome.Settings settings) {
         super(settings);
         this.mutated = bl;
-        this.passiveEntries.add(new Biome.SpawnEntry(HorseBaseEntity.class, 5, 2, 6));
+        this.passiveEntries.add(new Biome.SpawnEntry(HorseEntity.class, 5, 2, 6));
+        this.passiveEntries.add(new Biome.SpawnEntry(DonkeyEntity.class, 1, 1, 3));
         this.decorator.treeAttempts = 0;
         this.decorator.extraTreeChance = 0.05F;
         this.decorator.flowerAttempts = 4;

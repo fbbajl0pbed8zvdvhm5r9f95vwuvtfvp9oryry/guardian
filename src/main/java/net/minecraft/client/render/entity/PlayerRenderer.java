@@ -82,7 +82,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             playerModel.sneaking = clientPlayerEntity.isSneaking();
             HumanoidModel.ArmPose armPose = HumanoidModel.ArmPose.EMPTY;
             HumanoidModel.ArmPose armPose2 = HumanoidModel.ArmPose.EMPTY;
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 armPose = HumanoidModel.ArmPose.ITEM;
                 if (clientPlayerEntity.getItemInUseDuration() > 0) {
                     UseAction useAction = itemStack.getUseAction();
@@ -94,7 +94,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
                 }
             }
 
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 armPose2 = HumanoidModel.ArmPose.ITEM;
                 if (clientPlayerEntity.getItemInUseDuration() > 0) {
                     UseAction useAction2 = itemStack2.getUseAction();

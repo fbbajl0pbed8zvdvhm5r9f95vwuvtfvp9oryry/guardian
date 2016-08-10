@@ -14,7 +14,7 @@ public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketH
     private int slot;
     private int clickData;
     private short interactionId;
-    private ItemStack item;
+    private ItemStack item = ItemStack.EMPTY;
     private ActionType action;
 
     public InventoryMenuClickSlotC2SPacket() {
@@ -25,7 +25,7 @@ public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketH
         this.menuId = i;
         this.slot = j;
         this.clickData = k;
-        this.item = itemStack != null ? itemStack.copy() : null;
+        this.item = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
         this.interactionId = s;
         this.action = actionType;
     }

@@ -67,6 +67,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -87,8 +88,8 @@ public abstract class LivingEntity extends Entity {
     private AbstractEntityAttributeContainer attributes;
     private final DamageTracker damageTracker = new DamageTracker(this);
     private final Map<StatusEffect, StatusEffectInstance> statusEffects = Maps.newHashMap();
-    private final ItemStack[] itemsInHands = new ItemStack[2];
-    private final ItemStack[] armor = new ItemStack[4];
+    private final DefaultedList<ItemStack> itemsInHands = DefaultedList.of(2, ItemStack.EMPTY);
+    private final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
     public boolean armSwinging;
     public InteractionHand swingingArm;
     public int armSwingingTicks;
@@ -142,7 +143,7 @@ public abstract class LivingEntity extends Entity {
     private float speed;
     private int jumpingCooldown;
     private float absorption;
-    protected ItemStack itemInUse;
+    protected ItemStack itemInUse = ItemStack.EMPTY;
     protected int itemInUseDuration;
     protected int flyingTicks;
     private BlockPos pos;
@@ -411,8 +412,8 @@ public abstract class LivingEntity extends Entity {
         return this.farFromPlayerTicks;
     }
 
-    protected void playEquipSound(@Nullable ItemStack itemStack) {
-        if (itemStack != null) {
+    protected void playEquipSound(ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
             SoundEvent soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
             Item item = itemStack.getItem();
             if (item instanceof ArmorItem) {
@@ -435,7 +436,7 @@ public abstract class LivingEntity extends Entity {
 
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             ItemStack itemStack = this.getEquipment(equipmentSlot);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 this.getAttributes().removeModifiers(itemStack.getAttributeModifiers(equipmentSlot));
             }
         }
@@ -444,7 +445,7 @@ public abstract class LivingEntity extends Entity {
 
         for (EquipmentSlot equipmentSlot2 : EquipmentSlot.values()) {
             ItemStack itemStack2 = this.getEquipment(equipmentSlot2);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 this.getAttributes().addModifiers(itemStack2.getAttributeModifiers(equipmentSlot2));
             }
         }
@@ -702,7 +703,7 @@ public abstract class LivingEntity extends Entity {
             return false;
         }
 
-        if ((damageSource == DamageSource.ANVIL || damageSource == DamageSource.FALLING_BLOCK) && this.getEquipment(EquipmentSlot.HEAD) != null) {
+        if ((damageSource == DamageSource.ANVIL || damageSource == DamageSource.FALLING_BLOCK) && !this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             this.getEquipment(EquipmentSlot.HEAD).takeDamageAndBreak((int)(f * 4.0F + this.random.nextFloat() * f * 2.0F), this);
             f *= 0.75F;
         }
@@ -1167,17 +1168,14 @@ public abstract class LivingEntity extends Entity {
         return MobType.UNDEFINED;
     }
 
-    @Nullable
     public ItemStack getItemInMainHand() {
         return this.getEquipment(EquipmentSlot.MAIN_HAND);
     }
 
-    @Nullable
     public ItemStack getItemInOffHand() {
         return this.getEquipment(EquipmentSlot.OFF_HAND);
     }
 
-    @Nullable
     public ItemStack getItemInHand(InteractionHand interactionHand) {
         if (interactionHand == InteractionHand.MAIN_HAND) {
             return this.getEquipment(EquipmentSlot.MAIN_HAND);
@@ -1188,7 +1186,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public void setItemInHand(InteractionHand interactionHand, @Nullable ItemStack itemStack) {
+    public void setItemInHand(InteractionHand interactionHand, ItemStack itemStack) {
         if (interactionHand == InteractionHand.MAIN_HAND) {
             this.setEquipment(EquipmentSlot.MAIN_HAND, itemStack);
         } else {
@@ -1200,14 +1198,17 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    public boolean isEquipmentSlotFilled(EquipmentSlot equipmentSlot) {
+        return !this.getEquipment(equipmentSlot).isEmpty();
+    }
+
     @Override
     public abstract Iterable<ItemStack> getArmor();
 
-    @Nullable
     public abstract ItemStack getEquipment(EquipmentSlot equipmentSlot);
 
     @Override
-    public abstract void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack);
+    public abstract void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack);
 
     @Override
     public void setSprinting(boolean bl) {
@@ -1300,14 +1301,14 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    protected float getJumpStrength() {
+        return 0.42F;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    protected float getJumpStrength() {
-        return 0.42F;
     }
 
     protected void jump() {
@@ -1550,10 +1551,10 @@ public abstract class LivingEntity extends Entity {
                 ItemStack itemStack;
                 switch (equipmentSlot.getType()) {
                     case HAND:
-                        itemStack = this.itemsInHands[equipmentSlot.getId()];
+                        itemStack = this.itemsInHands.get(equipmentSlot.getId());
                         break;
                     case ARMOR:
-                        itemStack = this.armor[equipmentSlot.getId()];
+                        itemStack = this.armor.get(equipmentSlot.getId());
                         break;
                     default:
                         continue;
@@ -1562,20 +1563,20 @@ public abstract class LivingEntity extends Entity {
                 ItemStack itemStack2 = this.getEquipment(equipmentSlot);
                 if (!ItemStack.matches(itemStack2, itemStack)) {
                     ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack2));
-                    if (itemStack != null) {
+                    if (!itemStack.isEmpty()) {
                         this.getAttributes().removeModifiers(itemStack.getAttributeModifiers(equipmentSlot));
                     }
 
-                    if (itemStack2 != null) {
+                    if (!itemStack2.isEmpty()) {
                         this.getAttributes().addModifiers(itemStack2.getAttributeModifiers(equipmentSlot));
                     }
 
                     switch (equipmentSlot.getType()) {
                         case HAND:
-                            this.itemsInHands[equipmentSlot.getId()] = itemStack2 == null ? null : itemStack2.copy();
+                            this.itemsInHands.set(equipmentSlot.getId(), itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy());
                             break;
                         case ARMOR:
-                            this.armor[equipmentSlot.getId()] = itemStack2 == null ? null : itemStack2.copy();
+                            this.armor.set(equipmentSlot.getId(), itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy());
                     }
                 }
             }
@@ -1763,7 +1764,7 @@ public abstract class LivingEntity extends Entity {
         boolean bl = this.getFlag(7);
         if (bl && !this.onGround && !this.isRiding()) {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
-            if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
+            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 bl = true;
                 if (!this.world.isClient && (this.flyingTicks + 1) % 20 == 0) {
                     itemStack.takeDamageAndBreak(1, this);
@@ -1814,10 +1815,6 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -1829,19 +1826,15 @@ public abstract class LivingEntity extends Entity {
         this.lerpSteps = i;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     public void sendPickup(Entity entity, int i) {
         if (!entity.removed && !this.world.isClient) {
             EntityMap entityMap = ((ServerWorld)this.world).getEntityMap();
-            if (entity instanceof ItemEntity) {
-                entityMap.sendPacket(entity, new EntityPickupS2CPacket(entity.getNetworkId(), this.getNetworkId()));
-            }
-
-            if (entity instanceof AbstractArrowEntity) {
-                entityMap.sendPacket(entity, new EntityPickupS2CPacket(entity.getNetworkId(), this.getNetworkId()));
-            }
-
-            if (entity instanceof ExperienceOrbEntity) {
-                entityMap.sendPacket(entity, new EntityPickupS2CPacket(entity.getNetworkId(), this.getNetworkId()));
+            if (entity instanceof ItemEntity || entity instanceof AbstractArrowEntity || entity instanceof ExperienceOrbEntity) {
+                entityMap.sendPacket(entity, new EntityPickupS2CPacket(entity.getNetworkId(), this.getNetworkId(), i));
             }
         }
     }
@@ -1874,6 +1867,10 @@ public abstract class LivingEntity extends Entity {
         return this.getRotationVector(g, h);
     }
 
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1882,10 +1879,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
-    }
-
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
     }
 
     @Override
@@ -1969,7 +1962,7 @@ public abstract class LivingEntity extends Entity {
 
     public void setHandInUse(InteractionHand interactionHand) {
         ItemStack itemStack = this.getItemInHand(interactionHand);
-        if (itemStack != null && !this.isUsingItem()) {
+        if (!itemStack.isEmpty() && !this.isUsingItem()) {
             this.itemInUse = itemStack;
             this.itemInUseDuration = itemStack.getUseDuration();
             if (!this.world.isClient) {
@@ -1987,20 +1980,20 @@ public abstract class LivingEntity extends Entity {
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
         if (SHARED_FLAGS.equals(dataAttribute) && this.world.isClient) {
-            if (this.isUsingItem() && this.itemInUse == null) {
+            if (this.isUsingItem() && this.itemInUse.isEmpty()) {
                 this.itemInUse = this.getItemInHand(this.getHandInUse());
-                if (this.itemInUse != null) {
+                if (!this.itemInUse.isEmpty()) {
                     this.itemInUseDuration = this.itemInUse.getUseDuration();
                 }
-            } else if (!this.isUsingItem() && this.itemInUse != null) {
-                this.itemInUse = null;
+            } else if (!this.isUsingItem() && !this.itemInUse.isEmpty()) {
+                this.itemInUse = ItemStack.EMPTY;
                 this.itemInUseDuration = 0;
             }
         }
     }
 
-    protected void addItemUseParticles(@Nullable ItemStack itemStack, int i) {
-        if (itemStack != null && this.isUsingItem()) {
+    protected void addItemUseParticles(ItemStack itemStack, int i) {
+        if (!itemStack.isEmpty() && this.isUsingItem()) {
             if (itemStack.getUseAction() == UseAction.DRINK) {
                 this.playSound(SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
@@ -2044,19 +2037,13 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void consumeItem() {
-        if (this.itemInUse != null && this.isUsingItem()) {
+        if (!this.itemInUse.isEmpty() && this.isUsingItem()) {
             this.addItemUseParticles(this.itemInUse, 16);
-            ItemStack itemStack = this.itemInUse.finishUsing(this.world, this);
-            if (itemStack != null && itemStack.size == 0) {
-                itemStack = null;
-            }
-
-            this.setItemInHand(this.getHandInUse(), itemStack);
+            this.setItemInHand(this.getHandInUse(), this.itemInUse.finishUsing(this.world, this));
             this.clearItemInUse();
         }
     }
 
-    @Nullable
     public ItemStack getItemInUse() {
         return this.itemInUse;
     }
@@ -2070,7 +2057,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void stopUsingItem() {
-        if (this.itemInUse != null) {
+        if (!this.itemInUse.isEmpty()) {
             this.itemInUse.stopUsing(this.world, this, this.getItemInUseDuration());
         }
 
@@ -2082,12 +2069,12 @@ public abstract class LivingEntity extends Entity {
             this.syncedData.set(SHARED_FLAGS, (byte)0);
         }
 
-        this.itemInUse = null;
+        this.itemInUse = ItemStack.EMPTY;
         this.itemInUseDuration = 0;
     }
 
     public boolean isBlockingWithShield() {
-        if (this.isUsingItem() && this.itemInUse != null) {
+        if (this.isUsingItem() && !this.itemInUse.isEmpty()) {
             Item item = this.itemInUse.getItem();
             return item.getUseAction(this.itemInUse) != UseAction.BLOCK ? false : item.getUseDuration(this.itemInUse) - this.itemInUseDuration >= 5;
         } else {
@@ -2097,6 +2084,11 @@ public abstract class LivingEntity extends Entity {
 
     public boolean isFallFlying() {
         return this.getFlag(7);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean tryTeleport(double d, double e, double f) {
@@ -2155,11 +2147,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

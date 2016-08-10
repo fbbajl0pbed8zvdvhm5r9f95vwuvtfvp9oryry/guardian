@@ -33,7 +33,7 @@ public enum Formatting {
     RESET("RESET", 'r', -1);
 
     private static final Map<String, Formatting> BY_NAME = Maps.newHashMap();
-    private static final Pattern CODE_PATTERN = Pattern.compile("(?i)" + String.valueOf('§') + "[0-9A-FK-OR]");
+    private static final Pattern CODE_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
     private final String name;
     private final char code;
     private final boolean modifier;

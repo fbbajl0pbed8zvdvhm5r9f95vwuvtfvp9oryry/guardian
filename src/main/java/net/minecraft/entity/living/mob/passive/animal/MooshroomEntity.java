@@ -24,20 +24,22 @@ public class MooshroomEntity extends CowEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "MushroomCow");
+        MobEntity.registerSchema(dataFixerUpper, MooshroomEntity.class);
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (itemStack != null && itemStack.getItem() == Items.BOWL && this.getBreedingAge() >= 0 && !playerEntity.abilities.creativeMode) {
-            if (--itemStack.size == 0) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.BOWL && this.getBreedingAge() >= 0 && !playerEntity.abilities.creativeMode) {
+            itemStack.decrease(1);
+            if (itemStack.isEmpty()) {
                 playerEntity.setItemInHand(interactionHand, new ItemStack(Items.MUSHROOM_STEW));
             } else if (!playerEntity.inventory.addItem(new ItemStack(Items.MUSHROOM_STEW))) {
                 playerEntity.dropItem(new ItemStack(Items.MUSHROOM_STEW), false);
             }
 
             return true;
-        } else if (itemStack != null && itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
+        } else if (itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
             this.remove();
             this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
@@ -61,7 +63,7 @@ public class MooshroomEntity extends CowEntity {
 
             return true;
         } else {
-            return super.interactMob(playerEntity, interactionHand, itemStack);
+            return super.interactMob(playerEntity, interactionHand);
         }
     }
 
