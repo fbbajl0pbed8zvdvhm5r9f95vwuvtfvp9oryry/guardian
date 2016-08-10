@@ -22,7 +22,8 @@ public class LilyPadItem extends PlantBlockItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         HitResult hitResult = this.getUseTarget(world, playerEntity, true);
         if (hitResult == null) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
@@ -39,7 +40,7 @@ public class LilyPadItem extends PlantBlockItem {
             if (blockState.getMaterial() == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0 && world.isAir(blockPos2)) {
                 world.setBlockState(blockPos2, Blocks.LILY_PAD.defaultState(), 11);
                 if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 }
 
                 playerEntity.incrementStat(Stats.itemUsed(this));

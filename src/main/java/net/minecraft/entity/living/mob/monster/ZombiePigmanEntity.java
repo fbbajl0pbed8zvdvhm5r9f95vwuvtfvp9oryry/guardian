@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
@@ -109,7 +108,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "PigZombie");
+        MobEntity.registerSchema(dataFixerUpper, ZombiePigmanEntity.class);
     }
 
     @Override
@@ -187,7 +186,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         return false;
     }
 
@@ -196,12 +195,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
     }
 
-    @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        super.initialize(localDifficulty, entityData);
-        this.setType(ZombieType.NORMAL);
-        return entityData;
+    protected ItemStack getSkull() {
+        return ItemStack.EMPTY;
     }
 
     static class RevengeGoal extends net.minecraft.entity.ai.goal.RevengeGoal {

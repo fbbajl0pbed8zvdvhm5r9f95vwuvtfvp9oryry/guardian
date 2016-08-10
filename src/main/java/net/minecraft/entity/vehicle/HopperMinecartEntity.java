@@ -1,7 +1,6 @@
 package net.minecraft.entity.vehicle;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -14,7 +13,6 @@ import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
@@ -55,7 +53,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (!this.world.isClient) {
             playerEntity.openChestMenu(this);
         }
@@ -142,7 +140,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        InventoryMinecartEntity.registerSchema(dataFixerUpper, "MinecartHopper");
+        InventoryMinecartEntity.registerSchema(dataFixerUpper, HopperMinecartEntity.class);
     }
 
     @Override

@@ -18,7 +18,7 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
         Dispensable dispensable = this.createProjectile(world, iPosition, itemStack);
         dispensable.dispense(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
         world.addEntity((Entity)dispensable);
-        itemStack.split(1);
+        itemStack.decrease(1);
         return itemStack;
     }
 

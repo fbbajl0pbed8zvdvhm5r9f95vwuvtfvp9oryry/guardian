@@ -198,7 +198,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.shadersEnabled = !this.shadersEnabled;
     }
 
-    public void updateShader(Entity entity) {
+    public void updateShader(@Nullable Entity entity) {
         if (GLX.usePostProcess) {
             if (this.shaderEffect != null) {
                 this.shaderEffect.close();
@@ -996,7 +996,7 @@ public class GameRenderer implements ResourceReloadListener {
                 if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR) {
                     bl = block.hasBlockEntity() && this.minecraft.world.getBlockEntity(blockPos) instanceof Inventory;
                 } else {
-                    bl = itemStack != null && (itemStack.hasMineBlockOverride(block) || itemStack.hasPlaceOnBlockOverride(block));
+                    bl = !itemStack.isEmpty() && (itemStack.hasMineBlockOverride(block) || itemStack.hasPlaceOnBlockOverride(block));
                 }
             }
         }

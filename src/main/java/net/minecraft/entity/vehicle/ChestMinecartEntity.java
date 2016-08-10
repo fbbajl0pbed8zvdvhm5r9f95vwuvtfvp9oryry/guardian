@@ -23,7 +23,7 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        InventoryMinecartEntity.registerSchema(dataFixerUpper, "MinecartChest");
+        InventoryMinecartEntity.registerSchema(dataFixerUpper, ChestMinecartEntity.class);
     }
 
     @Override

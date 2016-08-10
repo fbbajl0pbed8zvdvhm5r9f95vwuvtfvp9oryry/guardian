@@ -51,14 +51,17 @@ public class ExecuteCommand extends AbstractCommand {
             double h = parseCoordinate(e, strings[6], false);
             double j = parseCoordinate(f, strings[7], false);
             Block block = parseBlock(commandSource, strings[8]);
-            int k = parseInt(strings[9], -1, 15);
             BlockPos blockPos2 = new BlockPos(g, h, j);
             if (!world.isChunkLoaded(blockPos2)) {
                 throw new CommandException("commands.execute.failed", "detect", entity.getName());
             }
 
             BlockState blockState = world.getBlockState(blockPos2);
-            if (blockState.getBlock() != block || k >= 0 && blockState.getBlock().getMetadataFromState(blockState) != k) {
+            if (blockState.getBlock() != block) {
+                throw new CommandException("commands.execute.failed", "detect", entity.getName());
+            }
+
+            if (!AbstractCommand.parseBlockStatePredicate(block, strings[9]).apply(blockState)) {
                 throw new CommandException("commands.execute.failed", "detect", entity.getName());
             }
 
@@ -125,8 +128,8 @@ public class ExecuteCommand extends AbstractCommand {
         CommandHandler commandHandler = minecraftServer.getCommandHandler();
 
         try {
-            int l = commandHandler.run(commandSource2, string);
-            if (l < 1) {
+            int k = commandHandler.run(commandSource2, string);
+            if (k < 1) {
                 throw new CommandException("commands.execute.allInvocationsFailed", string);
             }
         } catch (Throwable throwable) {

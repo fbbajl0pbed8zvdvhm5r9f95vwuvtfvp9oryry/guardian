@@ -43,10 +43,10 @@ public class ThornsEnchantment extends Enchantment {
                 entity.takeDamage(DamageSource.thorns(livingEntity), getDamageAmount(i, random));
             }
 
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 itemStack.takeDamageAndBreak(3, livingEntity);
             }
-        } else if (itemStack != null) {
+        } else if (!itemStack.isEmpty()) {
             itemStack.takeDamageAndBreak(1, livingEntity);
         }
     }

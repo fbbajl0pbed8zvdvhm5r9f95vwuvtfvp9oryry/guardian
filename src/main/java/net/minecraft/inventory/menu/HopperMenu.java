@@ -1,6 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -35,24 +34,23 @@ public class HopperMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i < this.inventory.getSize()) {
                 if (!this.moveItem(itemStack2, this.inventory.getSize(), this.slots.size(), true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (!this.moveItem(itemStack2, 0, this.inventory.getSize(), false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }

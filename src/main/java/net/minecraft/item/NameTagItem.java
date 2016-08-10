@@ -18,7 +18,7 @@ public class NameTagItem extends Item {
             MobEntity mobEntity = (MobEntity)livingEntity;
             mobEntity.setCustomName(itemStack.getHoverName());
             mobEntity.setPersistent();
-            itemStack.size--;
+            itemStack.decrease(1);
             return true;
         } else {
             return super.interact(itemStack, playerEntity, livingEntity, interactionHand);

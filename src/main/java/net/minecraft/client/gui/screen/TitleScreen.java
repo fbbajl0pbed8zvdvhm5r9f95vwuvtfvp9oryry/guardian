@@ -43,7 +43,7 @@ import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
-public class TitleScreen extends Screen implements ConfirmationListener {
+public class TitleScreen extends Screen {
     private static final AtomicInteger mcoAvailabilityCheckerCount = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
@@ -454,7 +454,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.10.2";
+        String string = "Minecraft 16w32a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

@@ -21,16 +21,9 @@ public class DecorationItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         BlockPos blockPos2 = blockPos.offset(direction);
         if (direction != Direction.DOWN && direction != Direction.UP && playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
             DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
@@ -40,7 +33,7 @@ public class DecorationItem extends Item {
                     world.addEntity(decorationEntity);
                 }
 
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             return InteractionResult.SUCCESS;

@@ -26,17 +26,10 @@ public class EnderEyeItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
             || blockState.getBlock() != Blocks.END_PORTAL_FRAME
             || blockState.get(EndPortalFrameBlock.EYE)) {
@@ -49,7 +42,7 @@ public class EnderEyeItem extends Item {
 
         world.setBlockState(blockPos, blockState.set(EndPortalFrameBlock.EYE, true), 2);
         world.updateNeighborComparators(blockPos, Blocks.END_PORTAL_FRAME);
-        itemStack.size--;
+        itemStack.decrease(1);
 
         for (int i = 0; i < 16; i++) {
             double d = blockPos.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
@@ -76,7 +69,8 @@ public class EnderEyeItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         HitResult hitResult = this.getUseTarget(world, playerEntity, false);
         if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && world.getBlockState(hitResult.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
@@ -100,7 +94,7 @@ public class EnderEyeItem extends Item {
                 );
                 world.doEvent(null, 1003, new BlockPos(playerEntity), 0);
                 if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 }
 
                 playerEntity.incrementStat(Stats.itemUsed(this));

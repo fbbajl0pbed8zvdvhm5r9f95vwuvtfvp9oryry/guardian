@@ -22,15 +22,7 @@ public class PlaceableItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
@@ -40,9 +32,8 @@ public class PlaceableItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
-        if (playerEntity.canUseItemOn(blockPos, direction, itemStack)
-            && itemStack.size != 0
-            && world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && playerEntity.canUseItemOn(blockPos, direction, itemStack) && world.canPlace(this.block, blockPos, false, direction, null)) {
             BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
             if (!world.setBlockState(blockPos, blockState2, 11)) {
                 return InteractionResult.FAIL;
@@ -58,7 +49,7 @@ public class PlaceableItem extends Item {
             world.playSound(
                 playerEntity, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
             );
-            itemStack.size--;
+            itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.FAIL;

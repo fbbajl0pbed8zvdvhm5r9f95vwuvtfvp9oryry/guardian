@@ -19,6 +19,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -30,18 +31,18 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class HopperBlockEntity extends LootInventoryBlockEntity implements Hopper, Tickable {
-    private ItemStack[] inventory = new ItemStack[5];
+    private DefaultedList<ItemStack> inventory = DefaultedList.of(5, ItemStack.EMPTY);
     private String customName;
     private int transferCooldown = -1;
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Hopper", "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(HopperBlockEntity.class, "Items"));
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.inventory = new ItemStack[this.getSize()];
+        this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
@@ -53,8 +54,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             for (int i = 0; i < nbtList.size(); i++) {
                 NbtCompound nbtCompound2 = nbtList.getCompound(i);
                 int j = nbtCompound2.getByte("Slot");
-                if (j >= 0 && j < this.inventory.length) {
-                    this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+                if (j >= 0 && j < this.inventory.size()) {
+                    this.inventory.set(j, new ItemStack(nbtCompound2));
                 }
             }
         }
@@ -66,11 +67,12 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
 
-            for (int i = 0; i < this.inventory.length; i++) {
-                if (this.inventory[i] != null) {
+            for (int i = 0; i < this.inventory.size(); i++) {
+                ItemStack itemStack = this.inventory.get(i);
+                if (!itemStack.isEmpty()) {
                     NbtCompound nbtCompound2 = new NbtCompound();
                     nbtCompound2.putByte("Slot", (byte)i);
-                    this.inventory[i].writeNbt(nbtCompound2);
+                    itemStack.writeNbt(nbtCompound2);
                     nbtList.addElement(nbtCompound2);
                 }
             }
@@ -88,24 +90,21 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     @Override
     public int getSize() {
-        return this.inventory.length;
+        return this.inventory.size();
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
         this.unpackLoot(null);
-        return this.inventory[i];
+        return this.inventory.get(i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         this.unpackLoot(null);
         return InventoryHelper.split(this.inventory, i, j);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         this.unpackLoot(null);
@@ -113,11 +112,11 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
+    public void setItem(int i, ItemStack itemStack) {
         this.unpackLoot(null);
-        this.inventory[i] = itemStack;
-        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
-            itemStack.size = this.getMaxStackSize();
+        this.inventory.set(i, itemStack);
+        if (!itemStack.isEmpty() && itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
         }
     }
 
@@ -198,7 +197,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     private boolean isInventoryEmpty() {
         for (ItemStack itemStack : this.inventory) {
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 return false;
             }
         }
@@ -208,7 +207,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     private boolean isFull() {
         for (ItemStack itemStack : this.inventory) {
-            if (itemStack == null || itemStack.size != itemStack.getMaxSize()) {
+            if (itemStack.isEmpty() || itemStack.getSize() != itemStack.getMaxSize()) {
                 return false;
             }
         }
@@ -228,10 +227,10 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         }
 
         for (int i = 0; i < this.getSize(); i++) {
-            if (this.getItem(i) != null) {
+            if (!this.getItem(i).isEmpty()) {
                 ItemStack itemStack = this.getItem(i).copy();
                 ItemStack itemStack2 = pushItem(inventory, this.removeItem(i, 1), direction);
-                if (itemStack2 == null || itemStack2.size == 0) {
+                if (itemStack2.isEmpty()) {
                     inventory.markDirty();
                     return true;
                 }
@@ -250,7 +249,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
             for (int k : is) {
                 ItemStack itemStack = sidedInventory.getItem(k);
-                if (itemStack == null || itemStack.size != itemStack.getMaxSize()) {
+                if (itemStack.isEmpty() || itemStack.getSize() != itemStack.getMaxSize()) {
                     return false;
                 }
             }
@@ -259,7 +258,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
             for (int m = 0; m < l; m++) {
                 ItemStack itemStack2 = inventory.getItem(m);
-                if (itemStack2 == null || itemStack2.size != itemStack2.getMaxSize()) {
+                if (itemStack2.isEmpty() || itemStack2.getSize() != itemStack2.getMaxSize()) {
                     return false;
                 }
             }
@@ -274,7 +273,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             int[] is = sidedInventory.getSlots(direction);
 
             for (int k : is) {
-                if (sidedInventory.getItem(k) != null) {
+                if (!sidedInventory.getItem(k).isEmpty()) {
                     return false;
                 }
             }
@@ -282,7 +281,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             int l = inventory.getSize();
 
             for (int m = 0; m < l; m++) {
-                if (inventory.getItem(m) != null) {
+                if (!inventory.getItem(m).isEmpty()) {
                     return false;
                 }
             }
@@ -330,10 +329,10 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     private static boolean pullItems(Hopper hopper, Inventory inventory, int i, Direction direction) {
         ItemStack itemStack = inventory.getItem(i);
-        if (itemStack != null && canPullItem(inventory, itemStack, i, direction)) {
+        if (!itemStack.isEmpty() && canPullItem(inventory, itemStack, i, direction)) {
             ItemStack itemStack2 = itemStack.copy();
             ItemStack itemStack3 = pushItem(hopper, inventory.removeItem(i, 1), null);
-            if (itemStack3 == null || itemStack3.size == 0) {
+            if (itemStack3.isEmpty()) {
                 inventory.markDirty();
                 return true;
             }
@@ -352,11 +351,11 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
         ItemStack itemStack = itemEntity.getItem().copy();
         ItemStack itemStack2 = pushItem(inventory, itemStack, null);
-        if (itemStack2 != null && itemStack2.size != 0) {
-            itemEntity.setItem(itemStack2);
-        } else {
+        if (itemStack2.isEmpty()) {
             bl = true;
             itemEntity.remove();
+        } else {
+            itemEntity.setItem(itemStack2);
         }
 
         return bl;
@@ -367,19 +366,15 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             SidedInventory sidedInventory = (SidedInventory)inventory;
             int[] is = sidedInventory.getSlots(direction);
 
-            for (int i = 0; i < is.length && itemStack != null && itemStack.size > 0; i++) {
+            for (int i = 0; i < is.length && !itemStack.isEmpty(); i++) {
                 itemStack = pushItem(inventory, itemStack, is[i], direction);
             }
         } else {
             int j = inventory.getSize();
 
-            for (int k = 0; k < j && itemStack != null && itemStack.size > 0; k++) {
+            for (int k = 0; k < j && !itemStack.isEmpty(); k++) {
                 itemStack = pushItem(inventory, itemStack, k, direction);
             }
-        }
-
-        if (itemStack != null && itemStack.size == 0) {
-            itemStack = null;
         }
 
         return itemStack;
@@ -399,15 +394,15 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         ItemStack itemStack2 = inventory.getItem(i);
         if (canPushItem(inventory, itemStack, i, direction)) {
             boolean bl = false;
-            if (itemStack2 == null) {
+            if (itemStack2.isEmpty()) {
                 inventory.setItem(i, itemStack);
-                itemStack = null;
+                itemStack = ItemStack.EMPTY;
                 bl = true;
             } else if (canMergeItems(itemStack2, itemStack)) {
-                int j = itemStack.getMaxSize() - itemStack2.size;
-                int k = Math.min(itemStack.size, j);
-                itemStack.size -= k;
-                itemStack2.size += k;
+                int j = itemStack.getMaxSize() - itemStack2.getSize();
+                int k = Math.min(itemStack.getSize(), j);
+                itemStack.decrease(k);
+                itemStack2.increase(k);
                 bl = k > 0;
             }
 
@@ -474,7 +469,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         } else if (itemStack.getMetadata() != itemStack2.getMetadata()) {
             return false;
         } else {
-            return itemStack.size > itemStack.getMaxSize() ? false : ItemStack.matchesNbt(itemStack, itemStack2);
+            return itemStack.getSize() > itemStack.getMaxSize() ? false : ItemStack.matchesNbt(itemStack, itemStack2);
         }
     }
 
@@ -494,7 +489,11 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     public void setCooldown(int i) {
-        this.transferCooldown = i;
+        if (i >= 4) {
+            this.transferCooldown = i - (int)(this.world.getTime() % (i / 2));
+        } else {
+            this.transferCooldown = i;
+        }
     }
 
     public boolean isOnCooldown() {
@@ -533,10 +532,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     @Override
     public void clear() {
         this.unpackLoot(null);
-
-        for (int i = 0; i < this.inventory.length; i++) {
-            this.inventory[i] = null;
-        }
+        this.inventory.clear();
     }
 }
 

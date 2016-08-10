@@ -44,9 +44,11 @@ public class SetBlockCommand extends AbstractCommand {
         commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
         BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
         Block block = AbstractCommand.parseBlock(commandSource, strings[3]);
-        int i = 0;
+        BlockState blockState;
         if (strings.length >= 5) {
-            i = parseInt(strings[4], 0, 15);
+            blockState = parseBlockState(block, strings[4]);
+        } else {
+            blockState = block.defaultState();
         }
 
         World world = commandSource.getCommandSourceWorld();
@@ -88,7 +90,6 @@ public class SetBlockCommand extends AbstractCommand {
             world.setBlockState(blockPos, Blocks.AIR.defaultState(), block == Blocks.AIR ? 2 : 4);
         }
 
-        BlockState blockState = block.getStateFromMetadata(i);
         if (!world.setBlockState(blockPos, blockState, 2)) {
             throw new CommandException("commands.setblock.noChange");
         }

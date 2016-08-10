@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -10,6 +9,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 
 public class StonebrickBlock extends Block {
@@ -32,9 +32,9 @@ public class StonebrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (StonebrickBlock.Variant variant : StonebrickBlock.Variant.values()) {
-            list.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 

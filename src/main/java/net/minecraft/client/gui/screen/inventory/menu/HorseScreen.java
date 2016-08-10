@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.HorseMenu;
@@ -39,11 +40,11 @@ public class HorseScreen extends InventoryMenuScreen {
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        if (this.horse.hasChest()) {
+        if (this.horse instanceof ChestedHorseEntity && ((ChestedHorseEntity)this.horse).hasChest()) {
             this.drawTexture(k + 79, l + 17, 0, this.backgroundHeight, 90, 54);
         }
 
-        if (this.horse.getType().setHasChest()) {
+        if (this.horse.hasArmorSlot()) {
             this.drawTexture(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
         }
 

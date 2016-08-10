@@ -2,13 +2,12 @@ package net.minecraft.block.entity;
 
 import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.LockableMenuProvider;
-import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
-public abstract class InventoryBlockEntity extends BlockEntity implements MenuProvider, LockableMenuProvider {
+public abstract class InventoryBlockEntity extends BlockEntity implements LockableMenuProvider {
     private InventoryLock lock = InventoryLock.NONE;
 
     @Override

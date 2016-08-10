@@ -154,7 +154,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

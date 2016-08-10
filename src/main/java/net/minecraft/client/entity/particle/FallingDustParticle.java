@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.particle;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -67,6 +68,7 @@ public class FallingDustParticle extends Particle {
 
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory {
+        @Nullable
         @Override
         public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
             BlockState blockState = Block.deserialize(is[0]);

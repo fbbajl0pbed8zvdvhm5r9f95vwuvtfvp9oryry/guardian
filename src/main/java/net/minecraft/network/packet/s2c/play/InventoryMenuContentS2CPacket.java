@@ -8,21 +8,24 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.DefaultedList;
 
 public class InventoryMenuContentS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int menuId;
-    private ItemStack[] items;
+    private List<ItemStack> items;
 
     public InventoryMenuContentS2CPacket() {
     }
 
     public InventoryMenuContentS2CPacket(int i, List<ItemStack> list) {
         this.menuId = i;
-        this.items = new ItemStack[list.size()];
+        this.items = DefaultedList.of(list.size(), ItemStack.EMPTY);
 
-        for (int j = 0; j < this.items.length; j++) {
+        for (int j = 0; j < this.items.size(); j++) {
             ItemStack itemStack = list.get(j);
-            this.items[j] = itemStack == null ? null : itemStack.copy();
+            if (!itemStack.isEmpty()) {
+                this.items.set(j, itemStack.copy());
+            }
         }
     }
 
@@ -30,17 +33,17 @@ public class InventoryMenuContentS2CPacket implements Packet<ClientPlayPacketHan
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.menuId = packetByteBuf.readUnsignedByte();
         int i = packetByteBuf.readShort();
-        this.items = new ItemStack[i];
+        this.items = DefaultedList.of(i, ItemStack.EMPTY);
 
         for (int j = 0; j < i; j++) {
-            this.items[j] = packetByteBuf.readItem();
+            this.items.set(j, packetByteBuf.readItem());
         }
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeByte(this.menuId);
-        packetByteBuf.writeShort(this.items.length);
+        packetByteBuf.writeShort(this.items.size());
 
         for (ItemStack itemStack : this.items) {
             packetByteBuf.writeItem(itemStack);
@@ -57,7 +60,7 @@ public class InventoryMenuContentS2CPacket implements Packet<ClientPlayPacketHan
     }
 
     @Environment(EnvType.CLIENT)
-    public ItemStack[] getItems() {
+    public List<ItemStack> getItems() {
         return this.items;
     }
 }

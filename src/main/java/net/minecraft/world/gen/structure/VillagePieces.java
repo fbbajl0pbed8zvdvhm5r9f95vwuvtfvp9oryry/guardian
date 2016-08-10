@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -18,8 +19,7 @@ import net.minecraft.block.TorchBlock;
 import net.minecraft.block.WheatBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.monster.ZombieType;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
@@ -1628,6 +1628,7 @@ public class VillagePieces {
             this.zombie = nbtCompound.getBoolean("Zombie");
         }
 
+        @Nullable
         protected StructurePiece generatePieceLeft(VillagePieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -1655,6 +1656,7 @@ public class VillagePieces {
             }
         }
 
+        @Nullable
         protected StructurePiece generatePieceRight(VillagePieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -1716,12 +1718,12 @@ public class VillagePieces {
 
                     this.villageCount++;
                     if (this.zombie) {
-                        ZombieEntity zombieEntity = new ZombieEntity(world);
-                        zombieEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                        zombieEntity.initialize(world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
-                        zombieEntity.setType(ZombieType.byProfession(this.getVillagerProfession(m, 0)));
-                        zombieEntity.setPersistent();
-                        world.addEntity(zombieEntity);
+                        ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(world);
+                        zombieVillagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
+                        zombieVillagerEntity.initialize(world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), null);
+                        zombieVillagerEntity.setProfession(this.getVillagerProfession(m, 0));
+                        zombieVillagerEntity.setPersistent();
+                        world.addEntity(zombieVillagerEntity);
                     } else {
                         VillagerEntity villagerEntity = new VillagerEntity(world);
                         villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);

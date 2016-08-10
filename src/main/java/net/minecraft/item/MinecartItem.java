@@ -60,7 +60,7 @@ public class MinecartItem extends Item {
             }
 
             world.addEntity(minecartEntity);
-            itemStack.split(1);
+            itemStack.decrease(1);
             return itemStack;
         }
 
@@ -80,21 +80,14 @@ public class MinecartItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (!AbstractRailBlock.isRail(blockState)) {
             return InteractionResult.FAIL;
         }
 
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!world.isClient) {
             AbstractRailBlock.Shape shape = blockState.getBlock() instanceof AbstractRailBlock
                 ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
@@ -112,7 +105,7 @@ public class MinecartItem extends Item {
             world.addEntity(minecartEntity);
         }
 
-        itemStack.size--;
+        itemStack.decrease(1);
         return InteractionResult.SUCCESS;
     }
 }

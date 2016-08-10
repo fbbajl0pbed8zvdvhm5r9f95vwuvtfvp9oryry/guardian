@@ -9,6 +9,8 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.Arm;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -60,6 +62,11 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
         GlStateManager.popMatrix();
         if (fishingBobberEntity.thrower != null && !this.solidRender) {
             int r = fishingBobberEntity.thrower.getMainArm() == Arm.RIGHT ? 1 : -1;
+            ItemStack itemStack = fishingBobberEntity.thrower.getItemInMainHand();
+            if (itemStack.getItem() != Items.FISHING_ROD) {
+                r = -r;
+            }
+
             float s = fishingBobberEntity.thrower.getAttackAnimationProgress(h);
             float t = MathHelper.sin(MathHelper.sqrt(s) * (float) Math.PI);
             float u = (fishingBobberEntity.thrower.lastBodyYaw + (fishingBobberEntity.thrower.bodyYaw - fishingBobberEntity.thrower.lastBodyYaw) * h)

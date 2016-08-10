@@ -42,8 +42,8 @@ public class ItemInHandRenderer {
     private static final Identifier MAP_BACKGROUND_LOCATION = new Identifier("textures/map/map_background.png");
     private static final Identifier UNDERWATER_LOCATION = new Identifier("textures/misc/underwater.png");
     private final Minecraft minecraft;
-    private ItemStack itemInMainHand;
-    private ItemStack itemInOffHand;
+    private ItemStack itemInMainHand = ItemStack.EMPTY;
+    private ItemStack itemInOffHand = ItemStack.EMPTY;
     private float mainHandHeight;
     private float lastMainHandHeight;
     private float offHandHeight;
@@ -62,7 +62,7 @@ public class ItemInHandRenderer {
     }
 
     public void render(LivingEntity livingEntity, ItemStack itemStack, ModelTransformations.Type type, boolean bl) {
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
             Block block = Block.byItem(item);
             GlStateManager.pushMatrix();
@@ -310,17 +310,17 @@ public class ItemInHandRenderer {
     }
 
     public void renderHandInFirstPerson(
-        ClientPlayerEntity clientPlayerEntity, float f, float g, InteractionHand interactionHand, float h, @Nullable ItemStack itemStack, float i
+        ClientPlayerEntity clientPlayerEntity, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i
     ) {
         boolean bl = interactionHand == InteractionHand.MAIN_HAND;
         Arm arm = bl ? clientPlayerEntity.getMainArm() : clientPlayerEntity.getMainArm().opposite();
         GlStateManager.pushMatrix();
-        if (itemStack == null) {
+        if (itemStack.isEmpty()) {
             if (bl && !clientPlayerEntity.isInvisible()) {
                 this.renderHand(i, h, arm);
             }
         } else if (itemStack.getItem() == Items.FILLED_MAP) {
-            if (bl && this.itemInOffHand == null) {
+            if (bl && this.itemInOffHand.isEmpty()) {
                 this.renderMapInFirstPerson(g, i, h);
             } else {
                 this.renderMapInFirstPerson(i, arm, h, itemStack);

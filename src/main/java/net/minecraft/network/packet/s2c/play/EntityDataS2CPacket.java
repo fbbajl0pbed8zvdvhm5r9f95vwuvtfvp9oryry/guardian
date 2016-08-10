@@ -20,6 +20,7 @@ public class EntityDataS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.id = i;
         if (bl) {
             this.dataEntries = syncedData.getAll();
+            syncedData.markClean();
         } else {
             this.dataEntries = syncedData.collectDirty();
         }

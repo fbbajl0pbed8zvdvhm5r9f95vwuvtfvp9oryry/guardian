@@ -262,6 +262,13 @@ public class SyncedData {
 
     public void markClean() {
         this.dirty = false;
+        this.lock.readLock().lock();
+
+        for (SyncedData.Entry<?> entry : this.entries.values()) {
+            entry.setDirty(false);
+        }
+
+        this.lock.readLock().unlock();
     }
 
     public static class Entry<T> {

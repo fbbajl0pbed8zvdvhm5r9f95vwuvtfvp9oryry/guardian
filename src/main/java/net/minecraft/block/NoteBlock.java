@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.NoteBlockBlockEntity;
 import net.minecraft.block.material.Material;
@@ -11,7 +10,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -54,7 +52,6 @@ public class NoteBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,

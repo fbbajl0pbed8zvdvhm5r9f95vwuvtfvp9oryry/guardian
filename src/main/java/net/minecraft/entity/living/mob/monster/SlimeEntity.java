@@ -79,7 +79,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Slime");
+        MobEntity.registerSchema(dataFixerUpper, SlimeEntity.class);
     }
 
     @Override

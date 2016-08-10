@@ -31,6 +31,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         this.setStrength(-1.0F);
     }
 
+    @Nullable
     @Override
     public BlockEntity createBlockEntity(World world, int i) {
         return null;
@@ -86,7 +87,6 @@ public class MovingBlock extends BlockWithBlockEntity {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -117,6 +117,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Nullable
     @Override
     public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         return null;
@@ -148,10 +149,9 @@ public class MovingBlock extends BlockWithBlockEntity {
         return blockEntity instanceof MovingBlockEntity ? (MovingBlockEntity)blockEntity : null;
     }
 
-    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override

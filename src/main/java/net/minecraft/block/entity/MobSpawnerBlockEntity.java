@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -47,7 +48,7 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         dataFixerUpper.register(References.BLOCK_ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("MobSpawner".equals(nbtCompound.getString("id"))) {
+                if (BlockEntity.getKey(MobSpawnerBlockEntity.class).equals(new Identifier(nbtCompound.getString("id")))) {
                     if (nbtCompound.contains("SpawnPotentials", 9)) {
                         NbtList nbtList = nbtCompound.getList("SpawnPotentials", 10);
 

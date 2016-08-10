@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.BufferedReader;
-import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -18,7 +17,7 @@ import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
-public class SimpleResource implements Resource, Closeable {
+public class SimpleResource implements Resource {
     private final Map<String, ResourceMetadataSection> metadataProviders = Maps.newHashMap();
     private final String sourceName;
     private final Identifier location;

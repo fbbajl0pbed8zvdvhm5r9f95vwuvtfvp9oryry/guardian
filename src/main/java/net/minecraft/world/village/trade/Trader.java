@@ -1,5 +1,6 @@
 package net.minecraft.world.village.trade;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -11,10 +12,11 @@ public interface Trader {
 
     PlayerEntity getCustomer();
 
+    @Nullable
     TradeOffers getOffers(PlayerEntity playerEntity);
 
     @Environment(EnvType.CLIENT)
-    void setOffers(TradeOffers tradeOffers);
+    void setOffers(@Nullable TradeOffers tradeOffers);
 
     void trade(TradeOffer tradeOffer);
 

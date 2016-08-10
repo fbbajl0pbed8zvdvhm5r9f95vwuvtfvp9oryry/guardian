@@ -63,7 +63,7 @@ public class WorldChunk {
     private int lowestHeight;
     private long inhabitedTime;
     private int nextBorderLightCheck = 4096;
-    private ConcurrentLinkedQueue<BlockPos> blockEntitiesToCreate = Queues.newConcurrentLinkedQueue();
+    private final ConcurrentLinkedQueue<BlockPos> blockEntitiesToCreate = Queues.newConcurrentLinkedQueue();
     public boolean removed;
 
     public WorldChunk(World world, int i, int j) {

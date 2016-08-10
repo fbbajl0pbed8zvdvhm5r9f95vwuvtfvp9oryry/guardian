@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PlanksBlock;
@@ -31,6 +30,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class CraftingManager {
@@ -391,7 +391,7 @@ public class CraftingManager {
 
         while (i < objects.length) {
             Character character = (Character)objects[i];
-            ItemStack itemStack2 = null;
+            ItemStack itemStack2 = ItemStack.EMPTY;
             if (objects[i + 1] instanceof Item) {
                 itemStack2 = new ItemStack((Item)objects[i + 1]);
             } else if (objects[i + 1] instanceof Block) {
@@ -411,7 +411,7 @@ public class CraftingManager {
             if (map.containsKey(c)) {
                 itemStacks[n] = map.get(c).copy();
             } else {
-                itemStacks[n] = null;
+                itemStacks[n] = ItemStack.EMPTY;
             }
         }
 
@@ -444,7 +444,6 @@ public class CraftingManager {
         this.recipes.add(recipe);
     }
 
-    @Nullable
     public ItemStack getResult(CraftingInventory craftingInventory, World world) {
         for (Recipe recipe : this.recipes) {
             if (recipe.matches(craftingInventory, world)) {
@@ -452,23 +451,23 @@ public class CraftingManager {
             }
         }
 
-        return null;
+        return ItemStack.EMPTY;
     }
 
-    public ItemStack[] getRemainder(CraftingInventory craftingInventory, World world) {
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory, World world) {
         for (Recipe recipe : this.recipes) {
             if (recipe.matches(craftingInventory, world)) {
                 return recipe.getRemainder(craftingInventory);
             }
         }
 
-        ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-        for (int i = 0; i < itemStacks.length; i++) {
-            itemStacks[i] = craftingInventory.getItem(i);
+        for (int i = 0; i < defaultedList.size(); i++) {
+            defaultedList.set(i, craftingInventory.getItem(i));
         }
 
-        return itemStacks;
+        return defaultedList;
     }
 
     public List<Recipe> getRecipes() {

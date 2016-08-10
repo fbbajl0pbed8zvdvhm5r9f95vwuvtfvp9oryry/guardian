@@ -1,17 +1,27 @@
 package net.minecraft.server.command;
 
 import com.google.common.base.Functions;
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
+import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.primitives.Doubles;
 import com.google.gson.JsonParseException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -22,6 +32,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.EntityNotFoundException;
+import net.minecraft.server.command.exception.InvalidBlockStateException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.handler.CommandListener;
@@ -34,6 +45,8 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener;
+    private static final Splitter BLOCK_STATE_PROPERTY_SPLITTER = Splitter.on(',');
+    private static final Splitter BLOCK_STATE_PROPERTY_VALUE_SPLITTER = Splitter.on('=').limit(2);
 
     protected static CommandSyntaxException jsonException(JsonParseException jsonParseException) {
         Throwable throwable = ExceptionUtils.getRootCause(jsonParseException);
@@ -52,7 +65,7 @@ public abstract class AbstractCommand implements Command {
         NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
         if (entity instanceof PlayerEntity) {
             ItemStack itemStack = ((PlayerEntity)entity).inventory.getSelectedItem();
-            if (itemStack != null && itemStack.getItem() != null) {
+            if (!itemStack.isEmpty()) {
                 nbtCompound.put("SelectedItem", itemStack.writeNbt(new NbtCompound()));
             }
         }
@@ -392,13 +405,111 @@ public abstract class AbstractCommand implements Command {
         if (!Block.REGISTRY.containsKey(identifier)) {
             throw new InvalidNumberException("commands.give.block.notFound", identifier);
         } else {
-            Block block = Block.REGISTRY.get(identifier);
-            if (block == null) {
-                throw new InvalidNumberException("commands.give.block.notFound", identifier);
+            return Block.REGISTRY.get(identifier);
+        }
+    }
+
+    public static BlockState parseBlockState(Block block, String string) throws InvalidNumberException, InvalidBlockStateException {
+        try {
+            int i = Integer.parseInt(string);
+            if (i < 0) {
+                throw new InvalidNumberException("commands.generic.num.tooSmall", i, 0);
+            } else if (i > 15) {
+                throw new InvalidNumberException("commands.generic.num.tooBig", i, 15);
             } else {
-                return block;
+                return block.getStateFromMetadata(Integer.parseInt(string));
+            }
+        } catch (RuntimeException var7) {
+            try {
+                Map<Property<?>, Comparable<?>> map = parseProperties(block, string);
+                BlockState blockState = block.defaultState();
+
+                for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
+                    blockState = setPropertyValue(blockState, entry.getKey(), entry.getValue());
+                }
+
+                return blockState;
+            } catch (RuntimeException runtimeException) {
+                throw new InvalidBlockStateException("commands.generic.blockstate.invalid", string, Block.REGISTRY.getKey(block));
             }
         }
+    }
+
+    private static <T extends Comparable<T>> BlockState setPropertyValue(BlockState blockState, Property<T> property, Comparable<?> comparable) {
+        return blockState.set(property, comparable);
+    }
+
+    public static Predicate<BlockState> parseBlockStatePredicate(final Block block, String string) throws InvalidBlockStateException {
+        if (!"*".equals(string) && !"-1".equals(string)) {
+            try {
+                final BlockState blockState = block.getStateFromMetadata(Integer.parseInt(string));
+                return new Predicate<BlockState>() {
+                    public boolean apply(@Nullable BlockState blockState) {
+                        return blockState.equals(blockState);
+                    }
+                };
+            } catch (RuntimeException var3) {
+                final Map<Property<?>, Comparable<?>> map = parseProperties(block, string);
+                return new Predicate<BlockState>() {
+                    public boolean apply(@Nullable BlockState blockState) {
+                        if (blockState != null && block == blockState.getBlock()) {
+                            for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
+                                if (!blockState.get(entry.getKey()).equals(entry.getValue())) {
+                                    return false;
+                                }
+                            }
+
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                };
+            }
+        } else {
+            return Predicates.alwaysTrue();
+        }
+    }
+
+    private static Map<Property<?>, Comparable<?>> parseProperties(Block block, String string) throws InvalidBlockStateException {
+        Map<Property<?>, Comparable<?>> map = Maps.newHashMap();
+        if ("default".equals(string)) {
+            return block.defaultState().values();
+        }
+
+        StateDefinition stateDefinition = block.stateDefinition();
+        Iterator iterator = BLOCK_STATE_PROPERTY_SPLITTER.split(string).iterator();
+
+        while (true) {
+            if (!iterator.hasNext()) {
+                return map;
+            }
+
+            String string2 = (String)iterator.next();
+            Iterator<String> iterator2 = BLOCK_STATE_PROPERTY_VALUE_SPLITTER.split(string2).iterator();
+            if (!iterator2.hasNext()) {
+                break;
+            }
+
+            Property<?> property = stateDefinition.getProperty(iterator2.next());
+            if (property == null || !iterator2.hasNext()) {
+                break;
+            }
+
+            Comparable<?> comparable = parsePropertyValue((Property<Comparable<?>>)property, iterator2.next());
+            if (comparable == null) {
+                break;
+            }
+
+            map.put(property, comparable);
+        }
+
+        throw new InvalidBlockStateException("commands.generic.blockstate.invalid", string, Block.REGISTRY.getKey(block));
+    }
+
+    @Nullable
+    private static <T extends Comparable<T>> T parsePropertyValue(Property<T> property, String string) {
+        return property.getValue(string).orNull();
     }
 
     public static String listArgs(Object[] objects) {
@@ -464,7 +575,6 @@ public abstract class AbstractCommand implements Command {
         return Lists.newArrayList(string);
     }
 
-    @Nullable
     public static List<String> suggestHorizontalCoordinate(String[] strings, int i, @Nullable BlockPos blockPos) {
         if (blockPos == null) {
             return Lists.newArrayList("~");
@@ -476,7 +586,7 @@ public abstract class AbstractCommand implements Command {
             string = Integer.toString(blockPos.getX());
         } else {
             if (j != i + 1) {
-                return null;
+                return Collections.emptyList();
             }
 
             string = Integer.toString(blockPos.getZ());

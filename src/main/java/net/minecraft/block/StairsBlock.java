@@ -16,7 +16,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -239,13 +238,12 @@ public class StairsBlock extends Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
         float h
     ) {
-        return this.baseBlock.use(world, blockPos, this.baseState, playerEntity, interactionHand, itemStack, Direction.DOWN, 0.0F, 0.0F, 0.0F);
+        return this.baseBlock.use(world, blockPos, this.baseState, playerEntity, interactionHand, Direction.DOWN, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

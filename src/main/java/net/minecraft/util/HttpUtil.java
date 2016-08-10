@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.locale.I18n;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -118,8 +119,8 @@ public class HttpUtil {
                 InputStream inputStream = null;
                 OutputStream outputStream = null;
                 if (progressListener != null) {
-                    progressListener.updateTitle("Downloading Resource Pack");
-                    progressListener.progressStage("Making Request...");
+                    progressListener.updateTitle(I18n.translate("resourcepack.downloading"));
+                    progressListener.progressStage(I18n.translate("resourcepack.requesting"));
                 }
 
                 try {
@@ -141,7 +142,7 @@ public class HttpUtil {
                     g = httpURLConnection.getContentLength();
                     int ix = httpURLConnection.getContentLength();
                     if (progressListener != null) {
-                        progressListener.progressStage(String.format("Downloading file (%.2f MB)...", g / 1000.0F / 1000.0F));
+                        progressListener.progressStage(I18n.translate("resourcepack.progress", String.format("%.2f", g / 1000.0F / 1000.0F)));
                     }
 
                     if (file.exists()) {

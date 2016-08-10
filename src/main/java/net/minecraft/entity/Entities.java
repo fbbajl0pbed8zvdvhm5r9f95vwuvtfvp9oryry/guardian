@@ -2,48 +2,58 @@ package net.minecraft.entity;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.HuskEntity;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.StrayEntity;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.WitherSkeletonEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.animal.MuleEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
@@ -70,255 +80,261 @@ import net.minecraft.entity.vehicle.RideableMinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Entities {
+    public static final Identifier LIGHTNING_BOLT_ID = new Identifier("lightning_bolt");
+    private static final Identifier PLAYER_ID = new Identifier("player");
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<String, Class<? extends Entity>> KEY_TO_TYPE = Maps.newHashMap();
-    private static final Map<Class<? extends Entity>, String> TYPE_TO_KEY = Maps.newHashMap();
-    private static final Map<Integer, Class<? extends Entity>> ID_TO_TYPE = Maps.newHashMap();
-    private static final Map<Class<? extends Entity>, Integer> TYPE_TO_ID = Maps.newHashMap();
-    private static final Map<String, Integer> KEY_TO_ID = Maps.newHashMap();
-    public static final Map<String, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
+    public static final IdRegistry<Identifier, Class<? extends Entity>> REGISTRY = new IdRegistry<>();
+    public static final Map<Identifier, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
+    public static final Set<Identifier> IDS = Sets.newHashSet();
+    private static final List<String> NAMES = Lists.newArrayList();
 
-    private static void register(Class<? extends Entity> class_, String string, int i) {
-        if (KEY_TO_TYPE.containsKey(string)) {
-            throw new IllegalArgumentException("ID is already registered: " + string);
-        }
-
-        if (ID_TO_TYPE.containsKey(i)) {
-            throw new IllegalArgumentException("ID is already registered: " + i);
-        }
-
-        if (i == 0) {
-            throw new IllegalArgumentException("Cannot register to reserved id: " + i);
-        }
-
-        if (class_ == null) {
-            throw new IllegalArgumentException("Cannot register null clazz for id: " + i);
-        }
-
-        KEY_TO_TYPE.put(string, class_);
-        TYPE_TO_KEY.put(class_, string);
-        ID_TO_TYPE.put(i, class_);
-        TYPE_TO_ID.put(class_, i);
-        KEY_TO_ID.put(string, i);
-    }
-
-    private static void registerWithSpawnEgg(Class<? extends Entity> class_, String string, int i, int j, int k) {
-        register(class_, string, i);
-        SPAWN_EGG_DATA.put(string, new Entities.SpawnEggData(string, j, k));
+    @Nullable
+    public static Identifier getKey(Entity entity) {
+        return getId((Class<? extends Entity>)entity.getClass());
     }
 
     @Nullable
-    public static Entity createSilently(String string, World world) {
-        Entity entity = null;
+    public static Identifier getId(Class<? extends Entity> class_) {
+        return REGISTRY.getKey(class_);
+    }
 
-        try {
-            Class<? extends Entity> class_ = KEY_TO_TYPE.get(string);
-            if (class_ != null) {
-                entity = class_.getConstructor(World.class).newInstance(world);
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
+    @Nullable
+    public static String getName(Entity entity) {
+        int i = REGISTRY.getId((Class<? extends Entity>)entity.getClass());
+        return i == -1 ? null : NAMES.get(i);
+    }
+
+    @Nullable
+    public static String getName(@Nullable Identifier identifier) {
+        int i = REGISTRY.getId(REGISTRY.get(identifier));
+        return i == -1 ? null : NAMES.get(i);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static Class<? extends Entity> getType(int i) {
+        return REGISTRY.get(i);
+    }
+
+    @Nullable
+    public static Entity createSilently(@Nullable Class<? extends Entity> class_, World world) {
+        if (class_ == null) {
+            return null;
         }
 
-        return entity;
+        try {
+            return class_.getConstructor(World.class).newInstance(world);
+        } catch (Exception exception) {
+            exception.printStackTrace();
+            return null;
+        }
+    }
+
+    @Nullable
+    public static Entity create(Identifier identifier, World world) {
+        return createSilently(REGISTRY.get(identifier), world);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static Entity create(int i, World world) {
+        return createSilently(getType(i), world);
     }
 
     @Nullable
     public static Entity create(NbtCompound nbtCompound, World world) {
-        Entity entity = null;
-
-        try {
-            Class<? extends Entity> class_ = KEY_TO_TYPE.get(nbtCompound.getString("id"));
-            if (class_ != null) {
-                entity = class_.getConstructor(World.class).newInstance(world);
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
-        }
-
-        if (entity != null) {
-            entity.readNbt(nbtCompound);
-        } else {
-            LOGGER.warn("Skipping Entity with id {}", new Object[]{nbtCompound.getString("id")});
-        }
-
-        return entity;
-    }
-
-    @Nullable
-    public static Entity create(int i, World world) {
-        Entity entity = null;
-
-        try {
-            Class<? extends Entity> class_ = getType(i);
-            if (class_ != null) {
-                entity = class_.getConstructor(World.class).newInstance(world);
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
-        }
-
+        Identifier identifier = new Identifier(nbtCompound.getString("id"));
+        Entity entity = create(identifier, world);
         if (entity == null) {
-            LOGGER.warn("Skipping Entity with id {}", new Object[]{i});
+            LOGGER.warn("Skipping Entity with id {}", new Object[]{identifier});
+        } else {
+            entity.readNbt(nbtCompound);
         }
 
         return entity;
     }
 
-    @Nullable
-    public static Entity create(String string, World world) {
-        return create(getId(string), world);
+    public static Set<Identifier> getKeys() {
+        return IDS;
     }
 
-    public static int getId(Entity entity) {
-        Integer integer = TYPE_TO_ID.get(entity.getClass());
-        return integer == null ? 0 : integer;
+    public static boolean is(Entity entity, Identifier identifier) {
+        Identifier identifier2 = getId((Class<? extends Entity>)entity.getClass());
+        if (identifier2 != null) {
+            return identifier2.equals(identifier);
+        } else if (entity instanceof PlayerEntity) {
+            return PLAYER_ID.equals(identifier);
+        } else {
+            return entity instanceof LightningBoltEntity ? LIGHTNING_BOLT_ID.equals(identifier) : false;
+        }
     }
 
-    @Nullable
-    public static Class<? extends Entity> getType(int i) {
-        return ID_TO_TYPE.get(i);
-    }
-
-    public static String getKey(Entity entity) {
-        return getId((Class<? extends Entity>)entity.getClass());
-    }
-
-    public static String getId(Class<? extends Entity> class_) {
-        return TYPE_TO_KEY.get(class_);
-    }
-
-    public static int getId(String string) {
-        Integer integer = KEY_TO_ID.get(string);
-        return integer == null ? 90 : integer;
+    public static boolean exists(Identifier identifier) {
+        return PLAYER_ID.equals(identifier) || getKeys().contains(identifier);
     }
 
     public static void init() {
+        register(1, "item", ItemEntity.class, "Item");
+        register(2, "xp_orb", ExperienceOrbEntity.class, "XPOrb");
+        register(3, "area_effect_cloud", AreaEffectCloudEntity.class, "AreaEffectCloud");
+        register(4, "elder_guardian", ElderGuardianEntity.class, "ElderGuardian");
+        register(5, "wither_skeleton", WitherSkeletonEntity.class, "WitherSkeleton");
+        register(6, "stray", StrayEntity.class, "Stray");
+        register(7, "egg", EggEntity.class, "ThrownEgg");
+        register(8, "leash_knot", LeadKnotEntity.class, "LeashKnot");
+        register(9, "painting", PaintingEntity.class, "Painting");
+        register(10, "arrow", ArrowEntity.class, "Arrow");
+        register(11, "snowball", SnowballEntity.class, "Snowball");
+        register(12, "fireball", FireballEntity.class, "Fireball");
+        register(13, "small_fireball", SmallFireballEntity.class, "SmallFireball");
+        register(14, "ender_pearl", EnderPearlEntity.class, "ThrownEnderpearl");
+        register(15, "eye_of_ender_signal", EnderEyeEntity.class, "EyeOfEnderSignal");
+        register(16, "potion", PotionEntity.class, "ThrownPotion");
+        register(17, "xp_bottle", ExperienceBottleEntity.class, "ThrownExpBottle");
+        register(18, "item_frame", ItemFrameEntity.class, "ItemFrame");
+        register(19, "wither_skull", WitherSkullEntity.class, "WitherSkull");
+        register(20, "tnt", PrimedTntEntity.class, "PrimedTnt");
+        register(21, "falling_block", FallingBlockEntity.class, "FallingSand");
+        register(22, "fireworks_rocket", FireworksEntity.class, "FireworksRocketEntity");
+        register(23, "husk", HuskEntity.class, "Husk");
+        register(24, "spectral_arrow", SpectralArrowEntity.class, "SpectralArrow");
+        register(25, "shulker_bullet", ShulkerBulletEntity.class, "ShulkerBullet");
+        register(26, "dragon_fireball", DragonFireballEntity.class, "DragonFireball");
+        register(27, "zombie_villager", ZombieVillagerEntity.class, "ZombieVillager");
+        register(28, "skeleton_horse", SkeletonHorseEntity.class, "SkeletonHorse");
+        register(29, "zombie_horse", ZombieHorseEntity.class, "ZombieHorse");
+        register(30, "armor_stand", ArmorStandEntity.class, "ArmorStand");
+        register(31, "donkey", DonkeyEntity.class, "Donkey");
+        register(32, "mule", MuleEntity.class, "Mule");
+        register(40, "commandblock_minecart", CommandBlockMinecartEntity.class, MinecartEntity.Type.COMMAND_BLOCK.getName());
+        register(41, "boat", BoatEntity.class, "Boat");
+        register(42, "minecart", RideableMinecartEntity.class, MinecartEntity.Type.RIDEABLE.getName());
+        register(43, "chest_minecart", ChestMinecartEntity.class, MinecartEntity.Type.CHEST.getName());
+        register(44, "furnace_minecart", FurnaceMinecartEntity.class, MinecartEntity.Type.FURNACE.getName());
+        register(45, "tnt_minecart", TntMinecartEntity.class, MinecartEntity.Type.TNT.getName());
+        register(46, "hopper_minecart", HopperMinecartEntity.class, MinecartEntity.Type.HOPPER.getName());
+        register(47, "spawner_minecart", SpawnerMinecartEntity.class, MinecartEntity.Type.SPAWNER.getName());
+        register(50, "creeper", CreeperEntity.class, "Creeper");
+        register(51, "skeleton", SkeletonEntity.class, "Skeleton");
+        register(52, "spider", SpiderEntity.class, "Spider");
+        register(53, "giant", GiantEntity.class, "Giant");
+        register(54, "zombie", ZombieEntity.class, "Zombie");
+        register(55, "slime", SlimeEntity.class, "Slime");
+        register(56, "ghast", GhastEntity.class, "Ghast");
+        register(57, "zombie_pigman", ZombiePigmanEntity.class, "PigZombie");
+        register(58, "enderman", EndermanEntity.class, "Enderman");
+        register(59, "cave_spider", CaveSpiderEntity.class, "CaveSpider");
+        register(60, "silverfish", SilverfishEntity.class, "Silverfish");
+        register(61, "blaze", BlazeEntity.class, "Blaze");
+        register(62, "magma_cube", MagmaCubeEntity.class, "LavaSlime");
+        register(63, "ender_dragon", EnderDragonEntity.class, "EnderDragon");
+        register(64, "wither", WitherEntity.class, "WitherBoss");
+        register(65, "bat", BatEntity.class, "Bat");
+        register(66, "witch", WitchEntity.class, "Witch");
+        register(67, "endermite", EndermiteEntity.class, "Endermite");
+        register(68, "guardian", GuardianEntity.class, "Guardian");
+        register(69, "shulker", ShulkerEntity.class, "Shulker");
+        register(90, "pig", PigEntity.class, "Pig");
+        register(91, "sheep", SheepEntity.class, "Sheep");
+        register(92, "cow", CowEntity.class, "Cow");
+        register(93, "chicken", ChickenEntity.class, "Chicken");
+        register(94, "squid", SquidEntity.class, "Squid");
+        register(95, "wolf", WolfEntity.class, "Wolf");
+        register(96, "mooshroom", MooshroomEntity.class, "MushroomCow");
+        register(97, "snowman", SnowGolemEntity.class, "SnowMan");
+        register(98, "ocelot", OcelotEntity.class, "Ozelot");
+        register(99, "villager_golem", IronGolemEntity.class, "VillagerGolem");
+        register(100, "horse", HorseEntity.class, "Horse");
+        register(101, "rabbit", RabbitEntity.class, "Rabbit");
+        register(102, "polar_bear", PolarBearEntity.class, "PolarBear");
+        register(120, "villager", VillagerEntity.class, "Villager");
+        register(200, "ender_crystal", EnderCrystalEntity.class, "EnderCrystal");
+        registerWithSpawnEgg("bat", 4996656, 986895);
+        registerWithSpawnEgg("blaze", 16167425, 16775294);
+        registerWithSpawnEgg("cave_spider", 803406, 11013646);
+        registerWithSpawnEgg("chicken", 10592673, 16711680);
+        registerWithSpawnEgg("cow", 4470310, 10592673);
+        registerWithSpawnEgg("creeper", 894731, 0);
+        registerWithSpawnEgg("donkey", 5457209, 8811878);
+        registerWithSpawnEgg("elder_guardian", 13552826, 7632531);
+        registerWithSpawnEgg("enderman", 1447446, 0);
+        registerWithSpawnEgg("endermite", 1447446, 7237230);
+        registerWithSpawnEgg("ghast", 16382457, 12369084);
+        registerWithSpawnEgg("guardian", 5931634, 15826224);
+        registerWithSpawnEgg("horse", 12623485, 15656192);
+        registerWithSpawnEgg("husk", 7958625, 15125652);
+        registerWithSpawnEgg("magma_cube", 3407872, 16579584);
+        registerWithSpawnEgg("mule", 1769984, 5321501);
+        registerWithSpawnEgg("mooshroom", 10489616, 12040119);
+        registerWithSpawnEgg("ocelot", 15720061, 5653556);
+        registerWithSpawnEgg("pig", 15771042, 14377823);
+        registerWithSpawnEgg("zombie_pigman", 15373203, 5009705);
+        registerWithSpawnEgg("polar_bear", 15921906, 9803152);
+        registerWithSpawnEgg("rabbit", 10051392, 7555121);
+        registerWithSpawnEgg("sheep", 15198183, 16758197);
+        registerWithSpawnEgg("shulker", 9725844, 5060690);
+        registerWithSpawnEgg("silverfish", 7237230, 3158064);
+        registerWithSpawnEgg("skeleton", 12698049, 4802889);
+        registerWithSpawnEgg("skeleton_horse", 6842447, 15066584);
+        registerWithSpawnEgg("slime", 5349438, 8306542);
+        registerWithSpawnEgg("spider", 3419431, 11013646);
+        registerWithSpawnEgg("squid", 2243405, 7375001);
+        registerWithSpawnEgg("stray", 6387319, 14543594);
+        registerWithSpawnEgg("villager", 5651507, 12422002);
+        registerWithSpawnEgg("witch", 3407872, 5349438);
+        registerWithSpawnEgg("wither_skeleton", 1315860, 4672845);
+        registerWithSpawnEgg("wolf", 14144467, 13545366);
+        registerWithSpawnEgg("zombie", 44975, 7969893);
+        registerWithSpawnEgg("zombie_horse", 3232308, 9945732);
+        registerWithSpawnEgg("zombie_villager", 5651507, 7969893);
+        IDS.add(LIGHTNING_BOLT_ID);
     }
 
-    public static List<String> getKeys() {
-        Set<String> set = KEY_TO_TYPE.keySet();
-        List<String> list = Lists.newArrayList();
-
-        for (String string : set) {
-            Class<? extends Entity> class_ = KEY_TO_TYPE.get(string);
-            if ((class_.getModifiers() & 1024) != 1024) {
-                list.add(string);
-            }
+    private static void register(int i, String string, Class<? extends Entity> class_, String string2) {
+        try {
+            class_.getConstructor(World.class);
+        } catch (NoSuchMethodException noSuchMethodException) {
+            throw new RuntimeException("Invalid class " + class_ + " no constructor taking " + World.class.getName());
         }
 
-        list.add("LightningBolt");
-        return list;
-    }
-
-    public static boolean is(Entity entity, String string) {
-        String string2 = getKey(entity);
-        if (string2 == null) {
-            if (entity instanceof PlayerEntity) {
-                string2 = "Player";
-            } else {
-                if (!(entity instanceof LightningBoltEntity)) {
-                    return false;
-                }
-
-                string2 = "LightningBolt";
-            }
+        if ((class_.getModifiers() & 1024) == 1024) {
+            throw new RuntimeException("Invalid abstract class " + class_);
         }
 
-        return string.equals(string2);
+        Identifier identifier = new Identifier(string);
+        REGISTRY.register(i, identifier, class_);
+        IDS.add(identifier);
+
+        while (NAMES.size() <= i) {
+            NAMES.add(null);
+        }
+
+        NAMES.set(i, string2);
     }
 
-    public static boolean isKey(String string) {
-        return "Player".equals(string) || getKeys().contains(string);
-    }
-
-    static {
-        register(ItemEntity.class, "Item", 1);
-        register(ExperienceOrbEntity.class, "XPOrb", 2);
-        register(AreaEffectCloudEntity.class, "AreaEffectCloud", 3);
-        register(EggEntity.class, "ThrownEgg", 7);
-        register(LeadKnotEntity.class, "LeashKnot", 8);
-        register(PaintingEntity.class, "Painting", 9);
-        register(ArrowEntity.class, "Arrow", 10);
-        register(SnowballEntity.class, "Snowball", 11);
-        register(FireballEntity.class, "Fireball", 12);
-        register(SmallFireballEntity.class, "SmallFireball", 13);
-        register(EnderPearlEntity.class, "ThrownEnderpearl", 14);
-        register(EnderEyeEntity.class, "EyeOfEnderSignal", 15);
-        register(PotionEntity.class, "ThrownPotion", 16);
-        register(ExperienceBottleEntity.class, "ThrownExpBottle", 17);
-        register(ItemFrameEntity.class, "ItemFrame", 18);
-        register(WitherSkullEntity.class, "WitherSkull", 19);
-        register(PrimedTntEntity.class, "PrimedTnt", 20);
-        register(FallingBlockEntity.class, "FallingSand", 21);
-        register(FireworksEntity.class, "FireworksRocketEntity", 22);
-        register(SpectralArrowEntity.class, "SpectralArrow", 24);
-        register(ShulkerBulletEntity.class, "ShulkerBullet", 25);
-        register(DragonFireballEntity.class, "DragonFireball", 26);
-        register(ArmorStandEntity.class, "ArmorStand", 30);
-        register(BoatEntity.class, "Boat", 41);
-        register(RideableMinecartEntity.class, MinecartEntity.Type.RIDEABLE.getName(), 42);
-        register(ChestMinecartEntity.class, MinecartEntity.Type.CHEST.getName(), 43);
-        register(FurnaceMinecartEntity.class, MinecartEntity.Type.FURNACE.getName(), 44);
-        register(TntMinecartEntity.class, MinecartEntity.Type.TNT.getName(), 45);
-        register(HopperMinecartEntity.class, MinecartEntity.Type.HOPPER.getName(), 46);
-        register(SpawnerMinecartEntity.class, MinecartEntity.Type.SPAWNER.getName(), 47);
-        register(CommandBlockMinecartEntity.class, MinecartEntity.Type.COMMAND_BLOCK.getName(), 40);
-        register(MobEntity.class, "Mob", 48);
-        register(MonsterEntity.class, "Monster", 49);
-        registerWithSpawnEgg(CreeperEntity.class, "Creeper", 50, 894731, 0);
-        registerWithSpawnEgg(SkeletonEntity.class, "Skeleton", 51, 12698049, 4802889);
-        registerWithSpawnEgg(SpiderEntity.class, "Spider", 52, 3419431, 11013646);
-        register(GiantEntity.class, "Giant", 53);
-        registerWithSpawnEgg(ZombieEntity.class, "Zombie", 54, 44975, 7969893);
-        registerWithSpawnEgg(SlimeEntity.class, "Slime", 55, 5349438, 8306542);
-        registerWithSpawnEgg(GhastEntity.class, "Ghast", 56, 16382457, 12369084);
-        registerWithSpawnEgg(ZombiePigmanEntity.class, "PigZombie", 57, 15373203, 5009705);
-        registerWithSpawnEgg(EndermanEntity.class, "Enderman", 58, 1447446, 0);
-        registerWithSpawnEgg(CaveSpiderEntity.class, "CaveSpider", 59, 803406, 11013646);
-        registerWithSpawnEgg(SilverfishEntity.class, "Silverfish", 60, 7237230, 3158064);
-        registerWithSpawnEgg(BlazeEntity.class, "Blaze", 61, 16167425, 16775294);
-        registerWithSpawnEgg(MagmaCubeEntity.class, "LavaSlime", 62, 3407872, 16579584);
-        register(EnderDragonEntity.class, "EnderDragon", 63);
-        register(WitherEntity.class, "WitherBoss", 64);
-        registerWithSpawnEgg(BatEntity.class, "Bat", 65, 4996656, 986895);
-        registerWithSpawnEgg(WitchEntity.class, "Witch", 66, 3407872, 5349438);
-        registerWithSpawnEgg(EndermiteEntity.class, "Endermite", 67, 1447446, 7237230);
-        registerWithSpawnEgg(GuardianEntity.class, "Guardian", 68, 5931634, 15826224);
-        registerWithSpawnEgg(ShulkerEntity.class, "Shulker", 69, 9725844, 5060690);
-        registerWithSpawnEgg(PigEntity.class, "Pig", 90, 15771042, 14377823);
-        registerWithSpawnEgg(SheepEntity.class, "Sheep", 91, 15198183, 16758197);
-        registerWithSpawnEgg(CowEntity.class, "Cow", 92, 4470310, 10592673);
-        registerWithSpawnEgg(ChickenEntity.class, "Chicken", 93, 10592673, 16711680);
-        registerWithSpawnEgg(SquidEntity.class, "Squid", 94, 2243405, 7375001);
-        registerWithSpawnEgg(WolfEntity.class, "Wolf", 95, 14144467, 13545366);
-        registerWithSpawnEgg(MooshroomEntity.class, "MushroomCow", 96, 10489616, 12040119);
-        register(SnowGolemEntity.class, "SnowMan", 97);
-        registerWithSpawnEgg(OcelotEntity.class, "Ozelot", 98, 15720061, 5653556);
-        register(IronGolemEntity.class, "VillagerGolem", 99);
-        registerWithSpawnEgg(HorseBaseEntity.class, "EntityHorse", 100, 12623485, 15656192);
-        registerWithSpawnEgg(RabbitEntity.class, "Rabbit", 101, 10051392, 7555121);
-        registerWithSpawnEgg(PolarBearEntity.class, "PolarBear", 102, 15921906, 9803152);
-        registerWithSpawnEgg(VillagerEntity.class, "Villager", 120, 5651507, 12422002);
-        register(EnderCrystalEntity.class, "EnderCrystal", 200);
+    protected static Entities.SpawnEggData registerWithSpawnEgg(String string, int i, int j) {
+        Identifier identifier = new Identifier(string);
+        return SPAWN_EGG_DATA.put(identifier, new Entities.SpawnEggData(identifier, i, j));
     }
 
     public static class SpawnEggData {
-        public final String id;
+        public final Identifier id;
         public final int baseColor;
         public final int spotsColor;
         public final Stat killEntityStat;
         public final Stat entityKilledByStat;
 
-        public SpawnEggData(String string, int i, int j) {
-            this.id = string;
+        public SpawnEggData(Identifier identifier, int i, int j) {
+            this.id = identifier;
             this.baseColor = i;
             this.spotsColor = j;
             this.killEntityStat = Stats.createEntityKillStat(this);

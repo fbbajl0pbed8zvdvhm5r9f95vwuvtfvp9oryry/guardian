@@ -1,6 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -76,10 +75,9 @@ public class BrewingStandMenu extends InventoryMenu {
         return this.inventory.isValid(playerEntity);
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
@@ -87,43 +85,43 @@ public class BrewingStandMenu extends InventoryMenu {
             if ((i < 0 || i > 2) && i != 3 && i != 4) {
                 if (!this.ingredientSlot.hasItem() && this.ingredientSlot.isItemAllowed(itemStack2)) {
                     if (!this.moveItem(itemStack2, 3, 4, false)) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 } else if (BrewingStandMenu.PotionSlot.matches(itemStack)) {
                     if (!this.moveItem(itemStack2, 0, 3, false)) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 } else if (BrewingStandMenu.FuelSlot.isFuel(itemStack)) {
                     if (!this.moveItem(itemStack2, 4, 5, false)) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 } else if (i >= 5 && i < 32) {
                     if (!this.moveItem(itemStack2, 32, 41, false)) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 } else if (i >= 32 && i < 41) {
                     if (!this.moveItem(itemStack2, 5, 32, false)) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 } else if (!this.moveItem(itemStack2, 5, 41, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else {
                 if (!this.moveItem(itemStack2, 5, 41, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }
 
-            if (itemStack2.size == itemStack.size) {
-                return null;
+            if (itemStack2.getSize() == itemStack.getSize()) {
+                return ItemStack.EMPTY;
             }
 
             inventorySlot.onItemRemoved(playerEntity, itemStack2);
@@ -138,12 +136,12 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+        public boolean isItemAllowed(ItemStack itemStack) {
             return isFuel(itemStack);
         }
 
-        public static boolean isFuel(@Nullable ItemStack itemStack) {
-            return itemStack != null && itemStack.getItem() == Items.BLAZE_POWDER;
+        public static boolean isFuel(ItemStack itemStack) {
+            return itemStack.getItem() == Items.BLAZE_POWDER;
         }
 
         @Override
@@ -158,8 +156,8 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
-            return itemStack != null && BrewingRecipes.isIngredient(itemStack);
+        public boolean isItemAllowed(ItemStack itemStack) {
+            return BrewingRecipes.isIngredient(itemStack);
         }
 
         @Override
@@ -177,7 +175,7 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+        public boolean isItemAllowed(ItemStack itemStack) {
             return matches(itemStack);
         }
 
@@ -187,19 +185,16 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         @Override
-        public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+        public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
             if (PotionUtils.getPotion(itemStack) != Potions.WATER) {
                 this.player.incrementStat(Achievements.BREW_POTION);
             }
 
             super.onItemRemoved(playerEntity, itemStack);
+            return itemStack;
         }
 
-        public static boolean matches(@Nullable ItemStack itemStack) {
-            if (itemStack == null) {
-                return false;
-            }
-
+        public static boolean matches(ItemStack itemStack) {
             Item item = itemStack.getItem();
             return item == Items.POTION || item == Items.GLASS_BOTTLE || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION;
         }

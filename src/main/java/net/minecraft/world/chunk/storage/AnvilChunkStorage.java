@@ -65,6 +65,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         return this.loadChunk(world, i, j, nbtCompound);
     }
 
+    @Nullable
     protected WorldChunk loadChunk(World world, int i, int j, NbtCompound nbtCompound) {
         if (!nbtCompound.contains("Level", 10)) {
             LOGGER.error("Chunk file at {},{} is missing level data, skipping", i, j);
@@ -98,7 +99,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 512);
+            nbtCompound.putInt("DataVersion", 800);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {

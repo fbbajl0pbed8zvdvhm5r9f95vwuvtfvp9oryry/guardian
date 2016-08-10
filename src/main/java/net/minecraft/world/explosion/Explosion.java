@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -223,6 +224,7 @@ public class Explosion {
         return this.damagedPlayers;
     }
 
+    @Nullable
     public LivingEntity getSource() {
         if (this.source == null) {
             return null;

@@ -1,6 +1,5 @@
 package net.minecraft.inventory.slot;
 
-import javax.annotation.Nullable;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -20,23 +19,24 @@ public class FurnaceResultSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+    public boolean isItemAllowed(ItemStack itemStack) {
         return false;
     }
 
     @Override
     public ItemStack removeItem(int i) {
         if (this.hasItem()) {
-            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().size);
+            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().getSize());
         }
 
         return super.removeItem(i);
     }
 
     @Override
-    public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+    public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.checkAchievements(itemStack);
         super.onItemRemoved(playerEntity, itemStack);
+        return itemStack;
     }
 
     @Override

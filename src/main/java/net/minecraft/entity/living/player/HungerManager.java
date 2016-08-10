@@ -44,8 +44,8 @@ public class HungerManager {
         if (bl && this.saturationLevel > 0.0F && playerEntity.needsHealing() && this.foodLevel >= 20) {
             this.starvationTimer++;
             if (this.starvationTimer >= 10) {
-                float f = Math.min(this.saturationLevel, 4.0F);
-                playerEntity.heal(f / 4.0F);
+                float f = Math.min(this.saturationLevel, 6.0F);
+                playerEntity.heal(f / 6.0F);
                 this.addExhaustion(f);
                 this.starvationTimer = 0;
             }
@@ -53,7 +53,7 @@ public class HungerManager {
             this.starvationTimer++;
             if (this.starvationTimer >= 80) {
                 playerEntity.heal(1.0F);
-                this.addExhaustion(4.0F);
+                this.addExhaustion(6.0F);
                 this.starvationTimer = 0;
             }
         } else if (this.foodLevel <= 0) {

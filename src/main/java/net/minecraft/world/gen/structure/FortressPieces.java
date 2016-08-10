@@ -9,6 +9,8 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -154,7 +156,7 @@ public class FortressPieces {
                     world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
                     BlockEntity blockEntity = world.getBlockEntity(blockPos);
                     if (blockEntity instanceof MobSpawnerBlockEntity) {
-                        ((MobSpawnerBlockEntity)blockEntity).getSpawner().setType("Blaze");
+                        ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(Entities.getId(BlazeEntity.class));
                     }
                 }
             }
@@ -652,6 +654,7 @@ public class FortressPieces {
             }
         }
 
+        @Nullable
         protected StructurePiece generatePieceForward(FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -678,6 +681,7 @@ public class FortressPieces {
             return null;
         }
 
+        @Nullable
         protected StructurePiece generatePieceLeft(FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -736,6 +740,7 @@ public class FortressPieces {
             return null;
         }
 
+        @Nullable
         protected StructurePiece generatePieceRight(FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
             Direction direction = this.getFacing();
             if (direction != null) {

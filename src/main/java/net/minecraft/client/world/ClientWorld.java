@@ -283,7 +283,7 @@ public class ClientWorld extends World {
         Random random = new Random();
         ItemStack itemStack = this.minecraft.player.getItemInMainHand();
         boolean bl = this.minecraft.interactionManager.getGameMode() == GameMode.CREATIVE
-            && itemStack != null
+            && !itemStack.isEmpty()
             && Block.byItem(itemStack.getItem()) == Blocks.BARRIER;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 

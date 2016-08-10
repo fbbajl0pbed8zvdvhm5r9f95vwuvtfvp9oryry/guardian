@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -18,6 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -137,10 +137,9 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (world.isClient
-            || itemStack == null
             || itemStack.getItem() != Items.SHEARS
             || blockState.get(HALF) != DoublePlantBlock.Half.LOWER
             || !this.onMinedByPlayer(world, blockPos, blockState, playerEntity)) {
@@ -161,7 +160,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                         world.breakBlock(blockPos.down(), true);
                     } else if (world.isClient) {
                         world.removeBlock(blockPos.down());
-                    } else if (playerEntity.getItemInMainHand() != null && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
+                    } else if (!playerEntity.getItemInMainHand().isEmpty() && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
                         this.onMinedByPlayer(world, blockPos, blockState2, playerEntity);
                         world.removeBlock(blockPos.down());
                     } else {
@@ -190,9 +189,9 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DoublePlantBlock.Variant variant : DoublePlantBlock.Variant.values()) {
-            list.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(item, 1, variant.getId()));
         }
     }
 

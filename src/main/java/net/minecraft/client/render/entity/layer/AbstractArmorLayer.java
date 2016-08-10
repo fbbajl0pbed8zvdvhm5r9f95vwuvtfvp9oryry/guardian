@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity.layer;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
@@ -46,8 +45,8 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
     }
 
     private void renderArmor(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l, EquipmentSlot equipmentSlot) {
-        ItemStack itemStack = this.getArmor(livingEntity, equipmentSlot);
-        if (itemStack != null && itemStack.getItem() instanceof ArmorItem) {
+        ItemStack itemStack = livingEntity.getEquipment(equipmentSlot);
+        if (itemStack.getItem() instanceof ArmorItem) {
             ArmorItem armorItem = (ArmorItem)itemStack.getItem();
             if (armorItem.getSlot() == equipmentSlot) {
                 T model = this.getModel(equipmentSlot);
@@ -78,11 +77,6 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                 }
             }
         }
-    }
-
-    @Nullable
-    public ItemStack getArmor(LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        return livingEntity.getEquipment(equipmentSlot);
     }
 
     public T getModel(EquipmentSlot equipmentSlot) {

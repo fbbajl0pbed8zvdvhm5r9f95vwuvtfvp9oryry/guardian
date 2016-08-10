@@ -85,17 +85,17 @@ public class DataSerializers {
             return new DataAttribute<>(i, this);
         }
     };
-    public static final DataSerializer<Optional<ItemStack>> ITEM_STACK = new DataSerializer<Optional<ItemStack>>() {
-        public void write(PacketByteBuf packetByteBuf, Optional<ItemStack> optional) {
-            packetByteBuf.writeItem(optional.orNull());
+    public static final DataSerializer<ItemStack> ITEM_STACK = new DataSerializer<ItemStack>() {
+        public void write(PacketByteBuf packetByteBuf, ItemStack itemStack) {
+            packetByteBuf.writeItem(itemStack);
         }
 
-        public Optional<ItemStack> read(PacketByteBuf packetByteBuf) {
-            return Optional.fromNullable(packetByteBuf.readItem());
+        public ItemStack read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readItem();
         }
 
         @Override
-        public DataAttribute<Optional<ItemStack>> createAttribute(int i) {
+        public DataAttribute<ItemStack> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
     };

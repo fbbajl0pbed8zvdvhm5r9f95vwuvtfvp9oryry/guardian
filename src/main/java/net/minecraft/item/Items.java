@@ -4,6 +4,7 @@ import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
 
 public class Items {
+    public static final Item AIR;
     public static final Item IRON_SHOVEL;
     public static final Item IRON_PICKAXE;
     public static final Item IRON_AXE;
@@ -224,6 +225,7 @@ public class Items {
             throw new RuntimeException("Accessed Items before Bootstrap!");
         }
 
+        AIR = getOrThrow("air");
         IRON_SHOVEL = getOrThrow("iron_shovel");
         IRON_PICKAXE = getOrThrow("iron_pickaxe");
         IRON_AXE = getOrThrow("iron_axe");

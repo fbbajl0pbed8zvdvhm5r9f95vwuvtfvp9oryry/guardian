@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -22,7 +23,7 @@ public class ChorusFlowerBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 5);
 
     protected ChorusFlowerBlock() {
-        super(Material.PLANT);
+        super(Material.PLANT, MapColor.PURPLE);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setTicksRandomly(true);
@@ -178,7 +179,7 @@ public class ChorusFlowerBlock extends Block {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         dropItem(world, blockPos, new ItemStack(Item.byBlock(this)));
@@ -186,7 +187,7 @@ public class ChorusFlowerBlock extends Block {
 
     @Override
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Environment(EnvType.CLIENT)

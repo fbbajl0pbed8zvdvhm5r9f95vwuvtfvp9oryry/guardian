@@ -74,7 +74,7 @@ public class GameGui extends GuiElement {
     private boolean overlayMessageTinted;
     public float vignetteBrightness = 1.0F;
     private int mainHandMessageTimer;
-    private ItemStack itemInMainHand;
+    private ItemStack itemInMainHand = ItemStack.EMPTY;
     private final DebugOverlay debugOverlay;
     private final SubtitleOverlay subtitleOverlay;
     private final SpectatorGui spectatorGui;
@@ -129,7 +129,7 @@ public class GameGui extends GuiElement {
         }
 
         ItemStack itemStack = this.minecraft.player.inventory.getArmor(3);
-        if (this.minecraft.options.perspective == 0 && itemStack != null && itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
+        if (this.minecraft.options.perspective == 0 && itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
             this.renderPumpkinOverlay(window);
         }
 
@@ -432,7 +432,7 @@ public class GameGui extends GuiElement {
             this.drawOffset = -90.0F;
             this.drawTexture(i - 91, window.getHeight() - 22, 0, 0, 182, 22);
             this.drawTexture(i - 91 - 1 + playerEntity.inventory.selectedSlot * 20, window.getHeight() - 22 - 1, 0, 22, 24, 22);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 if (arm == Arm.LEFT) {
                     this.drawTexture(i - 91 - 29, window.getHeight() - 23, 24, 22, 29, 24);
                 } else {
@@ -454,10 +454,10 @@ public class GameGui extends GuiElement {
             for (int l = 0; l < 9; l++) {
                 int m = i - 90 + l * 20 + 2;
                 int n = window.getHeight() - 16 - 3;
-                this.renderItemSlot(m, n, f, playerEntity, playerEntity.inventory.items[l]);
+                this.renderItemSlot(m, n, f, playerEntity, playerEntity.inventory.items.get(l));
             }
 
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 int o = window.getHeight() - 16 - 3;
                 if (arm == Arm.LEFT) {
                     this.renderItemSlot(i - 91 - 26, o, f, playerEntity, itemStack);
@@ -535,7 +535,7 @@ public class GameGui extends GuiElement {
 
     public void renderMainHandMessage(Window window) {
         this.minecraft.profiler.push("selectedItemName");
-        if (this.mainHandMessageTimer > 0 && this.itemInMainHand != null) {
+        if (this.mainHandMessageTimer > 0 && !this.itemInMainHand.isEmpty()) {
             String string = this.itemInMainHand.getHoverName();
             if (this.itemInMainHand.hasCustomHoverName()) {
                 string = Formatting.ITALIC + string;
@@ -755,7 +755,7 @@ public class GameGui extends GuiElement {
             }
 
             Entity entity = playerEntity.getMount();
-            if (entity == null) {
+            if (entity == null || !(entity instanceof LivingEntity)) {
                 this.minecraft.profiler.swap("food");
 
                 for (int fb = 0; fb < 10; fb++) {
@@ -957,9 +957,9 @@ public class GameGui extends GuiElement {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderItemSlot(int i, int j, float f, PlayerEntity playerEntity, @Nullable ItemStack itemStack) {
-        if (itemStack != null) {
-            float g = itemStack.popAnimationTime - f;
+    private void renderItemSlot(int i, int j, float f, PlayerEntity playerEntity, ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
+            float g = itemStack.getPopAnimationTime() - f;
             if (g > 0.0F) {
                 GlStateManager.pushMatrix();
                 float h = 1.0F + g / 5.0F;
@@ -993,9 +993,9 @@ public class GameGui extends GuiElement {
         this.ticks++;
         if (this.minecraft.player != null) {
             ItemStack itemStack = this.minecraft.player.inventory.getSelectedItem();
-            if (itemStack == null) {
+            if (itemStack.isEmpty()) {
                 this.mainHandMessageTimer = 0;
-            } else if (this.itemInMainHand != null
+            } else if (!this.itemInMainHand.isEmpty()
                 && itemStack.getItem() == this.itemInMainHand.getItem()
                 && ItemStack.matchesNbt(itemStack, this.itemInMainHand)
                 && (itemStack.isDamageable() || itemStack.getMetadata() == this.itemInMainHand.getMetadata())) {

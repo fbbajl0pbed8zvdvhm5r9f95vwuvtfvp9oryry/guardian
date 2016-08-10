@@ -21,7 +21,7 @@ public class SaddleItem extends Item {
                 pigEntity.setSaddled(true);
                 pigEntity.world
                     .playSound(playerEntity, pigEntity.x, pigEntity.y, pigEntity.z, SoundEvents.ENTITY_PIG_SADDLE, SoundCategory.ANIMALS, 0.5F, 1.0F);
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             return true;

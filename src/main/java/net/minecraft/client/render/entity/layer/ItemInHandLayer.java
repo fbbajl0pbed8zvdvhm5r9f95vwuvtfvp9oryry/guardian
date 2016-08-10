@@ -24,7 +24,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
         boolean bl = livingEntity.getMainArm() == Arm.RIGHT;
         ItemStack itemStack = bl ? livingEntity.getItemInOffHand() : livingEntity.getItemInMainHand();
         ItemStack itemStack2 = bl ? livingEntity.getItemInMainHand() : livingEntity.getItemInOffHand();
-        if (itemStack != null || itemStack2 != null) {
+        if (!itemStack.isEmpty() || !itemStack2.isEmpty()) {
             GlStateManager.pushMatrix();
             if (this.parent.getModel().isBaby) {
                 float m = 0.5F;
@@ -40,7 +40,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
     }
 
     private void render(LivingEntity livingEntity, ItemStack itemStack, ModelTransformations.Type type, Arm arm) {
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             GlStateManager.pushMatrix();
             ((HumanoidModel)this.parent.getModel()).translateArm(0.0625F, arm);
             if (livingEntity.isSneaking()) {

@@ -107,7 +107,7 @@ public final class EntityFilter {
                 return false;
             } else {
                 LivingEntity livingEntity = (LivingEntity)entity;
-                if (livingEntity.getEquipment(MobEntity.getEquipmentSlot(this.item)) != null) {
+                if (!livingEntity.getEquipment(MobEntity.getEquipmentSlot(this.item)).isEmpty()) {
                     return false;
                 } else if (livingEntity instanceof MobEntity) {
                     return ((MobEntity)livingEntity).canPickupLoot();

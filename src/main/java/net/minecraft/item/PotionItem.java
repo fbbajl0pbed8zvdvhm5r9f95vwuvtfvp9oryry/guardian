@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
@@ -11,6 +10,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -22,12 +22,11 @@ public class PotionItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.BREWING);
     }
 
-    @Nullable
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         PlayerEntity playerEntity = livingEntity instanceof PlayerEntity ? (PlayerEntity)livingEntity : null;
         if (playerEntity == null || !playerEntity.abilities.creativeMode) {
-            itemStack.size--;
+            itemStack.decrease(1);
         }
 
         if (!world.isClient) {
@@ -41,7 +40,7 @@ public class PotionItem extends Item {
         }
 
         if (playerEntity == null || !playerEntity.abilities.creativeMode) {
-            if (itemStack.size <= 0) {
+            if (itemStack.isEmpty()) {
                 return new ItemStack(Items.GLASS_BOTTLE);
             }
 
@@ -64,9 +63,9 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         playerEntity.setHandInUse(interactionHand);
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, playerEntity.getItemInHand(interactionHand));
     }
 
     @Override
@@ -88,9 +87,9 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (Potion potion : Potion.REGISTRY) {
-            list.add(PotionUtils.setPotion(new ItemStack(item), potion));
+            defaultedList.add(PotionUtils.setPotion(new ItemStack(item), potion));
         }
     }
 }

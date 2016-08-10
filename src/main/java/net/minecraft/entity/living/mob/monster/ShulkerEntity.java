@@ -143,7 +143,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Shulker");
+        MobEntity.registerSchema(dataFixerUpper, ShulkerEntity.class);
     }
 
     @Override

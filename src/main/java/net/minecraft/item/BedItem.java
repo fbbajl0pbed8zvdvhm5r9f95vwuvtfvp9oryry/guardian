@@ -21,15 +21,7 @@ public class BedItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         if (world.isClient) {
             return InteractionResult.SUCCESS;
@@ -49,6 +41,7 @@ public class BedItem extends Item {
         int i = MathHelper.floor(playerEntity.yaw * 4.0F / 360.0F + 0.5) & 3;
         Direction direction2 = Direction.byIdHorizontal(i);
         BlockPos blockPos2 = blockPos.offset(direction2);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (playerEntity.canUseItemOn(blockPos, direction, itemStack) && playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
             boolean bl2 = world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
             boolean bl3 = bl || world.isAir(blockPos);
@@ -68,7 +61,7 @@ public class BedItem extends Item {
                 world.playSound(
                     null, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
                 );
-                itemStack.size--;
+                itemStack.decrease(1);
                 return InteractionResult.SUCCESS;
             } else {
                 return InteractionResult.FAIL;

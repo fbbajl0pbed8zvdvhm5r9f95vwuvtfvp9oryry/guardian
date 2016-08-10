@@ -68,10 +68,6 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Nullable
     @Environment(EnvType.CLIENT)
     public List<SyncedData.Entry<?>> getDataEntries() {
-        if (this.dataEntries == null) {
-            this.dataEntries = this.syncedData.getAll();
-        }
-
         return this.dataEntries;
     }
 

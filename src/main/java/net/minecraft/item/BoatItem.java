@@ -27,7 +27,8 @@ public class BoatItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         float f = 1.0F;
         float g = playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * 1.0F;
         float h = playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * 1.0F;
@@ -85,7 +86,7 @@ public class BoatItem extends Item {
         }
 
         if (!playerEntity.abilities.creativeMode) {
-            itemStack.size--;
+            itemStack.decrease(1);
         }
 
         playerEntity.incrementStat(Stats.itemUsed(this));

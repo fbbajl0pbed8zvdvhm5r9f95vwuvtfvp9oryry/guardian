@@ -1,7 +1,6 @@
 package net.minecraft.inventory.menu;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
@@ -54,7 +53,7 @@ public class AnvilMenu extends InventoryMenu {
         this.addSlot(
             new InventorySlot(this.resultInventory, 2, 134, 47) {
                 @Override
-                public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+                public boolean isItemAllowed(ItemStack itemStack) {
                     return false;
                 }
 
@@ -66,22 +65,22 @@ public class AnvilMenu extends InventoryMenu {
                 }
 
                 @Override
-                public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+                public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
                     if (!playerEntity.abilities.creativeMode) {
                         playerEntity.addXp(-AnvilMenu.this.repairCost);
                     }
 
-                    AnvilMenu.this.repairInventory.setItem(0, null);
+                    AnvilMenu.this.repairInventory.setItem(0, ItemStack.EMPTY);
                     if (AnvilMenu.this.minRepairItemCount > 0) {
                         ItemStack itemStack2 = AnvilMenu.this.repairInventory.getItem(1);
-                        if (itemStack2 != null && itemStack2.size > AnvilMenu.this.minRepairItemCount) {
-                            itemStack2.size = itemStack2.size - AnvilMenu.this.minRepairItemCount;
+                        if (!itemStack2.isEmpty() && itemStack2.getSize() > AnvilMenu.this.minRepairItemCount) {
+                            itemStack2.decrease(AnvilMenu.this.minRepairItemCount);
                             AnvilMenu.this.repairInventory.setItem(1, itemStack2);
                         } else {
-                            AnvilMenu.this.repairInventory.setItem(1, null);
+                            AnvilMenu.this.repairInventory.setItem(1, ItemStack.EMPTY);
                         }
                     } else {
-                        AnvilMenu.this.repairInventory.setItem(1, null);
+                        AnvilMenu.this.repairInventory.setItem(1, ItemStack.EMPTY);
                     }
 
                     AnvilMenu.this.repairCost = 0;
@@ -101,6 +100,8 @@ public class AnvilMenu extends InventoryMenu {
                     } else if (!world.isClient) {
                         world.doEvent(1030, blockPos, 0);
                     }
+
+                    return itemStack;
                 }
             }
         );
@@ -130,27 +131,27 @@ public class AnvilMenu extends InventoryMenu {
         int i = 0;
         int j = 0;
         int k = 0;
-        if (itemStack == null) {
-            this.resultInventory.setItem(0, null);
+        if (itemStack.isEmpty()) {
+            this.resultInventory.setItem(0, ItemStack.EMPTY);
             this.repairCost = 0;
         } else {
             ItemStack itemStack2 = itemStack.copy();
             ItemStack itemStack3 = this.repairInventory.getItem(1);
             Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack2);
-            j += itemStack.getRepairCost() + (itemStack3 == null ? 0 : itemStack3.getRepairCost());
+            j += itemStack.getRepairCost() + (itemStack3.isEmpty() ? 0 : itemStack3.getRepairCost());
             this.minRepairItemCount = 0;
-            if (itemStack3 != null) {
+            if (!itemStack3.isEmpty()) {
                 boolean bl = itemStack3.getItem() == Items.ENCHANTED_BOOK && !Items.ENCHANTED_BOOK.getStoredEnchantments(itemStack3).isEmpty();
                 if (itemStack2.isDamageable() && itemStack2.getItem().isRepairable(itemStack, itemStack3)) {
                     int l = Math.min(itemStack2.getDamage(), itemStack2.getMaxDamage() / 4);
                     if (l <= 0) {
-                        this.resultInventory.setItem(0, null);
+                        this.resultInventory.setItem(0, ItemStack.EMPTY);
                         this.repairCost = 0;
                         return;
                     }
 
                     int m;
-                    for (m = 0; l > 0 && m < itemStack3.size; m++) {
+                    for (m = 0; l > 0 && m < itemStack3.getSize(); m++) {
                         int n = itemStack2.getDamage() - l;
                         itemStack2.setDamage(n);
                         i++;
@@ -160,7 +161,7 @@ public class AnvilMenu extends InventoryMenu {
                     this.minRepairItemCount = m;
                 } else {
                     if (!bl && (itemStack2.getItem() != itemStack3.getItem() || !itemStack2.isDamageable())) {
-                        this.resultInventory.setItem(0, null);
+                        this.resultInventory.setItem(0, ItemStack.EMPTY);
                         this.repairCost = 0;
                         return;
                     }
@@ -246,7 +247,7 @@ public class AnvilMenu extends InventoryMenu {
 
             this.repairCost = j + i;
             if (i <= 0) {
-                itemStack2 = null;
+                itemStack2 = ItemStack.EMPTY;
             }
 
             if (k == i && k > 0 && this.repairCost >= 40) {
@@ -254,12 +255,12 @@ public class AnvilMenu extends InventoryMenu {
             }
 
             if (this.repairCost >= 40 && !this.player.abilities.creativeMode) {
-                itemStack2 = null;
+                itemStack2 = ItemStack.EMPTY;
             }
 
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 int w = itemStack2.getRepairCost();
-                if (itemStack3 != null && w < itemStack3.getRepairCost()) {
+                if (!itemStack3.isEmpty() && w < itemStack3.getRepairCost()) {
                     w = itemStack3.getRepairCost();
                 }
 
@@ -296,7 +297,7 @@ public class AnvilMenu extends InventoryMenu {
         if (!this.world.isClient) {
             for (int i = 0; i < this.repairInventory.getSize(); i++) {
                 ItemStack itemStack = this.repairInventory.removeItemQuietly(i);
-                if (itemStack != null) {
+                if (!itemStack.isEmpty()) {
                     playerEntity.dropItem(itemStack, false);
                 }
             }
@@ -310,36 +311,35 @@ public class AnvilMenu extends InventoryMenu {
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i == 2) {
                 if (!this.moveItem(itemStack2, 3, 39, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
             } else if (i != 0 && i != 1) {
                 if (i >= 3 && i < 39 && !this.moveItem(itemStack2, 0, 2, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (!this.moveItem(itemStack2, 3, 39, false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }
 
-            if (itemStack2.size == itemStack.size) {
-                return null;
+            if (itemStack2.getSize() == itemStack.getSize()) {
+                return ItemStack.EMPTY;
             }
 
             inventorySlot.onItemRemoved(playerEntity, itemStack2);

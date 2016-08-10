@@ -30,8 +30,9 @@ public class BucketItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         boolean bl = this.liquid == Blocks.AIR;
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         HitResult hitResult = this.getUseTarget(world, playerEntity, bl);
         if (hitResult == null) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
@@ -87,7 +88,8 @@ public class BucketItem extends Item {
             return itemStack;
         }
 
-        if (--itemStack.size <= 0) {
+        itemStack.decrease(1);
+        if (itemStack.isEmpty()) {
             return new ItemStack(item);
         }
 

@@ -9,6 +9,7 @@ import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
 import java.security.PublicKey;
+import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -34,11 +35,12 @@ import org.apache.logging.log4j.Logger;
 public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
+    @Nullable
     private final Screen screen;
     private final Connection connection;
     private GameProfile profile;
 
-    public ClientLoginNetworkHandler(Connection connection, Minecraft minecraft, Screen screen) {
+    public ClientLoginNetworkHandler(Connection connection, Minecraft minecraft, @Nullable Screen screen) {
         this.connection = connection;
         this.minecraft = minecraft;
         this.screen = screen;

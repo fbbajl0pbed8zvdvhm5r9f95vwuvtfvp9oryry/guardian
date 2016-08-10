@@ -59,6 +59,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     public void flush() {
     }
 
+    @Nullable
     @Override
     public WorldData getData(String string) {
         File file = new File(this.dir, string);

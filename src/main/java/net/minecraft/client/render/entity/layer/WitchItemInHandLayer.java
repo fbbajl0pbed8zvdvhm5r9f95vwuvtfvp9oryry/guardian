@@ -24,7 +24,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
 
     public void render(WitchEntity witchEntity, float f, float g, float h, float i, float j, float k, float l) {
         ItemStack itemStack = witchEntity.getItemInMainHand();
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             GlStateManager.color3f(1.0F, 1.0F, 1.0F);
             GlStateManager.pushMatrix();
             if (this.parent.getModel().isBaby) {

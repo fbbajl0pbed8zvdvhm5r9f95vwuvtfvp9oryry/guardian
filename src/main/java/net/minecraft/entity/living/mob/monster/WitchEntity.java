@@ -13,7 +13,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -54,14 +54,14 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Witch");
+        MobEntity.registerSchema(dataFixerUpper, WitchEntity.class);
     }
 
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
-        this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(3, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
@@ -111,8 +111,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 if (this.drinkTimeLeft-- <= 0) {
                     this.setAgressive(false);
                     ItemStack itemStack = this.getItemInMainHand();
-                    this.setEquipment(EquipmentSlot.MAIN_HAND, null);
-                    if (itemStack != null && itemStack.getItem() == Items.POTION) {
+                    this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
+                    if (itemStack.getItem() == Items.POTION) {
                         List<StatusEffectInstance> list = PotionUtils.getPotionEffects(itemStack);
                         if (list != null) {
                             for (StatusEffectInstance statusEffectInstance : list) {

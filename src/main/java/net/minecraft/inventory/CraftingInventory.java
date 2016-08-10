@@ -1,22 +1,21 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.DefaultedList;
 
 public class CraftingInventory implements Inventory {
-    private final ItemStack[] items;
+    private final DefaultedList<ItemStack> items;
     private final int size;
     private final int height;
     private final InventoryMenu menu;
 
     public CraftingInventory(InventoryMenu inventoryMenu, int i, int j) {
-        int k = i * j;
-        this.items = new ItemStack[k];
+        this.items = DefaultedList.of(i * j, ItemStack.EMPTY);
         this.menu = inventoryMenu;
         this.size = i;
         this.height = j;
@@ -24,18 +23,16 @@ public class CraftingInventory implements Inventory {
 
     @Override
     public int getSize() {
-        return this.items.length;
+        return this.items.size();
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return i >= this.getSize() ? null : this.items[i];
+        return i >= this.getSize() ? ItemStack.EMPTY : this.items.get(i);
     }
 
-    @Nullable
     public ItemStack getItem(int i, int j) {
-        return i >= 0 && i < this.size && j >= 0 && j <= this.height ? this.getItem(i + j * this.size) : null;
+        return i >= 0 && i < this.size && j >= 0 && j <= this.height ? this.getItem(i + j * this.size) : ItemStack.EMPTY;
     }
 
     @Override
@@ -53,17 +50,15 @@ public class CraftingInventory implements Inventory {
         return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         ItemStack itemStack = InventoryHelper.split(this.items, i, j);
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.menu.onContentsChanged(this);
         }
 
@@ -71,8 +66,8 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
-        this.items[i] = itemStack;
+    public void setItem(int i, ItemStack itemStack) {
+        this.items.set(i, itemStack);
         this.menu.onContentsChanged(this);
     }
 
@@ -119,9 +114,7 @@ public class CraftingInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.items.length; i++) {
-            this.items[i] = null;
-        }
+        this.items.clear();
     }
 
     public int getHeight() {

@@ -1,7 +1,11 @@
 package net.minecraft.world.biome;
 
+import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.living.mob.monster.HuskEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -20,6 +24,18 @@ public class DesertBiome extends Biome {
         this.decorator.cactusAttempts = 10;
         this.passiveEntries.clear();
         this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
+        Iterator<Biome.SpawnEntry> iterator = this.monsterEntries.iterator();
+
+        while (iterator.hasNext()) {
+            Biome.SpawnEntry spawnEntry = iterator.next();
+            if (spawnEntry.type == ZombieEntity.class || spawnEntry.type == ZombieVillagerEntity.class) {
+                iterator.remove();
+            }
+        }
+
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 25, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 5, 1, 1));
+        this.monsterEntries.add(new Biome.SpawnEntry(HuskEntity.class, 100, 4, 4));
     }
 
     @Override

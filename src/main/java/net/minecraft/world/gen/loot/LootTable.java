@@ -55,8 +55,8 @@ public class LootTable {
                 return;
             }
 
-            if (itemStack == null) {
-                inventory.setItem(list2.remove(list2.size() - 1), null);
+            if (itemStack.isEmpty()) {
+                inventory.setItem(list2.remove(list2.size() - 1), ItemStack.EMPTY);
             } else {
                 inventory.setItem(list2.remove(list2.size() - 1), itemStack);
             }
@@ -69,9 +69,9 @@ public class LootTable {
 
         while (iterator.hasNext()) {
             ItemStack itemStack = iterator.next();
-            if (itemStack.size <= 0) {
+            if (itemStack.isEmpty()) {
                 iterator.remove();
-            } else if (itemStack.size > 1) {
+            } else if (itemStack.getSize() > 1) {
                 list2.add(itemStack);
                 iterator.remove();
             }
@@ -81,17 +81,15 @@ public class LootTable {
 
         while (i > 0 && list2.size() > 0) {
             ItemStack itemStack2 = list2.remove(MathHelper.nextInt(random, 0, list2.size() - 1));
-            int j = MathHelper.nextInt(random, 1, itemStack2.size / 2);
-            itemStack2.size -= j;
-            ItemStack itemStack3 = itemStack2.copy();
-            itemStack3.size = j;
-            if (itemStack2.size > 1 && random.nextBoolean()) {
+            int j = MathHelper.nextInt(random, 1, itemStack2.getSize() / 2);
+            ItemStack itemStack3 = itemStack2.split(j);
+            if (itemStack2.getSize() > 1 && random.nextBoolean()) {
                 list2.add(itemStack2);
             } else {
                 list.add(itemStack2);
             }
 
-            if (itemStack3.size > 1 && random.nextBoolean()) {
+            if (itemStack3.getSize() > 1 && random.nextBoolean()) {
                 list2.add(itemStack3);
             } else {
                 list.add(itemStack3);
@@ -106,7 +104,7 @@ public class LootTable {
         List<Integer> list = Lists.newArrayList();
 
         for (int i = 0; i < inventory.getSize(); i++) {
-            if (inventory.getItem(i) == null) {
+            if (inventory.getItem(i).isEmpty()) {
                 list.add(i);
             }
         }

@@ -16,9 +16,9 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -43,6 +43,7 @@ import net.minecraft.world.village.Village;
 public class IronGolemEntity extends GolemEntity {
     protected static final DataAttribute<Byte> PLAYER_CREATED = SyncedData.registerSerializer(IronGolemEntity.class, DataSerializers.BYTE);
     private int mobTickCooldown;
+    @Nullable
     Village village;
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
@@ -59,7 +60,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(3, new WanderThroughVillageAtNightGoal(this, 0.6, true));
         this.goalSelector.addGoal(4, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(5, new IronGolemLookGoal(this));
-        this.goalSelector.addGoal(6, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
@@ -157,7 +158,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "VillagerGolem");
+        MobEntity.registerSchema(dataFixerUpper, IronGolemEntity.class);
     }
 
     @Override

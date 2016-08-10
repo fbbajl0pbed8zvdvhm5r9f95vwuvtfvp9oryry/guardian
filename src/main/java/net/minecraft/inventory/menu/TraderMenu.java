@@ -1,6 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -71,40 +70,39 @@ public class TraderMenu extends InventoryMenu {
         return this.trader.getCustomer() == playerEntity;
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i == 2) {
                 if (!this.moveItem(itemStack2, 3, 39, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
             } else if (i != 0 && i != 1) {
                 if (i >= 3 && i < 30) {
                     if (!this.moveItem(itemStack2, 30, 39, false)) {
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 } else if (i >= 30 && i < 39 && !this.moveItem(itemStack2, 3, 30, false)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (!this.moveItem(itemStack2, 3, 39, false)) {
-                return null;
+                return ItemStack.EMPTY;
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }
 
-            if (itemStack2.size == itemStack.size) {
-                return null;
+            if (itemStack2.getSize() == itemStack.getSize()) {
+                return ItemStack.EMPTY;
             }
 
             inventorySlot.onItemRemoved(playerEntity, itemStack2);
@@ -120,12 +118,12 @@ public class TraderMenu extends InventoryMenu {
         super.close(playerEntity);
         if (!this.world.isClient) {
             ItemStack itemStack = this.inventory.removeItemQuietly(0);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 playerEntity.dropItem(itemStack, false);
             }
 
             itemStack = this.inventory.removeItemQuietly(1);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 playerEntity.dropItem(itemStack, false);
             }
         }

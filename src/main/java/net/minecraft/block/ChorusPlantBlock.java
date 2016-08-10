@@ -5,6 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -29,7 +30,7 @@ public class ChorusPlantBlock extends Block {
     public static final BooleanProperty DOWN = BooleanProperty.of("down");
 
     protected ChorusPlantBlock() {
-        super(Material.PLANT);
+        super(Material.PLANT, MapColor.PURPLE);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UP, false).set(DOWN, false));
     }

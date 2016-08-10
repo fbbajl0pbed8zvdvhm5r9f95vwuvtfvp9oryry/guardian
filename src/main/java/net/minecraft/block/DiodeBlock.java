@@ -102,7 +102,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected void checkOutputState(World world, BlockPos blockPos, BlockState blockState) {
         if (!this.isLocked(world, blockPos, blockState)) {
             boolean bl = this.shouldBePowered(world, blockPos, blockState);
-            if ((this.powered && !bl || !this.powered && bl) && !world.willTickThisTick(blockPos, this)) {
+            if (this.powered != bl && !world.willTickThisTick(blockPos, this)) {
                 int i = -1;
                 if (this.shouldPrioritize(world, blockPos, blockState)) {
                     i = -3;

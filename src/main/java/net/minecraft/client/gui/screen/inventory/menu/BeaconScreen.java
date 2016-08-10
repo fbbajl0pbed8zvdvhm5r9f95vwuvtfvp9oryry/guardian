@@ -106,7 +106,7 @@ public class BeaconScreen extends InventoryMenuScreen {
             }
         }
 
-        this.doneButton.active = this.inventory.getItem(0) != null && statusEffect != null;
+        this.doneButton.active = !this.inventory.getItem(0).isEmpty() && statusEffect != null;
     }
 
     @Override

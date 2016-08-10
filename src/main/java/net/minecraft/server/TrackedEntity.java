@@ -142,7 +142,7 @@ public class TrackedEntity {
         if (this.entity instanceof ItemFrameEntity && this.ticks % 10 == 0) {
             ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.entity;
             ItemStack itemStack = itemFrameEntity.getDisplayItem();
-            if (itemStack != null && itemStack.getItem() instanceof FilledMapItem) {
+            if (itemStack.getItem() instanceof FilledMapItem) {
                 SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, this.entity.world);
 
                 for (PlayerEntity playerEntity : list) {
@@ -219,7 +219,7 @@ public class TrackedEntity {
                     bl4 = true;
                 }
 
-                if (bl4) {
+                if (bl4 && this.ticks > 0) {
                     double d = this.entity.velocityX - this.velocityX;
                     double e = this.entity.velocityY - this.velocityY;
                     double f = this.entity.velocityZ - this.velocityZ;
@@ -350,7 +350,7 @@ public class TrackedEntity {
                     if (this.entity instanceof LivingEntity) {
                         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
                             ItemStack itemStack = ((LivingEntity)this.entity).getEquipment(equipmentSlot);
-                            if (itemStack != null) {
+                            if (!itemStack.isEmpty()) {
                                 serverPlayerEntity.networkHandler
                                     .sendPacket(new EntityEquipmentS2CPacket(this.entity.getNetworkId(), equipmentSlot, itemStack));
                             }
@@ -370,6 +370,14 @@ public class TrackedEntity {
                         for (StatusEffectInstance statusEffectInstance : livingEntity.getStatusEffects()) {
                             serverPlayerEntity.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.entity.getNetworkId(), statusEffectInstance));
                         }
+                    }
+
+                    if (!this.entity.getPassengers().isEmpty()) {
+                        serverPlayerEntity.networkHandler.sendPacket(new EntityPassengersS2CPacket(this.entity));
+                    }
+
+                    if (this.entity.isRiding()) {
+                        serverPlayerEntity.networkHandler.sendPacket(new EntityPassengersS2CPacket(this.entity.getMount()));
                     }
 
                     this.entity.startTrackedBy(serverPlayerEntity);

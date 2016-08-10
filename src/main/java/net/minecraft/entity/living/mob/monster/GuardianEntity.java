@@ -22,17 +22,11 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -44,17 +38,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GuardianEntity extends MonsterEntity {
-    private static final DataAttribute<Byte> SPIKES_RETRACTED = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.BYTE);
+    private static final DataAttribute<Boolean> SPIKES_RETRACTED = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> BEAM_TARGET_ID = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.INTEGER);
-    private float tailAngle;
-    private float prevTailAngle;
-    private float spikesExtensionRate;
-    private float spikesExtension;
-    private float prevSpikesExtension;
+    protected float tailAngle;
+    protected float prevTailAngle;
+    protected float spikesExtensionRate;
+    protected float spikesExtension;
+    protected float prevSpikesExtension;
     private LivingEntity cachedBeamTarget;
     private int beamTicks;
     private boolean flopping;
-    private WanderAroundGoal wanderGoal;
+    protected WanderAroundGoal wanderGoal;
 
     public GuardianEntity(World world) {
         super(world);
@@ -90,19 +84,7 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Guardian");
-    }
-
-    @Override
-    public void readCustomNbt(NbtCompound nbtCompound) {
-        super.readCustomNbt(nbtCompound);
-        this.setElder(nbtCompound.getBoolean("Elder"));
-    }
-
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-        super.writeCustomNbt(nbtCompound);
-        nbtCompound.putBoolean("Elder", this.isElder());
+        MobEntity.registerSchema(dataFixerUpper, GuardianEntity.class);
     }
 
     @Override
@@ -113,58 +95,20 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SPIKES_RETRACTED, (byte)0);
+        this.syncedData.register(SPIKES_RETRACTED, false);
         this.syncedData.register(BEAM_TARGET_ID, 0);
     }
 
-    private boolean checkDataFlag(int i) {
-        return (this.syncedData.get(SPIKES_RETRACTED) & i) != 0;
-    }
-
-    private void setDataFlagValue(int i, boolean bl) {
-        byte b = this.syncedData.get(SPIKES_RETRACTED);
-        if (bl) {
-            this.syncedData.set(SPIKES_RETRACTED, (byte)(b | i));
-        } else {
-            this.syncedData.set(SPIKES_RETRACTED, (byte)(b & ~i));
-        }
-    }
-
     public boolean isMoving() {
-        return this.checkDataFlag(2);
+        return this.syncedData.get(SPIKES_RETRACTED);
     }
 
     private void setMoving(boolean bl) {
-        this.setDataFlagValue(2, bl);
+        this.syncedData.set(SPIKES_RETRACTED, bl);
     }
 
     public int getAttackChargeTime() {
-        return this.isElder() ? 60 : 80;
-    }
-
-    public boolean isElder() {
-        return this.checkDataFlag(4);
-    }
-
-    public void setElder(boolean bl) {
-        this.setDataFlagValue(4, bl);
-        if (bl) {
-            this.setSize(1.9975F, 1.9975F);
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
-            this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(8.0);
-            this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(80.0);
-            this.setPersistent();
-            if (this.wanderGoal != null) {
-                this.wanderGoal.setInterval(400);
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setGhost() {
-        this.setElder(true);
-        this.spikesExtension = 1.0F;
-        this.prevSpikesExtension = this.spikesExtension;
+        return 80;
     }
 
     private void setBeamTag(int i) {
@@ -175,6 +119,7 @@ public class GuardianEntity extends MonsterEntity {
         return this.syncedData.get(BEAM_TARGET_ID) != 0;
     }
 
+    @Nullable
     public LivingEntity getLaserTarget() {
         if (!this.hasBeamTarget()) {
             return null;
@@ -200,11 +145,7 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
-        if (SPIKES_RETRACTED.equals(dataAttribute)) {
-            if (this.isElder() && this.width < 1.0F) {
-                this.setSize(1.9975F, 1.9975F);
-            }
-        } else if (BEAM_TARGET_ID.equals(dataAttribute)) {
+        if (BEAM_TARGET_ID.equals(dataAttribute)) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;
         }
@@ -217,29 +158,17 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (this.isElder()) {
-            return this.isInWater() ? SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT : SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT_LAND;
-        } else {
-            return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
-        }
+        return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
     }
 
     @Override
     protected SoundEvent getHurtSound() {
-        if (this.isElder()) {
-            return this.isInWater() ? SoundEvents.ENTITY_ELDER_GUARDIAN_HURT : SoundEvents.ENTITY_ELDER_GUARDIAN_HURT_LAND;
-        } else {
-            return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
-        }
+        return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        if (this.isElder()) {
-            return this.isInWater() ? SoundEvents.ENTITY_ELDER_GUARDIAN_DEATH : SoundEvents.ENTITY_ELDER_GUARDIAN_DEATH_LAND;
-        } else {
-            return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
-        }
+        return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
     }
 
     @Override
@@ -366,41 +295,10 @@ public class GuardianEntity extends MonsterEntity {
         return (this.beamTicks + f) / this.getAttackChargeTime();
     }
 
-    @Override
-    protected void mobAiTick() {
-        super.mobAiTick();
-        if (this.isElder()) {
-            int i = 1200;
-            int j = 1200;
-            int k = 6000;
-            int l = 2;
-            if ((this.ticks + this.getNetworkId()) % 1200 == 0) {
-                StatusEffect statusEffect = StatusEffects.MINING_FATIGUE;
-
-                for (ServerPlayerEntity serverPlayerEntity : this.world.getPlayers(ServerPlayerEntity.class, new Predicate<ServerPlayerEntity>() {
-                    public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
-                        return GuardianEntity.this.squaredDistanceTo(serverPlayerEntity) < 2500.0 && serverPlayerEntity.interactionManager.isSurvival();
-                    }
-                })) {
-                    if (!serverPlayerEntity.hasStatusEffect(statusEffect)
-                        || serverPlayerEntity.getEffectInstance(statusEffect).getAmplifier() < 2
-                        || serverPlayerEntity.getEffectInstance(statusEffect).getDuration() < 1200) {
-                        serverPlayerEntity.networkHandler.sendPacket(new GameEventS2CPacket(10, 0.0F));
-                        serverPlayerEntity.addStatusEffect(new StatusEffectInstance(statusEffect, 6000, 2));
-                    }
-                }
-            }
-
-            if (!this.inVillage()) {
-                this.setVillagePosAndRadius(new BlockPos(this), 16);
-            }
-        }
-    }
-
     @Nullable
     @Override
     protected Identifier getDefaultLootTable() {
-        return this.isElder() ? BuiltInLootTables.ELDER_GUARDIAN : BuiltInLootTables.GUARDIAN;
+        return BuiltInLootTables.GUARDIAN;
     }
 
     @Override
@@ -441,18 +339,14 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public void moveRelative(float f, float g) {
-        if (this.isLocallyControlled()) {
-            if (this.isInWater()) {
-                this.updateVelocity(f, g, 0.1F);
-                this.move(this.velocityX, this.velocityY, this.velocityZ);
-                this.velocityX *= 0.9F;
-                this.velocityY *= 0.9F;
-                this.velocityZ *= 0.9F;
-                if (!this.isMoving() && this.getAttackTarget() == null) {
-                    this.velocityY -= 0.005;
-                }
-            } else {
-                super.moveRelative(f, g);
+        if (this.isLocallyControlled() && this.isInWater()) {
+            this.updateVelocity(f, g, 0.1F);
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.velocityX *= 0.9F;
+            this.velocityY *= 0.9F;
+            this.velocityZ *= 0.9F;
+            if (!this.isMoving() && this.getAttackTarget() == null) {
+                this.velocityY -= 0.005;
             }
         } else {
             super.moveRelative(f, g);
@@ -462,9 +356,11 @@ public class GuardianEntity extends MonsterEntity {
     static class GuardianAttackEntityGoal extends Goal {
         private final GuardianEntity guardianEntity;
         private int attackChargeTicks;
+        private final boolean elder;
 
         public GuardianAttackEntityGoal(GuardianEntity guardianEntity) {
             this.guardianEntity = guardianEntity;
+            this.elder = guardianEntity instanceof ElderGuardianEntity;
             this.setControls(3);
         }
 
@@ -476,8 +372,7 @@ public class GuardianEntity extends MonsterEntity {
 
         @Override
         public boolean shouldContinue() {
-            return super.shouldContinue()
-                && (this.guardianEntity.isElder() || this.guardianEntity.squaredDistanceTo(this.guardianEntity.getAttackTarget()) > 9.0);
+            return super.shouldContinue() && (this.elder || this.guardianEntity.squaredDistanceTo(this.guardianEntity.getAttackTarget()) > 9.0);
         }
 
         @Override
@@ -513,7 +408,7 @@ public class GuardianEntity extends MonsterEntity {
                         f += 2.0F;
                     }
 
-                    if (this.guardianEntity.isElder()) {
+                    if (this.elder) {
                         f += 2.0F;
                     }
 
@@ -543,8 +438,7 @@ public class GuardianEntity extends MonsterEntity {
                 double d = this.x - this.guardianEntity.x;
                 double e = this.y - this.guardianEntity.y;
                 double f = this.z - this.guardianEntity.z;
-                double g = d * d + e * e + f * f;
-                g = MathHelper.sqrt(g);
+                double g = MathHelper.sqrt(d * d + e * e + f * f);
                 e /= g;
                 float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
                 this.guardianEntity.yaw = this.clampAndWrapAngle(this.guardianEntity.yaw, h, 90.0F);

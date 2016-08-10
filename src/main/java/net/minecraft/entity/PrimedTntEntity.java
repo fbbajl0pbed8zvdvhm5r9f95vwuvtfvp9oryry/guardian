@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -10,6 +11,7 @@ import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
     private static final DataAttribute<Integer> fuseTimer = SyncedData.registerSerializer(PrimedTntEntity.class, DataSerializers.INTEGER);
+    @Nullable
     private LivingEntity igniter;
     private int fuse = 80;
 
@@ -94,6 +96,7 @@ public class PrimedTntEntity extends Entity {
         this.setFuseTimer(nbtCompound.getShort("Fuse"));
     }
 
+    @Nullable
     public LivingEntity getIgniter() {
         return this.igniter;
     }

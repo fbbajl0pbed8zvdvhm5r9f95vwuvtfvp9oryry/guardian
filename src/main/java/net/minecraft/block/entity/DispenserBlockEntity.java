@@ -1,23 +1,22 @@
 package net.minecraft.block.entity;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 
-public class DispenserBlockEntity extends LootInventoryBlockEntity implements Inventory {
+public class DispenserBlockEntity extends LootInventoryBlockEntity {
     private static final Random RANDOM = new Random();
-    private ItemStack[] inventory = new ItemStack[9];
+    private DefaultedList<ItemStack> inventory = DefaultedList.of(9, ItemStack.EMPTY);
     protected String customName;
 
     @Override
@@ -25,26 +24,23 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
         return 9;
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
         this.unpackLoot(null);
-        return this.inventory[i];
+        return this.inventory.get(i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         this.unpackLoot(null);
         ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.markDirty();
         }
 
         return itemStack;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         this.unpackLoot(null);
@@ -56,8 +52,8 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
         int i = -1;
         int j = 1;
 
-        for (int k = 0; k < this.inventory.length; k++) {
-            if (this.inventory[k] != null && RANDOM.nextInt(j++) == 0) {
+        for (int k = 0; k < this.inventory.size(); k++) {
+            if (!this.inventory.get(k).isEmpty() && RANDOM.nextInt(j++) == 0) {
                 i = k;
             }
         }
@@ -66,19 +62,19 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
+    public void setItem(int i, ItemStack itemStack) {
         this.unpackLoot(null);
-        this.inventory[i] = itemStack;
-        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
-            itemStack.size = this.getMaxStackSize();
+        this.inventory.set(i, itemStack);
+        if (itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
         }
 
         this.markDirty();
     }
 
     public int insertItem(ItemStack itemStack) {
-        for (int i = 0; i < this.inventory.length; i++) {
-            if (this.inventory[i] == null || this.inventory[i].getItem() == null) {
+        for (int i = 0; i < this.inventory.size(); i++) {
+            if (this.inventory.get(i).isEmpty()) {
                 this.setItem(i, itemStack);
                 return i;
             }
@@ -102,7 +98,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Trap", "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(DispenserBlockEntity.class, "Items"));
     }
 
     @Override
@@ -110,13 +106,13 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
         super.readNbt(nbtCompound);
         if (!this.readLootTable(nbtCompound)) {
             NbtList nbtList = nbtCompound.getList("Items", 10);
-            this.inventory = new ItemStack[this.getSize()];
+            this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
 
             for (int i = 0; i < nbtList.size(); i++) {
                 NbtCompound nbtCompound2 = nbtList.getCompound(i);
                 int j = nbtCompound2.getByte("Slot") & 255;
-                if (j >= 0 && j < this.inventory.length) {
-                    this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+                if (j >= 0 && j < this.inventory.size()) {
+                    this.inventory.set(j, new ItemStack(nbtCompound2));
                 }
             }
         }
@@ -132,11 +128,12 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
         if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
 
-            for (int i = 0; i < this.inventory.length; i++) {
-                if (this.inventory[i] != null) {
+            for (int i = 0; i < this.inventory.size(); i++) {
+                ItemStack itemStack = this.inventory.get(i);
+                if (!itemStack.isEmpty()) {
                     NbtCompound nbtCompound2 = new NbtCompound();
                     nbtCompound2.putByte("Slot", (byte)i);
-                    this.inventory[i].writeNbt(nbtCompound2);
+                    itemStack.writeNbt(nbtCompound2);
                     nbtList.addElement(nbtCompound2);
                 }
             }
@@ -204,10 +201,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity implements In
     @Override
     public void clear() {
         this.unpackLoot(null);
-
-        for (int i = 0; i < this.inventory.length; i++) {
-            this.inventory[i] = null;
-        }
+        this.inventory.clear();
     }
 }
 

@@ -23,6 +23,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
+import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -174,7 +175,7 @@ public class Bootstrap {
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 double d = iBlockSource.getX() + direction.getOffsetX();
-                double e = iBlockSource.getPos().getY() + 0.2F;
+                double e = iBlockSource.getPos().getY() + direction.getOffsetY() + 0.2F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
                 Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), SpawnEggItem.readTypeFromNbt(itemStack), d, e, f);
                 if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
@@ -182,7 +183,7 @@ public class Bootstrap {
                 }
 
                 SpawnEggItem.updateEntityNbt(iBlockSource.getWorld(), null, itemStack, entity);
-                itemStack.split(1);
+                itemStack.decrease(1);
                 return itemStack;
             }
         });
@@ -195,7 +196,7 @@ public class Bootstrap {
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
                 FireworksEntity fireworksEntity = new FireworksEntity(iBlockSource.getWorld(), d, e, f, itemStack);
                 iBlockSource.getWorld().addEntity(fireworksEntity);
-                itemStack.split(1);
+                itemStack.decrease(1);
                 return itemStack;
             }
 
@@ -218,7 +219,7 @@ public class Bootstrap {
                 double h = random.nextGaussian() * 0.05 + direction.getOffsetY();
                 double i = random.nextGaussian() * 0.05 + direction.getOffsetZ();
                 world.addEntity(new SmallFireballEntity(world, d, e, f, g, h, i));
-                itemStack.split(1);
+                itemStack.decrease(1);
                 return itemStack;
             }
 
@@ -240,13 +241,9 @@ public class Bootstrap {
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 BucketItem bucketItem = (BucketItem)itemStack.getItem();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                if (bucketItem.place(null, iBlockSource.getWorld(), blockPos)) {
-                    itemStack.setItem(Items.BUCKET);
-                    itemStack.size = 1;
-                    return itemStack;
-                } else {
-                    return this.fallback.dispense(iBlockSource, itemStack);
-                }
+                return bucketItem.place(null, iBlockSource.getWorld(), blockPos)
+                    ? new ItemStack(Items.BUCKET)
+                    : this.fallback.dispense(iBlockSource, itemStack);
             }
         };
         DispenserBlock.BEHAVIORS.put(Items.LAVA_BUCKET, dispenseBehavior);
@@ -273,10 +270,12 @@ public class Bootstrap {
                 }
 
                 world.removeBlock(blockPos);
-                if (--itemStack.size == 0) {
-                    itemStack.setItem(item);
-                    itemStack.size = 1;
-                } else if (iBlockSource.<DispenserBlockEntity>getBlockEntity().insertItem(new ItemStack(item)) < 0) {
+                itemStack.decrease(1);
+                if (itemStack.isEmpty()) {
+                    return new ItemStack(item);
+                }
+
+                if (iBlockSource.<DispenserBlockEntity>getBlockEntity().insertItem(new ItemStack(item)) < 0) {
                     this.fallback.dispense(iBlockSource, new ItemStack(item));
                 }
 
@@ -293,7 +292,7 @@ public class Bootstrap {
                 if (world.isAir(blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
                     if (itemStack.takeDamage(1, world.random)) {
-                        itemStack.size = 0;
+                        itemStack.setSize(0);
                     }
                 } else if (world.getBlockState(blockPos).getBlock() == Blocks.TNT) {
                     Blocks.TNT.onBroken(world, blockPos, Blocks.TNT.defaultState().set(TntBlock.EXPLODE, true));
@@ -353,7 +352,7 @@ public class Bootstrap {
                 PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 world.addEntity(primedTntEntity);
                 world.playSound(null, primedTntEntity.x, primedTntEntity.y, primedTntEntity.z, SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                itemStack.size--;
+                itemStack.decrease(1);
                 return itemStack;
             }
         });
@@ -394,9 +393,9 @@ public class Bootstrap {
                             Blocks.SKULL.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
                         }
 
-                        itemStack.size--;
+                        itemStack.decrease(1);
                     }
-                } else if (ArmorItem.dispense(iBlockSource, itemStack) == null) {
+                } else if (ArmorItem.dispense(iBlockSource, itemStack).isEmpty()) {
                     this.spawnedWither = false;
                 }
 
@@ -425,10 +424,10 @@ public class Bootstrap {
                         world.setBlockState(blockPos, pumpkinBlock.defaultState(), 3);
                     }
 
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 } else {
                     ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
-                    if (itemStack2 == null) {
+                    if (itemStack2.isEmpty()) {
                         this.spawnedGolem = false;
                     }
                 }
@@ -462,6 +461,7 @@ public class Bootstrap {
             Item.init();
             Potion.init();
             BrewingRecipes.init();
+            Entities.init();
             Stats.init();
             Biome.init();
             registerDispenseBehaviors();
@@ -510,7 +510,7 @@ public class Bootstrap {
             boatEntity.setType(this.type);
             boatEntity.yaw = direction.getOpposite().getRotation();
             world.addEntity(boatEntity);
-            itemStack.split(1);
+            itemStack.decrease(1);
             return itemStack;
         }
 

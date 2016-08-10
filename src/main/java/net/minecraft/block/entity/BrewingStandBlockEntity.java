@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -17,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.BrewingRecipes;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -28,7 +28,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     private static final int[] INGREDIENT_SLOTS = new int[]{3};
     private static final int[] POTION_SLOTS = new int[]{0, 1, 2, 3};
     private static final int[] SIDE_SLOTS = new int[]{0, 1, 2, 4};
-    private ItemStack[] inventory = new ItemStack[5];
+    private DefaultedList<ItemStack> inventory = DefaultedList.of(5, ItemStack.EMPTY);
     private int timer;
     private boolean[] hasPotion;
     private Item ingredient;
@@ -51,23 +51,21 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public int getSize() {
-        return this.inventory.length;
+        return this.inventory.size();
     }
 
     @Override
     public void tick() {
-        if (this.fuel <= 0 && this.inventory[4] != null && this.inventory[4].getItem() == Items.BLAZE_POWDER) {
+        ItemStack itemStack = this.inventory.get(4);
+        if (this.fuel <= 0 && itemStack.getItem() == Items.BLAZE_POWDER) {
             this.fuel = 20;
-            this.inventory[4].size--;
-            if (this.inventory[4].size <= 0) {
-                this.inventory[4] = null;
-            }
-
+            itemStack.decrease(1);
             this.markDirty();
         }
 
         boolean bl = this.canBrew();
         boolean bl2 = this.timer > 0;
+        ItemStack itemStack2 = this.inventory.get(3);
         if (bl2) {
             this.timer--;
             boolean bl3 = this.timer == 0;
@@ -77,14 +75,14 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
             } else if (!bl) {
                 this.timer = 0;
                 this.markDirty();
-            } else if (this.ingredient != this.inventory[3].getItem()) {
+            } else if (this.ingredient != itemStack2.getItem()) {
                 this.timer = 0;
                 this.markDirty();
             }
         } else if (bl && this.fuel > 0) {
             this.fuel--;
             this.timer = 400;
-            this.ingredient = this.inventory[3].getItem();
+            this.ingredient = itemStack2.getItem();
             this.markDirty();
         }
 
@@ -110,7 +108,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         boolean[] bls = new boolean[3];
 
         for (int i = 0; i < 3; i++) {
-            if (this.inventory[i] != null) {
+            if (!this.inventory.get(i).isEmpty()) {
                 bls[i] = true;
             }
         }
@@ -119,66 +117,62 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     }
 
     private boolean canBrew() {
-        if (this.inventory[3] != null && this.inventory[3].size > 0) {
-            ItemStack itemStack = this.inventory[3];
-            if (!BrewingRecipes.isIngredient(itemStack)) {
-                return false;
-            }
-
-            for (int i = 0; i < 3; i++) {
-                ItemStack itemStack2 = this.inventory[i];
-                if (itemStack2 != null && BrewingRecipes.hasRecipe(itemStack2, itemStack)) {
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
+        ItemStack itemStack = this.inventory.get(3);
+        if (itemStack.isEmpty()) {
             return false;
         }
+
+        if (!BrewingRecipes.isIngredient(itemStack)) {
+            return false;
+        }
+
+        for (int i = 0; i < 3; i++) {
+            ItemStack itemStack2 = this.inventory.get(i);
+            if (!itemStack2.isEmpty() && BrewingRecipes.hasRecipe(itemStack2, itemStack)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void brew() {
-        ItemStack itemStack = this.inventory[3];
+        ItemStack itemStack = this.inventory.get(3);
 
         for (int i = 0; i < 3; i++) {
-            this.inventory[i] = BrewingRecipes.applyIngredient(itemStack, this.inventory[i]);
+            this.inventory.set(i, BrewingRecipes.applyIngredient(itemStack, this.inventory.get(i)));
         }
 
-        itemStack.size--;
+        itemStack.decrease(1);
         BlockPos blockPos = this.getPos();
         if (itemStack.getItem().hasRecipeRemainder()) {
             ItemStack itemStack2 = new ItemStack(itemStack.getItem().getRecipeRemainder());
-            if (itemStack.size <= 0) {
+            if (itemStack.isEmpty()) {
                 itemStack = itemStack2;
             } else {
                 InventoryUtils.dropItem(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
             }
         }
 
-        if (itemStack.size <= 0) {
-            itemStack = null;
-        }
-
-        this.inventory[3] = itemStack;
+        this.inventory.set(3, itemStack);
         this.world.doEvent(1035, blockPos, 0);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Cauldron", "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(BrewingStandBlockEntity.class, "Items"));
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         NbtList nbtList = nbtCompound.getList("Items", 10);
-        this.inventory = new ItemStack[this.getSize()];
+        this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound2 = nbtList.getCompound(i);
             int j = nbtCompound2.getByte("Slot");
-            if (j >= 0 && j < this.inventory.length) {
-                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+            if (j >= 0 && j < this.inventory.size()) {
+                this.inventory.set(j, new ItemStack(nbtCompound2));
             }
         }
 
@@ -196,11 +190,12 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         nbtCompound.putShort("BrewTime", (short)this.timer);
         NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < this.inventory.length; i++) {
-            if (this.inventory[i] != null) {
+        for (int i = 0; i < this.inventory.size(); i++) {
+            ItemStack itemStack = this.inventory.get(i);
+            if (!itemStack.isEmpty()) {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putByte("Slot", (byte)i);
-                this.inventory[i].writeNbt(nbtCompound2);
+                itemStack.writeNbt(nbtCompound2);
                 nbtList.addElement(nbtCompound2);
             }
         }
@@ -214,28 +209,25 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         return nbtCompound;
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return i >= 0 && i < this.inventory.length ? this.inventory[i] : null;
+        return i >= 0 && i < this.inventory.size() ? this.inventory.get(i) : ItemStack.EMPTY;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.split(this.inventory, i, j);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
-        if (i >= 0 && i < this.inventory.length) {
-            this.inventory[i] = itemStack;
+    public void setItem(int i, ItemStack itemStack) {
+        if (i >= 0 && i < this.inventory.size()) {
+            this.inventory.set(i, itemStack);
         }
     }
 
@@ -330,7 +322,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public void clear() {
-        Arrays.fill(this.inventory, null);
+        this.inventory.clear();
     }
 }
 

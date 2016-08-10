@@ -1,25 +1,23 @@
 package net.minecraft.item;
 
-import com.google.common.base.Function;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 
 public class VariantBlockItem extends BlockItem {
     protected final Block spriteProvider;
-    protected final Function<ItemStack, String> nameProvider;
+    protected final VariantBlockItem.KeyProvider nameProvider;
 
-    public VariantBlockItem(Block block, Block block2, Function<ItemStack, String> function) {
+    public VariantBlockItem(Block block, Block block2, VariantBlockItem.KeyProvider keyProvider) {
         super(block);
         this.spriteProvider = block2;
-        this.nameProvider = function;
+        this.nameProvider = keyProvider;
         this.setMaxDamage(0);
         this.setHasCustomData(true);
     }
 
     public VariantBlockItem(Block block, Block block2, final String[] strings) {
-        this(block, block2, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        this(block, block2, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 int i = itemStack.getMetadata();
                 if (i < 0 || i >= strings.length) {
                     i = 0;
@@ -37,7 +35,11 @@ public class VariantBlockItem extends BlockItem {
 
     @Override
     public String getTranslationKey(ItemStack itemStack) {
-        return super.getTranslationKey() + "." + this.nameProvider.apply(itemStack);
+        return super.getTranslationKey() + "." + this.nameProvider.getKey(itemStack);
+    }
+
+    public interface KeyProvider {
+        String getKey(ItemStack itemStack);
     }
 }
 

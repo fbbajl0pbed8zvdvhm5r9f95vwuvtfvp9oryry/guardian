@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.base.Predicate;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +11,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 
 public class LogBlock extends AbstractLogBlock {
     public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
@@ -52,11 +52,11 @@ public class LogBlock extends AbstractLogBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, PlanksBlock.Variant.OAK.getId()));
-        list.add(new ItemStack(item, 1, PlanksBlock.Variant.SPRUCE.getId()));
-        list.add(new ItemStack(item, 1, PlanksBlock.Variant.BIRCH.getId()));
-        list.add(new ItemStack(item, 1, PlanksBlock.Variant.JUNGLE.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.OAK.getId()));
+        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.SPRUCE.getId()));
+        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.BIRCH.getId()));
+        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.JUNGLE.getId()));
     }
 
     @Override

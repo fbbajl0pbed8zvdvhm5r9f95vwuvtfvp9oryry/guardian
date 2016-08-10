@@ -42,7 +42,6 @@ public class BedBlock extends HorizontalFacingBlock {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -64,7 +63,7 @@ public class BedBlock extends HorizontalFacingBlock {
             if (blockState.get(OCCUPIED)) {
                 PlayerEntity playerEntity2 = this.getOccupant(world, blockPos);
                 if (playerEntity2 != null) {
-                    playerEntity.addMessage(new TranslatableText("tile.bed.occupied"));
+                    playerEntity.addMessage(new TranslatableText("tile.bed.occupied"), true);
                     return true;
                 }
 
@@ -80,9 +79,9 @@ public class BedBlock extends HorizontalFacingBlock {
             }
 
             if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_NOW) {
-                playerEntity.addMessage(new TranslatableText("tile.bed.noSleep"));
+                playerEntity.addMessage(new TranslatableText("tile.bed.noSleep"), true);
             } else if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_SAFE) {
-                playerEntity.addMessage(new TranslatableText("tile.bed.notSafe"));
+                playerEntity.addMessage(new TranslatableText("tile.bed.notSafe"), true);
             }
 
             return true;

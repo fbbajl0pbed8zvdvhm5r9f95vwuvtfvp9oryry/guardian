@@ -37,26 +37,26 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
 
                 for (int i = 0; i < simpleInventory.getSize(); i++) {
                     ItemStack itemStack = simpleInventory.getItem(i);
-                    ItemStack itemStack2 = null;
-                    if (itemStack != null) {
+                    ItemStack itemStack2 = ItemStack.EMPTY;
+                    if (!itemStack.isEmpty()) {
                         Item item = itemStack.getItem();
-                        if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT) && itemStack.size > 3) {
-                            int j = itemStack.size / 2;
-                            itemStack.size -= j;
+                        if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT) && itemStack.getSize() > 3) {
+                            int j = itemStack.getSize() / 2;
+                            itemStack.decrease(j);
                             itemStack2 = new ItemStack(item, j, itemStack.getMetadata());
-                        } else if (item == Items.WHEAT && itemStack.size > 5) {
-                            int k = itemStack.size / 2 / 3 * 3;
+                        } else if (item == Items.WHEAT && itemStack.getSize() > 5) {
+                            int k = itemStack.getSize() / 2 / 3 * 3;
                             int l = k / 3;
-                            itemStack.size -= k;
+                            itemStack.decrease(k);
                             itemStack2 = new ItemStack(Items.BREAD, l, 0);
                         }
 
-                        if (itemStack.size <= 0) {
-                            simpleInventory.setItem(i, null);
+                        if (itemStack.isEmpty()) {
+                            simpleInventory.setItem(i, ItemStack.EMPTY);
                         }
                     }
 
-                    if (itemStack2 != null) {
+                    if (!itemStack2.isEmpty()) {
                         double d = this.target.y - 0.3F + this.target.getEyeHeight();
                         ItemEntity itemEntity = new ItemEntity(this.target.world, this.target.x, d, this.target.z, itemStack2);
                         float f = 0.3F;

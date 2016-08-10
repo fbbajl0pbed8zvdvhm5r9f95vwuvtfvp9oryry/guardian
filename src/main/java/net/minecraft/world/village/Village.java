@@ -1,11 +1,13 @@
 package net.minecraft.world.village;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import java.util.Iterator;
 import java.util.List;
-import java.util.TreeMap;
+import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
@@ -34,7 +36,7 @@ public class Village {
     private int ticks;
     private int populationSize;
     private int lastMatingTicks;
-    private final TreeMap<String, Integer> playerReputations = new TreeMap<>();
+    private final Map<String, Integer> playerReputations = Maps.newHashMap();
     private final List<Village.Attacker> attackers = Lists.newArrayList();
     private int golems;
 
@@ -214,6 +216,7 @@ public class Village {
         return villageDoor;
     }
 
+    @Nullable
     public VillageDoor getDoor(BlockPos blockPos) {
         if (this.center.squaredDistanceTo(blockPos) > this.radius * this.radius) {
             return null;
@@ -252,6 +255,7 @@ public class Village {
         this.attackers.add(new Village.Attacker(livingEntity, this.ticks));
     }
 
+    @Nullable
     public LivingEntity getNearestAttacker(LivingEntity livingEntity) {
         double d = Double.MAX_VALUE;
         Village.Attacker attacker = null;
@@ -265,7 +269,7 @@ public class Village {
             }
         }
 
-        return attacker != null ? attacker.attacker : null;
+        return attacker == null ? null : attacker.attacker;
     }
 
     public PlayerEntity getNearestPlayer(LivingEntity livingEntity) {
@@ -348,7 +352,7 @@ public class Village {
 
     public int getReputation(String string) {
         Integer integer = this.playerReputations.get(string);
-        return integer != null ? integer : 0;
+        return integer == null ? 0 : integer;
     }
 
     public int updateReputation(String string, int i) {
@@ -432,11 +436,15 @@ public class Village {
         for (String string : this.playerReputations.keySet()) {
             NbtCompound nbtCompound3 = new NbtCompound();
             GameProfileCache gameProfileCache = this.world.getServer().getGameProfileCache();
-            GameProfile gameProfile = gameProfileCache.get(string);
-            if (gameProfile != null) {
-                nbtCompound3.putString("UUID", gameProfile.getId().toString());
-                nbtCompound3.putInt("S", this.playerReputations.get(string));
-                nbtList2.addElement(nbtCompound3);
+
+            try {
+                GameProfile gameProfile = gameProfileCache.get(string);
+                if (gameProfile != null) {
+                    nbtCompound3.putString("UUID", gameProfile.getId().toString());
+                    nbtCompound3.putInt("S", this.playerReputations.get(string));
+                    nbtList2.addElement(nbtCompound3);
+                }
+            } catch (RuntimeException var9) {
             }
         }
 

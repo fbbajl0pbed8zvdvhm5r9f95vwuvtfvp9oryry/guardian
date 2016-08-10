@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
@@ -35,7 +34,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, "MinecartFurnace");
+        MinecartEntity.registerSchema(dataFixerUpper, FurnaceMinecartEntity.class);
     }
 
     @Override
@@ -122,10 +121,11 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
-        if (itemStack != null && itemStack.getItem() == Items.COAL && this.fuel + 3600 <= 32000) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.COAL && this.fuel + 3600 <= 32000) {
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             this.fuel += 3600;

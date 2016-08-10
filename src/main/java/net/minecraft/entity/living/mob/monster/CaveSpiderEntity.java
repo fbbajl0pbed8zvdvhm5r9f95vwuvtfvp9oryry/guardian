@@ -22,7 +22,7 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "CaveSpider");
+        MobEntity.registerSchema(dataFixerUpper, CaveSpiderEntity.class);
     }
 
     @Override

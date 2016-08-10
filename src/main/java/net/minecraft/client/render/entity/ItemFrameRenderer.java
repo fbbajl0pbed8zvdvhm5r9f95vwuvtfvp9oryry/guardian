@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -46,7 +47,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
         ModelManager modelManager = blockRenderDispatcher.getModelShaper().getManager();
         BakedModel bakedModel;
-        if (itemFrameEntity.getDisplayItem() != null && itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
+        if (!itemFrameEntity.getDisplayItem().isEmpty() && itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
             bakedModel = modelManager.getModel(this.MAP_ITEM_FRAME_LOCATION);
         } else {
             bakedModel = modelManager.getModel(this.NORMAL_ITEM_FRAME_LOCATION);
@@ -72,16 +73,17 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         this.renderNameTag(itemFrameEntity, d + itemFrameEntity.dir.getOffsetX() * 0.3F, e - 0.25, f + itemFrameEntity.dir.getOffsetZ() * 0.3F);
     }
 
+    @Nullable
     protected Identifier getTextureLocation(ItemFrameEntity itemFrameEntity) {
         return null;
     }
 
     private void renderDisplayItem(ItemFrameEntity itemFrameEntity) {
         ItemStack itemStack = itemFrameEntity.getDisplayItem();
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             ItemEntity itemEntity = new ItemEntity(itemFrameEntity.world, 0.0, 0.0, 0.0, itemStack);
             Item item = itemEntity.getItem().getItem();
-            itemEntity.getItem().size = 1;
+            itemEntity.getItem().setSize(1);
             itemEntity.bobOffset = 0.0F;
             GlStateManager.pushMatrix();
             GlStateManager.disableLighting();
@@ -122,7 +124,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
 
     protected void renderNameTag(ItemFrameEntity itemFrameEntity, double d, double e, double f) {
         if (Minecraft.isDisplayGui()
-            && itemFrameEntity.getDisplayItem() != null
+            && !itemFrameEntity.getDisplayItem().isEmpty()
             && itemFrameEntity.getDisplayItem().hasCustomHoverName()
             && this.dispatcher.targetEntity == itemFrameEntity) {
             double g = itemFrameEntity.squaredDistanceTo(this.dispatcher.camera);

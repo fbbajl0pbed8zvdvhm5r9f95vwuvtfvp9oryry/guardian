@@ -7,7 +7,7 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -20,6 +20,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -39,13 +40,13 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "SnowMan");
+        MobEntity.registerSchema(dataFixerUpper, SnowGolemEntity.class);
     }
 
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(1, new ProjectileAttackGoal(this, 1.25, 20, 10.0F));
-        this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new WaterAvoidingWanderAroundGoal(this, 1.0, 1.0000001E-5F));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(4, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, MobEntity.class, 10, true, false, Monster.FILTER));
@@ -61,7 +62,21 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SHEARED, (byte)0);
+        this.syncedData.register(SHEARED, (byte)16);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putBoolean("Pumpkin", this.isSheared());
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        if (nbtCompound.contains("Pumpkin")) {
+            this.setSheared(nbtCompound.getBoolean("Pumpkin"));
+        }
     }
 
     @Override
@@ -89,7 +104,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 k = MathHelper.floor(this.z + (l / 2 % 2 * 2 - 1) * 0.25F);
                 BlockPos blockPos = new BlockPos(i, j, k);
                 if (this.world.getBlockState(blockPos).getMaterial() == Material.AIR
-                    && this.world.getBiome(new BlockPos(i, 0, k)).getTemperature(blockPos) < 0.8F
+                    && this.world.getBiome(blockPos).getTemperature(blockPos) < 0.8F
                     && Blocks.SNOW_LAYER.canBePlaced(this.world, blockPos)) {
                     this.world.setBlockState(blockPos, Blocks.SNOW_LAYER.defaultState());
                 }
@@ -122,13 +137,14 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.world.isClient) {
-            this.setSheared(true);
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.SHEARS && this.isSheared() && !this.world.isClient) {
+            this.setSheared(false);
             itemStack.takeDamageAndBreak(1, playerEntity);
         }
 
-        return super.interactMob(playerEntity, interactionHand, itemStack);
+        return super.interactMob(playerEntity, interactionHand);
     }
 
     public boolean isSheared() {

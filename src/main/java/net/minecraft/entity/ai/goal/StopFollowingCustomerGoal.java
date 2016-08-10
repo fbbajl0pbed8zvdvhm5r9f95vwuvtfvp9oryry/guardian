@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.menu.InventoryMenu;
 
 public class StopFollowingCustomerGoal extends Goal {
     private final VillagerEntity villager;
@@ -27,7 +26,7 @@ public class StopFollowingCustomerGoal extends Goal {
             if (playerEntity == null) {
                 return false;
             } else {
-                return this.villager.squaredDistanceTo(playerEntity) > 16.0 ? false : playerEntity.menu instanceof InventoryMenu;
+                return this.villager.squaredDistanceTo(playerEntity) > 16.0 ? false : playerEntity.menu != null;
             }
         }
     }

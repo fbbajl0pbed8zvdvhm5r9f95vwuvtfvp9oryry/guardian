@@ -140,7 +140,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             this.itemRenderer.zOffset = 100.0F;
             this.itemRenderer.renderGuiItem(itemStack, k + 36, l + 24);
             this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack, k + 36, l + 24);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 this.itemRenderer.renderGuiItem(itemStack2, k + 62, l + 24);
                 this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack2, k + 62, l + 24);
             }
@@ -149,11 +149,11 @@ public class VillagerScreen extends InventoryMenuScreen {
             this.itemRenderer.renderGuiItemDecoration(this.textRenderer, itemStack3, k + 120, l + 24);
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.disableLighting();
-            if (this.isMouseInRegion(36, 24, 16, 16, i, j) && itemStack != null) {
+            if (this.isMouseInRegion(36, 24, 16, 16, i, j) && !itemStack.isEmpty()) {
                 this.renderTooltip(itemStack, i, j);
-            } else if (itemStack2 != null && this.isMouseInRegion(62, 24, 16, 16, i, j) && itemStack2 != null) {
+            } else if (!itemStack2.isEmpty() && this.isMouseInRegion(62, 24, 16, 16, i, j) && !itemStack2.isEmpty()) {
                 this.renderTooltip(itemStack2, i, j);
-            } else if (itemStack3 != null && this.isMouseInRegion(120, 24, 16, 16, i, j) && itemStack3 != null) {
+            } else if (!itemStack3.isEmpty() && this.isMouseInRegion(120, 24, 16, 16, i, j) && !itemStack3.isEmpty()) {
                 this.renderTooltip(itemStack3, i, j);
             } else if (tradeOffer.isDisabled() && (this.isMouseInRegion(83, 21, 28, 21, i, j) || this.isMouseInRegion(83, 51, 28, 21, i, j))) {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), i, j);

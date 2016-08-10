@@ -142,14 +142,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
         }
     }
 
-    protected void applyScale(GuardianEntity guardianEntity, float f) {
-        if (guardianEntity.isElder()) {
-            GlStateManager.scalef(2.35F, 2.35F, 2.35F);
-        }
-    }
-
     protected Identifier getTextureLocation(GuardianEntity guardianEntity) {
-        return guardianEntity.isElder() ? ELDER_GUARDIAN_TEXTURE : GUARDIAN_LOCATION;
+        return GUARDIAN_LOCATION;
     }
 }
 

@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
@@ -67,7 +68,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
             return list;
         } else {
-            throw new WorldStorageException("Unable to read or access folder where game worlds are saved!");
+            throw new WorldStorageException(I18n.translate("selectWorld.load_folder_access"));
         }
     }
 
@@ -122,7 +123,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         LOGGER.info("Total conversion count is {}", new Object[]{i});
         WorldData worldData = this.getData(string);
         BiomeSource biomeSource;
-        if (worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
+        if (worldData != null && worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
             biomeSource = new FixedBiomeSource(Biomes.PLAINS);
         } else {
             biomeSource = new BiomeSource(worldData);

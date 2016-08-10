@@ -72,7 +72,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
                 for (int i = 0; i < simpleInventory.getSize(); i++) {
                     ItemStack itemStack = simpleInventory.getItem(i);
                     boolean bl = false;
-                    if (itemStack != null) {
+                    if (!itemStack.isEmpty()) {
                         if (itemStack.getItem() == Items.WHEAT_SEEDS) {
                             world.setBlockState(blockPos, Blocks.WHEAT.defaultState(), 3);
                             bl = true;
@@ -89,9 +89,9 @@ public class VillagerFarmGoal extends GoToBlockGoal {
                     }
 
                     if (bl) {
-                        itemStack.size--;
-                        if (itemStack.size <= 0) {
-                            simpleInventory.setItem(i, null);
+                        itemStack.decrease(1);
+                        if (itemStack.isEmpty()) {
+                            simpleInventory.setItem(i, ItemStack.EMPTY);
                         }
                         break;
                     }

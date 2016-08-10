@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -23,8 +24,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
-public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickable, Inventory {
-    private ItemStack[] inventory = new ItemStack[27];
+public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickable {
+    private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
     public boolean doubleChest;
     public ChestBlockEntity northNeighbor;
     public ChestBlockEntity eastNeighbor;
@@ -49,26 +50,23 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         return 27;
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
         this.unpackLoot(null);
-        return this.inventory[i];
+        return this.inventory.get(i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         this.unpackLoot(null);
         ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.markDirty();
         }
 
         return itemStack;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         this.unpackLoot(null);
@@ -76,11 +74,11 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
+    public void setItem(int i, ItemStack itemStack) {
         this.unpackLoot(null);
-        this.inventory[i] = itemStack;
-        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
-            itemStack.size = this.getMaxStackSize();
+        this.inventory.set(i, itemStack);
+        if (itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
         }
 
         this.markDirty();
@@ -101,13 +99,13 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("Chest", "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(ChestBlockEntity.class, "Items"));
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.inventory = new ItemStack[this.getSize()];
+        this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
@@ -118,8 +116,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
             for (int i = 0; i < nbtList.size(); i++) {
                 NbtCompound nbtCompound2 = nbtList.getCompound(i);
                 int j = nbtCompound2.getByte("Slot") & 255;
-                if (j >= 0 && j < this.inventory.length) {
-                    this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+                if (j >= 0 && j < this.inventory.size()) {
+                    this.inventory.set(j, new ItemStack(nbtCompound2));
                 }
             }
         }
@@ -131,11 +129,12 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
         if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
 
-            for (int i = 0; i < this.inventory.length; i++) {
-                if (this.inventory[i] != null) {
+            for (int i = 0; i < this.inventory.size(); i++) {
+                ItemStack itemStack = this.inventory.get(i);
+                if (!itemStack.isEmpty()) {
                     NbtCompound nbtCompound2 = new NbtCompound();
                     nbtCompound2.putByte("Slot", (byte)i);
-                    this.inventory[i].writeNbt(nbtCompound2);
+                    itemStack.writeNbt(nbtCompound2);
                     nbtList.addElement(nbtCompound2);
                 }
             }
@@ -388,10 +387,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     @Override
     public void clear() {
         this.unpackLoot(null);
-
-        for (int i = 0; i < this.inventory.length; i++) {
-            this.inventory[i] = null;
-        }
+        this.inventory.clear();
     }
 }
 

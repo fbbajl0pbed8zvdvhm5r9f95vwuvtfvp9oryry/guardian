@@ -63,14 +63,12 @@ public class WolfBegGoal extends Goal {
     private boolean isAttractive(PlayerEntity playerEntity) {
         for (InteractionHand interactionHand : InteractionHand.values()) {
             ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-            if (itemStack != null) {
-                if (this.wolfEntity.isTamed() && itemStack.getItem() == Items.BONE) {
-                    return true;
-                }
+            if (this.wolfEntity.isTamed() && itemStack.getItem() == Items.BONE) {
+                return true;
+            }
 
-                if (this.wolfEntity.isBreedingItem(itemStack)) {
-                    return true;
-                }
+            if (this.wolfEntity.isBreedingItem(itemStack)) {
+                return true;
             }
         }
 

@@ -9,7 +9,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -32,7 +32,7 @@ public class CowEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Cow");
+        MobEntity.registerSchema(dataFixerUpper, CowEntity.class);
     }
 
     @Override
@@ -42,7 +42,7 @@ public class CowEntity extends AnimalEntity {
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, Items.WHEAT, false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
-        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(7, new LookAroundGoal(this));
     }
@@ -86,10 +86,12 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (itemStack != null && itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode && !this.isBaby()) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode && !this.isBaby()) {
             playerEntity.playSound(SoundEvents.ENTITY_COW_MILK, 1.0F, 1.0F);
-            if (--itemStack.size == 0) {
+            itemStack.decrease(1);
+            if (itemStack.isEmpty()) {
                 playerEntity.setItemInHand(interactionHand, new ItemStack(Items.MILK_BUCKET));
             } else if (!playerEntity.inventory.addItem(new ItemStack(Items.MILK_BUCKET))) {
                 playerEntity.dropItem(new ItemStack(Items.MILK_BUCKET), false);
@@ -97,7 +99,7 @@ public class CowEntity extends AnimalEntity {
 
             return true;
         } else {
-            return super.interactMob(playerEntity, interactionHand, itemStack);
+            return super.interactMob(playerEntity, interactionHand);
         }
     }
 

@@ -78,6 +78,14 @@ public class ServerBossEvent extends BossEvent {
         return this;
     }
 
+    @Override
+    public void setName(Text text) {
+        if (!Objects.equal(text, this.name)) {
+            super.setName(text);
+            this.sendPacket(BossEventS2CPacket.Action.UPDATE_NAME);
+        }
+    }
+
     private void sendPacket(BossEventS2CPacket.Action action) {
         if (this.visible) {
             BossEventS2CPacket bossEventS2CPacket = new BossEventS2CPacket(action, this);
@@ -85,15 +93,6 @@ public class ServerBossEvent extends BossEvent {
             for (ServerPlayerEntity serverPlayerEntity : this.players) {
                 serverPlayerEntity.networkHandler.sendPacket(bossEventS2CPacket);
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setName(Text text) {
-        if (!Objects.equal(text, this.name)) {
-            super.setName(text);
-            this.sendPacket(BossEventS2CPacket.Action.UPDATE_NAME);
         }
     }
 

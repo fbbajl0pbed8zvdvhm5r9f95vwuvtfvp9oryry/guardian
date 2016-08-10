@@ -1,8 +1,10 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.Collection;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
@@ -12,13 +14,14 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -55,7 +58,7 @@ public class CreeperEntity extends MonsterEntity {
         this.goalSelector.addGoal(2, new CreeperIgniteGoal(this));
         this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
-        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
+        this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
@@ -91,7 +94,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Creeper");
+        MobEntity.registerSchema(dataFixerUpper, CreeperEntity.class);
     }
 
     @Override
@@ -214,8 +217,9 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (itemStack != null && itemStack.getItem() == Items.FLINT_AND_STEEL) {
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.FLINT_AND_STEEL) {
             this.world
                 .playSound(
                     playerEntity,
@@ -235,7 +239,7 @@ public class CreeperEntity extends MonsterEntity {
             }
         }
 
-        return super.interactMob(playerEntity, interactionHand, itemStack);
+        return super.interactMob(playerEntity, interactionHand);
     }
 
     private void explode() {
@@ -245,6 +249,27 @@ public class CreeperEntity extends MonsterEntity {
             this.dead = true;
             this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * f, bl);
             this.remove();
+            this.spawnEffectsCloud();
+        }
+    }
+
+    private void spawnEffectsCloud() {
+        Collection<StatusEffectInstance> collection = this.getStatusEffects();
+        if (!collection.isEmpty()) {
+            AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
+            areaEffectCloudEntity.setRadius(2.5F);
+            areaEffectCloudEntity.setRadiusOnUse(-0.5F);
+            areaEffectCloudEntity.setWaitTime(10);
+            areaEffectCloudEntity.setDuration(areaEffectCloudEntity.getDuration() / 2);
+            areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
+
+            for (StatusEffectInstance statusEffectInstance : collection) {
+                areaEffectCloudEntity.addEffect(
+                    new StatusEffectInstance(statusEffectInstance.getEffect(), statusEffectInstance.getDuration(), statusEffectInstance.getAmplifier())
+                );
+            }
+
+            this.world.addEntity(areaEffectCloudEntity);
         }
     }
 

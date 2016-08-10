@@ -35,16 +35,9 @@ public class HoeItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
             return InteractionResult.FAIL;
         }

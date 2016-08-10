@@ -34,7 +34,7 @@ public class ProjectileDamageSource extends EntityDamageSource {
         ItemStack itemStack = this.shooter instanceof LivingEntity ? ((LivingEntity)this.shooter).getItemInMainHand() : null;
         String string = "death.attack." + this.name;
         String string2 = string + ".item";
-        return itemStack != null && itemStack.hasCustomHoverName() && I18n.hasTranslation(string2)
+        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() && I18n.hasTranslation(string2)
             ? new TranslatableText(string2, livingEntity.getDisplayName(), text, itemStack.getDisplayName())
             : new TranslatableText(string, livingEntity.getDisplayName(), text);
     }

@@ -27,6 +27,7 @@ import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
@@ -121,6 +122,7 @@ public abstract class Biome {
         this.monsterEntries.add(new Biome.SpawnEntry(SpiderEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 25, 1, 1));
         this.monsterEntries.add(new Biome.SpawnEntry(CreeperEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(SlimeEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(EndermanEntity.class, 10, 1, 4));

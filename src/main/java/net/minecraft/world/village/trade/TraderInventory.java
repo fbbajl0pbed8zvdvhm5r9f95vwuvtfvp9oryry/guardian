@@ -1,6 +1,5 @@
 package net.minecraft.world.village.trade;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -8,10 +7,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.DefaultedList;
 
 public class TraderInventory implements Inventory {
     private final Trader trader;
-    private final ItemStack[] items = new ItemStack[3];
+    private final DefaultedList<ItemStack> items = DefaultedList.of(3, ItemStack.EMPTY);
     private final PlayerEntity player;
     private TradeOffer offer;
     private int offerIndex;
@@ -23,45 +23,43 @@ public class TraderInventory implements Inventory {
 
     @Override
     public int getSize() {
-        return this.items.length;
+        return this.items.size();
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return this.items[i];
+        return this.items.get(i);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (i == 2 && this.items[i] != null) {
-            return InventoryHelper.split(this.items, i, this.items[i].size);
+        ItemStack itemStack = this.items.get(i);
+        if (i == 2 && !itemStack.isEmpty()) {
+            return InventoryHelper.split(this.items, i, itemStack.getSize());
         }
 
-        ItemStack itemStack = InventoryHelper.split(this.items, i, j);
-        if (itemStack != null && this.isInputSlot(i)) {
+        ItemStack itemStack2 = InventoryHelper.split(this.items, i, j);
+        if (!itemStack2.isEmpty() && this.isInputSlot(i)) {
             this.updateOffer();
         }
 
-        return itemStack;
+        return itemStack2;
     }
 
     private boolean isInputSlot(int i) {
         return i == 0 || i == 1;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, i);
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
-        this.items[i] = itemStack;
-        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
-            itemStack.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        this.items.set(i, itemStack);
+        if (!itemStack.isEmpty() && itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
         }
 
         if (this.isInputSlot(i)) {
@@ -114,15 +112,15 @@ public class TraderInventory implements Inventory {
 
     public void updateOffer() {
         this.offer = null;
-        ItemStack itemStack = this.items[0];
-        ItemStack itemStack2 = this.items[1];
-        if (itemStack == null) {
+        ItemStack itemStack = this.items.get(0);
+        ItemStack itemStack2 = this.items.get(1);
+        if (itemStack.isEmpty()) {
             itemStack = itemStack2;
-            itemStack2 = null;
+            itemStack2 = ItemStack.EMPTY;
         }
 
-        if (itemStack == null) {
-            this.setItem(2, null);
+        if (itemStack.isEmpty()) {
+            this.setItem(2, ItemStack.EMPTY);
         } else {
             TradeOffers tradeOffers = this.trader.getOffers(this.player);
             if (tradeOffers != null) {
@@ -130,16 +128,16 @@ public class TraderInventory implements Inventory {
                 if (tradeOffer != null && !tradeOffer.isDisabled()) {
                     this.offer = tradeOffer;
                     this.setItem(2, tradeOffer.getResult().copy());
-                } else if (itemStack2 != null) {
+                } else if (!itemStack2.isEmpty()) {
                     tradeOffer = tradeOffers.get(itemStack2, itemStack, this.offerIndex);
                     if (tradeOffer != null && !tradeOffer.isDisabled()) {
                         this.offer = tradeOffer;
                         this.setItem(2, tradeOffer.getResult().copy());
                     } else {
-                        this.setItem(2, null);
+                        this.setItem(2, ItemStack.EMPTY);
                     }
                 } else {
-                    this.setItem(2, null);
+                    this.setItem(2, ItemStack.EMPTY);
                 }
             }
         }
@@ -172,9 +170,7 @@ public class TraderInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.items.length; i++) {
-            this.items[i] = null;
-        }
+        this.items.clear();
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.Deque;
@@ -56,7 +57,7 @@ public class CloneCommand extends AbstractCommand {
 
         boolean bl = false;
         Block block = null;
-        int j = -1;
+        Predicate<BlockState> predicate = null;
         if ((strings.length < 11 || !"force".equals(strings[10]) && !"move".equals(strings[10])) && structureBox.intersects(structureBox2)) {
             throw new CommandException("commands.clone.noOverlap");
         }
@@ -79,7 +80,7 @@ public class CloneCommand extends AbstractCommand {
 
                         block = parseBlock(commandSource, strings[11]);
                         if (strings.length >= 13) {
-                            j = parseInt(strings[12], 0, 15);
+                            predicate = parseBlockStatePredicate(block, strings[12]);
                         }
                     }
                 }
@@ -92,14 +93,14 @@ public class CloneCommand extends AbstractCommand {
                     structureBox2.minX - structureBox.minX, structureBox2.minY - structureBox.minY, structureBox2.minZ - structureBox.minZ
                 );
 
-                for (int k = structureBox.minZ; k <= structureBox.maxZ; k++) {
-                    for (int l = structureBox.minY; l <= structureBox.maxY; l++) {
-                        for (int m = structureBox.minX; m <= structureBox.maxX; m++) {
-                            BlockPos blockPos5 = new BlockPos(m, l, k);
+                for (int j = structureBox.minZ; j <= structureBox.maxZ; j++) {
+                    for (int k = structureBox.minY; k <= structureBox.maxY; k++) {
+                        for (int l = structureBox.minX; l <= structureBox.maxX; l++) {
+                            BlockPos blockPos5 = new BlockPos(l, k, j);
                             BlockPos blockPos6 = blockPos5.add(blockPos4);
                             BlockState blockState = world.getBlockState(blockPos5);
                             if ((!bl2 || blockState.getBlock() != Blocks.AIR)
-                                && (block == null || blockState.getBlock() == block && (j < 0 || blockState.getBlock().getMetadataFromState(blockState) == j))) {
+                                && (block == null || blockState.getBlock() == block && (predicate == null || predicate.apply(blockState)))) {
                                 BlockEntity blockEntity = world.getBlockEntity(blockPos5);
                                 if (blockEntity != null) {
                                     NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());

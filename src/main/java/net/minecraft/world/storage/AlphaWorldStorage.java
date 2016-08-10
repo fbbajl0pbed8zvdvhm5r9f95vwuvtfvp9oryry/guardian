@@ -93,6 +93,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         throw new RuntimeException("Old Chunk Storage is no longer supported.");
     }
 
+    @Nullable
     @Override
     public WorldData loadData() {
         File file = new File(this.dir, "level.dat");

@@ -1,6 +1,5 @@
 package net.minecraft.inventory.slot;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -13,6 +12,7 @@ import net.minecraft.item.Items;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.DefaultedList;
 
 public class CraftingResultSlot extends InventorySlot {
     private final CraftingInventory craftingInventory;
@@ -26,14 +26,14 @@ public class CraftingResultSlot extends InventorySlot {
     }
 
     @Override
-    public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+    public boolean isItemAllowed(ItemStack itemStack) {
         return false;
     }
 
     @Override
     public ItemStack removeItem(int i) {
         if (this.hasItem()) {
-            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().size);
+            this.removeAmount = this.removeAmount + Math.min(i, this.getItem().getSize());
         }
 
         return super.removeItem(i);
@@ -94,29 +94,31 @@ public class CraftingResultSlot extends InventorySlot {
     }
 
     @Override
-    public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
+    public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.checkAchievements(itemStack);
-        ItemStack[] itemStacks = CraftingManager.getInstance().getRemainder(this.craftingInventory, playerEntity.world);
+        DefaultedList<ItemStack> defaultedList = CraftingManager.getInstance().getRemainder(this.craftingInventory, playerEntity.world);
 
-        for (int i = 0; i < itemStacks.length; i++) {
+        for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack2 = this.craftingInventory.getItem(i);
-            ItemStack itemStack3 = itemStacks[i];
-            if (itemStack2 != null) {
+            ItemStack itemStack3 = defaultedList.get(i);
+            if (!itemStack2.isEmpty()) {
                 this.craftingInventory.removeItem(i, 1);
                 itemStack2 = this.craftingInventory.getItem(i);
             }
 
-            if (itemStack3 != null) {
-                if (itemStack2 == null) {
+            if (!itemStack3.isEmpty()) {
+                if (itemStack2.isEmpty()) {
                     this.craftingInventory.setItem(i, itemStack3);
                 } else if (ItemStack.matchesItem(itemStack2, itemStack3) && ItemStack.matchesNbt(itemStack2, itemStack3)) {
-                    itemStack3.size = itemStack3.size + itemStack2.size;
+                    itemStack3.increase(itemStack2.getSize());
                     this.craftingInventory.setItem(i, itemStack3);
                 } else if (!this.player.inventory.addItem(itemStack3)) {
                     this.player.dropItem(itemStack3, false);
                 }
             }
         }
+
+        return itemStack;
     }
 }
 

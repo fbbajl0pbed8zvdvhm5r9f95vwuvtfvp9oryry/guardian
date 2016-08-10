@@ -11,7 +11,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class DeathScreen extends Screen implements ConfirmationListener {
+public class DeathScreen extends Screen {
     private int ticksSinceDeath;
     private final Text text;
 

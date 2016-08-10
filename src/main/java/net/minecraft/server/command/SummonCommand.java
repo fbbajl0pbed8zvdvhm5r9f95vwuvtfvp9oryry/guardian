@@ -60,7 +60,7 @@ public class SummonCommand extends AbstractCommand {
             throw new CommandException("commands.summon.outOfWorld");
         }
 
-        if ("LightningBolt".equals(string)) {
+        if (Entities.LIGHTNING_BOLT_ID.equals(string)) {
             world.addGlobalEntity(new LightningBoltEntity(world, d, e, f, false));
             sendSuccess(commandSource, this, "commands.summon.success");
         } else {

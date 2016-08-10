@@ -1,6 +1,5 @@
 package net.minecraft.crafting.recipe;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.crafting.CraftingManager;
@@ -9,6 +8,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShieldRecipes {
@@ -23,14 +23,14 @@ public class ShieldRecipes {
 
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
-            ItemStack itemStack = null;
-            ItemStack itemStack2 = null;
+            ItemStack itemStack = ItemStack.EMPTY;
+            ItemStack itemStack2 = ItemStack.EMPTY;
 
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack3 = craftingInventory.getItem(i);
-                if (itemStack3 != null) {
+                if (!itemStack3.isEmpty()) {
                     if (itemStack3.getItem() == Items.BANNER) {
-                        if (itemStack2 != null) {
+                        if (!itemStack2.isEmpty()) {
                             return false;
                         }
 
@@ -40,11 +40,11 @@ public class ShieldRecipes {
                             return false;
                         }
 
-                        if (itemStack != null) {
+                        if (!itemStack.isEmpty()) {
                             return false;
                         }
 
-                        if (itemStack3.getNbt("BlockEntityTag", false) != null) {
+                        if (itemStack3.getNbt("BlockEntityTag") != null) {
                             return false;
                         }
 
@@ -53,17 +53,16 @@ public class ShieldRecipes {
                 }
             }
 
-            return itemStack != null && itemStack2 != null;
+            return !itemStack.isEmpty() && !itemStack2.isEmpty();
         }
 
-        @Nullable
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
-            ItemStack itemStack = null;
+            ItemStack itemStack = ItemStack.EMPTY;
 
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack2 = craftingInventory.getItem(i);
-                if (itemStack2 != null && itemStack2.getItem() == Items.BANNER) {
+                if (!itemStack2.isEmpty() && itemStack2.getItem() == Items.BANNER) {
                     itemStack = itemStack2;
                 }
             }
@@ -89,24 +88,23 @@ public class ShieldRecipes {
             return 2;
         }
 
-        @Nullable
         @Override
         public ItemStack getResult() {
-            return null;
+            return ItemStack.EMPTY;
         }
 
         @Override
-        public ItemStack[] getRemainder(CraftingInventory craftingInventory) {
-            ItemStack[] itemStacks = new ItemStack[craftingInventory.getSize()];
+        public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+            DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
-            for (int i = 0; i < itemStacks.length; i++) {
+            for (int i = 0; i < defaultedList.size(); i++) {
                 ItemStack itemStack = craftingInventory.getItem(i);
-                if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
-                    itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
+                if (itemStack.getItem().hasRecipeRemainder()) {
+                    defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
                 }
             }
 
-            return itemStacks;
+            return defaultedList;
         }
     }
 }

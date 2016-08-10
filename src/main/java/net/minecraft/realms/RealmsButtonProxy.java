@@ -20,15 +20,15 @@ public class RealmsButtonProxy extends ButtonWidget {
     }
 
     public int getId() {
-        return super.id;
+        return this.id;
     }
 
     public boolean isActive() {
-        return super.active;
+        return this.active;
     }
 
     public void setActive(boolean bl) {
-        super.active = bl;
+        this.active = bl;
     }
 
     public void setMessage(String string) {
@@ -41,7 +41,7 @@ public class RealmsButtonProxy extends ButtonWidget {
     }
 
     public int getY() {
-        return super.y;
+        return this.y;
     }
 
     @Override

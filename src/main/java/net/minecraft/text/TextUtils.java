@@ -10,7 +10,7 @@ import net.minecraft.server.command.source.CommandSource;
 
 public class TextUtils {
     public static Text updateForEntity(CommandSource commandSource, Text text, Entity entity) throws CommandException {
-        Text text2 = null;
+        Text text2;
         if (text instanceof ScoreText) {
             ScoreText scoreText = (ScoreText)text;
             String string = scoreText.getOwner();
@@ -28,13 +28,12 @@ public class TextUtils {
                 }
             }
 
-            text2 = entity != null && string.equals("*")
-                ? new ScoreText(entity.getName(), scoreText.getObjective())
-                : new ScoreText(string, scoreText.getObjective());
+            String string2 = entity != null && string.equals("*") ? entity.getName() : string;
+            text2 = new ScoreText(string2, scoreText.getObjective());
             ((ScoreText)text2).resolve(commandSource);
         } else if (text instanceof SelectorText) {
-            String string2 = ((SelectorText)text).getPattern();
-            text2 = TargetSelector.getSelectionAsText(commandSource, string2);
+            String string3 = ((SelectorText)text).getPattern();
+            text2 = TargetSelector.getSelectionAsText(commandSource, string3);
             if (text2 == null) {
                 text2 = new LiteralText("");
             }
@@ -62,8 +61,8 @@ public class TextUtils {
             text2.setStyle(style.deepCopy());
         }
 
-        for (Text text3 : text.getSiblings()) {
-            text2.append(updateForEntity(commandSource, text3, entity));
+        for (Text text7 : text.getSiblings()) {
+            text2.append(updateForEntity(commandSource, text7, entity));
         }
 
         return text2;

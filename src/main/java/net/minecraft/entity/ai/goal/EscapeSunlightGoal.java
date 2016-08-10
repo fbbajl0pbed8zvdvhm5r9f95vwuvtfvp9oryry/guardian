@@ -37,7 +37,7 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        if (this.entity.getEquipment(EquipmentSlot.HEAD) != null) {
+        if (!this.entity.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             return false;
         }
 

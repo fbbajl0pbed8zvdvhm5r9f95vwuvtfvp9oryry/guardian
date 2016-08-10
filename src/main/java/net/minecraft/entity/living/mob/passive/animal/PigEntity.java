@@ -13,7 +13,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -58,7 +58,7 @@ public class PigEntity extends AnimalEntity {
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT_ON_A_STICK, false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, false, BREEDING_INGREDIENT));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
-        this.goalSelector.addGoal(6, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
     }
@@ -84,13 +84,7 @@ public class PigEntity extends AnimalEntity {
         }
 
         PlayerEntity playerEntity = (PlayerEntity)entity;
-        ItemStack itemStack = playerEntity.getItemInMainHand();
-        if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
-            return true;
-        }
-
-        itemStack = playerEntity.getItemInOffHand();
-        return itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK;
+        return playerEntity.getItemInMainHand().getItem() == Items.CARROT_ON_A_STICK || playerEntity.getItemInOffHand().getItem() == Items.CARROT_ON_A_STICK;
     }
 
     @Override
@@ -100,7 +94,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Pig");
+        MobEntity.registerSchema(dataFixerUpper, PigEntity.class);
     }
 
     @Override
@@ -136,8 +130,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (!super.interactMob(playerEntity, interactionHand, itemStack)) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        if (!super.interactMob(playerEntity, interactionHand)) {
             if (this.isSaddled() && !this.world.isClient && !this.hasPassengers()) {
                 playerEntity.startRiding(this);
                 return true;
@@ -265,8 +259,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
-        return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return BREEDING_INGREDIENT.contains(itemStack.getItem());
     }
 }
 

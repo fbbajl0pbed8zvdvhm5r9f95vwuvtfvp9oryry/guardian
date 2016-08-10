@@ -8,6 +8,7 @@ import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.enchantment.EnchantmentEntry;
+import net.minecraft.util.DefaultedList;
 
 public abstract class CreativeModeTab {
     public static final CreativeModeTab[] ALL = new CreativeModeTab[12];
@@ -116,12 +117,12 @@ public abstract class CreativeModeTab {
     private boolean scrollbar = true;
     private boolean tooltips = true;
     private EnchantmentCategory[] categories;
-    @Environment(EnvType.CLIENT)
     private ItemStack item;
 
     public CreativeModeTab(int i, String string) {
         this.id = i;
         this.name = string;
+        this.item = ItemStack.EMPTY;
         ALL[i] = this;
     }
 
@@ -142,7 +143,7 @@ public abstract class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public ItemStack getIcon() {
-        if (this.item == null) {
+        if (this.item.isEmpty()) {
             this.item = new ItemStack(this.getIconItem(), 1, this.getIconMetadata());
         }
 
@@ -223,15 +224,15 @@ public abstract class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addItems(List<ItemStack> list) {
+    public void addItems(DefaultedList<ItemStack> defaultedList) {
         for (Item item : Item.REGISTRY) {
             if (item != null && item.getCreativeModeTab() == this) {
-                item.addToCreativeMenu(item, this, list);
+                item.addToCreativeMenu(item, this, defaultedList);
             }
         }
 
         if (this.getEnchantmentCategories() != null) {
-            this.addEnchantedBooks(list, this.getEnchantmentCategories());
+            this.addEnchantedBooks(defaultedList, this.getEnchantmentCategories());
         }
     }
 

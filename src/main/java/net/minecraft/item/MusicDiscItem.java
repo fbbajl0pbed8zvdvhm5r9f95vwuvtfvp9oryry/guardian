@@ -34,22 +34,15 @@ public class MusicDiscItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == Blocks.JUKEBOX && !blockState.get(JukeboxBlock.HAS_RECORD)) {
             if (!world.isClient) {
+                ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
                 ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
                 world.doEvent(null, 1010, blockPos, Item.getId(this));
-                itemStack.size--;
+                itemStack.decrease(1);
                 playerEntity.incrementStat(Stats.RECORDS_PLAYED);
             }
 

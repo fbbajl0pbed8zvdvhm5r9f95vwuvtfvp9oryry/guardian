@@ -2,7 +2,6 @@ package net.minecraft.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -10,11 +9,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.DefaultedList;
 
 public class SimpleInventory implements Inventory {
     private String name;
     private final int size;
-    private final ItemStack[] items;
+    private final DefaultedList<ItemStack> items;
     private List<InventoryListener> listeners;
     private boolean hasCustomName;
 
@@ -22,7 +22,7 @@ public class SimpleInventory implements Inventory {
         this.name = string;
         this.hasCustomName = bl;
         this.size = i;
-        this.items = new ItemStack[i];
+        this.items = DefaultedList.of(i, ItemStack.EMPTY);
     }
 
     @Environment(EnvType.CLIENT)
@@ -42,73 +42,69 @@ public class SimpleInventory implements Inventory {
         this.listeners.remove(inventoryListener);
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return i >= 0 && i < this.items.length ? this.items[i] : null;
+        return i >= 0 && i < this.items.size() ? this.items.get(i) : ItemStack.EMPTY;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         ItemStack itemStack = InventoryHelper.split(this.items, i, j);
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.markDirty();
         }
 
         return itemStack;
     }
 
-    @Nullable
     public ItemStack addItem(ItemStack itemStack) {
         ItemStack itemStack2 = itemStack.copy();
 
         for (int i = 0; i < this.size; i++) {
             ItemStack itemStack3 = this.getItem(i);
-            if (itemStack3 == null) {
+            if (itemStack3.isEmpty()) {
                 this.setItem(i, itemStack2);
                 this.markDirty();
-                return null;
+                return ItemStack.EMPTY;
             }
 
             if (ItemStack.matchesItem(itemStack3, itemStack2)) {
                 int j = Math.min(this.getMaxStackSize(), itemStack3.getMaxSize());
-                int k = Math.min(itemStack2.size, j - itemStack3.size);
+                int k = Math.min(itemStack2.getSize(), j - itemStack3.getSize());
                 if (k > 0) {
-                    itemStack3.size += k;
-                    itemStack2.size -= k;
-                    if (itemStack2.size <= 0) {
+                    itemStack3.increase(k);
+                    itemStack2.decrease(k);
+                    if (itemStack2.isEmpty()) {
                         this.markDirty();
-                        return null;
+                        return ItemStack.EMPTY;
                     }
                 }
             }
         }
 
-        if (itemStack2.size != itemStack.size) {
+        if (itemStack2.getSize() != itemStack.getSize()) {
             this.markDirty();
         }
 
         return itemStack2;
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (this.items[i] != null) {
-            ItemStack itemStack = this.items[i];
-            this.items[i] = null;
-            return itemStack;
-        } else {
-            return null;
+        ItemStack itemStack = this.items.get(i);
+        if (itemStack.isEmpty()) {
+            return ItemStack.EMPTY;
         }
+
+        this.items.set(i, ItemStack.EMPTY);
+        return itemStack;
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
-        this.items[i] = itemStack;
-        if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
-            itemStack.size = this.getMaxStackSize();
+    public void setItem(int i, ItemStack itemStack) {
+        this.items.set(i, itemStack);
+        if (!itemStack.isEmpty() && itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
         }
 
         this.markDirty();
@@ -187,9 +183,7 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.items.length; i++) {
-            this.items[i] = null;
-        }
+        this.items.clear();
     }
 }
 

@@ -35,13 +35,13 @@ public class IceBlock extends TransparentBlock {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         playerEntity.incrementStat(Stats.blockMined(this));
-        playerEntity.addFatigue(0.025F);
+        playerEntity.addFatigue(0.005F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
             ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 dropItem(world, blockPos, itemStack2);
             }
         } else {

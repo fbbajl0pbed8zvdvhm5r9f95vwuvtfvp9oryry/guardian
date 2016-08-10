@@ -129,11 +129,10 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         return null;
     }
 
-    @Nullable
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         Item item = this.getSeedsItem();
-        return item == null ? null : new ItemStack(item);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     @Override

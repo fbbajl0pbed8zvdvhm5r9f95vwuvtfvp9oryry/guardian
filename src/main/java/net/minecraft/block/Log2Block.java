@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.base.Predicate;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +11,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 
 public class Log2Block extends AbstractLogBlock {
     public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
@@ -48,9 +48,9 @@ public class Log2Block extends AbstractLogBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, PlanksBlock.Variant.ACACIA.getId() - 4));
-        list.add(new ItemStack(item, 1, PlanksBlock.Variant.DARK_OAK.getId() - 4));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.ACACIA.getId() - 4));
+        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.DARK_OAK.getId() - 4));
     }
 
     @Override

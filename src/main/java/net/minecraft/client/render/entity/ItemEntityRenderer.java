@@ -50,13 +50,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
 
     private int scaledStackSize(ItemStack itemStack) {
         int i = 1;
-        if (itemStack.size > 48) {
+        if (itemStack.getSize() > 48) {
             i = 5;
-        } else if (itemStack.size > 32) {
+        } else if (itemStack.getSize() > 32) {
             i = 4;
-        } else if (itemStack.size > 16) {
+        } else if (itemStack.getSize() > 16) {
             i = 3;
-        } else if (itemStack.size > 1) {
+        } else if (itemStack.getSize() > 1) {
             i = 2;
         }
 
@@ -66,7 +66,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
     public void render(ItemEntity itemEntity, double d, double e, double f, float g, float h) {
         ItemStack itemStack = itemEntity.getItem();
         int i;
-        if (itemStack != null && itemStack.getItem() != null) {
+        if (!itemStack.isEmpty()) {
             i = Item.getId(itemStack.getItem()) + itemStack.getMetadata();
         } else {
             i = 187;

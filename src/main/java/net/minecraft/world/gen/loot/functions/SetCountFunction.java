@@ -21,7 +21,7 @@ public class SetCountFunction extends LootItemFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
-        itemStack.size = this.count.getInt(random);
+        itemStack.setSize(this.count.getInt(random));
         return itemStack;
     }
 

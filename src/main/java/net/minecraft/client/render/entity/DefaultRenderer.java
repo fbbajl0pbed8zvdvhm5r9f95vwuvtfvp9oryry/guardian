@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -20,6 +21,7 @@ public class DefaultRenderer extends EntityRenderer<Entity> {
         super.render(entity, d, e, f, g, h);
     }
 
+    @Nullable
     @Override
     protected Identifier getTextureLocation(Entity entity) {
         return null;

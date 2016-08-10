@@ -42,10 +42,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         return this.layers.add(entityRenderLayer);
     }
 
-    protected <V extends LivingEntity, U extends EntityRenderLayer<V>> boolean removeLayer(U entityRenderLayer) {
-        return this.layers.remove(entityRenderLayer);
-    }
-
     public Model getModel() {
         return this.model;
     }

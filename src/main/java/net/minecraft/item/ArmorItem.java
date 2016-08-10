@@ -45,7 +45,7 @@ public class ArmorItem extends Item {
         @Override
         protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
             ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
-            return itemStack2 != null ? itemStack2 : super.dispenseItem(iBlockSource, itemStack);
+            return itemStack2.isEmpty() ? super.dispenseItem(iBlockSource, itemStack) : itemStack2;
         }
     };
     public final EquipmentSlot slot;
@@ -67,13 +67,13 @@ public class ArmorItem extends Item {
         LivingEntity livingEntity = list.get(0);
         EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
         ItemStack itemStack2 = itemStack.copy();
-        itemStack2.size = 1;
+        itemStack2.setSize(1);
         livingEntity.setEquipment(equipmentSlot, itemStack2);
         if (livingEntity instanceof MobEntity) {
             ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
         }
 
-        itemStack.size--;
+        itemStack.decrease(1);
         return itemStack;
     }
 
@@ -165,12 +165,13 @@ public class ArmorItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
         ItemStack itemStack2 = playerEntity.getEquipment(equipmentSlot);
-        if (itemStack2 == null) {
+        if (itemStack2.isEmpty()) {
             playerEntity.setEquipment(equipmentSlot, itemStack.copy());
-            itemStack.size = 0;
+            itemStack.setSize(0);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);

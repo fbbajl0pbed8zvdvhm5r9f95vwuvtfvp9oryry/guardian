@@ -172,11 +172,10 @@ public class FishingBobberEntity extends Entity {
             }
         } else {
             ItemStack itemStack = this.thrower.getItemInMainHand();
-            if (this.thrower.removed
-                || !this.thrower.isAlive()
-                || itemStack == null
-                || itemStack.getItem() != Items.FISHING_ROD
-                || this.squaredDistanceTo(this.thrower) > 1024.0) {
+            ItemStack itemStack2 = this.thrower.getItemInOffHand();
+            boolean bl = itemStack.getItem() == Items.FISHING_ROD;
+            boolean bl2 = itemStack2.getItem() == Items.FISHING_ROD;
+            if (this.thrower.removed || !this.thrower.isAlive() || !bl && !bl2 || this.squaredDistanceTo(this.thrower) > 1024.0) {
                 this.remove();
                 this.thrower.fishingBobber = null;
                 return;

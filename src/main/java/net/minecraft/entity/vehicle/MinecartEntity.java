@@ -172,8 +172,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.remove();
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = new ItemStack(Items.MINECART, 1);
-            if (this.getName() != null) {
-                itemStack.setHoverName(this.getName());
+            if (this.hasCustomName()) {
+                itemStack.setHoverName(this.getCustomName());
             }
 
             this.dropItem(itemStack, 0.0F);
@@ -548,6 +548,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public Vec3d snapPositionToRailWithOffset(double d, double e, double f, double g) {
         int i = MathHelper.floor(d);
@@ -585,6 +586,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
+    @Nullable
     public Vec3d snapPositionToRail(double d, double e, double f) {
         int i = MathHelper.floor(d);
         int j = MathHelper.floor(e);
@@ -634,7 +636,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
     }
 
     @Environment(EnvType.CLIENT)

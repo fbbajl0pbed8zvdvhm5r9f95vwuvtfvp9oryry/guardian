@@ -23,7 +23,6 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.text.DecimalFormat;
-import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -153,6 +152,7 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -206,7 +206,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
     private final DataFixerUpper dfu;
-    @Nullable
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen;
     private final boolean logGlErrors = true;
@@ -506,7 +505,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.10.2");
+        Display.setTitle("Minecraft 16w32a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1002,7 +1001,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void selectProfilerChartSection(int i) {
         List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
-        if (list != null && !list.isEmpty()) {
+        if (!list.isEmpty()) {
             Profiler.Result result = list.remove(0);
             if (i == 0) {
                 if (!result.location.isEmpty()) {
@@ -1208,27 +1207,21 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (!this.interactionManager.isMiningBlock()) {
             this.useKeyCooldown = 4;
             if (!this.player.isRowing()) {
+                if (this.crosshairTarget == null) {
+                    LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
+                }
+
                 for (InteractionHand interactionHand : InteractionHand.values()) {
                     ItemStack itemStack = this.player.getItemInHand(interactionHand);
-                    if (this.crosshairTarget == null) {
-                        LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
-                    } else {
+                    if (this.crosshairTarget != null) {
                         switch (this.crosshairTarget.type) {
                             case ENTITY:
-                                if (this.interactionManager
-                                        .interactEntityAt(
-                                            this.player,
-                                            this.crosshairTarget.entity,
-                                            this.crosshairTarget,
-                                            this.player.getItemInHand(interactionHand),
-                                            interactionHand
-                                        )
+                                if (this.interactionManager.interactEntityAt(this.player, this.crosshairTarget.entity, this.crosshairTarget, interactionHand)
                                     == InteractionResult.SUCCESS) {
                                     return;
                                 }
 
-                                if (this.interactionManager
-                                        .interactEntity(this.player, this.crosshairTarget.entity, this.player.getItemInHand(interactionHand), interactionHand)
+                                if (this.interactionManager.interactEntity(this.player, this.crosshairTarget.entity, interactionHand)
                                     == InteractionResult.SUCCESS) {
                                     return;
                                 }
@@ -1236,25 +1229,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             case BLOCK:
                                 BlockPos blockPos = this.crosshairTarget.getPos();
                                 if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
-                                    int k = itemStack != null ? itemStack.size : 0;
+                                    int k = itemStack.getSize();
                                     InteractionResult interactionResult = this.interactionManager
-                                        .useBlock(
-                                            this.player,
-                                            this.world,
-                                            itemStack,
-                                            blockPos,
-                                            this.crosshairTarget.face,
-                                            this.crosshairTarget.facePos,
-                                            interactionHand
-                                        );
+                                        .useBlock(this.player, this.world, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos, interactionHand);
                                     if (interactionResult == InteractionResult.SUCCESS) {
                                         this.player.swingArm(interactionHand);
-                                        if (itemStack != null) {
-                                            if (itemStack.size == 0) {
-                                                this.player.setItemInHand(interactionHand, null);
-                                            } else if (itemStack.size != k || this.interactionManager.hasCreativeInventory()) {
-                                                this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
-                                            }
+                                        if (!itemStack.isEmpty() && (itemStack.getSize() != k || this.interactionManager.hasCreativeInventory())) {
+                                            this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
                                         }
 
                                         return;
@@ -1263,9 +1244,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         }
                     }
 
-                    ItemStack itemStack2 = this.player.getItemInHand(interactionHand);
-                    if (itemStack2 != null
-                        && this.interactionManager.useItem(this.player, this.world, itemStack2, interactionHand) == InteractionResult.SUCCESS) {
+                    if (!itemStack.isEmpty() && this.interactionManager.useItem(this.player, this.world, interactionHand) == InteractionResult.SUCCESS) {
                         this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
                         return;
                     }
@@ -1567,14 +1546,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private boolean handleDebugKey(int i) {
         if (i == 30) {
             this.worldRenderer.reload();
-            this.addDebugChatMessage("Reloading all chunks");
+            this.addDebugChatMessage("debug.reload_chunks.message");
             return true;
         }
 
         if (i == 48) {
             boolean bl = !this.entityRenderDispatcher.shouldRenderHitboxes();
             this.entityRenderDispatcher.setRenderHitboxes(bl);
-            this.addDebugChatMessage("Hitboxes: {0}", bl ? "shown" : "hidden");
+            this.addDebugChatMessage(bl ? "debug.show_hitboxes.on" : "debug.show_hitboxes.off");
             return true;
         }
 
@@ -1587,26 +1566,26 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         } else {
             if (i == 33) {
                 this.options.set(GameOptions.Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
-                this.addDebugChatMessage("RenderDistance: {0}", this.options.viewDistance);
+                this.addDebugChatMessage("debug.cycle_renderdistance.message", this.options.viewDistance);
                 return true;
             }
 
             if (i == 34) {
                 boolean bl2 = this.debugRenderer.toggleRenderChunkBorders();
-                this.addDebugChatMessage("Chunk borders: {0}", bl2 ? "shown" : "hidden");
+                this.addDebugChatMessage(bl2 ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
                 return true;
             }
 
             if (i == 35) {
                 this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
-                this.addDebugChatMessage("Advanced tooltips: {0}", this.options.advancedItemTooltips ? "shown" : "hidden");
+                this.addDebugChatMessage(this.options.advancedItemTooltips ? "debug.advanced_tooltips.on" : "debug.advanced_tooltips.off");
                 this.options.save();
                 return true;
             }
 
             if (i == 49) {
                 if (!this.player.canUseCommand(2, "")) {
-                    this.addDebugChatMessage("Unable to switch gamemode, no permission");
+                    this.addDebugChatMessage("debug.creative_spectator.error");
                 } else if (this.player.isCreative()) {
                     this.player.sendChat("/gamemode spectator");
                 } else if (this.player.isSpectator()) {
@@ -1617,25 +1596,25 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             } else if (i == 25) {
                 this.options.pauseOnUnfocus = !this.options.pauseOnUnfocus;
                 this.options.save();
-                this.addDebugChatMessage("PauseOnLostFocus: {0}", this.options.pauseOnUnfocus ? "enabled" : "disabled");
+                this.addDebugChatMessage(this.options.pauseOnUnfocus ? "debug.pause_focus.on" : "debug.pause_focus.off");
                 return true;
             } else if (i == 16) {
-                this.addDebugChatMessage("Keybindings:");
+                this.addDebugChatMessage("debug.help.message");
                 ChatGui chatGui = this.gui.getChat();
-                chatGui.addMessage(new LiteralText("F3 + A = Reload chunks"));
-                chatGui.addMessage(new LiteralText("F3 + B = Show hitboxes"));
-                chatGui.addMessage(new LiteralText("F3 + D = Clear chat"));
-                chatGui.addMessage(new LiteralText("F3 + F = Cycle renderdistance (Shift to inverse)"));
-                chatGui.addMessage(new LiteralText("F3 + G = Show chunk boundaries"));
-                chatGui.addMessage(new LiteralText("F3 + H = Advanced tooltips"));
-                chatGui.addMessage(new LiteralText("F3 + N = Cycle creative <-> spectator"));
-                chatGui.addMessage(new LiteralText("F3 + P = Pause on lost focus"));
-                chatGui.addMessage(new LiteralText("F3 + Q = Show this list"));
-                chatGui.addMessage(new LiteralText("F3 + T = Reload resourcepacks"));
+                chatGui.addMessage(new TranslatableText("debug.reload_chunks.help"));
+                chatGui.addMessage(new TranslatableText("debug.show_hitboxes.help"));
+                chatGui.addMessage(new TranslatableText("debug.clear_chat.help"));
+                chatGui.addMessage(new TranslatableText("debug.cycle_renderdistance.help"));
+                chatGui.addMessage(new TranslatableText("debug.chunk_boundaries.help"));
+                chatGui.addMessage(new TranslatableText("debug.advanced_tooltips.help"));
+                chatGui.addMessage(new TranslatableText("debug.creative_spectator.help"));
+                chatGui.addMessage(new TranslatableText("debug.pause_focus.help"));
+                chatGui.addMessage(new TranslatableText("debug.help.help"));
+                chatGui.addMessage(new TranslatableText("debug.reload_resourcepacks.help"));
                 return true;
             } else if (i == 20) {
+                this.addDebugChatMessage("debug.reload_resourcepacks.message");
                 this.reloadResources();
-                this.addDebugChatMessage("Reloaded resourcepacks");
                 return true;
             } else {
                 return false;
@@ -1786,7 +1765,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             .addMessage(
                 new LiteralText("")
                     .append(new LiteralText("[Debug]: ").setStyle(new Style().setColor(Formatting.YELLOW).setBold(true)))
-                    .append(MessageFormat.format(string, objects))
+                    .append(new TranslatableText(string, objects))
             );
     }
 
@@ -1845,12 +1824,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(210, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(301, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
 
-    public void setWorld(ClientWorld clientWorld) {
+    public void setWorld(@Nullable ClientWorld clientWorld) {
         this.setWorld(clientWorld, "");
     }
 
@@ -1993,7 +1972,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 }
 
                 itemStack = block.getPickItem(this.world, blockPos, blockState);
-                if (itemStack == null) {
+                if (itemStack.isEmpty()) {
                     return;
                 }
 
@@ -2012,10 +1991,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
                     ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.crosshairTarget.entity;
                     ItemStack itemStack4 = itemFrameEntity.getDisplayItem();
-                    if (itemStack4 == null) {
+                    if (itemStack4.isEmpty()) {
                         itemStack = new ItemStack(Items.ITEM_FRAME);
                     } else {
-                        itemStack = ItemStack.copyOf(itemStack4);
+                        itemStack = itemStack4.copy();
                     }
                 } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
                     MinecartEntity minecartEntity = (MinecartEntity)this.crosshairTarget.entity;
@@ -2048,25 +2027,25 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 } else if (this.crosshairTarget.entity instanceof EnderCrystalEntity) {
                     itemStack = new ItemStack(Items.END_CRYSTAL);
                 } else {
-                    String string = Entities.getKey(this.crosshairTarget.entity);
-                    if (!Entities.SPAWN_EGG_DATA.containsKey(string)) {
+                    Identifier identifier = Entities.getKey(this.crosshairTarget.entity);
+                    if (identifier == null || !Entities.SPAWN_EGG_DATA.containsKey(identifier)) {
                         return;
                     }
 
                     itemStack = new ItemStack(Items.SPAWN_EGG);
-                    SpawnEggItem.writeTypeToNbt(itemStack, string);
+                    SpawnEggItem.writeTypeToNbt(itemStack, identifier);
                 }
             }
 
-            if (itemStack.getItem() == null) {
-                String string2 = "";
+            if (itemStack.isEmpty()) {
+                String string = "";
                 if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
-                    string2 = Block.REGISTRY.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
+                    string = Block.REGISTRY.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
                 } else if (this.crosshairTarget.type == HitResult.Type.ENTITY) {
-                    string2 = Entities.getKey(this.crosshairTarget.entity);
+                    string = Entities.getKey(this.crosshairTarget.entity).toString();
                 }
 
-                LOGGER.warn("Picking on: [{}] {} gave null item", this.crosshairTarget.type, string2);
+                LOGGER.warn("Picking on: [{}] {} gave null item", this.crosshairTarget.type, string);
             } else {
                 PlayerInventory playerInventory = this.player.inventory;
                 if (blockEntity != null) {
@@ -2215,7 +2194,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         snooper.putDynamic("display_type", this.fullscreen ? "fullscreen" : "windowed");
         snooper.putDynamic("run_time", (MinecraftServer.getTimeMillis() - snooper.getInitTime()) / 60L * 1000L);
         snooper.putDynamic("current_action", this.getCurrentAction());
-        snooper.putDynamic("language", this.options.language == null ? "en_US" : this.options.language);
+        snooper.putDynamic("language", this.options.language == null ? "en_us" : this.options.language);
         String string = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
         snooper.putDynamic("endianness", string);
         snooper.putDynamic("subtitles", this.options.showSubtitles);

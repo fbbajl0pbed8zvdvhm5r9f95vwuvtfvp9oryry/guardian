@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.base.Function;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
@@ -42,6 +41,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -113,6 +113,7 @@ public class Item {
         return BLOCK_ITEMS.get(block);
     }
 
+    @Nullable
     public static Item byKey(String string) {
         Item item = REGISTRY.get(new Identifier(string));
         if (item == null) {
@@ -155,15 +156,7 @@ public class Item {
     }
 
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         return InteractionResult.PASS;
     }
@@ -172,11 +165,10 @@ public class Item {
         return 1.0F;
     }
 
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        return new InteractionResultHolder<>(InteractionResult.PASS, playerEntity.getItemInHand(interactionHand));
     }
 
-    @Nullable
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         return itemStack;
     }
@@ -348,10 +340,11 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item));
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
@@ -375,36 +368,37 @@ public class Item {
     }
 
     public static void init() {
-        register(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.AIR, new Item());
+        register(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return StoneBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("stone"));
         register(Blocks.GRASS, new PlantBlockItem(Blocks.GRASS, false));
-        register(Blocks.DIRT, new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.DIRT, new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return DirtBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("dirt"));
         register(Blocks.COBBLESTONE);
-        register(Blocks.PLANKS, new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.PLANKS, new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return PlanksBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("wood"));
-        register(Blocks.SAPLING, new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.SAPLING, new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return PlanksBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("sapling"));
         register(Blocks.BEDROCK);
-        register(Blocks.SAND, new VariantBlockItem(Blocks.SAND, Blocks.SAND, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.SAND, new VariantBlockItem(Blocks.SAND, Blocks.SAND, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return SandBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("sand"));
@@ -412,23 +406,23 @@ public class Item {
         register(Blocks.GOLD_ORE);
         register(Blocks.IRON_ORE);
         register(Blocks.COAL_ORE);
-        register(Blocks.LOG, new VariantBlockItem(Blocks.LOG, Blocks.LOG, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.LOG, new VariantBlockItem(Blocks.LOG, Blocks.LOG, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return PlanksBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("log"));
-        register(Blocks.LOG2, new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.LOG2, new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return PlanksBlock.Variant.byId(itemStack.getMetadata() + 4).getName();
             }
         }).setKey("log"));
         register(Blocks.LEAVES, new LeavesItem(Blocks.LEAVES).setKey("leaves"));
         register(Blocks.LEAVES2, new LeavesItem(Blocks.LEAVES2).setKey("leaves"));
-        register(Blocks.SPONGE, new VariantBlockItem(Blocks.SPONGE, Blocks.SPONGE, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.SPONGE, new VariantBlockItem(Blocks.SPONGE, Blocks.SPONGE, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return (itemStack.getMetadata() & 1) == 1 ? "wet" : "dry";
             }
         }).setKey("sponge"));
@@ -436,9 +430,9 @@ public class Item {
         register(Blocks.LAPIS_ORE);
         register(Blocks.LAPIS_BLOCK);
         register(Blocks.DISPENSER);
-        register(Blocks.SANDSTONE, new VariantBlockItem(Blocks.SANDSTONE, Blocks.SANDSTONE, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.SANDSTONE, new VariantBlockItem(Blocks.SANDSTONE, Blocks.SANDSTONE, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return SandstoneBlock.Type.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("sandStone"));
@@ -451,15 +445,15 @@ public class Item {
         register(Blocks.DEADBUSH);
         register(Blocks.PISTON, new PistonBlockItem(Blocks.PISTON));
         register(Blocks.WOOL, new ColoredBlockItem(Blocks.WOOL).setKey("cloth"));
-        register(Blocks.YELLOW_FLOWER, new VariantBlockItem(Blocks.YELLOW_FLOWER, Blocks.YELLOW_FLOWER, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.YELLOW_FLOWER, new VariantBlockItem(Blocks.YELLOW_FLOWER, Blocks.YELLOW_FLOWER, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return FlowerBlock.Type.byId(FlowerBlock.Group.YELLOW, itemStack.getMetadata()).getName();
             }
         }).setKey("flower"));
-        register(Blocks.RED_FLOWER, new VariantBlockItem(Blocks.RED_FLOWER, Blocks.RED_FLOWER, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.RED_FLOWER, new VariantBlockItem(Blocks.RED_FLOWER, Blocks.RED_FLOWER, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return FlowerBlock.Type.byId(FlowerBlock.Group.RED, itemStack.getMetadata()).getName();
             }
         }).setKey("rose"));
@@ -516,15 +510,15 @@ public class Item {
         register(Blocks.GLOWSTONE);
         register(Blocks.LIT_PUMPKIN);
         register(Blocks.TRAPDOOR);
-        register(Blocks.MONSTER_EGG, new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.MONSTER_EGG, new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return InfestedBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("monsterStoneEgg"));
-        register(Blocks.STONE_BRICKS, new VariantBlockItem(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.STONE_BRICKS, new VariantBlockItem(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return StonebrickBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("stonebricksmooth"));
@@ -564,9 +558,9 @@ public class Item {
         register(Blocks.JUNGLE_STAIRS);
         register(Blocks.COMMAND_BLOCK);
         register(Blocks.BEACON);
-        register(Blocks.COBBLESTONE_WALL, new VariantBlockItem(Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE_WALL, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.COBBLESTONE_WALL, new VariantBlockItem(Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE_WALL, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return WallBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("cobbleWall"));
@@ -598,24 +592,24 @@ public class Item {
         register(Blocks.DARK_OAK_STAIRS);
         register(Blocks.SLIME);
         register(Blocks.GRASS_PATH);
-        register(Blocks.DOUBLE_PLANT, new VariantBlockItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.DOUBLE_PLANT, new VariantBlockItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return DoublePlantBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("doublePlant"));
         register(Blocks.STAINED_GLASS, new ColoredBlockItem(Blocks.STAINED_GLASS).setKey("stainedGlass"));
         register(Blocks.STAINED_GLASS_PANE, new ColoredBlockItem(Blocks.STAINED_GLASS_PANE).setKey("stainedGlassPane"));
-        register(Blocks.PRISMARINE, new VariantBlockItem(Blocks.PRISMARINE, Blocks.PRISMARINE, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.PRISMARINE, new VariantBlockItem(Blocks.PRISMARINE, Blocks.PRISMARINE, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return PrismarineBlock.Variant.byId(itemStack.getMetadata()).getName();
             }
         }).setKey("prismarine"));
         register(Blocks.SEA_LANTERN);
-        register(Blocks.RED_SANDSTONE, new VariantBlockItem(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, new Function<ItemStack, String>() {
-            @Nullable
-            public String apply(@Nullable ItemStack itemStack) {
+        register(Blocks.RED_SANDSTONE, new VariantBlockItem(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, new VariantBlockItem.KeyProvider() {
+            @Override
+            public String getKey(ItemStack itemStack) {
                 return RedSandstoneBlock.Type.byId(itemStack.getMetadata()).getKey();
             }
         }).setKey("redSandStone"));

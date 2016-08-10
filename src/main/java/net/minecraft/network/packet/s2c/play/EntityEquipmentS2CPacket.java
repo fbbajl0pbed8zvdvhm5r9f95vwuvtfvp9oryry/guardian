@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -13,15 +12,15 @@ import net.minecraft.network.packet.Packet;
 public class EntityEquipmentS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
     private EquipmentSlot slot;
-    private ItemStack item;
+    private ItemStack item = ItemStack.EMPTY;
 
     public EntityEquipmentS2CPacket() {
     }
 
-    public EntityEquipmentS2CPacket(int i, EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
+    public EntityEquipmentS2CPacket(int i, EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.id = i;
         this.slot = equipmentSlot;
-        this.item = itemStack == null ? null : itemStack.copy();
+        this.item = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
     }
 
     @Override

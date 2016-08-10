@@ -4,7 +4,6 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
 import java.util.Collection;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +14,7 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 
 public abstract class FlowerBlock extends PlantBlock {
@@ -35,9 +35,9 @@ public abstract class FlowerBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (FlowerBlock.Type type : FlowerBlock.Type.byGroup(this.getFlowerGroup())) {
-            list.add(new ItemStack(item, 1, type.getId()));
+            defaultedList.add(new ItemStack(item, 1, type.getId()));
         }
     }
 

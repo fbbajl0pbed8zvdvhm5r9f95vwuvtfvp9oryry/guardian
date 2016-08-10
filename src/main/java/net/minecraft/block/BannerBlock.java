@@ -72,7 +72,6 @@ public class BannerBlock extends BlockWithBlockEntity {
         return Items.BANNER;
     }
 
-    @Nullable
     private ItemStack getAsItem(World world, BlockPos blockPos, BlockState blockState) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BannerBlockEntity) {
@@ -85,23 +84,23 @@ public class BannerBlock extends BlockWithBlockEntity {
             itemStack.addToNbt("BlockEntityTag", nbtCompound);
             return itemStack;
         } else {
-            return null;
+            return ItemStack.EMPTY;
         }
     }
 
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         ItemStack itemStack = this.getAsItem(world, blockPos, blockState);
-        return itemStack != null ? itemStack : new ItemStack(Items.BANNER);
+        return itemStack.isEmpty() ? new ItemStack(Items.BANNER) : itemStack;
     }
 
     @Override
     public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
         ItemStack itemStack = this.getAsItem(world, blockPos, blockState);
-        if (itemStack != null) {
-            dropItem(world, blockPos, itemStack);
-        } else {
+        if (itemStack.isEmpty()) {
             super.dropItems(world, blockPos, blockState, f, i);
+        } else {
+            dropItem(world, blockPos, itemStack);
         }
     }
 
@@ -112,7 +111,7 @@ public class BannerBlock extends BlockWithBlockEntity {
 
     @Override
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (blockEntity instanceof BannerBlockEntity) {
             BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;

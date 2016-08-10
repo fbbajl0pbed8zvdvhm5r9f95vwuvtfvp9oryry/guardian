@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
@@ -84,6 +85,7 @@ public abstract class StructureFeature extends Generator {
         return this.findStructure(blockPos) != null;
     }
 
+    @Nullable
     protected StructureStart findStructure(BlockPos blockPos) {
         for (StructureStart structureStart : this.structures.values()) {
             if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
@@ -110,6 +112,7 @@ public abstract class StructureFeature extends Generator {
         return false;
     }
 
+    @Nullable
     public BlockPos findNearestPosition(World world, BlockPos blockPos) {
         this.world = world;
         this.loadSavedData(world);
@@ -157,6 +160,7 @@ public abstract class StructureFeature extends Generator {
         }
     }
 
+    @Nullable
     protected List<BlockPos> getPotentialPositions() {
         return null;
     }

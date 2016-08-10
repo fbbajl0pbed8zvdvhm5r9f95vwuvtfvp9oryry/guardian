@@ -158,7 +158,7 @@ public class ArrowEntity extends AbstractArrowEntity {
             livingEntity.addStatusEffect(
                 new StatusEffectInstance(
                     statusEffectInstance.getEffect(),
-                    statusEffectInstance.getDuration() / 8,
+                    Math.max(statusEffectInstance.getDuration() / 8, 1),
                     statusEffectInstance.getAmplifier(),
                     statusEffectInstance.isAmbient(),
                     statusEffectInstance.hasParticles()

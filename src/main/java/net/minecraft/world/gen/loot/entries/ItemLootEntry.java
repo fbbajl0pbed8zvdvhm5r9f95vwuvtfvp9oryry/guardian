@@ -34,16 +34,16 @@ public class ItemLootEntry extends LootPoolEntry {
             }
         }
 
-        if (itemStack.size > 0) {
-            if (itemStack.size < this.item.getMaxStackSize()) {
+        if (!itemStack.isEmpty()) {
+            if (itemStack.getSize() < this.item.getMaxStackSize()) {
                 collection.add(itemStack);
             } else {
-                int k = itemStack.size;
+                int k = itemStack.getSize();
 
                 while (k > 0) {
                     ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.size = Math.min(itemStack.getMaxSize(), k);
-                    k -= itemStack2.size;
+                    itemStack2.setSize(Math.min(itemStack.getMaxSize(), k));
+                    k -= itemStack2.getSize();
                     collection.add(itemStack2);
                 }
             }

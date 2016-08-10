@@ -159,7 +159,8 @@ public class BlockModelShaper {
             Blocks.WALL_SIGN,
             Blocks.WALL_BANNER,
             Blocks.STANDING_BANNER,
-            Blocks.END_GATEWAY
+            Blocks.END_GATEWAY,
+            Blocks.STRUCTURE_VOID
         );
         this.register(Blocks.STONE, new VariantBlockModelProvider.Builder().setProperty(StoneBlock.VARIANT).build());
         this.register(Blocks.PRISMARINE, new VariantBlockModelProvider.Builder().setProperty(PrismarineBlock.VARIANT).build());

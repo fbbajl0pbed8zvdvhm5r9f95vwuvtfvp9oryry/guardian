@@ -36,7 +36,7 @@ public class ServerResourcePackEntry extends ResourcePackEntry {
 
     @Override
     protected int getFormat() {
-        return 2;
+        return 3;
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
@@ -207,12 +208,14 @@ public class Effect {
         this.dirty = true;
     }
 
+    @Nullable
     public Uniform getUniform(String string) {
-        return this.uniformMap.containsKey(string) ? this.uniformMap.get(string) : null;
+        return this.uniformMap.get(string);
     }
 
     public Uniform safeGetUniform(String string) {
-        return this.uniformMap.containsKey(string) ? this.uniformMap.get(string) : DUMMY_UNIFORM;
+        Uniform uniform = this.getUniform(string);
+        return uniform == null ? DUMMY_UNIFORM : uniform;
     }
 
     private void updateLocations() {
@@ -246,7 +249,7 @@ public class Effect {
         }
     }
 
-    private void parseSamplerNode(JsonElement jsonElement) throws ChainedJsonException {
+    private void parseSamplerNode(JsonElement jsonElement) {
         JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "sampler");
         String string = JsonUtils.getString(jsonObject, "name");
         if (!JsonUtils.hasString(jsonObject, "file")) {

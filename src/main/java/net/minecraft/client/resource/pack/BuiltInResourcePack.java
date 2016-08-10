@@ -47,6 +47,7 @@ public class BuiltInResourcePack implements ResourcePack {
         return file != null && file.isFile() ? new FileInputStream(file) : null;
     }
 
+    @Nullable
     private InputStream openResource(Identifier identifier) {
         return BuiltInResourcePack.class.getResourceAsStream("/assets/" + identifier.getNamespace() + "/" + identifier.getPath());
     }
@@ -61,6 +62,7 @@ public class BuiltInResourcePack implements ResourcePack {
         return NAMESPACES;
     }
 
+    @Nullable
     @Override
     public <T extends ResourceMetadataSection> T getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, String string) throws IOException {
         try {

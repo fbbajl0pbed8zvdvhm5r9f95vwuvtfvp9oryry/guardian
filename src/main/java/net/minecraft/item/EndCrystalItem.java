@@ -25,15 +25,7 @@ public class EndCrystalItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != Blocks.OBSIDIAN && blockState.getBlock() != Blocks.BEDROCK) {
@@ -41,6 +33,7 @@ public class EndCrystalItem extends Item {
         }
 
         BlockPos blockPos2 = blockPos.up();
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
             return InteractionResult.FAIL;
         }
@@ -70,7 +63,7 @@ public class EndCrystalItem extends Item {
             }
         }
 
-        itemStack.size--;
+        itemStack.decrease(1);
         return InteractionResult.SUCCESS;
     }
 

@@ -137,7 +137,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         private void renderIcon(int i, int j, ItemStack itemStack) {
             this.renderIcon(i + 1, j + 1);
             GlStateManager.enableRescaleNormal();
-            if (itemStack != null && itemStack.getItem() != null) {
+            if (!itemStack.isEmpty()) {
                 Lighting.turnOnGui();
                 CustomizeFlatWorldScreen.this.itemRenderer.renderGuiItemModel(itemStack, i + 2, j + 2);
                 Lighting.turnOff();
@@ -196,7 +196,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             Block block = blockState.getBlock();
             Item item = Item.byBlock(block);
             ItemStack itemStack = block != Blocks.AIR && item != null ? new ItemStack(item, 1, block.getMetadataFromState(blockState)) : null;
-            String string = itemStack == null ? I18n.translate("createWorld.customize.flat.air") : item.getName(itemStack);
+            String string = itemStack.isEmpty() ? I18n.translate("createWorld.customize.flat.air") : item.getName(itemStack);
             if (item == null) {
                 if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
                     item = Items.WATER_BUCKET;

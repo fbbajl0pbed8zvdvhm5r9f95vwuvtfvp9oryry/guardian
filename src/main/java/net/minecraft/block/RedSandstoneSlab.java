@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -16,6 +15,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -70,10 +70,10 @@ public abstract class RedSandstoneSlab extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (item != Item.byBlock(Blocks.DOUBLE_RED_SANDSTONE_SLAB)) {
             for (RedSandstoneSlab.Variant variant : RedSandstoneSlab.Variant.values()) {
-                list.add(new ItemStack(item, 1, variant.getId()));
+                defaultedList.add(new ItemStack(item, 1, variant.getId()));
             }
         }
     }

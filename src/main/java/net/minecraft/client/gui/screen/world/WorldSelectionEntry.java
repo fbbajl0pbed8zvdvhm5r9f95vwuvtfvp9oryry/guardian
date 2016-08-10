@@ -218,8 +218,10 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
         WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), false);
         WorldData worldData = worldStorage.loadData();
         worldStorage.forceSave();
-        createWorldScreen.copyWorld(worldData);
-        this.minecraft.openScreen(createWorldScreen);
+        if (worldData != null) {
+            createWorldScreen.copyWorld(worldData);
+            this.minecraft.openScreen(createWorldScreen);
+        }
     }
 
     private void join() {

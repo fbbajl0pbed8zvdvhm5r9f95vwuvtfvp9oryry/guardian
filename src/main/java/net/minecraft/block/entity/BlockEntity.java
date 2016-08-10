@@ -1,7 +1,5 @@
 package net.minecraft.block.entity;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,31 +11,32 @@ import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<String, Class<? extends BlockEntity>> ID_TO_TYPE = Maps.newHashMap();
-    private static final Map<Class<? extends BlockEntity>, String> TYPE_TO_ID = Maps.newHashMap();
+    private static final IdRegistry<Identifier, Class<? extends BlockEntity>> REGISTRY = new IdRegistry<>();
     protected World world;
     protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
     private int metadata = -1;
     protected Block block;
 
-    private static void register(Class<? extends BlockEntity> class_, String string) {
-        if (ID_TO_TYPE.containsKey(string)) {
-            throw new IllegalArgumentException("Duplicate id: " + string);
-        }
+    private static void register(String string, Class<? extends BlockEntity> class_) {
+        REGISTRY.put(new Identifier(string), class_);
+    }
 
-        ID_TO_TYPE.put(string, class_);
-        TYPE_TO_ID.put(class_, string);
+    @Nullable
+    public static Identifier getKey(Class<? extends BlockEntity> class_) {
+        return REGISTRY.getKey(class_);
     }
 
     public World getWorld() {
@@ -61,12 +60,12 @@ public abstract class BlockEntity {
     }
 
     private NbtCompound writeMetadata(NbtCompound nbtCompound) {
-        String string = TYPE_TO_ID.get(this.getClass());
-        if (string == null) {
+        Identifier identifier = REGISTRY.getKey((Class<? extends BlockEntity>)this.getClass());
+        if (identifier == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
         }
 
-        nbtCompound.putString("id", string);
+        nbtCompound.putString("id", identifier.toString());
         nbtCompound.putInt("x", this.pos.getX());
         nbtCompound.putInt("y", this.pos.getY());
         nbtCompound.putInt("z", this.pos.getZ());
@@ -78,7 +77,7 @@ public abstract class BlockEntity {
         String string = nbtCompound.getString("id");
 
         try {
-            Class<? extends BlockEntity> class_ = ID_TO_TYPE.get(string);
+            Class<? extends BlockEntity> class_ = REGISTRY.get(new Identifier(string));
             if (class_ != null) {
                 blockEntity = class_.newInstance();
             }
@@ -180,11 +179,16 @@ public abstract class BlockEntity {
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        crashReportCategory.add("Name", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return BlockEntity.TYPE_TO_ID.get(BlockEntity.this.getClass()) + " // " + BlockEntity.this.getClass().getCanonicalName();
+        crashReportCategory.add(
+            "Name",
+            new CrashReportDetail<String>() {
+                public String call() throws Exception {
+                    return BlockEntity.REGISTRY.getKey((Class<? extends BlockEntity>)BlockEntity.this.getClass())
+                        + " // "
+                        + BlockEntity.this.getClass().getCanonicalName();
+                }
             }
-        });
+        );
         if (this.world != null) {
             CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.getBlock(), this.getBlockMetadata());
             crashReportCategory.add("Actual block type", new CrashReportDetail<String>() {
@@ -238,29 +242,29 @@ public abstract class BlockEntity {
     }
 
     static {
-        register(FurnaceBlockEntity.class, "Furnace");
-        register(ChestBlockEntity.class, "Chest");
-        register(EnderChestBlockEntity.class, "EnderChest");
-        register(JukeboxBlock.JukeboxBlockEntity.class, "RecordPlayer");
-        register(DispenserBlockEntity.class, "Trap");
-        register(DropperBlockEntity.class, "Dropper");
-        register(SignBlockEntity.class, "Sign");
-        register(MobSpawnerBlockEntity.class, "MobSpawner");
-        register(NoteBlockBlockEntity.class, "Music");
-        register(MovingBlockEntity.class, "Piston");
-        register(BrewingStandBlockEntity.class, "Cauldron");
-        register(EnchantingTableBlockEntity.class, "EnchantTable");
-        register(EndPortalBlockEntity.class, "Airportal");
-        register(BeaconBlockEntity.class, "Beacon");
-        register(SkullBlockEntity.class, "Skull");
-        register(DaylightDetectorBlockEntity.class, "DLDetector");
-        register(HopperBlockEntity.class, "Hopper");
-        register(ComparatorBlockEntity.class, "Comparator");
-        register(FlowerPotBlockEntity.class, "FlowerPot");
-        register(BannerBlockEntity.class, "Banner");
-        register(StructureBlockEntity.class, "Structure");
-        register(EndGatewayBlockEntity.class, "EndGateway");
-        register(CommandBlockBlockEntity.class, "Control");
+        register("furnace", FurnaceBlockEntity.class);
+        register("chest", ChestBlockEntity.class);
+        register("ender_chest", EnderChestBlockEntity.class);
+        register("jukebox", JukeboxBlock.JukeboxBlockEntity.class);
+        register("dispenser", DispenserBlockEntity.class);
+        register("dropper", DropperBlockEntity.class);
+        register("sign", SignBlockEntity.class);
+        register("mob_spawner", MobSpawnerBlockEntity.class);
+        register("noteblock", NoteBlockBlockEntity.class);
+        register("piston", MovingBlockEntity.class);
+        register("brewing_stand", BrewingStandBlockEntity.class);
+        register("enchanting_table", EnchantingTableBlockEntity.class);
+        register("end_portal", EndPortalBlockEntity.class);
+        register("beacon", BeaconBlockEntity.class);
+        register("skull", SkullBlockEntity.class);
+        register("daylight_detector", DaylightDetectorBlockEntity.class);
+        register("hopper", HopperBlockEntity.class);
+        register("comparator", ComparatorBlockEntity.class);
+        register("flower_pot", FlowerPotBlockEntity.class);
+        register("banner", BannerBlockEntity.class);
+        register("structure_block", StructureBlockEntity.class);
+        register("end_gateway", EndGatewayBlockEntity.class);
+        register("command_block", CommandBlockBlockEntity.class);
     }
 }
 

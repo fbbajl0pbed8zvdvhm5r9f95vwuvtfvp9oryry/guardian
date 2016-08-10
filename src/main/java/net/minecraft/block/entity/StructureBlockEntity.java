@@ -46,7 +46,7 @@ public class StructureBlockEntity extends BlockEntity {
     private boolean showAir;
     private boolean showBoundingBox = true;
     private float integrity = 1.0F;
-    private long seed = 0L;
+    private long seed;
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {

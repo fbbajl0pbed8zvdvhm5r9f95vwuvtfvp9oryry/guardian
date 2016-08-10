@@ -195,7 +195,7 @@ public class ExperienceOrbEntity extends Entity {
                     );
                 playerEntity.sendPickup(this, 1);
                 ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
-                if (itemStack != null && itemStack.isDamaged()) {
+                if (!itemStack.isEmpty() && itemStack.isDamaged()) {
                     int i = Math.min(this.xpToDamage(this.xp), itemStack.getDamage());
                     this.xp = this.xp - this.damageToXp(i);
                     itemStack.setDamage(itemStack.getDamage() - i);

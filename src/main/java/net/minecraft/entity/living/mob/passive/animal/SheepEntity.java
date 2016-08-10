@@ -19,7 +19,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -77,7 +77,7 @@ public class SheepEntity extends AnimalEntity {
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, Items.WHEAT, false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, this.eatGrassGoal);
-        this.goalSelector.addGoal(6, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
     }
@@ -186,8 +186,9 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setSheared(true);
                 int i = 1 + this.random.nextInt(3);
@@ -204,11 +205,11 @@ public class SheepEntity extends AnimalEntity {
             this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
         }
 
-        return super.interactMob(playerEntity, interactionHand, itemStack);
+        return super.interactMob(playerEntity, interactionHand);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Sheep");
+        MobEntity.registerSchema(dataFixerUpper, SheepEntity.class);
     }
 
     @Override
@@ -312,7 +313,7 @@ public class SheepEntity extends AnimalEntity {
         this.inventory.getItem(1).setDamage(j);
         ItemStack itemStack = CraftingManager.getInstance().getResult(this.inventory, ((SheepEntity)animalEntity).world);
         int k;
-        if (itemStack != null && itemStack.getItem() == Items.DYE) {
+        if (itemStack.getItem() == Items.DYE) {
             k = itemStack.getMetadata();
         } else {
             k = this.world.random.nextBoolean() ? i : j;

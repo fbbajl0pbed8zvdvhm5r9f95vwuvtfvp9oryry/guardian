@@ -152,20 +152,20 @@ public class Stats {
         initItemsCraftedStats();
         initItemStats();
         Achievements.init();
-        Entities.init();
     }
 
     private static void initItemsCraftedStats() {
         Set<Item> set = Sets.newHashSet();
 
         for (Recipe recipe : CraftingManager.getInstance().getRecipes()) {
-            if (recipe.getResult() != null) {
+            ItemStack itemStack = recipe.getResult();
+            if (!itemStack.isEmpty()) {
                 set.add(recipe.getResult().getItem());
             }
         }
 
-        for (ItemStack itemStack : SmeltingManager.getInstance().getRecipes().values()) {
-            set.add(itemStack.getItem());
+        for (ItemStack itemStack2 : SmeltingManager.getInstance().getRecipes().values()) {
+            set.add(itemStack2.getItem());
         }
 
         for (Item item : set) {

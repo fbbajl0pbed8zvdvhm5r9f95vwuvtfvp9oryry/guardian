@@ -20,7 +20,7 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.WolfBegGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -29,9 +29,9 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -81,7 +81,7 @@ public class WolfEntity extends TameableEntity {
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));
         this.goalSelector.addGoal(6, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(8, new WolfBegGoal(this, 8.0F));
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(9, new LookAroundGoal(this));
@@ -93,7 +93,7 @@ public class WolfEntity extends TameableEntity {
                 return entity instanceof SheepEntity || entity instanceof RabbitEntity;
             }
         }));
-        this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, SkeletonEntity.class, false));
+        this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, AbstractSkeletonEntity.class, false));
     }
 
     @Override
@@ -138,7 +138,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Wolf");
+        MobEntity.registerSchema(dataFixerUpper, WolfEntity.class);
     }
 
     @Override
@@ -324,14 +324,15 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (this.isTamed()) {
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 if (itemStack.getItem() instanceof FoodItem) {
                     FoodItem foodItem = (FoodItem)itemStack.getItem();
                     if (foodItem.canBeCooked() && this.syncedData.get(HEALTH) < 20.0F) {
                         if (!playerEntity.abilities.creativeMode) {
-                            itemStack.size--;
+                            itemStack.decrease(1);
                         }
 
                         this.heal(foodItem.getHungerPoints(itemStack));
@@ -342,7 +343,7 @@ public class WolfEntity extends TameableEntity {
                     if (dyeColor != this.getCollarColor()) {
                         this.setCollarColor(dyeColor);
                         if (!playerEntity.abilities.creativeMode) {
-                            itemStack.size--;
+                            itemStack.decrease(1);
                         }
 
                         return true;
@@ -356,9 +357,9 @@ public class WolfEntity extends TameableEntity {
                 this.entityNavigation.stop();
                 this.setAttackTarget(null);
             }
-        } else if (itemStack != null && itemStack.getItem() == Items.BONE && !this.isAngry()) {
+        } else if (itemStack.getItem() == Items.BONE && !this.isAngry()) {
             if (!playerEntity.abilities.creativeMode) {
-                itemStack.size--;
+                itemStack.decrease(1);
             }
 
             if (!this.world.isClient) {
@@ -380,7 +381,7 @@ public class WolfEntity extends TameableEntity {
             return true;
         }
 
-        return super.interactMob(playerEntity, interactionHand, itemStack);
+        return super.interactMob(playerEntity, interactionHand);
     }
 
     @Environment(EnvType.CLIENT)
@@ -405,12 +406,8 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean isBreedingItem(@Nullable ItemStack itemStack) {
-        if (itemStack == null) {
-            return false;
-        } else {
-            return !(itemStack.getItem() instanceof FoodItem) ? false : ((FoodItem)itemStack.getItem()).canBeCooked();
-        }
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return itemStack.getItem() instanceof FoodItem && ((FoodItem)itemStack.getItem()).canBeCooked();
     }
 
     @Override

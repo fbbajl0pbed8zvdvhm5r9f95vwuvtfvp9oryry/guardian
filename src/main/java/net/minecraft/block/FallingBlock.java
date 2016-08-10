@@ -81,6 +81,9 @@ public class FallingBlock extends Block {
     public void onTickFallingBlockEntity(World world, BlockPos blockPos) {
     }
 
+    public void pop(World world, BlockPos blockPos) {
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {

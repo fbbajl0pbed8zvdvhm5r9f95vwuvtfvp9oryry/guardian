@@ -1,0 +1,44 @@
+package net.minecraft.entity.living.mob.passive.animal;
+
+import javax.annotation.Nullable;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+
+public class MuleEntity extends ChestedHorseEntity {
+    public MuleEntity(World world) {
+        super(world);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        ChestedHorseEntity.registerSchema(dataFixerUpper, MuleEntity.class);
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.MULE;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        super.getAmbientSound();
+        return SoundEvents.ENTITY_MULE_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        super.getDeathSound();
+        return SoundEvents.ENTITY_MULE_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        super.getHurtSound();
+        return SoundEvents.ENTITY_MULE_HURT;
+    }
+}
+

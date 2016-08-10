@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import com.mojang.authlib.GameProfile;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -14,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -32,15 +32,7 @@ public class SkullItem extends Item {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         if (direction == Direction.DOWN) {
             return InteractionResult.FAIL;
@@ -57,6 +49,7 @@ public class SkullItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.SKULL.canBePlaced(world, blockPos)) {
             return InteractionResult.FAIL;
         }
@@ -94,15 +87,15 @@ public class SkullItem extends Item {
             Blocks.SKULL.trySpawn(world, blockPos, skullBlockEntity);
         }
 
-        itemStack.size--;
+        itemStack.decrease(1);
         return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 0; i < SKULL_TYPES.length; i++) {
-            list.add(new ItemStack(item, 1, i));
+            defaultedList.add(new ItemStack(item, 1, i));
         }
     }
 

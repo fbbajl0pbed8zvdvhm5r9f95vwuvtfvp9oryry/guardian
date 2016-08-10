@@ -38,7 +38,7 @@ public class IdRegistry<K, V> extends MappedRegistry<K, V> implements IdObjectIt
         return super.containsKey(object);
     }
 
-    public int getId(V object) {
+    public int getId(@Nullable V object) {
         return this.ids.getId(object);
     }
 

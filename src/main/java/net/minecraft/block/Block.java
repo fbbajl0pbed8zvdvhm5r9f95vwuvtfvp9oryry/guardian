@@ -30,6 +30,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -492,17 +493,13 @@ public class Block {
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
     }
 
-    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction, @Nullable ItemStack itemStack) {
-        return this.canBePlaced(world, blockPos, direction);
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
+        return this.canBePlaced(world, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
     public BlockLayer getRenderLayer() {
         return BlockLayer.SOLID;
-    }
-
-    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        return this.canBePlaced(world, blockPos);
     }
 
     public boolean canBePlaced(World world, BlockPos blockPos) {
@@ -515,7 +512,6 @@ public class Block {
         BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
-        @Nullable ItemStack itemStack,
         Direction direction,
         float f,
         float g,
@@ -557,13 +553,13 @@ public class Block {
     }
 
     public void afterMinedByPlayer(
-        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable ItemStack itemStack
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         playerEntity.incrementStat(Stats.blockMined(this));
-        playerEntity.addFatigue(0.025F);
+        playerEntity.addFatigue(0.005F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
             ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
-            if (itemStack2 != null) {
+            if (!itemStack2.isEmpty()) {
                 dropItem(world, blockPos, itemStack2);
             }
         } else {
@@ -576,11 +572,10 @@ public class Block {
         return this.defaultState().isCube() && !this.hasBlockEntity;
     }
 
-    @Nullable
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
         Item item = Item.byBlock(this);
         if (item == null) {
-            return null;
+            return ItemStack.EMPTY;
         }
 
         int i = 0;
@@ -634,38 +629,37 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
-    }
-
     public void beforeCollision(World world, Entity entity) {
         entity.velocityY = 0.0;
     }
 
-    @Nullable
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Item.byBlock(this), 1, this.getDropItemMetadata(blockState));
     }
 
-    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
-        this.creativeModeTab = creativeModeTab;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(item));
     }
 
     @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
+    }
+
+    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
+        this.creativeModeTab = creativeModeTab;
+        return this;
     }
 
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -720,13 +714,13 @@ public class Block {
         return this.defaultState;
     }
 
+    public BlockSounds getSounds() {
+        return this.sounds;
+    }
+
     @Environment(EnvType.CLIENT)
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.NONE;
-    }
-
-    public BlockSounds getSounds() {
-        return this.sounds;
     }
 
     @Override
@@ -1243,7 +1237,7 @@ public class Block {
         register(198, "end_rod", new EndRodBlock().setStrength(0.0F).setLight(0.9375F).setSounds(BlockSounds.WOOD).setKey("endRod"));
         register(199, "chorus_plant", new ChorusPlantBlock().setStrength(0.4F).setSounds(BlockSounds.WOOD).setKey("chorusPlant"));
         register(200, "chorus_flower", new ChorusFlowerBlock().setStrength(0.4F).setSounds(BlockSounds.WOOD).setKey("chorusFlower"));
-        Block block14 = new Block(Material.STONE)
+        Block block14 = new Block(Material.STONE, MapColor.MAGENTA)
             .setStrength(1.5F)
             .setBlastResistance(10.0F)
             .setSounds(BlockSounds.STONE)
@@ -1253,7 +1247,7 @@ public class Block {
         register(
             202,
             "purpur_pillar",
-            new AxisBlock(Material.STONE)
+            new AxisBlock(Material.STONE, MapColor.MAGENTA)
                 .setStrength(1.5F)
                 .setBlastResistance(10.0F)
                 .setSounds(BlockSounds.STONE)
@@ -1270,7 +1264,11 @@ public class Block {
         register(
             206,
             "end_bricks",
-            new Block(Material.STONE).setSounds(BlockSounds.STONE).setStrength(0.8F).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS).setKey("endBricks")
+            new Block(Material.STONE, MapColor.SAND)
+                .setSounds(BlockSounds.STONE)
+                .setStrength(0.8F)
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+                .setKey("endBricks")
         );
         register(207, "beetroots", new BeetrootsBlock().setKey("beetroots"));
         Block block15 = new GrassPathBlock().setStrength(0.65F).setSounds(BlockSounds.GRASS).setKey("grassPath").disableStats();

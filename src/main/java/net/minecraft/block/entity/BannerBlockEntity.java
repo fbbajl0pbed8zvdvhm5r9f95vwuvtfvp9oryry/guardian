@@ -86,12 +86,12 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     public static int getBaseColor(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         return nbtCompound != null && nbtCompound.contains("Base") ? nbtCompound.getInt("Base") : itemStack.getMetadata();
     }
 
     public static int getPatternCount(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         return nbtCompound != null && nbtCompound.contains("Patterns") ? nbtCompound.getList("Patterns", 10).size() : 0;
     }
 
@@ -106,7 +106,7 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     public static void setBaseColor(ItemStack itemStack, DyeColor dyeColor) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", true);
+        NbtCompound nbtCompound = itemStack.getOrCreateNbt("BlockEntityTag");
         nbtCompound.putInt("Base", dyeColor.getMetadata());
     }
 
@@ -150,7 +150,7 @@ public class BannerBlockEntity extends BlockEntity {
     }
 
     public static void removeLastPattern(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
             NbtList nbtList = nbtCompound.getList("Patterns", 10);
             if (nbtList.size() > 0) {
@@ -209,7 +209,7 @@ public class BannerBlockEntity extends BlockEntity {
         private final String key;
         private final String hash;
         private final String[] patterns = new String[3];
-        private ItemStack item;
+        private ItemStack item = ItemStack.EMPTY;
 
         Pattern(String string, String string2) {
             this.key = string;
@@ -242,11 +242,11 @@ public class BannerBlockEntity extends BlockEntity {
         }
 
         public boolean hasPattern() {
-            return this.item != null || this.patterns[0] != null;
+            return !this.item.isEmpty() || this.patterns[0] != null;
         }
 
         public boolean hasItem() {
-            return this.item != null;
+            return !this.item.isEmpty();
         }
 
         public ItemStack getItem() {

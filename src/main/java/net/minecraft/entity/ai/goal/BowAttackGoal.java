@@ -1,13 +1,13 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Items;
 import net.minecraft.world.InteractionHand;
 
 public class BowAttackGoal extends Goal {
-    private final SkeletonEntity mobEntity;
+    private final AbstractSkeletonEntity mobEntity;
     private final double speed;
     private int attackInterval;
     private final float maxDistance;
@@ -17,8 +17,8 @@ public class BowAttackGoal extends Goal {
     private boolean f_97732499;
     private int f_88048660 = -1;
 
-    public BowAttackGoal(SkeletonEntity skeletonEntity, double d, int i, float f) {
-        this.mobEntity = skeletonEntity;
+    public BowAttackGoal(AbstractSkeletonEntity abstractSkeletonEntity, double d, int i, float f) {
+        this.mobEntity = abstractSkeletonEntity;
         this.speed = d;
         this.attackInterval = i;
         this.maxDistance = f * f;
@@ -35,7 +35,7 @@ public class BowAttackGoal extends Goal {
     }
 
     protected boolean canDoRangedAttack() {
-        return this.mobEntity.getItemInMainHand() != null && this.mobEntity.getItemInMainHand().getItem() == Items.BOW;
+        return !this.mobEntity.getItemInMainHand().isEmpty() && this.mobEntity.getItemInMainHand().getItem() == Items.BOW;
     }
 
     @Override

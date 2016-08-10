@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -26,8 +27,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TradeWithVillagerGoal;
 import net.minecraft.entity.ai.goal.VillagerFarmGoal;
 import net.minecraft.entity.ai.goal.VillagerMatingGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -51,6 +52,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.sound.SoundEvent;
@@ -76,13 +78,14 @@ import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 
-public class VillagerEntity extends PassiveEntity implements Trader, Npc {
+public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private static final DataAttribute<Integer> VILLAGER_DATA = SyncedData.registerSerializer(VillagerEntity.class, DataSerializers.INTEGER);
     private int profession;
     private boolean mating;
     private boolean inCaravan;
     Village village;
     private PlayerEntity customer;
+    @Nullable
     private TradeOffers traderOffers;
     private int levelUpCountdown;
     private boolean levelUp;
@@ -333,7 +336,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         this.goalSelector.addGoal(7, new FollowGolemGoal(this));
         this.goalSelector.addGoal(9, new GoToEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(9, new TradeWithVillagerGoal(this));
-        this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(9, new WaterAvoidingWanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
     }
 
@@ -408,8 +411,9 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, @Nullable ItemStack itemStack) {
-        boolean bl = itemStack != null && itemStack.getItem() == Items.SPAWN_EGG;
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        boolean bl = itemStack.getItem() == Items.SPAWN_EGG;
         if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isClient && (this.traderOffers == null || !this.traderOffers.isEmpty())) {
                 this.setCustomer(playerEntity);
@@ -419,7 +423,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
             return true;
         } else {
-            return super.interactMob(playerEntity, interactionHand, itemStack);
+            return super.interactMob(playerEntity, interactionHand);
         }
     }
 
@@ -430,12 +434,12 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Villager");
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("Villager", "Inventory"));
+        MobEntity.registerSchema(dataFixerUpper, VillagerEntity.class);
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(VillagerEntity.class, "Inventory"));
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("Villager".equals(nbtCompound.getString("id")) && nbtCompound.contains("Offers", 10)) {
+                if (Entities.getId(VillagerEntity.class).equals(new Identifier(nbtCompound.getString("id"))) && nbtCompound.contains("Offers", 10)) {
                     NbtCompound nbtCompound2 = nbtCompound.getCompound("Offers");
                     if (nbtCompound2.contains("Recipes", 9)) {
                         NbtList nbtList = nbtCompound2.getList("Recipes", 10);
@@ -471,7 +475,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
         for (int i = 0; i < this.inventory.getSize(); i++) {
             ItemStack itemStack = this.inventory.getItem(i);
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 nbtList.addElement(itemStack.writeNbt(new NbtCompound()));
             }
         }
@@ -495,8 +499,8 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         NbtList nbtList = nbtCompound.getList("Inventory", 10);
 
         for (int i = 0; i < nbtList.size(); i++) {
-            ItemStack itemStack = ItemStack.fromNbt(nbtList.getCompound(i));
-            if (itemStack != null) {
+            ItemStack itemStack = new ItemStack(nbtList.getCompound(i));
+            if (!itemStack.isEmpty()) {
                 this.inventory.addItem(itemStack);
             }
         }
@@ -609,11 +613,11 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
-                if (itemStack != null) {
-                    if (itemStack.getItem() == Items.BREAD && itemStack.size >= 3) {
+                if (!itemStack.isEmpty()) {
+                    if (itemStack.getItem() == Items.BREAD && itemStack.getSize() >= 3) {
                         bl2 = true;
                         this.inventory.removeItem(i, 3);
-                    } else if ((itemStack.getItem() == Items.POTATO || itemStack.getItem() == Items.CARROT) && itemStack.size >= 12) {
+                    } else if ((itemStack.getItem() == Items.POTATO || itemStack.getItem() == Items.CARROT) && itemStack.getSize() >= 12) {
                         bl2 = true;
                         this.inventory.removeItem(i, 12);
                     }
@@ -654,7 +658,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
 
         if (tradeOffer.getPrimaryPayment().getItem() == Items.EMERALD) {
-            this.riches = this.riches + tradeOffer.getPrimaryPayment().size;
+            this.riches = this.riches + tradeOffer.getPrimaryPayment().getSize();
         }
 
         if (tradeOffer.rewardXp()) {
@@ -666,7 +670,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public void updateOffer(ItemStack itemStack) {
         if (!this.world.isClient && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
             this.ambientSoundDelay = -this.getAmbientSoundInterval();
-            if (itemStack != null) {
+            if (!itemStack.isEmpty()) {
                 this.playSound(SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
             } else {
                 this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
@@ -674,6 +678,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
+    @Nullable
     @Override
     public TradeOffers getOffers(PlayerEntity playerEntity) {
         if (this.traderOffers == null) {
@@ -710,7 +715,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setOffers(TradeOffers tradeOffers) {
+    public void setOffers(@Nullable TradeOffers tradeOffers) {
     }
 
     @Override
@@ -867,10 +872,10 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         Item item = itemStack.getItem();
         if (this.isFood(item)) {
             ItemStack itemStack2 = this.inventory.addItem(itemStack);
-            if (itemStack2 == null) {
+            if (itemStack2.isEmpty()) {
                 itemEntity.remove();
             } else {
-                itemStack.size = itemStack2.size;
+                itemStack.setSize(itemStack2.getSize());
             }
         }
     }
@@ -903,15 +908,15 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
         for (int j = 0; j < this.inventory.getSize(); j++) {
             ItemStack itemStack = this.inventory.getItem(j);
-            if (itemStack != null) {
-                if (itemStack.getItem() == Items.BREAD && itemStack.size >= 3 * i
-                    || itemStack.getItem() == Items.POTATO && itemStack.size >= 12 * i
-                    || itemStack.getItem() == Items.CARROT && itemStack.size >= 12 * i
-                    || itemStack.getItem() == Items.BEETROOT && itemStack.size >= 12 * i) {
+            if (!itemStack.isEmpty()) {
+                if (itemStack.getItem() == Items.BREAD && itemStack.getSize() >= 3 * i
+                    || itemStack.getItem() == Items.POTATO && itemStack.getSize() >= 12 * i
+                    || itemStack.getItem() == Items.CARROT && itemStack.getSize() >= 12 * i
+                    || itemStack.getItem() == Items.BEETROOT && itemStack.getSize() >= 12 * i) {
                     return true;
                 }
 
-                if (bl && itemStack.getItem() == Items.WHEAT && itemStack.size >= 9 * i) {
+                if (bl && itemStack.getItem() == Items.WHEAT && itemStack.getSize() >= 9 * i) {
                     return true;
                 }
             }
@@ -923,7 +928,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public boolean hasPlantableItems() {
         for (int i = 0; i < this.inventory.getSize(); i++) {
             ItemStack itemStack = this.inventory.getItem(i);
-            if (itemStack != null
+            if (!itemStack.isEmpty()
                 && (
                     itemStack.getItem() == Items.WHEAT_SEEDS
                         || itemStack.getItem() == Items.POTATO
@@ -938,7 +943,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public boolean replaceItem(int i, @Nullable ItemStack itemStack) {
+    public boolean replaceItem(int i, ItemStack itemStack) {
         if (super.replaceItem(i, itemStack)) {
             return true;
         } else {

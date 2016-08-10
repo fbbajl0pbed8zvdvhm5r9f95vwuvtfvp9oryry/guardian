@@ -14,9 +14,9 @@ public class EmptyMapItem extends NetworkSyncedItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        ItemStack itemStack2 = new ItemStack(Items.FILLED_MAP, 1, world.getSavedDataCount("map"));
-        String string = "map_" + itemStack2.getMetadata();
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = new ItemStack(Items.FILLED_MAP, 1, world.getSavedDataCount("map"));
+        String string = "map_" + itemStack.getMetadata();
         SavedMapData savedMapData = new SavedMapData(string);
         world.setSavedData(string, savedMapData);
         savedMapData.scale = 0;
@@ -24,17 +24,18 @@ public class EmptyMapItem extends NetworkSyncedItem {
         savedMapData.dimension = (byte)world.dimension.getType().getId();
         savedMapData.trackingPosition = true;
         savedMapData.markDirty();
-        itemStack.size--;
-        if (itemStack.size <= 0) {
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
+        ItemStack itemStack2 = playerEntity.getItemInHand(interactionHand);
+        itemStack2.decrease(1);
+        if (itemStack2.isEmpty()) {
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         }
 
-        if (!playerEntity.inventory.addItem(itemStack2.copy())) {
-            playerEntity.dropItem(itemStack2, false);
+        if (!playerEntity.inventory.addItem(itemStack.copy())) {
+            playerEntity.dropItem(itemStack, false);
         }
 
         playerEntity.incrementStat(Stats.itemUsed(this));
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
     }
 }
 

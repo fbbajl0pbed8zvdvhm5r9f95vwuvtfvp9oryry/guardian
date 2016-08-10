@@ -45,6 +45,7 @@ import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
@@ -79,6 +80,7 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class Entity implements CommandSource {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final List<ItemStack> EMPTY_LIST = Collections.emptyList();
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static double viewDistanceScaling = 1.0;
     private static int nextNetworkId;
@@ -162,7 +164,6 @@ public abstract class Entity implements CommandSource {
     protected UUID uuid;
     protected String uuidString;
     private final CommandResults commandResults;
-    private final List<ItemStack> EMPTY_LIST;
     protected boolean isGlowing;
     private final Set<String> commandTags;
     private boolean teleported;
@@ -180,7 +181,6 @@ public abstract class Entity implements CommandSource {
         this.uuid = MathHelper.nextUuid(this.random);
         this.uuidString = this.uuid.toString();
         this.commandResults = new CommandResults();
-        this.EMPTY_LIST = Lists.newArrayList();
         this.commandTags = Sets.newHashSet();
         this.world = world;
         this.setPosition(0.0, 0.0, 0.0);
@@ -1393,8 +1393,10 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
+    @Nullable
     protected final String getTypeId() {
-        return Entities.getKey(this);
+        Identifier identifier = Entities.getKey(this);
+        return identifier == null ? null : identifier.toString();
     }
 
     protected abstract void readCustomNbt(NbtCompound nbtCompound);
@@ -1421,23 +1423,26 @@ public abstract class Entity implements CommandSource {
         return nbtList;
     }
 
+    @Nullable
     public ItemEntity dropItem(Item item, int i) {
         return this.dropItem(item, i, 0.0F);
     }
 
+    @Nullable
     public ItemEntity dropItem(Item item, int i, float f) {
         return this.dropItem(new ItemStack(item, i, 0), f);
     }
 
+    @Nullable
     public ItemEntity dropItem(ItemStack itemStack, float f) {
-        if (itemStack.size != 0 && itemStack.getItem() != null) {
-            ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y + f, this.z, itemStack);
-            itemEntity.setDefaultPickUpDelay();
-            this.world.addEntity(itemEntity);
-            return itemEntity;
-        } else {
+        if (itemStack.isEmpty()) {
             return null;
         }
+
+        ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y + f, this.z, itemStack);
+        itemEntity.setDefaultPickUpDelay();
+        this.world.addEntity(itemEntity);
+        return itemEntity;
     }
 
     public boolean isAlive() {
@@ -1468,7 +1473,7 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         return false;
     }
 
@@ -1623,7 +1628,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public Iterable<ItemStack> getItemsInHands() {
-        return this.EMPTY_LIST;
+        return EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1642,14 +1647,14 @@ public abstract class Entity implements CommandSource {
     }
 
     public Iterable<ItemStack> getArmor() {
-        return this.EMPTY_LIST;
+        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getAllSlots() {
         return Iterables.concat(this.getItemsInHands(), this.getArmor());
     }
 
-    public void setEquipment(EquipmentSlot equipmentSlot, @Nullable ItemStack itemStack) {
+    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
     }
 
     public boolean isOnFire() {
@@ -1797,11 +1802,17 @@ public abstract class Entity implements CommandSource {
         float k = this.random.nextFloat() * 0.2F + 0.1F;
         float l = direction.getAxisDirection().getOffset();
         if (direction.getAxis() == Direction.Axis.X) {
-            this.velocityX += l * k;
+            this.velocityX = l * k;
+            this.velocityY *= 0.75;
+            this.velocityZ *= 0.75;
         } else if (direction.getAxis() == Direction.Axis.Y) {
-            this.velocityY += l * k;
+            this.velocityX *= 0.75;
+            this.velocityY = l * k;
+            this.velocityZ *= 0.75;
         } else if (direction.getAxis() == Direction.Axis.Z) {
-            this.velocityZ += l * k;
+            this.velocityX *= 0.75;
+            this.velocityY *= 0.75;
+            this.velocityZ = l * k;
         }
 
         return true;
@@ -1818,7 +1829,7 @@ public abstract class Entity implements CommandSource {
             return this.getCustomName();
         }
 
-        String string = Entities.getKey(this);
+        String string = Entities.getName(this);
         if (string == null) {
             string = "generic";
         }
@@ -1826,6 +1837,7 @@ public abstract class Entity implements CommandSource {
         return I18n.translate("entity." + string + ".name");
     }
 
+    @Nullable
     public Entity[] getParts() {
         return null;
     }
@@ -1931,7 +1943,7 @@ public abstract class Entity implements CommandSource {
 
             serverWorld.tickEntity(this, false);
             this.world.profiler.swap("reloading");
-            Entity entity = Entities.createSilently(Entities.getKey(this), serverWorld2);
+            Entity entity = Entities.createSilently((Class<? extends Entity>)this.getClass(), serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
                 if (j == 1 && i == 1) {
@@ -2100,7 +2112,7 @@ public abstract class Entity implements CommandSource {
 
     protected HoverEvent getHoverEvent() {
         NbtCompound nbtCompound = new NbtCompound();
-        String string = Entities.getKey(this);
+        String string = Entities.getName(this);
         nbtCompound.putString("id", this.getUuidString());
         if (string != null) {
             nbtCompound.putString("type", string);
@@ -2198,7 +2210,7 @@ public abstract class Entity implements CommandSource {
         this.commandResults.copy(entity.getCommandResults());
     }
 
-    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, InteractionHand interactionHand) {
         return InteractionResult.PASS;
     }
 

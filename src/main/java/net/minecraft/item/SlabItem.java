@@ -40,17 +40,10 @@ public class SlabItem extends BlockItem {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
-        if (itemStack.size != 0 && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
             Comparable<?> comparable = this.singleSlab.getVariant(itemStack);
             BlockState blockState = world.getBlockState(blockPos);
             if (blockState.getBlock() == this.singleSlab) {
@@ -71,7 +64,7 @@ public class SlabItem extends BlockItem {
                             (blockSounds.getVolume() + 1.0F) / 2.0F,
                             blockSounds.getPitch() * 0.8F
                         );
-                        itemStack.size--;
+                        itemStack.decrease(1);
                     }
 
                     return InteractionResult.SUCCESS;
@@ -80,7 +73,7 @@ public class SlabItem extends BlockItem {
 
             return this.combineSlabs(playerEntity, itemStack, world, blockPos.offset(direction), comparable)
                 ? InteractionResult.SUCCESS
-                : super.useOn(itemStack, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+                : super.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
         } else {
             return InteractionResult.FAIL;
         }
@@ -124,7 +117,7 @@ public class SlabItem extends BlockItem {
                         (blockSounds.getVolume() + 1.0F) / 2.0F,
                         blockSounds.getPitch() * 0.8F
                     );
-                    itemStack.size--;
+                    itemStack.decrease(1);
                 }
 
                 return true;

@@ -46,8 +46,8 @@ public class RenderChunk {
     public Box bounds;
     private int lastFrame = -1;
     private boolean dirty = true;
-    private BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
-    private BlockPos.Mutable[] relativeOrigins = new BlockPos.Mutable[6];
+    private final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
+    private final BlockPos.Mutable[] relativeOrigins = new BlockPos.Mutable[6];
     private boolean playerChanged;
     private WorldRegion region;
 

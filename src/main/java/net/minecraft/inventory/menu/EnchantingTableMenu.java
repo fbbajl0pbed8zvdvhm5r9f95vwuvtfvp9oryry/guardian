@@ -2,7 +2,6 @@ package net.minecraft.inventory.menu;
 
 import java.util.List;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -55,7 +54,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         this.seed = playerInventory.player.getEnchantingSeed();
         this.addSlot(new InventorySlot(this.inventory, 0, 15, 47) {
             @Override
-            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+            public boolean isItemAllowed(ItemStack itemStack) {
                 return true;
             }
 
@@ -66,7 +65,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         });
         this.addSlot(new InventorySlot(this.inventory, 1, 35, 47) {
             @Override
-            public boolean isItemAllowed(@Nullable ItemStack itemStack) {
+            public boolean isItemAllowed(ItemStack itemStack) {
                 return itemStack.getItem() == Items.DYE && DyeColor.byMetadata(itemStack.getMetadata()) == DyeColor.BLUE;
             }
         });
@@ -131,7 +130,7 @@ public class EnchantingTableMenu extends InventoryMenu {
     public void onContentsChanged(Inventory inventory) {
         if (inventory == this.inventory) {
             ItemStack itemStack = inventory.getItem(0);
-            if (itemStack != null && itemStack.isEnchantable()) {
+            if (!itemStack.isEmpty() && itemStack.isEnchantable()) {
                 if (!this.world.isClient) {
                     int j = 0;
 
@@ -206,20 +205,21 @@ public class EnchantingTableMenu extends InventoryMenu {
         ItemStack itemStack = this.inventory.getItem(0);
         ItemStack itemStack2 = this.inventory.getItem(1);
         int j = i + 1;
-        if ((itemStack2 == null || itemStack2.size < j) && !playerEntity.abilities.creativeMode) {
+        if ((itemStack2.isEmpty() || itemStack2.getSize() < j) && !playerEntity.abilities.creativeMode) {
             return false;
         }
 
         if (this.enchantingCosts[i] > 0
-            && itemStack != null
+            && !itemStack.isEmpty()
             && (playerEntity.xpLevel >= j && playerEntity.xpLevel >= this.enchantingCosts[i] || playerEntity.abilities.creativeMode)) {
             if (!this.world.isClient) {
                 List<EnchantmentEntry> list = this.getEnchantments(itemStack, i, this.enchantingCosts[i]);
-                boolean bl = itemStack.getItem() == Items.BOOK;
-                if (list != null) {
+                if (!list.isEmpty()) {
                     playerEntity.applyEnchantmentCosts(j);
+                    boolean bl = itemStack.getItem() == Items.BOOK;
                     if (bl) {
-                        itemStack.setItem(Items.ENCHANTED_BOOK);
+                        itemStack = new ItemStack(Items.ENCHANTED_BOOK);
+                        this.inventory.setItem(0, itemStack);
                     }
 
                     for (int k = 0; k < list.size(); k++) {
@@ -232,9 +232,9 @@ public class EnchantingTableMenu extends InventoryMenu {
                     }
 
                     if (!playerEntity.abilities.creativeMode) {
-                        itemStack2.size -= j;
-                        if (itemStack2.size <= 0) {
-                            this.inventory.setItem(1, null);
+                        itemStack2.decrease(j);
+                        if (itemStack2.isEmpty()) {
+                            this.inventory.setItem(1, ItemStack.EMPTY);
                         }
                     }
 
@@ -271,7 +271,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         if (!this.world.isClient) {
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.removeItemQuietly(i);
-                if (itemStack != null) {
+                if (!itemStack.isEmpty()) {
                     playerEntity.dropItem(itemStack, false);
                 }
             }
@@ -281,7 +281,7 @@ public class EnchantingTableMenu extends InventoryMenu {
     @Environment(EnvType.CLIENT)
     public int getLapisCount() {
         ItemStack itemStack = this.inventory.getItem(1);
-        return itemStack == null ? 0 : itemStack.size;
+        return itemStack.isEmpty() ? 0 : itemStack.getSize();
     }
 
     @Override
@@ -291,48 +291,47 @@ public class EnchantingTableMenu extends InventoryMenu {
             : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
-    @Nullable
     @Override
     public ItemStack quickMoveItem(PlayerEntity playerEntity, int i) {
-        ItemStack itemStack = null;
+        ItemStack itemStack = ItemStack.EMPTY;
         InventorySlot inventorySlot = this.slots.get(i);
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if (i == 0) {
                 if (!this.moveItem(itemStack2, 2, 38, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (i == 1) {
                 if (!this.moveItem(itemStack2, 2, 38, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else if (itemStack2.getItem() == Items.DYE && DyeColor.byMetadata(itemStack2.getMetadata()) == DyeColor.BLUE) {
                 if (!this.moveItem(itemStack2, 1, 2, true)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
             } else {
                 if (this.slots.get(0).hasItem() || !this.slots.get(0).isItemAllowed(itemStack2)) {
-                    return null;
+                    return ItemStack.EMPTY;
                 }
 
-                if (itemStack2.hasNbt() && itemStack2.size == 1) {
+                if (itemStack2.hasNbt() && itemStack2.getSize() == 1) {
                     this.slots.get(0).setItem(itemStack2.copy());
-                    itemStack2.size = 0;
-                } else if (itemStack2.size >= 1) {
+                    itemStack2.setSize(0);
+                } else if (!itemStack2.isEmpty()) {
                     this.slots.get(0).setItem(new ItemStack(itemStack2.getItem(), 1, itemStack2.getMetadata()));
-                    itemStack2.size--;
+                    itemStack2.decrease(1);
                 }
             }
 
-            if (itemStack2.size == 0) {
-                inventorySlot.setItem(null);
+            if (itemStack2.isEmpty()) {
+                inventorySlot.setItem(ItemStack.EMPTY);
             } else {
                 inventorySlot.markDirty();
             }
 
-            if (itemStack2.size == itemStack.size) {
-                return null;
+            if (itemStack2.getSize() == itemStack.getSize()) {
+                return ItemStack.EMPTY;
             }
 
             inventorySlot.onItemRemoved(playerEntity, itemStack2);

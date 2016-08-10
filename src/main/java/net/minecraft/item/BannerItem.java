@@ -13,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -31,20 +32,13 @@ public class BannerItem extends BlockItem {
 
     @Override
     public InteractionResult useOn(
-        ItemStack itemStack,
-        PlayerEntity playerEntity,
-        World world,
-        BlockPos blockPos,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.getBlock().canBeReplaced(world, blockPos);
         if (direction != Direction.DOWN && (blockState.getMaterial().isSolid() || bl) && (!bl || direction == Direction.UP)) {
             blockPos = blockPos.offset(direction);
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.STANDING_BANNER.canBePlaced(world, blockPos)) {
                 return InteractionResult.FAIL;
             }
@@ -61,7 +55,7 @@ public class BannerItem extends BlockItem {
                 world.setBlockState(blockPos, Blocks.WALL_BANNER.defaultState().set(WallSignBlock.FACING, direction), 3);
             }
 
-            itemStack.size--;
+            itemStack.decrease(1);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BannerBlockEntity) {
                 ((BannerBlockEntity)blockEntity).set(itemStack);
@@ -83,7 +77,7 @@ public class BannerItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     public static void addHoverText(ItemStack itemStack, List<String> list) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null && nbtCompound.contains("Patterns")) {
             NbtList nbtList = nbtCompound.getList("Patterns", 10);
 
@@ -106,7 +100,7 @@ public class BannerItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DyeColor dyeColor : DyeColor.values()) {
             NbtCompound nbtCompound = new NbtCompound();
             BannerBlockEntity.writeNbt(nbtCompound, dyeColor.getMetadata(), null);
@@ -114,7 +108,7 @@ public class BannerItem extends BlockItem {
             nbtCompound2.put("BlockEntityTag", nbtCompound);
             ItemStack itemStack = new ItemStack(item, 1, dyeColor.getMetadata());
             itemStack.setNbt(nbtCompound2);
-            list.add(itemStack);
+            defaultedList.add(itemStack);
         }
     }
 
@@ -125,7 +119,7 @@ public class BannerItem extends BlockItem {
     }
 
     public static DyeColor getBaseColor(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         DyeColor dyeColor;
         if (nbtCompound != null && nbtCompound.contains("Base")) {
             dyeColor = DyeColor.byMetadata(nbtCompound.getInt("Base"));

@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -12,6 +11,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -44,10 +44,10 @@ public class DirtBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(this, 1, DirtBlock.Variant.DIRT.getId()));
-        list.add(new ItemStack(this, 1, DirtBlock.Variant.COARSE_DIRT.getId()));
-        list.add(new ItemStack(this, 1, DirtBlock.Variant.PODZOL.getId()));
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this, 1, DirtBlock.Variant.DIRT.getId()));
+        defaultedList.add(new ItemStack(this, 1, DirtBlock.Variant.COARSE_DIRT.getId()));
+        defaultedList.add(new ItemStack(this, 1, DirtBlock.Variant.PODZOL.getId()));
     }
 
     @Override

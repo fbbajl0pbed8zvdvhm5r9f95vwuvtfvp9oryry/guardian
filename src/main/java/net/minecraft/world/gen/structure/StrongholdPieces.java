@@ -17,6 +17,8 @@ import net.minecraft.block.TorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -382,7 +384,7 @@ public class StrongholdPieces {
                     world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
                     BlockEntity blockEntity = world.getBlockEntity(blockPos);
                     if (blockEntity instanceof MobSpawnerBlockEntity) {
-                        ((MobSpawnerBlockEntity)blockEntity).getSpawner().setType("Silverfish");
+                        ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(Entities.getId(SilverfishEntity.class));
                     }
                 }
             }
@@ -1313,6 +1315,7 @@ public class StrongholdPieces {
             }
         }
 
+        @Nullable
         protected StructurePiece generatePieceForward(StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -1339,6 +1342,7 @@ public class StrongholdPieces {
             return null;
         }
 
+        @Nullable
         protected StructurePiece generatePieceLeft(StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -1365,6 +1369,7 @@ public class StrongholdPieces {
             return null;
         }
 
+        @Nullable
         protected StructurePiece generatePieceRight(StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
             Direction direction = this.getFacing();
             if (direction != null) {

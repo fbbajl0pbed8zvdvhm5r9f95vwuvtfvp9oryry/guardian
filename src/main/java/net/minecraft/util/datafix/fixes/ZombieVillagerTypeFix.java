@@ -1,7 +1,6 @@
 package net.minecraft.util.datafix.fixes;
 
 import java.util.Random;
-import net.minecraft.entity.living.mob.monster.ZombieType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
@@ -17,25 +16,29 @@ public class ZombieVillagerTypeFix implements DataFix {
     public NbtCompound run(NbtCompound nbtCompound) {
         if ("Zombie".equals(nbtCompound.getString("id")) && nbtCompound.getBoolean("IsVillager")) {
             if (!nbtCompound.contains("ZombieType", 99)) {
-                ZombieType zombieType = null;
+                int i = -1;
                 if (nbtCompound.contains("VillagerProfession", 99)) {
                     try {
-                        zombieType = ZombieType.byId(nbtCompound.getInt("VillagerProfession") + 1);
+                        i = this.convertProfessionToType(nbtCompound.getInt("VillagerProfession"));
                     } catch (RuntimeException var4) {
                     }
                 }
 
-                if (zombieType == null) {
-                    zombieType = ZombieType.byId(RANDOM.nextInt(5) + 1);
+                if (i == -1) {
+                    i = this.convertProfessionToType(RANDOM.nextInt(5));
                 }
 
-                nbtCompound.putInt("ZombieType", zombieType.getId());
+                nbtCompound.putInt("ZombieType", i);
             }
 
             nbtCompound.remove("IsVillager");
         }
 
         return nbtCompound;
+    }
+
+    private int convertProfessionToType(int i) {
+        return i >= 0 && i < 5 ? i : -1;
     }
 }
 

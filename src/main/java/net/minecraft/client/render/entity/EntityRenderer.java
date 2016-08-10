@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -82,6 +83,7 @@ public abstract class EntityRenderer<T extends Entity> {
         this.renderNameTag(entity, string, d, e, f, 64);
     }
 
+    @Nullable
     protected abstract Identifier getTextureLocation(T entity);
 
     protected boolean bindTexture(T entity) {

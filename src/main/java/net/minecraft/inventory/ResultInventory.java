@@ -1,24 +1,23 @@
 package net.minecraft.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.DefaultedList;
 
 public class ResultInventory implements Inventory {
-    private final ItemStack[] items = new ItemStack[1];
+    private final DefaultedList<ItemStack> items = DefaultedList.of(1, ItemStack.EMPTY);
 
     @Override
     public int getSize() {
         return 1;
     }
 
-    @Nullable
     @Override
     public ItemStack getItem(int i) {
-        return this.items[0];
+        return this.items.get(0);
     }
 
     @Override
@@ -36,21 +35,19 @@ public class ResultInventory implements Inventory {
         return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
-    @Nullable
     @Override
     public ItemStack removeItem(int i, int j) {
         return InventoryHelper.remove(this.items, 0);
     }
 
-    @Nullable
     @Override
     public ItemStack removeItemQuietly(int i) {
         return InventoryHelper.remove(this.items, 0);
     }
 
     @Override
-    public void setItem(int i, @Nullable ItemStack itemStack) {
-        this.items[0] = itemStack;
+    public void setItem(int i, ItemStack itemStack) {
+        this.items.set(0, itemStack);
     }
 
     @Override
@@ -96,9 +93,7 @@ public class ResultInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.items.length; i++) {
-            this.items[i] = null;
-        }
+        this.items.clear();
     }
 }
 

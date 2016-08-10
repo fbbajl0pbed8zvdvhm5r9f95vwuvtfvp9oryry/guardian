@@ -1,18 +1,19 @@
 package net.minecraft.entity.vehicle;
 
 import io.netty.buffer.ByteBuf;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.LiteralText;
@@ -84,11 +85,11 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, "MinecartCommandBlock");
+        MinecartEntity.registerSchema(dataFixerUpper, CommandBlockMinecartEntity.class);
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if ("MinecartCommandBlock".equals(nbtCompound.getString("id"))) {
+                if (BlockEntity.getKey(CommandBlockBlockEntity.class).equals(new Identifier(nbtCompound.getString("id")))) {
                     nbtCompound.putString("id", "Control");
                     dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
                     nbtCompound.putString("id", "MinecartCommandBlock");
@@ -143,7 +144,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity, @Nullable ItemStack itemStack, InteractionHand interactionHand) {
+    public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         this.executor.openScreen(playerEntity);
         return false;
     }

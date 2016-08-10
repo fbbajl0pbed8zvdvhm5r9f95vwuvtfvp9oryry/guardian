@@ -9,7 +9,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -37,7 +37,7 @@ public class EndermiteEntity extends MonsterEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
-        this.goalSelector.addGoal(3, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
@@ -89,7 +89,7 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "Endermite");
+        MobEntity.registerSchema(dataFixerUpper, EndermiteEntity.class);
     }
 
     @Override
@@ -110,6 +110,12 @@ public class EndermiteEntity extends MonsterEntity {
     public void tick() {
         this.bodyYaw = this.yaw;
         super.tick();
+    }
+
+    @Override
+    public void setBodyYaw(float f) {
+        this.yaw = f;
+        super.setBodyYaw(f);
     }
 
     @Override

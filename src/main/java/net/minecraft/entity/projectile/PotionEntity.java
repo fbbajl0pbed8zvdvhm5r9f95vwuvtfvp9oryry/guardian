@@ -1,8 +1,6 @@
 package net.minecraft.entity.projectile;
 
-import com.google.common.base.Optional;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.data.DataAttribute;
@@ -29,7 +27,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class PotionEntity extends ThrownEntity {
-    private static final DataAttribute<Optional<ItemStack>> ITEM = SyncedData.registerSerializer(PotionEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(PotionEntity.class, DataSerializers.ITEM_STACK);
     private static final Logger LOGGER = LogManager.getLogger();
 
     public PotionEntity(World world) {
@@ -41,21 +39,21 @@ public class PotionEntity extends ThrownEntity {
         this.setItem(itemStack);
     }
 
-    public PotionEntity(World world, double d, double e, double f, @Nullable ItemStack itemStack) {
+    public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
         super(world, d, e, f);
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             this.setItem(itemStack);
         }
     }
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().register(ITEM, Optional.absent());
+        this.getSyncedData().register(ITEM, ItemStack.EMPTY);
     }
 
     public ItemStack getStatusEffect() {
-        ItemStack itemStack = this.getSyncedData().get(ITEM).orNull();
-        if (itemStack == null || itemStack.getItem() != Items.SPLASH_POTION && itemStack.getItem() != Items.LINGERING_POTION) {
+        ItemStack itemStack = this.getSyncedData().get(ITEM);
+        if (itemStack.getItem() != Items.SPLASH_POTION && itemStack.getItem() != Items.LINGERING_POTION) {
             if (this.world != null) {
                 LOGGER.error("ThrownPotion entity {} has no item?!", new Object[]{this.getNetworkId()});
             }
@@ -66,8 +64,8 @@ public class PotionEntity extends ThrownEntity {
         }
     }
 
-    public void setItem(@Nullable ItemStack itemStack) {
-        this.getSyncedData().set(ITEM, Optional.fromNullable(itemStack));
+    public void setItem(ItemStack itemStack) {
+        this.getSyncedData().set(ITEM, itemStack);
         this.getSyncedData().markDirty(ITEM);
     }
 
@@ -163,14 +161,14 @@ public class PotionEntity extends ThrownEntity {
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
         ThrownEntity.registerSchema(dataFixerUpper, "ThrownPotion");
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("ThrownPotion", "Potion"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(PotionEntity.class, "Potion"));
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
-        if (itemStack == null) {
+        ItemStack itemStack = new ItemStack(nbtCompound.getCompound("Potion"));
+        if (itemStack.isEmpty()) {
             this.remove();
         } else {
             this.setItem(itemStack);
@@ -181,7 +179,7 @@ public class PotionEntity extends ThrownEntity {
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         ItemStack itemStack = this.getStatusEffect();
-        if (itemStack != null) {
+        if (!itemStack.isEmpty()) {
             nbtCompound.put("Potion", itemStack.writeNbt(new NbtCompound()));
         }
     }

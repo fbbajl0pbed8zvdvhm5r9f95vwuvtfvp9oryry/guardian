@@ -11,8 +11,10 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
+    @Nullable
     @Override
     public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> typeToken) {
         Class<T> class_ = (Class<T>)typeToken.getRawType();
@@ -36,6 +38,7 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
                 }
             }
 
+            @Nullable
             @Override
             public T read(JsonReader jsonReader) throws IOException {
                 if (jsonReader.peek() == JsonToken.NULL) {
