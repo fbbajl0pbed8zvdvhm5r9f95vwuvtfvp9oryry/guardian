@@ -18,6 +18,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class CobwebBlock extends Block {
     public CobwebBlock() {
@@ -37,7 +38,7 @@ public class CobwebBlock extends Block {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
     }
 

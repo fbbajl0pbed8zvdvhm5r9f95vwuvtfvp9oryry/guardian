@@ -1327,6 +1327,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             case SUBTITLE:
                 string2 = string3;
                 break;
+            case ACTIONBAR:
+                this.minecraft.gui.setOverlayMessage(string3, false);
+                return;
             case RESET:
                 this.minecraft.gui.setTitles("", "", -1, -1, -1);
                 this.minecraft.gui.resetTitleTimes();

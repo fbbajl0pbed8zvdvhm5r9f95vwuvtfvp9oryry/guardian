@@ -266,6 +266,7 @@ public class Item {
         return true;
     }
 
+    @Nullable
     public Item getRecipeRemainder() {
         return this.recipeRemainder;
     }

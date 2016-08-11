@@ -60,10 +60,10 @@ public class SnowLayerBlock extends Block {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = blockState.get(LAYERS) - 1;
         float f = 0.125F;
-        Box box = blockState.getShape(world, blockPos);
+        Box box = blockState.getShape(worldView, blockPos);
         return new Box(box.minX, box.minY, box.minZ, box.maxX, i * 0.125F, box.maxZ);
     }
 

@@ -1,11 +1,11 @@
 package net.minecraft.inventory.menu;
 
-import java.util.List;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 
 public interface InventoryMenuListener {
-    void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list);
+    void onMenuChanged(InventoryMenu inventoryMenu, DefaultedList<ItemStack> defaultedList);
 
     void onSlotChanged(InventoryMenu inventoryMenu, int i, ItemStack itemStack);
 

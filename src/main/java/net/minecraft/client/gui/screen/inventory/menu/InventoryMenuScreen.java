@@ -302,7 +302,7 @@ public abstract class InventoryMenuScreen extends Screen {
                             boolean bl3 = o != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
                             ActionType actionType = ActionType.PICKUP;
                             if (bl3) {
-                                this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem() : ItemStack.EMPTY;
+                                this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem().copy() : ItemStack.EMPTY;
                                 actionType = ActionType.QUICK_MOVE;
                             } else if (o == -999) {
                                 actionType = ActionType.THROW;
@@ -388,9 +388,9 @@ public abstract class InventoryMenuScreen extends Screen {
             n = -999;
         }
 
-        if (this.isDoubleClicking && inventorySlot != null && k == 0 && this.menu.canRemoveForPickupAll(null, inventorySlot)) {
+        if (this.isDoubleClicking && inventorySlot != null && k == 0 && this.menu.canRemoveForPickupAll(ItemStack.EMPTY, inventorySlot)) {
             if (isShiftDown()) {
-                if (inventorySlot != null && inventorySlot.inventory != null && !this.shiftClickedItem.isEmpty()) {
+                if (!this.shiftClickedItem.isEmpty()) {
                     for (InventorySlot inventorySlot2 : this.menu.slots) {
                         if (inventorySlot2 != null
                             && inventorySlot2.canPickUp(this.minecraft.player)
@@ -465,7 +465,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 } else {
                     boolean bl3 = n != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
                     if (bl3) {
-                        this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem() : ItemStack.EMPTY;
+                        this.shiftClickedItem = inventorySlot != null && inventorySlot.hasItem() ? inventorySlot.getItem().copy() : ItemStack.EMPTY;
                     }
 
                     this.clickSlot(inventorySlot, n, k, bl3 ? ActionType.QUICK_MOVE : ActionType.PICKUP);

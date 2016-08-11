@@ -91,6 +91,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.AchievementProgress;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -723,8 +724,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list) {
-        this.networkHandler.sendPacket(new InventoryMenuContentS2CPacket(inventoryMenu.networkId, list));
+    public void onMenuChanged(InventoryMenu inventoryMenu, DefaultedList<ItemStack> defaultedList) {
+        this.networkHandler.sendPacket(new InventoryMenuContentS2CPacket(inventoryMenu.networkId, defaultedList));
         this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-1, -1, this.inventory.getCursorItem()));
     }
 

@@ -83,7 +83,7 @@ public interface BlockProperties {
     boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction);
 
     @Nullable
-    Box getCollisionShape(World world, BlockPos blockPos);
+    Box getCollisionShape(WorldView worldView, BlockPos blockPos);
 
     void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity);
 

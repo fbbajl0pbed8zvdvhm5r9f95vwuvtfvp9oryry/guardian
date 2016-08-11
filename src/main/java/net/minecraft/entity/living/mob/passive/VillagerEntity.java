@@ -307,7 +307,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                         {new VillagerEntity.ItemsForEmeralds(Items.LEATHER_CHESTPLATE, new VillagerEntity.RandomAmount(7, 12))},
                         {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.SADDLE, new VillagerEntity.RandomAmount(8, 10))}
                 }
-        }
+        },
+        {new VillagerEntity.TradeSource[0][]}
     };
 
     public VillagerEntity(World world) {
@@ -534,7 +535,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     public int getProfession() {
-        return Math.max(this.syncedData.get(VILLAGER_DATA) % 5, 0);
+        return Math.max(this.syncedData.get(VILLAGER_DATA) % 6, 0);
     }
 
     public boolean getMating() {
@@ -767,17 +768,20 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 } else if (this.career == 2) {
                     string2 = "leather";
                 }
+                break;
+            case 5:
+                string2 = "nitwit";
         }
 
         if (string2 != null) {
-            TranslatableText translatableText = new TranslatableText("entity.Villager." + string2);
-            translatableText.getStyle().setHoverEvent(this.getHoverEvent());
-            translatableText.getStyle().setInsertion(this.getUuidString());
+            Text text = new TranslatableText("entity.Villager." + string2);
+            text.getStyle().setHoverEvent(this.getHoverEvent());
+            text.getStyle().setInsertion(this.getUuidString());
             if (abstractTeam != null) {
-                translatableText.getStyle().setColor(abstractTeam.getColor());
+                text.getStyle().setColor(abstractTeam.getColor());
             }
 
-            return translatableText;
+            return text;
         } else {
             return super.getDisplayName();
         }
@@ -825,8 +829,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         entityData = super.initialize(localDifficulty, entityData);
-        this.setProfession(this.world.random.nextInt(5));
+        this.setProfession(this.world.random.nextInt(6));
         this.registerAgeDependentGoals();
+        this.levelUp();
         return entityData;
     }
 
@@ -1051,8 +1056,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             }
 
             ItemStack itemStack = new ItemStack(Items.EMERALD, i, 0);
-            ItemStack itemStack2 = new ItemStack(this.item.getItem(), 1, this.item.getMetadata());
-            itemStack2 = EnchantmentHelper.addRandomEnchantment(random, itemStack2, 5 + random.nextInt(15), false);
+            ItemStack itemStack2 = EnchantmentHelper.addRandomEnchantment(
+                random, new ItemStack(this.item.getItem(), 1, this.item.getMetadata()), 5 + random.nextInt(15), false
+            );
             tradeOffers.add(new TradeOffer(itemStack, itemStack2));
         }
     }

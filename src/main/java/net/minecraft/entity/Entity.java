@@ -2112,10 +2112,10 @@ public abstract class Entity implements CommandSource {
 
     protected HoverEvent getHoverEvent() {
         NbtCompound nbtCompound = new NbtCompound();
-        String string = Entities.getName(this);
+        Identifier identifier = Entities.getKey(this);
         nbtCompound.putString("id", this.getUuidString());
-        if (string != null) {
-            nbtCompound.putString("type", string);
+        if (identifier != null) {
+            nbtCompound.putString("type", identifier.toString());
         }
 
         nbtCompound.putString("name", this.getName());

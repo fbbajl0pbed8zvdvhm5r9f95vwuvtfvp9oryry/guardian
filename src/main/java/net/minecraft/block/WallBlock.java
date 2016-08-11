@@ -17,7 +17,6 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WallBlock extends Block {
@@ -90,8 +89,8 @@ public class WallBlock extends Block {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
         return COLLISION_SHAPES[getShapeIndex(blockState)];
     }
 

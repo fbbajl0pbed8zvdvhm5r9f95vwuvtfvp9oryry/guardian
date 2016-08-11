@@ -215,21 +215,16 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ENTITY) {
                 if (this.minecraft.options.advancedItemTooltips) {
                     try {
-                        NbtElement nbtElement2 = SnbtParser.parse(hoverEvent.getValue().getString());
-                        if (nbtElement2 instanceof NbtCompound) {
-                            List<String> list = Lists.newArrayList();
-                            NbtCompound nbtCompound = (NbtCompound)nbtElement2;
-                            list.add(nbtCompound.getString("name"));
-                            if (nbtCompound.contains("type", 8)) {
-                                String string = nbtCompound.getString("type");
-                                list.add("Type: " + string);
-                            }
-
-                            list.add(nbtCompound.getString("id"));
-                            this.renderTooltip(list, i, j);
-                        } else {
-                            this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
+                        NbtCompound nbtCompound = SnbtParser.parse(hoverEvent.getValue().getString());
+                        List<String> list = Lists.newArrayList();
+                        list.add(nbtCompound.getString("name"));
+                        if (nbtCompound.contains("type", 8)) {
+                            String string = nbtCompound.getString("type");
+                            list.add("Type: " + string);
                         }
+
+                        list.add(nbtCompound.getString("id"));
+                        this.renderTooltip(list, i, j);
                     } catch (NbtException nbtException) {
                         this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
                     }

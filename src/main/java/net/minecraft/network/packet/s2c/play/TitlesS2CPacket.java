@@ -38,7 +38,7 @@ public class TitlesS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.type = packetByteBuf.readEnum(TitlesS2CPacket.Type.class);
-        if (this.type == TitlesS2CPacket.Type.TITLE || this.type == TitlesS2CPacket.Type.SUBTITLE) {
+        if (this.type == TitlesS2CPacket.Type.TITLE || this.type == TitlesS2CPacket.Type.SUBTITLE || this.type == TitlesS2CPacket.Type.ACTIONBAR) {
             this.text = packetByteBuf.readText();
         }
 
@@ -52,7 +52,7 @@ public class TitlesS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeEnum(this.type);
-        if (this.type == TitlesS2CPacket.Type.TITLE || this.type == TitlesS2CPacket.Type.SUBTITLE) {
+        if (this.type == TitlesS2CPacket.Type.TITLE || this.type == TitlesS2CPacket.Type.SUBTITLE || this.type == TitlesS2CPacket.Type.ACTIONBAR) {
             packetByteBuf.writeText(this.text);
         }
 
@@ -95,6 +95,7 @@ public class TitlesS2CPacket implements Packet<ClientPlayPacketHandler> {
     public enum Type {
         TITLE,
         SUBTITLE,
+        ACTIONBAR,
         TIMES,
         CLEAR,
         RESET;

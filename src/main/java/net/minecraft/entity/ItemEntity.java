@@ -300,31 +300,32 @@ public class ItemEntity extends Entity {
     public void onPlayerCollision(PlayerEntity playerEntity) {
         if (!this.world.isClient) {
             ItemStack itemStack = this.getItem();
+            Item item = itemStack.getItem();
             int i = itemStack.getSize();
             if (this.pickUpDelay == 0
                 && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(playerEntity.getName()))
                 && playerEntity.inventory.addItem(itemStack)) {
-                if (itemStack.getItem() == Item.byBlock(Blocks.LOG)) {
+                if (item == Item.byBlock(Blocks.LOG)) {
                     playerEntity.incrementStat(Achievements.GET_LOG);
                 }
 
-                if (itemStack.getItem() == Item.byBlock(Blocks.LOG2)) {
+                if (item == Item.byBlock(Blocks.LOG2)) {
                     playerEntity.incrementStat(Achievements.GET_LOG);
                 }
 
-                if (itemStack.getItem() == Items.LEATHER) {
+                if (item == Items.LEATHER) {
                     playerEntity.incrementStat(Achievements.KILL_COW);
                 }
 
-                if (itemStack.getItem() == Items.DIAMOND) {
+                if (item == Items.DIAMOND) {
                     playerEntity.incrementStat(Achievements.GET_DIAMOND);
                 }
 
-                if (itemStack.getItem() == Items.BLAZE_ROD) {
+                if (item == Items.BLAZE_ROD) {
                     playerEntity.incrementStat(Achievements.GET_BLAZE_ROD);
                 }
 
-                if (itemStack.getItem() == Items.DIAMOND && this.getThrower() != null) {
+                if (item == Items.DIAMOND && this.getThrower() != null) {
                     PlayerEntity playerEntity2 = this.world.getPlayer(this.getThrower());
                     if (playerEntity2 != null && playerEntity2 != playerEntity) {
                         playerEntity2.incrementStat(Achievements.GIVE_DIAMOND);
@@ -351,7 +352,7 @@ public class ItemEntity extends Entity {
                     itemStack.setSize(i);
                 }
 
-                playerEntity.incrementStat(Stats.itemPickedUp(itemStack.getItem()), i);
+                playerEntity.incrementStat(Stats.itemPickedUp(item), i);
             }
         }
     }

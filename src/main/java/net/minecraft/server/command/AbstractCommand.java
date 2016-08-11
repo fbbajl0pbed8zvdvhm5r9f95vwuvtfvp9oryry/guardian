@@ -163,9 +163,9 @@ public abstract class AbstractCommand implements Command {
     public static double parseDouble(String string, double d, double e) throws InvalidNumberException {
         double f = parseDouble(string);
         if (f < d) {
-            throw new InvalidNumberException("commands.generic.double.tooSmall", f, d);
+            throw new InvalidNumberException("commands.generic.num.tooSmall", String.format("%.2f", f), String.format("%.2f", d));
         } else if (f > e) {
-            throw new InvalidNumberException("commands.generic.double.tooBig", f, e);
+            throw new InvalidNumberException("commands.generic.num.tooBig", String.format("%.2f", f), String.format("%.2f", e));
         } else {
             return f;
         }
@@ -343,11 +343,11 @@ public abstract class AbstractCommand implements Command {
         double f = e + (bl2 ? d : 0.0);
         if (i != 0 || j != 0) {
             if (f < i) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", f, i);
+                throw new InvalidNumberException("commands.generic.num.tooSmall", String.format("%.2f", f), i);
             }
 
             if (f > j) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", f, j);
+                throw new InvalidNumberException("commands.generic.num.tooBig", String.format("%.2f", f), j);
             }
         }
 
@@ -379,11 +379,11 @@ public abstract class AbstractCommand implements Command {
 
         if (i != 0 || j != 0) {
             if (e < i) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", e, i);
+                throw new InvalidNumberException("commands.generic.num.tooSmall", String.format("%.2f", e), i);
             }
 
             if (e > j) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", e, j);
+                throw new InvalidNumberException("commands.generic.num.tooBig", String.format("%.2f", e), j);
             }
         }
 
@@ -442,10 +442,10 @@ public abstract class AbstractCommand implements Command {
     public static Predicate<BlockState> parseBlockStatePredicate(final Block block, String string) throws InvalidBlockStateException {
         if (!"*".equals(string) && !"-1".equals(string)) {
             try {
-                final BlockState blockState = block.getStateFromMetadata(Integer.parseInt(string));
+                final int i = Integer.parseInt(string);
                 return new Predicate<BlockState>() {
                     public boolean apply(@Nullable BlockState blockState) {
-                        return blockState.equals(blockState);
+                        return i == blockState.getBlock().getMetadataFromState(blockState);
                     }
                 };
             } catch (RuntimeException var3) {

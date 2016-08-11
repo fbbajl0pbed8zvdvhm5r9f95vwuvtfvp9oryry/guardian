@@ -428,7 +428,7 @@ public class StatsScreen extends Screen implements StatsListener {
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n) {
             Entities.SpawnEggData spawnEggData = this.entries.get(i);
-            String string = I18n.translate("entity." + spawnEggData.id + ".name");
+            String string = I18n.translate("entity." + Entities.getName(spawnEggData.id) + ".name");
             int o = StatsScreen.this.stats.get(spawnEggData.killEntityStat);
             int p = StatsScreen.this.stats.get(spawnEggData.entityKilledByStat);
             String string2 = I18n.translate("stat.entityKills", o, string);

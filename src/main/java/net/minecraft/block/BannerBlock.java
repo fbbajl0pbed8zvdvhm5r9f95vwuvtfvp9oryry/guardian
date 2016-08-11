@@ -37,7 +37,7 @@ public class BannerBlock extends BlockWithBlockEntity {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return EMPTY_BLOCK_SHAPE;
     }
 

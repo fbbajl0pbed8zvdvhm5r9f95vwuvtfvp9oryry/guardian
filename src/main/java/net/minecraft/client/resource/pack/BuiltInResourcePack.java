@@ -1,5 +1,6 @@
 package net.minecraft.client.resource.pack;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.collect.ImmutableSet;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -7,6 +8,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -16,10 +18,13 @@ import net.minecraft.client.resource.AssetIndex;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
     public static final Set<String> NAMESPACES = ImmutableSet.of("minecraft", "realms");
+    private static final boolean f_9449886 = Utils.getOS() == Utils.OS.WINDOWS;
+    private static final CharMatcher f_3975856 = CharMatcher.is('\\');
     private final AssetIndex assets;
 
     public BuiltInResourcePack(AssetIndex assetIndex) {
@@ -49,7 +54,25 @@ public class BuiltInResourcePack implements ResourcePack {
 
     @Nullable
     private InputStream openResource(Identifier identifier) {
-        return BuiltInResourcePack.class.getResourceAsStream("/assets/" + identifier.getNamespace() + "/" + identifier.getPath());
+        String string = "/assets/" + identifier.getNamespace() + "/" + identifier.getPath();
+
+        try {
+            URL uRL = BuiltInResourcePack.class.getResource(string);
+            if (uRL != null) {
+                String string2 = new File(uRL.getFile()).getCanonicalPath();
+                if (f_9449886) {
+                    string2 = f_3975856.replaceFrom(string2, '/');
+                }
+
+                if (string2.endsWith(string)) {
+                    return BuiltInResourcePack.class.getResourceAsStream(string);
+                }
+            }
+
+            return null;
+        } catch (IOException iOException) {
+            return BuiltInResourcePack.class.getResourceAsStream(string);
+        }
     }
 
     @Override

@@ -1,6 +1,7 @@
 package net.minecraft.entity;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -32,6 +33,7 @@ public class FishingBobberEntity extends Entity {
     private BlockPos blockPos = new BlockPos(-1, -1, -1);
     private Block inBlock;
     private boolean inGround;
+    @Nullable
     public PlayerEntity thrower;
     private int inBlockTicks;
     private int inAirTicks;
@@ -170,7 +172,7 @@ public class FishingBobberEntity extends Entity {
             if (i > 0 && this.hookedEntity == null) {
                 this.hookedEntity = this.world.getEntity(i - 1);
             }
-        } else {
+        } else if (this.thrower != null) {
             ItemStack itemStack = this.thrower.getItemInMainHand();
             ItemStack itemStack2 = this.thrower.getItemInOffHand();
             boolean bl = itemStack.getItem() == Items.FISHING_ROD;
@@ -441,58 +443,60 @@ public class FishingBobberEntity extends Entity {
     }
 
     public int retrieve() {
-        if (this.world.isClient) {
-            return 0;
-        }
+        if (!this.world.isClient && this.thrower != null) {
+            int i = 0;
+            if (this.hookedEntity != null) {
+                this.pullHookedEntity();
+                this.world.doEntityEvent(this, (byte)31);
+                i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
+            } else if (this.selfHitTimer > 0) {
+                LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+                builder.setLuck(EnchantmentHelper.hasSilkTouch(this.thrower) + this.thrower.getLuck());
 
-        int i = 0;
-        if (this.hookedEntity != null) {
-            this.pullHookedEntity();
-            this.world.doEntityEvent(this, (byte)31);
-            i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
-        } else if (this.selfHitTimer > 0) {
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
-            builder.setLuck(EnchantmentHelper.hasSilkTouch(this.thrower) + this.thrower.getLuck());
+                for (ItemStack itemStack : this.world.getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY).getRandomItems(this.random, builder.build())) {
+                    ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
+                    double d = this.thrower.x - this.x;
+                    double e = this.thrower.y - this.y;
+                    double f = this.thrower.z - this.z;
+                    double g = MathHelper.sqrt(d * d + e * e + f * f);
+                    double h = 0.1;
+                    itemEntity.velocityX = d * 0.1;
+                    itemEntity.velocityY = e * 0.1 + MathHelper.sqrt(g) * 0.08;
+                    itemEntity.velocityZ = f * 0.1;
+                    this.world.addEntity(itemEntity);
+                    this.thrower
+                        .world
+                        .addEntity(
+                            new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1)
+                        );
+                }
 
-            for (ItemStack itemStack : this.world.getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY).getRandomItems(this.random, builder.build())) {
-                ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
-                double d = this.thrower.x - this.x;
-                double e = this.thrower.y - this.y;
-                double f = this.thrower.z - this.z;
-                double g = MathHelper.sqrt(d * d + e * e + f * f);
-                double h = 0.1;
-                itemEntity.velocityX = d * 0.1;
-                itemEntity.velocityY = e * 0.1 + MathHelper.sqrt(g) * 0.08;
-                itemEntity.velocityZ = f * 0.1;
-                this.world.addEntity(itemEntity);
-                this.thrower
-                    .world
-                    .addEntity(
-                        new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1)
-                    );
+                i = 1;
             }
 
-            i = 1;
-        }
+            if (this.inGround) {
+                i = 2;
+            }
 
-        if (this.inGround) {
-            i = 2;
+            this.remove();
+            this.thrower.fishingBobber = null;
+            return i;
+        } else {
+            return 0;
         }
-
-        this.remove();
-        this.thrower.fishingBobber = null;
-        return i;
     }
 
     protected void pullHookedEntity() {
-        double d = this.thrower.x - this.x;
-        double e = this.thrower.y - this.y;
-        double f = this.thrower.z - this.z;
-        double g = MathHelper.sqrt(d * d + e * e + f * f);
-        double h = 0.1;
-        this.hookedEntity.velocityX += d * 0.1;
-        this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * 0.1 + MathHelper.sqrt(g) * 0.08);
-        this.hookedEntity.velocityZ += f * 0.1;
+        if (this.thrower != null) {
+            double d = this.thrower.x - this.x;
+            double e = this.thrower.y - this.y;
+            double f = this.thrower.z - this.z;
+            double g = MathHelper.sqrt(d * d + e * e + f * f);
+            double h = 0.1;
+            this.hookedEntity.velocityX += d * 0.1;
+            this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * 0.1 + MathHelper.sqrt(g) * 0.08);
+            this.hookedEntity.velocityZ += f * 0.1;
+        }
     }
 
     @Environment(EnvType.CLIENT)

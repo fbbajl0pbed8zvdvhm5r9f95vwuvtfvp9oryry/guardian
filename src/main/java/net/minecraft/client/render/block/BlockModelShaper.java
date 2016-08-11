@@ -103,6 +103,10 @@ public class BlockModelShaper {
             if (block == Blocks.BARRIER) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:items/barrier");
             }
+
+            if (block == Blocks.STRUCTURE_VOID) {
+                return this.manager.getBlocksAtlas().getSprite("minecraft:items/structure_void");
+            }
         }
 
         if (bakedModel == null) {

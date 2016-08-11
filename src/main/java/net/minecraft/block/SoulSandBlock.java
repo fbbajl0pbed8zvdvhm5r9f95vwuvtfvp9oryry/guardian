@@ -9,6 +9,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class SoulSandBlock extends Block {
     protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.875, 1.0);
@@ -20,7 +21,7 @@ public class SoulSandBlock extends Block {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
 

@@ -132,9 +132,9 @@ public class MovingBlock extends BlockWithBlockEntity {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
-        return movingBlockEntity == null ? null : movingBlockEntity.getShape(world, blockPos);
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
+        return movingBlockEntity == null ? null : movingBlockEntity.getShape(worldView, blockPos);
     }
 
     @Override

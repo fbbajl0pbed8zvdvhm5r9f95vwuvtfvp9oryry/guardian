@@ -70,11 +70,19 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
         }
     }
 
+    @Override
+    protected void addRandomEquipment(LocalDifficulty localDifficulty) {
+        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
+    }
+
+    @Override
+    protected void enchantEquipment(LocalDifficulty localDifficulty) {
+    }
+
     @Nullable
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
         EntityData entityData2 = super.initialize(localDifficulty, entityData);
-        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.STONE_SWORD));
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         this.updateAttackType();
         return entityData2;

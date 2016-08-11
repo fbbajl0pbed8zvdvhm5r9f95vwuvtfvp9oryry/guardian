@@ -80,7 +80,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.get(OPEN)) {
             return EMPTY_BLOCK_SHAPE;
         } else {

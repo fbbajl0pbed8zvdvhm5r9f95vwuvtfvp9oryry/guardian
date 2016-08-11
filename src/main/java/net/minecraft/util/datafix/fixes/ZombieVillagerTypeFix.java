@@ -25,7 +25,7 @@ public class ZombieVillagerTypeFix implements DataFix {
                 }
 
                 if (i == -1) {
-                    i = this.convertProfessionToType(RANDOM.nextInt(5));
+                    i = this.convertProfessionToType(RANDOM.nextInt(6));
                 }
 
                 nbtCompound.putInt("ZombieType", i);
@@ -38,7 +38,7 @@ public class ZombieVillagerTypeFix implements DataFix {
     }
 
     private int convertProfessionToType(int i) {
-        return i >= 0 && i < 5 ? i : -1;
+        return i >= 0 && i < 6 ? i : -1;
     }
 }
 

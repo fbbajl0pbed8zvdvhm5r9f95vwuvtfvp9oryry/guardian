@@ -48,6 +48,7 @@ public class Block {
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
     public static final Box FULL_BLOCK_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+    @Nullable
     public static final Box EMPTY_BLOCK_SHAPE = null;
     private CreativeModeTab creativeModeTab;
     protected boolean opaqueCube;
@@ -361,8 +362,8 @@ public class Block {
 
     @Deprecated
     @Nullable
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return blockState.getShape(world, blockPos);
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.getShape(worldView, blockPos);
     }
 
     @Deprecated

@@ -377,8 +377,8 @@ public class StateDefinition {
 
         @Nullable
         @Override
-        public Box getCollisionShape(World world, BlockPos blockPos) {
-            return this.block.getCollisionShape(this, world, blockPos);
+        public Box getCollisionShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getCollisionShape(this, worldView, blockPos);
         }
 
         @Override
