@@ -195,7 +195,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             BlockState blockState = flatWorldLayer.getBlockState();
             Block block = blockState.getBlock();
             Item item = Item.byBlock(block);
-            ItemStack itemStack = block != Blocks.AIR && item != null ? new ItemStack(item, 1, block.getMetadataFromState(blockState)) : null;
+            ItemStack itemStack = block != Blocks.AIR && item != null ? new ItemStack(item, 1, block.getMetadataFromState(blockState)) : ItemStack.EMPTY;
             String string = itemStack.isEmpty() ? I18n.translate("createWorld.customize.flat.air") : item.getName(itemStack);
             if (item == null) {
                 if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {

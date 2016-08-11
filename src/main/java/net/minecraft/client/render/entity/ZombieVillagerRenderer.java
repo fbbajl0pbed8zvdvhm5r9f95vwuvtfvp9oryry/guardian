@@ -35,6 +35,7 @@ public class ZombieVillagerRenderer extends UndeadMobRenderer<ZombieVillagerEnti
                 return SMITH_LOCATION;
             case 4:
                 return BUTCHER_LOCATION;
+            case 5:
             default:
                 return DEFAULT_LOCATION;
         }

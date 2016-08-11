@@ -7,8 +7,10 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.ResourceNotFoundException;
 import org.apache.commons.io.filefilter.DirectoryFileFilter;
 
 @Environment(EnvType.CLIENT)
@@ -19,12 +21,30 @@ public class DirectoryResourcePack extends CustomResourcePack {
 
     @Override
     protected InputStream openResource(String string) throws IOException {
-        return new BufferedInputStream(new FileInputStream(new File(this.file, string)));
+        File file = this.getFile(string);
+        if (file == null) {
+            throw new ResourceNotFoundException(this.file, string);
+        } else {
+            return new BufferedInputStream(new FileInputStream(file));
+        }
     }
 
     @Override
     protected boolean hasResource(String string) {
-        return new File(this.file, string).isFile();
+        return this.getFile(string) != null;
+    }
+
+    @Nullable
+    private File getFile(String string) {
+        try {
+            File file = new File(this.file, string);
+            if (file.getCanonicalPath().endsWith(string) && file.isFile()) {
+                return file;
+            }
+        } catch (IOException var3) {
+        }
+
+        return null;
     }
 
     @Override

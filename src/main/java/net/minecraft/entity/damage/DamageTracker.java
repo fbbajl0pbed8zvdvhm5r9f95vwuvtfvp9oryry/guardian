@@ -72,14 +72,14 @@ public class DamageTracker {
                 text3 = new TranslatableText("death.fell.accident." + this.getFallLocation(damageRecord), this.entity.getDisplayName());
             } else if (text2 != null && (text == null || !text2.equals(text))) {
                 Entity entity2 = damageRecord.getSource().getAttacker();
-                ItemStack itemStack = entity2 instanceof LivingEntity ? ((LivingEntity)entity2).getItemInMainHand() : null;
+                ItemStack itemStack = entity2 instanceof LivingEntity ? ((LivingEntity)entity2).getItemInMainHand() : ItemStack.EMPTY;
                 if (!itemStack.isEmpty() && itemStack.hasCustomHoverName()) {
                     text3 = new TranslatableText("death.fell.assist.item", this.entity.getDisplayName(), text2, itemStack.getDisplayName());
                 } else {
                     text3 = new TranslatableText("death.fell.assist", this.entity.getDisplayName(), text2);
                 }
             } else if (text != null) {
-                ItemStack itemStack2 = entity instanceof LivingEntity ? ((LivingEntity)entity).getItemInMainHand() : null;
+                ItemStack itemStack2 = entity instanceof LivingEntity ? ((LivingEntity)entity).getItemInMainHand() : ItemStack.EMPTY;
                 if (!itemStack2.isEmpty() && itemStack2.hasCustomHoverName()) {
                     text3 = new TranslatableText("death.fell.finish.item", this.entity.getDisplayName(), text, itemStack2.getDisplayName());
                 } else {

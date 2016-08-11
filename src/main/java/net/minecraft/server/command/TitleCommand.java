@@ -41,7 +41,7 @@ public class TitleCommand extends AbstractCommand {
         }
 
         if (strings.length < 3) {
-            if ("title".equals(strings[1]) || "subtitle".equals(strings[1])) {
+            if ("title".equals(strings[1]) || "subtitle".equals(strings[1]) || "actionbar".equals(strings[1])) {
                 throw new IncorrectUsageException("commands.title.usage.title");
             }
 

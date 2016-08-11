@@ -51,14 +51,14 @@ public abstract class InventoryMenu {
         this.listeners.remove(inventoryMenuListener);
     }
 
-    public List<ItemStack> getItems() {
-        List<ItemStack> list = Lists.newArrayList();
+    public DefaultedList<ItemStack> getItems() {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.ofNull();
 
         for (int i = 0; i < this.slots.size(); i++) {
-            list.add(this.slots.get(i).getItem());
+            defaultedList.add(this.slots.get(i).getItem());
         }
 
-        return list;
+        return defaultedList;
     }
 
     public void updateListeners() {

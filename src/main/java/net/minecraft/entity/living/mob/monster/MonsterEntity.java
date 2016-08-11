@@ -105,7 +105,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 ItemStack itemStack = this.getItemInMainHand();
-                ItemStack itemStack2 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : null;
+                ItemStack itemStack2 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : ItemStack.EMPTY;
                 if (!itemStack.isEmpty() && !itemStack2.isEmpty() && itemStack.getItem() instanceof AxeItem && itemStack2.getItem() == Items.SHIELD) {
                     float g = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
                     if (this.random.nextFloat() < g) {

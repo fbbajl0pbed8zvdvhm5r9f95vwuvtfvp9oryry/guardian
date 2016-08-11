@@ -98,6 +98,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -941,13 +942,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == inventoryMenuClickSlotC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
             if (this.player.isSpectator()) {
-                List<ItemStack> list = Lists.newArrayList();
+                DefaultedList<ItemStack> defaultedList = DefaultedList.ofNull();
 
                 for (int i = 0; i < this.player.menu.slots.size(); i++) {
-                    list.add(this.player.menu.slots.get(i).getItem());
+                    defaultedList.add(this.player.menu.slots.get(i).getItem());
                 }
 
-                this.player.onMenuChanged(this.player.menu, list);
+                this.player.onMenuChanged(this.player.menu, defaultedList);
             } else {
                 ItemStack itemStack = this.player
                     .menu
@@ -975,15 +976,15 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             new InventoryMenuConfirmS2CPacket(inventoryMenuClickSlotC2SPacket.getMenuId(), inventoryMenuClickSlotC2SPacket.getActionId(), false)
                         );
                     this.player.menu.setSynced(this.player, false);
-                    List<ItemStack> list2 = Lists.newArrayList();
+                    DefaultedList<ItemStack> defaultedList2 = DefaultedList.ofNull();
 
                     for (int j = 0; j < this.player.menu.slots.size(); j++) {
                         ItemStack itemStack2 = this.player.menu.slots.get(j).getItem();
-                        ItemStack itemStack3 = itemStack2.isEmpty() ? null : itemStack2;
-                        list2.add(itemStack3);
+                        ItemStack itemStack3 = itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2;
+                        defaultedList2.add(itemStack3);
                     }
 
-                    this.player.onMenuChanged(this.player.menu, list2);
+                    this.player.onMenuChanged(this.player.menu, defaultedList2);
                 }
             }
         }

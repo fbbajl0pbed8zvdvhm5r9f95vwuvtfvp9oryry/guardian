@@ -37,7 +37,7 @@ public class EntityDamageSource extends DamageSource {
 
     @Override
     public Text getDeathMessage(LivingEntity livingEntity) {
-        ItemStack itemStack = this.source instanceof LivingEntity ? ((LivingEntity)this.source).getItemInMainHand() : null;
+        ItemStack itemStack = this.source instanceof LivingEntity ? ((LivingEntity)this.source).getItemInMainHand() : ItemStack.EMPTY;
         String string = "death.attack." + this.name;
         String string2 = string + ".item";
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() && I18n.hasTranslation(string2)

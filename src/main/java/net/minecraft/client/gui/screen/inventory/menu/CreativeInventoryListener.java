@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -8,6 +7,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryListener implements InventoryMenuListener {
@@ -18,7 +18,7 @@ public class CreativeInventoryListener implements InventoryMenuListener {
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list) {
+    public void onMenuChanged(InventoryMenu inventoryMenu, DefaultedList<ItemStack> defaultedList) {
     }
 
     @Override

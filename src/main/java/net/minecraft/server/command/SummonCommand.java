@@ -10,6 +10,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -60,7 +61,7 @@ public class SummonCommand extends AbstractCommand {
             throw new CommandException("commands.summon.outOfWorld");
         }
 
-        if (Entities.LIGHTNING_BOLT_ID.equals(string)) {
+        if (Entities.LIGHTNING_BOLT_ID.equals(new Identifier(string))) {
             world.addGlobalEntity(new LightningBoltEntity(world, d, e, f, false));
             sendSuccess(commandSource, this, "commands.summon.success");
         } else {

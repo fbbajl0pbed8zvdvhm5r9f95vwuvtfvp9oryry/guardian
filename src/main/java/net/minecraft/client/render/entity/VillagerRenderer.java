@@ -38,6 +38,7 @@ public class VillagerRenderer extends MobRenderer<VillagerEntity> {
                 return BLACKSMITH_LOCATION;
             case 4:
                 return BUTCHER_LOCATION;
+            case 5:
             default:
                 return VILLAGER_LOCATION;
         }

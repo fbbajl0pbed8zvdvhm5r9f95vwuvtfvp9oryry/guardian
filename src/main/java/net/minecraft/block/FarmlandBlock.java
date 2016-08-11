@@ -66,7 +66,13 @@ public class FarmlandBlock extends Block {
             && entity instanceof LivingEntity
             && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
             && entity.width * entity.width * entity.height > 0.512F) {
-            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
+            BlockState blockState = Blocks.DIRT.defaultState();
+            world.setBlockState(blockPos, blockState);
+            Box box = blockState.getCollisionShape(world, blockPos).move(blockPos);
+
+            for (Entity entity2 : world.getEntities(null, box)) {
+                entity2.setPosition(entity2.x, box.maxY, entity2.z);
+            }
         }
 
         super.onFallenOn(world, blockPos, entity, f);

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import io.netty.buffer.Unpooled;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 import org.lwjgl.input.Keyboard;
 
@@ -145,7 +145,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list) {
+    public void onMenuChanged(InventoryMenu inventoryMenu, DefaultedList<ItemStack> defaultedList) {
         this.onSlotChanged(inventoryMenu, 0, inventoryMenu.getSlot(0).getItem());
     }
 

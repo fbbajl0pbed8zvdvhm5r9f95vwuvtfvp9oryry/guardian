@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
@@ -313,14 +314,6 @@ public class ArmorStandEntity extends LivingEntity {
         if (!this.world.isClient && !playerEntity.isSpectator()) {
             ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
-            if (this.isDisabled(equipmentSlot)) {
-                return InteractionResult.FAIL;
-            }
-
-            if (equipmentSlot.getType() == EquipmentSlot.Type.HAND && !this.isShowArms()) {
-                return InteractionResult.FAIL;
-            }
-
             if (itemStack.isEmpty()) {
                 EquipmentSlot equipmentSlot2 = this.getSlotForPoint(vec3d);
                 EquipmentSlot equipmentSlot3 = this.isDisabled(equipmentSlot2) ? equipmentSlot : equipmentSlot2;
@@ -328,6 +321,14 @@ public class ArmorStandEntity extends LivingEntity {
                     this.swapItem(playerEntity, equipmentSlot3, itemStack, interactionHand);
                 }
             } else {
+                if (this.isDisabled(equipmentSlot)) {
+                    return InteractionResult.FAIL;
+                }
+
+                if (equipmentSlot.getType() == EquipmentSlot.Type.HAND && !this.isShowArms()) {
+                    return InteractionResult.FAIL;
+                }
+
                 this.swapItem(playerEntity, equipmentSlot, itemStack, interactionHand);
             }
 
@@ -658,6 +659,11 @@ public class ArmorStandEntity extends LivingEntity {
         return this.isInvisible();
     }
 
+    @Override
+    public PistonMoveBehavior getPistonMoveBehavior() {
+        return this.isMarker() ? PistonMoveBehavior.IGNORE : super.getPistonMoveBehavior();
+    }
+
     private void setSmall(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 1, bl));
     }
@@ -738,6 +744,11 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyRotation;
     }
 
+    @Override
+    public boolean hasCollision() {
+        return super.hasCollision() && !this.isMarker();
+    }
+
     @Environment(EnvType.CLIENT)
     public Rotation getLeftArmRotation() {
         return this.leftArmRotation;
@@ -756,11 +767,6 @@ public class ArmorStandEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public Rotation getRightLegRotation() {
         return this.rightLegRotation;
-    }
-
-    @Override
-    public boolean hasCollision() {
-        return super.hasCollision() && !this.isMarker();
     }
 
     @Override

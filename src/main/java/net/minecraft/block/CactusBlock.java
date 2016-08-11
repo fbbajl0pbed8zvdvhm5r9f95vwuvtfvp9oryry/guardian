@@ -15,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class CactusBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
@@ -53,7 +54,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return COLLISION_SHAPE;
     }
 

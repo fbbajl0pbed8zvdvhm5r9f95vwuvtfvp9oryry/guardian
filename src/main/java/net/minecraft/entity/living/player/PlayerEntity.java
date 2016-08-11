@@ -738,7 +738,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 800);
+        nbtCompound.putInt("DataVersion", 801);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -899,7 +899,13 @@ public abstract class PlayerEntity extends LivingEntity {
         } else {
             ItemStack itemStack = this.getItemInHand(interactionHand);
             ItemStack itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
-            if (!entity.interact(this, interactionHand)) {
+            if (entity.interact(this, interactionHand)) {
+                if (this.abilities.creativeMode && itemStack == this.getItemInHand(interactionHand) && itemStack.getSize() < itemStack2.getSize()) {
+                    itemStack.setSize(itemStack2.getSize());
+                }
+
+                return InteractionResult.SUCCESS;
+            } else {
                 if (!itemStack.isEmpty() && entity instanceof LivingEntity) {
                     if (this.abilities.creativeMode) {
                         itemStack = itemStack2;
@@ -915,16 +921,6 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 return InteractionResult.PASS;
-            } else {
-                if (!itemStack.isEmpty() && itemStack == this.getItemInHand(interactionHand)) {
-                    if (itemStack.isEmpty() && !this.abilities.creativeMode) {
-                        this.setItemInHand(interactionHand, ItemStack.EMPTY);
-                    } else if (itemStack.getSize() < itemStack2.getSize() && this.abilities.creativeMode) {
-                        itemStack.setSize(itemStack2.getSize());
-                    }
-                }
-
-                return InteractionResult.SUCCESS;
             }
         }
     }
