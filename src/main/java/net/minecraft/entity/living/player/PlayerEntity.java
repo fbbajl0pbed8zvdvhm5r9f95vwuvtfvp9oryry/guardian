@@ -738,7 +738,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 801);
+        nbtCompound.putInt("DataVersion", 802);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1179,6 +1179,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
+        Direction direction = this.world.getBlockState(blockPos).get(HorizontalFacingBlock.FACING);
         if (!this.world.isClient) {
             if (this.isSleeping() || !this.isAlive()) {
                 return PlayerEntity.SleepAllowedStatus.OTHER_PROBLEM;
@@ -1192,7 +1193,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 return PlayerEntity.SleepAllowedStatus.NOT_POSSIBLE_NOW;
             }
 
-            if (Math.abs(this.x - blockPos.getX()) > 3.0 || Math.abs(this.y - blockPos.getY()) > 2.0 || Math.abs(this.z - blockPos.getZ()) > 3.0) {
+            if (!this.isBedWithinRange(blockPos, direction)) {
                 return PlayerEntity.SleepAllowedStatus.TOO_FAR_AWAY;
             }
 
@@ -1221,23 +1222,8 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.setSize(0.2F, 0.2F);
         if (this.world.isChunkLoaded(blockPos)) {
-            Direction direction = this.world.getBlockState(blockPos).get(HorizontalFacingBlock.FACING);
-            float f = 0.5F;
-            float g = 0.5F;
-            switch (direction) {
-                case SOUTH:
-                    g = 0.9F;
-                    break;
-                case NORTH:
-                    g = 0.1F;
-                    break;
-                case WEST:
-                    f = 0.1F;
-                    break;
-                case EAST:
-                    f = 0.9F;
-            }
-
+            float f = 0.5F + direction.getOffsetX() * 0.4F;
+            float g = 0.5F + direction.getOffsetZ() * 0.4F;
             this.setSleepingCameraOffset(direction);
             this.setPosition(blockPos.getX() + f, blockPos.getY() + 0.6875F, blockPos.getZ() + g);
         } else {
@@ -1257,22 +1243,18 @@ public abstract class PlayerEntity extends LivingEntity {
         return PlayerEntity.SleepAllowedStatus.OK;
     }
 
-    private void setSleepingCameraOffset(Direction direction) {
-        this.sleepingCameraOffsetX = 0.0F;
-        this.sleepingCameraOffsetZ = 0.0F;
-        switch (direction) {
-            case SOUTH:
-                this.sleepingCameraOffsetZ = -1.8F;
-                break;
-            case NORTH:
-                this.sleepingCameraOffsetZ = 1.8F;
-                break;
-            case WEST:
-                this.sleepingCameraOffsetX = 1.8F;
-                break;
-            case EAST:
-                this.sleepingCameraOffsetX = -1.8F;
+    private boolean isBedWithinRange(BlockPos blockPos, Direction direction) {
+        if (Math.abs(this.x - blockPos.getX()) <= 3.0 && Math.abs(this.y - blockPos.getY()) <= 2.0 && Math.abs(this.z - blockPos.getZ()) <= 3.0) {
+            return true;
         }
+
+        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+        return Math.abs(this.x - blockPos2.getX()) <= 3.0 && Math.abs(this.y - blockPos2.getY()) <= 2.0 && Math.abs(this.z - blockPos2.getZ()) <= 3.0;
+    }
+
+    private void setSleepingCameraOffset(Direction direction) {
+        this.sleepingCameraOffsetX = -1.8F * direction.getOffsetX();
+        this.sleepingCameraOffsetZ = -1.8F * direction.getOffsetZ();
     }
 
     public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
@@ -1319,6 +1301,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1326,10 +1313,10 @@ public abstract class PlayerEntity extends LivingEntity {
             switch (direction) {
                 case SOUTH:
                     return 90.0F;
-                case NORTH:
-                    return 270.0F;
                 case WEST:
                     return 0.0F;
+                case NORTH:
+                    return 270.0F;
                 case EAST:
                     return 180.0F;
             }
@@ -1338,21 +1325,16 @@ public abstract class PlayerEntity extends LivingEntity {
         return 0.0F;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     public boolean isSleepingLongEnough() {
         return this.sleeping && this.sleepingTime >= 100;
+    }
+
+    public void addMessage(Text text, boolean bl) {
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
-    }
-
-    public void addMessage(Text text, boolean bl) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1639,6 +1621,12 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
+    }
+
     public void copyFrom(PlayerEntity playerEntity, boolean bl) {
         if (bl) {
             this.inventory.copy(playerEntity.inventory);
@@ -1662,12 +1650,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.enchantmentTableSeed = playerEntity.enchantmentTableSeed;
         this.enderchest = playerEntity.enderchest;
         this.getSyncedData().set(MODEL_PARTS, playerEntity.getSyncedData().get(MODEL_PARTS));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
     }
 
     @Override
@@ -1725,8 +1707,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.inventory.armor;
     }
 
-    public abstract boolean isSpectator();
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1741,6 +1721,8 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    public abstract boolean isSpectator();
 
     public abstract boolean isCreative();
 
@@ -1817,14 +1799,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
         return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
     }
 
     @Override
@@ -1881,11 +1863,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1894,6 +1871,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

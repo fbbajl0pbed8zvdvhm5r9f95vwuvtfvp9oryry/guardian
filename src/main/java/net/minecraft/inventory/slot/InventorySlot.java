@@ -22,13 +22,9 @@ public class InventorySlot {
     }
 
     public void onQuickMoved(ItemStack itemStack, ItemStack itemStack2) {
-        if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-            if (itemStack.getItem() == itemStack2.getItem()) {
-                int i = itemStack2.getSize() - itemStack.getSize();
-                if (i > 0) {
-                    this.onQuickMoved(itemStack, i);
-                }
-            }
+        int i = itemStack2.getSize() - itemStack.getSize();
+        if (i > 0) {
+            this.onQuickMoved(itemStack2, i);
         }
     }
 

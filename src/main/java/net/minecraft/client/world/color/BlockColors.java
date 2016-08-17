@@ -32,9 +32,11 @@ public class BlockColors {
                 @Override
                 public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                     DoublePlantBlock.Variant variant = blockState.get(DoublePlantBlock.VARIANT);
-                    return worldView == null || blockPos == null || variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN
-                        ? -1
-                        : BiomeColors.getGrassColor(worldView, blockPos);
+                    return worldView != null && blockPos != null && (variant == DoublePlantBlock.Variant.GRASS || variant == DoublePlantBlock.Variant.FERN)
+                        ? BiomeColors.getGrassColor(
+                            worldView, blockState.get(DoublePlantBlock.HALF) == DoublePlantBlock.Half.UPPER ? blockPos.down() : blockPos
+                        )
+                        : -1;
                 }
             },
             Blocks.DOUBLE_PLANT

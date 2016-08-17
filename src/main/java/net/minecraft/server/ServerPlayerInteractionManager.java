@@ -259,6 +259,10 @@ public class ServerPlayerInteractionManager {
             return interactionResultHolder.getResult();
         }
 
+        if (interactionResultHolder.getResult() == InteractionResult.FAIL && itemStack2.getUseDuration() > 0 && !playerEntity.isUsingItem()) {
+            return interactionResultHolder.getResult();
+        }
+
         playerEntity.setItemInHand(interactionHand, itemStack2);
         if (this.isCreative()) {
             itemStack2.setSize(i);

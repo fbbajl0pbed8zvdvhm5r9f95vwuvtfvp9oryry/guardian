@@ -9,6 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidModel extends Model {
@@ -264,7 +265,13 @@ public class HumanoidModel extends Model {
     }
 
     protected Arm getMainArm(Entity entity) {
-        return entity instanceof LivingEntity ? ((LivingEntity)entity).getMainArm() : Arm.RIGHT;
+        if (entity instanceof LivingEntity) {
+            LivingEntity livingEntity = (LivingEntity)entity;
+            Arm arm = livingEntity.getMainArm();
+            return livingEntity.swingingArm == InteractionHand.MAIN_HAND ? arm : arm.opposite();
+        } else {
+            return Arm.RIGHT;
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -900,14 +900,19 @@ public abstract class MobEntity extends LivingEntity {
     protected void enchantEquipment(LocalDifficulty localDifficulty) {
         float f = localDifficulty.getMultiplier();
         if (!this.getItemInMainHand().isEmpty() && this.random.nextFloat() < 0.25F * f) {
-            EnchantmentHelper.addRandomEnchantment(this.random, this.getItemInMainHand(), (int)(5.0F + f * this.random.nextInt(18)), false);
+            this.setEquipment(
+                EquipmentSlot.MAIN_HAND,
+                EnchantmentHelper.addRandomEnchantment(this.random, this.getItemInMainHand(), (int)(5.0F + f * this.random.nextInt(18)), false)
+            );
         }
 
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
                 ItemStack itemStack = this.getEquipment(equipmentSlot);
                 if (!itemStack.isEmpty() && this.random.nextFloat() < 0.5F * f) {
-                    EnchantmentHelper.addRandomEnchantment(this.random, itemStack, (int)(5.0F + f * this.random.nextInt(18)), false);
+                    this.setEquipment(
+                        equipmentSlot, EnchantmentHelper.addRandomEnchantment(this.random, itemStack, (int)(5.0F + f * this.random.nextInt(18)), false)
+                    );
                 }
             }
         }

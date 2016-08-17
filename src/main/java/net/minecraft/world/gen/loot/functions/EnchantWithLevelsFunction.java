@@ -24,8 +24,7 @@ public class EnchantWithLevelsFunction extends LootItemFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
-        EnchantmentHelper.addRandomEnchantment(random, itemStack, this.levels.getInt(random), this.treasure);
-        return itemStack;
+        return EnchantmentHelper.addRandomEnchantment(random, itemStack, this.levels.getInt(random), this.treasure);
     }
 
     public static class Serializer extends LootItemFunction.Serializer<EnchantWithLevelsFunction> {

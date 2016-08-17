@@ -77,8 +77,11 @@ import net.minecraft.world.village.Village;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class VillagerEntity extends PassiveEntity implements Npc, Trader {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final DataAttribute<Integer> VILLAGER_DATA = SyncedData.registerSerializer(VillagerEntity.class, DataSerializers.INTEGER);
     private int profession;
     private boolean mating;
@@ -112,10 +115,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                         },
                         {
                                 new VillagerEntity.EmeraldForItems(Item.byBlock(Blocks.MELON_BLOCK), new VillagerEntity.RandomAmount(7, 12)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.APPLE, new VillagerEntity.RandomAmount(-5, -7))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.APPLE, new VillagerEntity.RandomAmount(-7, -5))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COOKIE, new VillagerEntity.RandomAmount(-6, -10)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COOKIE, new VillagerEntity.RandomAmount(-10, -6)),
                                 new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CAKE, new VillagerEntity.RandomAmount(1, 1))
                         }
                 },
@@ -415,6 +418,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         boolean bl = itemStack.getItem() == Items.SPAWN_EGG;
+        boolean bl2 = itemStack.getItem() == Items.NAME_TAG;
+        if (bl2) {
+            itemStack.interact(playerEntity, this, interactionHand);
+            return true;
+        }
+
         if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isClient && (this.traderOffers == null || !this.traderOffers.isEmpty())) {
                 this.setCustomer(playerEntity);
@@ -704,12 +713,14 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
         int i = this.career - 1;
         int j = this.careerLevel - 1;
-        VillagerEntity.TradeSource[][] tradeSources2 = tradeSources[i];
-        if (j >= 0 && j < tradeSources2.length) {
-            VillagerEntity.TradeSource[] tradeSources3 = tradeSources2[j];
+        if (i >= 0 && i < tradeSources.length) {
+            VillagerEntity.TradeSource[][] tradeSources2 = tradeSources[i];
+            if (j >= 0 && j < tradeSources2.length) {
+                VillagerEntity.TradeSource[] tradeSources3 = tradeSources2[j];
 
-            for (VillagerEntity.TradeSource tradeSource : tradeSources3) {
-                tradeSource.provide(this.traderOffers, this.random);
+                for (VillagerEntity.TradeSource tradeSource : tradeSources3) {
+                    tradeSource.provide(this.traderOffers, this.random);
+                }
             }
         }
     }
@@ -1101,6 +1112,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     static class RandomAmount extends Pair<Integer, Integer> {
         public RandomAmount(int i, int j) {
             super(i, j);
+            if (j < i) {
+                VillagerEntity.LOGGER.warn("PriceRange({}, {}) invalid, {} smaller than {}", i, j, j, i);
+            }
         }
 
         public int pick(Random random) {

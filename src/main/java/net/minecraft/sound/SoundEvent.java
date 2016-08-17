@@ -447,6 +447,7 @@ public class SoundEvent {
         register("item.armor.equip_gold");
         register("item.armor.equip_iron");
         register("item.armor.equip_leather");
+        register("item.bottle.empty");
         register("item.bottle.fill");
         register("item.bottle.fill_dragonbreath");
         register("item.bucket.empty");

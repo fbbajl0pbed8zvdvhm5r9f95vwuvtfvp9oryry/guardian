@@ -220,5 +220,10 @@ public class ZombieVillagerEntity extends ZombieEntity {
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.VILLAGER;
     }
+
+    @Override
+    protected ItemStack getSkull() {
+        return ItemStack.EMPTY;
+    }
 }
 

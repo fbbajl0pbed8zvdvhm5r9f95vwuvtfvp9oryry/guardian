@@ -93,7 +93,7 @@ public class TrapdoorBlock extends Block {
         float h
     ) {
         if (this.material == Material.IRON) {
-            return true;
+            return false;
         }
 
         blockState = blockState.next(OPEN);

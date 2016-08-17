@@ -16,6 +16,8 @@ import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.BoatItem;
+import net.minecraft.item.DoorItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -272,6 +274,22 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 150;
             }
 
+            if (block == Blocks.WOOL) {
+                return 100;
+            }
+
+            if (block == Blocks.CARPET) {
+                return 66;
+            }
+
+            if (block == Blocks.LADDER) {
+                return 233;
+            }
+
+            if (block == Blocks.WOODEN_BUTTON) {
+                return 100;
+            }
+
             if (block.defaultState().getMaterial() == Material.WOOD) {
                 return 300;
             }
@@ -289,14 +307,22 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
             return 200;
         } else if (item == Items.STICK) {
             return 100;
+        } else if (item == Items.BOW || item == Items.FISHING_ROD) {
+            return 300;
+        } else if (item == Items.SIGN) {
+            return 200;
         } else if (item == Items.COAL) {
             return 1600;
         } else if (item == Items.LAVA_BUCKET) {
             return 20000;
-        } else if (item == Item.byBlock(Blocks.SAPLING)) {
+        } else if (item == Item.byBlock(Blocks.SAPLING) || item == Items.BOWL) {
             return 100;
+        } else if (item == Items.BLAZE_ROD) {
+            return 2400;
+        } else if (item instanceof DoorItem && item != Items.IRON_DOOR) {
+            return 200;
         } else {
-            return item == Items.BLAZE_ROD ? 2400 : 0;
+            return item instanceof BoatItem ? 400 : 0;
         }
     }
 

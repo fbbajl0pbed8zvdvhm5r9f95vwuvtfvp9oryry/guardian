@@ -724,7 +724,7 @@ public abstract class Entity implements CommandSource {
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
-            if (bl3 && this.onFireTimer > 0) {
+            if (bl3 && this.isOnFire()) {
                 this.playSound(SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }

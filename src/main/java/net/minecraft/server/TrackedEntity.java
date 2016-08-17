@@ -413,12 +413,21 @@ public class TrackedEntity {
             LOGGER.warn("Fetching addPacket for removed entity");
         }
 
-        if (this.entity instanceof ItemEntity) {
-            return new AddEntityS2CPacket(this.entity, 2, 1);
-        }
-
         if (this.entity instanceof ServerPlayerEntity) {
             return new AddPlayerS2CPacket((PlayerEntity)this.entity);
+        }
+
+        if (this.entity instanceof SpawnableEntity) {
+            this.lastHeadYaw = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
+            return new AddMobS2CPacket((LivingEntity)this.entity);
+        }
+
+        if (this.entity instanceof PaintingEntity) {
+            return new AddPaintingS2CPacket((PaintingEntity)this.entity);
+        }
+
+        if (this.entity instanceof ItemEntity) {
+            return new AddEntityS2CPacket(this.entity, 2, 1);
         }
 
         if (this.entity instanceof MinecartEntity) {
@@ -430,9 +439,8 @@ public class TrackedEntity {
             return new AddEntityS2CPacket(this.entity, 1);
         }
 
-        if (this.entity instanceof SpawnableEntity) {
-            this.lastHeadYaw = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
-            return new AddMobS2CPacket((LivingEntity)this.entity);
+        if (this.entity instanceof ExperienceOrbEntity) {
+            return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);
         }
 
         if (this.entity instanceof FishingBobberEntity) {
@@ -513,16 +521,12 @@ public class TrackedEntity {
             return new AddEntityS2CPacket(this.entity, 70, Block.serialize(fallingBlockEntity.getBlock()));
         } else if (this.entity instanceof ArmorStandEntity) {
             return new AddEntityS2CPacket(this.entity, 78);
-        } else if (this.entity instanceof PaintingEntity) {
-            return new AddPaintingS2CPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.entity;
             return new AddEntityS2CPacket(this.entity, 71, itemFrameEntity.dir.getIdHorizontal(), itemFrameEntity.getBlockPos());
         } else if (this.entity instanceof LeadKnotEntity) {
             LeadKnotEntity leadKnotEntity = (LeadKnotEntity)this.entity;
             return new AddEntityS2CPacket(this.entity, 77, 0, leadKnotEntity.getBlockPos());
-        } else if (this.entity instanceof ExperienceOrbEntity) {
-            return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);
         } else if (this.entity instanceof AreaEffectCloudEntity) {
             return new AddEntityS2CPacket(this.entity, 3);
         } else {

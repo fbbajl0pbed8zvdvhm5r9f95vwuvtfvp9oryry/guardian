@@ -38,6 +38,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BLAZE_SHOOT;
     public static final SoundEvent ENTITY_BOBBER_SPLASH;
     public static final SoundEvent ENTITY_BOBBER_THROW;
+    public static final SoundEvent ITEM_BOTTLE_EMPTY;
     public static final SoundEvent ITEM_BOTTLE_FILL;
     public static final SoundEvent ITEM_BOTTLE_FILL_DRAGONBREATH;
     public static final SoundEvent BLOCK_BREWING_STAND_BREW;
@@ -516,6 +517,7 @@ public class SoundEvents {
         ENTITY_BLAZE_SHOOT = getOrThrow("entity.blaze.shoot");
         ENTITY_BOBBER_SPLASH = getOrThrow("entity.bobber.splash");
         ENTITY_BOBBER_THROW = getOrThrow("entity.bobber.throw");
+        ITEM_BOTTLE_EMPTY = getOrThrow("item.bottle.empty");
         ITEM_BOTTLE_FILL = getOrThrow("item.bottle.fill");
         ITEM_BOTTLE_FILL_DRAGONBREATH = getOrThrow("item.bottle.fill_dragonbreath");
         BLOCK_BREWING_STAND_BREW = getOrThrow("block.brewing_stand.brew");
