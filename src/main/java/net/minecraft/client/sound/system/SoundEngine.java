@@ -341,10 +341,7 @@ public class SoundEngine {
                             this.system.play(string);
                             this.soundBuffer.put(string, this.ticks + 20);
                             this.eventsByChannel.put(string, soundInstance);
-                            if (soundCategory != SoundCategory.MASTER) {
-                                this.channelsByCategory.put(soundCategory, string);
-                            }
-
+                            this.channelsByCategory.put(soundCategory, string);
                             if (soundInstance instanceof TickableSoundInstance) {
                                 this.tickableEvents.add((TickableSoundInstance)soundInstance);
                             }
@@ -441,22 +438,20 @@ public class SoundEngine {
         if (soundCategory != null) {
             for (String string2 : this.channelsByCategory.get(soundCategory)) {
                 SoundInstance soundInstance = this.eventsByChannel.get(string2);
-                if (!string.isEmpty()) {
-                    if (soundInstance.getLocation().equals(new Identifier(string))) {
-                        this.stop(soundInstance);
-                    }
-                } else {
+                if (string.isEmpty()) {
+                    this.stop(soundInstance);
+                } else if (soundInstance.getLocation().equals(new Identifier(string))) {
                     this.stop(soundInstance);
                 }
             }
-        } else if (!string.isEmpty()) {
+        } else if (string.isEmpty()) {
+            this.stop();
+        } else {
             for (SoundInstance soundInstance2 : this.eventsByChannel.values()) {
                 if (soundInstance2.getLocation().equals(new Identifier(string))) {
                     this.stop(soundInstance2);
                 }
             }
-        } else {
-            this.stop();
         }
     }
 

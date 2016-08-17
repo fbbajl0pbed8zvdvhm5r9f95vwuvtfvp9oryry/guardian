@@ -19,6 +19,8 @@ import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -102,6 +104,7 @@ public class CauldronBlock extends Block {
 
                 playerEntity.incrementStat(Stats.CAULDRONS_FILLED);
                 this.setLevel(world, blockPos, blockState, 3);
+                world.playSound(null, blockPos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
             return true;
@@ -118,6 +121,7 @@ public class CauldronBlock extends Block {
 
                 playerEntity.incrementStat(Stats.CAULDRONS_USED);
                 this.setLevel(world, blockPos, blockState, 0);
+                world.playSound(null, blockPos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
             return true;
@@ -136,7 +140,24 @@ public class CauldronBlock extends Block {
                     }
                 }
 
+                world.playSound(null, blockPos, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 this.setLevel(world, blockPos, blockState, i - 1);
+            }
+
+            return true;
+        } else if (item == Items.POTION && PotionUtils.getPotion(itemStack) == Potions.WATER) {
+            if (i < 3 && !world.isClient) {
+                if (!playerEntity.abilities.creativeMode) {
+                    ItemStack itemStack3 = new ItemStack(Items.GLASS_BOTTLE);
+                    playerEntity.incrementStat(Stats.CAULDRONS_USED);
+                    playerEntity.setItemInHand(interactionHand, itemStack3);
+                    if (playerEntity instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
+                    }
+                }
+
+                world.playSound(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                this.setLevel(world, blockPos, blockState, i + 1);
             }
 
             return true;
@@ -153,24 +174,21 @@ public class CauldronBlock extends Block {
 
             if (i > 0 && item instanceof BannerItem) {
                 if (BannerBlockEntity.getPatternCount(itemStack) > 0 && !world.isClient) {
-                    ItemStack itemStack3 = itemStack.copy();
-                    itemStack3.setSize(1);
-                    BannerBlockEntity.removeLastPattern(itemStack3);
+                    ItemStack itemStack4 = itemStack.copy();
+                    itemStack4.setSize(1);
+                    BannerBlockEntity.removeLastPattern(itemStack4);
                     playerEntity.incrementStat(Stats.BANNER_CLEANED);
                     if (!playerEntity.abilities.creativeMode) {
                         itemStack.decrease(1);
+                        this.setLevel(world, blockPos, blockState, i - 1);
                     }
 
                     if (itemStack.isEmpty()) {
-                        playerEntity.setItemInHand(interactionHand, itemStack3);
-                    } else if (!playerEntity.inventory.addItem(itemStack3)) {
-                        playerEntity.dropItem(itemStack3, false);
+                        playerEntity.setItemInHand(interactionHand, itemStack4);
+                    } else if (!playerEntity.inventory.addItem(itemStack4)) {
+                        playerEntity.dropItem(itemStack4, false);
                     } else if (playerEntity instanceof ServerPlayerEntity) {
                         ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
-                    }
-
-                    if (!playerEntity.abilities.creativeMode) {
-                        this.setLevel(world, blockPos, blockState, i - 1);
                     }
                 }
 

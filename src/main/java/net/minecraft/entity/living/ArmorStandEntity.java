@@ -431,6 +431,7 @@ public class ArmorStandEntity extends LivingEntity {
             }
 
             if (damageSource.isCreativePlayer()) {
+                this.playBreakSound();
                 this.addBreakingParticles();
                 this.remove();
                 return false;
@@ -510,7 +511,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void onBroken() {
-        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_BREAK, this.getSoundCategory(), 1.0F, 1.0F);
+        this.playBreakSound();
 
         for (int i = 0; i < this.itemsInHands.size(); i++) {
             ItemStack itemStack = this.itemsInHands.get(i);
@@ -533,6 +534,10 @@ public class ArmorStandEntity extends LivingEntity {
                 this.armor.set(j, ItemStack.EMPTY);
             }
         }
+    }
+
+    private void playBreakSound() {
+        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_BREAK, this.getSoundCategory(), 1.0F, 1.0F);
     }
 
     @Override
@@ -744,11 +749,6 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyRotation;
     }
 
-    @Override
-    public boolean hasCollision() {
-        return super.hasCollision() && !this.isMarker();
-    }
-
     @Environment(EnvType.CLIENT)
     public Rotation getLeftArmRotation() {
         return this.leftArmRotation;
@@ -767,6 +767,11 @@ public class ArmorStandEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public Rotation getRightLegRotation() {
         return this.rightLegRotation;
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return super.hasCollision() && !this.isMarker();
     }
 
     @Override

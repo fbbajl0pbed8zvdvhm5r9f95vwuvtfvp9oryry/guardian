@@ -6,6 +6,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -68,6 +69,11 @@ public class HuskEntity extends ZombieEntity {
         }
 
         return bl;
+    }
+
+    @Override
+    protected ItemStack getSkull() {
+        return ItemStack.EMPTY;
     }
 }
 

@@ -129,7 +129,7 @@ public class DoorBlock extends Block {
         float h
     ) {
         if (this.material == Material.IRON) {
-            return true;
+            return false;
         }
 
         BlockPos blockPos2 = blockState.get(HALF) == DoorBlock.Half.LOWER ? blockPos : blockPos.down();

@@ -55,12 +55,12 @@ public class BannerItem extends BlockItem {
                 world.setBlockState(blockPos, Blocks.WALL_BANNER.defaultState().set(WallSignBlock.FACING, direction), 3);
             }
 
-            itemStack.decrease(1);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BannerBlockEntity) {
                 ((BannerBlockEntity)blockEntity).set(itemStack);
             }
 
+            itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.FAIL;

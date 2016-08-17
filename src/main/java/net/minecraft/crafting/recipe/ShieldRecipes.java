@@ -1,10 +1,8 @@
 package net.minecraft.crafting.recipe;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -59,28 +57,29 @@ public class ShieldRecipes {
         @Override
         public ItemStack getResult(CraftingInventory craftingInventory) {
             ItemStack itemStack = ItemStack.EMPTY;
+            ItemStack itemStack2 = ItemStack.EMPTY;
 
             for (int i = 0; i < craftingInventory.getSize(); i++) {
-                ItemStack itemStack2 = craftingInventory.getItem(i);
-                if (!itemStack2.isEmpty() && itemStack2.getItem() == Items.BANNER) {
-                    itemStack = itemStack2;
+                ItemStack itemStack3 = craftingInventory.getItem(i);
+                if (!itemStack3.isEmpty()) {
+                    if (itemStack3.getItem() == Items.BANNER) {
+                        itemStack = itemStack3;
+                    } else if (itemStack3.getItem() == Items.SHIELD) {
+                        itemStack2 = itemStack3.copy();
+                    }
                 }
             }
 
-            ItemStack itemStack3 = new ItemStack(Items.SHIELD, 1, 0);
-            DyeColor dyeColor;
-            NbtCompound nbtCompound;
-            if (itemStack.hasNbt()) {
-                nbtCompound = itemStack.getNbt().copy();
-                dyeColor = DyeColor.byMetadata(BannerBlockEntity.getBaseColor(itemStack));
-            } else {
-                nbtCompound = new NbtCompound();
-                dyeColor = DyeColor.byMetadata(itemStack.getDamage());
+            if (itemStack2.isEmpty()) {
+                return itemStack2;
             }
 
-            itemStack3.setNbt(nbtCompound);
-            BannerBlockEntity.setBaseColor(itemStack3, dyeColor);
-            return itemStack3;
+            NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+            if (nbtCompound != null) {
+                itemStack2.addToNbt("BlockEntityTag", nbtCompound.copy());
+            }
+
+            return itemStack2;
         }
 
         @Override

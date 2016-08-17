@@ -1,6 +1,5 @@
 package net.minecraft.client.resource.pack;
 
-import com.google.common.base.CharMatcher;
 import com.google.common.collect.ImmutableSet;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -18,13 +17,10 @@ import net.minecraft.client.resource.AssetIndex;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
     public static final Set<String> NAMESPACES = ImmutableSet.of("minecraft", "realms");
-    private static final boolean f_71687997 = Utils.getOS() == Utils.OS.WINDOWS;
-    private static final CharMatcher f_57496623 = CharMatcher.is('\\');
     private final AssetIndex assets;
 
     public BuiltInResourcePack(AssetIndex assetIndex) {
@@ -58,18 +54,9 @@ public class BuiltInResourcePack implements ResourcePack {
 
         try {
             URL uRL = BuiltInResourcePack.class.getResource(string);
-            if (uRL != null) {
-                String string2 = new File(uRL.getFile()).getCanonicalPath();
-                if (f_71687997) {
-                    string2 = f_57496623.replaceFrom(string2, '/');
-                }
-
-                if (string2.endsWith(string)) {
-                    return BuiltInResourcePack.class.getResourceAsStream(string);
-                }
-            }
-
-            return null;
+            return uRL != null && DirectoryResourcePack.isValidPath(new File(uRL.getFile()), string)
+                ? BuiltInResourcePack.class.getResourceAsStream(string)
+                : null;
         } catch (IOException iOException) {
             return BuiltInResourcePack.class.getResourceAsStream(string);
         }

@@ -542,7 +542,7 @@ public class WorldChunk {
         int i = MathHelper.floor(entity.x / 16.0);
         int j = MathHelper.floor(entity.z / 16.0);
         if (i != this.chunkX || j != this.chunkZ) {
-            LOGGER.warn("Wrong location! ({}, {}) should be ({}, {}), {}", i, j, this.chunkX, this.chunkZ, entity, entity);
+            LOGGER.warn("Wrong location! ({}, {}) should be ({}, {}), {}", i, j, this.chunkX, this.chunkZ, entity);
             entity.remove();
         }
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.resource.pack;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.collect.Sets;
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -11,12 +12,25 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceNotFoundException;
+import net.minecraft.util.Utils;
 import org.apache.commons.io.filefilter.DirectoryFileFilter;
 
 @Environment(EnvType.CLIENT)
 public class DirectoryResourcePack extends CustomResourcePack {
+    private static final boolean IS_WINDOWS = Utils.getOS() == Utils.OS.WINDOWS;
+    private static final CharMatcher BACKSLASH_MATCHER = CharMatcher.is('\\');
+
     public DirectoryResourcePack(File file) {
         super(file);
+    }
+
+    protected static boolean isValidPath(File file, String string) throws IOException {
+        String string2 = file.getCanonicalPath();
+        if (IS_WINDOWS) {
+            string2 = BACKSLASH_MATCHER.replaceFrom(string2, '/');
+        }
+
+        return string2.endsWith(string);
     }
 
     @Override
@@ -38,7 +52,7 @@ public class DirectoryResourcePack extends CustomResourcePack {
     private File getFile(String string) {
         try {
             File file = new File(this.file, string);
-            if (file.getCanonicalPath().endsWith(string) && file.isFile()) {
+            if (file.isFile() && isValidPath(file, string)) {
                 return file;
             }
         } catch (IOException var3) {

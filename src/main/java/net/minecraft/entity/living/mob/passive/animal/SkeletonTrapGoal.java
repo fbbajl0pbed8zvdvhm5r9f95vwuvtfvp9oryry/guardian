@@ -62,17 +62,23 @@ public class SkeletonTrapGoal extends Goal {
             skeletonEntity.setEquipment(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         }
 
-        EnchantmentHelper.addRandomEnchantment(
-            skeletonEntity.getRandom(),
-            skeletonEntity.getItemInMainHand(),
-            (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18)),
-            false
+        skeletonEntity.setEquipment(
+            EquipmentSlot.MAIN_HAND,
+            EnchantmentHelper.addRandomEnchantment(
+                skeletonEntity.getRandom(),
+                skeletonEntity.getItemInMainHand(),
+                (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18)),
+                false
+            )
         );
-        EnchantmentHelper.addRandomEnchantment(
-            skeletonEntity.getRandom(),
-            skeletonEntity.getEquipment(EquipmentSlot.HEAD),
-            (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18)),
-            false
+        skeletonEntity.setEquipment(
+            EquipmentSlot.HEAD,
+            EnchantmentHelper.addRandomEnchantment(
+                skeletonEntity.getRandom(),
+                skeletonEntity.getEquipment(EquipmentSlot.HEAD),
+                (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18)),
+                false
+            )
         );
         skeletonEntity.world.addEntity(skeletonEntity);
         return skeletonEntity;

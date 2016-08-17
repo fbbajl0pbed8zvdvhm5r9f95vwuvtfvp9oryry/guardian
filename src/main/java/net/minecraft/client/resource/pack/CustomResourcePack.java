@@ -52,7 +52,7 @@ public abstract class CustomResourcePack implements ResourcePack {
     protected abstract boolean hasResource(String string);
 
     protected void warnNonLowercaseNamespace(String string) {
-        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", string, this.file);
+        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: {} in {}", string, this.file);
     }
 
     @Override

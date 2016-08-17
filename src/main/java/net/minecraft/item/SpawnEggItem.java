@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -81,22 +80,9 @@ public class SpawnEggItem extends Item {
             }
         }
 
-        double d = 0.0;
-        if (direction == Direction.UP) {
-            List<Box> list = Lists.newArrayList();
-            blockState.addCollisions(world, blockPos, new Box(blockPos), list, null);
-            double e = blockPos.getY();
-
-            for (Box box : list) {
-                e = Math.max(box.maxY, e);
-            }
-
-            d = e - blockPos.getY();
-        } else {
-            blockPos = blockPos.offset(direction);
-        }
-
-        Entity entity = spawnEntity(world, readTypeFromNbt(itemStack), blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5);
+        BlockPos blockPos2 = blockPos.offset(direction);
+        double d = this.getSpawnOffset(world, blockPos2);
+        Entity entity = spawnEntity(world, readTypeFromNbt(itemStack), blockPos2.getX() + 0.5, blockPos2.getY() + d, blockPos2.getZ() + 0.5);
         if (entity != null) {
             if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
                 entity.setCustomName(itemStack.getHoverName());
@@ -109,6 +95,18 @@ public class SpawnEggItem extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    protected double getSpawnOffset(World world, BlockPos blockPos) {
+        Box box = new Box(blockPos).expanded(0.0, -1.0, 0.0);
+        List<Box> list = world.getCollisions(null, box);
+        double d = box.minY;
+
+        for (Box box2 : list) {
+            d = Math.max(box2.maxY, d);
+        }
+
+        return d - blockPos.getY();
     }
 
     public static void updateEntityNbt(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, @Nullable Entity entity) {

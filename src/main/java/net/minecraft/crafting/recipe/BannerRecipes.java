@@ -136,7 +136,7 @@ public class BannerRecipes {
 
                         for (int k = 0; k < craftingInventory.getSize() && bl; k++) {
                             ItemStack itemStack = craftingInventory.getItem(k);
-                            if (itemStack.getItem() != Items.BANNER) {
+                            if (!itemStack.isEmpty() && itemStack.getItem() != Items.BANNER) {
                                 if (itemStack.getItem() == Items.DYE) {
                                     if (bl3) {
                                         bl = false;
@@ -155,7 +155,7 @@ public class BannerRecipes {
                             }
                         }
 
-                        if (!bl2) {
+                        if (!bl2 || !bl3) {
                             bl = false;
                         }
                     } else if (craftingInventory.getSize() == pattern.getPatterns().length * pattern.getPatterns()[0].length()) {
@@ -165,12 +165,7 @@ public class BannerRecipes {
                             int n = m / 3;
                             int o = m % 3;
                             ItemStack itemStack2 = craftingInventory.getItem(m);
-                            if (itemStack2.getItem() == Items.BANNER) {
-                                if (pattern.getPatterns()[n].charAt(o) != ' ') {
-                                    bl = false;
-                                    break;
-                                }
-                            } else {
+                            if (!itemStack2.isEmpty() && itemStack2.getItem() != Items.BANNER) {
                                 if (itemStack2.getItem() != Items.DYE) {
                                     bl = false;
                                     break;
@@ -187,6 +182,9 @@ public class BannerRecipes {
                                 }
 
                                 l = itemStack2.getMetadata();
+                            } else if (pattern.getPatterns()[n].charAt(o) != ' ') {
+                                bl = false;
+                                break;
                             }
                         }
                     } else {

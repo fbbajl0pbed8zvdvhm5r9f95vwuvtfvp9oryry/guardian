@@ -1,8 +1,10 @@
 package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -57,6 +59,17 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
                 this.dropItem(new ItemStack(Items.SKULL, 1, 0), 0.0F);
             }
         }
+    }
+
+    @Override
+    protected ArrowEntity createArrowProjectile(float f) {
+        ArrowEntity arrowEntity = super.createArrowProjectile(f);
+        ItemStack itemStack = this.getEquipment(EquipmentSlot.OFF_HAND);
+        if (itemStack.getItem() == Items.TIPPED_ARROW) {
+            arrowEntity.setEffects(itemStack);
+        }
+
+        return arrowEntity;
     }
 }
 

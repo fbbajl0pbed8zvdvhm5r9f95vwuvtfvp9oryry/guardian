@@ -82,6 +82,8 @@ public class BedBlock extends HorizontalFacingBlock {
                 playerEntity.addMessage(new TranslatableText("tile.bed.noSleep"), true);
             } else if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.NOT_SAFE) {
                 playerEntity.addMessage(new TranslatableText("tile.bed.notSafe"), true);
+            } else if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.TOO_FAR_AWAY) {
+                playerEntity.addMessage(new TranslatableText("tile.bed.tooFarAway"), true);
             }
 
             return true;
