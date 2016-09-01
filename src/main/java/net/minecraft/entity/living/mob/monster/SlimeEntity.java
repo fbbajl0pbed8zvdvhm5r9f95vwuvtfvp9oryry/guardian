@@ -64,13 +64,16 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.syncedData.register(SIZE, 1);
     }
 
-    protected void setSize(int i) {
+    protected void setSize(int i, boolean bl) {
         this.syncedData.set(SIZE, i);
         this.setSize(0.51000005F * i, 0.51000005F * i);
         this.setPosition(this.x, this.y, this.z);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(i * i);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F + 0.1F * i);
-        this.setHealth(this.getMaxHealth());
+        if (bl) {
+            this.setHealth(this.getMaxHealth());
+        }
+
         this.xpDrop = i;
     }
 
@@ -97,7 +100,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             i = 0;
         }
 
-        this.setSize(i + 1);
+        this.setSize(i + 1, false);
         this.wasOnGround = nbtCompound.getBoolean("wasOnGround");
     }
 
@@ -188,7 +191,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                     slimeEntity.setPersistent();
                 }
 
-                slimeEntity.setSize(i / 2);
+                slimeEntity.setSize(i / 2, true);
                 slimeEntity.setPositionAndAngles(this.x + f, this.y + 0.5, this.z + g, this.random.nextFloat() * 360.0F, 0.0F);
                 this.world.addEntity(slimeEntity);
             }
@@ -316,7 +319,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         int j = 1 << i;
-        this.setSize(j);
+        this.setSize(j, true);
         return super.initialize(localDifficulty, entityData);
     }
 

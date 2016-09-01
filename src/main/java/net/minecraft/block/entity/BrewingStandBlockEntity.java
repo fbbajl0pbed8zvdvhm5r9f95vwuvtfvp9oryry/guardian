@@ -55,6 +55,17 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.inventory) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public void tick() {
         ItemStack itemStack = this.inventory.get(4);
         if (this.fuel <= 0 && itemStack.getItem() == Items.BLAZE_POWDER) {

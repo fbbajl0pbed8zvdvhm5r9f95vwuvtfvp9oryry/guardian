@@ -43,8 +43,8 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected void setSize(int i) {
-        super.setSize(i);
+    protected void setSize(int i, boolean bl) {
+        super.setSize(i, bl);
         this.getAttribute(EntityAttributes.ARMOR).setBase(i * 3);
     }
 

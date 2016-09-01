@@ -135,7 +135,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(802);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(803);
         WorldData.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);

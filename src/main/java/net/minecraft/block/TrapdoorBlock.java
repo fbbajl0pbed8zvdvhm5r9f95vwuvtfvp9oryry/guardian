@@ -137,6 +137,10 @@ public class TrapdoorBlock extends Block {
             blockState = blockState.set(HALF, direction == Direction.UP ? TrapdoorBlock.Half.BOTTOM : TrapdoorBlock.Half.TOP);
         }
 
+        if (world.hasNeighborSignal(blockPos)) {
+            blockState = blockState.set(OPEN, true);
+        }
+
         return blockState;
     }
 

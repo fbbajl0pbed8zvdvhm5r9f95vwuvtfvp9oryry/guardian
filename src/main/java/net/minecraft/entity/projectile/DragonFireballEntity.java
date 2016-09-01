@@ -17,18 +17,18 @@ import net.minecraft.world.World;
 public class DragonFireballEntity extends ProjectileEntity {
     public DragonFireballEntity(World world) {
         super(world);
-        this.setSize(0.3125F, 0.3125F);
+        this.setSize(1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public DragonFireballEntity(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, g, h, i);
-        this.setSize(0.3125F, 0.3125F);
+        this.setSize(1.0F, 1.0F);
     }
 
     public DragonFireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
         super(world, livingEntity, d, e, f);
-        this.setSize(0.3125F, 0.3125F);
+        this.setSize(1.0F, 1.0F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -37,28 +37,30 @@ public class DragonFireballEntity extends ProjectileEntity {
 
     @Override
     protected void onHit(HitResult hitResult) {
-        if (!this.world.isClient) {
-            List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
-            AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
-            areaEffectCloudEntity.setOwner(this.shooter);
-            areaEffectCloudEntity.setParticleType(ParticleType.DRAGON_BREATH);
-            areaEffectCloudEntity.setRadius(3.0F);
-            areaEffectCloudEntity.setDuration(2400);
-            areaEffectCloudEntity.setRadiusPerTick((7.0F - areaEffectCloudEntity.getRadius()) / areaEffectCloudEntity.getDuration());
-            areaEffectCloudEntity.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1, 1));
-            if (!list.isEmpty()) {
-                for (LivingEntity livingEntity : list) {
-                    double d = this.squaredDistanceTo(livingEntity);
-                    if (d < 16.0) {
-                        areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
-                        break;
+        if (hitResult.entity == null || !hitResult.entity.is(this.shooter)) {
+            if (!this.world.isClient) {
+                List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
+                AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
+                areaEffectCloudEntity.setOwner(this.shooter);
+                areaEffectCloudEntity.setParticleType(ParticleType.DRAGON_BREATH);
+                areaEffectCloudEntity.setRadius(3.0F);
+                areaEffectCloudEntity.setDuration(600);
+                areaEffectCloudEntity.setRadiusPerTick((7.0F - areaEffectCloudEntity.getRadius()) / areaEffectCloudEntity.getDuration());
+                areaEffectCloudEntity.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1, 1));
+                if (!list.isEmpty()) {
+                    for (LivingEntity livingEntity : list) {
+                        double d = this.squaredDistanceTo(livingEntity);
+                        if (d < 16.0) {
+                            areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
+                            break;
+                        }
                     }
                 }
-            }
 
-            this.world.doEvent(2006, new BlockPos(this.x, this.y, this.z), 0);
-            this.world.addEntity(areaEffectCloudEntity);
-            this.remove();
+                this.world.doEvent(2006, new BlockPos(this.x, this.y, this.z), 0);
+                this.world.addEntity(areaEffectCloudEntity);
+                this.remove();
+            }
         }
     }
 

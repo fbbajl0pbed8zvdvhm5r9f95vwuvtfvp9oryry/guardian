@@ -108,7 +108,9 @@ public class BowItem extends Item {
                         }
 
                         itemStack.takeDamageAndBreak(1, playerEntity);
-                        if (bl2) {
+                        if (bl2
+                            || playerEntity.abilities.creativeMode
+                                && (itemStack2.getItem() == Items.SPECTRAL_ARROW || itemStack2.getItem() == Items.TIPPED_ARROW)) {
                             abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
                         }
 

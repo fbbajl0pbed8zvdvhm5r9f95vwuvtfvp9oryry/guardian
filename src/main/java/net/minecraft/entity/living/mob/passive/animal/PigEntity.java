@@ -132,6 +132,12 @@ public class PigEntity extends AnimalEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (!super.interactMob(playerEntity, interactionHand)) {
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (itemStack.getItem() == Items.NAME_TAG) {
+                itemStack.interact(playerEntity, this, interactionHand);
+                return true;
+            }
+
             if (this.isSaddled() && !this.hasPassengers()) {
                 if (!this.world.isClient) {
                     playerEntity.startRiding(this);

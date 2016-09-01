@@ -39,6 +39,11 @@ public class DoubleInventory implements LockableMenuProvider {
         return this.inventory1.getSize() + this.inventory2.getSize();
     }
 
+    @Override
+    public boolean isEmpty() {
+        return this.inventory1.isEmpty() && this.inventory2.isEmpty();
+    }
+
     public boolean contains(Inventory inventory) {
         return this.inventory1 == inventory || this.inventory2 == inventory;
     }

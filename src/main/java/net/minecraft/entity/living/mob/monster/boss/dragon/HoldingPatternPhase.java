@@ -123,7 +123,7 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public void onCrystalDestroyed(EnderCrystalEntity enderCrystalEntity, BlockPos blockPos, DamageSource damageSource, @Nullable PlayerEntity playerEntity) {
-        if (playerEntity != null) {
+        if (playerEntity != null && !playerEntity.abilities.invulnerable) {
             this.strafePlayer(playerEntity);
         }
     }

@@ -127,7 +127,7 @@ public class MesaBiome extends Biome {
 
             if (t <= random.nextInt(5)) {
                 blockStateStorage.set(o, t, n, BEDROCK);
-            } else if (s < 15) {
+            } else if (s < 15 || this.mutated) {
                 BlockState blockState3 = blockStateStorage.get(o, t, n);
                 if (blockState3.getMaterial() == Material.AIR) {
                     r = -1;

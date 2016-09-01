@@ -281,18 +281,24 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 this.rightWing.width = 4.0F;
                 this.leftWing.height = 3.0F;
                 this.leftWing.width = 4.0F;
-                float y = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
-                float z = MathHelper.cos(y);
-                float ab = MathHelper.sin(y);
-                float bb = this.yaw * (float) (Math.PI / 180.0);
-                float cb = MathHelper.sin(bb);
-                float db = MathHelper.cos(bb);
+                Vec3d[] vec3ds = new Vec3d[this.parts.length];
+
+                for (int y = 0; y < this.parts.length; y++) {
+                    vec3ds[y] = new Vec3d(this.parts[y].x, this.parts[y].y, this.parts[y].z);
+                }
+
+                float z = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
+                float ab = MathHelper.cos(z);
+                float bb = MathHelper.sin(z);
+                float cb = this.yaw * (float) (Math.PI / 180.0);
+                float db = MathHelper.sin(cb);
+                float eb = MathHelper.cos(cb);
                 this.body.tick();
-                this.body.setPositionAndAngles(this.x + cb * 0.5F, this.y, this.z - db * 0.5F, 0.0F, 0.0F);
+                this.body.setPositionAndAngles(this.x + db * 0.5F, this.y, this.z - eb * 0.5F, 0.0F, 0.0F);
                 this.rightWing.tick();
-                this.rightWing.setPositionAndAngles(this.x + db * 4.5F, this.y + 2.0, this.z + cb * 4.5F, 0.0F, 0.0F);
+                this.rightWing.setPositionAndAngles(this.x + eb * 4.5F, this.y + 2.0, this.z + db * 4.5F, 0.0F, 0.0F);
                 this.leftWing.tick();
-                this.leftWing.setPositionAndAngles(this.x - db * 4.5F, this.y + 2.0, this.z - cb * 4.5F, 0.0F, 0.0F);
+                this.leftWing.setPositionAndAngles(this.x - eb * 4.5F, this.y + 2.0, this.z - db * 4.5F, 0.0F, 0.0F);
                 if (!this.world.isClient && this.damagedTimer == 0) {
                     this.flingMobs(this.world.getEntities(this, this.rightWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
                     this.flingMobs(this.world.getEntities(this, this.leftWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
@@ -301,37 +307,37 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 }
 
                 double[] ds = this.getSegmentProperties(5, 1.0F);
-                float eb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.rotationSpeed * 0.01F);
-                float fb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.rotationSpeed * 0.01F);
+                float fb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.rotationSpeed * 0.01F);
+                float gb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.rotationSpeed * 0.01F);
                 this.head.tick();
                 this.neck.tick();
-                float gb = this.getHeadY(1.0F);
-                this.head.setPositionAndAngles(this.x + eb * 6.5F * z, this.y + gb + ab * 6.5F, this.z - fb * 6.5F * z, 0.0F, 0.0F);
-                this.neck.setPositionAndAngles(this.x + eb * 5.5F * z, this.y + gb + ab * 5.5F, this.z - fb * 5.5F * z, 0.0F, 0.0F);
+                float hb = this.getHeadY(1.0F);
+                this.head.setPositionAndAngles(this.x + fb * 6.5F * ab, this.y + hb + bb * 6.5F, this.z - gb * 6.5F * ab, 0.0F, 0.0F);
+                this.neck.setPositionAndAngles(this.x + fb * 5.5F * ab, this.y + hb + bb * 5.5F, this.z - gb * 5.5F * ab, 0.0F, 0.0F);
 
-                for (int hb = 0; hb < 3; hb++) {
+                for (int ib = 0; ib < 3; ib++) {
                     EnderDragonPart enderDragonPart = null;
-                    if (hb == 0) {
+                    if (ib == 0) {
                         enderDragonPart = this.tailBase;
                     }
 
-                    if (hb == 1) {
+                    if (ib == 1) {
                         enderDragonPart = this.tailMiddle;
                     }
 
-                    if (hb == 2) {
+                    if (ib == 2) {
                         enderDragonPart = this.tailEnd;
                     }
 
-                    double[] es = this.getSegmentProperties(12 + hb * 2, 1.0F);
-                    float ib = this.yaw * (float) (Math.PI / 180.0) + this.wrapAngle(es[0] - ds[0]) * (float) (Math.PI / 180.0);
-                    float jb = MathHelper.sin(ib);
-                    float kb = MathHelper.cos(ib);
-                    float lb = 1.5F;
-                    float mb = (hb + 1) * 2.0F;
+                    double[] es = this.getSegmentProperties(12 + ib * 2, 1.0F);
+                    float jb = this.yaw * (float) (Math.PI / 180.0) + this.wrapAngle(es[0] - ds[0]) * (float) (Math.PI / 180.0);
+                    float kb = MathHelper.sin(jb);
+                    float lb = MathHelper.cos(jb);
+                    float mb = 1.5F;
+                    float nb = (ib + 1) * 2.0F;
                     enderDragonPart.tick();
                     enderDragonPart.setPositionAndAngles(
-                        this.x - (cb * 1.5F + jb * mb) * z, this.y + (es[1] - ds[1]) - (mb + 1.5F) * ab + 1.5, this.z + (db * 1.5F + kb * mb) * z, 0.0F, 0.0F
+                        this.x - (db * 1.5F + kb * nb) * ab, this.y + (es[1] - ds[1]) - (nb + 1.5F) * bb + 1.5, this.z + (eb * 1.5F + lb * nb) * ab, 0.0F, 0.0F
                     );
                 }
 
@@ -342,6 +348,12 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                     if (this.fight != null) {
                         this.fight.updateBossEvent(this);
                     }
+                }
+
+                for (int ob = 0; ob < this.parts.length; ob++) {
+                    this.parts[ob].lastX = vec3ds[ob].x;
+                    this.parts[ob].lastY = vec3ds[ob].y;
+                    this.parts[ob].lastZ = vec3ds[ob].z;
                 }
             }
         }
@@ -354,7 +366,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         } else {
             double[] ds = this.getSegmentProperties(5, 1.0F);
             double[] es = this.getSegmentProperties(0, 1.0F);
-            d = ds[1] - es[0];
+            d = ds[1] - es[1];
         }
 
         return (float)d;

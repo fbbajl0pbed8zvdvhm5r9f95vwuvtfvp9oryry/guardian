@@ -1727,8 +1727,8 @@ public class VillagePieces {
                     } else {
                         VillagerEntity villagerEntity = new VillagerEntity(world);
                         villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                        villagerEntity.initialize(world.getLocalDifficulty(new BlockPos(villagerEntity)), null);
-                        villagerEntity.setProfession(this.getVillagerProfession(m, villagerEntity.getProfession()));
+                        villagerEntity.setProfession(this.getVillagerProfession(m, world.random.nextInt(6)));
+                        villagerEntity.initialize(world.getLocalDifficulty(new BlockPos(villagerEntity)), null, false);
                         world.addEntity(villagerEntity);
                     }
                 }
@@ -1958,7 +1958,7 @@ public class VillagePieces {
             for (int i = 0; i <= 5; i++) {
                 for (int j = 0; j <= 5; j++) {
                     if (j == 0 || j == 5 || i == 0 || i == 5) {
-                        this.setBlockState(world, Blocks.COBBLESTONE.defaultState(), j, 11, i, structureBox);
+                        this.setBlockState(world, blockState, j, 11, i, structureBox);
                         this.fillAirColumnUp(world, j, 12, i, structureBox);
                     }
                 }

@@ -205,6 +205,11 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return true;
     }
 
+    @Override
+    public boolean isEmpty() {
+        return this.isInventoryEmpty();
+    }
+
     private boolean isFull() {
         for (ItemStack itemStack : this.inventory) {
             if (itemStack.isEmpty() || itemStack.getSize() != itemStack.getMaxSize()) {
@@ -394,6 +399,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         ItemStack itemStack2 = inventory.getItem(i);
         if (canPushItem(inventory, itemStack, i, direction)) {
             boolean bl = false;
+            boolean bl2 = inventory.isEmpty();
             if (itemStack2.isEmpty()) {
                 inventory.setItem(i, itemStack);
                 itemStack = ItemStack.EMPTY;
@@ -409,7 +415,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             if (bl) {
                 if (inventory instanceof HopperBlockEntity) {
                     HopperBlockEntity hopperBlockEntity = (HopperBlockEntity)inventory;
-                    if (hopperBlockEntity.canTransferNextTick()) {
+                    if (bl2) {
                         hopperBlockEntity.setCooldown(8);
                     }
 
@@ -489,19 +495,11 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     public void setCooldown(int i) {
-        if (i >= 4 && this.world != null) {
-            this.transferCooldown = i - (int)(this.world.getTime() % (i / 2));
-        } else {
-            this.transferCooldown = i;
-        }
+        this.transferCooldown = i;
     }
 
     public boolean isOnCooldown() {
         return this.transferCooldown > 0;
-    }
-
-    public boolean canTransferNextTick() {
-        return this.transferCooldown <= 1;
     }
 
     @Override

@@ -116,6 +116,17 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.items) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public String getName() {
         return this.name;
     }

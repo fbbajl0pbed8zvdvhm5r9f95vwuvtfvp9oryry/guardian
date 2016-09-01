@@ -90,7 +90,7 @@ public class EntityMap {
         } else if (entity instanceof SmallFireballEntity) {
             this.startTracking(entity, 64, 10, false);
         } else if (entity instanceof ProjectileEntity) {
-            this.startTracking(entity, 64, 10, false);
+            this.startTracking(entity, 64, 10, true);
         } else if (entity instanceof SnowballEntity) {
             this.startTracking(entity, 64, 10, true);
         } else if (entity instanceof EnderPearlEntity) {

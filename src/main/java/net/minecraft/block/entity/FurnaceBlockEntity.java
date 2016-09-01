@@ -51,6 +51,17 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.inventory) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         return this.inventory.get(i);
     }
@@ -279,11 +290,11 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
             }
 
             if (block == Blocks.CARPET) {
-                return 66;
+                return 67;
             }
 
             if (block == Blocks.LADDER) {
-                return 233;
+                return 300;
             }
 
             if (block == Blocks.WOODEN_BUTTON) {

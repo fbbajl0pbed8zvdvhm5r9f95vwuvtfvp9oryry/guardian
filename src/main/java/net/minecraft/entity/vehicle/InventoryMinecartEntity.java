@@ -48,6 +48,17 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.items) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         this.generateInventoryLoot(null);
         return this.items.get(i);

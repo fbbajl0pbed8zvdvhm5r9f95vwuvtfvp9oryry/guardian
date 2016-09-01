@@ -256,6 +256,11 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
+    public boolean isEmpty() {
+        return this.inventory.isEmpty();
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         return i == 0 ? this.inventory : ItemStack.EMPTY;
     }

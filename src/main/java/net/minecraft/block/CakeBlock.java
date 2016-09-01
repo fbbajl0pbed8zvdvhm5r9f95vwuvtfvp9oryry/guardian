@@ -44,12 +44,6 @@ public class CakeBlock extends Block {
         return SHAPES[blockState.get(BITES)];
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        return blockState.getCollisionShape(world, blockPos);
-    }
-
     @Override
     public boolean isCube(BlockState blockState) {
         return false;

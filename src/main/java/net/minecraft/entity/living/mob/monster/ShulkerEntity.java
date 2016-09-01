@@ -195,12 +195,20 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             if (blockState.getMaterial() != Material.AIR) {
                 if (blockState.getBlock() == Blocks.MOVING_BLOCK) {
                     Direction direction = blockState.get(PistonBaseBlock.FACING);
-                    blockPos = blockPos.offset(direction);
-                    this.syncedData.set(POSITION, Optional.of(blockPos));
+                    if (this.world.isAir(blockPos.offset(direction))) {
+                        blockPos = blockPos.offset(direction);
+                        this.syncedData.set(POSITION, Optional.of(blockPos));
+                    } else {
+                        this.tryTeleport();
+                    }
                 } else if (blockState.getBlock() == Blocks.PISTON_HEAD) {
                     Direction direction2 = blockState.get(PistonHeadBlock.FACING);
-                    blockPos = blockPos.offset(direction2);
-                    this.syncedData.set(POSITION, Optional.of(blockPos));
+                    if (this.world.isAir(blockPos.offset(direction2))) {
+                        blockPos = blockPos.offset(direction2);
+                        this.syncedData.set(POSITION, Optional.of(blockPos));
+                    } else {
+                        this.tryTeleport();
+                    }
                 } else {
                     this.tryTeleport();
                 }

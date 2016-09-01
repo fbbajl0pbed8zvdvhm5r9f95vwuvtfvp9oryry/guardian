@@ -7,6 +7,8 @@ import net.minecraft.world.Nameable;
 public interface Inventory extends Nameable {
     int getSize();
 
+    boolean isEmpty();
+
     ItemStack getItem(int i);
 
     ItemStack removeItem(int i, int j);

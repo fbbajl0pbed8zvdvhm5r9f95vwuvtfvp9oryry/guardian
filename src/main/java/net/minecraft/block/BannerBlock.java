@@ -119,6 +119,10 @@ public class BannerBlock extends BlockWithBlockEntity {
             NbtCompound nbtCompound = new NbtCompound();
             BannerBlockEntity.writeNbt(nbtCompound, bannerBlockEntity.getBase(), bannerBlockEntity.getPatternsNbt());
             itemStack2.addToNbt("BlockEntityTag", nbtCompound);
+            if (((BannerBlockEntity)blockEntity).hasCustomName()) {
+                itemStack2.setHoverName(((BannerBlockEntity)blockEntity).getName());
+            }
+
             dropItem(world, blockPos, itemStack2);
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);

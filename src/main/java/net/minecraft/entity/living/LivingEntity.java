@@ -711,14 +711,9 @@ public abstract class LivingEntity extends Entity {
         boolean bl = false;
         if (f > 0.0F && this.bypassesShield(damageSource)) {
             this.damageShield(f);
-            if (damageSource.isProjectile()) {
-                f = 0.0F;
-            } else {
-                f *= 0.33F;
-                if (damageSource.getSource() instanceof LivingEntity) {
-                    ((LivingEntity)damageSource.getSource())
-                        .applyKnockback(this, 0.5F, this.x - damageSource.getSource().x, this.z - damageSource.getSource().z);
-                }
+            f = 0.0F;
+            if (!damageSource.isProjectile() && damageSource.getSource() instanceof LivingEntity) {
+                ((LivingEntity)damageSource.getSource()).applyKnockback(this, 0.5F, this.x - damageSource.getSource().x, this.z - damageSource.getSource().z);
             }
 
             bl = true;
