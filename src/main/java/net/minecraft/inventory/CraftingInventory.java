@@ -27,6 +27,17 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.items) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         return i >= this.getSize() ? ItemStack.EMPTY : this.items.get(i);
     }

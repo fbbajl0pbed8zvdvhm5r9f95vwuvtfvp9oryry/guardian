@@ -151,7 +151,8 @@ public class ZombieVillagerEntity extends ZombieEntity {
     protected void finishConversion() {
         VillagerEntity villagerEntity = new VillagerEntity(this.world);
         villagerEntity.copyPositionAndRotationFrom(this);
-        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null);
+        villagerEntity.setProfession(this.getProfession());
+        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, false);
         villagerEntity.setConvertedZombie();
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);
@@ -159,7 +160,6 @@ public class ZombieVillagerEntity extends ZombieEntity {
 
         this.world.removeEntity(this);
         villagerEntity.setNoAi(this.isNoAi());
-        villagerEntity.setProfession(this.getProfession());
         if (this.hasCustomName()) {
             villagerEntity.setCustomName(this.getCustomName());
             villagerEntity.setCustomNameVisible(this.isCustomNameVisible());

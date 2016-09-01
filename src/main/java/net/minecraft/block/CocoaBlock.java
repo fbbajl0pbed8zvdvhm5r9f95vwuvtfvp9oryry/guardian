@@ -23,22 +23,22 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     protected static final Box[] EAST_SHAPE = new Box[]{
         new Box(0.6875, 0.4375, 0.375, 0.9375, 0.75, 0.625),
         new Box(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875),
-        new Box(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875)
+        new Box(0.4375, 0.1875, 0.25, 0.9375, 0.75, 0.75)
     };
     protected static final Box[] WEST_SHAPE = new Box[]{
         new Box(0.0625, 0.4375, 0.375, 0.3125, 0.75, 0.625),
         new Box(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875),
-        new Box(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875)
+        new Box(0.0625, 0.1875, 0.25, 0.5625, 0.75, 0.75)
     };
     protected static final Box[] NORTH_SHAPE = new Box[]{
         new Box(0.375, 0.4375, 0.0625, 0.625, 0.75, 0.3125),
         new Box(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375),
-        new Box(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375)
+        new Box(0.25, 0.1875, 0.0625, 0.75, 0.75, 0.5625)
     };
     protected static final Box[] SOUTH_SHAPE = new Box[]{
         new Box(0.375, 0.4375, 0.6875, 0.625, 0.75, 0.9375),
         new Box(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375),
-        new Box(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375)
+        new Box(0.25, 0.1875, 0.4375, 0.75, 0.75, 0.9375)
     };
 
     public CocoaBlock() {

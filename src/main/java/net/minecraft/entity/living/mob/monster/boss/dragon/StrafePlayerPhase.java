@@ -68,9 +68,7 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
                         double t = this.attackTarget.z - q;
                         this.dragon.world.doEvent(null, 1017, new BlockPos(this.dragon), 0);
                         DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.world, this.dragon, r, s, t);
-                        dragonFireballEntity.x = o;
-                        dragonFireballEntity.y = p;
-                        dragonFireballEntity.z = q;
+                        dragonFireballEntity.setPositionAndAngles(o, p, q, 0.0F, 0.0F);
                         this.dragon.world.addEntity(dragonFireballEntity);
                         this.fireballCount = 0;
                         if (this.path != null) {
@@ -105,7 +103,7 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
                 j--;
             }
 
-            if (this.dragon.getFight() != null && this.dragon.getFight().getAliveCrystalCount() >= 0) {
+            if (this.dragon.getFight() != null && this.dragon.getFight().getAliveCrystalCount() > 0) {
                 j %= 12;
                 if (j < 0) {
                     j += 12;

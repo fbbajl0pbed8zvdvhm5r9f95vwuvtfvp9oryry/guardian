@@ -320,7 +320,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 72) {
             entity = new EnderEyeEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 76) {
-            entity = new FireworksEntity(this.world, d, e, f, null);
+            entity = new FireworksEntity(this.world, d, e, f, ItemStack.EMPTY);
         } else if (addEntityS2CPacket.getType() == 63) {
             entity = new FireballEntity(
                 this.world,

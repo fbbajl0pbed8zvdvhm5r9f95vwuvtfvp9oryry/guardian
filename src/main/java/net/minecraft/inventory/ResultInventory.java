@@ -16,6 +16,17 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.items) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         return this.items.get(0);
     }

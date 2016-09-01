@@ -52,7 +52,7 @@ public class FarmlandBlock extends Block {
             if (i > 0) {
                 world.setBlockState(blockPos, blockState.set(MOISTURE, i - 1), 2);
             } else if (!this.isUnderCrop(world, blockPos)) {
-                world.setBlockState(blockPos, Blocks.DIRT.defaultState());
+                this.setDirt(world, blockPos);
             }
         } else if (i < 7) {
             world.setBlockState(blockPos, blockState.set(MOISTURE, 7), 2);
@@ -66,16 +66,20 @@ public class FarmlandBlock extends Block {
             && entity instanceof LivingEntity
             && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
             && entity.width * entity.width * entity.height > 0.512F) {
-            BlockState blockState = Blocks.DIRT.defaultState();
-            world.setBlockState(blockPos, blockState);
-            Box box = blockState.getCollisionShape(world, blockPos).move(blockPos);
-
-            for (Entity entity2 : world.getEntities(null, box)) {
-                entity2.setPosition(entity2.x, box.maxY, entity2.z);
-            }
+            this.setDirt(world, blockPos);
         }
 
         super.onFallenOn(world, blockPos, entity, f);
+    }
+
+    private void setDirt(World world, BlockPos blockPos) {
+        BlockState blockState = Blocks.DIRT.defaultState();
+        world.setBlockState(blockPos, blockState);
+        Box box = blockState.getCollisionShape(world, blockPos).move(blockPos);
+
+        for (Entity entity : world.getEntities(null, box)) {
+            entity.setPosition(entity.x, box.maxY, entity.z);
+        }
     }
 
     private boolean isUnderCrop(World world, BlockPos blockPos) {
@@ -97,7 +101,7 @@ public class FarmlandBlock extends Block {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
         super.neighborChanged(blockState, world, blockPos, block);
         if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
-            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
+            this.setDirt(world, blockPos);
         }
     }
 

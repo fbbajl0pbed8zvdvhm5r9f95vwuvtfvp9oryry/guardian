@@ -456,6 +456,29 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.items) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        for (ItemStack itemStack2 : this.armor) {
+            if (!itemStack2.isEmpty()) {
+                return false;
+            }
+        }
+
+        for (ItemStack itemStack3 : this.offhand) {
+            if (!itemStack3.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         List<ItemStack> list = null;
 
@@ -500,11 +523,6 @@ public class PlayerInventory implements Inventory {
         return !itemStack.isEmpty() ? itemStack.canMineBlock(blockState) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor.get(i);
-    }
-
     public void damageArmor(float f) {
         f /= 4.0F;
         if (f < 1.0F) {
@@ -517,6 +535,11 @@ public class PlayerInventory implements Inventory {
                 itemStack.takeDamageAndBreak((int)f, this.player);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor.get(i);
     }
 
     public void dropAll() {

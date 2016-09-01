@@ -13,8 +13,13 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.world.Nameable;
 
-public class BannerBlockEntity extends BlockEntity {
+public class BannerBlockEntity extends BlockEntity implements Nameable {
+    private String customName;
     private int baseColor;
     private NbtList patternsNbt;
     private boolean hasPatternData;
@@ -43,12 +48,32 @@ public class BannerBlockEntity extends BlockEntity {
         this.colors = null;
         this.texture = "";
         this.hasPatternData = true;
+        this.customName = itemStack.getHoverName();
+    }
+
+    @Override
+    public String getName() {
+        return this.hasCustomName() ? this.customName : "banner";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && !this.customName.isEmpty();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         writeNbt(nbtCompound, this.baseColor, this.patternsNbt);
+        if (this.hasCustomName()) {
+            nbtCompound.putString("CustomName", this.customName);
+        }
+
         return nbtCompound;
     }
 
@@ -62,6 +87,10 @@ public class BannerBlockEntity extends BlockEntity {
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
+        if (nbtCompound.contains("CustomName", 8)) {
+            this.customName = nbtCompound.getString("CustomName");
+        }
+
         this.baseColor = nbtCompound.getInt("Base");
         this.patternsNbt = nbtCompound.getList("Patterns", 10);
         this.patterns = null;

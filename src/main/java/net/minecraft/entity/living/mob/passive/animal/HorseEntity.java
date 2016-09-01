@@ -163,7 +163,8 @@ public class HorseEntity extends HorseBaseEntity {
     public void onInventoryChanged(Inventory inventory) {
         HorseArmorTier horseArmorTier = this.getArmorTier();
         super.onInventoryChanged(inventory);
-        if (this.ticks > 20 && horseArmorTier != this.getArmorTier()) {
+        HorseArmorTier horseArmorTier2 = this.getArmorTier();
+        if (this.ticks > 20 && horseArmorTier != horseArmorTier2 && horseArmorTier2 != HorseArmorTier.NONE) {
             this.playSound(SoundEvents.ENTITY_HORSE_ARMOR, 0.5F, 1.0F);
         }
     }

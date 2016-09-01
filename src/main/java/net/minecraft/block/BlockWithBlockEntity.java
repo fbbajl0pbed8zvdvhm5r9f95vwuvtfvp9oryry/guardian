@@ -1,13 +1,18 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
 public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
@@ -40,6 +45,25 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         super.onRemoved(world, blockPos, blockState);
         world.removeBlockEntity(blockPos);
+    }
+
+    @Override
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
+    ) {
+        if (blockEntity instanceof Nameable && ((Nameable)blockEntity).hasCustomName()) {
+            playerEntity.incrementStat(Stats.blockMined(this));
+            playerEntity.addFatigue(0.005F);
+            if (world.isClient) {
+                return;
+            }
+
+            ItemStack itemStack2 = new ItemStack(this, 1);
+            itemStack2.setHoverName(((Nameable)blockEntity).getName());
+            dropItem(world, blockPos, itemStack2);
+        } else {
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);
+        }
     }
 
     @Override

@@ -425,9 +425,15 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
-            if (!this.world.isClient && (this.traderOffers == null || !this.traderOffers.isEmpty())) {
+            if (this.traderOffers == null) {
+                this.levelUp();
+            }
+
+            if (!this.world.isClient && !this.traderOffers.isEmpty()) {
                 this.setCustomer(playerEntity);
                 playerEntity.openTraderMenu(this);
+            } else if (this.traderOffers.isEmpty()) {
+                return super.interactMob(playerEntity, interactionHand);
             }
 
             playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
@@ -839,8 +845,15 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Nullable
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+        return this.initialize(localDifficulty, entityData, true);
+    }
+
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, boolean bl) {
         entityData = super.initialize(localDifficulty, entityData);
-        this.setProfession(this.world.random.nextInt(6));
+        if (bl) {
+            this.setProfession(this.world.random.nextInt(6));
+        }
+
         this.registerAgeDependentGoals();
         this.levelUp();
         return entityData;

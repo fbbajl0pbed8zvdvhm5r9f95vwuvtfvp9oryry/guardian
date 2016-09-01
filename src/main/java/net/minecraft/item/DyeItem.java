@@ -59,20 +59,20 @@ public class DyeItem extends Item {
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (block == Blocks.LOG && blockState.get(LogBlock.VARIANT) == PlanksBlock.Variant.JUNGLE) {
-                if (direction != Direction.DOWN && direction != Direction.UP) {
-                    blockPos = blockPos.offset(direction);
-                    if (world.isAir(blockPos)) {
-                        BlockState blockState2 = Blocks.COCOA.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
-                        world.setBlockState(blockPos, blockState2, 10);
-                        if (!playerEntity.abilities.creativeMode) {
-                            itemStack.decrease(1);
-                        }
+                if (direction == Direction.DOWN || direction == Direction.UP) {
+                    return InteractionResult.FAIL;
+                }
+
+                blockPos = blockPos.offset(direction);
+                if (world.isAir(blockPos)) {
+                    BlockState blockState2 = Blocks.COCOA.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
+                    world.setBlockState(blockPos, blockState2, 10);
+                    if (!playerEntity.abilities.creativeMode) {
+                        itemStack.decrease(1);
                     }
 
                     return InteractionResult.SUCCESS;
                 }
-
-                return InteractionResult.FAIL;
             }
 
             return InteractionResult.FAIL;

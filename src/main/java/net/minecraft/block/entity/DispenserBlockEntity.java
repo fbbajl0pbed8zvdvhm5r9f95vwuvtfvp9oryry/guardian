@@ -25,6 +25,17 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
+    public boolean isEmpty() {
+        for (ItemStack itemStack : this.inventory) {
+            if (!itemStack.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
     public ItemStack getItem(int i) {
         this.unpackLoot(null);
         return this.inventory.get(i);

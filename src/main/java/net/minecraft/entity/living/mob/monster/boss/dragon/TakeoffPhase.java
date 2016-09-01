@@ -18,15 +18,15 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public void serverTick() {
-        if (this.ticked) {
-            this.ticked = false;
-            this.findTarget();
-        } else {
+        if (!this.ticked && this.path != null) {
             BlockPos blockPos = this.dragon.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
             double d = this.dragon.getSquaredDistanceToCenter(blockPos);
             if (d > 100.0) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
+        } else {
+            this.ticked = false;
+            this.findTarget();
         }
     }
 
@@ -41,7 +41,7 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
         int i = this.dragon.getNearestPathNodeIndex();
         Vec3d vec3d = this.dragon.getRotationVectorFromPhase(1.0F);
         int j = this.dragon.getNearestPathNodeIndex(-vec3d.x * 40.0, 105.0, -vec3d.z * 40.0);
-        if (this.dragon.getFight() != null && this.dragon.getFight().getAliveCrystalCount() >= 0) {
+        if (this.dragon.getFight() != null && this.dragon.getFight().getAliveCrystalCount() > 0) {
             j %= 12;
             if (j < 0) {
                 j += 12;

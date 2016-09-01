@@ -37,7 +37,7 @@ public class FossilFeature extends Feature {
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
-        Random random2 = world.getChunkAt(blockPos.getX(), blockPos.getZ()).getRandomForSlime(987234911L);
+        Random random2 = world.getChunk(blockPos).getRandomForSlime(987234911L);
         MinecraftServer minecraftServer = world.getServer();
         BlockRotation[] blockRotations = BlockRotation.values();
         BlockRotation blockRotation = blockRotations[random2.nextInt(blockRotations.length)];
