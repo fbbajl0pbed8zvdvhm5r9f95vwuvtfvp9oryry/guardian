@@ -10,6 +10,7 @@ import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.ItemEntity;
@@ -81,6 +82,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
+import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BlockEntityIdFix;
 import net.minecraft.util.datafix.fixes.CookedFishedIdFix;
 import net.minecraft.util.datafix.fixes.ElderGuardianSplitFix;
@@ -132,14 +134,16 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new HorseSplitFix());
         dataFixerUpper.register(References.BLOCK_ENTITY, new BlockEntityIdFix());
         dataFixerUpper.register(References.ENTITY, new EntityIdFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new BannerColorFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(803);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(805);
         WorldData.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);
         ItemStack.registerSchema(dataFixerUpper);
+        Entity.registerSchema(dataFixerUpper);
         ArmorStandEntity.registerSchema(dataFixerUpper);
         AbstractArrowEntity.registerSchema(dataFixerUpper);
         BatEntity.registerSchema(dataFixerUpper);

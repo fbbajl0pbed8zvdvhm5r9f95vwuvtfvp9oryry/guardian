@@ -74,8 +74,8 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             });
         }
 
-        boolean bl2 = this.entry.protocol > 304;
-        boolean bl3 = this.entry.protocol < 304;
+        boolean bl2 = this.entry.protocol > 305;
+        boolean bl3 = this.entry.protocol < 305;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);
@@ -198,21 +198,24 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             this.iconTexture = null;
         } else {
             ByteBuf byteBuf = Unpooled.copiedBuffer(this.entry.getIcon(), Charsets.UTF_8);
-            ByteBuf byteBuf2 = Base64.decode(byteBuf);
+            ByteBuf byteBuf2 = null;
 
             BufferedImage bufferedImage;
-            label62: {
+            label80: {
                 try {
+                    byteBuf2 = Base64.decode(byteBuf);
                     bufferedImage = TextureUtil.readImage(new ByteBufInputStream(byteBuf2));
                     Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
                     Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
-                    break label62;
+                    break label80;
                 } catch (Throwable throwable) {
                     LOGGER.error("Invalid icon for server {} ({})", this.entry.name, this.entry.ip, throwable);
                     this.entry.setIcon(null);
                 } finally {
                     byteBuf.release();
-                    byteBuf2.release();
+                    if (byteBuf2 != null) {
+                        byteBuf2.release();
+                    }
                 }
 
                 return;

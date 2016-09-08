@@ -92,5 +92,7 @@ public interface BlockProperties {
     HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
 
     boolean isFullBlock();
+
+    Vec3d getOffset(WorldView worldView, BlockPos blockPos);
 }
 

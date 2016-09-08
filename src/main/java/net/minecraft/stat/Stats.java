@@ -291,21 +291,17 @@ public class Stats {
     }
 
     public static Stat createEntityKillStat(Entities.SpawnEggData spawnEggData) {
-        return spawnEggData.id == null
+        String string = Entities.getName(spawnEggData.id);
+        return string == null
             ? null
-            : new Stat(
-                    "stat.killEntity." + spawnEggData.id, new TranslatableText("stat.entityKill", new TranslatableText("entity." + spawnEggData.id + ".name"))
-                )
-                .register();
+            : new Stat("stat.killEntity." + string, new TranslatableText("stat.entityKill", new TranslatableText("entity." + string + ".name"))).register();
     }
 
     public static Stat createKilledByEntityStat(Entities.SpawnEggData spawnEggData) {
-        return spawnEggData.id == null
+        String string = Entities.getName(spawnEggData.id);
+        return string == null
             ? null
-            : new Stat(
-                    "stat.entityKilledBy." + spawnEggData.id,
-                    new TranslatableText("stat.entityKilledBy", new TranslatableText("entity." + spawnEggData.id + ".name"))
-                )
+            : new Stat("stat.entityKilledBy." + string, new TranslatableText("stat.entityKilledBy", new TranslatableText("entity." + string + ".name")))
                 .register();
     }
 

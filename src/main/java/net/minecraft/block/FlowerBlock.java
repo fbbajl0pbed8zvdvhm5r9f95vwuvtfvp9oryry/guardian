@@ -16,6 +16,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.WorldView;
 
 public abstract class FlowerBlock extends PlantBlock {
     protected EnumProperty<FlowerBlock.Type> type;
@@ -26,6 +29,11 @@ public abstract class FlowerBlock extends PlantBlock {
                 .any()
                 .set(this.getTypeProperty(), this.getFlowerGroup() == FlowerBlock.Group.RED ? FlowerBlock.Type.POPPY : FlowerBlock.Type.DANDELION)
         );
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return super.getShape(blockState, worldView, blockPos).move(blockState.getOffset(worldView, blockPos));
     }
 
     @Override
@@ -70,7 +78,6 @@ public abstract class FlowerBlock extends PlantBlock {
         return new StateDefinition(this, this.getTypeProperty());
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.XZ;

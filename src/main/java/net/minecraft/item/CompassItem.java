@@ -37,19 +37,18 @@ public class CompassItem extends Item {
                 double f;
                 if (world.dimension.isNatural()) {
                     double d = bl ? entity.yaw : this.getRotation((ItemFrameEntity)entity);
-                    d %= 360.0;
-                    double e = this.getAngleToSpawnPoint(world, entity);
-                    f = (float) Math.PI - ((d - 90.0) * (float) (Math.PI / 180.0) - e);
+                    d = MathHelper.positiveModulo(d / 360.0, 1.0);
+                    double e = this.getAngleToSpawnPoint(world, entity) / (float) (Math.PI * 2);
+                    f = 0.5 - (d - 0.25 - e);
                 } else {
-                    f = Math.random() * (float) (Math.PI * 2);
+                    f = Math.random();
                 }
 
                 if (bl) {
                     f = this.wobble(world, f);
                 }
 
-                float h = (float)(f / (float) (Math.PI * 2));
-                return MathHelper.positiveModulo(h, 1.0F);
+                return MathHelper.positiveModulo((float)f, 1.0F);
             }
 
             @Environment(EnvType.CLIENT)
@@ -57,11 +56,10 @@ public class CompassItem extends Item {
                 if (world.getTime() != this.time) {
                     this.time = world.getTime();
                     double e = d - this.rotation;
-                    e %= (float) (Math.PI * 2);
-                    e = MathHelper.clamp(e, -1.0, 1.0);
+                    e = MathHelper.positiveModulo(e + 0.5, 1.0) - 0.5;
                     this.rotationStep += e * 0.1;
                     this.rotationStep *= 0.8;
-                    this.rotation = this.rotation + this.rotationStep;
+                    this.rotation = MathHelper.positiveModulo(this.rotation + this.rotationStep, 1.0);
                 }
 
                 return this.rotation;

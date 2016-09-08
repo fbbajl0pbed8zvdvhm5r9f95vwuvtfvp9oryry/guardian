@@ -402,6 +402,11 @@ public class StateDefinition {
         }
 
         @Override
+        public Vec3d getOffset(WorldView worldView, BlockPos blockPos) {
+            return this.block.getOffset(this, worldView, blockPos);
+        }
+
+        @Override
         public boolean doEvent(World world, BlockPos blockPos, int i, int j) {
             return this.block.doEvent(this, world, blockPos, i, j);
         }

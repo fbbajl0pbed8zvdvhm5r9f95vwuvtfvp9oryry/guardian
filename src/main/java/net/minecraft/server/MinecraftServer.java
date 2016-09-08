@@ -18,7 +18,9 @@ import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.Proxy;
+import java.net.URLEncoder;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -304,7 +306,11 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     public void findResourcePack(String string, WorldStorage worldStorage) {
         File file = new File(worldStorage.getDirectory(), "resources.zip");
         if (file.isFile()) {
-            this.setResourcePack("level://" + string + "/" + "resources.zip", "");
+            try {
+                this.setResourcePack("level://" + URLEncoder.encode(string, Charsets.UTF_8.toString()) + "/" + "resources.zip", "");
+            } catch (UnsupportedEncodingException unsupportedEncodingException) {
+                LOGGER.warn("Something went wrong url encoding {}", new Object[]{string});
+            }
         }
     }
 
@@ -409,7 +415,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("16w35a", 304));
+                this.status.setVersion(new ServerStatus.Version("16w36a", 305));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -766,7 +772,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "16w35a";
+        return "16w36a";
     }
 
     public int getPlayerCount() {

@@ -23,6 +23,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldView;
 
@@ -113,20 +114,10 @@ public class BlockModelRenderer {
         BitSet bitSet,
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace
     ) {
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double f = blockPos.getZ();
-        Block block = blockState.getBlock();
-        Block.OffsetType offsetType = block.getOffsetType();
-        if (offsetType != Block.OffsetType.NONE) {
-            long l = MathHelper.hashCode(blockPos);
-            d += ((float)(l >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            f += ((float)(l >> 24 & 15L) / 15.0F - 0.5) * 0.5;
-            if (offsetType == Block.OffsetType.XYZ) {
-                e += ((float)(l >> 20 & 15L) / 15.0F - 1.0) * 0.2;
-            }
-        }
-
+        Vec3d vec3d = blockState.getOffset(worldView, blockPos);
+        double d = blockPos.getX() + vec3d.x;
+        double e = blockPos.getY() + vec3d.y;
+        double f = blockPos.getZ() + vec3d.z;
         int i = 0;
 
         for (int j = list.size(); i < j; i++) {
@@ -145,18 +136,18 @@ public class BlockModelRenderer {
 
                 float g = (k >> 16 & 0xFF) / 255.0F;
                 float h = (k >> 8 & 0xFF) / 255.0F;
-                float m = (k & 0xFF) / 255.0F;
+                float l = (k & 0xFF) / 255.0F;
                 bufferBuilder.multiplyColor(
-                    ambientOcclusionFace.brightness[0] * g, ambientOcclusionFace.brightness[0] * h, ambientOcclusionFace.brightness[0] * m, 4
+                    ambientOcclusionFace.brightness[0] * g, ambientOcclusionFace.brightness[0] * h, ambientOcclusionFace.brightness[0] * l, 4
                 );
                 bufferBuilder.multiplyColor(
-                    ambientOcclusionFace.brightness[1] * g, ambientOcclusionFace.brightness[1] * h, ambientOcclusionFace.brightness[1] * m, 3
+                    ambientOcclusionFace.brightness[1] * g, ambientOcclusionFace.brightness[1] * h, ambientOcclusionFace.brightness[1] * l, 3
                 );
                 bufferBuilder.multiplyColor(
-                    ambientOcclusionFace.brightness[2] * g, ambientOcclusionFace.brightness[2] * h, ambientOcclusionFace.brightness[2] * m, 2
+                    ambientOcclusionFace.brightness[2] * g, ambientOcclusionFace.brightness[2] * h, ambientOcclusionFace.brightness[2] * l, 2
                 );
                 bufferBuilder.multiplyColor(
-                    ambientOcclusionFace.brightness[3] * g, ambientOcclusionFace.brightness[3] * h, ambientOcclusionFace.brightness[3] * m, 1
+                    ambientOcclusionFace.brightness[3] * g, ambientOcclusionFace.brightness[3] * h, ambientOcclusionFace.brightness[3] * l, 1
                 );
             } else {
                 bufferBuilder.multiplyColor(ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[0], 4);
@@ -236,27 +227,14 @@ public class BlockModelRenderer {
     private void tesselateFaceWithoutAmbientOcclusion(
         WorldView worldView, BlockState blockState, BlockPos blockPos, int i, boolean bl, BufferBuilder bufferBuilder, List<BakedQuad> list, BitSet bitSet
     ) {
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double f = blockPos.getZ();
-        Block block = blockState.getBlock();
-        Block.OffsetType offsetType = block.getOffsetType();
-        if (offsetType != Block.OffsetType.NONE) {
-            int j = blockPos.getX();
-            int k = blockPos.getZ();
-            long l = j * 3129871 ^ k * 116129781L;
-            l = l * l * 42317861L + l * 11L;
-            d += ((float)(l >> 16 & 15L) / 15.0F - 0.5) * 0.5;
-            f += ((float)(l >> 24 & 15L) / 15.0F - 0.5) * 0.5;
-            if (offsetType == Block.OffsetType.XYZ) {
-                e += ((float)(l >> 20 & 15L) / 15.0F - 1.0) * 0.2;
-            }
-        }
+        Vec3d vec3d = blockState.getOffset(worldView, blockPos);
+        double d = blockPos.getX() + vec3d.x;
+        double e = blockPos.getY() + vec3d.y;
+        double f = blockPos.getZ() + vec3d.z;
+        int j = 0;
 
-        int m = 0;
-
-        for (int n = list.size(); m < n; m++) {
-            BakedQuad bakedQuad = list.get(m);
+        for (int k = list.size(); j < k; j++) {
+            BakedQuad bakedQuad = list.get(j);
             if (bl) {
                 this.computeFaceShape(blockState, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
@@ -266,18 +244,18 @@ public class BlockModelRenderer {
             bufferBuilder.vertices(bakedQuad.getVertices());
             bufferBuilder.lightColor(i, i, i, i);
             if (bakedQuad.hasTint()) {
-                int o = this.colors.get(blockState, worldView, blockPos, bakedQuad.getTintIndex());
+                int l = this.colors.get(blockState, worldView, blockPos, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    o = TextureUtil.getAnaglyphColor(o);
+                    l = TextureUtil.getAnaglyphColor(l);
                 }
 
-                float g = (o >> 16 & 0xFF) / 255.0F;
-                float h = (o >> 8 & 0xFF) / 255.0F;
-                float p = (o & 0xFF) / 255.0F;
-                bufferBuilder.multiplyColor(g, h, p, 4);
-                bufferBuilder.multiplyColor(g, h, p, 3);
-                bufferBuilder.multiplyColor(g, h, p, 2);
-                bufferBuilder.multiplyColor(g, h, p, 1);
+                float g = (l >> 16 & 0xFF) / 255.0F;
+                float h = (l >> 8 & 0xFF) / 255.0F;
+                float m = (l & 0xFF) / 255.0F;
+                bufferBuilder.multiplyColor(g, h, m, 4);
+                bufferBuilder.multiplyColor(g, h, m, 3);
+                bufferBuilder.multiplyColor(g, h, m, 2);
+                bufferBuilder.multiplyColor(g, h, m, 1);
             }
 
             bufferBuilder.postPosition(d, e, f);

@@ -1,5 +1,6 @@
 package net.minecraft.client.network.handler;
 
+import com.google.common.base.Charsets;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
@@ -7,8 +8,10 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLDecoder;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -1458,15 +1461,19 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         final String string2 = resourcePackS2CPacket.getHash();
         if (this.checkServerResourcePackUri(string)) {
             if (string.startsWith("level://")) {
-                String string3 = string.substring("level://".length());
-                File file = new File(this.minecraft.gameDir, "saves");
-                File file2 = new File(file, string3);
-                if (file2.isFile()) {
-                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
-                    Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), this.createServerResourcePackDownloadCallback());
-                } else {
-                    this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
+                try {
+                    String string3 = URLDecoder.decode(string.substring("level://".length()), Charsets.UTF_8.toString());
+                    File file = new File(this.minecraft.gameDir, "saves");
+                    File file2 = new File(file, string3);
+                    if (file2.isFile()) {
+                        this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.ACCEPTED));
+                        Futures.addCallback(this.minecraft.getResourcePacks().applyServerPack(file2), this.createServerResourcePackDownloadCallback());
+                        return;
+                    }
+                } catch (UnsupportedEncodingException var7) {
                 }
+
+                this.connection.send(new ResourcePackC2SPacket(ResourcePackC2SPacket.Response.FAILED_DOWNLOAD));
             } else {
                 ServerListEntry serverListEntry = this.minecraft.getCurrentServerEntry();
                 if (serverListEntry != null && serverListEntry.getResourcePackStatus() == ServerListEntry.ResourcePackStatus.ENABLED) {
@@ -1527,7 +1534,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     private boolean checkServerResourcePackUri(String string) {
         try {
-            URI uRI = new URI(string.replace(' ', '+'));
+            URI uRI = new URI(string);
             String string2 = uRI.getScheme();
             boolean bl = "level".equals(string2);
             if (!"http".equals(string2) && !"https".equals(string2) && !bl) {

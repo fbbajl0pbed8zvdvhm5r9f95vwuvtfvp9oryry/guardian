@@ -2,9 +2,11 @@ package net.minecraft.crafting.recipe;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -17,14 +19,7 @@ public class BannerRecipes {
     void register(CraftingManager craftingManager) {
         for (DyeColor dyeColor : DyeColor.values()) {
             craftingManager.registerShaped(
-                new ItemStack(Items.BANNER, 1, dyeColor.getMetadata()),
-                "###",
-                "###",
-                " | ",
-                '#',
-                new ItemStack(Blocks.WOOL, 1, dyeColor.getId()),
-                '|',
-                Items.STICK
+                BannerItem.forColor(dyeColor, null), "###", "###", " | ", '#', new ItemStack(Blocks.WOOL, 1, dyeColor.getId()), '|', Items.STICK
             );
         }
 
@@ -71,8 +66,8 @@ public class BannerRecipes {
                 }
             }
 
-            BannerBlockEntity.Pattern pattern = this.getPattern(craftingInventory);
-            if (pattern != null) {
+            BannerPattern bannerPattern = this.getPattern(craftingInventory);
+            if (bannerPattern != null) {
                 int j = 0;
 
                 for (int k = 0; k < craftingInventory.getSize(); k++) {
@@ -93,7 +88,7 @@ public class BannerRecipes {
                 }
 
                 NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putString("Pattern", pattern.getHash());
+                nbtCompound2.putString("Pattern", bannerPattern.getId());
                 nbtCompound2.putInt("Color", j);
                 nbtList.addElement(nbtCompound2);
             }
@@ -126,11 +121,11 @@ public class BannerRecipes {
         }
 
         @Nullable
-        private BannerBlockEntity.Pattern getPattern(CraftingInventory craftingInventory) {
-            for (BannerBlockEntity.Pattern pattern : BannerBlockEntity.Pattern.values()) {
-                if (pattern.hasPattern()) {
+        private BannerPattern getPattern(CraftingInventory craftingInventory) {
+            for (BannerPattern bannerPattern : BannerPattern.values()) {
+                if (bannerPattern.hasPattern()) {
                     boolean bl = true;
-                    if (pattern.hasItem()) {
+                    if (bannerPattern.hasItem()) {
                         boolean bl2 = false;
                         boolean bl3 = false;
 
@@ -145,7 +140,7 @@ public class BannerRecipes {
 
                                     bl3 = true;
                                 } else {
-                                    if (bl2 || !itemStack.matchesItem(pattern.getItem())) {
+                                    if (bl2 || !itemStack.matchesItem(bannerPattern.getItem())) {
                                         bl = false;
                                         break;
                                     }
@@ -158,7 +153,7 @@ public class BannerRecipes {
                         if (!bl2 || !bl3) {
                             bl = false;
                         }
-                    } else if (craftingInventory.getSize() == pattern.getPatterns().length * pattern.getPatterns()[0].length()) {
+                    } else if (craftingInventory.getSize() == bannerPattern.getPatterns().length * bannerPattern.getPatterns()[0].length()) {
                         int l = -1;
 
                         for (int m = 0; m < craftingInventory.getSize() && bl; m++) {
@@ -176,13 +171,13 @@ public class BannerRecipes {
                                     break;
                                 }
 
-                                if (pattern.getPatterns()[n].charAt(o) == ' ') {
+                                if (bannerPattern.getPatterns()[n].charAt(o) == ' ') {
                                     bl = false;
                                     break;
                                 }
 
                                 l = itemStack2.getMetadata();
-                            } else if (pattern.getPatterns()[n].charAt(o) != ' ') {
+                            } else if (bannerPattern.getPatterns()[n].charAt(o) != ' ') {
                                 bl = false;
                                 break;
                             }
@@ -192,7 +187,7 @@ public class BannerRecipes {
                     }
 
                     if (bl) {
-                        return pattern;
+                        return bannerPattern;
                     }
                 }
             }
@@ -221,14 +216,14 @@ public class BannerRecipes {
                         return false;
                     }
 
-                    int j = BannerBlockEntity.getBaseColor(itemStack3);
+                    DyeColor dyeColor = BannerItem.getBaseColor(itemStack3);
                     boolean bl = BannerBlockEntity.getPatternCount(itemStack3) > 0;
                     if (!itemStack.isEmpty()) {
                         if (bl) {
                             return false;
                         }
 
-                        if (j != BannerBlockEntity.getBaseColor(itemStack)) {
+                        if (dyeColor != BannerItem.getBaseColor(itemStack)) {
                             return false;
                         }
 
@@ -238,7 +233,7 @@ public class BannerRecipes {
                             return false;
                         }
 
-                        if (j != BannerBlockEntity.getBaseColor(itemStack2)) {
+                        if (dyeColor != BannerItem.getBaseColor(itemStack2)) {
                             return false;
                         }
 

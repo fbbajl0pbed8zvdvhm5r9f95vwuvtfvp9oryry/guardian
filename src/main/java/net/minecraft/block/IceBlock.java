@@ -40,10 +40,7 @@ public class IceBlock extends TransparentBlock {
         playerEntity.incrementStat(Stats.blockMined(this));
         playerEntity.addFatigue(0.005F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
-            ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
-            if (!itemStack2.isEmpty()) {
-                dropItem(world, blockPos, itemStack2);
-            }
+            dropItem(world, blockPos, this.getSilkTouchDrop(blockState));
         } else {
             if (world.dimension.yeetsWater()) {
                 world.removeBlock(blockPos);

@@ -40,7 +40,7 @@ public class ClockItem extends Item {
                 }
 
                 d = this.wobble(world, d);
-                return MathHelper.positiveModulo((float)d, 1.0F);
+                return (float)d;
             }
 
             @Environment(EnvType.CLIENT)
@@ -48,13 +48,10 @@ public class ClockItem extends Item {
                 if (world.getTime() != this.time) {
                     this.time = world.getTime();
                     double e = d - this.rotation;
-                    if (e < -0.5) {
-                        e++;
-                    }
-
+                    e = MathHelper.positiveModulo(e + 0.5, 1.0) - 0.5;
                     this.rotationStep += e * 0.1;
                     this.rotationStep *= 0.9;
-                    this.rotation = this.rotation + this.rotationStep;
+                    this.rotation = MathHelper.positiveModulo(this.rotation + this.rotationStep, 1.0);
                 }
 
                 return this.rotation;

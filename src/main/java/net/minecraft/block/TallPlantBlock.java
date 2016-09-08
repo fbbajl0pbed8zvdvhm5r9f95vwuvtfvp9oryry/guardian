@@ -119,7 +119,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return new StateDefinition(this, TYPE);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.XYZ;

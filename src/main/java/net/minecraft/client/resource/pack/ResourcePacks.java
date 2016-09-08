@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 import net.minecraft.resource.Identifier;
@@ -53,6 +54,7 @@ public class ResourcePacks {
         }
     };
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
+    private static final Identifier UNKNOWN_PACK_ICON_ID = new Identifier("textures/misc/unknown_pack.png");
     private final File dir;
     public final ResourcePack defaultPack;
     private final File serverPackDir;
@@ -95,7 +97,7 @@ public class ResourcePacks {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "16w35a");
+        map.put("X-Minecraft-Version", "16w36a");
         return map;
     }
 
@@ -357,7 +359,9 @@ public class ResourcePacks {
 
             if (bufferedImage == null) {
                 try {
-                    bufferedImage = ResourcePacks.this.defaultPack.getIcon();
+                    bufferedImage = TextureUtil.readImage(
+                        Minecraft.getInstance().getResourceManager().getResource(ResourcePacks.UNKNOWN_PACK_ICON_ID).asStream()
+                    );
                 } catch (IOException iOException) {
                     throw new Error("Couldn't bind resource pack icon", iOException);
                 }

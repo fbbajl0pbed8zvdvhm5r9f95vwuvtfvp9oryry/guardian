@@ -131,7 +131,13 @@ public class ModelBakery {
                     if (blockModelDefinition.hasMultiPart()) {
                         Collection<ModelIdentifier> collection = Sets.newHashSet(map.values());
                         blockModelDefinition.getMultiPart().setDefinition(block.stateDefinition());
-                        this.f_5550162.put(blockModelDefinition, Lists.newArrayList(Iterables.filter(collection, new Predicate<ModelIdentifier>() {
+                        Collection<ModelIdentifier> collection2 = this.f_5550162.get(blockModelDefinition);
+                        if (collection2 == null) {
+                            collection2 = Lists.newArrayList();
+                            this.f_5550162.put(blockModelDefinition, collection2);
+                        }
+
+                        collection2.addAll(Lists.newArrayList(Iterables.filter(collection, new Predicate<ModelIdentifier>() {
                             public boolean apply(@Nullable ModelIdentifier modelIdentifier) {
                                 return identifier.equals(modelIdentifier);
                             }
@@ -159,17 +165,27 @@ public class ModelBakery {
 
     private void loadBuiltIn() {
         this.variants.put(MISSING, new MultiVariant(Lists.newArrayList(new Variant(new Identifier(MISSING.getPath()), ModelRotation.X0_Y0, false, 1))));
-        Identifier identifier = new Identifier("item_frame");
-        BlockModelDefinition blockModelDefinition = this.loadDefinition(identifier);
-        this.registerVariant(blockModelDefinition, new ModelIdentifier(identifier, "normal"));
-        this.registerVariant(blockModelDefinition, new ModelIdentifier(identifier, "map"));
+        this.loadItemFrameModels();
         this.m_4922299();
         this.m_0860733();
         this.loadItemModels();
     }
 
+    private void loadItemFrameModels() {
+        Identifier identifier = new Identifier("item_frame");
+        BlockModelDefinition blockModelDefinition = this.loadDefinition(identifier);
+        this.registerVariant(blockModelDefinition, new ModelIdentifier(identifier, "normal"));
+        this.registerVariant(blockModelDefinition, new ModelIdentifier(identifier, "map"));
+    }
+
     private void registerVariant(BlockModelDefinition blockModelDefinition, ModelIdentifier modelIdentifier) {
-        this.variants.put(modelIdentifier, blockModelDefinition.getVariant(modelIdentifier.getVariant()));
+        try {
+            this.variants.put(modelIdentifier, blockModelDefinition.getVariant(modelIdentifier.getVariant()));
+        } catch (RuntimeException runtimeException) {
+            if (!blockModelDefinition.hasMultiPart()) {
+                LOGGER.warn("Unable to load variant: {} from {}", modelIdentifier.getVariant(), modelIdentifier);
+            }
+        }
     }
 
     private BlockModelDefinition loadDefinition(Identifier identifier) {
