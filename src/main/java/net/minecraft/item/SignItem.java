@@ -45,12 +45,12 @@ public class SignItem extends Item {
                 world.setBlockState(blockPos, Blocks.WALL_SIGN.defaultState().set(WallSignBlock.FACING, direction), 11);
             }
 
-            itemStack.decrease(1);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof SignBlockEntity && !BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack)) {
                 playerEntity.openSignEditor((SignBlockEntity)blockEntity);
             }
 
+            itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.FAIL;

@@ -45,7 +45,7 @@ public class BlockParticle extends Particle {
             return this;
         }
 
-        this.setRgb(null);
+        this.setRgb(this.pos);
         return this;
     }
 

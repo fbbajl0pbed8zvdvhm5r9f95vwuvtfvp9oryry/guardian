@@ -516,10 +516,7 @@ public class ArmorStandEntity extends LivingEntity {
         for (int i = 0; i < this.itemsInHands.size(); i++) {
             ItemStack itemStack = this.itemsInHands.get(i);
             if (!itemStack.isEmpty()) {
-                if (!itemStack.isEmpty()) {
-                    Block.dropItem(this.world, new BlockPos(this).up(), itemStack);
-                }
-
+                Block.dropItem(this.world, new BlockPos(this).up(), itemStack);
                 this.itemsInHands.set(i, ItemStack.EMPTY);
             }
         }
@@ -527,10 +524,7 @@ public class ArmorStandEntity extends LivingEntity {
         for (int j = 0; j < this.armor.size(); j++) {
             ItemStack itemStack2 = this.armor.get(j);
             if (!itemStack2.isEmpty()) {
-                if (!itemStack2.isEmpty()) {
-                    Block.dropItem(this.world, new BlockPos(this).up(), itemStack2);
-                }
-
+                Block.dropItem(this.world, new BlockPos(this).up(), itemStack2);
                 this.armor.set(j, ItemStack.EMPTY);
             }
         }

@@ -245,7 +245,6 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return new StateDefinition(this, HALF, VARIANT, FACING);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.XZ;

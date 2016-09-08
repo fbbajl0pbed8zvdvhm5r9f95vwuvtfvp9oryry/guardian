@@ -1,11 +1,13 @@
 package net.minecraft.item;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
+import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -84,9 +86,9 @@ public class BannerItem extends BlockItem {
             for (int i = 0; i < nbtList.size() && i < 6; i++) {
                 NbtCompound nbtCompound2 = nbtList.getCompound(i);
                 DyeColor dyeColor = DyeColor.byMetadata(nbtCompound2.getInt("Color"));
-                BannerBlockEntity.Pattern pattern = BannerBlockEntity.Pattern.byHash(nbtCompound2.getString("Pattern"));
-                if (pattern != null) {
-                    list.add(I18n.translate("item.banner." + pattern.getKey() + "." + dyeColor.getName()));
+                BannerPattern bannerPattern = BannerPattern.byId(nbtCompound2.getString("Pattern"));
+                if (bannerPattern != null) {
+                    list.add(I18n.translate("item.banner." + bannerPattern.getName() + "." + dyeColor.getName()));
                 }
             }
         }
@@ -102,32 +104,27 @@ public class BannerItem extends BlockItem {
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DyeColor dyeColor : DyeColor.values()) {
-            NbtCompound nbtCompound = new NbtCompound();
-            BannerBlockEntity.writeNbt(nbtCompound, dyeColor.getMetadata(), null);
-            NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.put("BlockEntityTag", nbtCompound);
-            ItemStack itemStack = new ItemStack(item, 1, dyeColor.getMetadata());
-            itemStack.setNbt(nbtCompound2);
-            defaultedList.add(itemStack);
+            defaultedList.add(forColor(dyeColor, null));
         }
+    }
+
+    public static ItemStack forColor(DyeColor dyeColor, @Nullable NbtList nbtList) {
+        ItemStack itemStack = new ItemStack(Items.BANNER, 1, dyeColor.getMetadata());
+        if (nbtList != null && !nbtList.isEmpty()) {
+            itemStack.getOrCreateNbt("BlockEntityTag").put("Patterns", nbtList.copy());
+        }
+
+        return itemStack;
+    }
+
+    public static DyeColor getBaseColor(ItemStack itemStack) {
+        return DyeColor.byMetadata(itemStack.getMetadata() & 15);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public CreativeModeTab getCreativeModeTab() {
         return CreativeModeTab.DECORATIONS;
-    }
-
-    public static DyeColor getBaseColor(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
-        DyeColor dyeColor;
-        if (nbtCompound != null && nbtCompound.contains("Base")) {
-            dyeColor = DyeColor.byMetadata(nbtCompound.getInt("Base"));
-        } else {
-            dyeColor = DyeColor.byMetadata(itemStack.getMetadata());
-        }
-
-        return dyeColor;
     }
 }
 

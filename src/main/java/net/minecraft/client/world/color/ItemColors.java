@@ -8,7 +8,6 @@ import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.BannerItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.FireworksChargeItem;
 import net.minecraft.item.Item;
@@ -32,12 +31,6 @@ public class ItemColors {
                 return i > 0 ? -1 : ((ArmorItem)itemStack.getItem()).getColor(itemStack);
             }
         }, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
-        itemColors.register(new ItemColor() {
-            @Override
-            public int getColor(ItemStack itemStack, int i) {
-                return i > 0 ? -1 : BannerItem.getBaseColor(itemStack).getMapColor().color;
-            }
-        }, Items.BANNER, Items.SHIELD);
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {

@@ -8,7 +8,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.LayeredColorMaskTexture;
 import net.minecraft.item.DyeColor;
@@ -39,7 +39,7 @@ public class BannerTextures {
         }
 
         @Nullable
-        public Identifier get(String string, List<BannerBlockEntity.Pattern> list, List<DyeColor> list2) {
+        public Identifier get(String string, List<BannerPattern> list, List<DyeColor> list2) {
             if (string.isEmpty()) {
                 return null;
             }
@@ -53,8 +53,8 @@ public class BannerTextures {
 
                 List<String> list3 = Lists.newArrayList();
 
-                for (BannerBlockEntity.Pattern pattern : list) {
-                    list3.add(this.basePatternName + pattern.getKey() + ".png");
+                for (BannerPattern bannerPattern : list) {
+                    list3.add(this.basePatternName + bannerPattern.getName() + ".png");
                 }
 
                 cachedTexture = new BannerTextures.CachedTexture();

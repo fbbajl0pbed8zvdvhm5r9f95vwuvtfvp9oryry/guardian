@@ -76,22 +76,22 @@ public class BlockItem extends Item {
             return false;
         }
 
-        if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+        if (nbtCompound != null) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity != null) {
                 if (!world.isClient && blockEntity.requireOpForPlacingWithNbt() && (playerEntity == null || !playerEntity.canUseMasterBlocks())) {
                     return false;
                 }
 
-                NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-                NbtCompound nbtCompound2 = nbtCompound.copy();
-                NbtCompound nbtCompound3 = (NbtCompound)itemStack.getNbt().get("BlockEntityTag");
-                nbtCompound.merge(nbtCompound3);
-                nbtCompound.putInt("x", blockPos.getX());
-                nbtCompound.putInt("y", blockPos.getY());
-                nbtCompound.putInt("z", blockPos.getZ());
-                if (!nbtCompound.equals(nbtCompound2)) {
-                    blockEntity.readNbt(nbtCompound);
+                NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
+                NbtCompound nbtCompound3 = nbtCompound2.copy();
+                nbtCompound2.merge(nbtCompound);
+                nbtCompound2.putInt("x", blockPos.getX());
+                nbtCompound2.putInt("y", blockPos.getY());
+                nbtCompound2.putInt("z", blockPos.getZ());
+                if (!nbtCompound2.equals(nbtCompound3)) {
+                    blockEntity.readNbt(nbtCompound2);
                     blockEntity.markDirty();
                     return true;
                 }

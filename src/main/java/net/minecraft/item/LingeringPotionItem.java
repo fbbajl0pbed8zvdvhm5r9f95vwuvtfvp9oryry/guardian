@@ -30,10 +30,7 @@ public class LingeringPotionItem extends PotionItem {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!playerEntity.abilities.creativeMode) {
-            itemStack.decrease(1);
-        }
-
+        ItemStack itemStack2 = playerEntity.abilities.creativeMode ? itemStack : itemStack.split(1);
         world.playSound(
             null,
             playerEntity.x,
@@ -45,7 +42,7 @@ public class LingeringPotionItem extends PotionItem {
             0.4F / (random.nextFloat() * 0.4F + 0.8F)
         );
         if (!world.isClient) {
-            PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack);
+            PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack2);
             potionEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
             world.addEntity(potionEntity);
         }

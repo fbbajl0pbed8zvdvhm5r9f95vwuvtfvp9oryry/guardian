@@ -14,7 +14,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -72,31 +71,20 @@ public class BannerBlock extends BlockWithBlockEntity {
         return Items.BANNER;
     }
 
-    private ItemStack getAsItem(World world, BlockPos blockPos, BlockState blockState) {
+    private ItemStack getAsItem(World world, BlockPos blockPos) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof BannerBlockEntity) {
-            ItemStack itemStack = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
-            NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-            nbtCompound.remove("x");
-            nbtCompound.remove("y");
-            nbtCompound.remove("z");
-            nbtCompound.remove("id");
-            itemStack.addToNbt("BlockEntityTag", nbtCompound);
-            return itemStack;
-        } else {
-            return ItemStack.EMPTY;
-        }
+        return blockEntity instanceof BannerBlockEntity ? ((BannerBlockEntity)blockEntity).getPickItem() : ItemStack.EMPTY;
     }
 
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        ItemStack itemStack = this.getAsItem(world, blockPos, blockState);
+        ItemStack itemStack = this.getAsItem(world, blockPos);
         return itemStack.isEmpty() ? new ItemStack(Items.BANNER) : itemStack;
     }
 
     @Override
     public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
-        ItemStack itemStack = this.getAsItem(world, blockPos, blockState);
+        ItemStack itemStack = this.getAsItem(world, blockPos);
         if (itemStack.isEmpty()) {
             super.dropItems(world, blockPos, blockState, f, i);
         } else {
@@ -115,14 +103,7 @@ public class BannerBlock extends BlockWithBlockEntity {
     ) {
         if (blockEntity instanceof BannerBlockEntity) {
             BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;
-            ItemStack itemStack2 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
-            NbtCompound nbtCompound = new NbtCompound();
-            BannerBlockEntity.writeNbt(nbtCompound, bannerBlockEntity.getBase(), bannerBlockEntity.getPatternsNbt());
-            itemStack2.addToNbt("BlockEntityTag", nbtCompound);
-            if (((BannerBlockEntity)blockEntity).hasCustomName()) {
-                itemStack2.setHoverName(((BannerBlockEntity)blockEntity).getName());
-            }
-
+            ItemStack itemStack2 = bannerBlockEntity.getPickItem();
             dropItem(world, blockPos, itemStack2);
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);

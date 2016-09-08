@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
@@ -43,10 +44,8 @@ public class ShieldItem extends Item {
     @Override
     public String getName(ItemStack itemStack) {
         if (itemStack.getNbt("BlockEntityTag") != null) {
-            String string = "item.shield.";
-            DyeColor dyeColor = BannerItem.getBaseColor(itemStack);
-            string = string + dyeColor.getName() + ".name";
-            return I18n.translate(string);
+            DyeColor dyeColor = BannerBlockEntity.getBaseColor(itemStack);
+            return I18n.translate("item.shield." + dyeColor.getName() + ".name");
         } else {
             return I18n.translate("item.shield.name");
         }

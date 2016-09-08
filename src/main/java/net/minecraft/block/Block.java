@@ -35,6 +35,7 @@ import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.world.HitResult;
@@ -448,7 +449,7 @@ public class Block {
     }
 
     public static void dropItem(World world, BlockPos blockPos, ItemStack itemStack) {
-        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops")) {
+        if (!world.isClient && !itemStack.isEmpty() && world.getGameRules().getBoolean("doTileDrops")) {
             float f = 0.5F;
             double d = world.random.nextFloat() * 0.5F + 0.25;
             double e = world.random.nextFloat() * 0.5F + 0.25;
@@ -560,9 +561,7 @@ public class Block {
         playerEntity.addFatigue(0.005F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
             ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
-            if (!itemStack2.isEmpty()) {
-                dropItem(world, blockPos, itemStack2);
-            }
+            dropItem(world, blockPos, itemStack2);
         } else {
             int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
             this.dropItems(world, blockPos, blockState, i);
@@ -715,13 +714,27 @@ public class Block {
         return this.defaultState;
     }
 
-    public BlockSounds getSounds() {
-        return this.sounds;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.NONE;
+    }
+
+    @Deprecated
+    public Vec3d getOffset(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Block.OffsetType offsetType = this.getOffsetType();
+        if (offsetType == Block.OffsetType.NONE) {
+            return Vec3d.ZERO;
+        }
+
+        long l = MathHelper.hashCode(blockPos.getX(), 0, blockPos.getZ());
+        return new Vec3d(
+            ((float)(l >> 16 & 15L) / 15.0F - 0.5) * 0.5,
+            offsetType == Block.OffsetType.XYZ ? ((float)(l >> 20 & 15L) / 15.0F - 1.0) * 0.2 : 0.0,
+            ((float)(l >> 24 & 15L) / 15.0F - 0.5) * 0.5
+        );
+    }
+
+    public BlockSounds getSounds() {
+        return this.sounds;
     }
 
     @Override
@@ -1348,7 +1361,6 @@ public class Block {
         register(i, new Identifier(string), block);
     }
 
-    @Environment(EnvType.CLIENT)
     public enum OffsetType {
         NONE,
         XZ,

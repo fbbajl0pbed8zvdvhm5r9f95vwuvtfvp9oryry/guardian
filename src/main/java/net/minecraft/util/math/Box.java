@@ -145,6 +145,10 @@ public class Box {
         );
     }
 
+    public Box move(Vec3d vec3d) {
+        return this.moved(vec3d.x, vec3d.y, vec3d.z);
+    }
+
     public double intersectX(Box box, double d) {
         if (!(box.maxY <= this.minY) && !(box.minY >= this.maxY) && !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ)) {
             if (d > 0.0 && box.maxX <= this.minX) {
@@ -213,6 +217,14 @@ public class Box {
         return this.minX < g && this.maxX > d && this.minY < h && this.maxY > e && this.minZ < i && this.maxZ > f;
     }
 
+    public boolean contains(Vec3d vec3d) {
+        if (vec3d.x <= this.minX || vec3d.x >= this.maxX) {
+            return false;
+        } else {
+            return vec3d.y <= this.minY || vec3d.y >= this.maxY ? false : !(vec3d.z <= this.minZ) && !(vec3d.z >= this.maxZ);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean insersects(Vec3d vec3d, Vec3d vec3d2) {
         return this.intersects(
@@ -223,14 +235,6 @@ public class Box {
             Math.max(vec3d.y, vec3d2.y),
             Math.max(vec3d.z, vec3d2.z)
         );
-    }
-
-    public boolean contains(Vec3d vec3d) {
-        if (vec3d.x <= this.minX || vec3d.x >= this.maxX) {
-            return false;
-        } else {
-            return vec3d.y <= this.minY || vec3d.y >= this.maxY ? false : !(vec3d.z <= this.minZ) && !(vec3d.z >= this.maxZ);
-        }
     }
 
     public double getAverageSideLength() {

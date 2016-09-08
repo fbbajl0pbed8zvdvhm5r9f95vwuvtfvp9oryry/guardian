@@ -402,6 +402,12 @@ public final class ItemStack {
         return this.nbt != null && this.nbt.contains(string, 10) ? this.nbt.getCompound(string) : null;
     }
 
+    public void removeNbt(String string) {
+        if (this.nbt != null && this.nbt.contains(string, 10)) {
+            this.nbt.remove(string);
+        }
+    }
+
     public NbtList getEnchantments() {
         return this.nbt == null ? null : this.nbt.getList("ench", 10);
     }
@@ -411,51 +417,33 @@ public final class ItemStack {
     }
 
     public String getHoverName() {
-        String string = this.getItem().getName(this);
-        if (this.nbt != null && this.nbt.contains("display", 10)) {
-            NbtCompound nbtCompound = this.nbt.getCompound("display");
-            if (nbtCompound.contains("Name", 8)) {
-                string = nbtCompound.getString("Name");
-            }
-        }
-
-        return string;
+        NbtCompound nbtCompound = this.getNbt("display");
+        return nbtCompound != null && nbtCompound.contains("Name", 8) ? nbtCompound.getString("Name") : this.getItem().getName(this);
     }
 
     public ItemStack setHoverName(String string) {
-        if (this.nbt == null) {
-            this.nbt = new NbtCompound();
-        }
-
-        if (!this.nbt.contains("display", 10)) {
-            this.nbt.put("display", new NbtCompound());
-        }
-
-        this.nbt.getCompound("display").putString("Name", string);
+        this.getOrCreateNbt("display").putString("Name", string);
         return this;
     }
 
     public void resetHoverName() {
-        if (this.nbt != null) {
-            if (this.nbt.contains("display", 10)) {
-                NbtCompound nbtCompound = this.nbt.getCompound("display");
-                nbtCompound.remove("Name");
-                if (nbtCompound.isEmpty()) {
-                    this.nbt.remove("display");
-                    if (this.nbt.isEmpty()) {
-                        this.setNbt(null);
-                    }
-                }
-            }
+        NbtCompound nbtCompound = this.getNbt("display");
+        if (nbtCompound != null) {
+            nbtCompound.remove("Name");
+        }
+
+        if (nbtCompound.isEmpty()) {
+            this.removeNbt("display");
+        }
+
+        if (this.nbt.isEmpty()) {
+            this.setNbt(null);
         }
     }
 
     public boolean hasCustomHoverName() {
-        if (this.nbt == null) {
-            return false;
-        } else {
-            return !this.nbt.contains("display", 10) ? false : this.nbt.getCompound("display").contains("Name", 8);
-        }
+        NbtCompound nbtCompound = this.getNbt("display");
+        return nbtCompound != null && nbtCompound.contains("Name", 8);
     }
 
     @Environment(EnvType.CLIENT)

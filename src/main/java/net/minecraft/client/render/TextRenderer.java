@@ -89,6 +89,7 @@ public class TextRenderer implements ResourceReloadListener {
     @Override
     public void reload(ResourceManager resourceManager) {
         this.init();
+        this.initGlyphSizes();
     }
 
     private void init() {

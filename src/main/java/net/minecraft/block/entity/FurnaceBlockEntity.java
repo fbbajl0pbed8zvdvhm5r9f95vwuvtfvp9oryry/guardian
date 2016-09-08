@@ -190,10 +190,11 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                     if (this.hasFuel()) {
                         bl2 = true;
                         if (!itemStack.isEmpty()) {
+                            Item item = itemStack.getItem();
                             itemStack.decrease(1);
                             if (itemStack.isEmpty()) {
-                                Item item = itemStack.getItem().getRecipeRemainder();
-                                this.inventory.set(1, item == null ? ItemStack.EMPTY : new ItemStack(item));
+                                Item item2 = item.getRecipeRemainder();
+                                this.inventory.set(1, item2 == null ? ItemStack.EMPTY : new ItemStack(item2));
                             }
                         }
                     }
