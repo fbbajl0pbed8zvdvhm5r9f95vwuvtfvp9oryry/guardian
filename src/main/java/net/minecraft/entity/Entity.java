@@ -700,9 +700,9 @@ public abstract class Entity implements CommandSource {
                         }
 
                         this.playSound(this.getSwimSound(), yb, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                    } else {
+                        this.playStepSound(blockPos, block2);
                     }
-
-                    this.playStepSound(blockPos, block2);
                 }
             }
 
@@ -1271,7 +1271,7 @@ public abstract class Entity implements CommandSource {
             nbtCompound.putBoolean("Invulnerable", this.invulnerable);
             nbtCompound.putInt("PortalCooldown", this.portalCooldown);
             nbtCompound.putUuid("UUID", this.getUuid());
-            if (this.getCustomName() != null && !this.getCustomName().isEmpty()) {
+            if (this.hasCustomName()) {
                 nbtCompound.putString("CustomName", this.getCustomName());
             }
 

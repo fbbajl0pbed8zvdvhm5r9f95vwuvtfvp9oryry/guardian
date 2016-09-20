@@ -7,6 +7,7 @@ import java.util.Set;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -167,8 +168,8 @@ public final class NaturalSpawner {
 
         BlockState blockState = world.getBlockState(blockPos);
         if (spawnEnvironment == MobEntity.SpawnEnvironment.IN_WATER) {
-            return blockState.getMaterial().isLiquid()
-                && world.getBlockState(blockPos.down()).getMaterial().isLiquid()
+            return blockState.getMaterial() == Material.WATER
+                && world.getBlockState(blockPos.down()).getMaterial() == Material.WATER
                 && !world.getBlockState(blockPos.up()).isSolid();
         }
 

@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -72,6 +73,7 @@ public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketHan
         serverPlayPacketHandler.handleInteractEntity(this);
     }
 
+    @Nullable
     public Entity getInteractTarget(World world) {
         return world.getEntity(this.targetId);
     }

@@ -103,7 +103,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 16w36a");
+        LOGGER.info("Starting minecraft server version 16w38a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -121,6 +121,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             this.setServerIp("127.0.0.1");
         } else {
             this.setOnlineMode(this.properties.getBoolean("online-mode", true));
+            this.setPreventProxyConnections(this.properties.getBoolean("prevent-proxy-connections", false));
             this.setServerIp(this.properties.getString("server-ip", ""));
         }
 

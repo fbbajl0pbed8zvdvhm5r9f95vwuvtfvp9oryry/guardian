@@ -14,7 +14,7 @@ public class EquipmentToArmorAndHandFix implements DataFix {
     @Override
     public NbtCompound run(NbtCompound nbtCompound) {
         NbtList nbtList = nbtCompound.getList("Equipment", 10);
-        if (nbtList.size() > 0 && !nbtCompound.contains("HandItems", 10)) {
+        if (!nbtList.isEmpty() && !nbtCompound.contains("HandItems", 10)) {
             NbtList nbtList2 = new NbtList();
             nbtList2.addElement(nbtList.getElement(0));
             nbtList2.addElement(new NbtCompound());

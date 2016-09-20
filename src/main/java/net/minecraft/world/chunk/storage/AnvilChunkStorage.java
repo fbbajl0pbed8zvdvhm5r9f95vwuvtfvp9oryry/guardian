@@ -99,7 +99,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 805);
+            nbtCompound.putInt("DataVersion", 807);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -315,44 +315,41 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         NbtList nbtList2 = nbtCompound.getList("Entities", 10);
-        if (nbtList2 != null) {
-            for (int n = 0; n < nbtList2.size(); n++) {
-                NbtCompound nbtCompound3 = nbtList2.getCompound(n);
-                loadEntity(nbtCompound3, world, worldChunk);
-                worldChunk.setHasEntities(true);
-            }
+
+        for (int n = 0; n < nbtList2.size(); n++) {
+            NbtCompound nbtCompound3 = nbtList2.getCompound(n);
+            loadEntity(nbtCompound3, world, worldChunk);
+            worldChunk.setHasEntities(true);
         }
 
         NbtList nbtList3 = nbtCompound.getList("TileEntities", 10);
-        if (nbtList3 != null) {
-            for (int o = 0; o < nbtList3.size(); o++) {
-                NbtCompound nbtCompound4 = nbtList3.getCompound(o);
-                BlockEntity blockEntity = BlockEntity.fromNbt(world, nbtCompound4);
-                if (blockEntity != null) {
-                    worldChunk.addBlockEntity(blockEntity);
-                }
+
+        for (int o = 0; o < nbtList3.size(); o++) {
+            NbtCompound nbtCompound4 = nbtList3.getCompound(o);
+            BlockEntity blockEntity = BlockEntity.fromNbt(world, nbtCompound4);
+            if (blockEntity != null) {
+                worldChunk.addBlockEntity(blockEntity);
             }
         }
 
         if (nbtCompound.contains("TileTicks", 9)) {
             NbtList nbtList4 = nbtCompound.getList("TileTicks", 10);
-            if (nbtList4 != null) {
-                for (int p = 0; p < nbtList4.size(); p++) {
-                    NbtCompound nbtCompound5 = nbtList4.getCompound(p);
-                    Block block;
-                    if (nbtCompound5.contains("i", 8)) {
-                        block = Block.byKey(nbtCompound5.getString("i"));
-                    } else {
-                        block = Block.byId(nbtCompound5.getInt("i"));
-                    }
 
-                    world.loadScheduledTick(
-                        new BlockPos(nbtCompound5.getInt("x"), nbtCompound5.getInt("y"), nbtCompound5.getInt("z")),
-                        block,
-                        nbtCompound5.getInt("t"),
-                        nbtCompound5.getInt("p")
-                    );
+            for (int p = 0; p < nbtList4.size(); p++) {
+                NbtCompound nbtCompound5 = nbtList4.getCompound(p);
+                Block block;
+                if (nbtCompound5.contains("i", 8)) {
+                    block = Block.byKey(nbtCompound5.getString("i"));
+                } else {
+                    block = Block.byId(nbtCompound5.getInt("i"));
                 }
+
+                world.loadScheduledTick(
+                    new BlockPos(nbtCompound5.getInt("x"), nbtCompound5.getInt("y"), nbtCompound5.getInt("z")),
+                    block,
+                    nbtCompound5.getInt("t"),
+                    nbtCompound5.getInt("p")
+                );
             }
         }
 

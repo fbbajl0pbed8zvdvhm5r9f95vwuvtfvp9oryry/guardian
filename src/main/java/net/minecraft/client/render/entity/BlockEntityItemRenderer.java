@@ -21,6 +21,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.Direction;
+import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityItemRenderer {
@@ -34,11 +35,11 @@ public class BlockEntityItemRenderer {
 
     public void render(ItemStack itemStack) {
         if (itemStack.getItem() == Items.BANNER) {
-            this.banner.set(itemStack);
+            this.banner.set(itemStack, false);
             BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
         } else if (itemStack.getItem() == Items.SHIELD) {
             if (itemStack.getNbt("BlockEntityTag") != null) {
-                this.banner.set(itemStack);
+                this.banner.set(itemStack, true);
                 Minecraft.getInstance()
                     .getTextureManager()
                     .bind(BannerTextures.SHIELD_CACHE.get(this.banner.getTexture(), this.banner.getPatterns(), this.banner.getColors()));
@@ -56,7 +57,7 @@ public class BlockEntityItemRenderer {
                 NbtCompound nbtCompound = itemStack.getNbt();
                 if (nbtCompound.contains("SkullOwner", 10)) {
                     gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
-                } else if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
+                } else if (nbtCompound.contains("SkullOwner", 8) && !StringUtils.isBlank(nbtCompound.getString("SkullOwner"))) {
                     GameProfile var4 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
                     gameProfile = SkullBlockEntity.updateProfile(var4);
                     nbtCompound.remove("SkullOwner");

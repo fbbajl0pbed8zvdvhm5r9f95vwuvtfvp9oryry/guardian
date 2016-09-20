@@ -12,8 +12,8 @@ public class ChatMessageC2SPacket implements Packet<ServerPlayPacketHandler> {
     }
 
     public ChatMessageC2SPacket(String string) {
-        if (string.length() > 100) {
-            string = string.substring(0, 100);
+        if (string.length() > 256) {
+            string = string.substring(0, 256);
         }
 
         this.message = string;
@@ -21,7 +21,7 @@ public class ChatMessageC2SPacket implements Packet<ServerPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.message = packetByteBuf.readString(100);
+        this.message = packetByteBuf.readString(256);
     }
 
     @Override

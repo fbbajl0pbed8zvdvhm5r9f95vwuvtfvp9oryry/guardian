@@ -75,12 +75,9 @@ public class ShieldRecipes {
             }
 
             NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
-            if (nbtCompound != null) {
-                NbtCompound nbtCompound2 = nbtCompound.copy();
-                nbtCompound2.putInt("Base", itemStack.getMetadata() & 15);
-                itemStack2.addToNbt("BlockEntityTag", nbtCompound2);
-            }
-
+            NbtCompound nbtCompound2 = nbtCompound == null ? new NbtCompound() : nbtCompound.copy();
+            nbtCompound2.putInt("Base", itemStack.getMetadata() & 15);
+            itemStack2.addToNbt("BlockEntityTag", nbtCompound2);
             return itemStack2;
         }
 

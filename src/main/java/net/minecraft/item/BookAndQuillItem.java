@@ -35,10 +35,6 @@ public class BookAndQuillItem extends Item {
 
         for (int i = 0; i < nbtList.size(); i++) {
             String string = nbtList.getString(i);
-            if (string == null) {
-                return false;
-            }
-
             if (string.length() > 32767) {
                 return false;
             }

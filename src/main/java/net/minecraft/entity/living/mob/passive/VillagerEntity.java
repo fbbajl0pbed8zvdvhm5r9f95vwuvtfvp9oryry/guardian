@@ -73,6 +73,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -543,6 +544,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_VILLAGER_DEATH;
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.VILLAGER_ENTITIE;
     }
 
     public void setProfession(int i) {

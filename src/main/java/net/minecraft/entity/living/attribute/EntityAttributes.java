@@ -69,10 +69,10 @@ public class EntityAttributes {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             EntityAttributeInstance entityAttributeInstance = abstractEntityAttributeContainer.get(nbtCompound.getString("Name"));
-            if (entityAttributeInstance != null) {
-                readNbt(entityAttributeInstance, nbtCompound);
-            } else {
+            if (entityAttributeInstance == null) {
                 LOGGER.warn("Ignoring unknown attribute '{}'", new Object[]{nbtCompound.getString("Name")});
+            } else {
+                readNbt(entityAttributeInstance, nbtCompound);
             }
         }
     }

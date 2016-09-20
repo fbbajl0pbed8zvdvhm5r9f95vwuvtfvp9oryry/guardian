@@ -43,11 +43,6 @@ public class DonkeyEntity extends ChestedHorseEntity {
     }
 
     @Override
-    public double getMountHeight() {
-        return super.getMountHeight() - 0.25;
-    }
-
-    @Override
     public boolean canBreedWith(AnimalEntity animalEntity) {
         if (animalEntity == this) {
             return false;

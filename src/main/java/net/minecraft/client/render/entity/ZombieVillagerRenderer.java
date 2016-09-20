@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.ZombieVillagerArmorLayer;
 import net.minecraft.client.render.model.entity.ZombieVillagerModel;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
@@ -18,8 +17,7 @@ public class ZombieVillagerRenderer extends UndeadMobRenderer<ZombieVillagerEnti
     private static final Identifier BUTCHER_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_butcher.png");
 
     public ZombieVillagerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ZombieVillagerModel(), 0.5F, 1.0F);
-        this.addLayer(new ItemInHandLayer(this));
+        super(entityRenderDispatcher, new ZombieVillagerModel(), 0.5F);
         this.addLayer(new ZombieVillagerArmorLayer(this));
     }
 

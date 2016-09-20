@@ -879,11 +879,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             if (this.player.squaredDistanceTo(entity) < d) {
                 if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.INTERACT) {
                     InteractionHand interactionHand = playerInteractEntityC2SPacket.getHand();
-                    ItemStack itemStack = this.player.getItemInHand(interactionHand);
                     this.player.interact((Entity)entity, interactionHand);
                 } else if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.INTERACT_AT) {
                     InteractionHand interactionHand2 = playerInteractEntityC2SPacket.getHand();
-                    ItemStack itemStack2 = this.player.getItemInHand(interactionHand2);
                     entity.interactAt(this.player, playerInteractEntityC2SPacket.getOffset(), interactionHand2);
                 } else if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.ATTACK) {
                     if (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity || entity instanceof AbstractArrowEntity || entity == this.player

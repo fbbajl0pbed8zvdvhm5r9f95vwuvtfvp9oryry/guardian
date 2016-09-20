@@ -451,7 +451,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             f = 4.0F;
             i = 60;
             j = 5;
-            if (this.isTame() && this.getBreedingAge() == 0) {
+            if (this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.lovePlayer(playerEntity);
             }

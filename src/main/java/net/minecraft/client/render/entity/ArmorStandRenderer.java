@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
+import net.minecraft.client.render.entity.layer.ElytraLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.ArmorStandArmorModel;
@@ -27,6 +28,7 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStandEntity> {
         };
         this.addLayer(armorLayer);
         this.addLayer(new ItemInHandLayer(this));
+        this.addLayer(new ElytraLayer(this));
         this.addLayer(new WornSkullLayer(this.getModel().head));
     }
 

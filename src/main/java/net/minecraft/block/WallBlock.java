@@ -78,7 +78,7 @@ public class WallBlock extends Block {
         this.setStrength(block.miningTime);
         this.setBlastResistance(block.blastResistance / 3.0F);
         this.setSounds(block.sounds);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

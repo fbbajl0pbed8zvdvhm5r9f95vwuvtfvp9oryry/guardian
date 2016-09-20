@@ -47,6 +47,7 @@ public abstract class AbstractTeam {
             return BY_KEY.keySet().toArray(new String[BY_KEY.size()]);
         }
 
+        @Nullable
         public static AbstractTeam.CollisionRule byKey(String string) {
             return BY_KEY.get(string);
         }
@@ -77,6 +78,7 @@ public abstract class AbstractTeam {
             return BY_KEY.keySet().toArray(new String[BY_KEY.size()]);
         }
 
+        @Nullable
         public static AbstractTeam.Visibility byKey(String string) {
             return BY_KEY.get(string);
         }

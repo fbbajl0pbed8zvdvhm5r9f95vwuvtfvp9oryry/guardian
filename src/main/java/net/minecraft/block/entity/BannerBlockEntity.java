@@ -26,14 +26,14 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     private List<DyeColor> colors;
     private String texture;
 
-    public void set(ItemStack itemStack) {
+    public void set(ItemStack itemStack, boolean bl) {
         this.patternsNbt = null;
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
             this.patternsNbt = nbtCompound.getList("Patterns", 10).copy();
         }
 
-        this.baseColor = BannerItem.getBaseColor(itemStack);
+        this.baseColor = bl ? getBaseColor(itemStack) : BannerItem.getBaseColor(itemStack);
         this.patterns = null;
         this.colors = null;
         this.texture = "";
@@ -151,7 +151,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
             NbtList nbtList = nbtCompound.getList("Patterns", 10);
-            if (nbtList.size() > 0) {
+            if (!nbtList.isEmpty()) {
                 nbtList.removeElement(nbtList.size() - 1);
                 if (nbtList.isEmpty()) {
                     itemStack.getNbt().remove("BlockEntityTag");

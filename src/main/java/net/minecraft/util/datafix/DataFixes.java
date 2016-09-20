@@ -102,6 +102,7 @@ import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SkeletonSplitFix;
 import net.minecraft.util.datafix.fixes.SpawnEggFix;
 import net.minecraft.util.datafix.fixes.StringUuidFix;
+import net.minecraft.util.datafix.fixes.WaterPotionFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieSplitFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerTypeFix;
@@ -135,10 +136,11 @@ public class DataFixes {
         dataFixerUpper.register(References.BLOCK_ENTITY, new BlockEntityIdFix());
         dataFixerUpper.register(References.ENTITY, new EntityIdFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new BannerColorFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new WaterPotionFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(805);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(807);
         WorldData.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);

@@ -43,7 +43,11 @@ public class SkinManager {
             .expireAfterAccess(15L, TimeUnit.SECONDS)
             .build(new CacheLoader<GameProfile, Map<Type, MinecraftProfileTexture>>() {
                 public Map<Type, MinecraftProfileTexture> load(GameProfile gameProfile) throws Exception {
-                    return Minecraft.getInstance().getSessionService().getTextures(gameProfile, false);
+                    try {
+                        return Minecraft.getInstance().getSessionService().getTextures(gameProfile, false);
+                    } catch (Throwable throwable) {
+                        return Maps.newHashMap();
+                    }
                 }
             });
     }

@@ -196,7 +196,7 @@ public class BrewingStandMenu extends InventoryMenu {
 
         public static boolean matches(ItemStack itemStack) {
             Item item = itemStack.getItem();
-            return item == Items.POTION || item == Items.GLASS_BOTTLE || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION;
+            return item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE;
         }
     }
 }

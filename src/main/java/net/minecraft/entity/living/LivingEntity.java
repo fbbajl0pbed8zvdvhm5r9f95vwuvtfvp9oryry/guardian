@@ -1782,8 +1782,13 @@ public abstract class LivingEntity extends Entity {
     protected void pushAwayCollidingEntities() {
         List<Entity> list = this.world.getEntities(this, this.getShape(), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
+            int i = this.world.getGameRules().getInt("maxEntityCramming");
+            if (list.size() > i && i > 0 && this.random.nextInt(4) == 0) {
+                this.takeDamage(DamageSource.IN_WALL, 6.0F);
+            }
+
+            for (int j = 0; j < list.size(); j++) {
+                Entity entity = list.get(j);
                 this.pushAway(entity);
             }
         }
@@ -1883,7 +1888,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean isPushable() {
-        return !this.removed;
+        return this.isAlive();
     }
 
     @Override

@@ -48,12 +48,16 @@ public class ArrowEntity extends AbstractArrowEntity {
                 }
             }
 
-            this.syncedData.set(COLOR, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, collection)));
+            this.updateColor();
         } else if (itemStack.getItem() == Items.ARROW) {
             this.potion = Potions.EMPTY;
             this.effects.clear();
             this.syncedData.set(COLOR, 0);
         }
+    }
+
+    void updateColor() {
+        this.syncedData.set(COLOR, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, this.effects)));
     }
 
     public void addEffect(StatusEffectInstance statusEffectInstance) {
@@ -145,9 +149,7 @@ public class ArrowEntity extends AbstractArrowEntity {
             this.addEffect(statusEffectInstance);
         }
 
-        if (this.potion != Potions.EMPTY || !this.effects.isEmpty()) {
-            this.syncedData.set(COLOR, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, this.effects)));
-        }
+        this.updateColor();
     }
 
     @Override

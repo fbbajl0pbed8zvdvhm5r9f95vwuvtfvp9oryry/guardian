@@ -6,11 +6,15 @@ import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import java.math.BigInteger;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
 import net.minecraft.network.Connection;
 import net.minecraft.network.encryption.EncryptionUtils;
@@ -158,7 +162,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                             .toString(16);
                         ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.server
                             .getSessionService()
-                            .hasJoinedServer(new GameProfile(null, gameProfile.getName()), string);
+                            .hasJoinedServer(new GameProfile(null, gameProfile.getName()), string, this.getAddress());
                         if (ServerLoginNetworkHandler.this.profile != null) {
                             ServerLoginNetworkHandler.LOGGER
                                 .info(
@@ -183,6 +187,14 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                             ServerLoginNetworkHandler.LOGGER.error("Couldn't verify username because servers are unavailable");
                         }
                     }
+                }
+
+                @Nullable
+                private InetAddress getAddress() {
+                    SocketAddress socketAddress = ServerLoginNetworkHandler.this.connection.getAddress();
+                    return ServerLoginNetworkHandler.this.server.shouldPreventProxyConnections() && socketAddress instanceof InetSocketAddress
+                        ? ((InetSocketAddress)socketAddress).getAddress()
+                        : null;
                 }
             })
             .start();

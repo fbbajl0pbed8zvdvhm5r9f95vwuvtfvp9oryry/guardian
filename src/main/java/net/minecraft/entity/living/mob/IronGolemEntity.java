@@ -195,6 +195,8 @@ public class IronGolemEntity extends GolemEntity {
             this.playSound(SoundEvents.ENTITY_IRONGOLEM_ATTACK, 1.0F, 1.0F);
         } else if (b == 11) {
             this.lookingAtVillagerTicksLeft = 400;
+        } else if (b == 34) {
+            this.lookingAtVillagerTicksLeft = 0;
         } else {
             super.doEvent(b);
         }
@@ -205,8 +207,13 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     public void setLookingAtVillager(boolean bl) {
-        this.lookingAtVillagerTicksLeft = bl ? 400 : 0;
-        this.world.doEntityEvent(this, (byte)11);
+        if (bl) {
+            this.lookingAtVillagerTicksLeft = 400;
+            this.world.doEntityEvent(this, (byte)11);
+        } else {
+            this.lookingAtVillagerTicksLeft = 0;
+            this.world.doEntityEvent(this, (byte)34);
+        }
     }
 
     @Environment(EnvType.CLIENT)

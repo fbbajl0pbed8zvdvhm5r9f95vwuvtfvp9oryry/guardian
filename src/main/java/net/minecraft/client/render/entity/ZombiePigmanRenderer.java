@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
-import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.resource.Identifier;
@@ -13,8 +12,7 @@ public class ZombiePigmanRenderer extends UndeadMobRenderer<ZombiePigmanEntity> 
     private static final Identifier ZOMBIE_PIGMAN_LOCATION = new Identifier("textures/entity/zombie_pigman.png");
 
     public ZombiePigmanRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ZombieModel(), 0.5F, 1.0F);
-        this.addLayer(new ItemInHandLayer(this));
+        super(entityRenderDispatcher, new ZombieModel(), 0.5F);
         this.addLayer(new ArmorLayer(this) {
             @Override
             protected void hideAll() {

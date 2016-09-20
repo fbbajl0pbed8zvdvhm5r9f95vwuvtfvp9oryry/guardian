@@ -28,8 +28,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
             GlStateManager.pushMatrix();
             if (this.parent.getModel().isBaby) {
                 float m = 0.5F;
-                GlStateManager.translatef(0.0F, 0.625F, 0.0F);
-                GlStateManager.rotatef(-20.0F, -1.0F, 0.0F, 0.0F);
+                GlStateManager.translatef(0.0F, 0.75F, 0.0F);
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             }
 

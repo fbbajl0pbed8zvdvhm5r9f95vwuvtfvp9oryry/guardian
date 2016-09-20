@@ -408,11 +408,12 @@ public final class ItemStack {
         }
     }
 
+    @Nullable
     public NbtList getEnchantments() {
         return this.nbt == null ? null : this.nbt.getList("ench", 10);
     }
 
-    public void setNbt(NbtCompound nbtCompound) {
+    public void setNbt(@Nullable NbtCompound nbtCompound) {
         this.nbt = nbtCompound;
     }
 
@@ -430,14 +431,13 @@ public final class ItemStack {
         NbtCompound nbtCompound = this.getNbt("display");
         if (nbtCompound != null) {
             nbtCompound.remove("Name");
+            if (nbtCompound.isEmpty()) {
+                this.removeNbt("display");
+            }
         }
 
-        if (nbtCompound.isEmpty()) {
-            this.removeNbt("display");
-        }
-
-        if (this.nbt.isEmpty()) {
-            this.setNbt(null);
+        if (this.nbt != null && this.nbt.isEmpty()) {
+            this.nbt = null;
         }
     }
 

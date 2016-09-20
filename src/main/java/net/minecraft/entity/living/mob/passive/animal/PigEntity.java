@@ -14,6 +14,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -144,6 +145,9 @@ public class PigEntity extends AnimalEntity {
                 }
 
                 return true;
+            } else if (itemStack.getItem() == Items.SADDLE) {
+                itemStack.interact(playerEntity, this, interactionHand);
+                return true;
             } else {
                 return false;
             }
@@ -153,10 +157,12 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropEquipment(boolean bl, int i) {
-        super.dropEquipment(bl, i);
-        if (this.isSaddled()) {
-            this.dropItem(Items.SADDLE, 1);
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
+        if (!this.world.isClient) {
+            if (this.isSaddled()) {
+                this.dropItem(Items.SADDLE, 1);
+            }
         }
     }
 

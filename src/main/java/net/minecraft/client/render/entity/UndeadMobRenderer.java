@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.ElytraLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
@@ -17,14 +18,15 @@ public class UndeadMobRenderer<T extends MobEntity> extends MobRenderer<T> {
 
     public UndeadMobRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel, float f) {
         this(entityRenderDispatcher, humanoidModel, f, 1.0F);
-        this.addLayer(new ItemInHandLayer(this));
     }
 
     public UndeadMobRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel, float f, float g) {
         super(entityRenderDispatcher, humanoidModel, f);
         this.model = humanoidModel;
-        this.size = g;
+        this.size = 1.0F;
         this.addLayer(new WornSkullLayer(humanoidModel.head));
+        this.addLayer(new ElytraLayer(this));
+        this.addLayer(new ItemInHandLayer(this));
     }
 
     protected Identifier getTextureLocation(T mobEntity) {

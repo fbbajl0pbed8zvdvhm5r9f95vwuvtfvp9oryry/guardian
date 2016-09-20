@@ -69,6 +69,8 @@ public class ArmorStandEntity extends LivingEntity {
     private Rotation rightArmRotation = DEFAULT_RIGHT_ARM_ROTATION;
     private Rotation leftLegRotation = DEFAULT_LEFT_LEG_ROTATION;
     private Rotation rightLegRotation = DEFAULT_RIGHT_LEG_ROTATION;
+    private float f_83466435 = -1.0F;
+    private float f_81260934;
 
     public ArmorStandEntity(World world) {
         super(world);
@@ -193,10 +195,6 @@ public class ArmorStandEntity extends LivingEntity {
         }
 
         nbtCompound.put("HandItems", nbtList2);
-        if (this.isCustomNameVisible() && (this.getCustomName() == null || this.getCustomName().isEmpty())) {
-            nbtCompound.putBoolean("CustomNameVisible", this.isCustomNameVisible());
-        }
-
         nbtCompound.putBoolean("Invisible", this.isInvisible());
         nbtCompound.putBoolean("Small", this.isSmall());
         nbtCompound.putBoolean("ShowArms", this.isShowArms());
@@ -307,12 +305,12 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, InteractionHand interactionHand) {
-        if (this.isMarker()) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (this.isMarker() || itemStack.getItem() == Items.NAME_TAG) {
             return InteractionResult.PASS;
         }
 
         if (!this.world.isClient && !playerEntity.isSpectator()) {
-            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
             EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
             if (itemStack.isEmpty()) {
                 EquipmentSlot equipmentSlot2 = this.getSlotForPoint(vec3d);
@@ -665,6 +663,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setSmall(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 1, bl));
+        this.onMarkerStatusUpdate(bl);
     }
 
     public boolean isSmall() {
@@ -797,6 +796,33 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public boolean isAffectedBySplashPotions() {
         return false;
+    }
+
+    @Override
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (SHARED_FLAGS.equals(dataAttribute)) {
+            this.onMarkerStatusUpdate(this.isBaby());
+        }
+
+        super.onDataValueChanged(dataAttribute);
+    }
+
+    public void onMarkerStatusUpdate(boolean bl) {
+        this.m_55265796(bl ? 0.5F : 1.0F);
+    }
+
+    @Override
+    protected final void setSize(float f, float g) {
+        boolean bl = this.f_83466435 > 0.0F && this.f_81260934 > 0.0F;
+        this.f_83466435 = f;
+        this.f_81260934 = g;
+        if (!bl) {
+            this.m_55265796(1.0F);
+        }
+    }
+
+    protected final void m_55265796(float f) {
+        super.setSize(this.f_83466435 * f, this.f_81260934 * f);
     }
 }
 
