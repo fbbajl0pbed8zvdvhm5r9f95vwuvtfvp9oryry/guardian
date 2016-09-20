@@ -29,11 +29,5 @@ public class SaddleItem extends Item {
             return false;
         }
     }
-
-    @Override
-    public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        this.interact(itemStack, null, livingEntity, InteractionHand.MAIN_HAND);
-        return true;
-    }
 }
 

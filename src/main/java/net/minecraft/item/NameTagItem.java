@@ -12,16 +12,16 @@ public class NameTagItem extends Item {
 
     @Override
     public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
-        if (!itemStack.hasCustomHoverName()) {
-            return false;
-        } else if (livingEntity instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)livingEntity;
-            mobEntity.setCustomName(itemStack.getHoverName());
-            mobEntity.setPersistent();
+        if (itemStack.hasCustomHoverName() && !(livingEntity instanceof PlayerEntity)) {
+            livingEntity.setCustomName(itemStack.getHoverName());
+            if (livingEntity instanceof MobEntity) {
+                ((MobEntity)livingEntity).setPersistent();
+            }
+
             itemStack.decrease(1);
             return true;
         } else {
-            return super.interact(itemStack, playerEntity, livingEntity, interactionHand);
+            return false;
         }
     }
 }

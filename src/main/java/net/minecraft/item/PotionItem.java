@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.InteractionHand;
@@ -89,7 +90,9 @@ public class PotionItem extends Item {
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (Potion potion : Potion.REGISTRY) {
-            defaultedList.add(PotionUtils.setPotion(new ItemStack(item), potion));
+            if (potion != Potions.EMPTY) {
+                defaultedList.add(PotionUtils.setPotion(new ItemStack(item), potion));
+            }
         }
     }
 }

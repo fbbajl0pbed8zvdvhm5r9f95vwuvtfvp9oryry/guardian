@@ -35,26 +35,24 @@ public class FireworksItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-        if (itemStack.hasNbt()) {
-            NbtCompound nbtCompound = itemStack.getNbt().getCompound("Fireworks");
-            if (nbtCompound != null) {
-                if (nbtCompound.contains("Flight", 99)) {
-                    list.add(I18n.translate("item.fireworks.flight") + " " + nbtCompound.getByte("Flight"));
-                }
+        NbtCompound nbtCompound = itemStack.getNbt("Fireworks");
+        if (nbtCompound != null) {
+            if (nbtCompound.contains("Flight", 99)) {
+                list.add(I18n.translate("item.fireworks.flight") + " " + nbtCompound.getByte("Flight"));
+            }
 
-                NbtList nbtList = nbtCompound.getList("Explosions", 10);
-                if (nbtList != null && !nbtList.isEmpty()) {
-                    for (int i = 0; i < nbtList.size(); i++) {
-                        NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                        List<String> list2 = Lists.newArrayList();
-                        FireworksChargeItem.addExplosionInfo(nbtCompound2, list2);
-                        if (!list2.isEmpty()) {
-                            for (int j = 1; j < list2.size(); j++) {
-                                list2.set(j, "  " + list2.get(j));
-                            }
-
-                            list.addAll(list2);
+            NbtList nbtList = nbtCompound.getList("Explosions", 10);
+            if (!nbtList.isEmpty()) {
+                for (int i = 0; i < nbtList.size(); i++) {
+                    NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                    List<String> list2 = Lists.newArrayList();
+                    FireworksChargeItem.addExplosionInfo(nbtCompound2, list2);
+                    if (!list2.isEmpty()) {
+                        for (int j = 1; j < list2.size(); j++) {
+                            list2.set(j, "  " + list2.get(j));
                         }
+
+                        list.addAll(list2);
                     }
                 }
             }

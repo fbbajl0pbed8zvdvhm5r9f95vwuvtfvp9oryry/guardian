@@ -78,6 +78,7 @@ public class BuiltInLootTables {
     public static final Identifier STRAY = register("entities/stray");
     public static final Identifier HUSK = register("entities/husk");
     public static final Identifier VILLAGER = register("entities/zombie_villager");
+    public static final Identifier VILLAGER_ENTITIE = register("entities/villager");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");

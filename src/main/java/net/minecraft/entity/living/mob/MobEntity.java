@@ -774,17 +774,7 @@ public abstract class MobEntity extends LivingEntity {
             boolean bl2 = d > 1.0;
             if (!itemStack.isEmpty() && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
                 if (!bl2 && itemStack.isDamageable()) {
-                    int l = Math.max(itemStack.getMaxDamage() - 25, 1);
-                    int m = itemStack.getMaxDamage() - this.random.nextInt(this.random.nextInt(l) + 1);
-                    if (m > l) {
-                        m = l;
-                    }
-
-                    if (m < 1) {
-                        m = 1;
-                    }
-
-                    itemStack.setDamage(m);
+                    itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
                 }
 
                 this.dropItem(itemStack, 0.0F);

@@ -20,6 +20,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.StringUtils;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper", "dragon"};
@@ -73,7 +74,7 @@ public class SkullItem extends Item {
                     NbtCompound nbtCompound = itemStack.getNbt();
                     if (nbtCompound.contains("SkullOwner", 10)) {
                         gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
-                    } else if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
+                    } else if (nbtCompound.contains("SkullOwner", 8) && !StringUtils.isBlank(nbtCompound.getString("SkullOwner"))) {
                         gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
                     }
                 }
@@ -135,7 +136,7 @@ public class SkullItem extends Item {
     @Override
     public boolean validateNbt(NbtCompound nbtCompound) {
         super.validateNbt(nbtCompound);
-        if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
+        if (nbtCompound.contains("SkullOwner", 8) && !StringUtils.isBlank(nbtCompound.getString("SkullOwner"))) {
             GameProfile gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
             gameProfile = SkullBlockEntity.updateProfile(gameProfile);
             nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));

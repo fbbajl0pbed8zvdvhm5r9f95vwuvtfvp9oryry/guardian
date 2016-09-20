@@ -132,11 +132,7 @@ public class FireworksEntity extends Entity {
     public void doEvent(byte b) {
         if (b == 17 && this.world.isClient) {
             ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-            NbtCompound nbtCompound = null;
-            if (!itemStack.isEmpty() && itemStack.hasNbt()) {
-                nbtCompound = itemStack.getNbt().getCompound("Fireworks");
-            }
-
+            NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
             this.world.addFireworksParticle(this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ, nbtCompound);
         }
 

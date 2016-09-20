@@ -59,7 +59,7 @@ public class BannerItem extends BlockItem {
 
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BannerBlockEntity) {
-                ((BannerBlockEntity)blockEntity).set(itemStack);
+                ((BannerBlockEntity)blockEntity).set(itemStack, false);
             }
 
             itemStack.decrease(1);

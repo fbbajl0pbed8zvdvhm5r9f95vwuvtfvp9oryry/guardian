@@ -37,7 +37,7 @@ public class SnowLayerItem extends BlockItem {
 
             if (block == this.block) {
                 int i = blockState.get(SnowLayerBlock.LAYERS);
-                if (i <= 7) {
+                if (i < 8) {
                     BlockState blockState2 = blockState.set(SnowLayerBlock.LAYERS, i + 1);
                     Box box = blockState2.getCollisionShape(world, blockPos2);
                     if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos2)) && world.setBlockState(blockPos2, blockState2, 10)) {

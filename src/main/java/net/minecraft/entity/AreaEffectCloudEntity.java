@@ -84,18 +84,22 @@ public class AreaEffectCloudEntity extends Entity {
     public void setPotion(Potion potion) {
         this.potion = potion;
         if (!this.colored) {
-            if (potion == Potions.EMPTY && this.effects.isEmpty()) {
-                this.getSyncedData().set(POTION, 0);
-            } else {
-                this.getSyncedData().set(POTION, PotionUtils.getColor(PotionUtils.getPotionEffects(potion, this.effects)));
-            }
+            this.updatePotionData();
+        }
+    }
+
+    private void updatePotionData() {
+        if (this.potion == Potions.EMPTY && this.effects.isEmpty()) {
+            this.getSyncedData().set(POTION, 0);
+        } else {
+            this.getSyncedData().set(POTION, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, this.effects)));
         }
     }
 
     public void addEffect(StatusEffectInstance statusEffectInstance) {
         this.effects.add(statusEffectInstance);
         if (!this.colored) {
-            this.getSyncedData().set(POTION, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, this.effects)));
+            this.updatePotionData();
         }
     }
 

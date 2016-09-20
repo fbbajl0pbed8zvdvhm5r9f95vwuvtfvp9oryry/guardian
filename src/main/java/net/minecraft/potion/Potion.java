@@ -11,7 +11,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.DefaultedIdRegistry;
 
 public class Potion {
-    private static final Identifier EMPTY_ID = new Identifier("water");
+    private static final Identifier EMPTY_ID = new Identifier("empty");
     public static final DefaultedIdRegistry<Identifier, Potion> REGISTRY = new DefaultedIdRegistry<>(EMPTY_ID);
     private static int nextId;
     private final String name;

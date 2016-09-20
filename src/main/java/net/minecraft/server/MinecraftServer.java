@@ -108,37 +108,38 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     protected final Proxy proxy;
     private boolean onlineMode;
     public int progress;
-    private boolean spawnNpcs;
     private boolean spawnAnimals;
-    private boolean flightEnabled;
+    private boolean preventProxyConnections;
     private boolean pvpEnabled;
-    private int worldHeight;
+    private boolean spawnNpcs;
     private String motd;
-    public final long[] averageTickTimes = new long[100];
+    private boolean flightEnabled;
     private int playerIdleTimeout;
-    private KeyPair keyPair;
+    private int worldHeight;
     public long[][] worldTickTimes;
-    private String worldSaveName;
+    public final long[] averageTickTimes = new long[100];
     private String username;
+    private KeyPair keyPair;
     @Environment(EnvType.CLIENT)
     private String worldName;
     private boolean demo;
-    private boolean bonusChestEnabled;
+    private String worldSaveName;
     private String resourcePackUrl = "";
-    private String resourcePackHash = "";
+    private boolean bonusChestEnabled;
     private boolean loading;
-    private long lastWarnTime;
+    private String resourcePackHash = "";
     private String loadingStage;
-    private boolean profiling;
+    private long lastWarnTime;
     private boolean forceGameMode;
-    private final YggdrasilAuthenticationService authService;
+    private boolean profiling;
     private final MinecraftSessionService sessionService;
-    private final GameProfileRepository gameProfileRepository;
+    private final YggdrasilAuthenticationService authService;
     private final GameProfileCache gameProfileCache;
-    private long lastPlayerSampleUpdate;
+    private final GameProfileRepository gameProfileRepository;
     public final Queue<FutureTask<?>> pendingEvents = Queues.newArrayDeque();
-    private Thread thread;
+    private long lastPlayerSampleUpdate;
     private long nextTickTime = getTimeMillis();
+    private Thread thread;
     @Environment(EnvType.CLIENT)
     private boolean hasIcon;
 
@@ -415,7 +416,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("16w36a", 305));
+                this.status.setVersion(new ServerStatus.Version("16w38a", 306));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -772,7 +773,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "16w36a";
+        return "16w38a";
     }
 
     public int getPlayerCount() {
@@ -1051,6 +1052,15 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.onlineMode = bl;
     }
 
+    public boolean shouldPreventProxyConnections() {
+        return this.preventProxyConnections;
+    }
+
+    @Environment(EnvType.SERVER)
+    public void setPreventProxyConnections(boolean bl) {
+        this.preventProxyConnections = bl;
+    }
+
     public boolean shouldSpawnAnimals() {
         return this.spawnAnimals;
     }
@@ -1125,13 +1135,13 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract String publish(GameMode gameMode, boolean bl);
@@ -1144,14 +1154,14 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.snooper;
-    }
-
     @Override
     public BlockPos getCommandSourceBlockPos() {
         return BlockPos.ORIGIN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 
     @Override
@@ -1301,13 +1311,13 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.nextTickTime;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
-        return this.dfu;
-    }
-
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
+    }
+
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
     }
 
     public int getSpawnRadius(@Nullable ServerWorld serverWorld) {

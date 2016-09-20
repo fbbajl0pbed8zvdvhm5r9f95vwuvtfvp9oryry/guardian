@@ -65,8 +65,13 @@ public class PotionUtils {
     }
 
     @Environment(EnvType.CLIENT)
+    public static int getColor(ItemStack itemStack) {
+        return getPotion(itemStack) == Potions.EMPTY ? 16253176 : getColor(getPotionEffects(itemStack));
+    }
+
+    @Environment(EnvType.CLIENT)
     public static int getColor(Potion potion) {
-        return getColor(potion.getEffects());
+        return potion == Potions.EMPTY ? 16253176 : getColor(potion.getEffects());
     }
 
     public static int getColor(Collection<StatusEffectInstance> collection) {
@@ -106,15 +111,23 @@ public class PotionUtils {
     }
 
     public static Potion getPotion(@Nullable NbtCompound nbtCompound) {
-        return nbtCompound == null ? Potions.WATER : Potion.get(nbtCompound.getString("Potion"));
+        return nbtCompound == null ? Potions.EMPTY : Potion.get(nbtCompound.getString("Potion"));
     }
 
     public static ItemStack setPotion(ItemStack itemStack, Potion potion) {
         Identifier identifier = Potion.REGISTRY.getKey(potion);
-        if (identifier != null) {
-            NbtCompound nbtCompound = itemStack.hasNbt() ? itemStack.getNbt() : new NbtCompound();
-            nbtCompound.putString("Potion", identifier.toString());
-            itemStack.setNbt(nbtCompound);
+        if (potion == Potions.EMPTY) {
+            if (itemStack.hasNbt()) {
+                NbtCompound nbtCompound = itemStack.getNbt();
+                nbtCompound.remove("Potion");
+                if (nbtCompound.isEmpty()) {
+                    itemStack.setNbt(null);
+                }
+            }
+        } else {
+            NbtCompound nbtCompound2 = itemStack.hasNbt() ? itemStack.getNbt() : new NbtCompound();
+            nbtCompound2.putString("Potion", identifier.toString());
+            itemStack.setNbt(nbtCompound2);
         }
 
         return itemStack;

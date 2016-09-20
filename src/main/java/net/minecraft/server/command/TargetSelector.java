@@ -2,12 +2,14 @@ package net.minecraft.server.command;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import com.google.common.base.Splitter;
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,9 +40,9 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 
 public class TargetSelector {
-    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([\\w=,!:-]*)\\])?$");
-    private static final Pattern VALUE_PATTERN = Pattern.compile("\\G([-!]?[\\w-]*)(?:$|,)");
-    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?[\\w:-]*)(?:$|,)");
+    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([^ ]*)\\])?$");
+    private static final Splitter ARG_SPLITTER = Splitter.on(',');
+    private static final Splitter ARG_VALUE_SPLITTER = Splitter.on('=').limit(2);
     private static final Set<String> POS_ARGS = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
 
     @Nullable
@@ -545,36 +547,9 @@ public class TargetSelector {
             return map;
         }
 
-        int i = 0;
-        int j = -1;
-
-        for (Matcher matcher = VALUE_PATTERN.matcher(string); matcher.find(); j = matcher.end()) {
-            String string2 = null;
-            switch (i++) {
-                case 0:
-                    string2 = "x";
-                    break;
-                case 1:
-                    string2 = "y";
-                    break;
-                case 2:
-                    string2 = "z";
-                    break;
-                case 3:
-                    string2 = "r";
-            }
-
-            if (string2 != null && !matcher.group(1).isEmpty()) {
-                map.put(string2, matcher.group(1));
-            }
-        }
-
-        if (j < string.length()) {
-            Matcher matcher2 = ARG_PATTERN.matcher(j == -1 ? string : string.substring(j));
-
-            while (matcher2.find()) {
-                map.put(matcher2.group(1), matcher2.group(2));
-            }
+        for (String string2 : ARG_SPLITTER.split(string)) {
+            Iterator<String> iterator2 = ARG_VALUE_SPLITTER.split(string2).iterator();
+            map.put(iterator2.next(), iterator2.hasNext() ? iterator2.next() : "");
         }
 
         return map;

@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.particle;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -139,7 +140,9 @@ public class FireworksParticles {
         private NbtList explosions;
         boolean twinkleDelay;
 
-        public Starter(World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, NbtCompound nbtCompound) {
+        public Starter(
+            World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, @Nullable NbtCompound nbtCompound
+        ) {
             super(world, d, e, f, 0.0, 0.0, 0.0);
             this.velocityX = g;
             this.velocityY = h;

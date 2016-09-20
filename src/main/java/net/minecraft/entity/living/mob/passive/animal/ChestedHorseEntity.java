@@ -56,6 +56,11 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
     }
 
     @Override
+    public double getMountHeight() {
+        return super.getMountHeight() - 0.25;
+    }
+
+    @Override
     protected SoundEvent getAngrySound() {
         super.getAngrySound();
         return SoundEvents.ENTITY_DONKEY_ANGRY;

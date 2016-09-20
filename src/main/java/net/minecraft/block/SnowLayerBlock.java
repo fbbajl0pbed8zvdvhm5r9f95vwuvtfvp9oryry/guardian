@@ -55,7 +55,7 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public boolean isFullBlock(BlockState blockState) {
-        return blockState.get(LAYERS) == 7;
+        return blockState.get(LAYERS) == 8;
     }
 
     @Nullable
@@ -85,7 +85,7 @@ public class SnowLayerBlock extends Block {
             if (blockState.getMaterial() == Material.LEAVES) {
                 return true;
             } else {
-                return block == this && blockState.get(LAYERS) >= 7 ? true : blockState.isSolidRender() && blockState.getMaterial().blocksMovement();
+                return block == this && blockState.get(LAYERS) == 8 ? true : blockState.isSolidRender() && blockState.getMaterial().blocksMovement();
             }
         } else {
             return false;

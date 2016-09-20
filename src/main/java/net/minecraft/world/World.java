@@ -1859,24 +1859,41 @@ public abstract class World implements WorldView {
     protected void tickWeather() {
         if (!this.dimension.hasNoSky()) {
             if (!this.isClient) {
-                int i = this.data.getClearWeatherTime();
-                if (i > 0) {
-                    this.data.setClearWeatherTime(--i);
-                    this.data.setThunderTime(this.data.isThundering() ? 1 : 2);
-                    this.data.setRainTime(this.data.isRaining() ? 1 : 2);
-                }
-
-                int j = this.data.getThunderTime();
-                if (j <= 0) {
-                    if (this.data.isThundering()) {
-                        this.data.setThunderTime(this.random.nextInt(12000) + 3600);
-                    } else {
-                        this.data.setThunderTime(this.random.nextInt(168000) + 12000);
+                boolean bl = this.getGameRules().getBoolean("doWeatherCycle");
+                if (bl) {
+                    int i = this.data.getClearWeatherTime();
+                    if (i > 0) {
+                        this.data.setClearWeatherTime(--i);
+                        this.data.setThunderTime(this.data.isThundering() ? 1 : 2);
+                        this.data.setRainTime(this.data.isRaining() ? 1 : 2);
                     }
-                } else {
-                    this.data.setThunderTime(--j);
+
+                    int j = this.data.getThunderTime();
                     if (j <= 0) {
-                        this.data.setThundering(!this.data.isThundering());
+                        if (this.data.isThundering()) {
+                            this.data.setThunderTime(this.random.nextInt(12000) + 3600);
+                        } else {
+                            this.data.setThunderTime(this.random.nextInt(168000) + 12000);
+                        }
+                    } else {
+                        this.data.setThunderTime(--j);
+                        if (j <= 0) {
+                            this.data.setThundering(!this.data.isThundering());
+                        }
+                    }
+
+                    int k = this.data.getRainTime();
+                    if (k <= 0) {
+                        if (this.data.isRaining()) {
+                            this.data.setRainTime(this.random.nextInt(12000) + 12000);
+                        } else {
+                            this.data.setRainTime(this.random.nextInt(168000) + 12000);
+                        }
+                    } else {
+                        this.data.setRainTime(--k);
+                        if (k <= 0) {
+                            this.data.setRaining(!this.data.isRaining());
+                        }
                     }
                 }
 
@@ -1888,20 +1905,6 @@ public abstract class World implements WorldView {
                 }
 
                 this.thunder = MathHelper.clamp(this.thunder, 0.0F, 1.0F);
-                int k = this.data.getRainTime();
-                if (k <= 0) {
-                    if (this.data.isRaining()) {
-                        this.data.setRainTime(this.random.nextInt(12000) + 12000);
-                    } else {
-                        this.data.setRainTime(this.random.nextInt(168000) + 12000);
-                    }
-                } else {
-                    this.data.setRainTime(--k);
-                    if (k <= 0) {
-                        this.data.setRaining(!this.data.isRaining());
-                    }
-                }
-
                 this.prevRain = this.rain;
                 if (this.data.isRaining()) {
                     this.rain = (float)(this.rain + 0.01);

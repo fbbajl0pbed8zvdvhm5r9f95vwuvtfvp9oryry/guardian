@@ -7,6 +7,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -52,7 +54,9 @@ public class GlassBottleItem extends Item {
 
             if (world.getBlockState(blockPos).getMaterial() == Material.WATER) {
                 world.playSound(playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.ANIMALS, 1.0F, 1.0F);
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, new ItemStack(Items.POTION)));
+                return new InteractionResultHolder<>(
+                    InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER))
+                );
             }
         }
 

@@ -72,6 +72,7 @@ public abstract class BlockEntity {
         return nbtCompound;
     }
 
+    @Nullable
     public static BlockEntity fromNbt(World world, NbtCompound nbtCompound) {
         BlockEntity blockEntity = null;
         String string = nbtCompound.getString("id");

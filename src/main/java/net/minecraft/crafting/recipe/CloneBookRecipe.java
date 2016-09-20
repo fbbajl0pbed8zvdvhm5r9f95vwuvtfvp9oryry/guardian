@@ -32,7 +32,7 @@ public class CloneBookRecipe implements Recipe {
             }
         }
 
-        return !itemStack.isEmpty() && i > 0;
+        return !itemStack.isEmpty() && itemStack.hasNbt() && i > 0;
     }
 
     @Override
@@ -59,7 +59,7 @@ public class CloneBookRecipe implements Recipe {
             }
         }
 
-        if (!itemStack.isEmpty() && i >= 1 && WrittenBookItem.getGeneration(itemStack) < 2) {
+        if (!itemStack.isEmpty() && itemStack.hasNbt() && i >= 1 && WrittenBookItem.getGeneration(itemStack) < 2) {
             ItemStack itemStack3 = new ItemStack(Items.WRITTEN_BOOK, i);
             itemStack3.setNbt(itemStack.getNbt().copy());
             itemStack3.getNbt().putInt("generation", WrittenBookItem.getGeneration(itemStack) + 1);

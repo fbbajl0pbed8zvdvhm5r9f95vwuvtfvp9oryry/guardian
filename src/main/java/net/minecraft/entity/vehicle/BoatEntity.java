@@ -100,7 +100,7 @@ public class BoatEntity extends Entity {
     @Nullable
     @Override
     public Box getCollisionAgainstShape(Entity entity) {
-        return entity.getShape();
+        return entity.isPushable() ? entity.getShape() : null;
     }
 
     @Nullable

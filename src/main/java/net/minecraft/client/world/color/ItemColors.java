@@ -74,7 +74,7 @@ public class ItemColors {
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {
-                return i > 0 ? -1 : PotionUtils.getColor(PotionUtils.getPotionEffects(itemStack));
+                return i > 0 ? -1 : PotionUtils.getColor(itemStack);
             }
         }, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION);
         itemColors.register(new ItemColor() {
@@ -98,7 +98,7 @@ public class ItemColors {
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {
-                return i == 0 ? PotionUtils.getColor(PotionUtils.getPotionEffects(itemStack)) : -1;
+                return i == 0 ? PotionUtils.getColor(itemStack) : -1;
             }
         }, Items.TIPPED_ARROW);
         return itemColors;
