@@ -15,9 +15,13 @@ public class EmitterParticle extends Particle {
     private final ParticleType type;
 
     public EmitterParticle(World world, Entity entity, ParticleType particleType) {
+        this(world, entity, particleType, 3);
+    }
+
+    public EmitterParticle(World world, Entity entity, ParticleType particleType, int i) {
         super(world, entity.x, entity.getShape().minY + entity.height / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
         this.target = entity;
-        this.lifetime = 3;
+        this.lifetime = i;
         this.type = particleType;
         this.tick();
     }

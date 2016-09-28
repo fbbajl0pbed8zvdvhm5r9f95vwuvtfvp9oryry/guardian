@@ -34,7 +34,7 @@ public class DragonEggBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         world.scheduleTick(blockPos, this, this.getTickRate(world));
     }
 

@@ -24,6 +24,7 @@ import net.minecraft.client.ParticleManager;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -52,6 +53,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -128,6 +130,10 @@ public class GameRenderer implements ResourceReloadListener {
     private double zoom = 1.0;
     private double zoomX;
     private double zoomY;
+    private ItemStack f_05130525;
+    private int f_42941257;
+    private float f_99409787;
+    private float f_94132695;
     private PostChain shaderEffect;
     private static final Identifier[] SHADERS = new Identifier[]{
         new Identifier("shaders/post/notch.json"),
@@ -288,6 +294,13 @@ public class GameRenderer implements ResourceReloadListener {
             }
         } else if (this.skyDarkness > 0.0F) {
             this.skyDarkness -= 0.0125F;
+        }
+
+        if (this.f_42941257 > 0) {
+            this.f_42941257--;
+            if (this.f_42941257 == 0) {
+                this.f_05130525 = null;
+            }
         }
     }
 
@@ -896,6 +909,8 @@ public class GameRenderer implements ResourceReloadListener {
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
                     GlStateManager.alphaFunc(516, 0.1F);
+                    this.setupGuiState();
+                    this.renderHandsInInventory(n, o, f);
                     this.minecraft.gui.render(f);
                 }
 
@@ -1699,6 +1714,44 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.disableBlend();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
+    }
+
+    public void m_33193085(ItemStack itemStack) {
+        this.f_05130525 = itemStack;
+        this.f_42941257 = 40;
+        this.f_99409787 = this.random.nextFloat() * 2.0F - 1.0F;
+        this.f_94132695 = this.random.nextFloat() * 2.0F - 1.0F;
+    }
+
+    private void renderHandsInInventory(int i, int j, float f) {
+        if (this.f_05130525 != null && this.f_42941257 > 0) {
+            int k = 40 - this.f_42941257;
+            float g = (k + f) / 40.0F;
+            float h = g * g;
+            float l = g * h;
+            float m = 10.25F * l * h + -24.95F * h * h + 25.5F * l + -13.8F * h + 4.0F * g;
+            float n = m * (float) Math.PI;
+            float o = this.f_99409787 * (i / 4);
+            float p = this.f_94132695 * (j / 4);
+            GlStateManager.enableAlphaTest();
+            GlStateManager.pushMatrix();
+            GlStateManager.pushLightingAttributes();
+            GlStateManager.enableDepthTest();
+            GlStateManager.disableCull();
+            Lighting.turnOn();
+            GlStateManager.translatef(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0F);
+            float q = 50.0F + 175.0F * MathHelper.sin(n);
+            GlStateManager.scalef(q, -q, q);
+            GlStateManager.rotatef(720.0F * MathHelper.abs(MathHelper.sin(n)), 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(6.0F * MathHelper.cos(g * 8.0F), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(6.0F * MathHelper.cos(g * 8.0F), 0.0F, 0.0F, 1.0F);
+            this.minecraft.getItemRenderer().renderItemInHand(new ItemStack(Items.TOTEM_OF_UNDYING, 1, 0), ModelTransformations.Type.FIXED);
+            GlStateManager.popAttributes();
+            GlStateManager.popMatrix();
+            Lighting.turnOff();
+            GlStateManager.enableCull();
+            GlStateManager.disableDepthTest();
+        }
     }
 }
 

@@ -12,10 +12,6 @@ public class AreaEffectCloudRenderer extends EntityRenderer<AreaEffectCloudEntit
         super(entityRenderDispatcher);
     }
 
-    public void render(AreaEffectCloudEntity areaEffectCloudEntity, double d, double e, double f, float g, float h) {
-        super.render(areaEffectCloudEntity, d, e, f, g, h);
-    }
-
     @Nullable
     protected Identifier getTextureLocation(AreaEffectCloudEntity areaEffectCloudEntity) {
         return null;

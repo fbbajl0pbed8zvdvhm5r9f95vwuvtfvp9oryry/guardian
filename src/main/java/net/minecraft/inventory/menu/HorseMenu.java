@@ -3,9 +3,7 @@ package net.minecraft.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseArmorTier;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -25,25 +23,38 @@ public class HorseMenu extends InventoryMenu {
         this.addSlot(new InventorySlot(inventory2, 0, 8, 18) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
-                return itemStack.getItem() == Items.SADDLE && !this.hasItem();
-            }
-        });
-        this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
-            @Override
-            public boolean isItemAllowed(ItemStack itemStack) {
-                return horseBaseEntity instanceof HorseEntity && HorseArmorTier.isArmor(itemStack.getItem());
+                return itemStack.getItem() == Items.SADDLE && !this.hasItem() && horseBaseEntity.shouldAmbientStand();
             }
 
             @Environment(EnvType.CLIENT)
             @Override
             public boolean isActive() {
-                return horseBaseEntity instanceof HorseEntity;
+                return horseBaseEntity.shouldAmbientStand();
+            }
+        });
+        this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
+            @Override
+            public boolean isItemAllowed(ItemStack itemStack) {
+                return horseBaseEntity.isHorseArmor(itemStack);
+            }
+
+            @Environment(EnvType.CLIENT)
+            @Override
+            public boolean isActive() {
+                return horseBaseEntity.hasArmorSlot();
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
             }
         });
         if (horseBaseEntity instanceof ChestedHorseEntity && ((ChestedHorseEntity)horseBaseEntity).hasChest()) {
             for (int k = 0; k < 3; k++) {
-                for (int l = 0; l < 5; l++) {
-                    this.addSlot(new InventorySlot(inventory2, 2 + l + k * 5, 80 + l * 18, 18 + k * 18));
+                for (int l = 0; l < ((ChestedHorseEntity)horseBaseEntity).getInventoryColumns(); l++) {
+                    this.addSlot(
+                        new InventorySlot(inventory2, 2 + l + k * ((ChestedHorseEntity)horseBaseEntity).getInventoryColumns(), 80 + l * 18, 18 + k * 18)
+                    );
                 }
             }
         }

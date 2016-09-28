@@ -86,6 +86,7 @@ public class StructureRegistry {
         registerStart(TempleStructure.Start.class, "Temple");
         registerStart(OceanMonumentStructure.Start.class, "Monument");
         registerStart(EndCityStructure.Start.class, "EndCity");
+        registerStart(MansionStructure.Start.class, "Mansion");
         MineshaftPieces.register();
         VillagePieces.register();
         FortressPieces.register();
@@ -93,6 +94,7 @@ public class StructureRegistry {
         TemplePieces.register();
         OceanMonumentPieces.register();
         EndCityPieces.register();
+        MansionPieces.register();
     }
 }
 

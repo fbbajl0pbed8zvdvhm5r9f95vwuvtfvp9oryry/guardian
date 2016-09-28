@@ -90,11 +90,6 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public boolean isInWater() {
-        return super.isInWater();
-    }
-
-    @Override
     public void mobTick() {
         super.mobTick();
         this.lastBodyPitch = this.bodyPitch;

@@ -78,6 +78,12 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
+    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
+        this.world = world;
+        return findNearestPosition(world, this, blockPos, this.distance, 8, 14357617, false, 100, bl);
+    }
+
+    @Override
     protected StructureStart createStructure(int i, int j) {
         return new TempleStructure.Start(this.world, this.random, i, j);
     }

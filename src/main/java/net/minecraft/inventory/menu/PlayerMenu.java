@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -36,24 +37,34 @@ public class PlayerMenu extends InventoryMenu {
 
         for (int k = 0; k < 4; k++) {
             final EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS[k];
-            this.addSlot(new InventorySlot(playerInventory, 36 + (3 - k), 8, 8 + k * 18) {
-                @Override
-                public int getMaxStackSize() {
-                    return 1;
-                }
+            this.addSlot(
+                new InventorySlot(playerInventory, 36 + (3 - k), 8, 8 + k * 18) {
+                    @Override
+                    public int getMaxStackSize() {
+                        return 1;
+                    }
 
-                @Override
-                public boolean isItemAllowed(ItemStack itemStack) {
-                    return equipmentSlot == MobEntity.getEquipmentSlot(itemStack);
-                }
+                    @Override
+                    public boolean isItemAllowed(ItemStack itemStack) {
+                        return equipmentSlot == MobEntity.getEquipmentSlot(itemStack);
+                    }
 
-                @Nullable
-                @Environment(EnvType.CLIENT)
-                @Override
-                public String getTexture() {
-                    return ArmorItem.EMPTY_SLOTS[equipmentSlot.getId()];
+                    @Override
+                    public boolean canPickUp(PlayerEntity playerEntity) {
+                        ItemStack itemStack = this.getItem();
+                        return !itemStack.isEmpty() && !playerEntity.isCreative() && EnchantmentHelper.getBindingCurseLevel(itemStack)
+                            ? false
+                            : super.canPickUp(playerEntity);
+                    }
+
+                    @Nullable
+                    @Environment(EnvType.CLIENT)
+                    @Override
+                    public String getTexture() {
+                        return ArmorItem.EMPTY_SLOTS[equipmentSlot.getId()];
+                    }
                 }
-            });
+            );
         }
 
         for (int l = 0; l < 3; l++) {

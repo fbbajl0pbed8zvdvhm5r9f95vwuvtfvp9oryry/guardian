@@ -8,6 +8,7 @@ import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.entity.living.mob.monster.WitherSkeletonEntity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
@@ -47,6 +48,32 @@ public class FortressStructure extends StructureFeature {
     @Override
     protected StructureStart createStructure(int i, int j) {
         return new FortressStructure.Start(this.world, this.random, i, j);
+    }
+
+    @Override
+    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
+        int i = 1000;
+        int j = blockPos.getX() >> 4;
+        int k = blockPos.getZ() >> 4;
+
+        for (int l = 0; l <= 1000; l++) {
+            for (int m = -l; m <= l; m++) {
+                boolean bl2 = m == -l || m == l;
+
+                for (int n = -l; n <= l; n++) {
+                    boolean bl3 = n == -l || n == l;
+                    if (bl2 || bl3) {
+                        int o = j + m;
+                        int p = k + n;
+                        if (this.isFeatureChunk(o, p) && (!bl || !world.doesChunkExist(o, p))) {
+                            return new BlockPos((o << 4) + 8, 64, (p << 4) + 8);
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     public static class Start extends StructureStart {

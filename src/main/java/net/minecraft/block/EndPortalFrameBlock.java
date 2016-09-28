@@ -17,6 +17,7 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -53,10 +54,9 @@ public class EndPortalFrameBlock extends Block {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+        return Items.AIR;
     }
 
     @Override

@@ -6,7 +6,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.entity.MooshroomRenderer;
-import net.minecraft.client.render.model.entity.QuadrupedModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
@@ -41,7 +40,7 @@ public class MushroomLayer implements EntityRenderLayer<MooshroomEntity> {
             GlStateManager.popMatrix();
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            ((QuadrupedModel)this.parent.getModel()).head.transform(0.0625F);
+            this.parent.getModel().head.transform(0.0625F);
             GlStateManager.scalef(1.0F, -1.0F, 1.0F);
             GlStateManager.translatef(0.0F, 0.7F, -0.2F);
             GlStateManager.rotatef(12.0F, 0.0F, 1.0F, 0.0F);

@@ -91,7 +91,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
             this.checkExtended(world, blockPos, blockState);
         }

@@ -15,10 +15,12 @@ import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -62,6 +64,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(SkullBlockEntity.class, new SkullRenderer());
         this.renderers.put(BannerBlockEntity.class, new BannerRenderer());
         this.renderers.put(StructureBlockEntity.class, new StructureBlockRenderer());
+        this.renderers.put(ShulkerBoxBlockEntity.class, new ShulkerBoxRenderer(new ShulkerModel()));
 
         for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
             blockEntityRenderer.init(this);

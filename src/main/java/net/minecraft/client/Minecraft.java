@@ -505,7 +505,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 16w38a");
+        Display.setTitle("Minecraft 16w39a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1824,7 +1824,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(306, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(307, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2198,6 +2198,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         String string = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? "little" : "big";
         snooper.putDynamic("endianness", string);
         snooper.putDynamic("subtitles", this.options.showSubtitles);
+        snooper.putDynamic("touch", this.options.touchscreen ? "touch" : "mouse");
         snooper.putDynamic("resource_packs", this.resourcePacks.getApplied().size());
         int i = 0;
 

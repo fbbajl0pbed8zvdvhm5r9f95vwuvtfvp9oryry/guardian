@@ -44,16 +44,6 @@ public class VillagerFarmGoal extends GoToBlockGoal {
     }
 
     @Override
-    public void start() {
-        super.start();
-    }
-
-    @Override
-    public void stop() {
-        super.stop();
-    }
-
-    @Override
     public void tick() {
         super.tick();
         this.villager

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -51,12 +50,17 @@ public class EnderChestBlock extends BlockWithBlockEntity {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return true;
+    }
+
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.ENTITYBLOCK_ANIMATED;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.OBSIDIAN);

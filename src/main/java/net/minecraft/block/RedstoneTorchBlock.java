@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -126,7 +125,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!this.tryBreak(world, blockPos, blockState)) {
             if (this.lit == this.hasNeighborSignal(world, blockPos, blockState)) {
                 world.scheduleTick(blockPos, this, this.getTickRate(world));
@@ -139,7 +138,6 @@ public class RedstoneTorchBlock extends TorchBlock {
         return direction == Direction.DOWN ? blockState.getSignal(worldView, blockPos, direction) : 0;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.REDSTONE_TORCH);

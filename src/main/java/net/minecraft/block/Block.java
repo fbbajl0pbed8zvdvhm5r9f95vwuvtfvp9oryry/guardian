@@ -27,6 +27,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
@@ -90,6 +91,7 @@ public class Block {
         return byId(j).getStateFromMetadata(k);
     }
 
+    @Nullable
     public static Block byItem(Item item) {
         return item instanceof BlockItem ? ((BlockItem)item).getBlock() : null;
     }
@@ -160,10 +162,10 @@ public class Block {
     }
 
     public int getMetadataFromState(BlockState blockState) {
-        if (blockState != null && !blockState.properties().isEmpty()) {
-            throw new IllegalArgumentException("Don't know how to convert " + blockState + " back into data...");
-        } else {
+        if (blockState.properties().isEmpty()) {
             return 0;
+        } else {
+            throw new IllegalArgumentException("Don't know how to convert " + blockState + " back into data...");
         }
     }
 
@@ -237,6 +239,12 @@ public class Block {
 
     public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return !this.material.blocksMovement();
+    }
+
+    @Deprecated
+    @Environment(EnvType.CLIENT)
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return false;
     }
 
     @Deprecated
@@ -395,7 +403,7 @@ public class Block {
     }
 
     @Deprecated
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
     }
 
     public int getTickRate(World world) {
@@ -412,7 +420,6 @@ public class Block {
         return 1;
     }
 
-    @Nullable
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(this);
     }
@@ -440,7 +447,7 @@ public class Block {
             for (int k = 0; k < j; k++) {
                 if (!(world.random.nextFloat() > f)) {
                     Item item = this.getDropItem(blockState, world.random, i);
-                    if (item != null) {
+                    if (item != Items.AIR) {
                         dropItem(world, blockPos, new ItemStack(item, 1, this.getDropItemMetadata(blockState)));
                     }
                 }
@@ -574,10 +581,6 @@ public class Block {
 
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
         Item item = Item.byBlock(this);
-        if (item == null) {
-            return ItemStack.EMPTY;
-        }
-
         int i = 0;
         if (item.hasCustomData()) {
             i = this.getMetadataFromState(blockState);
@@ -1315,6 +1318,8 @@ public class Block {
         );
         register(216, "bone_block", new BoneBlock().setKey("boneBlock"));
         register(217, "structure_void", new StructureVoidBlock().setKey("structureVoid"));
+        register(218, "observer", new ObserverBlock().setStrength(3.0F).setKey("observer"));
+        register(219, "shulker_box", new ShulkerBoxBlock().setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBox"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock"));
         REGISTRY.validate();
 
@@ -1351,6 +1356,10 @@ public class Block {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
     }
 
     private static void register(int i, Identifier identifier, Block block) {

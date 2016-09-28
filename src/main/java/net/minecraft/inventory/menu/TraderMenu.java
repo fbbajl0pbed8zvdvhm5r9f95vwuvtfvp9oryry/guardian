@@ -1,7 +1,5 @@
 package net.minecraft.inventory.menu;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -41,16 +39,6 @@ public class TraderMenu extends InventoryMenu {
     }
 
     @Override
-    public void addListener(InventoryMenuListener inventoryMenuListener) {
-        super.addListener(inventoryMenuListener);
-    }
-
-    @Override
-    public void updateListeners() {
-        super.updateListeners();
-    }
-
-    @Override
     public void onContentsChanged(Inventory inventory) {
         this.inventory.updateOffer();
         super.onContentsChanged(inventory);
@@ -58,11 +46,6 @@ public class TraderMenu extends InventoryMenu {
 
     public void setRecipeIndex(int i) {
         this.inventory.setOffer(i);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setData(int i, int j) {
     }
 
     @Override

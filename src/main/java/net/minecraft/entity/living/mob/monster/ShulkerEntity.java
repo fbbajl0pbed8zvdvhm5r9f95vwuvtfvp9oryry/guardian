@@ -32,6 +32,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
@@ -53,6 +54,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     protected static final DataAttribute<Direction> ATTACH_FACE = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.DIRECTION);
     protected static final DataAttribute<Optional<BlockPos>> POSITION = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.OPTIONAL_BLOCK_POS);
     protected static final DataAttribute<Byte> PEEK_DELAY = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.BYTE);
+    protected static final DataAttribute<Byte> SHELL_COLOR = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.BYTE);
+    public static final DyeColor DEFAULT_SHELL_COLOR = DyeColor.PURPLE;
     private float prevOpenProgress;
     private float openProgress;
     private BlockPos prevAttachedBlock;
@@ -129,6 +132,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.syncedData.register(ATTACH_FACE, Direction.DOWN);
         this.syncedData.register(POSITION, Optional.absent());
         this.syncedData.register(PEEK_DELAY, (byte)0);
+        this.syncedData.register(SHELL_COLOR, (byte)DEFAULT_SHELL_COLOR.getId());
     }
 
     @Override
@@ -151,6 +155,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         super.readCustomNbt(nbtCompound);
         this.syncedData.set(ATTACH_FACE, Direction.byId(nbtCompound.getByte("AttachFace")));
         this.syncedData.set(PEEK_DELAY, nbtCompound.getByte("Peek"));
+        this.syncedData.set(SHELL_COLOR, nbtCompound.getByte("Color"));
         if (nbtCompound.contains("APX")) {
             int i = nbtCompound.getInt("APX");
             int j = nbtCompound.getInt("APY");
@@ -166,6 +171,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putByte("AttachFace", (byte)this.syncedData.get(ATTACH_FACE).getId());
         nbtCompound.putByte("Peek", this.syncedData.get(PEEK_DELAY));
+        nbtCompound.putByte("Color", this.syncedData.get(SHELL_COLOR));
         BlockPos blockPos = this.getShulkerPos();
         if (blockPos != null) {
             nbtCompound.putInt("APX", blockPos.getX());
@@ -512,6 +518,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Environment(EnvType.CLIENT)
     public boolean isAttachedToBlock() {
         return this.prevAttachedBlock != null && this.getShulkerPos() != null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public DyeColor getColor() {
+        return DyeColor.byId(this.syncedData.get(SHELL_COLOR));
     }
 
     class PeekGoal extends Goal {

@@ -377,8 +377,8 @@ public class NetherChunkGenerator implements ChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
-        return null;
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
+        return "Fortress".equals(string) && this.fortress != null ? this.fortress.findNearestPosition(world, blockPos, bl) : null;
     }
 
     @Override

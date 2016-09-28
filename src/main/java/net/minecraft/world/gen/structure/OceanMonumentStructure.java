@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -78,6 +79,12 @@ public class OceanMonumentStructure extends StructureFeature {
         }
 
         return false;
+    }
+
+    @Override
+    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
+        this.world = world;
+        return findNearestPosition(world, this, blockPos, this.spacing, this.separation, 10387313, true, 100, bl);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.chunk;
 
-import com.google.common.collect.Lists;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -31,7 +31,7 @@ public class FlatChunkGenerator implements ChunkGenerator {
     private final Random random;
     private final BlockState[] blocks = new BlockState[256];
     private final FlatWorldGeneratorSettings settings;
-    private final List<StructureFeature> structures = Lists.newArrayList();
+    private final Map<String, StructureFeature> structures = new HashMap<>();
     private final boolean hasDecoration;
     private final boolean hasDungeons;
     private LakeFeature waterLake;
@@ -49,23 +49,23 @@ public class FlatChunkGenerator implements ChunkGenerator {
                     map2.put("size", "1");
                 }
 
-                this.structures.add(new VillageStructure(map2));
+                this.structures.put("Village", new VillageStructure(map2));
             }
 
             if (map.containsKey("biome_1")) {
-                this.structures.add(new TempleStructure(map.get("biome_1")));
+                this.structures.put("Temple", new TempleStructure(map.get("biome_1")));
             }
 
             if (map.containsKey("mineshaft")) {
-                this.structures.add(new MineshaftStructure(map.get("mineshaft")));
+                this.structures.put("Mineshaft", new MineshaftStructure(map.get("mineshaft")));
             }
 
             if (map.containsKey("stronghold")) {
-                this.structures.add(new StrongholdStructure(map.get("stronghold")));
+                this.structures.put("Stronghold", new StrongholdStructure(map.get("stronghold")));
             }
 
             if (map.containsKey("oceanmonument")) {
-                this.structures.add(new OceanMonumentStructure(map.get("oceanmonument")));
+                this.structures.put("Monument", new OceanMonumentStructure(map.get("oceanmonument")));
             }
         }
 
@@ -118,7 +118,7 @@ public class FlatChunkGenerator implements ChunkGenerator {
             }
         }
 
-        for (Generator generator : this.structures) {
+        for (Generator generator : this.structures.values()) {
             generator.place(this.world, i, j, blockStateStorage);
         }
 
@@ -147,7 +147,7 @@ public class FlatChunkGenerator implements ChunkGenerator {
         this.random.setSeed(i * m + j * n ^ this.world.getSeed());
         ChunkPos chunkPos = new ChunkPos(i, j);
 
-        for (StructureFeature structureFeature : this.structures) {
+        for (StructureFeature structureFeature : this.structures.values()) {
             boolean bl2 = structureFeature.place(this.world, this.random, chunkPos);
             if (structureFeature instanceof VillageStructure) {
                 bl |= bl2;
@@ -190,21 +190,14 @@ public class FlatChunkGenerator implements ChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
-        if ("Stronghold".equals(string)) {
-            for (StructureFeature structureFeature : this.structures) {
-                if (structureFeature instanceof StrongholdStructure) {
-                    return structureFeature.findNearestPosition(world, blockPos);
-                }
-            }
-        }
-
-        return null;
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
+        StructureFeature structureFeature = this.structures.get(string);
+        return structureFeature != null ? structureFeature.findNearestPosition(world, blockPos, bl) : null;
     }
 
     @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
-        for (StructureFeature structureFeature : this.structures) {
+        for (StructureFeature structureFeature : this.structures.values()) {
             structureFeature.place(this.world, i, j, null);
         }
     }

@@ -13,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class OceanMonumentPieces {
     public static void register() {
@@ -1333,7 +1334,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
         }
 
         protected void fillWater(World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n, boolean bl) {

@@ -13,6 +13,7 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -121,10 +122,9 @@ public abstract class LiquidBlock extends Block {
         return RenderType.LIQUID;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+        return Items.AIR;
     }
 
     @Override
@@ -185,7 +185,7 @@ public abstract class LiquidBlock extends Block {
         if (this.material == Material.WATER) {
             return 5;
         } else if (this.material == Material.LAVA) {
-            return world.dimension.hasNoSky() ? 10 : 30;
+            return world.dimension.hasCeiling() ? 10 : 30;
         } else {
             return 0;
         }
@@ -282,7 +282,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         this.checkSpreadCollisions(world, blockPos, blockState);
     }
 

@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class StructurePiece {
     protected StructureBox bounds;
@@ -56,10 +57,10 @@ public abstract class StructurePiece {
         int i = nbtCompound.getInt("O");
         this.setFacing(i == -1 ? null : Direction.byIdHorizontal(i));
         this.generationDepth = nbtCompound.getInt("GD");
-        this.readNbt(nbtCompound);
+        this.readNbt(nbtCompound, world.getStorage().getStructureManager());
     }
 
-    protected abstract void readNbt(NbtCompound nbtCompound);
+    protected abstract void readNbt(NbtCompound nbtCompound, StructureManager structureManager);
 
     public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
     }
@@ -82,10 +83,6 @@ public abstract class StructurePiece {
         }
 
         return null;
-    }
-
-    public BlockPos getCenterPos() {
-        return new BlockPos(this.bounds.getCenter());
     }
 
     protected boolean bordersOnLiquids(World world, StructureBox structureBox) {
@@ -341,9 +338,18 @@ public abstract class StructurePiece {
 
     protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
+        return this.placeChestWithLoot(world, structureBox, random, blockPos, identifier, null);
+    }
+
+    protected boolean placeChestWithLoot(
+        World world, StructureBox structureBox, Random random, BlockPos blockPos, Identifier identifier, @Nullable BlockState blockState
+    ) {
         if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.CHEST) {
-            BlockState blockState = Blocks.CHEST.defaultState();
-            world.setBlockState(blockPos, Blocks.CHEST.updateFacing(world, blockPos, blockState), 2);
+            if (blockState == null) {
+                blockState = Blocks.CHEST.updateFacing(world, blockPos, Blocks.CHEST.defaultState());
+            }
+
+            world.setBlockState(blockPos, blockState, 2);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
                 ((ChestBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());

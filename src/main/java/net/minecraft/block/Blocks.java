@@ -226,6 +226,8 @@ public class Blocks {
     public static final Block RED_NETHER_BRICK;
     public static final Block BONE_BLOCK;
     public static final Block STRUCTURE_VOID;
+    public static final Block OBSERVER;
+    public static final Block SHULKER_BOX;
     public static final Block STRUCTURE_BLOCK;
 
     @Nullable
@@ -462,6 +464,8 @@ public class Blocks {
         RED_NETHER_BRICK = getOrThrow("red_nether_brick");
         BONE_BLOCK = getOrThrow("bone_block");
         STRUCTURE_VOID = getOrThrow("structure_void");
+        OBSERVER = getOrThrow("observer");
+        SHULKER_BOX = getOrThrow("shulker_box");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

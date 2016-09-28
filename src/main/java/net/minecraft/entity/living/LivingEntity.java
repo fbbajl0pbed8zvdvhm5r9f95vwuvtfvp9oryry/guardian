@@ -377,6 +377,7 @@ public abstract class LivingEntity extends Entity {
         return this.random;
     }
 
+    @Nullable
     public LivingEntity getAttacker() {
         return this.attacker;
     }
@@ -785,12 +786,14 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (this.getHealth() <= 0.0F) {
-            SoundEvent soundEvent = this.getDeathSound();
-            if (bl2 && soundEvent != null) {
-                this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
-            }
+            if (!this.applyUndyingEffect(damageSource)) {
+                SoundEvent soundEvent = this.getDeathSound();
+                if (bl2 && soundEvent != null) {
+                    this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
+                }
 
-            this.die(damageSource);
+                this.die(damageSource);
+            }
         } else if (bl2) {
             this.playHurtSound(damageSource);
         }
@@ -801,6 +804,33 @@ public abstract class LivingEntity extends Entity {
         }
 
         return !bl || f > 0.0F;
+    }
+
+    private boolean applyUndyingEffect(DamageSource damageSource) {
+        if (damageSource.isOutOfWorld()) {
+            return false;
+        }
+
+        boolean bl = false;
+        ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
+        ItemStack itemStack2 = this.getItemInHand(InteractionHand.OFF_HAND);
+        if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
+            this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            bl = true;
+        } else if (itemStack2.getItem() == Items.TOTEM_OF_UNDYING) {
+            this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            bl = true;
+        }
+
+        if (bl) {
+            this.setHealth(1.0F);
+            this.clearStatusEffects();
+            this.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));
+            this.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
+            this.world.doEntityEvent(this, (byte)35);
+        }
+
+        return bl;
     }
 
     @Nullable

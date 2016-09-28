@@ -15,6 +15,7 @@ public class Enchantments {
     public static final Enchantment THORNS = getOrThrow("thorns");
     public static final Enchantment DEPTH_STRIDER = getOrThrow("depth_strider");
     public static final Enchantment FROST_WALKER = getOrThrow("frost_walker");
+    public static final Enchantment BINDING_CURSE = getOrThrow("binding_curse");
     public static final Enchantment SHARPNESS = getOrThrow("sharpness");
     public static final Enchantment SMITE = getOrThrow("smite");
     public static final Enchantment BANE_OF_ARTHROPODS = getOrThrow("bane_of_arthropods");
@@ -32,6 +33,7 @@ public class Enchantments {
     public static final Enchantment LUCK_OF_THE_SEA = getOrThrow("luck_of_the_sea");
     public static final Enchantment LURE = getOrThrow("lure");
     public static final Enchantment MENDING = getOrThrow("mending");
+    public static final Enchantment VANISHING_CURSE = getOrThrow("vanishing_curse");
 
     @Nullable
     private static Enchantment getOrThrow(String string) {

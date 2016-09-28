@@ -8,6 +8,8 @@ import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.enchantment.EnchantmentEntry;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.util.DefaultedList;
 
 public abstract class CreativeModeTab {
@@ -15,70 +17,64 @@ public abstract class CreativeModeTab {
     public static final CreativeModeTab BUILDING_BLOCKS = new CreativeModeTab(0, "buildingBlocks") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Item.byBlock(Blocks.BRICKS);
+        public ItemStack getIconItem() {
+            return new ItemStack(Item.byBlock(Blocks.BRICKS));
         }
     };
     public static final CreativeModeTab DECORATIONS = new CreativeModeTab(1, "decorations") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Item.byBlock(Blocks.DOUBLE_PLANT);
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public int getIconMetadata() {
-            return DoublePlantBlock.Variant.PAEONIA.getId();
+        public ItemStack getIconItem() {
+            return new ItemStack(Item.byBlock(Blocks.DOUBLE_PLANT), 1, DoublePlantBlock.Variant.PAEONIA.getId());
         }
     };
     public static final CreativeModeTab REDSTONE = new CreativeModeTab(2, "redstone") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.REDSTONE;
+        public ItemStack getIconItem() {
+            return new ItemStack(Items.REDSTONE);
         }
     };
     public static final CreativeModeTab TRANSPORTATION = new CreativeModeTab(3, "transportation") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Item.byBlock(Blocks.POWERED_RAIL);
+        public ItemStack getIconItem() {
+            return new ItemStack(Item.byBlock(Blocks.POWERED_RAIL));
         }
     };
     public static final CreativeModeTab MISC = (new CreativeModeTab(4, "misc") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.LAVA_BUCKET;
+        public ItemStack getIconItem() {
+            return new ItemStack(Items.LAVA_BUCKET);
         }
     }).setEnchantmentCategories(EnchantmentCategory.ALL);
     public static final CreativeModeTab SEARCH = (new CreativeModeTab(5, "search") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.COMPASS;
+        public ItemStack getIconItem() {
+            return new ItemStack(Items.COMPASS);
         }
     }).setTexture("item_search.png");
     public static final CreativeModeTab FOOD = new CreativeModeTab(6, "food") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.APPLE;
+        public ItemStack getIconItem() {
+            return new ItemStack(Items.APPLE);
         }
     };
     public static final CreativeModeTab TOOLS = (new CreativeModeTab(7, "tools") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.IRON_AXE;
+        public ItemStack getIconItem() {
+            return new ItemStack(Items.IRON_AXE);
         }
     }).setEnchantmentCategories(EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
     public static final CreativeModeTab COMBAT = (new CreativeModeTab(8, "combat") {
             @Environment(EnvType.CLIENT)
             @Override
-            public Item getIconItem() {
-                return Items.GOLDEN_SWORD;
+            public ItemStack getIconItem() {
+                return new ItemStack(Items.GOLDEN_SWORD);
             }
         })
         .setEnchantmentCategories(
@@ -93,22 +89,22 @@ public abstract class CreativeModeTab {
     public static final CreativeModeTab BREWING = new CreativeModeTab(9, "brewing") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.POTION;
+        public ItemStack getIconItem() {
+            return PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
         }
     };
     public static final CreativeModeTab MATERIALS = new CreativeModeTab(10, "materials") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Items.STICK;
+        public ItemStack getIconItem() {
+            return new ItemStack(Items.STICK);
         }
     };
     public static final CreativeModeTab INVENTORY = (new CreativeModeTab(11, "inventory") {
         @Environment(EnvType.CLIENT)
         @Override
-        public Item getIconItem() {
-            return Item.byBlock(Blocks.CHEST);
+        public ItemStack getIconItem() {
+            return new ItemStack(Item.byBlock(Blocks.CHEST));
         }
     }).setTexture("inventory.png").hideScrollbar().hideTooltips();
     private final int id;
@@ -144,19 +140,14 @@ public abstract class CreativeModeTab {
     @Environment(EnvType.CLIENT)
     public ItemStack getIcon() {
         if (this.item.isEmpty()) {
-            this.item = new ItemStack(this.getIconItem(), 1, this.getIconMetadata());
+            this.item = this.getIconItem();
         }
 
         return this.item;
     }
 
     @Environment(EnvType.CLIENT)
-    public abstract Item getIconItem();
-
-    @Environment(EnvType.CLIENT)
-    public int getIconMetadata() {
-        return 0;
-    }
+    public abstract ItemStack getIconItem();
 
     @Environment(EnvType.CLIENT)
     public String getTexture() {

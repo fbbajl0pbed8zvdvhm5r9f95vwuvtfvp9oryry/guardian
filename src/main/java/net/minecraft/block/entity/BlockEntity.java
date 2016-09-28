@@ -266,6 +266,7 @@ public abstract class BlockEntity {
         register("structure_block", StructureBlockEntity.class);
         register("end_gateway", EndGatewayBlockEntity.class);
         register("command_block", CommandBlockBlockEntity.class);
+        register("shulker_box", ShulkerBoxBlockEntity.class);
     }
 }
 

@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
@@ -40,6 +42,12 @@ public class SignBlock extends BlockWithBlockEntity {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return true;
+    }
+
     @Override
     public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return true;
@@ -60,7 +68,6 @@ public class SignBlock extends BlockWithBlockEntity {
         return new SignBlockEntity();
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SIGN;

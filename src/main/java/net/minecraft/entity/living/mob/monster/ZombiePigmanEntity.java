@@ -62,11 +62,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-    }
-
-    @Override
     protected void mobAiTick() {
         EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
         if (this.isAngry()) {

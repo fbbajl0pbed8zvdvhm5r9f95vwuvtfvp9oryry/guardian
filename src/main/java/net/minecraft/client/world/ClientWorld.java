@@ -6,7 +6,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -21,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -284,7 +284,7 @@ public class ClientWorld extends World {
         ItemStack itemStack = this.minecraft.player.getItemInMainHand();
         boolean bl = this.minecraft.interactionManager.getGameMode() == GameMode.CREATIVE
             && !itemStack.isEmpty()
-            && Block.byItem(itemStack.getItem()) == Blocks.BARRIER;
+            && itemStack.getItem() == Item.byBlock(Blocks.BARRIER);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int m = 0; m < 667; m++) {

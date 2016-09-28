@@ -26,6 +26,10 @@ import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.Id2ObjectBiMap;
+import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -325,8 +329,12 @@ public class StructureTemplate {
     }
 
     public BlockPos getZeroPositionWithTransform(BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation) {
-        int i = this.getSize().getX() - 1;
-        int j = this.getSize().getZ() - 1;
+        return getZeroPositionWithTransform(blockPos, blockMirror, blockRotation, this.getSize().getX(), this.getSize().getZ());
+    }
+
+    public static BlockPos getZeroPositionWithTransform(BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation, int i, int j) {
+        i--;
+        j--;
         int k = blockMirror == BlockMirror.FRONT_BACK ? i : 0;
         int l = blockMirror == BlockMirror.LEFT_RIGHT ? j : 0;
         BlockPos blockPos2 = blockPos;
@@ -345,6 +353,37 @@ public class StructureTemplate {
         }
 
         return blockPos2;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.STRUCTURE, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if (nbtCompound.contains("entities", 9)) {
+                    NbtList nbtList = nbtCompound.getList("entities", 10);
+
+                    for (int j = 0; j < nbtList.size(); j++) {
+                        NbtCompound nbtCompound2 = (NbtCompound)nbtList.getElement(j);
+                        if (nbtCompound2.contains("nbt", 10)) {
+                            nbtCompound2.put("nbt", dataFixer.run(References.ENTITY, nbtCompound2.getCompound("nbt"), i));
+                        }
+                    }
+                }
+
+                if (nbtCompound.contains("blocks", 9)) {
+                    NbtList nbtList2 = nbtCompound.getList("blocks", 10);
+
+                    for (int k = 0; k < nbtList2.size(); k++) {
+                        NbtCompound nbtCompound3 = (NbtCompound)nbtList2.getElement(k);
+                        if (nbtCompound3.contains("nbt", 10)) {
+                            nbtCompound3.put("nbt", dataFixer.run(References.BLOCK_ENTITY, nbtCompound3.getCompound("nbt"), i));
+                        }
+                    }
+                }
+
+                return nbtCompound;
+            }
+        });
     }
 
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
@@ -385,8 +424,8 @@ public class StructureTemplate {
         nbtCompound.put("blocks", nbtList);
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        nbtCompound.putInt("version", 1);
         nbtCompound.putString("author", this.author);
+        nbtCompound.putInt("DataVersion", 809);
         return nbtCompound;
     }
 

@@ -2,6 +2,8 @@ package net.minecraft.entity.projectile;
 
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
@@ -32,7 +34,7 @@ public class ExperienceBottleEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
-            this.world.doEvent(2002, new BlockPos(this), 0);
+            this.world.doEvent(2002, new BlockPos(this), PotionUtils.getColor(Potions.WATER));
             int i = 3 + this.world.random.nextInt(5) + this.world.random.nextInt(5);
 
             while (i > 0) {

@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChorusFlowerBlock;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -17,6 +19,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.feature.EndGatewayFeature;
 import net.minecraft.world.gen.feature.EndIslandFeature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.noise.SimplexNoise;
@@ -33,6 +36,7 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     public PerlinNoise depthNoise;
     private final World world;
     private final boolean placeStructures;
+    private final BlockPos spawnPoint;
     private final EndCityStructure endCity = new EndCityStructure(this);
     private final SimplexNoise islandNoise;
     private double[] heightMap;
@@ -42,9 +46,10 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     double[] maxLimitPerlinNoiseBuffer;
     private final EndIslandFeature endIsland = new EndIslandFeature();
 
-    public TheEndChunkGenerator(World world, boolean bl, long l) {
+    public TheEndChunkGenerator(World world, boolean bl, long l, BlockPos blockPos) {
         this.world = world;
         this.placeStructures = bl;
+        this.spawnPoint = blockPos;
         this.random = new Random(l);
         this.minLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(this.random, 16);
@@ -299,6 +304,22 @@ public class TheEndChunkGenerator implements ChunkGenerator {
                         }
                     }
                 }
+
+                if (this.random.nextInt(700) == 0) {
+                    int r = this.random.nextInt(16) + 8;
+                    int s = this.random.nextInt(16) + 8;
+                    int t = this.world.getHeight(blockPos.add(r, 0, s)).getY();
+                    if (t > 0) {
+                        int u = t + 3 + this.random.nextInt(7);
+                        BlockPos blockPos2 = blockPos.add(r, u, s);
+                        new EndGatewayFeature().place(this.world, this.random, blockPos2);
+                        BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
+                        if (blockEntity instanceof EndGatewayBlockEntity) {
+                            EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
+                            endGatewayBlockEntity.setExitPos(this.spawnPoint);
+                        }
+                    }
+                }
             }
         }
 
@@ -317,8 +338,8 @@ public class TheEndChunkGenerator implements ChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
-        return null;
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
+        return "EndCity".equals(string) && this.endCity != null ? this.endCity.findNearestPosition(world, blockPos, bl) : null;
     }
 
     @Override

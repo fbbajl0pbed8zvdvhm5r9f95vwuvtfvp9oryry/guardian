@@ -46,10 +46,9 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return true;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
+        return random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : Items.AIR;
     }
 
     @Override

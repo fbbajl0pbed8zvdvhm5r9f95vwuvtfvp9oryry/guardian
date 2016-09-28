@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.RabbitModel;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
@@ -18,8 +18,8 @@ public class RabbitRenderer extends MobRenderer<RabbitEntity> {
     private static final Identifier TOAST_LOCATION = new Identifier("textures/entity/rabbit/toast.png");
     private static final Identifier CAERBANNOG_LOCATION = new Identifier("textures/entity/rabbit/caerbannog.png");
 
-    public RabbitRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
-        super(entityRenderDispatcher, model, f);
+    public RabbitRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new RabbitModel(), 0.3F);
     }
 
     protected Identifier getTextureLocation(RabbitEntity rabbitEntity) {

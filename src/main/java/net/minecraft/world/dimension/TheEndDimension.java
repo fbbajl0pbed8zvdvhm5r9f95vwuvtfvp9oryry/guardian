@@ -20,14 +20,13 @@ public class TheEndDimension extends Dimension {
     @Override
     public void initBiomeSource() {
         this.biomeSource = new FixedBiomeSource(Biomes.SKY);
-        this.noSky = true;
         NbtCompound nbtCompound = this.world.getData().getDimensionData(DimensionType.THE_END);
         this.dragonFight = this.world instanceof ServerWorld ? new DragonFight((ServerWorld)this.world, nbtCompound.getCompound("DragonFight")) : null;
     }
 
     @Override
     public ChunkGenerator createChunkGenerator() {
-        return new TheEndChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed());
+        return new TheEndChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed(), this.getForcedSpawnPoint());
     }
 
     @Override

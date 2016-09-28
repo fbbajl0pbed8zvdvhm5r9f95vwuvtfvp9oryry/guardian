@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.HorseMenu;
 import net.minecraft.resource.Identifier;
@@ -40,12 +41,23 @@ public class HorseScreen extends InventoryMenuScreen {
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        if (this.horse instanceof ChestedHorseEntity && ((ChestedHorseEntity)this.horse).hasChest()) {
-            this.drawTexture(k + 79, l + 17, 0, this.backgroundHeight, 90, 54);
+        if (this.horse instanceof ChestedHorseEntity) {
+            ChestedHorseEntity chestedHorseEntity = (ChestedHorseEntity)this.horse;
+            if (chestedHorseEntity.hasChest()) {
+                this.drawTexture(k + 79, l + 17, 0, this.backgroundHeight, chestedHorseEntity.getInventoryColumns() * 18, 54);
+            }
+        }
+
+        if (this.horse.shouldAmbientStand()) {
+            this.drawTexture(k + 7, l + 35 - 18, 18, this.backgroundHeight + 54, 18, 18);
         }
 
         if (this.horse.hasArmorSlot()) {
-            this.drawTexture(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
+            if (this.horse instanceof LlamaEntity) {
+                this.drawTexture(k + 7, l + 35, 36, this.backgroundHeight + 54, 18, 18);
+            } else {
+                this.drawTexture(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
+            }
         }
 
         SurvivalInventoryScreen.renderEntity(k + 51, l + 60, 17, k + 51 - this.mouseX, l + 75 - 50 - this.mouseY, this.horse);

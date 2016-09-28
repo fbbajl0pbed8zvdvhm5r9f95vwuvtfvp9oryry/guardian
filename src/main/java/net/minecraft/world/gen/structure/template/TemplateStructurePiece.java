@@ -2,6 +2,8 @@ package net.minecraft.world.gen.structure.template;
 
 import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
+import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
@@ -40,7 +42,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     @Override
-    protected void readNbt(NbtCompound nbtCompound) {
+    protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
         this.pos = new BlockPos(nbtCompound.getInt("TPX"), nbtCompound.getInt("TPY"), nbtCompound.getInt("TPZ"));
     }
 
@@ -50,9 +52,9 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         this.template.place(world, this.pos, this.settings);
         Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);
 
-        for (BlockPos blockPos : map.keySet()) {
-            String string = map.get(blockPos);
-            this.handleDataMarker(string, blockPos, world, random, structureBox);
+        for (Entry<BlockPos, String> entry : map.entrySet()) {
+            String string = entry.getValue();
+            this.handleDataMarker(string, entry.getKey(), world, random, structureBox);
         }
 
         return true;
@@ -63,6 +65,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     private void setup() {
         BlockRotation blockRotation = this.settings.getRotation();
         BlockPos blockPos = this.template.getSize(blockRotation);
+        BlockMirror blockMirror = this.settings.getMirror();
         this.bounds = new StructureBox(0, 0, 0, blockPos.getX(), blockPos.getY() - 1, blockPos.getZ());
         switch (blockRotation) {
             case NONE:
@@ -76,6 +79,35 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                 break;
             case CLOCKWISE_180:
                 this.bounds.move(-blockPos.getX(), 0, -blockPos.getZ());
+        }
+
+        switch (blockMirror) {
+            case NONE:
+            default:
+                break;
+            case FRONT_BACK:
+                BlockPos blockPos2 = BlockPos.ORIGIN;
+                if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
+                    blockPos2 = blockPos2.offset(blockRotation.apply(Direction.WEST), blockPos.getZ());
+                } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
+                    blockPos2 = blockPos2.offset(Direction.EAST, blockPos.getX());
+                } else {
+                    blockPos2 = blockPos2.offset(Direction.WEST, blockPos.getX());
+                }
+
+                this.bounds.move(blockPos2.getX(), 0, blockPos2.getZ());
+                break;
+            case LEFT_RIGHT:
+                BlockPos blockPos3 = BlockPos.ORIGIN;
+                if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
+                    blockPos3 = blockPos3.offset(blockRotation.apply(Direction.NORTH), blockPos.getX());
+                } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
+                    blockPos3 = blockPos3.offset(Direction.SOUTH, blockPos.getZ());
+                } else {
+                    blockPos3 = blockPos3.offset(Direction.NORTH, blockPos.getZ());
+                }
+
+                this.bounds.move(blockPos3.getX(), 0, blockPos3.getZ());
         }
 
         this.bounds.move(this.pos.getX(), this.pos.getY(), this.pos.getZ());

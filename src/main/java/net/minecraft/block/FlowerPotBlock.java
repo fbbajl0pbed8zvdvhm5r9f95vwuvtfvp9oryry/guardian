@@ -138,7 +138,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.getBlockState(blockPos.down()).isFullBlock()) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
@@ -166,7 +166,6 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.FLOWER_POT;

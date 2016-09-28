@@ -1,0 +1,127 @@
+package net.minecraft.entity.living.mob.monster.illager;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.world.World;
+
+public class EvokerFangsEntity extends Entity {
+    private int warmupTicks;
+    private boolean startedAttack;
+    private int despawnTicks = 22;
+    private boolean playingAnimation;
+    private LivingEntity owner;
+
+    public EvokerFangsEntity(World world) {
+        super(world);
+        this.setSize(0.5F, 0.8F);
+    }
+
+    public EvokerFangsEntity(World world, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
+        this(world);
+        this.warmupTicks = i;
+        this.owner = livingEntity;
+        this.yaw = g * (180.0F / (float)Math.PI);
+        this.setPosition(d, e, f);
+    }
+
+    @Override
+    protected void registerSyncedData() {
+    }
+
+    @Override
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        this.warmupTicks = nbtCompound.getInt("Warmup");
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Warmup", this.warmupTicks);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.world.isClient) {
+            if (this.playingAnimation) {
+                this.despawnTicks--;
+                if (this.despawnTicks == 14) {
+                    for (int i = 0; i < 12; i++) {
+                        double d = this.x + (this.random.nextDouble() * 2.0 - 1.0) * this.width * 0.5;
+                        double e = this.y + 0.05 + this.random.nextDouble() * 1.0;
+                        double f = this.z + (this.random.nextDouble() * 2.0 - 1.0) * this.width * 0.5;
+                        double g = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
+                        double h = 0.3 + this.random.nextDouble() * 0.3;
+                        double j = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
+                        this.world.addParticle(ParticleType.CRIT, d, e + 1.0, f, g, h, j);
+                    }
+                }
+            }
+        } else if (--this.warmupTicks < 0) {
+            if (this.warmupTicks == -8) {
+                for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(0.2, 0.0, 0.2))) {
+                    this.damage(livingEntity);
+                }
+            }
+
+            if (!this.startedAttack) {
+                this.world.doEntityEvent(this, (byte)4);
+                this.startedAttack = true;
+            }
+
+            if (--this.despawnTicks < 0) {
+                this.remove();
+            }
+        }
+    }
+
+    private void damage(LivingEntity livingEntity) {
+        if (livingEntity.isAlive() && !livingEntity.isInvulnerable() && livingEntity != this.owner) {
+            if (this.owner == null) {
+                livingEntity.takeDamage(DamageSource.MAGIC, 6.0F);
+            } else {
+                if (this.owner.isAlliedTo(livingEntity)) {
+                    return;
+                }
+
+                livingEntity.takeDamage(DamageSource.magic(this, this.owner), 6.0F);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        super.doEvent(b);
+        if (b == 4) {
+            this.playingAnimation = true;
+            this.world
+                .playSound(
+                    this.x,
+                    this.y,
+                    this.z,
+                    SoundEvents.ENTITY_EVOCATION_FANGS_ATTACK,
+                    this.getSoundCategory(),
+                    1.0F,
+                    this.random.nextFloat() * 0.2F + 0.85F,
+                    false
+                );
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAnimationProgress(float f) {
+        if (!this.playingAnimation) {
+            return 0.0F;
+        }
+
+        int i = this.despawnTicks - 2;
+        return i <= 0 ? 1.0F : 1.0F - (i - f) / 20.0F;
+    }
+}
+

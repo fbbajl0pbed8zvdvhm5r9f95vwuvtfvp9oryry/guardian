@@ -101,19 +101,18 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return blockState2.getBlock() == this && super.canSurvive(world, blockPos, blockState2);
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         if (blockState.get(HALF) == DoublePlantBlock.Half.UPPER) {
-            return null;
+            return Items.AIR;
         } else {
             DoublePlantBlock.Variant variant = blockState.get(VARIANT);
             if (variant == DoublePlantBlock.Variant.FERN) {
-                return null;
+                return Items.AIR;
             } else if (variant == DoublePlantBlock.Variant.GRASS) {
-                return random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : null;
+                return random.nextInt(8) == 0 ? Items.WHEAT_SEEDS : Items.AIR;
             } else {
-                return Item.byBlock(this);
+                return super.getDropItem(blockState, random, i);
             }
         }
     }

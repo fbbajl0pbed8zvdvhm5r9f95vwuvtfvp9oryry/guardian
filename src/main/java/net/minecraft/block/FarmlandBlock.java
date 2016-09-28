@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -97,8 +96,8 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
-        super.neighborChanged(blockState, world, blockPos, block);
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
             this.setDirt(world, blockPos);
         }
@@ -122,7 +121,6 @@ public class FarmlandBlock extends Block {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT), random, i);

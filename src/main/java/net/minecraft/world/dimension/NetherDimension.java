@@ -14,7 +14,7 @@ public class NetherDimension extends Dimension {
     public void initBiomeSource() {
         this.biomeSource = new FixedBiomeSource(Biomes.HELL);
         this.yeetsWater = true;
-        this.noSky = true;
+        this.hasCeiling = true;
     }
 
     @Environment(EnvType.CLIENT)

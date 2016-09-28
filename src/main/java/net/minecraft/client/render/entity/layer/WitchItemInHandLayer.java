@@ -6,7 +6,6 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.WitchRenderer;
 import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.client.render.model.entity.WitchModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.BlockItem;
@@ -34,7 +33,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             }
 
-            ((WitchModel)this.parent.getModel()).nose.transform(0.0625F);
+            this.parent.getModel().nose.transform(0.0625F);
             GlStateManager.translatef(-0.0625F, 0.53125F, 0.21875F);
             Item item = itemStack.getItem();
             Minecraft minecraft = Minecraft.getInstance();

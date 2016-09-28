@@ -84,7 +84,7 @@ public class WorldChunk {
     public WorldChunk(World world, BlockStateStorage blockStateStorage, int i, int j) {
         this(world, i, j);
         int k = 256;
-        boolean bl = !world.dimension.hasNoSky();
+        boolean bl = world.dimension.hasSkyLight();
 
         for (int l = 0; l < 16; l++) {
             for (int m = 0; m < 16; m++) {
@@ -178,7 +178,7 @@ public class WorldChunk {
                     }
                 }
 
-                if (!this.world.dimension.hasNoSky()) {
+                if (this.world.dimension.hasSkyLight()) {
                     int m = 15;
                     int n = i + 16 - 1;
 
@@ -284,7 +284,7 @@ public class WorldChunk {
             this.heightMap[k << 4 | i] = m;
             int n = this.chunkX * 16 + i;
             int o = this.chunkZ * 16 + k;
-            if (!this.world.dimension.hasNoSky()) {
+            if (this.world.dimension.hasSkyLight()) {
                 if (m < l) {
                     for (int p = m; p < l; p++) {
                         WorldChunkSection worldChunkSection = this.sections[p >> 4];
@@ -336,7 +336,7 @@ public class WorldChunk {
                 this.lowestHeight = t;
             }
 
-            if (!this.world.dimension.hasNoSky()) {
+            if (this.world.dimension.hasSkyLight()) {
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
                     this.updateSkyLight(n + direction.getOffsetX(), o + direction.getOffsetZ(), u, v);
                 }
@@ -420,7 +420,7 @@ public class WorldChunk {
                 return null;
             }
 
-            worldChunkSection = new WorldChunkSection(j >> 4 << 4, !this.world.dimension.hasNoSky());
+            worldChunkSection = new WorldChunkSection(j >> 4 << 4, this.world.dimension.hasSkyLight());
             this.sections[j >> 4] = worldChunkSection;
             bl = j >= m;
         }
@@ -491,7 +491,7 @@ public class WorldChunk {
         if (worldChunkSection == EMPTY) {
             return this.hasSkyAccess(blockPos) ? lightType.defaultValue : 0;
         } else if (lightType == LightType.SKY) {
-            return this.world.dimension.hasNoSky() ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
+            return !this.world.dimension.hasSkyLight() ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
         } else {
             return lightType == LightType.BLOCK ? worldChunkSection.getBlockLight(i, j & 15, k) : lightType.defaultValue;
         }
@@ -503,14 +503,14 @@ public class WorldChunk {
         int l = blockPos.getZ() & 15;
         WorldChunkSection worldChunkSection = this.sections[k >> 4];
         if (worldChunkSection == EMPTY) {
-            worldChunkSection = new WorldChunkSection(k >> 4 << 4, !this.world.dimension.hasNoSky());
+            worldChunkSection = new WorldChunkSection(k >> 4 << 4, this.world.dimension.hasSkyLight());
             this.sections[k >> 4] = worldChunkSection;
             this.populateHeightMap();
         }
 
         this.dirty = true;
         if (lightType == LightType.SKY) {
-            if (!this.world.dimension.hasNoSky()) {
+            if (this.world.dimension.hasSkyLight()) {
                 worldChunkSection.setSkyLight(j, k & 15, l, i);
             }
         } else if (lightType == LightType.BLOCK) {
@@ -524,10 +524,10 @@ public class WorldChunk {
         int l = blockPos.getZ() & 15;
         WorldChunkSection worldChunkSection = this.sections[k >> 4];
         if (worldChunkSection == EMPTY) {
-            return !this.world.dimension.hasNoSky() && i < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - i : 0;
+            return this.world.dimension.hasSkyLight() && i < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - i : 0;
         }
 
-        int m = this.world.dimension.hasNoSky() ? 0 : worldChunkSection.getSkyLight(j, k & 15, l);
+        int m = !this.world.dimension.hasSkyLight() ? 0 : worldChunkSection.getSkyLight(j, k & 15, l);
         m -= i;
         int n = worldChunkSection.getBlockLight(j, k & 15, l);
         if (n > m) {
@@ -797,7 +797,7 @@ public class WorldChunk {
     }
 
     public void tick(boolean bl) {
-        if (this.recheckGaps && !this.world.dimension.hasNoSky() && !bl) {
+        if (this.recheckGaps && this.world.dimension.hasSkyLight() && !bl) {
             this.lightGaps(this.world.isClient);
         }
 
@@ -857,7 +857,7 @@ public class WorldChunk {
 
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
-        boolean bl2 = !this.world.dimension.hasNoSky();
+        boolean bl2 = this.world.dimension.hasSkyLight();
 
         for (int j = 0; j < this.sections.length; j++) {
             WorldChunkSection worldChunkSection = this.sections[j];
@@ -964,7 +964,7 @@ public class WorldChunk {
         this.terrainPopulated = true;
         this.lightPopulated = true;
         BlockPos blockPos = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
-        if (!this.world.dimension.hasNoSky()) {
+        if (this.world.dimension.hasSkyLight()) {
             if (this.world.isAreaLoaded(blockPos.add(-1, 0, -1), blockPos.add(16, this.world.getSeaLevel(), 16))) {
                 label44:
                 for (int i = 0; i < 16; i++) {

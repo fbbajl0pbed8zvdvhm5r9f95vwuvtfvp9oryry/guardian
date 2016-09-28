@@ -47,11 +47,6 @@ public class WaterPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected void trimPath() {
-        super.trimPath();
-    }
-
-    @Override
     protected boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k) {
         HitResult hitResult = this.world.rayTrace(vec3d, new Vec3d(vec3d2.x, vec3d2.y + this.mob.height * 0.5, vec3d2.z), false, true, false);
         return hitResult == null || hitResult.type == HitResult.Type.MISS;

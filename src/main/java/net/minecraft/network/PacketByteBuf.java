@@ -296,7 +296,7 @@ public class PacketByteBuf extends ByteBuf {
     public PacketByteBuf writeString(String string) {
         byte[] bs = string.getBytes(Charsets.UTF_8);
         if (bs.length > 32767) {
-            throw new EncoderException("String too big (was " + string.length() + " bytes encoded, max " + 32767 + ")");
+            throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + 32767 + ")");
         }
 
         this.writeVarInt(bs.length);

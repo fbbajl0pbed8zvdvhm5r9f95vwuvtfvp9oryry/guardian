@@ -61,8 +61,8 @@ public class TemplePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasChest[0] = nbtCompound.getBoolean("hasPlacedChest0");
             this.hasChest[1] = nbtCompound.getBoolean("hasPlacedChest1");
             this.hasChest[2] = nbtCompound.getBoolean("hasPlacedChest2");
@@ -516,8 +516,8 @@ public class TemplePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasMainChest = nbtCompound.getBoolean("placedMainChest");
             this.hasHiddenChest = nbtCompound.getBoolean("placedHiddenChest");
             this.hasPrimaryTrap = nbtCompound.getBoolean("placedTrap1");
@@ -782,7 +782,7 @@ public class TemplePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
             this.width = nbtCompound.getInt("Width");
             this.height = nbtCompound.getInt("Height");
             this.depth = nbtCompound.getInt("Depth");
@@ -835,8 +835,8 @@ public class TemplePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasWitch = nbtCompound.getBoolean("Witch");
         }
 

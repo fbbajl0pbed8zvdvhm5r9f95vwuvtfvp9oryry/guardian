@@ -6,7 +6,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
-import net.minecraft.world.map.SavedMapData;
 
 public class EmptyMapItem extends NetworkSyncedItem {
     protected EmptyMapItem() {
@@ -15,15 +14,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        ItemStack itemStack = new ItemStack(Items.FILLED_MAP, 1, world.getSavedDataCount("map"));
-        String string = "map_" + itemStack.getMetadata();
-        SavedMapData savedMapData = new SavedMapData(string);
-        world.setSavedData(string, savedMapData);
-        savedMapData.scale = 0;
-        savedMapData.updateCenter(playerEntity.x, playerEntity.z, savedMapData.scale);
-        savedMapData.dimension = (byte)world.dimension.getType().getId();
-        savedMapData.trackingPosition = true;
-        savedMapData.markDirty();
+        ItemStack itemStack = FilledMapItem.of(world, playerEntity.x, playerEntity.z, (byte)0, true, false);
         ItemStack itemStack2 = playerEntity.getItemInHand(interactionHand);
         itemStack2.decrease(1);
         if (itemStack2.isEmpty()) {

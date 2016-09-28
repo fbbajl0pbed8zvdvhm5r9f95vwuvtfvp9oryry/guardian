@@ -167,17 +167,6 @@ public class FireworksEntity extends Entity {
     }
 
     @Override
-    public float getBrightness(float f) {
-        return super.getBrightness(f);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightLevel(float f) {
-        return super.getLightLevel(f);
-    }
-
-    @Override
     public boolean canBePunched() {
         return false;
     }

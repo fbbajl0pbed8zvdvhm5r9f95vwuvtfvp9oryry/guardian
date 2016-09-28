@@ -23,6 +23,7 @@ import net.minecraft.server.command.GameRuleCommand;
 import net.minecraft.server.command.GiveCommand;
 import net.minecraft.server.command.HelpCommand;
 import net.minecraft.server.command.KillCommand;
+import net.minecraft.server.command.LocateCommand;
 import net.minecraft.server.command.MeCommand;
 import net.minecraft.server.command.ParticleCommand;
 import net.minecraft.server.command.PlaySoundCommand;
@@ -122,6 +123,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new TitleCommand());
         this.register(new EntityDataCommand());
         this.register(new StopSoundCommand());
+        this.register(new LocateCommand());
         if (minecraftServer.isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screen.inventory.menu.EnchantingTableScreen;
 import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
+import net.minecraft.client.gui.screen.inventory.menu.ShulkerInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -559,10 +560,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.minecraft.openScreen(new BrewingStandScreen(this.inventory, inventory));
         } else if ("minecraft:beacon".equals(string)) {
             this.minecraft.openScreen(new BeaconScreen(this.inventory, inventory));
-        } else if (!"minecraft:dispenser".equals(string) && !"minecraft:dropper".equals(string)) {
-            this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
-        } else {
+        } else if ("minecraft:dispenser".equals(string) || "minecraft:dropper".equals(string)) {
             this.minecraft.openScreen(new DispenserScreen(this.inventory, inventory));
+        } else if ("minecraft:shulker_box".equals(string)) {
+            this.minecraft.openScreen(new ShulkerInventoryScreen(this.inventory, inventory));
+        } else {
+            this.minecraft.openScreen(new ChestScreen(this.inventory, inventory));
         }
     }
 

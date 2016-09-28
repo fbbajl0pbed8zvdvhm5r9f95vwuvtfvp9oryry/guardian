@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -159,19 +158,19 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (blockState.get(HALF) == DoorBlock.Half.UPPER) {
-            BlockPos blockPos2 = blockPos.down();
-            BlockState blockState2 = world.getBlockState(blockPos2);
+            BlockPos blockPos3 = blockPos.down();
+            BlockState blockState2 = world.getBlockState(blockPos3);
             if (blockState2.getBlock() != this) {
                 world.removeBlock(blockPos);
             } else if (block != this) {
-                blockState2.neighborChanged(world, blockPos2, block);
+                blockState2.neighborChanged(world, blockPos3, block, blockPos2);
             }
         } else {
             boolean bl = false;
-            BlockPos blockPos3 = blockPos.up();
-            BlockState blockState3 = world.getBlockState(blockPos3);
+            BlockPos blockPos4 = blockPos.up();
+            BlockState blockState3 = world.getBlockState(blockPos4);
             if (blockState3.getBlock() != this) {
                 world.removeBlock(blockPos);
                 bl = true;
@@ -181,7 +180,7 @@ public class DoorBlock extends Block {
                 world.removeBlock(blockPos);
                 bl = true;
                 if (blockState3.getBlock() == this) {
-                    world.removeBlock(blockPos3);
+                    world.removeBlock(blockPos4);
                 }
             }
 
@@ -190,9 +189,9 @@ public class DoorBlock extends Block {
                     this.dropItems(world, blockPos, blockState, 0);
                 }
             } else {
-                boolean bl2 = world.hasNeighborSignal(blockPos) || world.hasNeighborSignal(blockPos3);
+                boolean bl2 = world.hasNeighborSignal(blockPos) || world.hasNeighborSignal(blockPos4);
                 if (block != this && (bl2 || block.defaultState().isSignalSource()) && bl2 != blockState3.get(POWERED)) {
-                    world.setBlockState(blockPos3, blockState3.set(POWERED, bl2), 2);
+                    world.setBlockState(blockPos4, blockState3.set(POWERED, bl2), 2);
                     if (bl2 != blockState.get(OPEN)) {
                         world.setBlockState(blockPos, blockState.set(OPEN, bl2), 2);
                         world.notifyRegionChanged(blockPos, blockPos);
@@ -203,10 +202,9 @@ public class DoorBlock extends Block {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return blockState.get(HALF) == DoorBlock.Half.UPPER ? null : this.getItem();
+        return blockState.get(HALF) == DoorBlock.Half.UPPER ? Items.AIR : this.getItem();
     }
 
     @Override

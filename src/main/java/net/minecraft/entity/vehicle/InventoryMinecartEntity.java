@@ -12,7 +12,6 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.DefaultedList;
@@ -153,19 +152,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                 nbtCompound.putLong("LootTableSeed", this.lootSeed);
             }
         } else {
-            NbtList nbtList = new NbtList();
-
-            for (int i = 0; i < this.items.size(); i++) {
-                ItemStack itemStack = this.items.get(i);
-                if (!itemStack.isEmpty()) {
-                    NbtCompound nbtCompound2 = new NbtCompound();
-                    nbtCompound2.putByte("Slot", (byte)i);
-                    itemStack.writeNbt(nbtCompound2);
-                    nbtList.addElement(nbtCompound2);
-                }
-            }
-
-            nbtCompound.put("Items", nbtList);
+            InventoryHelper.toNbt(nbtCompound, this.items);
         }
     }
 
@@ -177,15 +164,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
             this.lootTableId = new Identifier(nbtCompound.getString("LootTable"));
             this.lootSeed = nbtCompound.getLong("LootTableSeed");
         } else {
-            NbtList nbtList = nbtCompound.getList("Items", 10);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                int j = nbtCompound2.getByte("Slot") & 255;
-                if (j >= 0 && j < this.items.size()) {
-                    this.items.set(j, new ItemStack(nbtCompound2));
-                }
-            }
+            InventoryHelper.fromNbt(nbtCompound, this.items);
         }
     }
 

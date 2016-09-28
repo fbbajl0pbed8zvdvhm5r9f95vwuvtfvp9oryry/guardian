@@ -76,6 +76,10 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
             if (!list.isEmpty()) {
                 this.teleport(list.get(0));
             }
+
+            if (this.age % 2400L == 0L) {
+                this.startCooldown();
+            }
         }
 
         if (bl != this.isSpawning() || bl2 != this.isOnCooldown()) {
@@ -98,13 +102,13 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getBeamAngleWhileSpawning() {
-        return MathHelper.clamp((float)this.age / 200.0F, 0.0F, 1.0F);
+    public float getBeamAngleWhileSpawning(float f) {
+        return MathHelper.clamp(((float)this.age + f) / 200.0F, 0.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
-    public float getBeamAngle() {
-        return 1.0F - MathHelper.clamp(this.teleportCooldown / 20.0F, 0.0F, 1.0F);
+    public float getBeamAngle(float f) {
+        return 1.0F - MathHelper.clamp((this.teleportCooldown - f) / 40.0F, 0.0F, 1.0F);
     }
 
     @Override
@@ -114,7 +118,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
 
     public void startCooldown() {
         if (!this.world.isClient) {
-            this.teleportCooldown = 20;
+            this.teleportCooldown = 40;
             this.world.addBlockEvent(this.getPos(), this.getBlock(), 1, 0);
             this.markDirty();
         }
@@ -123,7 +127,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
     @Override
     public boolean doEvent(int i, int j) {
         if (i == 1) {
-            this.teleportCooldown = 20;
+            this.teleportCooldown = 40;
             return true;
         } else {
             return super.doEvent(i, j);
@@ -257,6 +261,11 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
         }
 
         return i;
+    }
+
+    public void setExitPos(BlockPos blockPos) {
+        this.exactTeleport = true;
+        this.exitPos = blockPos;
     }
 }
 

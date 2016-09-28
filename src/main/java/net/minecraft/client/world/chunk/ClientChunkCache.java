@@ -79,5 +79,10 @@ public class ClientChunkCache implements ChunkSource {
     public String getDebugInfo() {
         return "MultiplayerChunkCache: " + this.chunks.size() + ", " + this.chunks.size();
     }
+
+    @Override
+    public boolean doesChunkExist(int i, int j) {
+        return this.chunks.containsKey(ChunkPos.toLong(i, j));
+    }
 }
 

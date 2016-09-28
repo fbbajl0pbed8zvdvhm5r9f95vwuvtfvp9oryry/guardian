@@ -27,6 +27,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeContainer;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -34,6 +35,7 @@ import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
@@ -462,6 +464,10 @@ public class TrackedEntity {
             return new AddEntityS2CPacket(this.entity, 61);
         }
 
+        if (this.entity instanceof LlamaSpitEntity) {
+            return new AddEntityS2CPacket(this.entity, 68);
+        }
+
         if (this.entity instanceof PotionEntity) {
             return new AddEntityS2CPacket(this.entity, 73);
         }
@@ -512,6 +518,8 @@ public class TrackedEntity {
             return addEntityS2CPacket2;
         } else if (this.entity instanceof EggEntity) {
             return new AddEntityS2CPacket(this.entity, 62);
+        } else if (this.entity instanceof EvokerFangsEntity) {
+            return new AddEntityS2CPacket(this.entity, 79);
         } else if (this.entity instanceof PrimedTntEntity) {
             return new AddEntityS2CPacket(this.entity, 50);
         } else if (this.entity instanceof EnderCrystalEntity) {

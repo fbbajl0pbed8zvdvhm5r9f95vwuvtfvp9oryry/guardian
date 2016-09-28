@@ -26,6 +26,15 @@ public class Generator {
         }
     }
 
+    public static void setSeed(long l, Random random, int i, int j) {
+        random.setSeed(l);
+        long m = random.nextLong();
+        long n = random.nextLong();
+        long o = i * m;
+        long p = j * n;
+        random.setSeed(o ^ p ^ l);
+    }
+
     protected void place(World world, int i, int j, int k, int l, BlockStateStorage blockStateStorage) {
     }
 }

@@ -117,7 +117,7 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         this.tryBreak(world, blockPos, blockState);
     }
 

@@ -207,10 +207,10 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                 } catch (NbtException var11) {
                 }
 
-                if (!itemStack.isEmpty()) {
-                    this.renderTooltip(itemStack, i, j);
-                } else {
+                if (itemStack.isEmpty()) {
                     this.renderTooltip(Formatting.RED + "Invalid Item!", i, j);
+                } else {
+                    this.renderTooltip(itemStack, i, j);
                 }
             } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ENTITY) {
                 if (this.minecraft.options.advancedItemTooltips) {

@@ -89,10 +89,10 @@ public class ItemEntity extends Entity {
                 this.velocityY -= 0.04F;
             }
 
-            if (!this.world.isClient) {
-                this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
-            } else {
+            if (this.world.isClient) {
                 this.noClip = false;
+            } else {
+                this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);

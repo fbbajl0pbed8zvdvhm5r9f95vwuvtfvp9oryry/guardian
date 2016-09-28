@@ -65,7 +65,6 @@ public class BannerBlock extends BlockWithBlockEntity {
         return new BannerBlockEntity();
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.BANNER;
@@ -131,13 +130,13 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
 
         @Override
-        public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+        public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
             if (!world.getBlockState(blockPos.down()).getMaterial().isSolid()) {
                 this.dropItems(world, blockPos, blockState, 0);
                 world.removeBlock(blockPos);
             }
 
-            super.neighborChanged(blockState, world, blockPos, block);
+            super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         }
 
         @Override
@@ -192,14 +191,14 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
 
         @Override
-        public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+        public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
             Direction direction = blockState.get(FACING);
             if (!world.getBlockState(blockPos.offset(direction.getOpposite())).getMaterial().isSolid()) {
                 this.dropItems(world, blockPos, blockState, 0);
                 world.removeBlock(blockPos);
             }
 
-            super.neighborChanged(blockState, world, blockPos, block);
+            super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         }
 
         @Override

@@ -30,7 +30,7 @@ public class NoteBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         boolean bl = world.hasNeighborSignal(blockPos);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof NoteBlockBlockEntity) {

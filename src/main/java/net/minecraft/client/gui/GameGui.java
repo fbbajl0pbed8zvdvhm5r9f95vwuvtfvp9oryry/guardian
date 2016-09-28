@@ -114,7 +114,6 @@ public class GameGui extends GuiElement {
         int i = window.getWidth();
         int j = window.getHeight();
         TextRenderer textRenderer = this.getTextRenderer();
-        this.minecraft.gameRenderer.setupGuiState();
         GlStateManager.enableBlend();
         if (Minecraft.isFancyGraphicsEnabled()) {
             this.renderVignette(this.minecraft.player.getBrightness(f), window);

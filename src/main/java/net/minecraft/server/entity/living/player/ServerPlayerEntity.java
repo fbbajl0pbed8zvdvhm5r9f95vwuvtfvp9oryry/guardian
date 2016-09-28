@@ -144,7 +144,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         serverPlayerInteractionManager.player = this;
         this.interactionManager = serverPlayerInteractionManager;
         BlockPos blockPos = serverWorld.getSpawnPoint();
-        if (!serverWorld.dimension.hasNoSky() && serverWorld.getData().getDefaultGameMode() != GameMode.ADVENTURE) {
+        if (serverWorld.dimension.hasSkyLight() && serverWorld.getData().getDefaultGameMode() != GameMode.ADVENTURE) {
             int i = Math.max(0, minecraftServer.getSpawnRadius(serverWorld));
             int j = MathHelper.floor(serverWorld.getWorldBorder().getDistanceFrom(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
@@ -329,7 +329,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.networkHandler.sendPacket(new PlayerXpS2CPacket(this.xpProgress, this.xp, this.xpLevel));
             }
 
-            if (this.ticks % 20 * 5 == 0 && !this.getStats().hasAchievement(Achievements.ENTER_ALL_BIOMES)) {
+            if (this.ticks % 100 == 0 && !this.getStats().hasAchievement(Achievements.ENTER_ALL_BIOMES)) {
                 this.updateExploredBiomes();
             }
         } catch (Throwable throwable) {
@@ -396,6 +396,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
+            this.vanishCursedItems();
             this.inventory.dropAll();
         }
 

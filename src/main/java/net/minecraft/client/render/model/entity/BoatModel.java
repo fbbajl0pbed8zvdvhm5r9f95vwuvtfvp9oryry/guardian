@@ -77,11 +77,7 @@ public class BoatModel extends Model implements WaterEffect {
         GlStateManager.colorMask(true, true, true, true);
     }
 
-    @Override
-    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-    }
-
-    ModelPart makePaddle(boolean bl) {
+    protected ModelPart makePaddle(boolean bl) {
         ModelPart modelPart = new ModelPart(this, 62, bl ? 0 : 20).setTextureSize(128, 64);
         int i = 20;
         int j = 7;
@@ -92,7 +88,7 @@ public class BoatModel extends Model implements WaterEffect {
         return modelPart;
     }
 
-    void animatePaddle(BoatEntity boatEntity, int i, float f, float g) {
+    protected void animatePaddle(BoatEntity boatEntity, int i, float f, float g) {
         float h = 40.0F;
         float j = boatEntity.interpolatePaddlePhase(i, g) * 40.0F;
         ModelPart modelPart = this.paddles[i];

@@ -24,6 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class StrongholdPieces {
     private static final StrongholdPieces.StrongholdPieceWeight[] PIECE_WEIGHTS = new StrongholdPieces.StrongholdPieceWeight[]{
@@ -220,8 +221,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -284,8 +285,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasSpawner = nbtCompound.getBoolean("Mob");
         }
 
@@ -423,8 +424,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.leftLow = nbtCompound.getBoolean("leftLow");
             this.leftHigh = nbtCompound.getBoolean("leftHigh");
             this.rightLow = nbtCompound.getBoolean("rightLow");
@@ -577,8 +578,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.tall = nbtCompound.getBoolean("Tall");
         }
 
@@ -713,8 +714,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.steps = nbtCompound.getInt("Steps");
         }
 
@@ -871,8 +872,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.type = nbtCompound.getInt("Type");
         }
 
@@ -1018,8 +1019,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.isSource = nbtCompound.getBoolean("Source");
         }
 
@@ -1080,11 +1081,6 @@ public class StrongholdPieces {
         public Start(int i, Random random, int j, int k) {
             super(0, random, j, k);
         }
-
-        @Override
-        public BlockPos getCenterPos() {
-            return this.endPortalRoom != null ? this.endPortalRoom.getCenterPos() : super.getCenterPos();
-        }
     }
 
     static class StoneBrickPicker extends StructurePiece.BlockPicker {
@@ -1134,8 +1130,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.left = nbtCompound.getBoolean("Left");
             this.right = nbtCompound.getBoolean("Right");
         }
@@ -1251,7 +1247,7 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
             this.entranceType = StrongholdPieces.StrongholdPiece.EntranceType.valueOf(nbtCompound.getString("EntryDoor"));
         }
 

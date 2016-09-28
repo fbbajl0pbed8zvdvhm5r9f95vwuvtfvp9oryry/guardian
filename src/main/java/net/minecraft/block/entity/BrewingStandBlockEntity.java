@@ -14,7 +14,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
@@ -176,17 +175,8 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            int j = nbtCompound2.getByte("Slot");
-            if (j >= 0 && j < this.inventory.size()) {
-                this.inventory.set(j, new ItemStack(nbtCompound2));
-            }
-        }
-
+        InventoryHelper.fromNbt(nbtCompound, this.inventory);
         this.timer = nbtCompound.getShort("BrewTime");
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
@@ -199,19 +189,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putShort("BrewTime", (short)this.timer);
-        NbtList nbtList = new NbtList();
-
-        for (int i = 0; i < this.inventory.size(); i++) {
-            ItemStack itemStack = this.inventory.get(i);
-            if (!itemStack.isEmpty()) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putByte("Slot", (byte)i);
-                itemStack.writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
-            }
-        }
-
-        nbtCompound.put("Items", nbtList);
+        InventoryHelper.toNbt(nbtCompound, this.inventory);
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }

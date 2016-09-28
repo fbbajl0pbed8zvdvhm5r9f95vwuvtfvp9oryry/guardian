@@ -101,7 +101,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (block != this) {
             if (this.canSurviveOrBreak(world, blockPos, blockState)) {
                 Direction direction = blockState.get(FACING);

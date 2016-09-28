@@ -41,11 +41,16 @@ import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
+import net.minecraft.entity.living.mob.monster.illager.VexEntity;
+import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import net.minecraft.entity.living.mob.passive.animal.MuleEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
@@ -215,6 +220,10 @@ public class Entities {
         register(30, "armor_stand", ArmorStandEntity.class, "ArmorStand");
         register(31, "donkey", DonkeyEntity.class, "Donkey");
         register(32, "mule", MuleEntity.class, "Mule");
+        register(33, "evocation_fangs", EvokerFangsEntity.class, "EvocationFangs");
+        register(34, "evocation_illager", EvokerEntity.class, "EvocationIllager");
+        register(35, "vex", VexEntity.class, "Vex");
+        register(36, "vindication_illager", VindicatorEntity.class, "VindicationIllager");
         register(40, "commandblock_minecart", CommandBlockMinecartEntity.class, MinecartEntity.Type.COMMAND_BLOCK.getName());
         register(41, "boat", BoatEntity.class, "Boat");
         register(42, "minecart", RideableMinecartEntity.class, MinecartEntity.Type.RIDEABLE.getName());
@@ -256,6 +265,7 @@ public class Entities {
         register(100, "horse", HorseEntity.class, "Horse");
         register(101, "rabbit", RabbitEntity.class, "Rabbit");
         register(102, "polar_bear", PolarBearEntity.class, "PolarBear");
+        register(103, "llama", LlamaEntity.class, "Llama");
         register(120, "villager", VillagerEntity.class, "Villager");
         register(200, "ender_crystal", EnderCrystalEntity.class, "EnderCrystal");
         registerWithSpawnEgg("bat", 4996656, 986895);
@@ -272,6 +282,7 @@ public class Entities {
         registerWithSpawnEgg("guardian", 5931634, 15826224);
         registerWithSpawnEgg("horse", 12623485, 15656192);
         registerWithSpawnEgg("husk", 7958625, 15125652);
+        registerWithSpawnEgg("llama", 12623485, 10051392);
         registerWithSpawnEgg("magma_cube", 3407872, 16579584);
         registerWithSpawnEgg("mule", 1769984, 5321501);
         registerWithSpawnEgg("mooshroom", 10489616, 12040119);
@@ -296,6 +307,9 @@ public class Entities {
         registerWithSpawnEgg("zombie", 44975, 7969893);
         registerWithSpawnEgg("zombie_horse", 3232308, 9945732);
         registerWithSpawnEgg("zombie_villager", 5651507, 7969893);
+        registerWithSpawnEgg("evocation_illager", 9804699, 1973274);
+        registerWithSpawnEgg("vindication_illager", 9804699, 2580065);
+        registerWithSpawnEgg("vex", 8032420, 15265265);
         IDS.add(LIGHTNING_BOLT_ID);
     }
 

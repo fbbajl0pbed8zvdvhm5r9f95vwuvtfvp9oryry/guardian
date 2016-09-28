@@ -3,6 +3,8 @@ package net.minecraft.block;
 import com.google.common.base.Predicate;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
@@ -70,6 +72,12 @@ public class SkullBlock extends BlockWithBlockEntity {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return true;
     }
 
     @Override
@@ -147,7 +155,6 @@ public class SkullBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.SKULL;

@@ -7,6 +7,7 @@ import java.util.List;
 import javax.annotation.concurrent.Immutable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.entity.Entity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -120,6 +121,20 @@ public class BlockPos extends Vec3i {
         return i == 0
             ? this
             : new BlockPos(this.getX() + direction.getOffsetX() * i, this.getY() + direction.getOffsetY() * i, this.getZ() + direction.getOffsetZ() * i);
+    }
+
+    public BlockPos rotate(BlockRotation blockRotation) {
+        switch (blockRotation) {
+            case NONE:
+            default:
+                return this;
+            case CLOCKWISE_90:
+                return new BlockPos(-this.getZ(), this.getY(), this.getX());
+            case CLOCKWISE_180:
+                return new BlockPos(-this.getX(), this.getY(), -this.getZ());
+            case COUNTERCLOCKWISE_90:
+                return new BlockPos(this.getZ(), this.getY(), -this.getX());
+        }
     }
 
     public BlockPos cross(Vec3i vec3i) {

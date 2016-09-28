@@ -28,7 +28,8 @@ public abstract class Dimension {
     private String generatorOptions;
     protected BiomeSource biomeSource;
     protected boolean yeetsWater;
-    protected boolean noSky;
+    protected boolean hasCeiling;
+    protected boolean hasSkyLight;
     protected final float[] brightnessTable = new float[16];
     private final float[] sunriseColor = new float[4];
 
@@ -50,6 +51,7 @@ public abstract class Dimension {
     }
 
     protected void initBiomeSource() {
+        this.hasSkyLight = true;
         WorldGeneratorType worldGeneratorType = this.world.getData().getGeneratorType();
         if (worldGeneratorType == WorldGeneratorType.FLAT) {
             FlatWorldGeneratorSettings flatWorldGeneratorSettings = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
@@ -176,8 +178,12 @@ public abstract class Dimension {
         return this.yeetsWater;
     }
 
-    public boolean hasNoSky() {
-        return this.noSky;
+    public boolean hasSkyLight() {
+        return this.hasSkyLight;
+    }
+
+    public boolean hasCeiling() {
+        return this.hasCeiling;
     }
 
     public float[] getBrightnessTable() {

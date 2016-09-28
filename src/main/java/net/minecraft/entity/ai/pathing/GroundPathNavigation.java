@@ -70,8 +70,7 @@ public class GroundPathNavigation extends PathNavigation {
 
     @Override
     public Path findPath(Entity entity) {
-        BlockPos blockPos = new BlockPos(entity);
-        return this.findPath(blockPos);
+        return this.findPath(new BlockPos(entity));
     }
 
     private int getSurfaceY() {

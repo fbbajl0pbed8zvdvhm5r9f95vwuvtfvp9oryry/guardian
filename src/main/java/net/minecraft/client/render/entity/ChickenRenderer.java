@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.ChickenModel;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -11,8 +11,8 @@ import net.minecraft.util.math.MathHelper;
 public class ChickenRenderer extends MobRenderer<ChickenEntity> {
     private static final Identifier CHICKEN_LOCATION = new Identifier("textures/entity/chicken.png");
 
-    public ChickenRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
-        super(entityRenderDispatcher, model, f);
+    public ChickenRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new ChickenModel(), 0.3F);
     }
 
     protected Identifier getTextureLocation(ChickenEntity chickenEntity) {

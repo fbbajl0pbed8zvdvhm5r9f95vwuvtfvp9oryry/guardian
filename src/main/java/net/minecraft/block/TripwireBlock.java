@@ -83,7 +83,6 @@ public class TripwireBlock extends Block {
         return BlockLayer.TRANSLUCENT;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.STRING;

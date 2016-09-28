@@ -8,7 +8,6 @@ import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -17,7 +16,6 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 public class DispenserBlockEntity extends LootInventoryBlockEntity {
     private static final Random RANDOM = new Random();
     private DefaultedList<ItemStack> inventory = DefaultedList.of(9, ItemStack.EMPTY);
-    protected String customName;
 
     @Override
     public int getSize() {
@@ -35,29 +33,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
         return true;
     }
 
-    @Override
-    public ItemStack getItem(int i) {
-        this.unpackLoot(null);
-        return this.inventory.get(i);
-    }
-
-    @Override
-    public ItemStack removeItem(int i, int j) {
-        this.unpackLoot(null);
-        ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
-        if (!itemStack.isEmpty()) {
-            this.markDirty();
-        }
-
-        return itemStack;
-    }
-
-    @Override
-    public ItemStack removeItemQuietly(int i) {
-        this.unpackLoot(null);
-        return InventoryHelper.remove(this.inventory, i);
-    }
-
     public int pickNonEmptySlot() {
         this.unpackLoot(null);
         int i = -1;
@@ -70,17 +45,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
         }
 
         return i;
-    }
-
-    @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.unpackLoot(null);
-        this.inventory.set(i, itemStack);
-        if (itemStack.getSize() > this.getMaxStackSize()) {
-            itemStack.setSize(this.getMaxStackSize());
-        }
-
-        this.markDirty();
     }
 
     public int insertItem(ItemStack itemStack) {
@@ -99,15 +63,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
         return this.hasCustomName() ? this.customName : "container.dispenser";
     }
 
-    public void setCustomName(String string) {
-        this.customName = string;
-    }
-
-    @Override
-    public boolean hasCustomName() {
-        return this.customName != null;
-    }
-
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
         dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(DispenserBlockEntity.class, "Items"));
     }
@@ -115,17 +70,9 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
+        this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
         if (!this.readLootTable(nbtCompound)) {
-            NbtList nbtList = nbtCompound.getList("Items", 10);
-            this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                int j = nbtCompound2.getByte("Slot") & 255;
-                if (j >= 0 && j < this.inventory.size()) {
-                    this.inventory.set(j, new ItemStack(nbtCompound2));
-                }
-            }
+            InventoryHelper.fromNbt(nbtCompound, this.inventory);
         }
 
         if (nbtCompound.contains("CustomName", 8)) {
@@ -137,19 +84,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (!this.writeLootTable(nbtCompound)) {
-            NbtList nbtList = new NbtList();
-
-            for (int i = 0; i < this.inventory.size(); i++) {
-                ItemStack itemStack = this.inventory.get(i);
-                if (!itemStack.isEmpty()) {
-                    NbtCompound nbtCompound2 = new NbtCompound();
-                    nbtCompound2.putByte("Slot", (byte)i);
-                    itemStack.writeNbt(nbtCompound2);
-                    nbtList.addElement(nbtCompound2);
-                }
-            }
-
-            nbtCompound.put("Items", nbtList);
+            InventoryHelper.toNbt(nbtCompound, this.inventory);
         }
 
         if (this.hasCustomName()) {
@@ -165,26 +100,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockEntity(this.pos) != this
-            ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
-    }
-
-    @Override
     public String getMenuType() {
         return "minecraft:dispenser";
     }
@@ -196,23 +111,8 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
-    }
-
-    @Override
-    public void clear() {
-        this.unpackLoot(null);
-        this.inventory.clear();
+    protected DefaultedList<ItemStack> getInventory() {
+        return this.inventory;
     }
 }
 

@@ -25,6 +25,7 @@ import net.minecraft.world.gen.feature.DungeonFeature;
 import net.minecraft.world.gen.feature.LakeFeature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import net.minecraft.world.gen.structure.MansionStructure;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentStructure;
 import net.minecraft.world.gen.structure.StrongholdStructure;
@@ -56,6 +57,7 @@ public class OverworldChunkGenerator implements ChunkGenerator {
     private final TempleStructure witchHut = new TempleStructure();
     private final Generator ravine = new RavineWorldCarver();
     private final OceanMonumentStructure oceanMonument = new OceanMonumentStructure();
+    private final MansionStructure mansion = new MansionStructure(this);
     private Biome[] biomes;
     double[] perlinNoiseBuffer;
     double[] minLimitPerlinNoiseBuffer;
@@ -197,6 +199,10 @@ public class OverworldChunkGenerator implements ChunkGenerator {
 
             if (this.options.useMonuments) {
                 this.oceanMonument.place(this.world, i, j, blockStateStorage);
+            }
+
+            if (this.options.useMansions) {
+                this.mansion.place(this.world, i, j, blockStateStorage);
             }
         }
 
@@ -342,6 +348,10 @@ public class OverworldChunkGenerator implements ChunkGenerator {
             if (this.options.useMonuments) {
                 this.oceanMonument.place(this.world, this.random, chunkPos);
             }
+
+            if (this.options.useMansions) {
+                this.mansion.place(this.world, this.random, chunkPos);
+            }
         }
 
         if (biome != Biomes.DESERT
@@ -422,8 +432,20 @@ public class OverworldChunkGenerator implements ChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
-        return "Stronghold".equals(string) && this.stronghold != null ? this.stronghold.findNearestPosition(world, blockPos) : null;
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
+        if ("Stronghold".equals(string) && this.stronghold != null) {
+            return this.stronghold.findNearestPosition(world, blockPos, bl);
+        } else if ("Mansion".equals(string) && this.mansion != null) {
+            return this.mansion.findNearestPosition(world, blockPos, bl);
+        } else if ("Monument".equals(string) && this.oceanMonument != null) {
+            return this.oceanMonument.findNearestPosition(world, blockPos, bl);
+        } else if ("Village".equals(string) && this.village != null) {
+            return this.village.findNearestPosition(world, blockPos, bl);
+        } else if ("Mineshaft".equals(string) && this.mineshaft != null) {
+            return this.mineshaft.findNearestPosition(world, blockPos, bl);
+        } else {
+            return "Temple".equals(string) && this.witchHut != null ? this.witchHut.findNearestPosition(world, blockPos, bl) : null;
+        }
     }
 
     @Override
@@ -447,6 +469,10 @@ public class OverworldChunkGenerator implements ChunkGenerator {
 
             if (this.options.useMonuments) {
                 this.oceanMonument.place(this.world, i, j, null);
+            }
+
+            if (this.options.useMansions) {
+                this.mansion.place(this.world, i, j, null);
             }
         }
     }

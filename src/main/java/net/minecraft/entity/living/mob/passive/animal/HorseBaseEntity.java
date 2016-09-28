@@ -201,6 +201,10 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     public int addTemper(int i) {
         int j = MathHelper.clamp(this.getTemper() + i, 0, this.getMaxTemper());
         this.setTemper(j);
+        if (this.getTemper() >= this.getMaxTemper()) {
+            this.world.doEntityEvent(this, (byte)7);
+        }
+
         return j;
     }
 
@@ -292,7 +296,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     protected void updateSaddle() {
         if (!this.world.isClient) {
-            this.setSaddled(!this.inventory.getItem(0).isEmpty());
+            this.setSaddled(!this.inventory.getItem(0).isEmpty() && this.shouldAmbientStand());
         }
     }
 
@@ -352,6 +356,10 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         }
 
         return null;
+    }
+
+    public boolean shouldAmbientStand() {
+        return true;
     }
 
     public boolean isSaddled() {
@@ -440,7 +448,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             f = 1.0F;
             i = 30;
             j = 3;
-        } else if (Block.byItem(item) == Blocks.HAY) {
+        } else if (item == Item.byBlock(Blocks.HAY)) {
             f = 20.0F;
             i = 180;
         } else if (item == Items.APPLE) {
@@ -541,26 +549,36 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
                 this.heal(1.0F);
             }
 
-            if (!this.isEatingHay()
-                && !this.hasPassengers()
-                && this.random.nextInt(300) == 0
-                && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
-                    == Blocks.GRASS) {
-                this.setEatingHay(true);
-            }
+            if (this.eatsGrass()) {
+                if (!this.isEatingHay()
+                    && !this.hasPassengers()
+                    && this.random.nextInt(300) == 0
+                    && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
+                        == Blocks.GRASS) {
+                    this.setEatingHay(true);
+                }
 
-            if (this.isEatingHay() && ++this.eatingGrassTicks > 50) {
-                this.eatingGrassTicks = 0;
-                this.setEatingHay(false);
-            }
-
-            if (this.isBred() && this.isBaby() && !this.isEatingHay()) {
-                HorseBaseEntity horseBaseEntity = this.findNearestEntity(this, 16.0);
-                if (horseBaseEntity != null && this.squaredDistanceTo(horseBaseEntity) > 4.0) {
-                    this.entityNavigation.findPath(horseBaseEntity);
+                if (this.isEatingHay() && ++this.eatingGrassTicks > 50) {
+                    this.eatingGrassTicks = 0;
+                    this.setEatingHay(false);
                 }
             }
+
+            this.walkToParent();
         }
+    }
+
+    protected void walkToParent() {
+        if (this.isBred() && this.isBaby() && !this.isEatingHay()) {
+            HorseBaseEntity horseBaseEntity = this.findNearestEntity(this, 16.0);
+            if (horseBaseEntity != null && this.squaredDistanceTo(horseBaseEntity) > 4.0) {
+                this.entityNavigation.findPath(horseBaseEntity);
+            }
+        }
+    }
+
+    public boolean eatsGrass() {
+        return true;
     }
 
     @Override
@@ -964,13 +982,17 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         return false;
     }
 
+    public boolean isHorseArmor(ItemStack itemStack) {
+        return false;
+    }
+
     @Override
     public boolean replaceItem(int i, ItemStack itemStack) {
         int j = i - 400;
         if (j >= 0 && j < 2 && j < this.inventory.getSize()) {
             if (j == 0 && itemStack.getItem() != Items.SADDLE) {
                 return false;
-            } else if (j != 1 || this.hasArmorSlot() && HorseArmorTier.isArmor(itemStack.getItem())) {
+            } else if (j != 1 || this.hasArmorSlot() && this.isHorseArmor(itemStack)) {
                 this.inventory.setItem(j, itemStack);
                 this.updateSaddle();
                 return true;

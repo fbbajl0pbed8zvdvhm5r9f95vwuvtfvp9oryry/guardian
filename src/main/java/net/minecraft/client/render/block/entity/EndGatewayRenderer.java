@@ -33,11 +33,11 @@ public class EndGatewayRenderer extends BlockEntityRenderer<EndGatewayBlockEntit
         if (endGatewayBlockEntity.isSpawning() || endGatewayBlockEntity.isOnCooldown()) {
             GlStateManager.alphaFunc(516, 0.1F);
             this.bindTexture(END_GATEWAY_BEAM_LOCATION);
-            float h = endGatewayBlockEntity.isSpawning() ? endGatewayBlockEntity.getBeamAngleWhileSpawning() : endGatewayBlockEntity.getBeamAngle();
-            double j = endGatewayBlockEntity.isSpawning() ? 256.0 - e : 25.0;
+            float h = endGatewayBlockEntity.isSpawning() ? endGatewayBlockEntity.getBeamAngleWhileSpawning(g) : endGatewayBlockEntity.getBeamAngle(g);
+            double j = endGatewayBlockEntity.isSpawning() ? 256.0 - e : 50.0;
             h = MathHelper.sin(h * (float) Math.PI);
             int k = MathHelper.floor(h * j);
-            float[] fs = SheepEntity.getColorRgb(endGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA : DyeColor.YELLOW);
+            float[] fs = SheepEntity.getColorRgb(endGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA : DyeColor.PURPLE);
             BeaconRenderer.renderBeamSection(d, e, f, g, h, endGatewayBlockEntity.getWorld().getTime(), 0, k, fs, 0.15, 0.175);
             BeaconRenderer.renderBeamSection(d, e, f, g, h, endGatewayBlockEntity.getWorld().getTime(), 0, -k, fs, 0.15, 0.175);
         }

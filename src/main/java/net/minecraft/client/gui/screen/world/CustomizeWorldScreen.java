@@ -127,6 +127,9 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 210, I18n.translate("createWorld.customize.custom.useMonuments"), true, this.selectedOverworldGeneratorOptions.useMonuments
             ),
             new OverworldGeneratorOptionsWidget.ToggleOption(
+                211, I18n.translate("createWorld.customize.custom.useMansions"), true, this.selectedOverworldGeneratorOptions.useMansions
+            ),
+            new OverworldGeneratorOptionsWidget.ToggleOption(
                 154, I18n.translate("createWorld.customize.custom.useRavines"), true, this.selectedOverworldGeneratorOptions.useRavines
             ),
             new OverworldGeneratorOptionsWidget.ToggleOption(
@@ -835,6 +838,9 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 break;
             case 210:
                 this.selectedOverworldGeneratorOptions.useMonuments = bl;
+                break;
+            case 211:
+                this.selectedOverworldGeneratorOptions.useMansions = bl;
         }
 
         if (!this.selectedOverworldGeneratorOptions.equals(this.defaultOverworldGeneratorOptions)) {

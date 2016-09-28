@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -10,14 +9,13 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 
 public class GravelBlock extends FallingBlock {
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         if (i > 3) {
             i = 3;
         }
 
-        return random.nextInt(10 - i * 3) == 0 ? Items.FLINT : Item.byBlock(this);
+        return random.nextInt(10 - i * 3) == 0 ? Items.FLINT : super.getDropItem(blockState, random, i);
     }
 
     @Override

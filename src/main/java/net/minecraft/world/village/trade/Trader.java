@@ -6,6 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public interface Trader {
     void setCustomer(PlayerEntity playerEntity);
@@ -23,5 +25,9 @@ public interface Trader {
     void updateOffer(ItemStack itemStack);
 
     Text getDisplayName();
+
+    World getTradeWorld();
+
+    BlockPos getTradePos();
 }
 

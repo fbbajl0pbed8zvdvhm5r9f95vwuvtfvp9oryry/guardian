@@ -45,7 +45,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         return I18n.translate("item.comparator.name");
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.COMPARATOR;

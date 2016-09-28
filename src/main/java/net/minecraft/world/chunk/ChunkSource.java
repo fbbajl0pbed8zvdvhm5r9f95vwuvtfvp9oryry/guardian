@@ -11,5 +11,7 @@ public interface ChunkSource {
     boolean tick();
 
     String getDebugInfo();
+
+    boolean doesChunkExist(int i, int j);
 }
 

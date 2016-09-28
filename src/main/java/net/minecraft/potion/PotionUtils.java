@@ -64,12 +64,15 @@ public class PotionUtils {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getColor(ItemStack itemStack) {
-        return getPotion(itemStack) == Potions.EMPTY ? 16253176 : getColor(getPotionEffects(itemStack));
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null && nbtCompound.contains("CustomPotionColor", 99)) {
+            return nbtCompound.getInt("CustomPotionColor");
+        } else {
+            return getPotion(itemStack) == Potions.EMPTY ? 16253176 : getColor(getPotionEffects(itemStack));
+        }
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getColor(Potion potion) {
         return potion == Potions.EMPTY ? 16253176 : getColor(potion.getEffects());
     }

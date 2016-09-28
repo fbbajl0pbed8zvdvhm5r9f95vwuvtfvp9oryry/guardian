@@ -455,10 +455,14 @@ public abstract class InventoryMenu {
             while (bl ? k >= i : k < j) {
                 InventorySlot inventorySlot2 = this.slots.get(k);
                 ItemStack itemStack3 = inventorySlot2.getItem();
-                if (itemStack3.isEmpty()) {
-                    inventorySlot2.setItem(itemStack.copy());
+                if (itemStack3.isEmpty() && inventorySlot2.isItemAllowed(itemStack)) {
+                    if (itemStack.getSize() > inventorySlot2.getMaxStackSize()) {
+                        inventorySlot2.setItem(itemStack.split(inventorySlot2.getMaxStackSize()));
+                    } else {
+                        inventorySlot2.setItem(itemStack.split(itemStack.getSize()));
+                    }
+
                     inventorySlot2.markDirty();
-                    itemStack.setSize(0);
                     bl2 = true;
                     break;
                 }

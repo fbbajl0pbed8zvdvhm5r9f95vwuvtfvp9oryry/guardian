@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -16,6 +17,10 @@ public class SavannaBiome extends Biome {
         super(settings);
         this.passiveEntries.add(new Biome.SpawnEntry(HorseEntity.class, 1, 2, 6));
         this.passiveEntries.add(new Biome.SpawnEntry(DonkeyEntity.class, 1, 1, 1));
+        if (this.getDepth() > 1.1F) {
+            this.passiveEntries.add(new Biome.SpawnEntry(LlamaEntity.class, 8, 4, 4));
+        }
+
         this.decorator.treeAttempts = 1;
         this.decorator.flowerAttempts = 4;
         this.decorator.grassAttempts = 20;

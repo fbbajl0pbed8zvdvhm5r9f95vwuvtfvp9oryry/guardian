@@ -7,6 +7,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -57,6 +59,16 @@ public class ClientTrader implements Trader {
     @Override
     public Text getDisplayName() {
         return this.customName != null ? this.customName : new TranslatableText("entity.Villager.name");
+    }
+
+    @Override
+    public World getTradeWorld() {
+        return this.player.world;
+    }
+
+    @Override
+    public BlockPos getTradePos() {
+        return new BlockPos(this.player);
     }
 }
 

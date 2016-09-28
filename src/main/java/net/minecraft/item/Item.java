@@ -108,9 +108,9 @@ public class Item {
         return REGISTRY.get(i);
     }
 
-    @Nullable
     public static Item byBlock(Block block) {
-        return BLOCK_ITEMS.get(block);
+        Item item = BLOCK_ITEMS.get(block);
+        return item == null ? Items.AIR : item;
     }
 
     @Nullable
@@ -245,8 +245,7 @@ public class Item {
     }
 
     public String getDescription(ItemStack itemStack) {
-        String string = this.getTranslationKey(itemStack);
-        return string == null ? "" : I18n.translate(string);
+        return I18n.translate(this.getTranslationKey(itemStack));
     }
 
     public String getTranslationKey() {
@@ -297,7 +296,7 @@ public class Item {
     }
 
     public String getName(ItemStack itemStack) {
-        return ("" + I18n.translate(this.getDescription(itemStack) + ".name")).trim();
+        return I18n.translate(this.getDescription(itemStack) + ".name").trim();
     }
 
     @Environment(EnvType.CLIENT)
@@ -369,7 +368,7 @@ public class Item {
     }
 
     public static void init() {
-        register(Blocks.AIR, new Item());
+        register(Blocks.AIR, new AirItem(Blocks.AIR));
         register(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new VariantBlockItem.KeyProvider() {
             @Override
             public String getKey(ItemStack itemStack) {
@@ -626,6 +625,8 @@ public class Item {
         register(Blocks.RED_NETHER_BRICK);
         register(Blocks.BONE_BLOCK);
         register(Blocks.STRUCTURE_VOID);
+        register(Blocks.OBSERVER);
+        register(Blocks.SHULKER_BOX, new BlockItem(Blocks.SHULKER_BOX).setMaxStackSize(1));
         register(Blocks.STRUCTURE_BLOCK);
         register(256, "iron_shovel", new ShovelItem(Item.Tier.IRON).setKey("shovelIron"));
         register(257, "iron_pickaxe", new PickaxeItem(Item.Tier.IRON).setKey("pickaxeIron"));
@@ -832,6 +833,8 @@ public class Item {
         register(446, "jungle_boat", new BoatItem(BoatEntity.Type.JUNGLE));
         register(447, "acacia_boat", new BoatItem(BoatEntity.Type.ACACIA));
         register(448, "dark_oak_boat", new BoatItem(BoatEntity.Type.DARK_OAK));
+        register(449, "totem", new Item().setKey("totem").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.COMBAT));
+        register(450, "shulker_shell", new Item().setKey("shulkerShell").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(2256, "record_13", new MusicDiscItem("13", SoundEvents.RECORD_13).setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat", SoundEvents.RECORD_CAT).setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks", SoundEvents.RECORD_BLOCKS).setKey("record"));

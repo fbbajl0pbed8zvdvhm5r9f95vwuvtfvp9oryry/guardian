@@ -123,10 +123,9 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+        return Items.AIR;
     }
 
     @Override

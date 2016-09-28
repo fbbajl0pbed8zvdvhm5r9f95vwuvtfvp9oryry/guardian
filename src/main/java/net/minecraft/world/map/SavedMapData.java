@@ -22,6 +22,7 @@ public class SavedMapData extends SavedData {
     public int centerZ;
     public byte dimension;
     public boolean trackingPosition;
+    public boolean unlimitedTracking;
     public byte scale;
     public byte[] colors = new byte[16384];
     public List<SavedMapData.Holder> holders = Lists.newArrayList();
@@ -53,6 +54,7 @@ public class SavedMapData extends SavedData {
             this.trackingPosition = true;
         }
 
+        this.unlimitedTracking = nbtCompound.getBoolean("unlimitedTracking");
         int i = nbtCompound.getShort("width");
         int j = nbtCompound.getShort("height");
         if (i == 128 && j == 128) {
@@ -87,6 +89,7 @@ public class SavedMapData extends SavedData {
         nbtCompound.putShort("height", (short)128);
         nbtCompound.putByteArray("colors", this.colors);
         nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
+        nbtCompound.putBoolean("unlimitedTracking", this.trackingPosition);
         return nbtCompound;
     }
 
@@ -105,7 +108,9 @@ public class SavedMapData extends SavedData {
             SavedMapData.Holder holder2 = this.holders.get(i);
             if (!holder2.player.removed && (holder2.player.inventory.contains(itemStack) || itemStack.isInItemFrame())) {
                 if (!itemStack.isInItemFrame() && holder2.player.dimension == this.dimension && this.trackingPosition) {
-                    this.addDecoration(0, holder2.player.world, holder2.player.getName(), holder2.player.x, holder2.player.z, holder2.player.yaw);
+                    this.addDecoration(
+                        MapDecoration.Type.PLAYER, holder2.player.world, holder2.player.getName(), holder2.player.x, holder2.player.z, holder2.player.yaw
+                    );
                 }
             } else {
                 this.holdersByPlayer.remove(holder2.player);
@@ -117,7 +122,12 @@ public class SavedMapData extends SavedData {
             ItemFrameEntity itemFrameEntity = itemStack.getItemFrame();
             BlockPos blockPos = itemFrameEntity.getBlockPos();
             this.addDecoration(
-                1, playerEntity.world, "frame-" + itemFrameEntity.getNetworkId(), blockPos.getX(), blockPos.getZ(), itemFrameEntity.dir.getIdHorizontal() * 90
+                MapDecoration.Type.FRAME,
+                playerEntity.world,
+                "frame-" + itemFrameEntity.getNetworkId(),
+                blockPos.getX(),
+                blockPos.getZ(),
+                itemFrameEntity.dir.getIdHorizontal() * 90
             );
         }
 
@@ -128,7 +138,7 @@ public class SavedMapData extends SavedData {
                 NbtCompound nbtCompound = nbtList.getCompound(j);
                 if (!this.decorations.containsKey(nbtCompound.getString("id"))) {
                     this.addDecoration(
-                        nbtCompound.getByte("type"),
+                        MapDecoration.Type.byId(nbtCompound.getByte("type")),
                         playerEntity.world,
                         nbtCompound.getString("id"),
                         nbtCompound.getDouble("x"),
@@ -140,29 +150,62 @@ public class SavedMapData extends SavedData {
         }
     }
 
-    private void addDecoration(int i, World world, String string, double d, double e, double f) {
-        int j = 1 << this.scale;
-        float g = (float)(d - this.centerX) / j;
-        float h = (float)(e - this.centerZ) / j;
+    public static void addDecoration(ItemStack itemStack, BlockPos blockPos, String string, MapDecoration.Type type) {
+        NbtList nbtList;
+        if (itemStack.hasNbt() && itemStack.getNbt().contains("Decorations", 9)) {
+            nbtList = itemStack.getNbt().getList("Decorations", 10);
+        } else {
+            nbtList = new NbtList();
+            itemStack.addToNbt("Decorations", nbtList);
+        }
+
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putByte("type", type.getId());
+        nbtCompound.putString("id", string);
+        nbtCompound.putDouble("x", blockPos.getX());
+        nbtCompound.putDouble("z", blockPos.getZ());
+        nbtCompound.putDouble("rot", 180.0);
+        nbtList.addElement(nbtCompound);
+        if (type.hasColor()) {
+            NbtCompound nbtCompound2 = itemStack.getOrCreateNbt("display");
+            nbtCompound2.putInt("MapColor", type.getColor());
+        }
+    }
+
+    private void addDecoration(MapDecoration.Type type, World world, String string, double d, double e, double f) {
+        int i = 1 << this.scale;
+        float g = (float)(d - this.centerX) / i;
+        float h = (float)(e - this.centerZ) / i;
         byte b = (byte)(g * 2.0F + 0.5);
         byte c = (byte)(h * 2.0F + 0.5);
-        int k = 63;
-        byte l;
+        int j = 63;
+        byte k;
         if (g >= -63.0F && h >= -63.0F && g <= 63.0F && h <= 63.0F) {
             f += f < 0.0 ? -8.0 : 8.0;
-            l = (byte)(f * 16.0 / 360.0);
+            k = (byte)(f * 16.0 / 360.0);
             if (this.dimension < 0) {
-                int m = (int)(world.getData().getTimeOfDay() / 10L);
-                l = (byte)(m * m * 34187121 + m * 121 >> 15 & 15);
+                int l = (int)(world.getData().getTimeOfDay() / 10L);
+                k = (byte)(l * l * 34187121 + l * 121 >> 15 & 15);
             }
         } else {
-            if (!(Math.abs(g) < 320.0F) || !(Math.abs(h) < 320.0F)) {
+            if (type != MapDecoration.Type.PLAYER) {
                 this.decorations.remove(string);
                 return;
             }
 
-            i = 6;
-            l = 0;
+            int m = 320;
+            if (Math.abs(g) < 320.0F && Math.abs(h) < 320.0F) {
+                type = MapDecoration.Type.PLAYER_OFF_MAP;
+            } else {
+                if (!this.unlimitedTracking) {
+                    this.decorations.remove(string);
+                    return;
+                }
+
+                type = MapDecoration.Type.PLAYER_OFF_LIMITS;
+            }
+
+            k = 0;
             if (g <= -63.0F) {
                 b = -128;
             }
@@ -180,7 +223,7 @@ public class SavedMapData extends SavedData {
             }
         }
 
-        this.decorations.put(string, new MapDecoration((byte)i, b, c, l));
+        this.decorations.put(string, new MapDecoration(type, b, c, k));
     }
 
     @Nullable

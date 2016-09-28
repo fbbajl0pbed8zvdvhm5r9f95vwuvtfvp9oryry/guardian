@@ -106,7 +106,7 @@ public class WorldRegion implements WorldView {
 
     @Environment(EnvType.CLIENT)
     private int getBrightness(LightType lightType, BlockPos blockPos) {
-        if (lightType == LightType.SKY && this.world.dimension.hasNoSky()) {
+        if (lightType == LightType.SKY && !this.world.dimension.hasSkyLight()) {
             return 0;
         }
 

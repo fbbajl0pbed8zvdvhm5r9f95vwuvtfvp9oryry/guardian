@@ -19,7 +19,7 @@ public class PlantFeature extends Feature {
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
             if (world.isAir(blockPos2)
-                && (!world.dimension.hasNoSky() || blockPos2.getY() < 255)
+                && (!world.dimension.hasCeiling() || blockPos2.getY() < 255)
                 && this.plant.canSurvive(world, blockPos2, this.plant.defaultState())) {
                 world.setBlockState(blockPos2, this.plant.defaultState(), 2);
             }

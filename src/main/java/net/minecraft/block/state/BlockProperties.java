@@ -47,6 +47,9 @@ public interface BlockProperties {
     RenderType getRenderType();
 
     @Environment(EnvType.CLIENT)
+    boolean hasCustomMiningProgress();
+
+    @Environment(EnvType.CLIENT)
     int getLightColor(WorldView worldView, BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)

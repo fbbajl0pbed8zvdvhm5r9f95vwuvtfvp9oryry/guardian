@@ -80,7 +80,7 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         this.canSurviveOrBreak(world, blockPos, blockState);
     }
 
@@ -104,7 +104,6 @@ public class SugarCaneBlock extends Block {
         return EMPTY_BLOCK_SHAPE;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.REEDS;

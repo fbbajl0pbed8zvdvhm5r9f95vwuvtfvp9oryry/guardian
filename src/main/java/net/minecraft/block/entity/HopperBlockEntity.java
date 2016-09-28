@@ -18,7 +18,6 @@ import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -32,7 +31,6 @@ import net.minecraft.world.World;
 
 public class HopperBlockEntity extends LootInventoryBlockEntity implements Hopper, Tickable {
     private DefaultedList<ItemStack> inventory = DefaultedList.of(5, ItemStack.EMPTY);
-    private String customName;
     private int transferCooldown = -1;
     private long lastTickTime;
 
@@ -44,41 +42,22 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
+        if (!this.readLootTable(nbtCompound)) {
+            InventoryHelper.fromNbt(nbtCompound, this.inventory);
+        }
+
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
 
         this.transferCooldown = nbtCompound.getInt("TransferCooldown");
-        if (!this.readLootTable(nbtCompound)) {
-            NbtList nbtList = nbtCompound.getList("Items", 10);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                int j = nbtCompound2.getByte("Slot");
-                if (j >= 0 && j < this.inventory.size()) {
-                    this.inventory.set(j, new ItemStack(nbtCompound2));
-                }
-            }
-        }
     }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (!this.writeLootTable(nbtCompound)) {
-            NbtList nbtList = new NbtList();
-
-            for (int i = 0; i < this.inventory.size(); i++) {
-                ItemStack itemStack = this.inventory.get(i);
-                if (!itemStack.isEmpty()) {
-                    NbtCompound nbtCompound2 = new NbtCompound();
-                    nbtCompound2.putByte("Slot", (byte)i);
-                    itemStack.writeNbt(nbtCompound2);
-                    nbtList.addElement(nbtCompound2);
-                }
-            }
-
-            nbtCompound.put("Items", nbtList);
+            InventoryHelper.toNbt(nbtCompound, this.inventory);
         }
 
         nbtCompound.putInt("TransferCooldown", this.transferCooldown);
@@ -95,28 +74,16 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        this.unpackLoot(null);
-        return this.inventory.get(i);
-    }
-
-    @Override
     public ItemStack removeItem(int i, int j) {
         this.unpackLoot(null);
-        return InventoryHelper.split(this.inventory, i, j);
-    }
-
-    @Override
-    public ItemStack removeItemQuietly(int i) {
-        this.unpackLoot(null);
-        return InventoryHelper.remove(this.inventory, i);
+        return InventoryHelper.split(this.getInventory(), i, j);
     }
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
         this.unpackLoot(null);
-        this.inventory.set(i, itemStack);
-        if (!itemStack.isEmpty() && itemStack.getSize() > this.getMaxStackSize()) {
+        this.getInventory().set(i, itemStack);
+        if (itemStack.getSize() > this.getMaxStackSize()) {
             itemStack.setSize(this.getMaxStackSize());
         }
     }
@@ -127,37 +94,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
-    }
-
-    public void setCustomName(String string) {
-        this.customName = string;
-    }
-
-    @Override
     public int getMaxStackSize() {
         return 64;
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockEntity(this.pos) != this
-            ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-    }
-
-    @Override
-    public void onOpen(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public void onClose(PlayerEntity playerEntity) {
-    }
-
-    @Override
-    public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return true;
     }
 
     @Override
@@ -520,23 +458,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public int getData(int i) {
-        return 0;
-    }
-
-    @Override
-    public void setData(int i, int j) {
-    }
-
-    @Override
-    public int getDataSize() {
-        return 0;
-    }
-
-    @Override
-    public void clear() {
-        this.unpackLoot(null);
-        this.inventory.clear();
+    protected DefaultedList<ItemStack> getInventory() {
+        return this.inventory;
     }
 }
 

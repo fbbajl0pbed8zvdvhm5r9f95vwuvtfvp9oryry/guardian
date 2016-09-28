@@ -34,6 +34,7 @@ import net.minecraft.world.biome.SavannaBiome;
 import net.minecraft.world.biome.TaigaBiome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class VillagePieces {
     public static void register() {
@@ -235,8 +236,8 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -477,8 +478,8 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.crop1 = Block.byId(nbtCompound.getInt("CA"));
             this.crop2 = Block.byId(nbtCompound.getInt("CB"));
             this.crop3 = Block.byId(nbtCompound.getInt("CC"));
@@ -602,8 +603,8 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.crop1 = Block.byId(nbtCompound.getInt("CA"));
             this.crop2 = Block.byId(nbtCompound.getInt("CB"));
         }
@@ -698,8 +699,8 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.tablePosition = nbtCompound.getInt("T");
             this.lowCeiling = nbtCompound.getBoolean("C");
         }
@@ -1234,8 +1235,8 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.length = nbtCompound.getInt("Length");
         }
 
@@ -1453,8 +1454,8 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.terrace = nbtCompound.getBoolean("Terrace");
         }
 
@@ -1617,7 +1618,7 @@ public class VillagePieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
             this.hpos = nbtCompound.getInt("HPos");
             this.villageCount = nbtCompound.getInt("VCount");
             this.variant = nbtCompound.getByte("Type");

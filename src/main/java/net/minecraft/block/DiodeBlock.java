@@ -86,7 +86,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (this.canSurvive(world, blockPos)) {
             this.checkOutputState(world, blockPos, blockState);
         } else {
@@ -184,7 +184,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected void updateNeighbors(World world, BlockPos blockPos, BlockState blockState) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        world.neighborChanged(blockPos2, this);
+        world.neighborChanged(blockPos2, this, blockPos);
         world.updateNeighborsExcept(blockPos2, this, direction);
     }
 

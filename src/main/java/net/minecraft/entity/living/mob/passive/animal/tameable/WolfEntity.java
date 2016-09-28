@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
+import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -35,6 +36,7 @@ import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -77,14 +79,15 @@ public class WolfEntity extends TameableEntity {
         this.sitGoal = new SitGoal(this);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
-        this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, true));
-        this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));
-        this.goalSelector.addGoal(6, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
-        this.goalSelector.addGoal(8, new WolfBegGoal(this, 8.0F));
-        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.addGoal(9, new LookAroundGoal(this));
+        this.goalSelector.addGoal(3, new WolfEntity.AvoidLlamaGoal<>(this, LlamaEntity.class, 10.0F, 1.5, 1.5));
+        this.goalSelector.addGoal(4, new PounceAtTargetGoal(this, 0.4F));
+        this.goalSelector.addGoal(5, new MeleeAttackGoal(this, 1.0, true));
+        this.goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new AnimalBreedGoal(this, 1.0));
+        this.goalSelector.addGoal(8, new WaterAvoidingWanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(9, new WolfBegGoal(this, 8.0F));
+        this.goalSelector.addGoal(10, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(10, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new AttackWithOwnerGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
@@ -496,6 +499,24 @@ public class WolfEntity extends TameableEntity {
     @Override
     public boolean isTameable(PlayerEntity playerEntity) {
         return !this.isAngry() && super.isTameable(playerEntity);
+    }
+
+    class AvoidLlamaGoal<T extends Entity> extends FleeEntityGoal<T> {
+        private final WolfEntity wolf;
+
+        public AvoidLlamaGoal(WolfEntity wolfEntity, Class<T> class_, float f, double d, double e) {
+            super(wolfEntity, class_, f, d, e);
+            this.wolf = wolfEntity;
+        }
+
+        @Override
+        public boolean canStart() {
+            return super.canStart() && this.target instanceof LlamaEntity ? !this.wolf.isTamed() && this.isScaredOf((LlamaEntity)this.target) : false;
+        }
+
+        private boolean isScaredOf(LlamaEntity llamaEntity) {
+            return llamaEntity.getStrength() >= WolfEntity.this.random.nextInt(9);
+        }
     }
 }
 

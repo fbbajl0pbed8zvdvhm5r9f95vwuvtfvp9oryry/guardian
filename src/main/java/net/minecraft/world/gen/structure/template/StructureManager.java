@@ -13,14 +13,18 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import org.apache.commons.io.IOUtils;
 
 public class StructureManager {
     private final Map<String, StructureTemplate> templates = Maps.newHashMap();
     private final String dir;
+    private final DataFixerUpper dfu;
 
-    public StructureManager(String string) {
+    public StructureManager(String string, DataFixerUpper dataFixerUpper) {
         this.dir = string;
+        this.dfu = dataFixerUpper;
     }
 
     public StructureTemplate getOrCreate(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
@@ -40,16 +44,16 @@ public class StructureManager {
             return this.templates.get(string);
         }
 
-        if (minecraftServer != null) {
-            this.loadFromNbt(minecraftServer, identifier);
-        } else {
+        if (minecraftServer == null) {
             this.loadGeneratedStructure(identifier);
+        } else {
+            this.loadFromNbt(identifier);
         }
 
         return this.templates.containsKey(string) ? this.templates.get(string) : null;
     }
 
-    public boolean loadFromNbt(MinecraftServer minecraftServer, Identifier identifier) {
+    public boolean loadFromNbt(Identifier identifier) {
         String string = identifier.getPath();
         File file = new File(this.dir, string + ".nbt");
         if (!file.exists()) {
@@ -89,8 +93,12 @@ public class StructureManager {
 
     private void loadStructure(String string, InputStream inputStream) throws IOException {
         NbtCompound nbtCompound = NbtIo.readCompressed(inputStream);
+        if (!nbtCompound.contains("DataVersion", 99)) {
+            nbtCompound.putInt("DataVersion", 500);
+        }
+
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.readNbt(nbtCompound);
+        structureTemplate.readNbt(this.dfu.run(References.STRUCTURE, nbtCompound));
         this.templates.put(string, structureTemplate);
     }
 

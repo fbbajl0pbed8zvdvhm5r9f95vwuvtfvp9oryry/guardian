@@ -1105,6 +1105,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return this.server.isOnSameThread();
     }
 
+    @Nullable
+    @Override
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl) {
+        return this.getChunkSource().findNearestStructure(this, string, blockPos, bl);
+    }
+
     static class BlockEventQueue extends ArrayList<BlockEvent> {
         private BlockEventQueue() {
         }

@@ -210,6 +210,8 @@ public class Items {
     public static final Item BEETROOT_SEEDS;
     public static final Item BEETROOT;
     public static final Item BEETROOT_SOUP;
+    public static final Item TOTEM_OF_UNDYING;
+    public static final Item SHULKER_SHELL;
 
     private static Item getOrThrow(String string) {
         Item item = Item.REGISTRY.get(new Identifier(string));
@@ -431,6 +433,8 @@ public class Items {
         BEETROOT_SEEDS = getOrThrow("beetroot_seeds");
         BEETROOT = getOrThrow("beetroot");
         BEETROOT_SOUP = getOrThrow("beetroot_soup");
+        TOTEM_OF_UNDYING = getOrThrow("totem");
+        SHULKER_SHELL = getOrThrow("shulker_shell");
     }
 }
 

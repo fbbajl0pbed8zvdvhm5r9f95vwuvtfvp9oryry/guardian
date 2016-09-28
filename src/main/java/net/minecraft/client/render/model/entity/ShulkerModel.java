@@ -5,14 +5,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerModel extends Model {
-    private final ModelPart base;
-    private final ModelPart lid;
+    public final ModelPart base;
+    public final ModelPart lid;
     public ModelPart head;
 
     public ShulkerModel() {
@@ -27,14 +26,6 @@ public class ShulkerModel extends Model {
         this.base.setPos(0.0F, 24.0F, 0.0F);
         this.head.setTextureCoords(0, 52).addBox(-3.0F, 0.0F, -3.0F, 6, 6, 6);
         this.head.setPos(0.0F, 12.0F, 0.0F);
-    }
-
-    public int m_23612629() {
-        return 28;
-    }
-
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
     }
 
     @Override

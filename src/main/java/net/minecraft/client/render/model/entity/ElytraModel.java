@@ -75,10 +75,5 @@ public class ElytraModel extends Model {
         this.leftWing.rotationX = this.rightWing.rotationX;
         this.leftWing.rotationZ = -this.rightWing.rotationZ;
     }
-
-    @Override
-    public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        super.prepare(livingEntity, f, g, h);
-    }
 }
 

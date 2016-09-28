@@ -293,6 +293,12 @@ public class StateDefinition {
 
         @Environment(EnvType.CLIENT)
         @Override
+        public boolean hasCustomMiningProgress() {
+            return this.block.hasCustomMiningProgress(this);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
         public int getLightColor(WorldView worldView, BlockPos blockPos) {
             return this.block.getLightColor(this, worldView, blockPos);
         }
@@ -412,8 +418,8 @@ public class StateDefinition {
         }
 
         @Override
-        public void neighborChanged(World world, BlockPos blockPos, Block block) {
-            this.block.neighborChanged(this, world, blockPos, block);
+        public void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+            this.block.neighborChanged(this, world, blockPos, block, blockPos2);
         }
     }
 }

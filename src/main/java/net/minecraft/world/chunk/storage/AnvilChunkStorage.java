@@ -65,6 +65,13 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         return this.loadChunk(world, i, j, nbtCompound);
     }
 
+    @Override
+    public boolean doesChunkExist(int i, int j) {
+        ChunkPos chunkPos = new ChunkPos(i, j);
+        NbtCompound nbtCompound = this.chunkSaveQueue.get(chunkPos);
+        return nbtCompound != null ? true : RegionIo.hasChunkData(this.dir, i, j);
+    }
+
     @Nullable
     protected WorldChunk loadChunk(World world, int i, int j, NbtCompound nbtCompound) {
         if (!nbtCompound.contains("Level", 10)) {
@@ -99,7 +106,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 807);
+            nbtCompound.putInt("DataVersion", 809);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -208,7 +215,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         nbtCompound.putLong("InhabitedTime", worldChunk.getInhabitedTime());
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         NbtList nbtList = new NbtList();
-        boolean bl = !world.dimension.hasNoSky();
+        boolean bl = world.dimension.hasSkyLight();
 
         for (WorldChunkSection worldChunkSection : worldChunkSections) {
             if (worldChunkSection != WorldChunk.EMPTY) {
@@ -290,7 +297,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtList nbtList = nbtCompound.getList("Sections", 10);
         int k = 16;
         WorldChunkSection[] worldChunkSections = new WorldChunkSection[16];
-        boolean bl = !world.dimension.hasNoSky();
+        boolean bl = world.dimension.hasSkyLight();
 
         for (int l = 0; l < nbtList.size(); l++) {
             NbtCompound nbtCompound2 = nbtList.getCompound(l);

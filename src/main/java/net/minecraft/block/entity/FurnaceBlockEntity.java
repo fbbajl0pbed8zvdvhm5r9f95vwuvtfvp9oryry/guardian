@@ -15,7 +15,6 @@ import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.FurnaceFuelSlot;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.BoatItem;
 import net.minecraft.item.DoorItem;
 import net.minecraft.item.HoeItem;
@@ -25,7 +24,6 @@ import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -113,17 +111,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = DefaultedList.of(this.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            int j = nbtCompound2.getByte("Slot");
-            if (j >= 0 && j < this.inventory.size()) {
-                this.inventory.set(j, new ItemStack(nbtCompound2));
-            }
-        }
-
+        InventoryHelper.fromNbt(nbtCompound, this.inventory);
         this.fuelTime = nbtCompound.getShort("BurnTime");
         this.cookTime = nbtCompound.getShort("CookTime");
         this.totalCookTime = nbtCompound.getShort("CookTimeTotal");
@@ -139,19 +128,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         nbtCompound.putShort("BurnTime", (short)this.fuelTime);
         nbtCompound.putShort("CookTime", (short)this.cookTime);
         nbtCompound.putShort("CookTimeTotal", (short)this.totalCookTime);
-        NbtList nbtList = new NbtList();
-
-        for (int i = 0; i < this.inventory.size(); i++) {
-            ItemStack itemStack = this.inventory.get(i);
-            if (!itemStack.isEmpty()) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putByte("Slot", (byte)i);
-                itemStack.writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
-            }
-        }
-
-        nbtCompound.put("Items", nbtList);
+        InventoryHelper.toNbt(nbtCompound, this.inventory);
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
@@ -277,64 +254,47 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     public static int getFuelTime(ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return 0;
-        }
-
-        Item item = itemStack.getItem();
-        if (item instanceof BlockItem && Block.byItem(item) != Blocks.AIR) {
-            Block block = Block.byItem(item);
-            if (block == Blocks.WOODEN_SLAB) {
-                return 150;
-            }
-
-            if (block == Blocks.WOOL) {
-                return 100;
-            }
-
-            if (block == Blocks.CARPET) {
-                return 67;
-            }
-
-            if (block == Blocks.LADDER) {
-                return 300;
-            }
-
-            if (block == Blocks.WOODEN_BUTTON) {
-                return 100;
-            }
-
-            if (block.defaultState().getMaterial() == Material.WOOD) {
-                return 300;
-            }
-
-            if (block == Blocks.COAL_BLOCK) {
-                return 16000;
-            }
-        }
-
-        if (item instanceof ToolItem && "WOOD".equals(((ToolItem)item).getTierName())) {
-            return 200;
-        } else if (item instanceof SwordItem && "WOOD".equals(((SwordItem)item).getTierName())) {
-            return 200;
-        } else if (item instanceof HoeItem && "WOOD".equals(((HoeItem)item).getTierName())) {
-            return 200;
-        } else if (item == Items.STICK) {
-            return 100;
-        } else if (item == Items.BOW || item == Items.FISHING_ROD) {
-            return 300;
-        } else if (item == Items.SIGN) {
-            return 200;
-        } else if (item == Items.COAL) {
-            return 1600;
-        } else if (item == Items.LAVA_BUCKET) {
-            return 20000;
-        } else if (item == Item.byBlock(Blocks.SAPLING) || item == Items.BOWL) {
-            return 100;
-        } else if (item == Items.BLAZE_ROD) {
-            return 2400;
-        } else if (item instanceof DoorItem && item != Items.IRON_DOOR) {
-            return 200;
         } else {
-            return item instanceof BoatItem ? 400 : 0;
+            Item item = itemStack.getItem();
+            if (item == Item.byBlock(Blocks.WOODEN_SLAB)) {
+                return 150;
+            } else if (item == Item.byBlock(Blocks.WOOL)) {
+                return 100;
+            } else if (item == Item.byBlock(Blocks.CARPET)) {
+                return 67;
+            } else if (item == Item.byBlock(Blocks.LADDER)) {
+                return 300;
+            } else if (item == Item.byBlock(Blocks.WOODEN_BUTTON)) {
+                return 100;
+            } else if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
+                return 300;
+            } else if (item == Item.byBlock(Blocks.COAL_BLOCK)) {
+                return 16000;
+            } else if (item instanceof ToolItem && "WOOD".equals(((ToolItem)item).getTierName())) {
+                return 200;
+            } else if (item instanceof SwordItem && "WOOD".equals(((SwordItem)item).getTierName())) {
+                return 200;
+            } else if (item instanceof HoeItem && "WOOD".equals(((HoeItem)item).getTierName())) {
+                return 200;
+            } else if (item == Items.STICK) {
+                return 100;
+            } else if (item == Items.BOW || item == Items.FISHING_ROD) {
+                return 300;
+            } else if (item == Items.SIGN) {
+                return 200;
+            } else if (item == Items.COAL) {
+                return 1600;
+            } else if (item == Items.LAVA_BUCKET) {
+                return 20000;
+            } else if (item == Item.byBlock(Blocks.SAPLING) || item == Items.BOWL) {
+                return 100;
+            } else if (item == Items.BLAZE_ROD) {
+                return 2400;
+            } else if (item instanceof DoorItem && item != Items.IRON_DOOR) {
+                return 200;
+            } else {
+                return item instanceof BoatItem ? 400 : 0;
+            }
         }
     }
 

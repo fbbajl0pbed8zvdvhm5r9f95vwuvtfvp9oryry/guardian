@@ -109,6 +109,7 @@ public class ItemBlockEntityTagFix implements Schema {
         map.put("minecraft:flower_pot", "minecraft:flower_pot");
         map.put("minecraft:repeating_command_block", "minecraft:command_block");
         map.put("minecraft:chain_command_block", "minecraft:command_block");
+        map.put("minecraft:shulker_box", "minecraft:shulker_box");
         map.put("minecraft:standing_sign", "minecraft:sign");
         map.put("minecraft:wall_sign", "minecraft:sign");
         map.put("minecraft:piston_head", "minecraft:piston");

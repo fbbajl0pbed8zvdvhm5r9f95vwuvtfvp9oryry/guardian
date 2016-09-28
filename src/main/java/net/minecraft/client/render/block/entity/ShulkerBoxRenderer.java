@@ -1,0 +1,96 @@
+package net.minecraft.client.render.block.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.ShulkerBoxBlock;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.entity.ShulkerRenderer;
+import net.minecraft.client.render.model.entity.ShulkerModel;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.util.math.Direction;
+
+@Environment(EnvType.CLIENT)
+public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntity> {
+    private final ShulkerModel model;
+
+    public ShulkerBoxRenderer(ShulkerModel shulkerModel) {
+        this.model = shulkerModel;
+    }
+
+    public void render(ShulkerBoxBlockEntity shulkerBoxBlockEntity, double d, double e, double f, float g, int i) {
+        Direction direction = Direction.UP;
+        if (shulkerBoxBlockEntity.hasWorld()) {
+            BlockState blockState = this.getWorld().getBlockState(shulkerBoxBlockEntity.getPos());
+            direction = blockState.get(ShulkerBoxBlock.FACING);
+        }
+
+        GlStateManager.enableDepthTest();
+        GlStateManager.depthFunc(515);
+        GlStateManager.depthMask(true);
+        GlStateManager.disableCull();
+        if (i >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[i]);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(4.0F, 4.0F, 1.0F);
+            GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
+        } else {
+            this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[shulkerBoxBlockEntity.getColor().getId()]);
+        }
+
+        GlStateManager.pushMatrix();
+        GlStateManager.enableRescaleNormal();
+        if (i < 0) {
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+
+        GlStateManager.translatef((float)d, (float)e + 1.0F, (float)f + 1.0F);
+        GlStateManager.scalef(1.0F, -1.0F, -1.0F);
+        GlStateManager.translatef(0.5F, -0.5F, 0.5F);
+        float h = 0.999F;
+        GlStateManager.scalef(0.999F, 0.999F, 0.999F);
+        switch (direction) {
+            case DOWN:
+                GlStateManager.translatef(0.0F, 2.0F, 0.0F);
+                GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
+            case UP:
+            default:
+                break;
+            case NORTH:
+                GlStateManager.translatef(0.0F, 1.0F, 1.0F);
+                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+                break;
+            case SOUTH:
+                GlStateManager.translatef(0.0F, 1.0F, -1.0F);
+                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                break;
+            case WEST:
+                GlStateManager.translatef(-1.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+                break;
+            case EAST:
+                GlStateManager.translatef(1.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
+        }
+
+        this.model.base.render(0.0625F);
+        GlStateManager.translatef(0.0F, -shulkerBoxBlockEntity.getProgress(g) * 0.5F, 0.0F);
+        GlStateManager.rotatef(270.0F * shulkerBoxBlockEntity.getProgress(g), 0.0F, 1.0F, 0.0F);
+        this.model.lid.render(0.0625F);
+        GlStateManager.enableCull();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.popMatrix();
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        if (i >= 0) {
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
+        }
+    }
+}
+

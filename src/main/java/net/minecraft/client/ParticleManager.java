@@ -46,8 +46,10 @@ import net.minecraft.client.entity.particle.RedstoneParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.entity.particle.SnowShovelParticle;
 import net.minecraft.client.entity.particle.SpellParticle;
+import net.minecraft.client.entity.particle.SpitParticle;
 import net.minecraft.client.entity.particle.SuspendedParticle;
 import net.minecraft.client.entity.particle.SweepAttackParticle;
+import net.minecraft.client.entity.particle.TotemParticle;
 import net.minecraft.client.entity.particle.WakeParticle;
 import net.minecraft.client.entity.particle.WaterBubbleParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
@@ -100,6 +102,7 @@ public class ParticleManager {
 
     private void registerFactories() {
         this.register(ParticleType.EXPLOSION_NORMAL.getId(), new ExplosionParticle.Factory());
+        this.register(ParticleType.SPIT.getId(), new SpitParticle.Factory());
         this.register(ParticleType.WATER_BUBBLE.getId(), new WaterBubbleParticle.Factory());
         this.register(ParticleType.WATER_SPLASH.getId(), new WaterSplashParticle.Factory());
         this.register(ParticleType.WATER_WAKE.getId(), new WakeParticle.Factory());
@@ -145,6 +148,7 @@ public class ParticleManager {
         this.register(ParticleType.END_ROD.getId(), new EndRodParticle.Factory());
         this.register(ParticleType.DAMAGE_INDICATOR.getId(), new CriticalHitParticle.DamageFactory());
         this.register(ParticleType.SWEEP_ATTACK.getId(), new SweepAttackParticle.Factory());
+        this.register(ParticleType.TOTEM.getId(), new TotemParticle.Factory());
     }
 
     public void register(int i, ParticleFactory particleFactory) {
@@ -153,6 +157,10 @@ public class ParticleManager {
 
     public void addEmitter(Entity entity, ParticleType particleType) {
         this.emitters.add(new EmitterParticle(this.world, entity, particleType));
+    }
+
+    public void addEmitter(Entity entity, ParticleType particleType, int i) {
+        this.emitters.add(new EmitterParticle(this.world, entity, particleType, i));
     }
 
     @Nullable

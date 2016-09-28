@@ -12,8 +12,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -32,13 +30,6 @@ public class ShieldItem extends Item {
             }
         });
         DispenserBlock.BEHAVIORS.put(this, ArmorItem.DISPENSE_BEHAVIOR);
-    }
-
-    @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
-        return super.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
     }
 
     @Override

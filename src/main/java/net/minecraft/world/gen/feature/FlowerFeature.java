@@ -25,7 +25,7 @@ public class FlowerFeature extends Feature {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2) && (!world.dimension.hasNoSky() || blockPos2.getY() < 255) && this.flower.canSurvive(world, blockPos2, this.state)) {
+            if (world.isAir(blockPos2) && (!world.dimension.hasCeiling() || blockPos2.getY() < 255) && this.flower.canSurvive(world, blockPos2, this.state)) {
                 world.setBlockState(blockPos2, this.state, 2);
             }
         }

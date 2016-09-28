@@ -48,7 +48,7 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos) {
+    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
         if (!this.positionsFound) {
             this.generatePositions();
             this.positionsFound = true;
@@ -130,19 +130,6 @@ public class StrongholdStructure extends StructureFeature {
                 }
             }
         }
-    }
-
-    @Override
-    protected List<BlockPos> getPotentialPositions() {
-        List<BlockPos> list = Lists.newArrayList();
-
-        for (ChunkPos chunkPos : this.positions) {
-            if (chunkPos != null) {
-                list.add(chunkPos.getCenterPos(64));
-            }
-        }
-
-        return list;
     }
 
     @Override

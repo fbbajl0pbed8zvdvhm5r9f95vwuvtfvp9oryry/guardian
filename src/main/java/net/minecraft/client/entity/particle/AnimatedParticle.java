@@ -9,6 +9,7 @@ public class AnimatedParticle extends Particle {
     private final int velocityX;
     private final int velocityY;
     private final float velocityZ;
+    private float friction = 0.91F;
     private float fadeRed;
     private float fadeGreen;
     private float fadeBlue;
@@ -62,9 +63,9 @@ public class AnimatedParticle extends Particle {
         this.setTextureCoordinates(this.velocityX + (this.velocityY - 1 - this.age * this.velocityY / this.lifetime));
         this.velocityY = this.velocityY + this.velocityZ;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        this.velocityX *= 0.91F;
-        this.velocityY *= 0.91F;
-        this.velocityZ *= 0.91F;
+        this.velocityX = this.velocityX * this.friction;
+        this.velocityY = this.velocityY * this.friction;
+        this.velocityZ = this.velocityZ * this.friction;
         if (this.onGround) {
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
@@ -74,6 +75,10 @@ public class AnimatedParticle extends Particle {
     @Override
     public int getLightColor(float f) {
         return 15728880;
+    }
+
+    protected void setFriction(float f) {
+        this.friction = f;
     }
 }
 

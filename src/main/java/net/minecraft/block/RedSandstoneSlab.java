@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -42,7 +41,6 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         return I18n.translate(this.getTranslationKey() + ".red_sandstone.name");
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.RED_SANDSTONE_SLAB);

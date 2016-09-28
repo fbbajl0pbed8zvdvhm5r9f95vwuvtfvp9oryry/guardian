@@ -19,7 +19,6 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
     public static final Identifier ENDER_CRYSTAL_BEAM_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
     private static final Identifier DRAGON_EXPLODING_LOCATION = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_LOCATION = new Identifier("textures/entity/enderdragon/dragon.png");
-    protected EnderDragonModel model = (EnderDragonModel)this.model;
 
     public EnderDragonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new EnderDragonModel(0.0F), 0.5F);
