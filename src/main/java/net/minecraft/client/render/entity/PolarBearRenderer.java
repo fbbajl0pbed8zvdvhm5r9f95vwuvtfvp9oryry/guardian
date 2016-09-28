@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.PolarBearModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.resource.Identifier;
@@ -11,8 +11,8 @@ import net.minecraft.resource.Identifier;
 public class PolarBearRenderer extends MobRenderer<PolarBearEntity> {
     private static final Identifier POLAR_BEAR_LOCATION = new Identifier("textures/entity/bear/polarbear.png");
 
-    public PolarBearRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
-        super(entityRenderDispatcher, model, f);
+    public PolarBearRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new PolarBearModel(), 0.7F);
     }
 
     protected Identifier getTextureLocation(PolarBearEntity polarBearEntity) {

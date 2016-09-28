@@ -45,10 +45,6 @@ public abstract class GoToBlockGoal extends Goal {
     }
 
     @Override
-    public void stop() {
-    }
-
-    @Override
     public void tick() {
         if (this.entity.getSquaredDistanceToCenter(this.target.up()) > 1.0) {
             this.reachedTarget = false;

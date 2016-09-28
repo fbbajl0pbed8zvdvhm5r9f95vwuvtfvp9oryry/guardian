@@ -206,6 +206,14 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.FROST_WALKER, livingEntity) > 0;
     }
 
+    public static boolean getBindingCurseLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.BINDING_CURSE, itemStack) > 0;
+    }
+
+    public static boolean getVanishingCurseLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.VANISHING_CURSE, itemStack) > 0;
+    }
+
     public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
         List<ItemStack> list = enchantment.getEquipment(livingEntity);
         if (list.isEmpty()) {

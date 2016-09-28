@@ -507,6 +507,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
+            this.vanishCursedItems();
             this.inventory.dropAll();
         }
 
@@ -520,6 +521,15 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.incrementStat(Stats.DEATHS);
         this.clearStat(Stats.TIME_SINCE_DEATH);
+    }
+
+    protected void vanishCursedItems() {
+        for (int i = 0; i < this.inventory.getSize(); i++) {
+            ItemStack itemStack = this.inventory.getItem(i);
+            if (!itemStack.isEmpty() && EnchantmentHelper.getVanishingCurseLevel(itemStack)) {
+                this.inventory.removeItemQuietly(i);
+            }
+        }
     }
 
     @Override
@@ -738,7 +748,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 807);
+        nbtCompound.putInt("DataVersion", 809);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1066,26 +1076,6 @@ public abstract class PlayerEntity extends LivingEntity {
                             this.addEnchantedCritParticles(entity);
                         }
 
-                        if (!this.world.isClient && entity instanceof PlayerEntity) {
-                            PlayerEntity playerEntity = (PlayerEntity)entity;
-                            ItemStack itemStack2 = this.getItemInMainHand();
-                            ItemStack itemStack3 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : ItemStack.EMPTY;
-                            if (!itemStack2.isEmpty()
-                                && !itemStack3.isEmpty()
-                                && itemStack2.getItem() instanceof AxeItem
-                                && itemStack3.getItem() == Items.SHIELD) {
-                                float o = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
-                                if (bl2) {
-                                    o += 0.75F;
-                                }
-
-                                if (this.random.nextFloat() < o) {
-                                    playerEntity.getItemCooldownManager().set(Items.SHIELD, 100);
-                                    this.world.doEntityEvent(playerEntity, (byte)30);
-                                }
-                            }
-                        }
-
                         if (f >= 18.0F) {
                             this.incrementStat(Achievements.DEAL_OVERKILL_DAMAGE);
                         }
@@ -1096,7 +1086,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         EnchantmentHelper.applyDamageWildcard(this, entity);
-                        ItemStack itemStack4 = this.getItemInMainHand();
+                        ItemStack itemStack2 = this.getItemInMainHand();
                         Entity entity2 = entity;
                         if (entity instanceof EnderDragonPart) {
                             EnderDragon enderDragon = ((EnderDragonPart)entity).dragon;
@@ -1105,24 +1095,24 @@ public abstract class PlayerEntity extends LivingEntity {
                             }
                         }
 
-                        if (!itemStack4.isEmpty() && entity2 instanceof LivingEntity) {
-                            itemStack4.attack((LivingEntity)entity2, this);
-                            if (itemStack4.isEmpty()) {
+                        if (!itemStack2.isEmpty() && entity2 instanceof LivingEntity) {
+                            itemStack2.attack((LivingEntity)entity2, this);
+                            if (itemStack2.isEmpty()) {
                                 this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                             }
                         }
 
                         if (entity instanceof LivingEntity) {
-                            float p = k - ((LivingEntity)entity).getHealth();
-                            this.incrementStat(Stats.DAMAGE_DEALT, Math.round(p * 10.0F));
+                            float o = k - ((LivingEntity)entity).getHealth();
+                            this.incrementStat(Stats.DAMAGE_DEALT, Math.round(o * 10.0F));
                             if (l > 0) {
                                 entity.setOnFireFor(l * 4);
                             }
 
-                            if (this.world instanceof ServerWorld && p > 2.0F) {
-                                int q = (int)(p * 0.5);
+                            if (this.world instanceof ServerWorld && o > 2.0F) {
+                                int p = (int)(o * 0.5);
                                 ((ServerWorld)this.world)
-                                    .addParticle(ParticleType.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, q, 0.1, 0.0, 0.1, 0.2);
+                                    .addParticle(ParticleType.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, p, 0.1, 0.0, 0.1, 0.2);
                             }
                         }
 
@@ -1131,6 +1121,23 @@ public abstract class PlayerEntity extends LivingEntity {
                         this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory(), 1.0F, 1.0F);
                         if (bl5) {
                             entity.extinguish();
+                        }
+                    }
+
+                    if (!this.world.isClient && entity instanceof PlayerEntity) {
+                        PlayerEntity playerEntity = (PlayerEntity)entity;
+                        ItemStack itemStack3 = this.getItemInMainHand();
+                        ItemStack itemStack4 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : ItemStack.EMPTY;
+                        if (itemStack3.getItem() instanceof AxeItem && itemStack4.getItem() == Items.SHIELD) {
+                            float q = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
+                            if (bl2) {
+                                q += 0.75F;
+                            }
+
+                            if (this.random.nextFloat() < q) {
+                                playerEntity.getItemCooldownManager().set(Items.SHIELD, 100);
+                                this.world.doEntityEvent(playerEntity, (byte)30);
+                            }
                         }
                     }
                 }
@@ -1152,6 +1159,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -1159,10 +1170,6 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.menu != null) {
             this.menu.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
     }
 
     @Override
@@ -1301,11 +1308,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1325,16 +1327,21 @@ public abstract class PlayerEntity extends LivingEntity {
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
-    public void addMessage(Text text, boolean bl) {
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
+    }
+
+    public void addMessage(Text text, boolean bl) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1621,12 +1628,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity playerEntity, boolean bl) {
         if (bl) {
             this.inventory.copy(playerEntity.inventory);
@@ -1650,6 +1651,12 @@ public abstract class PlayerEntity extends LivingEntity {
         this.enchantmentTableSeed = playerEntity.enchantmentTableSeed;
         this.enderchest = playerEntity.enderchest;
         this.getSyncedData().set(MODEL_PARTS, playerEntity.getSyncedData().get(MODEL_PARTS));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
     }
 
     @Override
@@ -1707,6 +1714,8 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.inventory.armor;
     }
 
+    public abstract boolean isSpectator();
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1721,8 +1730,6 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
-
-    public abstract boolean isSpectator();
 
     public abstract boolean isCreative();
 
@@ -1799,14 +1806,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
-    }
-
     @Override
     public boolean sendCommandSuccessToOps() {
         return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Override
@@ -1863,6 +1870,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1871,11 +1883,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.MesaBiome;
 
@@ -29,6 +30,34 @@ public class MineshaftStructure extends StructureFeature {
     @Override
     protected boolean isFeatureChunk(int i, int j) {
         return this.random.nextDouble() < this.spawnChance && this.random.nextInt(80) < Math.max(Math.abs(i), Math.abs(j));
+    }
+
+    @Override
+    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
+        int i = 1000;
+        int j = blockPos.getX() >> 4;
+        int k = blockPos.getZ() >> 4;
+
+        for (int l = 0; l <= 1000; l++) {
+            for (int m = -l; m <= l; m++) {
+                boolean bl2 = m == -l || m == l;
+
+                for (int n = -l; n <= l; n++) {
+                    boolean bl3 = n == -l || n == l;
+                    if (bl2 || bl3) {
+                        int o = j + m;
+                        int p = k + n;
+                        this.random.setSeed(o ^ p ^ world.getSeed());
+                        this.random.nextInt();
+                        if (this.isFeatureChunk(o, p) && (!bl || !world.doesChunkExist(o, p))) {
+                            return new BlockPos((o << 4) + 8, 64, (p << 4) + 8);
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     @Override

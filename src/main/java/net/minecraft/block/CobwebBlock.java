@@ -47,7 +47,6 @@ public class CobwebBlock extends Block {
         return false;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.STRING;

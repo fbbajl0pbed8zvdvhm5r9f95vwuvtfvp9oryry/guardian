@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class FortressPieces {
     private static final FortressPieces.FortressPieceWeight[] BRIDGE_PIECE_WEIGHTS = new FortressPieces.FortressPieceWeight[]{
@@ -103,8 +104,8 @@ public class FortressPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.shouldGenerateMobSpawner = nbtCompound.getBoolean("Mob");
         }
 
@@ -268,8 +269,8 @@ public class FortressPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.seed = nbtCompound.getInt("Seed");
         }
 
@@ -568,7 +569,7 @@ public class FortressPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
         }
 
         @Override
@@ -1158,8 +1159,8 @@ public class FortressPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -1227,8 +1228,8 @@ public class FortressPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasLootChest = nbtCompound.getBoolean("Chest");
         }
 
@@ -1389,16 +1390,6 @@ public class FortressPieces {
                 fortressPieceWeight2.amountGenerated = 0;
                 this.castlePieces.add(fortressPieceWeight2);
             }
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
-        }
-
-        @Override
-        protected void writeNbt(NbtCompound nbtCompound) {
-            super.writeNbt(nbtCompound);
         }
     }
 

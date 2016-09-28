@@ -59,7 +59,6 @@ public class HorseBondWithPlayerGoal extends Goal {
                 int j = this.horse.getMaxTemper();
                 if (j > 0 && this.horse.getRandom().nextInt(j) < i) {
                     this.horse.bondWithPlayer((PlayerEntity)entity);
-                    this.horse.world.doEntityEvent(this.horse, (byte)7);
                     return;
                 }
 

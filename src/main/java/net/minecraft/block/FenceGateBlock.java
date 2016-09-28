@@ -138,7 +138,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
             boolean bl = world.hasNeighborSignal(blockPos);
             if (bl || block.defaultState().isSignalSource()) {

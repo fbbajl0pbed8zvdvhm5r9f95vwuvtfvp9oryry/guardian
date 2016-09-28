@@ -3,8 +3,6 @@ package net.minecraft.potion;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.resource.Identifier;
@@ -16,16 +14,6 @@ public class Potion {
     private static int nextId;
     private final String name;
     private final ImmutableList<StatusEffectInstance> effects;
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static Potion get(int i) {
-        return REGISTRY.get(i);
-    }
-
-    public static int getId(Potion potion) {
-        return REGISTRY.getId(potion);
-    }
 
     @Nullable
     public static Potion get(String string) {
@@ -94,7 +82,6 @@ public class Potion {
         REGISTRY.register(nextId++, new Identifier(string), potion);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean hasInstantEffects() {
         if (!this.effects.isEmpty()) {
             for (StatusEffectInstance statusEffectInstance : this.effects) {

@@ -11,6 +11,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.registry.IdRegistry;
 
 public abstract class Enchantment {
@@ -96,6 +97,10 @@ public abstract class Enchantment {
 
     public String getName(int i) {
         String string = I18n.translate(this.getTranslationKey());
+        if (this.isCurse()) {
+            string = Formatting.RED + string;
+        }
+
         return i == 1 && this.getMaxLevel() == 1 ? string : string + " " + I18n.translate("enchantment.level." + i);
     }
 
@@ -110,6 +115,10 @@ public abstract class Enchantment {
     }
 
     public boolean isTreasure() {
+        return false;
+    }
+
+    public boolean isCurse() {
         return false;
     }
 
@@ -135,6 +144,7 @@ public abstract class Enchantment {
         REGISTRY.register(7, new Identifier("thorns"), new ThornsEnchantment(Enchantment.Rarity.VERY_RARE, equipmentSlots));
         REGISTRY.register(8, new Identifier("depth_strider"), new DepthStriderEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
         REGISTRY.register(9, new Identifier("frost_walker"), new FrostWalkerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.FEET));
+        REGISTRY.register(10, new Identifier("binding_curse"), new BindingCurseEnchantment(Enchantment.Rarity.VERY_RARE, equipmentSlots));
         REGISTRY.register(16, new Identifier("sharpness"), new DamageEnchantment(Enchantment.Rarity.COMMON, 0, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(17, new Identifier("smite"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 1, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(18, new Identifier("bane_of_arthropods"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 2, EquipmentSlot.MAIN_HAND));
@@ -158,6 +168,7 @@ public abstract class Enchantment {
         );
         REGISTRY.register(62, new Identifier("lure"), new LureEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(70, new Identifier("mending"), new MendingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
+        REGISTRY.register(71, new Identifier("vanishing_curse"), new VanishingCurseEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.values()));
     }
 
     public enum Rarity {

@@ -81,11 +81,6 @@ public class FishingRodItem extends Item {
     }
 
     @Override
-    public boolean isEnchantable(ItemStack itemStack) {
-        return super.isEnchantable(itemStack);
-    }
-
-    @Override
     public int getEnchantability() {
         return 1;
     }

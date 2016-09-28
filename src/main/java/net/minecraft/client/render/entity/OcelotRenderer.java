@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.resource.Identifier;
@@ -14,8 +14,8 @@ public class OcelotRenderer extends MobRenderer<OcelotEntity> {
     private static final Identifier RED_CAT_LOCATION = new Identifier("textures/entity/cat/red.png");
     private static final Identifier SIAMESE_CAT_LOCATION = new Identifier("textures/entity/cat/siamese.png");
 
-    public OcelotRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
-        super(entityRenderDispatcher, model, f);
+    public OcelotRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new OcelotModel(), 0.4F);
     }
 
     protected Identifier getTextureLocation(OcelotEntity ocelotEntity) {

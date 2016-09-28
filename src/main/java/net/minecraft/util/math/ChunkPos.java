@@ -49,14 +49,6 @@ public class ChunkPos {
         return f * f + g * g;
     }
 
-    public int getCenterX() {
-        return (this.x << 4) + 8;
-    }
-
-    public int getCenterZ() {
-        return (this.z << 4) + 8;
-    }
-
     public int getMinBlockPosX() {
         return this.x << 4;
     }
@@ -75,10 +67,6 @@ public class ChunkPos {
 
     public BlockPos getBlockPos(int i, int j, int k) {
         return new BlockPos((this.x << 4) + i, j, (this.z << 4) + k);
-    }
-
-    public BlockPos getCenterPos(int i) {
-        return new BlockPos(this.getCenterX(), i, this.getCenterZ());
     }
 
     @Override

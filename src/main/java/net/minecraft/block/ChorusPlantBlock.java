@@ -107,7 +107,6 @@ public class ChorusPlantBlock extends Block {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.CHORUS_FRUIT;
@@ -134,7 +133,7 @@ public class ChorusPlantBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!this.canSurviveAt(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
         }

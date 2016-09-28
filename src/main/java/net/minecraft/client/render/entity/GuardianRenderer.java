@@ -18,9 +18,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<GuardianEntity> {
     private static final Identifier GUARDIAN_LOCATION = new Identifier("textures/entity/guardian.png");
-    private static final Identifier ELDER_GUARDIAN_TEXTURE = new Identifier("textures/entity/guardian_elder.png");
     private static final Identifier GUARDIAN_BEAM_LOCATION = new Identifier("textures/entity/guardian_beam.png");
-    int version = ((GuardianModel)this.model).getVersion();
 
     public GuardianRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new GuardianModel(), 0.5F);
@@ -53,11 +51,6 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
     }
 
     public void render(GuardianEntity guardianEntity, double d, double e, double f, float g, float h) {
-        if (this.version != ((GuardianModel)this.model).getVersion()) {
-            this.model = new GuardianModel();
-            this.version = ((GuardianModel)this.model).getVersion();
-        }
-
         super.render(guardianEntity, d, e, f, g, h);
         LivingEntity livingEntity = guardianEntity.getLaserTarget();
         if (livingEntity != null) {

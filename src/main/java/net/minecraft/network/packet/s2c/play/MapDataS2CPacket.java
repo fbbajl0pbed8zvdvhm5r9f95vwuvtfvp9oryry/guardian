@@ -51,7 +51,9 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
 
         for (int i = 0; i < this.decorations.length; i++) {
             short s = packetByteBuf.readByte();
-            this.decorations[i] = new MapDecoration((byte)(s >> 4 & 15), packetByteBuf.readByte(), packetByteBuf.readByte(), (byte)(s & 15));
+            this.decorations[i] = new MapDecoration(
+                MapDecoration.Type.byId((byte)(s >> 4 & 15)), packetByteBuf.readByte(), packetByteBuf.readByte(), (byte)(s & 15)
+            );
         }
 
         this.dirtyWidth = packetByteBuf.readUnsignedByte();

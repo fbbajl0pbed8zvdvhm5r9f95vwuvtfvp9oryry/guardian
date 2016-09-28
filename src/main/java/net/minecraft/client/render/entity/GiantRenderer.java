@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
-import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.GiantEntity;
@@ -15,9 +14,9 @@ public class GiantRenderer extends MobRenderer<GiantEntity> {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private final float scale;
 
-    public GiantRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f, float g) {
-        super(entityRenderDispatcher, model, f * g);
-        this.scale = g;
+    public GiantRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
+        super(entityRenderDispatcher, new ZombieModel(), 0.5F * f);
+        this.scale = f;
         this.addLayer(new ItemInHandLayer(this));
         this.addLayer(new ArmorLayer(this) {
             @Override

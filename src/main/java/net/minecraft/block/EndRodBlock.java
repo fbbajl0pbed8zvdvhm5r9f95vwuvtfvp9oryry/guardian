@@ -79,14 +79,6 @@ public class EndRodBlock extends FacingBlock {
         return this.defaultState().set(FACING, direction);
     }
 
-    @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-    }
-
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {

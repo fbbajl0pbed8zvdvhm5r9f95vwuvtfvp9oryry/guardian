@@ -3,12 +3,12 @@ package net.minecraft.client.render.entity;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.BannerTextures;
@@ -16,6 +16,9 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.TridentModel;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.living.mob.monster.ShulkerEntity;
+import net.minecraft.item.DyeColor;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -25,7 +28,8 @@ import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityItemRenderer {
-    public static BlockEntityItemRenderer INSTANCE = new BlockEntityItemRenderer();
+    private static final ShulkerBoxBlockEntity[] SHULKER_BOXES = new ShulkerBoxBlockEntity[16];
+    public static BlockEntityItemRenderer INSTANCE;
     private final ChestBlockEntity chest = new ChestBlockEntity(ChestBlock.Type.BASIC);
     private final ChestBlockEntity trappedChest = new ChestBlockEntity(ChestBlock.Type.TRAP);
     private final EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
@@ -34,10 +38,11 @@ public class BlockEntityItemRenderer {
     private final TridentModel tridentModel = new TridentModel();
 
     public void render(ItemStack itemStack) {
-        if (itemStack.getItem() == Items.BANNER) {
+        Item item = itemStack.getItem();
+        if (item == Items.BANNER) {
             this.banner.set(itemStack, false);
             BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
-        } else if (itemStack.getItem() == Items.SHIELD) {
+        } else if (item == Items.SHIELD) {
             if (itemStack.getNbt("BlockEntityTag") != null) {
                 this.banner.set(itemStack, true);
                 Minecraft.getInstance()
@@ -51,15 +56,15 @@ public class BlockEntityItemRenderer {
             GlStateManager.scalef(1.0F, -1.0F, -1.0F);
             this.tridentModel.render();
             GlStateManager.popMatrix();
-        } else if (itemStack.getItem() == Items.SKULL) {
+        } else if (item == Items.SKULL) {
             GameProfile gameProfile = null;
             if (itemStack.hasNbt()) {
                 NbtCompound nbtCompound = itemStack.getNbt();
                 if (nbtCompound.contains("SkullOwner", 10)) {
                     gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
                 } else if (nbtCompound.contains("SkullOwner", 8) && !StringUtils.isBlank(nbtCompound.getString("SkullOwner"))) {
-                    GameProfile var4 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
-                    gameProfile = SkullBlockEntity.updateProfile(var4);
+                    GameProfile var6 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                    gameProfile = SkullBlockEntity.updateProfile(var6);
                     nbtCompound.remove("SkullOwner");
                     nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
                 }
@@ -72,16 +77,34 @@ public class BlockEntityItemRenderer {
                 GlStateManager.enableCull();
                 GlStateManager.popMatrix();
             }
-        } else {
-            Block block = Block.byItem(itemStack.getItem());
-            if (block == Blocks.ENDER_CHEST) {
-                BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
-            } else if (block == Blocks.TRAPPED_CHEST) {
-                BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
-            } else {
-                BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F);
+        } else if (item == Item.byBlock(Blocks.ENDER_CHEST)) {
+            BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
+        } else if (item == Item.byBlock(Blocks.TRAPPED_CHEST)) {
+            BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
+        } else if (item == Item.byBlock(Blocks.SHULKER_BOX)) {
+            int i = ShulkerEntity.DEFAULT_SHELL_COLOR.getId();
+            if (itemStack.hasNbt()) {
+                NbtCompound nbtCompound2 = itemStack.getNbt();
+                if (nbtCompound2.contains("BlockEntityTag", 10)) {
+                    int j = nbtCompound2.getCompound("BlockEntityTag").getInt("Color");
+                    if (j >= 0 && j < SHULKER_BOXES.length) {
+                        i = j;
+                    }
+                }
             }
+
+            BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[i], 0.0, 0.0, 0.0, 0.0F);
+        } else {
+            BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F);
         }
+    }
+
+    static {
+        for (DyeColor dyeColor : DyeColor.values()) {
+            SHULKER_BOXES[dyeColor.getId()] = new ShulkerBoxBlockEntity().setColor(dyeColor);
+        }
+
+        INSTANCE = new BlockEntityItemRenderer();
     }
 }
 

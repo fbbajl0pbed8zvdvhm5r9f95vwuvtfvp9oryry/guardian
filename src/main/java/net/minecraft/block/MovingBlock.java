@@ -12,6 +12,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -100,10 +101,9 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+        return Items.AIR;
     }
 
     @Override
@@ -124,7 +124,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
             world.getBlockEntity(blockPos);
         }

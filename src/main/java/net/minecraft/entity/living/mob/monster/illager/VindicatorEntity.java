@@ -1,0 +1,149 @@
+package net.minecraft.entity.living.mob.monster.illager;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.MobType;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.MonsterEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+
+public class VindicatorEntity extends MonsterEntity {
+    protected static final DataAttribute<Byte> f_2518607 = SyncedData.registerSerializer(VindicatorEntity.class, DataSerializers.BYTE);
+
+    public VindicatorEntity(World world) {
+        super(world);
+        this.setSize(0.6F, 1.95F);
+    }
+
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+        this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, true, VindicatorEntity.class));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
+        this.targetSelector.addGoal(4, new VindicatorEntity.TargetGoal());
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.35F);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(12.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(24.0);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(f_2518607, (byte)0);
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ILLAGER;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.VINDICATION_ILLAGER;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private boolean m_0183697(int i) {
+        int j = this.syncedData.get(f_2518607);
+        return (j & i) != 0;
+    }
+
+    private void m_0928870(int i, boolean bl) {
+        int j = this.syncedData.get(f_2518607);
+        if (bl) {
+            j |= i;
+        } else {
+            j &= ~i;
+        }
+
+        this.syncedData.set(f_2518607, (byte)(j & 0xFF));
+    }
+
+    public void setAggressive(boolean bl) {
+        this.m_0928870(1, bl);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isAggressive() {
+        return this.m_0183697(1);
+    }
+
+    @Override
+    protected void mobAiTick() {
+        super.mobAiTick();
+        this.setAggressive(this.getAttackTarget() != null);
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        if (super.isAlliedTo(entity)) {
+            return true;
+        } else {
+            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
+                ? this.getTeam() == null && entity.getTeam() == null
+                : false;
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_VINDICATION_ILLAGER_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_VINDICATION_ILLAGER_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_VINDICATION_ILLAGER_HURT;
+    }
+
+    class TargetGoal extends ActiveTargetGoal<LivingEntity> {
+        public TargetGoal() {
+            super(VindicatorEntity.this, LivingEntity.class, 0, true, true, null);
+        }
+
+        @Override
+        public boolean canStart() {
+            if (!VindicatorEntity.this.hasCustomName()) {
+                return false;
+            } else {
+                return !"Johnny".equals(VindicatorEntity.this.getCustomName()) ? false : super.canStart();
+            }
+        }
+    }
+}
+

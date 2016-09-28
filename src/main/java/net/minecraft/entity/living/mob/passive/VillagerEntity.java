@@ -47,6 +47,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.DyeColor;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -74,6 +75,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.map.MapDecoration;
+import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -219,6 +222,15 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                         {new VillagerEntity.EnchantedItemForEmeralds()},
                         {new VillagerEntity.EnchantedItemForEmeralds()},
                         {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.NAME_TAG, new VillagerEntity.RandomAmount(20, 22))}
+                },
+                {
+                        {new VillagerEntity.EmeraldForItems(Items.PAPER, new VillagerEntity.RandomAmount(24, 36))},
+                        {new VillagerEntity.EmeraldForItems(Items.COMPASS, new VillagerEntity.RandomAmount(1, 1))},
+                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.EMPTY_MAP, new VillagerEntity.RandomAmount(7, 11))},
+                        {
+                                new VillagerEntity.MapForEmeralds(new VillagerEntity.RandomAmount(12, 20), "Monument", MapDecoration.Type.MONUMENT),
+                                new VillagerEntity.MapForEmeralds(new VillagerEntity.RandomAmount(16, 28), "Mansion", MapDecoration.Type.MANSION)
+                        }
                 }
         },
         {
@@ -693,11 +705,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     public void updateOffer(ItemStack itemStack) {
         if (!this.world.isClient && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
             this.ambientSoundDelay = -this.getAmbientSoundInterval();
-            if (!itemStack.isEmpty()) {
-                this.playSound(SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
-            } else {
-                this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
-            }
+            this.playSound(itemStack.isEmpty() ? SoundEvents.ENTITY_VILLAGER_NO : SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
         }
     }
 
@@ -732,7 +740,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 VillagerEntity.TradeSource[] tradeSources3 = tradeSources2[j];
 
                 for (VillagerEntity.TradeSource tradeSource : tradeSources3) {
-                    tradeSource.provide(this.traderOffers, this.random);
+                    tradeSource.provide(this, this.traderOffers, this.random);
                 }
             }
         }
@@ -741,6 +749,16 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Environment(EnvType.CLIENT)
     @Override
     public void setOffers(@Nullable TradeOffers tradeOffers) {
+    }
+
+    @Override
+    public World getTradeWorld() {
+        return this.world;
+    }
+
+    @Override
+    public BlockPos getTradePos() {
+        return new BlockPos(this);
     }
 
     @Override
@@ -772,7 +790,11 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 }
                 break;
             case 1:
-                string2 = "librarian";
+                if (this.career == 1) {
+                    string2 = "librarian";
+                } else if (this.career == 2) {
+                    string2 = "cartographer";
+                }
                 break;
             case 2:
                 string2 = "cleric";
@@ -1003,7 +1025,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         @Override
-        public void provide(TradeOffers tradeOffers, Random random) {
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             int i = 1;
             if (this.cost != null) {
                 i = this.cost.pick(random);
@@ -1028,7 +1050,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         @Override
-        public void provide(TradeOffers tradeOffers, Random random) {
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             int i = 1;
             if (this.cost != null) {
                 i = this.cost.pick(random);
@@ -1053,7 +1075,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         @Override
-        public void provide(TradeOffers tradeOffers, Random random) {
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             Enchantment enchantment = Enchantment.REGISTRY.getRandom(random);
             int i = MathHelper.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(enchantment, i));
@@ -1080,7 +1102,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         @Override
-        public void provide(TradeOffers tradeOffers, Random random) {
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             int i = 1;
             if (this.emeralds != null) {
                 i = this.emeralds.pick(random);
@@ -1108,17 +1130,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         @Override
-        public void provide(TradeOffers tradeOffers, Random random) {
-            int i = 1;
-            if (this.cost != null) {
-                i = this.cost.pick(random);
-            }
-
-            int j = 1;
-            if (this.amount != null) {
-                j = this.amount.pick(random);
-            }
-
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
+            int i = this.cost.pick(random);
+            int j = this.amount.pick(random);
             tradeOffers.add(
                 new TradeOffer(
                     new ItemStack(this.item.getItem(), i, this.item.getMetadata()),
@@ -1126,6 +1140,32 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                     new ItemStack(this.result.getItem(), j, this.result.getMetadata())
                 )
             );
+        }
+    }
+
+    static class MapForEmeralds implements VillagerEntity.TradeSource {
+        public VillagerEntity.RandomAmount emeralds;
+        public String structureName;
+        public MapDecoration.Type structureType;
+
+        public MapForEmeralds(VillagerEntity.RandomAmount randomAmount, String string, MapDecoration.Type type) {
+            this.emeralds = randomAmount;
+            this.structureName = string;
+            this.structureType = type;
+        }
+
+        @Override
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
+            int i = this.emeralds.pick(random);
+            World world = trader.getTradeWorld();
+            BlockPos blockPos = world.findNearestStructure(this.structureName, trader.getTradePos(), true);
+            if (blockPos != null) {
+                ItemStack itemStack = FilledMapItem.of(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
+                FilledMapItem.updateExplorationMap(world, itemStack);
+                SavedMapData.addDecoration(itemStack, blockPos, "+", this.structureType);
+                itemStack.setLocalizedName("filled_map." + this.structureName.toLowerCase());
+                tradeOffers.add(new TradeOffer(new ItemStack(Items.EMERALD, i), new ItemStack(Items.COMPASS), itemStack));
+            }
         }
     }
 
@@ -1143,7 +1183,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     interface TradeSource {
-        void provide(TradeOffers tradeOffers, Random random);
+        void provide(Trader trader, TradeOffers tradeOffers, Random random);
     }
 }
 

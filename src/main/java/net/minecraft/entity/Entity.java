@@ -1167,11 +1167,6 @@ public abstract class Entity implements CommandSource {
         return new Vec3d(i * j, k, h * j);
     }
 
-    public boolean hasCollision() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vec3d getEyePosition(float f) {
         if (f == 1.0F) {
             return new Vec3d(this.x, this.y + this.getEyeHeight(), this.z);
@@ -1192,11 +1187,26 @@ public abstract class Entity implements CommandSource {
         return this.world.rayTrace(vec3d, vec3d3, false, false, true);
     }
 
+    public boolean hasCollision() {
+        return false;
+    }
+
     public boolean isPushable() {
         return false;
     }
 
     public void takeKillScore(Entity entity, int i) {
+    }
+
+    public boolean writeNbt(NbtCompound nbtCompound) {
+        String string = this.getTypeId();
+        if (!this.removed && string != null) {
+            nbtCompound.putString("id", string);
+            this.writeNbtWithoutId(nbtCompound);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1217,17 +1227,6 @@ public abstract class Entity implements CommandSource {
 
         e *= 64.0 * viewDistanceScaling;
         return d < e * e;
-    }
-
-    public boolean writeNbt(NbtCompound nbtCompound) {
-        String string = this.getTypeId();
-        if (!this.removed && string != null) {
-            nbtCompound.putString("id", string);
-            this.writeNbtWithoutId(nbtCompound);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
@@ -1524,12 +1523,12 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onPassengerLookAround(Entity entity) {
-    }
-
     public double getRideHeight() {
         return 0.0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void onPassengerLookAround(Entity entity) {
     }
 
     public double getMountHeight() {
@@ -1597,28 +1596,18 @@ public abstract class Entity implements CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     public Vec3d getLookVector() {
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec2f getRotation() {
-        return new Vec2f(this.pitch, this.yaw);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getRotation3d() {
-        return Vec3d.fromRotation(this.getRotation());
     }
 
     public void onPortalCollision(BlockPos blockPos) {
@@ -1644,8 +1633,22 @@ public abstract class Entity implements CommandSource {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec2f getRotation() {
+        return new Vec2f(this.pitch, this.yaw);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getRotation3d() {
+        return Vec3d.fromRotation(this.getRotation());
+    }
+
     public int getPortalCooldown() {
         return 300;
+    }
+
+    public Iterable<ItemStack> getItemsInHands() {
+        return EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1661,10 +1664,6 @@ public abstract class Entity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1722,6 +1721,11 @@ public abstract class Entity implements CommandSource {
         return this.getFlag(5);
     }
 
+    @Nullable
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getUuidString());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1732,11 +1736,6 @@ public abstract class Entity implements CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
-    }
-
-    @Nullable
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuidString());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1901,6 +1900,10 @@ public abstract class Entity implements CommandSource {
 
     public boolean isInvulnerable(DamageSource damageSource) {
         return this.invulnerable && damageSource != DamageSource.OUT_OF_WORLD && !damageSource.isCreativePlayer();
+    }
+
+    public boolean isInvulnerable() {
+        return this.invulnerable;
     }
 
     public void setInvulnerable(boolean bl) {

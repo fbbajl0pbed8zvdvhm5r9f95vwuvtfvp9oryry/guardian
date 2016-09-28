@@ -17,7 +17,7 @@ public interface ChunkGenerator {
     List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
 
     @Nullable
-    BlockPos findNearestStructure(World world, String string, BlockPos blockPos);
+    BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl);
 
     void placeStructures(WorldChunk worldChunk, int i, int j);
 }

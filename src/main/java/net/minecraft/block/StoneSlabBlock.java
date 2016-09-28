@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -36,7 +35,6 @@ public abstract class StoneSlabBlock extends SlabBlock {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.STONE_SLAB);

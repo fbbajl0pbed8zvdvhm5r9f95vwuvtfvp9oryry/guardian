@@ -288,7 +288,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
             if (this.canBePlaced(world, blockPos)) {
                 this.updatePower(world, blockPos, blockState);
@@ -299,7 +299,6 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.REDSTONE;

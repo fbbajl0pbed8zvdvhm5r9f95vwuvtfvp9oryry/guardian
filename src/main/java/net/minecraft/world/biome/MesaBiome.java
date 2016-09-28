@@ -74,11 +74,6 @@ public class MesaBiome extends Biome {
     }
 
     @Override
-    public void decorate(World world, Random random, BlockPos blockPos) {
-        super.decorate(world, random, blockPos);
-    }
-
-    @Override
     public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
         if (this.clayLayers == null || this.seed != world.getSeed()) {
             this.placeClayLayers(world.getSeed());

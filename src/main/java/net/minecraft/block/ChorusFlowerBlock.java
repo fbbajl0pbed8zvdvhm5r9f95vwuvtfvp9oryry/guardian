@@ -15,6 +15,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -29,10 +30,9 @@ public class ChorusFlowerBlock extends Block {
         this.setTicksRandomly(true);
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+        return Items.AIR;
     }
 
     @Override
@@ -145,7 +145,7 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!this.canSurviveAt(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
         }
@@ -209,11 +209,6 @@ public class ChorusFlowerBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AGE);
-    }
-
-    @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        super.onAdded(world, blockPos, blockState);
     }
 
     public static void generate(World world, BlockPos blockPos, Random random, int i) {

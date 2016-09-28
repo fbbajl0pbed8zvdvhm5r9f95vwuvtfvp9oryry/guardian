@@ -50,10 +50,6 @@ public class GuardianModel extends Model {
         this.tail[1].addChild(this.tail[2]);
     }
 
-    public int getVersion() {
-        return 54;
-    }
-
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.setupAnimation(f, g, h, i, j, k, entity);

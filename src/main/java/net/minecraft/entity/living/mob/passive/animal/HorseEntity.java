@@ -326,6 +326,11 @@ public class HorseEntity extends HorseBaseEntity {
         return true;
     }
 
+    @Override
+    public boolean isHorseArmor(ItemStack itemStack) {
+        return HorseArmorTier.isArmor(itemStack.getItem());
+    }
+
     @Nullable
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {

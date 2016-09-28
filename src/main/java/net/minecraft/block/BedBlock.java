@@ -121,7 +121,7 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         Direction direction = blockState.get(FACING);
         if (blockState.get(PART) == BedBlock.Part.HEAD) {
             if (world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock() != this) {
@@ -135,7 +135,6 @@ public class BedBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return blockState.get(PART) == BedBlock.Part.HEAD ? null : Items.BED;

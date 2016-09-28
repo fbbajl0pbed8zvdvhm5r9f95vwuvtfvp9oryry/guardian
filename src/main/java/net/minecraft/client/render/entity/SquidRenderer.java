@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.SquidModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.resource.Identifier;
@@ -11,8 +11,8 @@ import net.minecraft.resource.Identifier;
 public class SquidRenderer extends MobRenderer<SquidEntity> {
     private static final Identifier SQUID_LOCATION = new Identifier("textures/entity/squid.png");
 
-    public SquidRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
-        super(entityRenderDispatcher, model, f);
+    public SquidRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SquidModel(), 0.7F);
     }
 
     protected Identifier getTextureLocation(SquidEntity squidEntity) {

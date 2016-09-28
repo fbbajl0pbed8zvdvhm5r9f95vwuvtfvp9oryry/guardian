@@ -133,7 +133,6 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         super.onRemoved(world, blockPos, blockState);
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.BREWING_STAND;

@@ -70,7 +70,10 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
     public void die(DamageSource damageSource) {
         super.die(damageSource);
         if (this.hasChest()) {
-            this.dropItem(Item.byBlock(Blocks.CHEST), 1);
+            if (!this.world.isClient) {
+                this.dropItem(Item.byBlock(Blocks.CHEST), 1);
+            }
+
             this.setChest(false);
         }
     }
@@ -200,6 +203,10 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
 
         this.putPlayerOnBack(playerEntity);
         return true;
+    }
+
+    public int getInventoryColumns() {
+        return 5;
     }
 }
 

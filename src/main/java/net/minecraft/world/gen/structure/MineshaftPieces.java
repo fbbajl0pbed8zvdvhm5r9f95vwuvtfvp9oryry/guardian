@@ -23,6 +23,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class MineshaftPieces {
     public static void register() {
@@ -96,8 +97,8 @@ public class MineshaftPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasRails = nbtCompound.getBoolean("hr");
             this.hasCobwebs = nbtCompound.getBoolean("sc");
             this.hasSpiderSpawner = nbtCompound.getBoolean("hps");
@@ -444,8 +445,8 @@ public class MineshaftPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             this.hasTwoFloors = nbtCompound.getBoolean("tf");
             this.direction = Direction.byIdHorizontal(nbtCompound.getInt("D"));
         }
@@ -709,7 +710,7 @@ public class MineshaftPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
             this.variant = MineshaftStructure.Variant.byIndex(nbtCompound.getInt("MST"));
         }
 
@@ -945,8 +946,8 @@ public class MineshaftPieces {
         }
 
         @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
+            super.readNbt(nbtCompound, structureManager);
             NbtList nbtList = nbtCompound.getList("Entrances", 11);
 
             for (int i = 0; i < nbtList.size(); i++) {
@@ -963,16 +964,6 @@ public class MineshaftPieces {
             super(i, variant);
             this.setFacing(direction);
             this.bounds = structureBox;
-        }
-
-        @Override
-        protected void writeNbt(NbtCompound nbtCompound) {
-            super.writeNbt(nbtCompound);
-        }
-
-        @Override
-        protected void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {

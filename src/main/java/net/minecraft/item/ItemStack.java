@@ -419,7 +419,22 @@ public final class ItemStack {
 
     public String getHoverName() {
         NbtCompound nbtCompound = this.getNbt("display");
-        return nbtCompound != null && nbtCompound.contains("Name", 8) ? nbtCompound.getString("Name") : this.getItem().getName(this);
+        if (nbtCompound != null) {
+            if (nbtCompound.contains("Name", 8)) {
+                return nbtCompound.getString("Name");
+            }
+
+            if (nbtCompound.contains("LocName", 8)) {
+                return I18n.translate(nbtCompound.getString("LocName"));
+            }
+        }
+
+        return this.getItem().getName(this);
+    }
+
+    public ItemStack setLocalizedName(String string) {
+        this.getOrCreateNbt("display").putString("LocName", string);
+        return this;
     }
 
     public ItemStack setHoverName(String string) {

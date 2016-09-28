@@ -713,6 +713,8 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.RED_NETHER_BRICK, "red_nether_brick");
         this.registerModel(Blocks.BONE_BLOCK, "bone_block");
         this.registerModel(Blocks.STRUCTURE_VOID, "structure_void");
+        this.registerModel(Blocks.OBSERVER, "observer");
+        this.registerModel(Blocks.SHULKER_BOX, "shulker_box");
         this.registerModel(Blocks.CHEST, "chest");
         this.registerModel(Blocks.TRAPPED_CHEST, "trapped_chest");
         this.registerModel(Blocks.ENDER_CHEST, "ender_chest");
@@ -875,6 +877,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.BEETROOT, "beetroot");
         this.registerModel(Items.BEETROOT_SEEDS, "beetroot_seeds");
         this.registerModel(Items.BEETROOT_SOUP, "beetroot_soup");
+        this.registerModel(Items.TOTEM_OF_UNDYING, "totem");
         this.registerModel(Items.POTION, "bottle_drinkable");
         this.registerModel(Items.SPLASH_POTION, "bottle_splash");
         this.registerModel(Items.LINGERING_POTION, "bottle_lingering");
@@ -943,6 +946,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.ELYTRA, "elytra");
         this.registerModel(Items.CHORUS_FRUIT, "chorus_fruit");
         this.registerModel(Items.CHORUS_FRUIT_POPPED, "chorus_fruit_popped");
+        this.registerModel(Items.SHULKER_SHELL, "shulker_shell");
         this.registerModel(Items.RECORD_13, "record_13");
         this.registerModel(Items.RECORD_CAT, "record_cat");
         this.registerModel(Items.RECORD_BLOCKS, "record_blocks");

@@ -88,7 +88,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     @Override
     public PathNode getTarget(double d, double e, double f) {
-        return this.getNode(MathHelper.floor(d - this.mob.width / 2.0F), MathHelper.floor(e), MathHelper.floor(f - this.mob.width / 2.0F));
+        return this.getNode(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
     }
 
     @Override

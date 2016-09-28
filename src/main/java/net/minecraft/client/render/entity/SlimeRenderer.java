@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.SlimeOuterLayer;
-import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.SlimeModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.resource.Identifier;
@@ -12,8 +12,8 @@ import net.minecraft.resource.Identifier;
 public class SlimeRenderer extends MobRenderer<SlimeEntity> {
     private static final Identifier SLIME_LOCATION = new Identifier("textures/entity/slime/slime.png");
 
-    public SlimeRenderer(EntityRenderDispatcher entityRenderDispatcher, Model model, float f) {
-        super(entityRenderDispatcher, model, f);
+    public SlimeRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SlimeModel(16), 0.25F);
         this.addLayer(new SlimeOuterLayer(this));
     }
 

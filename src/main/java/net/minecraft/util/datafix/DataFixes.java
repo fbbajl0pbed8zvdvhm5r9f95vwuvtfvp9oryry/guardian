@@ -10,6 +10,7 @@ import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.FireworksEntity;
@@ -98,6 +99,7 @@ import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVboFix;
 import net.minecraft.util.datafix.fixes.PaintingItemFrameDirectionFix;
 import net.minecraft.util.datafix.fixes.PotionIdFix;
+import net.minecraft.util.datafix.fixes.ShulkerColorFix;
 import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SkeletonSplitFix;
 import net.minecraft.util.datafix.fixes.SpawnEggFix;
@@ -108,6 +110,7 @@ import net.minecraft.util.datafix.fixes.ZombieSplitFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerTypeFix;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
+import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public class DataFixes {
     private static void addFixes(DataFixerUpper dataFixerUpper) {
@@ -137,14 +140,16 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new EntityIdFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new BannerColorFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new WaterPotionFix());
+        dataFixerUpper.register(References.ENTITY, new ShulkerColorFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(807);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(809);
         WorldData.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);
         ItemStack.registerSchema(dataFixerUpper);
+        StructureTemplate.registerSchema(dataFixerUpper);
         Entity.registerSchema(dataFixerUpper);
         ArmorStandEntity.registerSchema(dataFixerUpper);
         AbstractArrowEntity.registerSchema(dataFixerUpper);
@@ -222,6 +227,7 @@ public class DataFixes {
         HopperBlockEntity.registerSchema(dataFixerUpper);
         JukeboxBlock.registerSchema(dataFixerUpper);
         MobSpawnerBlockEntity.registerSchema(dataFixerUpper);
+        ShulkerBoxBlockEntity.registerSchema(dataFixerUpper);
         addFixes(dataFixerUpper);
         return dataFixerUpper;
     }

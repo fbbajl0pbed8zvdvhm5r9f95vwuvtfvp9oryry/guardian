@@ -106,7 +106,7 @@ public class MapRenderer {
             int k = 0;
 
             for (MapDecoration mapDecoration : this.mapData.decorations.values()) {
-                if (!bl || mapDecoration.getType() == 1) {
+                if (!bl || mapDecoration.isVisibleInItemFrame()) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef(0.0F + mapDecoration.getX() / 2.0F + 64.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F, -0.02F);
                     GlStateManager.rotatef(mapDecoration.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);

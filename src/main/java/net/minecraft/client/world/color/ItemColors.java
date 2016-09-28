@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.FireworksChargeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -101,6 +102,12 @@ public class ItemColors {
                 return i == 0 ? PotionUtils.getColor(itemStack) : -1;
             }
         }, Items.TIPPED_ARROW);
+        itemColors.register(new ItemColor() {
+            @Override
+            public int getColor(ItemStack itemStack, int i) {
+                return i == 0 ? -1 : FilledMapItem.getColor(itemStack);
+            }
+        }, Items.FILLED_MAP);
         return itemColors;
     }
 

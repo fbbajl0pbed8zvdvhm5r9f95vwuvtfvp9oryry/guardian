@@ -430,15 +430,15 @@ public abstract class InventoryMenuScreen extends Screen {
                     if (n != -1 && !this.touchDraggedItem.isEmpty() && bl2) {
                         this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, k, ActionType.PICKUP);
                         this.clickSlot(inventorySlot, n, 0, ActionType.PICKUP);
-                        if (!this.minecraft.player.inventory.getCursorItem().isEmpty()) {
+                        if (this.minecraft.player.inventory.getCursorItem().isEmpty()) {
+                            this.touchDropReturningItem = ItemStack.EMPTY;
+                        } else {
                             this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, k, ActionType.PICKUP);
                             this.touchDropX = i - l;
                             this.touchDropY = j - m;
                             this.touchDropOriginSlot = this.touchDragSlotStart;
                             this.touchDropReturningItem = this.touchDraggedItem;
                             this.touchDropTime = Minecraft.getTime();
-                        } else {
-                            this.touchDropReturningItem = ItemStack.EMPTY;
                         }
                     } else if (!this.touchDraggedItem.isEmpty()) {
                         this.touchDropX = i - l;

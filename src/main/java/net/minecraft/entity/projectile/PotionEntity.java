@@ -145,7 +145,8 @@ public class PotionEntity extends ThrownEntity {
                 }
             }
 
-            this.world.doEvent(2002, new BlockPos(this), Potion.getId(potion));
+            int j = potion.hasInstantEffects() ? 2007 : 2002;
+            this.world.doEvent(j, new BlockPos(this), PotionUtils.getColor(itemStack));
             this.remove();
         }
     }

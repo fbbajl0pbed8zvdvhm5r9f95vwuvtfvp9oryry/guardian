@@ -70,13 +70,13 @@ public abstract class AbstractRailBlock extends Block {
         if (!world.isClient) {
             blockState = this.updateShape(world, blockPos, blockState, true);
             if (this.alwaysStraight) {
-                blockState.neighborChanged(world, blockPos, this);
+                blockState.neighborChanged(world, blockPos, this, blockPos);
             }
         }
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
             AbstractRailBlock.Shape shape = blockState.get(this.getShapeProperty());
             boolean bl = false;

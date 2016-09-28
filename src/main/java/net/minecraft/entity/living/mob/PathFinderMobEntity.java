@@ -2,13 +2,11 @@ package net.minecraft.entity.living.mob;
 
 import java.util.UUID;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class PathFinderMobEntity extends MobEntity {
@@ -17,13 +15,10 @@ public abstract class PathFinderMobEntity extends MobEntity {
         .setSerialized(false);
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
-    private final Goal goToWalkTargetGoal;
-    private boolean leechedNavigation;
     private float waterPenalty = PathBlockingType.WATER.getPenalty();
 
     public PathFinderMobEntity(World world) {
         super(world);
-        this.goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
     }
 
     public float getPathfindingFavor(BlockPos blockPos) {
@@ -83,42 +78,28 @@ public abstract class PathFinderMobEntity extends MobEntity {
                 return;
             }
 
-            if (!this.leechedNavigation) {
-                this.goalSelector.addGoal(2, this.goToWalkTargetGoal);
-                if (this.getNavigation() instanceof GroundPathNavigation) {
-                    this.waterPenalty = this.getPathfindingPenalty(PathBlockingType.WATER);
-                    this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
-                }
-
-                this.leechedNavigation = true;
-            }
-
             this.updateForLeashLength(f);
-            if (f > 4.0F) {
-                this.getNavigation().moveTo(entity, 1.0);
-            }
-
-            if (f > 6.0F) {
+            if (f > 10.0F) {
+                this.detachLeash(true, true);
+                this.goalSelector.disableControlFlag(1);
+            } else if (f > 6.0F) {
                 double d = (entity.x - this.x) / f;
                 double e = (entity.y - this.y) / f;
                 double g = (entity.z - this.z) / f;
                 this.velocityX = this.velocityX + d * Math.abs(d) * 0.4;
                 this.velocityY = this.velocityY + e * Math.abs(e) * 0.4;
                 this.velocityZ = this.velocityZ + g * Math.abs(g) * 0.4;
+            } else {
+                this.goalSelector.enableControlFlag(1);
+                float h = 2.0F;
+                Vec3d vec3d = new Vec3d(entity.x - this.x, entity.y - this.y, entity.z - this.z).normalize().scale(Math.max(f - 2.0F, 0.0F));
+                this.getNavigation().moveTo(this.x + vec3d.x, this.y + vec3d.y, this.z + vec3d.z, this.getFollowLeashSpeed());
             }
-
-            if (f > 10.0F) {
-                this.detachLeash(true, true);
-            }
-        } else if (!this.isLeashed() && this.leechedNavigation) {
-            this.leechedNavigation = false;
-            this.goalSelector.removeGoal(this.goToWalkTargetGoal);
-            if (this.getNavigation() instanceof GroundPathNavigation) {
-                this.setPathfindingPenalty(PathBlockingType.WATER, this.waterPenalty);
-            }
-
-            this.resetVillageRadius();
         }
+    }
+
+    protected double getFollowLeashSpeed() {
+        return 1.0;
     }
 
     protected void updateForLeashLength(float f) {

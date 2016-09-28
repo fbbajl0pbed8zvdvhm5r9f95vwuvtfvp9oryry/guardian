@@ -32,7 +32,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkX = worldChunk.chunkX;
         this.chunkZ = worldChunk.chunkZ;
         this.full = i == 65535;
-        boolean bl = !worldChunk.getWorld().dimension.hasNoSky();
+        boolean bl = worldChunk.getWorld().dimension.hasSkyLight();
         this.data = new byte[this.findBufferSize(worldChunk, bl, i)];
         this.sections = this.writeChunkData(new PacketByteBuf(this.getWriteBuffer()), worldChunk, bl, i);
         this.blockEntities = Lists.newArrayList();

@@ -15,22 +15,35 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
-    private static final Identifier f_4269738 = new Identifier("textures/entity/shulker/endergolem.png");
-    private int f_2979866;
+    public static final Identifier[] SHULKER_LOCATIONS = new Identifier[]{
+        new Identifier("textures/entity/shulker/shulker_white.png"),
+        new Identifier("textures/entity/shulker/shulker_orange.png"),
+        new Identifier("textures/entity/shulker/shulker_magenta.png"),
+        new Identifier("textures/entity/shulker/shulker_light_blue.png"),
+        new Identifier("textures/entity/shulker/shulker_yellow.png"),
+        new Identifier("textures/entity/shulker/shulker_lime.png"),
+        new Identifier("textures/entity/shulker/shulker_pink.png"),
+        new Identifier("textures/entity/shulker/shulker_gray.png"),
+        new Identifier("textures/entity/shulker/shulker_silver.png"),
+        new Identifier("textures/entity/shulker/shulker_cyan.png"),
+        new Identifier("textures/entity/shulker/shulker_purple.png"),
+        new Identifier("textures/entity/shulker/shulker_blue.png"),
+        new Identifier("textures/entity/shulker/shulker_brown.png"),
+        new Identifier("textures/entity/shulker/shulker_green.png"),
+        new Identifier("textures/entity/shulker/shulker_red.png"),
+        new Identifier("textures/entity/shulker/shulker_black.png")
+    };
 
-    public ShulkerRenderer(EntityRenderDispatcher entityRenderDispatcher, ShulkerModel shulkerModel) {
-        super(entityRenderDispatcher, shulkerModel, 0.0F);
+    public ShulkerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new ShulkerModel(), 0.0F);
         this.addLayer(new ShulkerRenderer.HeadLayer());
-        this.f_2979866 = shulkerModel.m_8560196();
-        this.shadowSize = 0.0F;
+    }
+
+    public ShulkerModel getModel() {
+        return (ShulkerModel)super.getModel();
     }
 
     public void render(ShulkerEntity shulkerEntity, double d, double e, double f, float g, float h) {
-        if (this.f_2979866 != ((ShulkerModel)this.model).m_8560196()) {
-            this.model = new ShulkerModel();
-            this.f_2979866 = ((ShulkerModel)this.model).m_8560196();
-        }
-
         int i = shulkerEntity.getTeleportLerpTimer();
         if (i > 0 && shulkerEntity.isAttachedToBlock()) {
             BlockPos blockPos = shulkerEntity.getShulkerPos();
@@ -65,7 +78,7 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
     }
 
     protected Identifier getTextureLocation(ShulkerEntity shulkerEntity) {
-        return f_4269738;
+        return SHULKER_LOCATIONS[shulkerEntity.getColor().getId()];
     }
 
     protected void applyRotation(ShulkerEntity shulkerEntity, float f, float g, float h) {
@@ -141,10 +154,10 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
                     GlStateManager.translatef(0.0F, -2.0F, 0.0F);
             }
 
-            ModelPart modelPart = ((ShulkerModel)ShulkerRenderer.this.getModel()).head;
+            ModelPart modelPart = ShulkerRenderer.this.getModel().head;
             modelPart.rotationY = j * (float) (Math.PI / 180.0);
             modelPart.rotationX = k * (float) (Math.PI / 180.0);
-            ShulkerRenderer.this.bindTexture(ShulkerRenderer.f_4269738);
+            ShulkerRenderer.this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[shulkerEntity.getColor().getId()]);
             modelPart.render(l);
             GlStateManager.popMatrix();
         }

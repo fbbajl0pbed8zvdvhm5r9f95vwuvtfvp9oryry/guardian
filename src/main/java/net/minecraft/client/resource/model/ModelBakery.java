@@ -77,7 +77,8 @@ public class ModelBakery {
         new Identifier("items/empty_armor_slot_chestplate"),
         new Identifier("items/empty_armor_slot_leggings"),
         new Identifier("items/empty_armor_slot_boots"),
-        new Identifier("items/empty_armor_slot_shield")
+        new Identifier("items/empty_armor_slot_shield"),
+        new Identifier("entity/shulker/particle")
     );
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");

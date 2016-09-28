@@ -217,7 +217,6 @@ public class CauldronBlock extends Block {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.CAULDRON;

@@ -12,6 +12,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
@@ -92,6 +94,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -103,6 +106,7 @@ import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
@@ -312,6 +316,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity = new SpectralArrowEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 61) {
             entity = new SnowballEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 68) {
+            entity = new LlamaSpitEntity(
+                this.world,
+                d,
+                e,
+                f,
+                addEntityS2CPacket.getVelocityX() / 8000.0,
+                addEntityS2CPacket.getVelocityY() / 8000.0,
+                addEntityS2CPacket.getVelocityZ() / 8000.0
+            );
         } else if (addEntityS2CPacket.getType() == 71) {
             entity = new ItemFrameEntity(this.world, new BlockPos(d, e, f), Direction.byIdHorizontal(addEntityS2CPacket.getData()));
             addEntityS2CPacket.setData(0);
@@ -381,6 +395,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 62) {
             entity = new EggEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 79) {
+            entity = new EvokerFangsEntity(this.world, d, e, f, 0.0F, 0, null);
         } else if (addEntityS2CPacket.getType() == 73) {
             entity = new PotionEntity(this.world, d, e, f, ItemStack.EMPTY);
             addEntityS2CPacket.setData(0);
@@ -902,6 +918,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (entity != null) {
             if (entityEventS2CPacket.getEvent() == 21) {
                 this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((GuardianEntity)entity));
+            } else if (entityEventS2CPacket.getEvent() == 35) {
+                int i = 40;
+                this.minecraft.particleManager.addEmitter(entity, ParticleType.TOTEM, 30);
+                this.world.playSound(entity.x, entity.y, entity.z, SoundEvents.ITEM_TOTEM_USE, entity.getSoundCategory(), 1.0F, 1.0F, false);
+                if (entity == this.minecraft.player) {
+                    this.minecraft.gameRenderer.m_1914539(new ItemStack(Items.TOTEM_OF_UNDYING));
+                }
             } else {
                 entity.doEvent(entityEventS2CPacket.getEvent());
             }
@@ -1083,7 +1106,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 6 && blockEntity instanceof BannerBlockEntity
                 || i == 7 && blockEntity instanceof StructureBlockEntity
                 || i == 8 && blockEntity instanceof EndGatewayBlockEntity
-                || i == 9 && blockEntity instanceof SignBlockEntity) {
+                || i == 9 && blockEntity instanceof SignBlockEntity
+                || i == 10 && blockEntity instanceof ShulkerBoxBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
 
@@ -1412,6 +1436,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket) {
         PacketUtils.ensureOnSameThread(commandSuggestionsS2CPacket, this, this.minecraft);
         String[] strings = commandSuggestionsS2CPacket.getSuggestions();
+        Arrays.sort(strings);
         if (this.minecraft.screen instanceof CommandSuggestionsConsumer) {
             ((CommandSuggestionsConsumer)this.minecraft.screen).accept(strings);
         }

@@ -41,8 +41,8 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
-        super.neighborChanged(blockState, world, blockPos, block);
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         this.canSurviveOrBreak(world, blockPos, blockState);
     }
 

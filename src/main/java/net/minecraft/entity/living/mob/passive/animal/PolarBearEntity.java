@@ -25,7 +25,6 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -117,16 +116,6 @@ public class PolarBearEntity extends AnimalEntity {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(WARNING, false);
-    }
-
-    @Override
-    public void readCustomNbt(NbtCompound nbtCompound) {
-        super.readCustomNbt(nbtCompound);
-    }
-
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-        super.writeCustomNbt(nbtCompound);
     }
 
     @Override

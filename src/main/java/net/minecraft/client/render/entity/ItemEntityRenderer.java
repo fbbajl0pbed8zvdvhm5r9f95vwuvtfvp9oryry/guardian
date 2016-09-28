@@ -65,13 +65,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
 
     public void render(ItemEntity itemEntity, double d, double e, double f, float g, float h) {
         ItemStack itemStack = itemEntity.getItem();
-        int i;
-        if (!itemStack.isEmpty()) {
-            i = Item.getId(itemStack.getItem()) + itemStack.getMetadata();
-        } else {
-            i = 187;
-        }
-
+        int i = itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getMetadata();
         this.random.setSeed(i);
         boolean bl = false;
         if (this.bindTexture(itemEntity)) {
@@ -91,16 +85,16 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         );
         GlStateManager.pushMatrix();
         BakedModel bakedModel = this.itemRenderer.getModel(itemStack, itemEntity.world, null);
-        int k = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
-        float l = bakedModel.getTransformations().ground.scale.x;
-        float m = bakedModel.getTransformations().ground.scale.y;
-        float n = bakedModel.getTransformations().ground.scale.z;
+        int j = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
+        float k = bakedModel.getTransformations().ground.scale.x;
+        float l = bakedModel.getTransformations().ground.scale.y;
+        float m = bakedModel.getTransformations().ground.scale.z;
         boolean bl2 = bakedModel.isGui3d();
         if (!bl2) {
-            float o = -0.0F * (k - 1) * 0.5F * l;
-            float p = -0.0F * (k - 1) * 0.5F * m;
-            float q = -0.09375F * (k - 1) * 0.5F * n;
-            GlStateManager.translatef(o, p, q);
+            float n = -0.0F * (j - 1) * 0.5F * k;
+            float o = -0.0F * (j - 1) * 0.5F * l;
+            float p = -0.09375F * (j - 1) * 0.5F * m;
+            GlStateManager.translatef(n, o, p);
         }
 
         if (this.solidRender) {
@@ -108,14 +102,14 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(itemEntity));
         }
 
-        for (int r = 0; r < k; r++) {
+        for (int q = 0; q < j; q++) {
             if (bl2) {
                 GlStateManager.pushMatrix();
-                if (r > 0) {
+                if (q > 0) {
+                    float r = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float s = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float t = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    GlStateManager.translatef(s, t, u);
+                    GlStateManager.translatef(r, s, t);
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
@@ -123,16 +117,16 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 GlStateManager.popMatrix();
             } else {
                 GlStateManager.pushMatrix();
-                if (r > 0) {
+                if (q > 0) {
+                    float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    float w = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    GlStateManager.translatef(v, w, 0.0F);
+                    GlStateManager.translatef(u, v, 0.0F);
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
                 this.itemRenderer.renderItem(itemStack, bakedModel);
                 GlStateManager.popMatrix();
-                GlStateManager.translatef(0.0F * l, 0.0F * m, 0.09375F * n);
+                GlStateManager.translatef(0.0F * k, 0.0F * l, 0.09375F * m);
             }
         }
 

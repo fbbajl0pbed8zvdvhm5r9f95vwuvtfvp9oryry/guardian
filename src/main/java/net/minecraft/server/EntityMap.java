@@ -23,11 +23,13 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
@@ -93,6 +95,8 @@ public class EntityMap {
             this.startTracking(entity, 64, 10, true);
         } else if (entity instanceof SnowballEntity) {
             this.startTracking(entity, 64, 10, true);
+        } else if (entity instanceof LlamaSpitEntity) {
+            this.startTracking(entity, 64, 10, false);
         } else if (entity instanceof EnderPearlEntity) {
             this.startTracking(entity, 64, 10, true);
         } else if (entity instanceof EnderEyeEntity) {
@@ -137,6 +141,8 @@ public class EntityMap {
             this.startTracking(entity, 160, Integer.MAX_VALUE, true);
         } else if (entity instanceof EnderCrystalEntity) {
             this.startTracking(entity, 256, Integer.MAX_VALUE, false);
+        } else if (entity instanceof EvokerFangsEntity) {
+            this.startTracking(entity, 160, 2, false);
         }
     }
 

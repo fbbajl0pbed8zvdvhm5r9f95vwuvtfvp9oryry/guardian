@@ -80,14 +80,14 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         Direction direction = blockState.get(FACING);
         if (!this.canSurvive(world, blockPos, direction)) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
 
-        super.neighborChanged(blockState, world, blockPos, block);
+        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
     }
 
     protected boolean canSurvive(World world, BlockPos blockPos, Direction direction) {

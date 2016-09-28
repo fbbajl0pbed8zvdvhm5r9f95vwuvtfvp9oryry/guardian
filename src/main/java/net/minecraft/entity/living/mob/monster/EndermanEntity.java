@@ -274,10 +274,8 @@ public class EndermanEntity extends MonsterEntity {
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
             Item item = Item.byBlock(blockState.getBlock());
-            if (item != null) {
-                int j = item.hasCustomData() ? blockState.getBlock().getMetadataFromState(blockState) : 0;
-                this.dropItem(new ItemStack(item, 1, j), 0.0F);
-            }
+            int j = item.hasCustomData() ? blockState.getBlock().getMetadataFromState(blockState) : 0;
+            this.dropItem(new ItemStack(item, 1, j), 0.0F);
         }
     }
 

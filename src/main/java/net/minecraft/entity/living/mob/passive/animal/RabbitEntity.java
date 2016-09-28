@@ -403,11 +403,6 @@ public class RabbitEntity extends AnimalEntity {
         this.ticksBeforeHungry = 40;
     }
 
-    @Override
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        super.onDataValueChanged(dataAttribute);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -559,16 +554,6 @@ public class RabbitEntity extends AnimalEntity {
         @Override
         public boolean shouldContinue() {
             return this.hasTarget && super.shouldContinue();
-        }
-
-        @Override
-        public void start() {
-            super.start();
-        }
-
-        @Override
-        public void stop() {
-            super.stop();
         }
 
         @Override

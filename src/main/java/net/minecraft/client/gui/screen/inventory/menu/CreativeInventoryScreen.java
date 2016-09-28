@@ -703,11 +703,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         public boolean canPickUp(PlayerEntity playerEntity) {
             return this.slot.canPickUp(playerEntity);
         }
-
-        @Override
-        public void onQuickMoved(ItemStack itemStack, ItemStack itemStack2) {
-            super.onQuickMoved(itemStack, itemStack2);
-        }
     }
 
     @Environment(EnvType.CLIENT)

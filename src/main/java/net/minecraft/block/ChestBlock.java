@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
@@ -52,6 +54,12 @@ public class ChestBlock extends BlockWithBlockEntity {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return true;
     }
 
     @Override
@@ -295,8 +303,8 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
-        super.neighborChanged(blockState, world, blockPos, block);
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ChestBlockEntity) {
             blockEntity.clearBlockCache();

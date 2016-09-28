@@ -1091,6 +1091,11 @@ public abstract class MobEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    public boolean isLogicalSideForUpdatingMovement() {
+        return this.canBeControlledByRider() && super.isLogicalSideForUpdatingMovement();
+    }
+
     public static boolean isValidSlotForItem(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         EquipmentSlot equipmentSlot2 = getEquipmentSlot(itemStack);
         return equipmentSlot2 == equipmentSlot

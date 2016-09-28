@@ -39,7 +39,7 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (world.hasNeighborSignal(blockPos)) {
             this.onBroken(world, blockPos, blockState.set(EXPLODE, true));
             world.removeBlock(blockPos);

@@ -67,8 +67,6 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -608,22 +606,23 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             for (BlockMiningProgress blockMiningProgress : this.miningProgress.values()) {
                 BlockPos blockPos = blockMiningProgress.getPos();
-                BlockEntity blockEntity3 = this.world.getBlockEntity(blockPos);
-                if (blockEntity3 instanceof ChestBlockEntity) {
-                    ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity3;
-                    if (chestBlockEntity.westNeighbor != null) {
-                        blockPos = blockPos.offset(Direction.WEST);
-                        blockEntity3 = this.world.getBlockEntity(blockPos);
-                    } else if (chestBlockEntity.northNeighbor != null) {
-                        blockPos = blockPos.offset(Direction.NORTH);
-                        blockEntity3 = this.world.getBlockEntity(blockPos);
+                if (this.world.getBlockState(blockPos).getBlock().hasBlockEntity()) {
+                    BlockEntity blockEntity3 = this.world.getBlockEntity(blockPos);
+                    if (blockEntity3 instanceof ChestBlockEntity) {
+                        ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity3;
+                        if (chestBlockEntity.westNeighbor != null) {
+                            blockPos = blockPos.offset(Direction.WEST);
+                            blockEntity3 = this.world.getBlockEntity(blockPos);
+                        } else if (chestBlockEntity.northNeighbor != null) {
+                            blockPos = blockPos.offset(Direction.NORTH);
+                            blockEntity3 = this.world.getBlockEntity(blockPos);
+                        }
                     }
-                }
 
-                Block block = this.world.getBlockState(blockPos).getBlock();
-                if (blockEntity3 != null
-                    && (block instanceof ChestBlock || block instanceof EnderChestBlock || block instanceof SignBlock || block instanceof SkullBlock)) {
-                    BlockEntityRenderDispatcher.INSTANCE.render(blockEntity3, f, blockMiningProgress.getProgress());
+                    BlockState blockState = this.world.getBlockState(blockPos);
+                    if (blockEntity3 != null && blockState.hasCustomMiningProgress()) {
+                        BlockEntityRenderDispatcher.INSTANCE.render(blockEntity3, f, blockMiningProgress.getProgress());
+                    }
                 }
             }
 
@@ -2250,6 +2249,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 this.minecraft.particleManager.addBlockMiningParticles(blockPos, block.getStateFromMetadata(j >> 12 & 0xFF));
                 break;
             case 2002:
+            case 2007:
                 double x = blockPos.getX();
                 double y = blockPos.getY();
                 double z = blockPos.getZ();
@@ -2267,26 +2267,24 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     );
                 }
 
-                Potion potion = Potion.get(j);
-                int bb = PotionUtils.getColor(potion);
-                float cb = (bb >> 16 & 0xFF) / 255.0F;
-                float db = (bb >> 8 & 0xFF) / 255.0F;
-                float eb = (bb >> 0 & 0xFF) / 255.0F;
-                ParticleType particleType = potion.hasInstantEffects() ? ParticleType.SPELL_INSTANT : ParticleType.SPELL;
+                float bb = (j >> 16 & 0xFF) / 255.0F;
+                float cb = (j >> 8 & 0xFF) / 255.0F;
+                float db = (j >> 0 & 0xFF) / 255.0F;
+                ParticleType particleType = i == 2007 ? ParticleType.SPELL_INSTANT : ParticleType.SPELL;
 
-                for (int fb = 0; fb < 100; fb++) {
-                    double gb = random.nextDouble() * 4.0;
-                    double hb = random.nextDouble() * Math.PI * 2.0;
-                    double ib = Math.cos(hb) * gb;
-                    double jb = 0.01 + random.nextDouble() * 0.5;
-                    double kb = Math.sin(hb) * gb;
+                for (int eb = 0; eb < 100; eb++) {
+                    double fb = random.nextDouble() * 4.0;
+                    double gb = random.nextDouble() * Math.PI * 2.0;
+                    double hb = Math.cos(gb) * fb;
+                    double ib = 0.01 + random.nextDouble() * 0.5;
+                    double jb = Math.sin(gb) * fb;
                     Particle particle = this.tryAddParticle(
-                        particleType.getId(), particleType.ignoreDistance(), x + ib * 0.1, y + 0.3, z + kb * 0.1, ib, jb, kb
+                        particleType.getId(), particleType.ignoreDistance(), x + hb * 0.1, y + 0.3, z + jb * 0.1, hb, ib, jb
                     );
                     if (particle != null) {
-                        float lb = 0.75F + random.nextFloat() * 0.25F;
-                        particle.setColor(cb * lb, db * lb, eb * lb);
-                        particle.multiplyVelocity((float)gb);
+                        float kb = 0.75F + random.nextFloat() * 0.25F;
+                        particle.setColor(bb * kb, cb * kb, db * kb);
+                        particle.multiplyVelocity((float)fb);
                     }
                 }
 
@@ -2319,29 +2317,29 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
                 break;
             case 2004:
-                for (int mb = 0; mb < 20; mb++) {
-                    double nb = blockPos.getX() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double ob = blockPos.getY() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double pb = blockPos.getZ() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    this.world.addParticle(ParticleType.SMOKE_NORMAL, nb, ob, pb, 0.0, 0.0, 0.0);
-                    this.world.addParticle(ParticleType.FLAME, nb, ob, pb, 0.0, 0.0, 0.0);
+                for (int lb = 0; lb < 20; lb++) {
+                    double mb = blockPos.getX() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double nb = blockPos.getY() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double ob = blockPos.getZ() + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    this.world.addParticle(ParticleType.SMOKE_NORMAL, mb, nb, ob, 0.0, 0.0, 0.0);
+                    this.world.addParticle(ParticleType.FLAME, mb, nb, ob, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2005:
                 DyeItem.spawnParticles(this.world, blockPos, j);
                 break;
             case 2006:
-                for (int qb = 0; qb < 200; qb++) {
-                    float rb = random.nextFloat() * 4.0F;
-                    float sb = random.nextFloat() * (float) (Math.PI * 2);
-                    double tb = MathHelper.cos(sb) * rb;
-                    double ub = 0.01 + random.nextDouble() * 0.5;
-                    double vb = MathHelper.sin(sb) * rb;
+                for (int pb = 0; pb < 200; pb++) {
+                    float qb = random.nextFloat() * 4.0F;
+                    float rb = random.nextFloat() * (float) (Math.PI * 2);
+                    double sb = MathHelper.cos(rb) * qb;
+                    double tb = 0.01 + random.nextDouble() * 0.5;
+                    double ub = MathHelper.sin(rb) * qb;
                     Particle particle2 = this.tryAddParticle(
-                        ParticleType.DRAGON_BREATH.getId(), false, blockPos.getX() + tb * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + vb * 0.1, tb, ub, vb
+                        ParticleType.DRAGON_BREATH.getId(), false, blockPos.getX() + sb * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + ub * 0.1, sb, tb, ub
                     );
                     if (particle2 != null) {
-                        particle2.multiplyVelocity(rb);
+                        particle2.multiplyVelocity(qb);
                     }
                 }
 

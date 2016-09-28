@@ -17,5 +17,7 @@ public interface ChunkStorage {
     void tick();
 
     void flush();
+
+    boolean doesChunkExist(int i, int j);
 }
 

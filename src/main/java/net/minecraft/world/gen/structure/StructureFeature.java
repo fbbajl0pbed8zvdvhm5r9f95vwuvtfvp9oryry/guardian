@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
@@ -113,57 +112,7 @@ public abstract class StructureFeature extends Generator {
     }
 
     @Nullable
-    public BlockPos findNearestPosition(World world, BlockPos blockPos) {
-        this.world = world;
-        this.loadSavedData(world);
-        this.random.setSeed(world.getSeed());
-        long l = this.random.nextLong();
-        long m = this.random.nextLong();
-        long n = (blockPos.getX() >> 4) * l;
-        long o = (blockPos.getZ() >> 4) * m;
-        this.random.setSeed(n ^ o ^ world.getSeed());
-        this.place(world, blockPos.getX() >> 4, blockPos.getZ() >> 4, 0, 0, null);
-        double d = Double.MAX_VALUE;
-        BlockPos blockPos2 = null;
-
-        for (StructureStart structureStart : this.structures.values()) {
-            if (structureStart.isValid()) {
-                StructurePiece structurePiece = structureStart.getPieces().get(0);
-                BlockPos blockPos3 = structurePiece.getCenterPos();
-                double e = blockPos3.squaredDistanceTo(blockPos);
-                if (e < d) {
-                    d = e;
-                    blockPos2 = blockPos3;
-                }
-            }
-        }
-
-        if (blockPos2 != null) {
-            return blockPos2;
-        }
-
-        List<BlockPos> list = this.getPotentialPositions();
-        if (list != null) {
-            BlockPos blockPos4 = null;
-
-            for (BlockPos blockPos5 : list) {
-                double f = blockPos5.squaredDistanceTo(blockPos);
-                if (f < d) {
-                    d = f;
-                    blockPos4 = blockPos5;
-                }
-            }
-
-            return blockPos4;
-        } else {
-            return null;
-        }
-    }
-
-    @Nullable
-    protected List<BlockPos> getPotentialPositions() {
-        return null;
-    }
+    public abstract BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl);
 
     protected void loadSavedData(World world) {
         if (this.savedData == null) {
@@ -200,5 +149,72 @@ public abstract class StructureFeature extends Generator {
     protected abstract boolean isFeatureChunk(int i, int j);
 
     protected abstract StructureStart createStructure(int i, int j);
+
+    protected static BlockPos findNearestPosition(
+        World world, StructureFeature structureFeature, BlockPos blockPos, int i, int j, int k, boolean bl, int l, boolean bl2
+    ) {
+        int m = blockPos.getX() >> 4;
+        int n = blockPos.getZ() >> 4;
+        int o = 0;
+        Random random = new Random();
+
+        while (o <= l) {
+            int p = -o;
+
+            while (true) {
+                if (p <= o) {
+                    boolean bl3 = p == -o || p == o;
+
+                    for (int q = -o; q <= o; q++) {
+                        boolean bl4 = q == -o || q == o;
+                        if (bl3 || bl4) {
+                            int r = m + i * p;
+                            int s = n + i * q;
+                            if (r < 0) {
+                                r -= i - 1;
+                            }
+
+                            if (s < 0) {
+                                s -= i - 1;
+                            }
+
+                            int t = r / i;
+                            int u = s / i;
+                            Random random2 = world.setRandomSeed(t, u, k);
+                            t *= i;
+                            u *= i;
+                            if (bl) {
+                                t += (random2.nextInt(i - j) + random2.nextInt(i - j)) / 2;
+                                u += (random2.nextInt(i - j) + random2.nextInt(i - j)) / 2;
+                            } else {
+                                t += random2.nextInt(i - j);
+                                u += random2.nextInt(i - j);
+                            }
+
+                            Generator.setSeed(world.getSeed(), random, t, u);
+                            random.nextInt();
+                            if (structureFeature.isFeatureChunk(t, u)) {
+                                if (!bl2 || !world.doesChunkExist(t, u)) {
+                                    return new BlockPos((t << 4) + 8, 64, (u << 4) + 8);
+                                }
+                            } else if (o == 0) {
+                                break;
+                            }
+                        }
+                    }
+
+                    if (o != 0) {
+                        p++;
+                        continue;
+                    }
+                }
+
+                o++;
+                break;
+            }
+        }
+
+        return null;
+    }
 }
 

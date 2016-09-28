@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -52,7 +51,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     public void updateOutputState(World world, BlockPos blockPos) {
-        if (!world.dimension.hasNoSky()) {
+        if (world.dimension.hasSkyLight()) {
             BlockState blockState = world.getBlockState(blockPos);
             int i = world.getLight(LightType.SKY, blockPos) - world.getAmbientDarkness();
             float f = world.getSunAngle(1.0F);
@@ -104,7 +103,6 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);

@@ -13,17 +13,9 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class UndeadMobRenderer<T extends MobEntity> extends MobRenderer<T> {
     private static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
-    protected HumanoidModel model;
-    protected float size;
 
     public UndeadMobRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel, float f) {
-        this(entityRenderDispatcher, humanoidModel, f, 1.0F);
-    }
-
-    public UndeadMobRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel, float f, float g) {
         super(entityRenderDispatcher, humanoidModel, f);
-        this.model = humanoidModel;
-        this.size = 1.0F;
         this.addLayer(new WornSkullLayer(humanoidModel.head));
         this.addLayer(new ElytraLayer(this));
         this.addLayer(new ItemInHandLayer(this));

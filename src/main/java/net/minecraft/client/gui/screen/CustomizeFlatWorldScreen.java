@@ -195,21 +195,16 @@ public class CustomizeFlatWorldScreen extends Screen {
             BlockState blockState = flatWorldLayer.getBlockState();
             Block block = blockState.getBlock();
             Item item = Item.byBlock(block);
-            ItemStack itemStack = block != Blocks.AIR && item != null ? new ItemStack(item, 1, block.getMetadataFromState(blockState)) : ItemStack.EMPTY;
-            String string = itemStack.isEmpty() ? I18n.translate("createWorld.customize.flat.air") : item.getName(itemStack);
-            if (item == null) {
+            if (item == Items.AIR) {
                 if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
                     item = Items.WATER_BUCKET;
                 } else if (block == Blocks.LAVA || block == Blocks.FLOWING_LAVA) {
                     item = Items.LAVA_BUCKET;
                 }
-
-                if (item != null) {
-                    itemStack = new ItemStack(item, 1, block.getMetadataFromState(blockState));
-                    string = block.getName();
-                }
             }
 
+            ItemStack itemStack = new ItemStack(item, 1, block.getMetadataFromState(blockState));
+            String string = item.getName(itemStack);
             this.renderIcon(j, k, itemStack);
             CustomizeFlatWorldScreen.this.textRenderer.draw(string, j + 18 + 5, k + 3, 16777215);
             String string2;

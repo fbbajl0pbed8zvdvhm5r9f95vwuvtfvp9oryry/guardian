@@ -18,6 +18,7 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.dispenser.DispenseProjectileBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -442,6 +443,24 @@ public class Bootstrap {
                 } else {
                     iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
                 }
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.SHULKER_BOX), new DispenseItemBehavior() {
+            @Override
+            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
+                if (world.isAir(blockPos)) {
+                    BlockState blockState = Blocks.SHULKER_BOX.defaultState();
+                    world.setBlockState(blockPos, blockState);
+                    BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                    ItemStack itemStack2 = itemStack.split(1);
+                    if (itemStack2.hasNbt()) {
+                        ((ShulkerBoxBlockEntity)blockEntity).loadNbt(itemStack2.getNbt().getCompound("BlockEntityTag"));
+                    }
+                }
+
+                return itemStack;
             }
         });
     }

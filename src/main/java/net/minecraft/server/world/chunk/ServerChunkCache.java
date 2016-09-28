@@ -210,8 +210,8 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Nullable
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
-        return this.generator.findNearestStructure(world, string, blockPos);
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
+        return this.generator.findNearestStructure(world, string, blockPos, bl);
     }
 
     public int size() {
@@ -220,6 +220,11 @@ public class ServerChunkCache implements ChunkSource {
 
     public boolean isChunkLoaded(int i, int j) {
         return this.chunks.containsKey(ChunkPos.toLong(i, j));
+    }
+
+    @Override
+    public boolean doesChunkExist(int i, int j) {
+        return this.chunks.containsKey(ChunkPos.toLong(i, j)) || this.storage.doesChunkExist(i, j);
     }
 }
 

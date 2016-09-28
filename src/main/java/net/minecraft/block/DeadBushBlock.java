@@ -51,7 +51,6 @@ public class DeadBushBlock extends PlantBlock {
         return random.nextInt(3);
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
         return Items.STICK;

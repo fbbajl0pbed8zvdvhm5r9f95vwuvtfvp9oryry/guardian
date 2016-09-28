@@ -41,7 +41,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         this.name = string;
         if (bl) {
             this.playerDataDir.mkdirs();
-            this.structureManager = new StructureManager(new File(this.dir, "structures").toString());
+            this.structureManager = new StructureManager(new File(this.dir, "structures").toString(), dataFixerUpper);
         } else {
             this.structureManager = null;
         }

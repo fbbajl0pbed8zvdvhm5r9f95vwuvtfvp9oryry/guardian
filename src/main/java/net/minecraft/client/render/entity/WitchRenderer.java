@@ -17,6 +17,10 @@ public class WitchRenderer extends MobRenderer<WitchEntity> {
         this.addLayer(new WitchItemInHandLayer(this));
     }
 
+    public WitchModel getModel() {
+        return (WitchModel)super.getModel();
+    }
+
     public void render(WitchEntity witchEntity, double d, double e, double f, float g, float h) {
         ((WitchModel)this.model).itemInHand = !witchEntity.getItemInMainHand().isEmpty();
         super.render(witchEntity, d, e, f, g, h);

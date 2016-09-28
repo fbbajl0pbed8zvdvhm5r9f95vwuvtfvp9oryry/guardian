@@ -7,6 +7,6 @@ import net.minecraft.world.World;
 public interface BlockBehaviors {
     boolean doEvent(World world, BlockPos blockPos, int i, int j);
 
-    void neighborChanged(World world, BlockPos blockPos, Block block);
+    void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2);
 }
 

@@ -3,9 +3,12 @@ package net.minecraft.block.entity;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.Lootable;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
@@ -13,6 +16,7 @@ import net.minecraft.world.gen.loot.LootTable;
 public abstract class LootInventoryBlockEntity extends InventoryBlockEntity implements Lootable {
     protected Identifier lootTableId;
     protected long lootTableSeed;
+    protected String customName;
 
     protected boolean readLootTable(NbtCompound nbtCompound) {
         if (nbtCompound.contains("LootTable", 8)) {
@@ -37,7 +41,7 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         }
     }
 
-    protected void unpackLoot(@Nullable PlayerEntity playerEntity) {
+    public void unpackLoot(@Nullable PlayerEntity playerEntity) {
         if (this.lootTableId != null) {
             LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
             this.lootTableId = null;
@@ -66,5 +70,90 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         this.lootTableId = identifier;
         this.lootTableSeed = l;
     }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && !this.customName.isEmpty();
+    }
+
+    public void setCustomName(String string) {
+        this.customName = string;
+    }
+
+    @Override
+    public ItemStack getItem(int i) {
+        this.unpackLoot(null);
+        return this.getInventory().get(i);
+    }
+
+    @Override
+    public ItemStack removeItem(int i, int j) {
+        this.unpackLoot(null);
+        ItemStack itemStack = InventoryHelper.split(this.getInventory(), i, j);
+        if (!itemStack.isEmpty()) {
+            this.markDirty();
+        }
+
+        return itemStack;
+    }
+
+    @Override
+    public ItemStack removeItemQuietly(int i) {
+        this.unpackLoot(null);
+        return InventoryHelper.remove(this.getInventory(), i);
+    }
+
+    @Override
+    public void setItem(int i, @Nullable ItemStack itemStack) {
+        this.unpackLoot(null);
+        this.getInventory().set(i, itemStack);
+        if (itemStack.getSize() > this.getMaxStackSize()) {
+            itemStack.setSize(this.getMaxStackSize());
+        }
+
+        this.markDirty();
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+    }
+
+    @Override
+    public void onOpen(PlayerEntity playerEntity) {
+    }
+
+    @Override
+    public void onClose(PlayerEntity playerEntity) {
+    }
+
+    @Override
+    public boolean isItemAllowed(int i, ItemStack itemStack) {
+        return true;
+    }
+
+    @Override
+    public int getData(int i) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int i, int j) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
+    }
+
+    @Override
+    public void clear() {
+        this.unpackLoot(null);
+        this.getInventory().clear();
+    }
+
+    protected abstract DefaultedList<ItemStack> getInventory();
 }
 

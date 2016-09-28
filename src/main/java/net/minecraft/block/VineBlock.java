@@ -146,7 +146,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block) {
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient && !this.hasConnections(world, blockPos, blockState)) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
@@ -257,10 +257,9 @@ public class VineBlock extends Block {
         return direction.getAxis().isHorizontal() ? blockState.set(getPropertyForDirection(direction.getOpposite()), true) : blockState;
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+        return Items.AIR;
     }
 
     @Override

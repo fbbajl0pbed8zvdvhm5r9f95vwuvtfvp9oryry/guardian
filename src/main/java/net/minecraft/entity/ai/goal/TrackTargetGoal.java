@@ -172,5 +172,9 @@ public abstract class TrackTargetGoal extends Goal {
         int j = pathNode.z - MathHelper.floor(livingEntity.z);
         return i * i + j * j <= 2.25;
     }
+
+    public void setMaxTimeWithoutVisibility(int i) {
+        this.maxTimeWithoutVisibility = i;
+    }
 }
 

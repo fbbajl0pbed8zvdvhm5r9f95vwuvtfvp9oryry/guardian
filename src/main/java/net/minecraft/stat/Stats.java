@@ -16,6 +16,7 @@ import net.minecraft.entity.Entities;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
@@ -187,7 +188,7 @@ public class Stats {
     private static void initBlocksMinedStats() {
         for (Block block : Block.REGISTRY) {
             Item item = Item.byBlock(block);
-            if (item != null) {
+            if (item != Items.AIR) {
                 int i = Block.getId(block);
                 String string = translationKey(item);
                 if (string != null && block.hasStats()) {

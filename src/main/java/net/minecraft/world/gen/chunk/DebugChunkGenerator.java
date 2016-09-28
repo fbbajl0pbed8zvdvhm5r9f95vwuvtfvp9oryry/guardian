@@ -89,7 +89,7 @@ public class DebugChunkGenerator implements ChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos) {
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
         return null;
     }
 

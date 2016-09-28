@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,11 +25,6 @@ public class BlockItem extends Item {
 
     public BlockItem(Block block) {
         this.block = block;
-    }
-
-    public BlockItem setKey(String string) {
-        super.setKey(string);
-        return this;
     }
 
     @Override
@@ -133,6 +129,13 @@ public class BlockItem extends Item {
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         this.block.addToCreativeMenu(item, creativeModeTab, defaultedList);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        super.addHoverText(itemStack, playerEntity, list, bl);
+        this.block.addHoverText(itemStack, playerEntity, list, bl);
     }
 
     public Block getBlock() {
