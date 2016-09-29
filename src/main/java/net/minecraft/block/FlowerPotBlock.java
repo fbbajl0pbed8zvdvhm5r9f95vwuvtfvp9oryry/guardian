@@ -78,45 +78,51 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         float h
     ) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!itemStack.isEmpty() && itemStack.getItem() instanceof BlockItem) {
-            FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
-            if (flowerPotBlockEntity == null) {
+        FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
+        if (flowerPotBlockEntity == null) {
+            return false;
+        }
+
+        ItemStack itemStack2 = flowerPotBlockEntity.getPickItem();
+        if (itemStack2.isEmpty()) {
+            if (!this.isPottablePlant(itemStack)) {
                 return false;
             }
 
-            if (flowerPotBlockEntity.getPlant() != null) {
-                return false;
-            }
-
-            Block block = Block.byItem(itemStack.getItem());
-            if (!this.isPottablePlant(block, itemStack.getMetadata())) {
-                return false;
-            }
-
-            flowerPotBlockEntity.setPlant(itemStack.getItem(), itemStack.getMetadata());
-            flowerPotBlockEntity.markDirty();
-            world.notifyBlockChanged(blockPos, blockState, blockState, 3);
+            flowerPotBlockEntity.setPlant(itemStack);
             playerEntity.incrementStat(Stats.FLOWERS_POTTED);
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
-
-            return true;
         } else {
-            return false;
+            if (itemStack.isEmpty()) {
+                playerEntity.setItemInHand(interactionHand, itemStack2);
+            } else if (!playerEntity.inventory.addItem(itemStack2)) {
+                playerEntity.dropItem(itemStack2, false);
+            }
+
+            flowerPotBlockEntity.setPlant(ItemStack.EMPTY);
         }
+
+        flowerPotBlockEntity.markDirty();
+        world.notifyBlockChanged(blockPos, blockState, blockState, 3);
+        return true;
     }
 
-    private boolean isPottablePlant(@Nullable Block block, int i) {
-        return block == Blocks.YELLOW_FLOWER
-                || block == Blocks.RED_FLOWER
-                || block == Blocks.CACTUS
-                || block == Blocks.BROWN_MUSHROOM
-                || block == Blocks.RED_MUSHROOM
-                || block == Blocks.SAPLING
-                || block == Blocks.DEADBUSH
-            ? true
-            : block == Blocks.TALLGRASS && i == TallPlantBlock.Type.FERN.getId();
+    private boolean isPottablePlant(ItemStack itemStack) {
+        Block block = Block.byItem(itemStack.getItem());
+        if (block != Blocks.YELLOW_FLOWER
+            && block != Blocks.RED_FLOWER
+            && block != Blocks.CACTUS
+            && block != Blocks.BROWN_MUSHROOM
+            && block != Blocks.RED_MUSHROOM
+            && block != Blocks.SAPLING
+            && block != Blocks.DEADBUSH) {
+            int i = itemStack.getMetadata();
+            return block == Blocks.TALLGRASS && i == TallPlantBlock.Type.FERN.getId();
+        } else {
+            return true;
+        }
     }
 
     @Override
@@ -161,7 +167,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         if (playerEntity.abilities.creativeMode) {
             FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
             if (flowerPotBlockEntity != null) {
-                flowerPotBlockEntity.setPlant(null, 0);
+                flowerPotBlockEntity.setPlant(ItemStack.EMPTY);
             }
         }
     }

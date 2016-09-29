@@ -55,9 +55,9 @@ public class FlowerPotBlockEntity extends BlockEntity {
         return this.writeNbt(new NbtCompound());
     }
 
-    public void setPlant(Item item, int i) {
-        this.plant = item;
-        this.metadata = i;
+    public void setPlant(ItemStack itemStack) {
+        this.plant = itemStack.getItem();
+        this.metadata = itemStack.getMetadata();
     }
 
     public ItemStack getPickItem() {

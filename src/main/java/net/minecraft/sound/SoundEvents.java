@@ -122,8 +122,8 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_CAST_SPELL;
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_DEATH;
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_HURT;
-    public static final SoundEvent ENTITY_EVOCATION_ILLAGER_PREPARE_SUMMON;
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_PREPARE_ATTACK;
+    public static final SoundEvent ENTITY_EVOCATION_ILLAGER_PREPARE_SUMMON;
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_PREPARE_WOLOLO;
     public static final SoundEvent ENTITY_EXPERIENCE_BOTTLE_THROW;
     public static final SoundEvent ENTITY_EXPERIENCE_ORB_PICKUP;
@@ -233,7 +233,6 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_LEASHKNOT_BREAK;
     public static final SoundEvent ENTITY_LEASHKNOT_PLACE;
     public static final SoundEvent BLOCK_LEVER_CLICK;
-    public static final SoundEvent ITEM_TOTEM_USE;
     public static final SoundEvent ENTITY_LIGHTNING_IMPACT;
     public static final SoundEvent ENTITY_LIGHTNING_THUNDER;
     public static final SoundEvent ENTITY_LINGERINGPOTION_THROW;
@@ -340,6 +339,8 @@ public class SoundEvents {
     public static final SoundEvent ITEM_SHIELD_BREAK;
     public static final SoundEvent ITEM_SHOVEL_FLATTEN;
     public static final SoundEvent ENTITY_SHULKER_AMBIENT;
+    public static final SoundEvent BLOCK_SHULKER_BOX_CLOSE;
+    public static final SoundEvent BLOCK_SHULKER_BOX_OPEN;
     public static final SoundEvent ENTITY_SHULKER_BULLET_HIT;
     public static final SoundEvent ENTITY_SHULKER_BULLET_HURT;
     public static final SoundEvent ENTITY_SHULKER_CLOSE;
@@ -349,8 +350,6 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SHULKER_OPEN;
     public static final SoundEvent ENTITY_SHULKER_SHOOT;
     public static final SoundEvent ENTITY_SHULKER_TELEPORT;
-    public static final SoundEvent BLOCK_SHULKER_BOX_OPEN;
-    public static final SoundEvent BLOCK_SHULKER_BOX_CLOSE;
     public static final SoundEvent ENTITY_SILVERFISH_AMBIENT;
     public static final SoundEvent ENTITY_SILVERFISH_DEATH;
     public static final SoundEvent ENTITY_SILVERFISH_HURT;
@@ -414,6 +413,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_STRAY_STEP;
     public static final SoundEvent ENCHANT_THORNS_HIT;
     public static final SoundEvent ENTITY_TNT_PRIMED;
+    public static final SoundEvent ITEM_TOTEM_USE;
     public static final SoundEvent BLOCK_TRIPWIRE_ATTACH;
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_OFF;
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_ON;
@@ -446,11 +446,11 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_WITHER_DEATH;
     public static final SoundEvent ENTITY_WITHER_HURT;
     public static final SoundEvent ENTITY_WITHER_SHOOT;
-    public static final SoundEvent ENTITY_WITHER_SPAWN;
     public static final SoundEvent ENTITY_WITHER_SKELETON_AMBIENT;
     public static final SoundEvent ENTITY_WITHER_SKELETON_DEATH;
     public static final SoundEvent ENTITY_WITHER_SKELETON_HURT;
     public static final SoundEvent ENTITY_WITHER_SKELETON_STEP;
+    public static final SoundEvent ENTITY_WITHER_SPAWN;
     public static final SoundEvent ENTITY_WOLF_AMBIENT;
     public static final SoundEvent ENTITY_WOLF_DEATH;
     public static final SoundEvent ENTITY_WOLF_GROWL;
@@ -627,8 +627,8 @@ public class SoundEvents {
         ENTITY_EVOCATION_ILLAGER_CAST_SPELL = getOrThrow("entity.evocation_illager.cast_spell");
         ENTITY_EVOCATION_ILLAGER_DEATH = getOrThrow("entity.evocation_illager.death");
         ENTITY_EVOCATION_ILLAGER_HURT = getOrThrow("entity.evocation_illager.hurt");
-        ENTITY_EVOCATION_ILLAGER_PREPARE_SUMMON = getOrThrow("entity.evocation_illager.prepare_summon");
         ENTITY_EVOCATION_ILLAGER_PREPARE_ATTACK = getOrThrow("entity.evocation_illager.prepare_attack");
+        ENTITY_EVOCATION_ILLAGER_PREPARE_SUMMON = getOrThrow("entity.evocation_illager.prepare_summon");
         ENTITY_EVOCATION_ILLAGER_PREPARE_WOLOLO = getOrThrow("entity.evocation_illager.prepare_wololo");
         ENTITY_EXPERIENCE_BOTTLE_THROW = getOrThrow("entity.experience_bottle.throw");
         ENTITY_EXPERIENCE_ORB_PICKUP = getOrThrow("entity.experience_orb.pickup");
@@ -738,7 +738,6 @@ public class SoundEvents {
         ENTITY_LEASHKNOT_BREAK = getOrThrow("entity.leashknot.break");
         ENTITY_LEASHKNOT_PLACE = getOrThrow("entity.leashknot.place");
         BLOCK_LEVER_CLICK = getOrThrow("block.lever.click");
-        ITEM_TOTEM_USE = getOrThrow("item.totem.use");
         ENTITY_LIGHTNING_IMPACT = getOrThrow("entity.lightning.impact");
         ENTITY_LIGHTNING_THUNDER = getOrThrow("entity.lightning.thunder");
         ENTITY_LINGERINGPOTION_THROW = getOrThrow("entity.lingeringpotion.throw");
@@ -845,6 +844,8 @@ public class SoundEvents {
         ITEM_SHIELD_BREAK = getOrThrow("item.shield.break");
         ITEM_SHOVEL_FLATTEN = getOrThrow("item.shovel.flatten");
         ENTITY_SHULKER_AMBIENT = getOrThrow("entity.shulker.ambient");
+        BLOCK_SHULKER_BOX_CLOSE = getOrThrow("block.shulker_box.close");
+        BLOCK_SHULKER_BOX_OPEN = getOrThrow("block.shulker_box.open");
         ENTITY_SHULKER_BULLET_HIT = getOrThrow("entity.shulker_bullet.hit");
         ENTITY_SHULKER_BULLET_HURT = getOrThrow("entity.shulker_bullet.hurt");
         ENTITY_SHULKER_CLOSE = getOrThrow("entity.shulker.close");
@@ -854,8 +855,6 @@ public class SoundEvents {
         ENTITY_SHULKER_OPEN = getOrThrow("entity.shulker.open");
         ENTITY_SHULKER_SHOOT = getOrThrow("entity.shulker.shoot");
         ENTITY_SHULKER_TELEPORT = getOrThrow("entity.shulker.teleport");
-        BLOCK_SHULKER_BOX_OPEN = getOrThrow("entity.shulker_box.open");
-        BLOCK_SHULKER_BOX_CLOSE = getOrThrow("entity.shulker_box.close");
         ENTITY_SILVERFISH_AMBIENT = getOrThrow("entity.silverfish.ambient");
         ENTITY_SILVERFISH_DEATH = getOrThrow("entity.silverfish.death");
         ENTITY_SILVERFISH_HURT = getOrThrow("entity.silverfish.hurt");
@@ -919,6 +918,7 @@ public class SoundEvents {
         ENTITY_STRAY_STEP = getOrThrow("entity.stray.step");
         ENCHANT_THORNS_HIT = getOrThrow("enchant.thorns.hit");
         ENTITY_TNT_PRIMED = getOrThrow("entity.tnt.primed");
+        ITEM_TOTEM_USE = getOrThrow("item.totem.use");
         BLOCK_TRIPWIRE_ATTACH = getOrThrow("block.tripwire.attach");
         BLOCK_TRIPWIRE_CLICK_OFF = getOrThrow("block.tripwire.click_off");
         BLOCK_TRIPWIRE_CLICK_ON = getOrThrow("block.tripwire.click_on");
@@ -951,11 +951,11 @@ public class SoundEvents {
         ENTITY_WITHER_DEATH = getOrThrow("entity.wither.death");
         ENTITY_WITHER_HURT = getOrThrow("entity.wither.hurt");
         ENTITY_WITHER_SHOOT = getOrThrow("entity.wither.shoot");
-        ENTITY_WITHER_SPAWN = getOrThrow("entity.wither.spawn");
         ENTITY_WITHER_SKELETON_AMBIENT = getOrThrow("entity.wither_skeleton.ambient");
         ENTITY_WITHER_SKELETON_DEATH = getOrThrow("entity.wither_skeleton.death");
         ENTITY_WITHER_SKELETON_HURT = getOrThrow("entity.wither_skeleton.hurt");
         ENTITY_WITHER_SKELETON_STEP = getOrThrow("entity.wither_skeleton.step");
+        ENTITY_WITHER_SPAWN = getOrThrow("entity.wither.spawn");
         ENTITY_WOLF_AMBIENT = getOrThrow("entity.wolf.ambient");
         ENTITY_WOLF_DEATH = getOrThrow("entity.wolf.death");
         ENTITY_WOLF_GROWL = getOrThrow("entity.wolf.growl");

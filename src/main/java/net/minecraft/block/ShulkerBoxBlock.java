@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -25,6 +24,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -36,24 +36,18 @@ import net.minecraft.world.WorldView;
 
 public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public static final EnumProperty<Direction> FACING = DirectionProperty.of("facing");
+    private final DyeColor color;
 
-    protected ShulkerBoxBlock() {
+    public ShulkerBoxBlock(DyeColor dyeColor) {
         super(Material.STONE, MapColor.AIR);
+        this.color = dyeColor;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.UP));
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            defaultedList.add(getItemForColor(dyeColor));
-        }
-    }
-
     @Override
     public BlockEntity createBlockEntity(World world, int i) {
-        return new ShulkerBoxBlockEntity();
+        return new ShulkerBoxBlockEntity(this.color);
     }
 
     @Override
@@ -66,15 +60,15 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         return false;
     }
 
-    @Override
-    public RenderType getRenderType(BlockState blockState) {
-        return RenderType.ENTITYBLOCK_ANIMATED;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasCustomMiningProgress(BlockState blockState) {
         return true;
+    }
+
+    @Override
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
@@ -98,11 +92,19 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         }
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof Inventory) {
+        if (blockEntity instanceof ShulkerBoxBlockEntity) {
             Direction direction2 = blockState.get(FACING);
-            Box box = FULL_BLOCK_SHAPE.expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
-                .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
-            if (!world.getCollisions(box.move(blockPos.offset(direction2)))) {
+            boolean bl;
+            if (((ShulkerBoxBlockEntity)blockEntity).getProgress(1.0F) <= 0.0F) {
+                Box box = FULL_BLOCK_SHAPE.expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
+                    .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
+                bl = !world.getCollisions(box.move(blockPos.offset(direction2)));
+            } else {
+                bl = true;
+            }
+
+            if (bl) {
+                playerEntity.incrementStat(Stats.SHULKER_BOXES_OPENED);
                 playerEntity.openChestMenu((Inventory)blockEntity);
             }
 
@@ -145,6 +147,16 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+        if (itemStack.hasCustomHoverName()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof ShulkerBoxBlockEntity) {
+                ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
+            }
+        }
+    }
+
+    @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
@@ -155,6 +167,11 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound.put("BlockEntityTag", ((ShulkerBoxBlockEntity)blockEntity).saveNbt(nbtCompound2));
                 itemStack.setNbt(nbtCompound);
+                if (shulkerBoxBlockEntity.hasCustomName()) {
+                    itemStack.setHoverName(shulkerBoxBlockEntity.getName());
+                    shulkerBoxBlockEntity.setCustomName("");
+                }
+
                 dropItem(world, blockPos, itemStack);
             }
         }
@@ -201,17 +218,10 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         return PistonMoveBehavior.DESTROY;
     }
 
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)worldView.getBlockEntity(blockPos);
-        return shulkerBoxBlockEntity == null ? EMPTY_BLOCK_SHAPE : shulkerBoxBlockEntity.getShape(blockState);
-    }
-
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)worldView.getBlockEntity(blockPos);
-        return shulkerBoxBlockEntity == null ? FULL_BLOCK_SHAPE : shulkerBoxBlockEntity.getShape(blockState);
+        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+        return blockEntity instanceof ShulkerBoxBlockEntity ? ((ShulkerBoxBlockEntity)blockEntity).getShape(blockState) : FULL_BLOCK_SHAPE;
     }
 
     @Override
@@ -228,14 +238,69 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         ItemStack itemStack = super.getPickItem(world, blockPos, blockState);
         ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)world.getBlockEntity(blockPos);
-        shulkerBoxBlockEntity.saveNbt(itemStack.getOrCreateNbt("BlockEntityTag"));
+        NbtCompound nbtCompound = shulkerBoxBlockEntity.saveNbt(new NbtCompound());
+        if (!nbtCompound.isEmpty()) {
+            itemStack.addToNbt("BlockEntityTag", nbtCompound);
+        }
+
         return itemStack;
     }
 
+    public static Block byColor(DyeColor dyeColor) {
+        switch (dyeColor) {
+            case WHITE:
+                return Blocks.SHULKER_BOX;
+            case ORANGE:
+                return Blocks.ORANGE_SHULKER_BOX;
+            case MAGENTA:
+                return Blocks.MAGENTA_SHULKER_BOX;
+            case LIGHT_BLUE:
+                return Blocks.LIGHT_BLUE_SHULKER_BOX;
+            case YELLOW:
+                return Blocks.YELLOW_SHULKER_BOX;
+            case LIME:
+                return Blocks.LIME_SHULKER_BOX;
+            case PINK:
+                return Blocks.PINK_SHULKER_BOX;
+            case GRAY:
+                return Blocks.GRAY_SHULKER_BOX;
+            case SILVER:
+                return Blocks.SILVER_SHULKER_BOX;
+            case CYAN:
+                return Blocks.CYAN_SHULKER_BOX;
+            case PURPLE:
+            default:
+                return Blocks.PURPLE_SHULKER_BOX;
+            case BLUE:
+                return Blocks.BLUE_SHULKER_BOX;
+            case BROWN:
+                return Blocks.BROWN_SHULKER_BOX;
+            case GREEN:
+                return Blocks.GREEN_SHULKER_BOX;
+            case RED:
+                return Blocks.RED_SHULKER_BOX;
+            case BLACK:
+                return Blocks.BLACK_SHULKER_BOX;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Item item) {
+        return getColor(Block.byItem(item));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Block block) {
+        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : DyeColor.PURPLE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public DyeColor getColor() {
+        return this.color;
+    }
+
     public static ItemStack getItemForColor(DyeColor dyeColor) {
-        ItemStack itemStack = new ItemStack(Blocks.SHULKER_BOX);
-        itemStack.getOrCreateNbt("BlockEntityTag").putByte("Color", (byte)dyeColor.getId());
-        return itemStack;
+        return new ItemStack(byColor(dyeColor));
     }
 }
 

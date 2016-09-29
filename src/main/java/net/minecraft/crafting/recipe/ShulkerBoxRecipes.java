@@ -1,22 +1,21 @@
 package net.minecraft.crafting.recipe;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShulkerBoxRecipes {
     void register(CraftingManager craftingManager) {
         craftingManager.registerShaped(
-            ShulkerBoxBlock.getItemForColor(ShulkerEntity.DEFAULT_SHELL_COLOR), " - ", " # ", " - ", '-', Items.SHULKER_SHELL, '#', Blocks.CHEST
+            ShulkerBoxBlock.getItemForColor(ShulkerEntity.DEFAULT_SHELL_COLOR), "-", "#", "-", '-', Items.SHULKER_SHELL, '#', Blocks.CHEST
         );
         craftingManager.register(new ShulkerBoxRecipes.Coloring());
     }
@@ -33,7 +32,7 @@ public class ShulkerBoxRecipes {
             for (int k = 0; k < craftingInventory.getSize(); k++) {
                 ItemStack itemStack = craftingInventory.getItem(k);
                 if (!itemStack.isEmpty()) {
-                    if (itemStack.getItem() == Item.byBlock(Blocks.SHULKER_BOX)) {
+                    if (Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock) {
                         i++;
                     } else {
                         if (itemStack.getItem() != Items.DYE) {
@@ -60,7 +59,7 @@ public class ShulkerBoxRecipes {
             for (int i = 0; i < craftingInventory.getSize(); i++) {
                 ItemStack itemStack3 = craftingInventory.getItem(i);
                 if (!itemStack3.isEmpty()) {
-                    if (itemStack3.getItem() == Item.byBlock(Blocks.SHULKER_BOX)) {
+                    if (Block.byItem(itemStack3.getItem()) instanceof ShulkerBoxBlock) {
                         itemStack = itemStack3;
                     } else if (itemStack3.getItem() == Items.DYE) {
                         itemStack2 = itemStack3;
@@ -68,14 +67,11 @@ public class ShulkerBoxRecipes {
                 }
             }
 
-            ItemStack itemStack4 = itemStack.copy();
-            int j = DyeColor.byMetadata(itemStack2.getMetadata()).getId();
-            itemStack4.setSize(1);
-            if (!itemStack4.hasNbt()) {
-                itemStack4.setNbt(new NbtCompound());
+            ItemStack itemStack4 = ShulkerBoxBlock.getItemForColor(DyeColor.byMetadata(itemStack2.getMetadata()));
+            if (itemStack.hasNbt()) {
+                itemStack4.setNbt(itemStack.getNbt().copy());
             }
 
-            itemStack4.getNbt().putByte("Color", (byte)j);
             return itemStack4;
         }
 

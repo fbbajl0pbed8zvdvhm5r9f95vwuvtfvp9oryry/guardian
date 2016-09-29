@@ -815,9 +815,10 @@ public abstract class LivingEntity extends Entity {
         ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
         ItemStack itemStack2 = this.getItemInHand(InteractionHand.OFF_HAND);
         if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
-            this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            itemStack.decrease(1);
             bl = true;
         } else if (itemStack2.getItem() == Items.TOTEM_OF_UNDYING) {
+            itemStack2.decrease(1);
             this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             bl = true;
         }

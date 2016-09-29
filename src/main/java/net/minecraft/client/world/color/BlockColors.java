@@ -11,8 +11,11 @@ import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.item.Item;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
@@ -22,7 +25,7 @@ public class BlockColors {
     private final Id2ObjectBiMap<BlockColor> registry = new Id2ObjectBiMap<>(32);
 
     public static BlockColors create() {
-        BlockColors blockColors = new BlockColors();
+        final BlockColors blockColors = new BlockColors();
         blockColors.register(
             new BlockColor() {
                 @Override
@@ -37,6 +40,23 @@ public class BlockColors {
             },
             Blocks.DOUBLE_PLANT
         );
+        blockColors.register(new BlockColor() {
+            @Override
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
+                if (worldView != null && blockPos != null) {
+                    BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+                    if (blockEntity instanceof FlowerPotBlockEntity) {
+                        Item item = ((FlowerPotBlockEntity)blockEntity).getPlant();
+                        BlockState blockState2 = Block.byItem(item).defaultState();
+                        return blockColors.get(blockState2, worldView, blockPos, i);
+                    } else {
+                        return -1;
+                    }
+                } else {
+                    return -1;
+                }
+            }
+        }, Blocks.FLOWER_POT);
         blockColors.register(new BlockColor() {
             @Override
             public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {

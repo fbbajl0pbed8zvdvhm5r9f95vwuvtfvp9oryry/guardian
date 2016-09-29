@@ -78,7 +78,22 @@ public class ModelBakery {
         new Identifier("items/empty_armor_slot_leggings"),
         new Identifier("items/empty_armor_slot_boots"),
         new Identifier("items/empty_armor_slot_shield"),
-        new Identifier("entity/shulker/particle")
+        new Identifier("blocks/shulker_top_white"),
+        new Identifier("blocks/shulker_top_orange"),
+        new Identifier("blocks/shulker_top_magenta"),
+        new Identifier("blocks/shulker_top_light_blue"),
+        new Identifier("blocks/shulker_top_yellow"),
+        new Identifier("blocks/shulker_top_lime"),
+        new Identifier("blocks/shulker_top_pink"),
+        new Identifier("blocks/shulker_top_gray"),
+        new Identifier("blocks/shulker_top_silver"),
+        new Identifier("blocks/shulker_top_cyan"),
+        new Identifier("blocks/shulker_top_purple"),
+        new Identifier("blocks/shulker_top_blue"),
+        new Identifier("blocks/shulker_top_brown"),
+        new Identifier("blocks/shulker_top_green"),
+        new Identifier("blocks/shulker_top_red"),
+        new Identifier("blocks/shulker_top_black")
     );
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");

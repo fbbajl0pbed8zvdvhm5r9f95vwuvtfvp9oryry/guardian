@@ -524,7 +524,9 @@ public abstract class MobEntity extends LivingEntity {
                 }
             } else if (itemStack.getItem() instanceof ArmorItem && !(itemStack2.getItem() instanceof ArmorItem)) {
                 bl = true;
-            } else if (itemStack.getItem() instanceof ArmorItem && itemStack2.getItem() instanceof ArmorItem) {
+            } else if (itemStack.getItem() instanceof ArmorItem
+                && itemStack2.getItem() instanceof ArmorItem
+                && !EnchantmentHelper.getBindingCurseLevel(itemStack2)) {
                 ArmorItem armorItem = (ArmorItem)itemStack.getItem();
                 ArmorItem armorItem2 = (ArmorItem)itemStack2.getItem();
                 if (armorItem.protection == armorItem2.protection) {
@@ -772,7 +774,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             boolean bl2 = d > 1.0;
-            if (!itemStack.isEmpty() && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
+            if (!itemStack.isEmpty() && !EnchantmentHelper.getVanishingCurseLevel(itemStack) && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
                 if (!bl2 && itemStack.isDamageable()) {
                     itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
                 }

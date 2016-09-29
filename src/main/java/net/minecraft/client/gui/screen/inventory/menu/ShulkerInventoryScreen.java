@@ -19,12 +19,12 @@ public class ShulkerInventoryScreen extends InventoryMenuScreen {
         super(new ShulkerBoxMenu(playerInventory, inventory, Minecraft.getInstance().player));
         this.playerInventory = playerInventory;
         this.inventory = inventory;
+        this.backgroundHeight += 2;
     }
 
     @Override
     protected void renderLabels(int i, int j) {
-        String string = this.inventory.getDisplayName().getString();
-        this.textRenderer.draw(string, 8, 6, 4210752);
+        this.textRenderer.draw(this.inventory.getDisplayName().getString(), 8, 6, 4210752);
         this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 

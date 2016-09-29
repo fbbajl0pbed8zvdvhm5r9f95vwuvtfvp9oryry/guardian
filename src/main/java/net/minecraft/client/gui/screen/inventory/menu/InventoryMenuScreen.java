@@ -89,7 +89,10 @@ public abstract class InventoryMenuScreen extends Screen {
 
         for (int o = 0; o < this.menu.slots.size(); o++) {
             InventorySlot inventorySlot = this.menu.slots.get(o);
-            this.renderSlot(inventorySlot);
+            if (inventorySlot.isActive()) {
+                this.renderSlot(inventorySlot);
+            }
+
             if (this.isMouseOverSlot(inventorySlot, i, j) && inventorySlot.isActive()) {
                 this.hoveredSlot = inventorySlot;
                 GlStateManager.disableLighting();
@@ -251,7 +254,7 @@ public abstract class InventoryMenuScreen extends Screen {
     private InventorySlot getSlot(int i, int j) {
         for (int k = 0; k < this.menu.slots.size(); k++) {
             InventorySlot inventorySlot = this.menu.slots.get(k);
-            if (this.isMouseOverSlot(inventorySlot, i, j)) {
+            if (this.isMouseOverSlot(inventorySlot, i, j) && inventorySlot.isActive()) {
                 return inventorySlot;
             }
         }

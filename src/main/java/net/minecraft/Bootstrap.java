@@ -11,6 +11,7 @@ import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.PumpkinBlock;
+import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.TntBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
@@ -445,24 +446,10 @@ public class Bootstrap {
                 }
             }
         });
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.SHULKER_BOX), new DispenseItemBehavior() {
-            @Override
-            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                World world = iBlockSource.getWorld();
-                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                if (world.isAir(blockPos)) {
-                    BlockState blockState = Blocks.SHULKER_BOX.defaultState();
-                    world.setBlockState(blockPos, blockState);
-                    BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                    ItemStack itemStack2 = itemStack.split(1);
-                    if (itemStack2.hasNbt()) {
-                        ((ShulkerBoxBlockEntity)blockEntity).loadNbt(itemStack2.getNbt().getCompound("BlockEntityTag"));
-                    }
-                }
 
-                return itemStack;
-            }
-        });
+        for (DyeColor dyeColor : DyeColor.values()) {
+            DispenserBlock.BEHAVIORS.put(Item.byBlock(ShulkerBoxBlock.byColor(dyeColor)), new Bootstrap.DispenseShulkerBoxBehavior());
+        }
     }
 
     public static void init() {
@@ -536,6 +523,31 @@ public class Bootstrap {
         @Override
         protected void playSound(IBlockSource iBlockSource) {
             iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+        }
+    }
+
+    static class DispenseShulkerBoxBehavior extends DispenseItemBehavior {
+        private DispenseShulkerBoxBehavior() {
+        }
+
+        @Override
+        protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+            Block block = Block.byItem(itemStack.getItem());
+            World world = iBlockSource.getWorld();
+            Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
+            BlockPos blockPos = iBlockSource.getPos().offset(direction);
+            if (world.canPlace(block, blockPos, false, Direction.DOWN, null)) {
+                Direction direction2 = world.isAir(blockPos.down()) ? direction : Direction.UP;
+                BlockState blockState = block.defaultState().set(ShulkerBoxBlock.FACING, direction2);
+                world.setBlockState(blockPos, blockState);
+                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                ItemStack itemStack2 = itemStack.split(1);
+                if (itemStack2.hasNbt()) {
+                    ((ShulkerBoxBlockEntity)blockEntity).loadNbt(itemStack2.getNbt().getCompound("BlockEntityTag"));
+                }
+            }
+
+            return itemStack;
         }
     }
 }
