@@ -14,14 +14,20 @@ import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
     private final AnimalEntity animal;
+    private final Class<? extends AnimalEntity> animalClass;
     World world;
     private AnimalEntity mate;
     int breedTimer;
     double speedModifier;
 
     public AnimalBreedGoal(AnimalEntity animalEntity, double d) {
+        this(animalEntity, d, (Class<? extends AnimalEntity>)animalEntity.getClass());
+    }
+
+    public AnimalBreedGoal(AnimalEntity animalEntity, double d, Class<? extends AnimalEntity> class_) {
         this.animal = animalEntity;
         this.world = animalEntity.world;
+        this.animalClass = class_;
         this.speedModifier = d;
         this.setControls(3);
     }
@@ -58,7 +64,7 @@ public class AnimalBreedGoal extends Goal {
     }
 
     private AnimalEntity findMate() {
-        List<AnimalEntity> list = this.world.getEntitiesOfType((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.getShape().expand(8.0));
+        List<AnimalEntity> list = this.world.getEntitiesOfType(this.animalClass, this.animal.getShape().expand(8.0));
         double d = Double.MAX_VALUE;
         AnimalEntity animalEntity = null;
 

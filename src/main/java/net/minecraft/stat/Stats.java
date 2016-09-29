@@ -109,6 +109,7 @@ public class Stats {
         .register();
     public static final Stat CHESTS_OPENED = new DistanceStat("stat.chestOpened", new TranslatableText("stat.chestOpened")).register();
     public static final Stat SLEEP_IN_BED = new DistanceStat("stat.sleepInBed", new TranslatableText("stat.sleepInBed")).register();
+    public static final Stat SHULKER_BOXES_OPENED = new DistanceStat("stat.shulkerBoxOpened", new TranslatableText("stat.shulkerBoxOpened")).register();
     private static final Stat[] BLOCKS_MINED = new Stat[4096];
     private static final Stat[] ITEMS_CRAFTED = new Stat[32000];
     private static final Stat[] ITEMS_USED = new Stat[32000];

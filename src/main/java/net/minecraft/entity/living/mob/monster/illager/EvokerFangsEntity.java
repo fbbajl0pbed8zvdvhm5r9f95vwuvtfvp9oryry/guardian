@@ -100,17 +100,19 @@ public class EvokerFangsEntity extends Entity {
         super.doEvent(b);
         if (b == 4) {
             this.playingAnimation = true;
-            this.world
-                .playSound(
-                    this.x,
-                    this.y,
-                    this.z,
-                    SoundEvents.ENTITY_EVOCATION_FANGS_ATTACK,
-                    this.getSoundCategory(),
-                    1.0F,
-                    this.random.nextFloat() * 0.2F + 0.85F,
-                    false
-                );
+            if (!this.isSilent()) {
+                this.world
+                    .playSound(
+                        this.x,
+                        this.y,
+                        this.z,
+                        SoundEvents.ENTITY_EVOCATION_FANGS_ATTACK,
+                        this.getSoundCategory(),
+                        1.0F,
+                        this.random.nextFloat() * 0.2F + 0.85F,
+                        false
+                    );
+            }
         }
     }
 

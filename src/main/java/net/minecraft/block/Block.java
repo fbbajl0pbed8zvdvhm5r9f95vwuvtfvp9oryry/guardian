@@ -25,6 +25,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -91,9 +92,8 @@ public class Block {
         return byId(j).getStateFromMetadata(k);
     }
 
-    @Nullable
-    public static Block byItem(Item item) {
-        return item instanceof BlockItem ? ((BlockItem)item).getBlock() : null;
+    public static Block byItem(@Nullable Item item) {
+        return item instanceof BlockItem ? ((BlockItem)item).getBlock() : Blocks.AIR;
     }
 
     @Nullable
@@ -1319,7 +1319,26 @@ public class Block {
         register(216, "bone_block", new BoneBlock().setKey("boneBlock"));
         register(217, "structure_void", new StructureVoidBlock().setKey("structureVoid"));
         register(218, "observer", new ObserverBlock().setStrength(3.0F).setKey("observer"));
-        register(219, "shulker_box", new ShulkerBoxBlock().setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBox"));
+        register(219, "white_shulker_box", new ShulkerBoxBlock(DyeColor.WHITE).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxWhite"));
+        register(220, "orange_shulker_box", new ShulkerBoxBlock(DyeColor.ORANGE).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxOrange"));
+        register(221, "magenta_shulker_box", new ShulkerBoxBlock(DyeColor.MAGENTA).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxMagenta"));
+        register(
+            222,
+            "light_blue_shulker_box",
+            new ShulkerBoxBlock(DyeColor.LIGHT_BLUE).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxLightBlue")
+        );
+        register(223, "yellow_shulker_box", new ShulkerBoxBlock(DyeColor.YELLOW).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxYellow"));
+        register(224, "lime_shulker_box", new ShulkerBoxBlock(DyeColor.LIME).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxLime"));
+        register(225, "pink_shulker_box", new ShulkerBoxBlock(DyeColor.PINK).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxPink"));
+        register(226, "gray_shulker_box", new ShulkerBoxBlock(DyeColor.GRAY).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxGray"));
+        register(227, "silver_shulker_box", new ShulkerBoxBlock(DyeColor.SILVER).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxSilver"));
+        register(228, "cyan_shulker_box", new ShulkerBoxBlock(DyeColor.CYAN).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxCyan"));
+        register(229, "purple_shulker_box", new ShulkerBoxBlock(DyeColor.PURPLE).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxPurple"));
+        register(230, "blue_shulker_box", new ShulkerBoxBlock(DyeColor.BLUE).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxBlue"));
+        register(231, "brown_shulker_box", new ShulkerBoxBlock(DyeColor.BROWN).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxBrown"));
+        register(232, "green_shulker_box", new ShulkerBoxBlock(DyeColor.GREEN).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxGreen"));
+        register(233, "red_shulker_box", new ShulkerBoxBlock(DyeColor.RED).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxRed"));
+        register(234, "black_shulker_box", new ShulkerBoxBlock(DyeColor.BLACK).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxBlack"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock"));
         REGISTRY.validate();
 

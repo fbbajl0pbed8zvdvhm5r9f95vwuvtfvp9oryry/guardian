@@ -53,7 +53,7 @@ public enum ParticleType {
     DAMAGE_INDICATOR("damageIndicator", 44, true),
     SWEEP_ATTACK("sweepAttack", 45, true),
     FALLING_DUST("fallingdust", 46, false, 1),
-    TOTEM("talisman", 47, false),
+    TOTEM("totem", 47, false),
     SPIT("spit", 48, true);
 
     private final String key;

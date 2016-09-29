@@ -97,7 +97,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.2));
         this.goalSelector.addGoal(1, new HorseBondWithPlayerGoal(this, 1.2));
-        this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
+        this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0, HorseBaseEntity.class));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.0));
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.7));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -201,10 +201,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     public int addTemper(int i) {
         int j = MathHelper.clamp(this.getTemper() + i, 0, this.getMaxTemper());
         this.setTemper(j);
-        if (this.getTemper() >= this.getMaxTemper()) {
-            this.world.doEntityEvent(this, (byte)7);
-        }
-
         return j;
     }
 
@@ -479,6 +475,16 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         }
 
         if (this.isBaby() && i > 0) {
+            this.world
+                .addParticle(
+                    ParticleType.VILLAGER_HAPPY,
+                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.y + 0.5 + this.random.nextFloat() * this.height,
+                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    0.0,
+                    0.0,
+                    0.0
+                );
             if (!this.world.isClient) {
                 this.growUp(i);
             }
@@ -689,6 +695,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     public boolean bondWithPlayer(PlayerEntity playerEntity) {
         this.setOwnerName(playerEntity.getUuid());
         this.setTame(true);
+        this.world.doEntityEvent(this, (byte)7);
         return true;
     }
 

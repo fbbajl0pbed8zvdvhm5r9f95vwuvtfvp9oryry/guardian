@@ -16,6 +16,10 @@ public class InventoryHelper {
     }
 
     public static NbtCompound toNbt(NbtCompound nbtCompound, DefaultedList<ItemStack> defaultedList) {
+        return toNbt(nbtCompound, defaultedList, true);
+    }
+
+    public static NbtCompound toNbt(NbtCompound nbtCompound, DefaultedList<ItemStack> defaultedList, boolean bl) {
         NbtList nbtList = new NbtList();
 
         for (int i = 0; i < defaultedList.size(); i++) {
@@ -28,7 +32,10 @@ public class InventoryHelper {
             }
         }
 
-        nbtCompound.put("Items", nbtList);
+        if (!nbtList.isEmpty() || bl) {
+            nbtCompound.put("Items", nbtList);
+        }
+
         return nbtCompound;
     }
 

@@ -105,6 +105,8 @@ public class SoundEvent {
         register("block.sand.hit");
         register("block.sand.place");
         register("block.sand.step");
+        register("block.shulker_box.close");
+        register("block.shulker_box.open");
         register("block.slime.break");
         register("block.slime.fall");
         register("block.slime.hit");
@@ -219,8 +221,8 @@ public class SoundEvent {
         register("entity.evocation_illager.cast_spell");
         register("entity.evocation_illager.death");
         register("entity.evocation_illager.hurt");
-        register("entity.evocation_illager.prepare_summon");
         register("entity.evocation_illager.prepare_attack");
+        register("entity.evocation_illager.prepare_summon");
         register("entity.evocation_illager.prepare_wololo");
         register("entity.experience_bottle.throw");
         register("entity.experience_orb.pickup");
@@ -361,8 +363,6 @@ public class SoundEvent {
         register("entity.shulker.open");
         register("entity.shulker.shoot");
         register("entity.shulker.teleport");
-        register("entity.shulker_box.open");
-        register("entity.shulker_box.close");
         register("entity.shulker_bullet.hit");
         register("entity.shulker_bullet.hurt");
         register("entity.silverfish.ambient");
@@ -484,10 +484,10 @@ public class SoundEvent {
         register("item.firecharge.use");
         register("item.flintandsteel.use");
         register("item.hoe.till");
-        register("item.totem.use");
         register("item.shield.block");
         register("item.shield.break");
         register("item.shovel.flatten");
+        register("item.totem.use");
         register("music.creative");
         register("music.credits");
         register("music.dragon");

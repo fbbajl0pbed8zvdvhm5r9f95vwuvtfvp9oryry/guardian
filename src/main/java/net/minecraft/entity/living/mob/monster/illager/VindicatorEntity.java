@@ -45,7 +45,7 @@ public class VindicatorEntity extends MonsterEntity {
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
-        this.targetSelector.addGoal(4, new VindicatorEntity.TargetGoal());
+        this.targetSelector.addGoal(4, new VindicatorEntity.TargetGoal(this));
     }
 
     @Override
@@ -131,18 +131,14 @@ public class VindicatorEntity extends MonsterEntity {
         return SoundEvents.ENTITY_VINDICATION_ILLAGER_HURT;
     }
 
-    class TargetGoal extends ActiveTargetGoal<LivingEntity> {
-        public TargetGoal() {
-            super(VindicatorEntity.this, LivingEntity.class, 0, true, true, null);
+    static class TargetGoal extends ActiveTargetGoal<LivingEntity> {
+        public TargetGoal(VindicatorEntity vindicatorEntity) {
+            super(vindicatorEntity, LivingEntity.class, 0, true, true, null);
         }
 
         @Override
         public boolean canStart() {
-            if (!VindicatorEntity.this.hasCustomName()) {
-                return false;
-            } else {
-                return !"Johnny".equals(VindicatorEntity.this.getCustomName()) ? false : super.canStart();
-            }
+            return this.mob.hasCustomName() && "Johnny".equals(this.mob.getCustomName()) && super.canStart();
         }
     }
 }

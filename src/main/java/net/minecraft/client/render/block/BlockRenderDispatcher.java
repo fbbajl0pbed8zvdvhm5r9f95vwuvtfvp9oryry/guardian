@@ -2,7 +2,6 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -98,15 +97,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
                 case LIQUID:
             }
         }
-    }
-
-    public boolean isItem3d(Block block) {
-        if (block == null) {
-            return false;
-        }
-
-        RenderType renderType = block.defaultState().getRenderType();
-        return renderType == RenderType.MODEL ? false : renderType == RenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override

@@ -1,7 +1,6 @@
 package net.minecraft.client.render;
 
 import com.google.common.base.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -66,7 +65,7 @@ public class ItemInHandRenderer {
             Item item = itemStack.getItem();
             Block block = Block.byItem(item);
             GlStateManager.pushMatrix();
-            boolean bl2 = this.renderer.isGui3d(itemStack) && this.isTranslucent(block);
+            boolean bl2 = this.renderer.isGui3d(itemStack) && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
             if (bl2) {
                 GlStateManager.depthMask(false);
             }
@@ -78,10 +77,6 @@ public class ItemInHandRenderer {
 
             GlStateManager.popMatrix();
         }
-    }
-
-    private boolean isTranslucent(@Nullable Block block) {
-        return block != null && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
     }
 
     private void rotate(float f, float g) {

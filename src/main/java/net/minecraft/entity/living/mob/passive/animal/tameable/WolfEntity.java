@@ -79,7 +79,7 @@ public class WolfEntity extends TameableEntity {
         this.sitGoal = new SitGoal(this);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
-        this.goalSelector.addGoal(3, new WolfEntity.AvoidLlamaGoal<>(this, LlamaEntity.class, 10.0F, 1.5, 1.5));
+        this.goalSelector.addGoal(3, new WolfEntity.AvoidLlamaGoal<>(this, LlamaEntity.class, 24.0F, 1.5, 1.5));
         this.goalSelector.addGoal(4, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(5, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));
@@ -515,7 +515,19 @@ public class WolfEntity extends TameableEntity {
         }
 
         private boolean isScaredOf(LlamaEntity llamaEntity) {
-            return llamaEntity.getStrength() >= WolfEntity.this.random.nextInt(9);
+            return llamaEntity.getStrength() >= WolfEntity.this.random.nextInt(7);
+        }
+
+        @Override
+        public void start() {
+            WolfEntity.this.setAttackTarget(null);
+            super.start();
+        }
+
+        @Override
+        public void tick() {
+            WolfEntity.this.setAttackTarget(null);
+            super.tick();
         }
     }
 }

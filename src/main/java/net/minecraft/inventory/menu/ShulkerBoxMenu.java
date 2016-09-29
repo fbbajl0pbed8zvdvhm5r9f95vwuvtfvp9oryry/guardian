@@ -18,18 +18,18 @@ public class ShulkerBoxMenu extends InventoryMenu {
 
         for (int k = 0; k < 3; k++) {
             for (int l = 0; l < 9; l++) {
-                this.addSlot(new ShulkerBoxSlot(inventory, l + k * 9, 8 + l * 18, (k + 1) * 18));
+                this.addSlot(new ShulkerBoxSlot(inventory, l + k * 9, 8 + l * 18, 18 + k * 18));
             }
         }
 
         for (int m = 0; m < 3; m++) {
             for (int n = 0; n < 9; n++) {
-                this.addSlot(new InventorySlot(playerInventory, n + m * 9 + 9, 8 + n * 18, 84 + m * 18));
+                this.addSlot(new InventorySlot(playerInventory, n + m * 9 + 9, 8 + n * 18, 85 + m * 18));
             }
         }
 
         for (int o = 0; o < 9; o++) {
-            this.addSlot(new InventorySlot(playerInventory, o, 8 + o * 18, 142));
+            this.addSlot(new InventorySlot(playerInventory, o, 8 + o * 18, 143));
         }
     }
 

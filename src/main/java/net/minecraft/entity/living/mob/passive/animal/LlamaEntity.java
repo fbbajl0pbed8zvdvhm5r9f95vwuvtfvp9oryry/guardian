@@ -32,6 +32,7 @@ import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeColor;
@@ -60,11 +61,11 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     public LlamaEntity(World world) {
         super(world);
-        this.setSize(1.3964844F, 1.97F);
+        this.setSize(1.3964844F, 1.87F);
     }
 
     private void setStrength(int i) {
-        this.syncedData.set(STRENGTH, Math.min(5, i));
+        this.syncedData.set(STRENGTH, Math.max(1, Math.min(5, i)));
     }
 
     private void setRandomStrength() {
@@ -88,9 +89,9 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
+        this.setStrength(nbtCompound.getInt("Strength"));
         super.readCustomNbt(nbtCompound);
         this.setVariant(nbtCompound.getInt("Variant"));
-        this.setStrength(nbtCompound.getInt("Strength"));
         if (nbtCompound.contains("DecorItem", 10)) {
             this.inventory.setItem(1, new ItemStack(nbtCompound.getCompound("DecorItem")));
         }
@@ -165,21 +166,39 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     protected boolean receiveFood(PlayerEntity playerEntity, ItemStack itemStack) {
         int i = 0;
         int j = 0;
+        float f = 0.0F;
         boolean bl = false;
         Item item = itemStack.getItem();
         if (item == Items.WHEAT) {
             i = 10;
             j = 3;
+            f = 2.0F;
         } else if (item == Item.byBlock(Blocks.HAY)) {
             i = 90;
             j = 6;
+            f = 10.0F;
             if (this.isTame() && this.getBreedingAge() == 0) {
                 bl = true;
                 this.lovePlayer(playerEntity);
             }
         }
 
+        if (this.getHealth() < this.getMaxHealth() && f > 0.0F) {
+            this.heal(f);
+            bl = true;
+        }
+
         if (this.isBaby() && i > 0) {
+            this.world
+                .addParticle(
+                    ParticleType.VILLAGER_HAPPY,
+                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.y + 0.5 + this.random.nextFloat() * this.height,
+                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    0.0,
+                    0.0,
+                    0.0
+                );
             if (!this.world.isClient) {
                 this.growUp(i);
             }
@@ -335,7 +354,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Override
     public int getMaxTemper() {
-        return 70;
+        return 30;
     }
 
     @Override
@@ -473,7 +492,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     static class LlamaAttackWolfGoal extends ActiveTargetGoal<WolfEntity> {
         public LlamaAttackWolfGoal(LlamaEntity llamaEntity) {
-            super(llamaEntity, WolfEntity.class, 20, false, true, null);
+            super(llamaEntity, WolfEntity.class, 16, false, true, null);
         }
 
         @Override
@@ -484,6 +503,11 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
             this.mob.setAttackTarget(null);
             return false;
+        }
+
+        @Override
+        protected double getFollowRange() {
+            return super.getFollowRange() * 0.25;
         }
     }
 

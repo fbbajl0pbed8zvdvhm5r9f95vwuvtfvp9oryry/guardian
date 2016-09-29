@@ -22,7 +22,9 @@ public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntit
         Direction direction = Direction.UP;
         if (shulkerBoxBlockEntity.hasWorld()) {
             BlockState blockState = this.getWorld().getBlockState(shulkerBoxBlockEntity.getPos());
-            direction = blockState.get(ShulkerBoxBlock.FACING);
+            if (blockState.getBlock() instanceof ShulkerBoxBlock) {
+                direction = blockState.get(ShulkerBoxBlock.FACING);
+            }
         }
 
         GlStateManager.enableDepthTest();
@@ -46,11 +48,12 @@ public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntit
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        GlStateManager.translatef((float)d, (float)e + 1.0F, (float)f + 1.0F);
+        GlStateManager.translatef((float)d + 0.5F, (float)e + 1.5F, (float)f + 0.5F);
         GlStateManager.scalef(1.0F, -1.0F, -1.0F);
-        GlStateManager.translatef(0.5F, -0.5F, 0.5F);
-        float h = 0.999F;
-        GlStateManager.scalef(0.999F, 0.999F, 0.999F);
+        GlStateManager.translatef(0.0F, 1.0F, 0.0F);
+        float h = 0.9995F;
+        GlStateManager.scalef(0.9995F, 0.9995F, 0.9995F);
+        GlStateManager.translatef(0.0F, -1.0F, 0.0F);
         switch (direction) {
             case DOWN:
                 GlStateManager.translatef(0.0F, 2.0F, 0.0F);

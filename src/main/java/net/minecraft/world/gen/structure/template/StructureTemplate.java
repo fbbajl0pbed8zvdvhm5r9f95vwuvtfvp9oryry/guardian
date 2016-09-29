@@ -168,7 +168,10 @@ public class StructureTemplate {
     }
 
     public void place(World world, BlockPos blockPos, @Nullable StructureProcessor structureProcessor, StructurePlaceSettings structurePlaceSettings, int i) {
-        if (!this.blocks.isEmpty() && this.size.getX() >= 1 && this.size.getY() >= 1 && this.size.getZ() >= 1) {
+        if ((!this.blocks.isEmpty() || !structurePlaceSettings.ignoreEntities() && !this.entities.isEmpty())
+            && this.size.getX() >= 1
+            && this.size.getY() >= 1
+            && this.size.getZ() >= 1) {
             Block block = structurePlaceSettings.getIgnoredBlock();
             StructureBox structureBox = structurePlaceSettings.getBox();
 
@@ -425,7 +428,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 809);
+        nbtCompound.putInt("DataVersion", 811);
         return nbtCompound;
     }
 

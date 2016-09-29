@@ -99,6 +99,8 @@ import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVboFix;
 import net.minecraft.util.datafix.fixes.PaintingItemFrameDirectionFix;
 import net.minecraft.util.datafix.fixes.PotionIdFix;
+import net.minecraft.util.datafix.fixes.ShulkerBoxColorFix;
+import net.minecraft.util.datafix.fixes.ShulkerBoxFix;
 import net.minecraft.util.datafix.fixes.ShulkerColorFix;
 import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SkeletonSplitFix;
@@ -141,10 +143,12 @@ public class DataFixes {
         dataFixerUpper.register(References.ITEM_INSTANCE, new BannerColorFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new WaterPotionFix());
         dataFixerUpper.register(References.ENTITY, new ShulkerColorFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new ShulkerBoxFix());
+        dataFixerUpper.register(References.BLOCK_ENTITY, new ShulkerBoxColorFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(809);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(811);
         WorldData.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);

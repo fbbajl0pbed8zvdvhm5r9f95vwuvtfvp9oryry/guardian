@@ -5,12 +5,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -18,7 +16,6 @@ import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.ShulkerBoxMenu;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -40,8 +37,16 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     private ShulkerBoxBlockEntity.AnimationStage stage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
     private float progress;
     private float lastProgress;
-    private DyeColor color = ShulkerEntity.DEFAULT_SHELL_COLOR;
+    private DyeColor color;
     private boolean brokenInCreativeMode;
+
+    public ShulkerBoxBlockEntity() {
+        this(null);
+    }
+
+    public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor) {
+        this.color = dyeColor;
+    }
 
     @Override
     public void tick() {
@@ -89,7 +94,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
 
     private void moveEntities() {
         BlockState blockState = this.world.getBlockState(this.getPos());
-        if (blockState.getBlock() == Blocks.SHULKER_BOX) {
+        if (blockState.getBlock() instanceof ShulkerBoxBlock) {
             Direction direction = blockState.get(ShulkerBoxBlock.FACING);
             Box box = this.getShape(direction).move(this.pos);
             List<Entity> list = this.world.getEntities(null, box);
@@ -233,27 +238,17 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
-
-        this.color = DyeColor.byId(nbtCompound.getByte("Color"));
     }
 
     public NbtCompound saveNbt(NbtCompound nbtCompound) {
         if (!this.writeLootTable(nbtCompound)) {
-            InventoryHelper.toNbt(nbtCompound, this.inventory);
+            InventoryHelper.toNbt(nbtCompound, this.inventory, false);
         }
 
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
 
-        nbtCompound.putByte("Color", (byte)this.color.getId());
-        return nbtCompound;
-    }
-
-    @Override
-    public NbtCompound toNbt() {
-        NbtCompound nbtCompound = super.toNbt();
-        nbtCompound.putByte("Color", (byte)this.color.getId());
         return nbtCompound;
     }
 
@@ -280,7 +275,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
 
     @Override
     public boolean canPushItem(int i, ItemStack itemStack, Direction direction) {
-        return itemStack.getItem() != Item.byBlock(Blocks.SHULKER_BOX);
+        return !(Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock);
     }
 
     @Override
@@ -304,13 +299,11 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
 
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
-        return this.color;
-    }
+        if (this.color == null) {
+            this.color = ShulkerBoxBlock.getColor(this.getBlock());
+        }
 
-    @Environment(EnvType.CLIENT)
-    public ShulkerBoxBlockEntity setColor(DyeColor dyeColor) {
-        this.color = dyeColor;
-        return this;
+        return this.color;
     }
 
     @Nullable

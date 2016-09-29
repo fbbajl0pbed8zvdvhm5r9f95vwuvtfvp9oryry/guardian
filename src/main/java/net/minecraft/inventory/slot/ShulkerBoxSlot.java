@@ -1,8 +1,8 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
+import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class ShulkerBoxSlot extends InventorySlot {
@@ -12,7 +12,7 @@ public class ShulkerBoxSlot extends InventorySlot {
 
     @Override
     public boolean isItemAllowed(ItemStack itemStack) {
-        return itemStack.getItem() != Item.byBlock(Blocks.SHULKER_BOX);
+        return !(Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock);
     }
 }
 
