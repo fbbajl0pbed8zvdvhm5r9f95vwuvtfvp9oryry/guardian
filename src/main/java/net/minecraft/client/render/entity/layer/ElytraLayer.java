@@ -37,6 +37,8 @@ public class ElytraLayer implements EntityRenderLayer<LivingEntity> {
                     && clientPlayerEntity.getCapeTextureLocation() != null
                     && clientPlayerEntity.isModelPartVisible(PlayerModelPart.CAPE)) {
                     this.renderer.bindTexture(clientPlayerEntity.getCapeTextureLocation());
+                } else {
+                    this.renderer.bindTexture(ELYTRA_LOCATION);
                 }
             } else {
                 this.renderer.bindTexture(ELYTRA_LOCATION);

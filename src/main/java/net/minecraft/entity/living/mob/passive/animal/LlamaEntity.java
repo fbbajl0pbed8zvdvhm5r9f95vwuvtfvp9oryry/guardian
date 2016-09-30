@@ -130,7 +130,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     }
 
     public int getVariant() {
-        return this.syncedData.get(VARIANT);
+        return MathHelper.clamp(this.syncedData.get(VARIANT), 0, 3);
     }
 
     public void setVariant(int i) {

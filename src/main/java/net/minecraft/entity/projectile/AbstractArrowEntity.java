@@ -389,6 +389,16 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
     }
 
+    @Override
+    public void move(double d, double e, double f) {
+        super.move(d, e, f);
+        if (this.inGround) {
+            this.blockX = MathHelper.floor(this.x);
+            this.blockY = MathHelper.floor(this.y);
+            this.blockZ = MathHelper.floor(this.z);
+        }
+    }
+
     protected void onHit(LivingEntity livingEntity) {
     }
 
@@ -474,7 +484,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             }
 
             if (bl) {
-                this.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 playerEntity.sendPickup(this, 1);
                 this.remove();
             }
@@ -486,12 +495,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     @Override
     protected boolean makesSteps() {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightLevel(float f) {
-        return 15728880;
     }
 
     public void setDamage(double d) {

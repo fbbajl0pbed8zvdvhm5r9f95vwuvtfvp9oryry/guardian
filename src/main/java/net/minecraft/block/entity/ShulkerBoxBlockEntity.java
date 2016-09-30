@@ -51,7 +51,9 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     @Override
     public void tick() {
         this.tickAnimation();
-        this.moveEntities();
+        if (this.stage == ShulkerBoxBlockEntity.AnimationStage.OPENING || this.stage == ShulkerBoxBlockEntity.AnimationStage.CLOSING) {
+            this.moveEntities();
+        }
     }
 
     protected void tickAnimation() {
@@ -79,6 +81,10 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
         }
     }
 
+    public ShulkerBoxBlockEntity.AnimationStage getAnimationStage() {
+        return this.stage;
+    }
+
     public Box getShape(BlockState blockState) {
         return this.getShape(blockState.get(ShulkerBoxBlock.FACING));
     }
@@ -92,11 +98,16 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
             );
     }
 
+    private Box getLidShape(Direction direction) {
+        Direction direction2 = direction.getOpposite();
+        return this.getShape(direction).shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
+    }
+
     private void moveEntities() {
         BlockState blockState = this.world.getBlockState(this.getPos());
         if (blockState.getBlock() instanceof ShulkerBoxBlock) {
             Direction direction = blockState.get(ShulkerBoxBlock.FACING);
-            Box box = this.getShape(direction).move(this.pos);
+            Box box = this.getLidShape(direction).move(this.pos);
             List<Entity> list = this.world.getEntities(null, box);
             if (!list.isEmpty()) {
                 for (int i = 0; i < list.size(); i++) {

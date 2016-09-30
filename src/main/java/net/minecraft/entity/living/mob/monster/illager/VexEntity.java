@@ -25,6 +25,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -82,13 +83,13 @@ public class VexEntity extends MonsterEntity {
         this.syncedData.register(VEX_FLAGS, (byte)0);
     }
 
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, VexEntity.class);
+    }
+
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.setEquipment(EquipmentSlot.LEGS, ItemStack.EMPTY);
-        this.setEquipment(EquipmentSlot.FEET, ItemStack.EMPTY);
-        this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        this.setEquipment(EquipmentSlot.CHEST, ItemStack.EMPTY);
         if (nbtCompound.contains("BoundX")) {
             this.bounds = new BlockPos(nbtCompound.getInt("BoundX"), nbtCompound.getInt("BoundY"), nbtCompound.getInt("BoundZ"));
         }
@@ -109,13 +110,6 @@ public class VexEntity extends MonsterEntity {
 
         if (this.alive) {
             nbtCompound.putInt("LifeTicks", this.ticksToLive);
-        }
-    }
-
-    @Override
-    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
-        if (equipmentSlot.getType() != EquipmentSlot.Type.ARMOR || itemStack.isEmpty()) {
-            super.setEquipment(equipmentSlot, itemStack);
         }
     }
 

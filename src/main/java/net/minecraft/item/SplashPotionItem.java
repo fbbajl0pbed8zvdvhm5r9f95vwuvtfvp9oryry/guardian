@@ -21,7 +21,7 @@ public class SplashPotionItem extends PotionItem {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        ItemStack itemStack2 = playerEntity.abilities.creativeMode ? itemStack : itemStack.split(1);
+        ItemStack itemStack2 = playerEntity.abilities.creativeMode ? itemStack.copy() : itemStack.split(1);
         world.playSound(
             null,
             playerEntity.x,

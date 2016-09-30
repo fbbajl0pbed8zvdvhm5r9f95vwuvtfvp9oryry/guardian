@@ -25,7 +25,7 @@ public class ShulkerBoxFix implements DataFix {
 
     @Override
     public int getVersion() {
-        return 811;
+        return 812;
     }
 
     @Override

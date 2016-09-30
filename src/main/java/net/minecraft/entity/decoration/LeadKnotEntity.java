@@ -137,6 +137,7 @@ public class LeadKnotEntity extends DecorationEntity {
         return leadKnotEntity;
     }
 
+    @Nullable
     public static LeadKnotEntity getOrCreate(World world, BlockPos blockPos) {
         int i = blockPos.getX();
         int j = blockPos.getY();

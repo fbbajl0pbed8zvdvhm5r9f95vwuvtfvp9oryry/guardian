@@ -100,6 +100,10 @@ public class SpawnEggItem extends Item {
     protected double getSpawnOffset(World world, BlockPos blockPos) {
         Box box = new Box(blockPos).expanded(0.0, -1.0, 0.0);
         List<Box> list = world.getCollisions(null, box);
+        if (list.isEmpty()) {
+            return 0.0;
+        }
+
         double d = box.minY;
 
         for (Box box2 : list) {

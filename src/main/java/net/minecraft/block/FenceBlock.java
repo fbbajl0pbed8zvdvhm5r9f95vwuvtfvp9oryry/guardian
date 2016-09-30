@@ -10,8 +10,11 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.LeadItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -148,7 +151,10 @@ public class FenceBlock extends Block {
         float g,
         float h
     ) {
-        return world.isClient ? true : LeadItem.attachLead(playerEntity, world, blockPos);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        return (!world.isClient || itemStack.getItem() != Items.LEAD) && (!itemStack.isEmpty() || LeadKnotEntity.getOrCreate(world, blockPos) == null)
+            ? LeadItem.attachLead(playerEntity, world, blockPos)
+            : true;
     }
 
     @Override
