@@ -23,6 +23,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -32,6 +33,10 @@ public class VindicatorEntity extends MonsterEntity {
     public VindicatorEntity(World world) {
         super(world);
         this.setSize(0.6F, 1.95F);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        MobEntity.registerSchema(dataFixerUpper, VindicatorEntity.class);
     }
 
     @Override

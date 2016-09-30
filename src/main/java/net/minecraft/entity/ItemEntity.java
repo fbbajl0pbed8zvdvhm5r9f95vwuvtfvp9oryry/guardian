@@ -15,7 +15,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
@@ -330,20 +329,6 @@ public class ItemEntity extends Entity {
                     if (playerEntity2 != null && playerEntity2 != playerEntity) {
                         playerEntity2.incrementStat(Achievements.GIVE_DIAMOND);
                     }
-                }
-
-                if (!this.isSilent()) {
-                    this.world
-                        .playSound(
-                            null,
-                            playerEntity.x,
-                            playerEntity.y,
-                            playerEntity.z,
-                            SoundEvents.ENTITY_ITEM_PICKUP,
-                            SoundCategory.PLAYERS,
-                            0.2F,
-                            ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F
-                        );
                 }
 
                 playerEntity.sendPickup(this, i);

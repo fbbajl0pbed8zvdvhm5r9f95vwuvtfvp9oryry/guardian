@@ -9,7 +9,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -182,17 +181,6 @@ public class ExperienceOrbEntity extends Entity {
         if (!this.world.isClient) {
             if (this.pickupDelay == 0 && playerEntity.xpCooldown == 0) {
                 playerEntity.xpCooldown = 2;
-                this.world
-                    .playSound(
-                        null,
-                        playerEntity.x,
-                        playerEntity.y,
-                        playerEntity.z,
-                        SoundEvents.f_8169994,
-                        SoundCategory.PLAYERS,
-                        0.1F,
-                        0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F)
-                    );
                 playerEntity.sendPickup(this, 1);
                 ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
                 if (!itemStack.isEmpty() && itemStack.isDamaged()) {

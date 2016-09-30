@@ -95,7 +95,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
             Direction direction2 = blockState.get(FACING);
             boolean bl;
-            if (((ShulkerBoxBlockEntity)blockEntity).getProgress(1.0F) <= 0.0F) {
+            if (((ShulkerBoxBlockEntity)blockEntity).getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
                 Box box = FULL_BLOCK_SHAPE.expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
                     .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
                 bl = !world.getCollisions(box.move(blockPos.offset(direction2)));

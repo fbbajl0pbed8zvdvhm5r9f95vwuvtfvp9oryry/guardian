@@ -325,7 +325,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.minecraft.profiler.push("pick");
                 this.minecraft.targetEntity = null;
                 double d = this.minecraft.interactionManager.getReach();
-                this.minecraft.crosshairTarget = entity.rayTrace(d, f);
+                this.minecraft.crosshairTarget = entity.rayTrace(d, 1.0F);
                 Vec3d vec3d = entity.getEyePosition(f);
                 boolean bl = false;
                 int i = 3;

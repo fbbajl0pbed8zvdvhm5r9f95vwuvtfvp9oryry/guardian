@@ -226,7 +226,6 @@ public class SoundEvent {
         register("entity.evocation_illager.prepare_wololo");
         register("entity.experience_bottle.throw");
         register("entity.experience_orb.pickup");
-        register("entity.experience_orb.touch");
         register("entity.firework.blast");
         register("entity.firework.blast_far");
         register("entity.firework.large_blast");

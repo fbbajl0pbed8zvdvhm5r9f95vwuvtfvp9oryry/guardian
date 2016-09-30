@@ -67,6 +67,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -819,11 +820,14 @@ public abstract class LivingEntity extends Entity {
             bl = true;
         } else if (itemStack2.getItem() == Items.TOTEM_OF_UNDYING) {
             itemStack2.decrease(1);
-            this.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             bl = true;
         }
 
         if (bl) {
+            if (this instanceof PlayerEntity) {
+                ((PlayerEntity)this).incrementStat(Stats.itemUsed(Items.TOTEM_OF_UNDYING));
+            }
+
             this.setHealth(1.0F);
             this.clearStatusEffects();
             this.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 900, 1));

@@ -127,7 +127,6 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_EVOCATION_ILLAGER_PREPARE_WOLOLO;
     public static final SoundEvent ENTITY_EXPERIENCE_BOTTLE_THROW;
     public static final SoundEvent ENTITY_EXPERIENCE_ORB_PICKUP;
-    public static final SoundEvent f_8169994;
     public static final SoundEvent BLOCK_FENCE_GATE_CLOSE;
     public static final SoundEvent BLOCK_FENCE_GATE_OPEN;
     public static final SoundEvent ITEM_FIRECHARGE_USE;
@@ -632,7 +631,6 @@ public class SoundEvents {
         ENTITY_EVOCATION_ILLAGER_PREPARE_WOLOLO = getOrThrow("entity.evocation_illager.prepare_wololo");
         ENTITY_EXPERIENCE_BOTTLE_THROW = getOrThrow("entity.experience_bottle.throw");
         ENTITY_EXPERIENCE_ORB_PICKUP = getOrThrow("entity.experience_orb.pickup");
-        f_8169994 = getOrThrow("entity.experience_orb.touch");
         BLOCK_FENCE_GATE_CLOSE = getOrThrow("block.fence_gate.close");
         BLOCK_FENCE_GATE_OPEN = getOrThrow("block.fence_gate.open");
         ITEM_FIRECHARGE_USE = getOrThrow("item.firecharge.use");

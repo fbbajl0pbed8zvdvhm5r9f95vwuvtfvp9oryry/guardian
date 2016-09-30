@@ -335,7 +335,7 @@ public class SoundEngine {
                                     );
                             }
 
-                            LOGGER.debug(MARKER, "Playing sound {} for event {} as channel {}", sound.getLocation(), identifier2, string);
+                            LOGGER.debug(MARKER, "Playing sound {} for event {} as channel {}", sound.getLocation(), identifier, string);
                             this.system.setPitch(string, i);
                             this.system.setVolume(string, h);
                             this.system.play(string);

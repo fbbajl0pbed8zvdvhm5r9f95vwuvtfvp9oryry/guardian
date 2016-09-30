@@ -36,9 +36,9 @@ public class PlayerUseBlockC2SPacket implements Packet<ServerPlayPacketHandler> 
         this.pos = packetByteBuf.readBlockPos();
         this.face = packetByteBuf.readEnum(Direction.class);
         this.hand = packetByteBuf.readEnum(InteractionHand.class);
-        this.faceX = packetByteBuf.readUnsignedByte() / 16.0F;
-        this.faceY = packetByteBuf.readUnsignedByte() / 16.0F;
-        this.faceZ = packetByteBuf.readUnsignedByte() / 16.0F;
+        this.faceX = packetByteBuf.readFloat();
+        this.faceY = packetByteBuf.readFloat();
+        this.faceZ = packetByteBuf.readFloat();
     }
 
     @Override
@@ -46,9 +46,9 @@ public class PlayerUseBlockC2SPacket implements Packet<ServerPlayPacketHandler> 
         packetByteBuf.writeBlockPos(this.pos);
         packetByteBuf.writeEnum(this.face);
         packetByteBuf.writeEnum(this.hand);
-        packetByteBuf.writeByte((int)(this.faceX * 16.0F));
-        packetByteBuf.writeByte((int)(this.faceY * 16.0F));
-        packetByteBuf.writeByte((int)(this.faceZ * 16.0F));
+        packetByteBuf.writeFloat(this.faceX);
+        packetByteBuf.writeFloat(this.faceY);
+        packetByteBuf.writeFloat(this.faceZ);
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {

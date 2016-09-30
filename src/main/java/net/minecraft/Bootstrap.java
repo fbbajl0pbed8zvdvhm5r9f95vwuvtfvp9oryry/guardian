@@ -284,12 +284,11 @@ public class Bootstrap {
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.FLINT_AND_STEEL, new DispenseItemBehavior() {
-            private boolean ignited = true;
-
+        DispenserBlock.BEHAVIORS.put(Items.FLINT_AND_STEEL, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
+                this.success = true;
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 if (world.isAir(blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
@@ -300,26 +299,16 @@ public class Bootstrap {
                     Blocks.TNT.onBroken(world, blockPos, Blocks.TNT.defaultState().set(TntBlock.EXPLODE, true));
                     world.removeBlock(blockPos);
                 } else {
-                    this.ignited = false;
+                    this.success = false;
                 }
 
                 return itemStack;
             }
-
-            @Override
-            protected void playSound(IBlockSource iBlockSource) {
-                if (this.ignited) {
-                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
-                } else {
-                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
-                }
-            }
         });
-        DispenserBlock.BEHAVIORS.put(Items.DYE, new DispenseItemBehavior() {
-            private boolean dyed = true;
-
+        DispenserBlock.BEHAVIORS.put(Items.DYE, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                this.success = true;
                 if (DyeColor.WHITE == DyeColor.byMetadata(itemStack.getMetadata())) {
                     World world = iBlockSource.getWorld();
                     BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
@@ -328,21 +317,12 @@ public class Bootstrap {
                             world.doEvent(2005, blockPos, 0);
                         }
                     } else {
-                        this.dyed = false;
+                        this.success = false;
                     }
 
                     return itemStack;
                 } else {
                     return super.dispenseItem(iBlockSource, itemStack);
-                }
-            }
-
-            @Override
-            protected void playSound(IBlockSource iBlockSource) {
-                if (this.dyed) {
-                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
-                } else {
-                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
                 }
             }
         });
@@ -358,15 +338,14 @@ public class Bootstrap {
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.SKULL, new DispenseItemBehavior() {
-            private boolean spawnedWither = true;
-
+        DispenserBlock.BEHAVIORS.put(Items.SKULL, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
                 BlockPos blockPos = iBlockSource.getPos().offset(direction);
                 SkullBlock skullBlock = Blocks.SKULL;
+                this.success = true;
                 if (world.isAir(blockPos) && skullBlock.canSpawn(world, blockPos, itemStack)) {
                     if (!world.isClient) {
                         world.setBlockState(blockPos, skullBlock.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
@@ -398,29 +377,19 @@ public class Bootstrap {
                         itemStack.decrease(1);
                     }
                 } else if (ArmorItem.dispense(iBlockSource, itemStack).isEmpty()) {
-                    this.spawnedWither = false;
+                    this.success = false;
                 }
 
                 return itemStack;
             }
-
-            @Override
-            protected void playSound(IBlockSource iBlockSource) {
-                if (this.spawnedWither) {
-                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
-                } else {
-                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
-                }
-            }
         });
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.PUMPKIN), new DispenseItemBehavior() {
-            private boolean spawnedGolem = true;
-
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.PUMPKIN), new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 PumpkinBlock pumpkinBlock = (PumpkinBlock)Blocks.PUMPKIN;
+                this.success = true;
                 if (world.isAir(blockPos) && pumpkinBlock.canSpawnGolem(world, blockPos)) {
                     if (!world.isClient) {
                         world.setBlockState(blockPos, pumpkinBlock.defaultState(), 3);
@@ -430,20 +399,11 @@ public class Bootstrap {
                 } else {
                     ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
                     if (itemStack2.isEmpty()) {
-                        this.spawnedGolem = false;
+                        this.success = false;
                     }
                 }
 
                 return itemStack;
-            }
-
-            @Override
-            protected void playSound(IBlockSource iBlockSource) {
-                if (this.spawnedGolem) {
-                    iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
-                } else {
-                    iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
-                }
             }
         });
 
@@ -514,7 +474,7 @@ public class Bootstrap {
 
             BoatEntity boatEntity = new BoatEntity(world, d, e + g, f);
             boatEntity.setType(this.type);
-            boatEntity.yaw = direction.getOpposite().getRotation();
+            boatEntity.yaw = direction.getRotation();
             world.addEntity(boatEntity);
             itemStack.decrease(1);
             return itemStack;
@@ -526,7 +486,7 @@ public class Bootstrap {
         }
     }
 
-    static class DispenseShulkerBoxBehavior extends DispenseItemBehavior {
+    static class DispenseShulkerBoxBehavior extends Bootstrap.OptionalDispenseBehavior {
         private DispenseShulkerBoxBehavior() {
         }
 
@@ -536,7 +496,8 @@ public class Bootstrap {
             World world = iBlockSource.getWorld();
             Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
             BlockPos blockPos = iBlockSource.getPos().offset(direction);
-            if (world.canPlace(block, blockPos, false, Direction.DOWN, null)) {
+            this.success = world.canPlace(block, blockPos, false, Direction.DOWN, null);
+            if (this.success) {
                 Direction direction2 = world.isAir(blockPos.down()) ? direction : Direction.UP;
                 BlockState blockState = block.defaultState().set(ShulkerBoxBlock.FACING, direction2);
                 world.setBlockState(blockPos, blockState);
@@ -548,6 +509,15 @@ public class Bootstrap {
             }
 
             return itemStack;
+        }
+    }
+
+    public abstract static class OptionalDispenseBehavior extends DispenseItemBehavior {
+        protected boolean success = true;
+
+        @Override
+        protected void playSound(IBlockSource iBlockSource) {
+            iBlockSource.getWorld().doEvent(this.success ? 1000 : 1001, iBlockSource.getPos(), 0);
         }
     }
 }
