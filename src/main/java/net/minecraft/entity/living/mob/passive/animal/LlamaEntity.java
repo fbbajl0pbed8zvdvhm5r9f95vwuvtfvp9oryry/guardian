@@ -102,12 +102,12 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(1, new LlamaFollowCaravanGoal(this, 2.1F));
-        this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.25, 40, 20.0F));
-        this.goalSelector.addGoal(2, new EscapeDangerGoal(this, 1.2));
-        this.goalSelector.addGoal(2, new HorseBondWithPlayerGoal(this, 1.2));
-        this.goalSelector.addGoal(3, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.0));
+        this.goalSelector.addGoal(1, new HorseBondWithPlayerGoal(this, 1.2));
+        this.goalSelector.addGoal(2, new LlamaFollowCaravanGoal(this, 2.1F));
+        this.goalSelector.addGoal(3, new ProjectileAttackGoal(this, 1.25, 40, 20.0F));
+        this.goalSelector.addGoal(3, new EscapeDangerGoal(this, 1.2));
+        this.goalSelector.addGoal(4, new AnimalBreedGoal(this, 1.0));
+        this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.0));
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.7));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
@@ -154,7 +154,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Override
     public double getMountHeight() {
-        return this.height * 0.6;
+        return this.height * 0.67;
     }
 
     @Override

@@ -55,6 +55,7 @@ public class FilledMapItem extends NetworkSyncedItem {
         return savedMapData;
     }
 
+    @Nullable
     public SavedMapData getSavedMapData(ItemStack itemStack, World world) {
         String string = "map_" + itemStack.getMetadata();
         SavedMapData savedMapData = (SavedMapData)world.loadSavedData(SavedMapData.class, string);
@@ -319,12 +320,14 @@ public class FilledMapItem extends NetworkSyncedItem {
         SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
         itemStack.setDamage(world.getSavedDataCount("map"));
         SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
-        savedMapData2.scale = (byte)MathHelper.clamp(savedMapData.scale + i, 0, 4);
-        savedMapData2.trackingPosition = savedMapData.trackingPosition;
-        savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
-        savedMapData2.dimension = savedMapData.dimension;
-        savedMapData2.markDirty();
-        world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
+        if (savedMapData != null) {
+            savedMapData2.scale = (byte)MathHelper.clamp(savedMapData.scale + i, 0, 4);
+            savedMapData2.trackingPosition = savedMapData.trackingPosition;
+            savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
+            savedMapData2.dimension = savedMapData.dimension;
+            savedMapData2.markDirty();
+            world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
+        }
     }
 
     protected static void trackPosition(ItemStack itemStack, World world) {
@@ -332,12 +335,14 @@ public class FilledMapItem extends NetworkSyncedItem {
         itemStack.setDamage(world.getSavedDataCount("map"));
         SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
         savedMapData2.trackingPosition = true;
-        savedMapData2.centerX = savedMapData.centerX;
-        savedMapData2.centerZ = savedMapData.centerZ;
-        savedMapData2.scale = savedMapData.scale;
-        savedMapData2.dimension = savedMapData.dimension;
-        savedMapData2.markDirty();
-        world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
+        if (savedMapData != null) {
+            savedMapData2.centerX = savedMapData.centerX;
+            savedMapData2.centerZ = savedMapData.centerZ;
+            savedMapData2.scale = savedMapData.scale;
+            savedMapData2.dimension = savedMapData.dimension;
+            savedMapData2.markDirty();
+            world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -187,16 +187,17 @@ public class BlockModelRenderer {
             fs[Direction.UP.getId()] = j;
             fs[Direction.NORTH.getId()] = h;
             fs[Direction.SOUTH.getId()] = k;
-            fs[Direction.WEST.getId() + Direction.values().length] = 1.0F - f;
-            fs[Direction.EAST.getId() + Direction.values().length] = 1.0F - i;
-            fs[Direction.DOWN.getId() + Direction.values().length] = 1.0F - g;
-            fs[Direction.UP.getId() + Direction.values().length] = 1.0F - j;
-            fs[Direction.NORTH.getId() + Direction.values().length] = 1.0F - h;
-            fs[Direction.SOUTH.getId() + Direction.values().length] = 1.0F - k;
+            int p = Direction.values().length;
+            fs[Direction.WEST.getId() + p] = 1.0F - f;
+            fs[Direction.EAST.getId() + p] = 1.0F - i;
+            fs[Direction.DOWN.getId() + p] = 1.0F - g;
+            fs[Direction.UP.getId() + p] = 1.0F - j;
+            fs[Direction.NORTH.getId() + p] = 1.0F - h;
+            fs[Direction.SOUTH.getId() + p] = 1.0F - k;
         }
 
-        float p = 1.0E-4F;
-        float q = 0.9999F;
+        float q = 1.0E-4F;
+        float r = 0.9999F;
         switch (direction) {
             case DOWN:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);

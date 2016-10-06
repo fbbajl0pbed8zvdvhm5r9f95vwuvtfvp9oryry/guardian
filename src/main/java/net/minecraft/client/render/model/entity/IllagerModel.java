@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -71,6 +72,10 @@ public class IllagerModel extends Model {
         this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g * 0.5F;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
+    }
+
+    public ModelPart getArmModel(Arm arm) {
+        return arm == Arm.LEFT ? this.leftArm : this.rightArm;
     }
 }
 

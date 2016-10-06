@@ -626,7 +626,7 @@ public class Item {
         register(Blocks.BONE_BLOCK);
         register(Blocks.STRUCTURE_VOID);
         register(Blocks.OBSERVER);
-        register(Blocks.SHULKER_BOX, new ShulkerBoxItem(Blocks.SHULKER_BOX));
+        register(Blocks.WHITE_SHULKER_BOX, new ShulkerBoxItem(Blocks.WHITE_SHULKER_BOX));
         register(Blocks.ORANGE_SHULKER_BOX, new ShulkerBoxItem(Blocks.ORANGE_SHULKER_BOX));
         register(Blocks.MAGENTA_SHULKER_BOX, new ShulkerBoxItem(Blocks.MAGENTA_SHULKER_BOX));
         register(Blocks.LIGHT_BLUE_SHULKER_BOX, new ShulkerBoxItem(Blocks.LIGHT_BLUE_SHULKER_BOX));

@@ -41,7 +41,7 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
     private void render(LivingEntity livingEntity, ItemStack itemStack, ModelTransformations.Type type, Arm arm) {
         if (!itemStack.isEmpty()) {
             GlStateManager.pushMatrix();
-            ((HumanoidModel)this.parent.getModel()).translateArm(0.0625F, arm);
+            this.translateArm(arm);
             if (livingEntity.isSneaking()) {
                 GlStateManager.translatef(0.0F, 0.2F, 0.0F);
             }
@@ -53,6 +53,10 @@ public class ItemInHandLayer implements EntityRenderLayer<LivingEntity> {
             Minecraft.getInstance().getItemInHandRenderer().render(livingEntity, itemStack, type, bl);
             GlStateManager.popMatrix();
         }
+    }
+
+    protected void translateArm(Arm arm) {
+        ((HumanoidModel)this.parent.getModel()).translateArm(0.0625F, arm);
     }
 
     @Override

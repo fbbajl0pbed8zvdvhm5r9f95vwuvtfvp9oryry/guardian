@@ -714,7 +714,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.BONE_BLOCK, "bone_block");
         this.registerModel(Blocks.STRUCTURE_VOID, "structure_void");
         this.registerModel(Blocks.OBSERVER, "observer");
-        this.registerModel(Blocks.SHULKER_BOX, "white_shulker_box");
+        this.registerModel(Blocks.WHITE_SHULKER_BOX, "white_shulker_box");
         this.registerModel(Blocks.ORANGE_SHULKER_BOX, "orange_shulker_box");
         this.registerModel(Blocks.MAGENTA_SHULKER_BOX, "magenta_shulker_box");
         this.registerModel(Blocks.LIGHT_BLUE_SHULKER_BOX, "light_blue_shulker_box");

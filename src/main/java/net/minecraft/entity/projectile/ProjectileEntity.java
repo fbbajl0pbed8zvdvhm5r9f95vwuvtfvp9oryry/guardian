@@ -2,14 +2,12 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -18,11 +16,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public abstract class ProjectileEntity extends Entity {
-    private int blockX = -1;
-    private int blockY = -1;
-    private int blockZ = -1;
-    private Block block;
-    private boolean inGround;
     public LivingEntity shooter;
     private int inBlockTicks;
     private int inAirTicks;
@@ -88,26 +81,7 @@ public abstract class ProjectileEntity extends Entity {
                 this.setOnFireFor(1);
             }
 
-            if (this.inGround) {
-                if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.block) {
-                    this.inBlockTicks++;
-                    if (this.inBlockTicks == 600) {
-                        this.remove();
-                    }
-
-                    return;
-                }
-
-                this.inGround = false;
-                this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
-                this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
-                this.velocityZ = this.velocityZ * (this.random.nextFloat() * 0.2F);
-                this.inBlockTicks = 0;
-                this.inAirTicks = 0;
-            } else {
-                this.inAirTicks++;
-            }
-
+            this.inAirTicks++;
             HitResult hitResult = ProjectileUtils.getHitResult(this, true, this.inAirTicks >= 25, this.shooter);
             if (hitResult != null) {
                 this.onHit(hitResult);
@@ -168,12 +142,6 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("xTile", this.blockX);
-        nbtCompound.putInt("yTile", this.blockY);
-        nbtCompound.putInt("zTile", this.blockZ);
-        Identifier identifier = Block.REGISTRY.getKey(this.block);
-        nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
-        nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         nbtCompound.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
         nbtCompound.put("power", this.toNbtList(this.accelerationX, this.accelerationY, this.accelerationZ));
         nbtCompound.putInt("life", this.inBlockTicks);
@@ -181,16 +149,6 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockX = nbtCompound.getInt("xTile");
-        this.blockY = nbtCompound.getInt("yTile");
-        this.blockZ = nbtCompound.getInt("zTile");
-        if (nbtCompound.contains("inTile", 8)) {
-            this.block = Block.byKey(nbtCompound.getString("inTile"));
-        } else {
-            this.block = Block.byId(nbtCompound.getByte("inTile") & 255);
-        }
-
-        this.inGround = nbtCompound.getByte("inGround") == 1;
         if (nbtCompound.contains("power", 9)) {
             NbtList nbtList = nbtCompound.getList("power", 6);
             if (nbtList.size() == 3) {

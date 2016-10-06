@@ -506,6 +506,10 @@ public class Bootstrap {
                 if (itemStack2.hasNbt()) {
                     ((ShulkerBoxBlockEntity)blockEntity).loadNbt(itemStack2.getNbt().getCompound("BlockEntityTag"));
                 }
+
+                if (itemStack2.hasCustomHoverName()) {
+                    ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack2.getHoverName());
+                }
             }
 
             return itemStack;

@@ -21,7 +21,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -42,6 +41,11 @@ public class PistonBaseBlock extends FacingBlock {
         this.setSounds(BlockSounds.STONE);
         this.setStrength(0.5F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Override
+    public boolean isViewBlocking() {
+        return true;
     }
 
     @Override
@@ -224,7 +228,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     public static Direction getFacingForPlacement(BlockPos blockPos, LivingEntity livingEntity) {
-        if (MathHelper.abs((float)livingEntity.x - blockPos.getX()) < 2.0F && MathHelper.abs((float)livingEntity.z - blockPos.getZ()) < 2.0F) {
+        if (Math.abs(livingEntity.x - blockPos.getX()) < 2.0 && Math.abs(livingEntity.z - blockPos.getZ()) < 2.0) {
             double d = livingEntity.y + livingEntity.getEyeHeight();
             if (d - blockPos.getY() > 2.0) {
                 return Direction.UP;
@@ -325,7 +329,7 @@ public class PistonBaseBlock extends FacingBlock {
                 .set(MovingBlock.FACING, direction)
                 .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT);
             world.setBlockState(blockPos5, blockState4, 4);
-            world.setBlockEntity(blockPos5, MovingBlock.createMovingBlockEntity(blockState3, direction, true, false));
+            world.setBlockEntity(blockPos5, MovingBlock.createMovingBlockEntity(blockState3, direction, true, true));
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {

@@ -448,6 +448,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 this.levelUp();
             }
 
+            if (interactionHand == InteractionHand.MAIN_HAND) {
+                playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
+            }
+
             if (!this.world.isClient && !this.traderOffers.isEmpty()) {
                 this.setCustomer(playerEntity);
                 playerEntity.openTraderMenu(this);
@@ -455,7 +459,6 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 return super.interactMob(playerEntity, interactionHand);
             }
 
-            playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
             return true;
         } else {
             return super.interactMob(playerEntity, interactionHand);

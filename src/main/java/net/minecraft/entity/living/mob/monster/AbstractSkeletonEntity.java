@@ -6,8 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
@@ -207,33 +205,19 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        ArrowEntity arrowEntity = this.createArrowProjectile(f);
+        AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(f);
         double d = livingEntity.x - this.x;
-        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - arrowEntity.y;
+        double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;
         double h = MathHelper.sqrt(d * d + g * g);
-        arrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
+        abstractArrowEntity.dispense(d, e + h * 0.2F, g, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         this.playSound(SoundEvents.ENTITY_SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.world.addEntity(arrowEntity);
+        this.world.addEntity(abstractArrowEntity);
     }
 
-    protected ArrowEntity createArrowProjectile(float f) {
+    protected AbstractArrowEntity createArrowProjectile(float f) {
         ArrowEntity arrowEntity = new ArrowEntity(this.world, this);
-        int i = EnchantmentHelper.getLevel(Enchantments.POWER, this);
-        int j = EnchantmentHelper.getLevel(Enchantments.PUNCH, this);
-        arrowEntity.setDamage(f * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
-        if (i > 0) {
-            arrowEntity.setDamage(arrowEntity.getDamage() + i * 0.5 + 0.5);
-        }
-
-        if (j > 0) {
-            arrowEntity.setPunchLevel(j);
-        }
-
-        if (EnchantmentHelper.getLevel(Enchantments.FLAME, this) > 0) {
-            arrowEntity.setOnFireFor(100);
-        }
-
+        arrowEntity.applyEnchantmentEffects(this, f);
         return arrowEntity;
     }
 
@@ -258,7 +242,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Override
     public double getRideHeight() {
-        return -0.35;
+        return -0.6;
     }
 
     @Environment(EnvType.CLIENT)

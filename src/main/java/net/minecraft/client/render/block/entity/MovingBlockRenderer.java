@@ -44,9 +44,9 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
 
             bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
             bufferBuilder.offset(
-                (float)d - blockPos.getX() + movingBlockEntity.getRenderOffsetX(g),
-                (float)e - blockPos.getY() + movingBlockEntity.getRenderOffsetY(g),
-                (float)f - blockPos.getZ() + movingBlockEntity.getRenderOffsetZ(g)
+                d - blockPos.getX() + movingBlockEntity.getRenderOffsetX(g),
+                e - blockPos.getY() + movingBlockEntity.getRenderOffsetY(g),
+                f - blockPos.getZ() + movingBlockEntity.getRenderOffsetZ(g)
             );
             World world = this.getWorld();
             if (block == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) < 0.5F) {
@@ -60,7 +60,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                     .set(PistonHeadBlock.FACING, blockState.get(PistonBaseBlock.FACING));
                 blockState2 = blockState2.set(PistonHeadBlock.SHORT, movingBlockEntity.getProgress(g) >= 0.5F);
                 this.m_32018801(blockPos, blockState2, bufferBuilder, world, true);
-                bufferBuilder.offset((float)d - blockPos.getX(), (float)e - blockPos.getY(), (float)f - blockPos.getZ());
+                bufferBuilder.offset(d - blockPos.getX(), e - blockPos.getY(), f - blockPos.getZ());
                 blockState = blockState.set(PistonBaseBlock.EXTENDED, true);
                 this.m_32018801(blockPos, blockState, bufferBuilder, world, true);
             } else {

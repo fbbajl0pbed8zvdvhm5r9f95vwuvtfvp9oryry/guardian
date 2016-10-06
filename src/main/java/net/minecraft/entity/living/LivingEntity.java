@@ -714,8 +714,11 @@ public abstract class LivingEntity extends Entity {
         if (f > 0.0F && this.bypassesShield(damageSource)) {
             this.damageShield(f);
             f = 0.0F;
-            if (!damageSource.isProjectile() && damageSource.getSource() instanceof LivingEntity) {
-                ((LivingEntity)damageSource.getSource()).applyKnockback(this, 0.5F, this.x - damageSource.getSource().x, this.z - damageSource.getSource().z);
+            if (!damageSource.isProjectile()) {
+                Entity entity = damageSource.getSource();
+                if (entity instanceof LivingEntity) {
+                    this.blockWithShield((LivingEntity)entity);
+                }
             }
 
             bl = true;
@@ -740,17 +743,17 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.damagedSwingDir = 0.0F;
-        Entity entity = damageSource.getAttacker();
-        if (entity != null) {
-            if (entity instanceof LivingEntity) {
-                this.setAttacker((LivingEntity)entity);
+        Entity entity2 = damageSource.getAttacker();
+        if (entity2 != null) {
+            if (entity2 instanceof LivingEntity) {
+                this.setAttacker((LivingEntity)entity2);
             }
 
-            if (entity instanceof PlayerEntity) {
+            if (entity2 instanceof PlayerEntity) {
                 this.playerHitTimer = 100;
-                this.attackingPlayer = (PlayerEntity)entity;
-            } else if (entity instanceof WolfEntity) {
-                WolfEntity wolfEntity = (WolfEntity)entity;
+                this.attackingPlayer = (PlayerEntity)entity2;
+            } else if (entity2 instanceof WolfEntity) {
+                WolfEntity wolfEntity = (WolfEntity)entity2;
                 if (wolfEntity.isTamed()) {
                     this.playerHitTimer = 100;
                     this.attackingPlayer = null;
@@ -771,16 +774,16 @@ public abstract class LivingEntity extends Entity {
                 this.markDamaged();
             }
 
-            if (entity != null) {
-                double d = entity.x - this.x;
+            if (entity2 != null) {
+                double d = entity2.x - this.x;
 
                 double e;
-                for (e = entity.z - this.z; d * d + e * e < 1.0E-4; e = (Math.random() - Math.random()) * 0.01) {
+                for (e = entity2.z - this.z; d * d + e * e < 1.0E-4; e = (Math.random() - Math.random()) * 0.01) {
                     d = (Math.random() - Math.random()) * 0.01;
                 }
 
                 this.damagedSwingDir = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI - this.yaw);
-                this.applyKnockback(entity, 0.4F, d, e);
+                this.applyKnockback(entity2, 0.4F, d, e);
             } else {
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
             }
@@ -807,20 +810,23 @@ public abstract class LivingEntity extends Entity {
         return !bl || f > 0.0F;
     }
 
+    protected void blockWithShield(LivingEntity livingEntity) {
+        livingEntity.applyKnockback(this, 0.5F, this.x - livingEntity.x, this.z - livingEntity.z);
+    }
+
     private boolean applyUndyingEffect(DamageSource damageSource) {
         if (damageSource.isOutOfWorld()) {
             return false;
         }
 
         boolean bl = false;
-        ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
-        ItemStack itemStack2 = this.getItemInHand(InteractionHand.OFF_HAND);
-        if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
-            itemStack.decrease(1);
-            bl = true;
-        } else if (itemStack2.getItem() == Items.TOTEM_OF_UNDYING) {
-            itemStack2.decrease(1);
-            bl = true;
+
+        for (InteractionHand interactionHand : InteractionHand.values()) {
+            ItemStack itemStack = this.getItemInHand(interactionHand);
+            if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
+                bl = true;
+                break;
+            }
         }
 
         if (bl) {

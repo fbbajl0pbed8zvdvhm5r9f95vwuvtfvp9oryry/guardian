@@ -52,7 +52,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     public double getRideHeight() {
-        return 0.2;
+        return 0.1;
     }
 
     @Override
@@ -160,10 +160,6 @@ public class SilverfishEntity extends MonsterEntity {
 
         @Override
         public boolean canStart() {
-            if (!this.entity.world.getGameRules().getBoolean("mobGriefing")) {
-                return false;
-            }
-
             if (this.entity.getAttackTarget() != null) {
                 return false;
             }
@@ -173,7 +169,7 @@ public class SilverfishEntity extends MonsterEntity {
             }
 
             Random random = this.entity.getRandom();
-            if (random.nextInt(10) == 0) {
+            if (this.entity.world.getGameRules().getBoolean("mobGriefing") && random.nextInt(10) == 0) {
                 this.dir = Direction.pick(random);
                 BlockPos blockPos = new BlockPos(this.entity.x, this.entity.y + 0.5, this.entity.z).offset(this.dir);
                 BlockState blockState = this.entity.world.getBlockState(blockPos);

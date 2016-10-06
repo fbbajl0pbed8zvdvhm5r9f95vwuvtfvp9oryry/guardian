@@ -10,7 +10,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -107,10 +107,10 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    protected ArrowEntity createArrowProjectile(float f) {
-        ArrowEntity arrowEntity = super.createArrowProjectile(f);
-        arrowEntity.setOnFireFor(100);
-        return arrowEntity;
+    protected AbstractArrowEntity createArrowProjectile(float f) {
+        AbstractArrowEntity abstractArrowEntity = super.createArrowProjectile(f);
+        abstractArrowEntity.setOnFireFor(100);
+        return abstractArrowEntity;
     }
 }
 

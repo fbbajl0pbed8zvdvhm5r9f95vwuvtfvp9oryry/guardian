@@ -85,7 +85,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
     @Override
     public double getRideHeight() {
-        return 0.29;
+        return 0.14;
     }
 
     @Override

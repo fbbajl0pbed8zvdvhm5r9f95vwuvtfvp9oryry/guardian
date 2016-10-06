@@ -25,7 +25,7 @@ import net.minecraft.world.gen.feature.EndIslandFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
+public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Tickable {
     private static final Logger LOGGER = LogManager.getLogger();
     private long age;
     private int teleportCooldown;
@@ -248,6 +248,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Environment(EnvType.CLIENT)
+    @Override
     public boolean shouldRenderFace(Direction direction) {
         return this.getBlock().defaultState().shouldRenderFace(this.world, this.getPos(), direction);
     }

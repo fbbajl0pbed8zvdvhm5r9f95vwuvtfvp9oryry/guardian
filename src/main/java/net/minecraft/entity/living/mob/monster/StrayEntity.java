@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -54,10 +55,13 @@ public class StrayEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    protected ArrowEntity createArrowProjectile(float f) {
-        ArrowEntity arrowEntity = super.createArrowProjectile(f);
-        arrowEntity.addEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 600));
-        return arrowEntity;
+    protected AbstractArrowEntity createArrowProjectile(float f) {
+        AbstractArrowEntity abstractArrowEntity = super.createArrowProjectile(f);
+        if (abstractArrowEntity instanceof ArrowEntity) {
+            ((ArrowEntity)abstractArrowEntity).addEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 600));
+        }
+
+        return abstractArrowEntity;
     }
 }
 

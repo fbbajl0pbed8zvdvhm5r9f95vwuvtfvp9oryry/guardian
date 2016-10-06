@@ -149,7 +149,11 @@ public class ArrowEntity extends AbstractArrowEntity {
             this.addEffect(statusEffectInstance);
         }
 
-        this.updateColor();
+        if (this.potion == Potions.EMPTY) {
+            this.syncedData.set(COLOR, 0);
+        } else {
+            this.updateColor();
+        }
     }
 
     @Override

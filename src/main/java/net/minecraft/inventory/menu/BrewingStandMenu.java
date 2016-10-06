@@ -83,7 +83,7 @@ public class BrewingStandMenu extends InventoryMenu {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
             if ((i < 0 || i > 2) && i != 3 && i != 4) {
-                if (!this.ingredientSlot.hasItem() && this.ingredientSlot.isItemAllowed(itemStack2)) {
+                if (this.ingredientSlot.isItemAllowed(itemStack2)) {
                     if (!this.moveItem(itemStack2, 3, 4, false)) {
                         return ItemStack.EMPTY;
                     }

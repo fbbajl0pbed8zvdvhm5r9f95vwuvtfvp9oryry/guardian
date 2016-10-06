@@ -65,6 +65,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
             case OPENING:
                 this.progress += 0.1F;
                 if (this.progress >= 1.0F) {
+                    this.moveEntities();
                     this.stage = ShulkerBoxBlockEntity.AnimationStage.OPENED;
                     this.progress = 1.0F;
                 }

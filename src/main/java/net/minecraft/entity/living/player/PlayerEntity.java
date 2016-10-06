@@ -153,7 +153,6 @@ public abstract class PlayerEntity extends LivingEntity {
         BlockPos blockPos = world.getSpawnPoint();
         this.setPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5, 0.0F, 0.0F);
         this.rotationOffset = 180.0F;
-        this.safeOnFireTime = 20;
     }
 
     @Override
@@ -350,6 +349,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public SoundCategory getSoundCategory() {
         return SoundCategory.PLAYERS;
+    }
+
+    @Override
+    protected int getImmuneToFireTime() {
+        return 20;
     }
 
     @Environment(EnvType.CLIENT)
@@ -748,7 +752,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 812);
+        nbtCompound.putInt("DataVersion", 813);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -804,6 +808,14 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         return f == 0.0F ? false : super.takeDamage(damageSource, f);
+    }
+
+    @Override
+    protected void blockWithShield(LivingEntity livingEntity) {
+        super.blockWithShield(livingEntity);
+        if (livingEntity.getItemInMainHand().getItem() instanceof AxeItem) {
+            this.disableShield(true);
+        }
     }
 
     public boolean canAttack(PlayerEntity playerEntity) {
@@ -1123,25 +1135,20 @@ public abstract class PlayerEntity extends LivingEntity {
                             entity.extinguish();
                         }
                     }
-
-                    if (!this.world.isClient && entity instanceof PlayerEntity) {
-                        PlayerEntity playerEntity = (PlayerEntity)entity;
-                        ItemStack itemStack3 = this.getItemInMainHand();
-                        ItemStack itemStack4 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : ItemStack.EMPTY;
-                        if (itemStack3.getItem() instanceof AxeItem && itemStack4.getItem() == Items.SHIELD) {
-                            float q = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
-                            if (bl2) {
-                                q += 0.75F;
-                            }
-
-                            if (this.random.nextFloat() < q) {
-                                playerEntity.getItemCooldownManager().set(Items.SHIELD, 100);
-                                this.world.doEntityEvent(playerEntity, (byte)30);
-                            }
-                        }
-                    }
                 }
             }
+        }
+    }
+
+    public void disableShield(boolean bl) {
+        float f = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
+        if (bl) {
+            f += 0.75F;
+        }
+
+        if (this.random.nextFloat() < f) {
+            this.getItemCooldownManager().set(Items.SHIELD, 100);
+            this.world.doEntityEvent(this, (byte)30);
         }
     }
 

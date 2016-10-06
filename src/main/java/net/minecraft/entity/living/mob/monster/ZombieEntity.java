@@ -452,7 +452,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public double getRideHeight() {
-        return this.isBaby() ? 0.0 : -0.35;
+        return this.isBaby() ? 0.0 : -0.45;
     }
 
     @Override

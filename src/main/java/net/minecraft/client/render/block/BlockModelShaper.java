@@ -109,7 +109,7 @@ public class BlockModelShaper {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:items/structure_void");
             }
 
-            if (block == Blocks.SHULKER_BOX) {
+            if (block == Blocks.WHITE_SHULKER_BOX) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_white");
             }
 
@@ -230,7 +230,7 @@ public class BlockModelShaper {
             Blocks.STANDING_BANNER,
             Blocks.END_GATEWAY,
             Blocks.STRUCTURE_VOID,
-            Blocks.SHULKER_BOX,
+            Blocks.WHITE_SHULKER_BOX,
             Blocks.ORANGE_SHULKER_BOX,
             Blocks.MAGENTA_SHULKER_BOX,
             Blocks.LIGHT_BLUE_SHULKER_BOX,

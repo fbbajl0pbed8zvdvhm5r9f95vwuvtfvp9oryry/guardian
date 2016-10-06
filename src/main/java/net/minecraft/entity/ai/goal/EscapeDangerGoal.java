@@ -31,25 +31,27 @@ public class EscapeDangerGoal extends Goal {
 
         if (this.entity.isOnFire()) {
             BlockPos blockPos = this.locateNearestWater(this.entity.world, this.entity, 5, 4);
-            if (blockPos == null) {
-                return false;
+            if (blockPos != null) {
+                this.targetX = blockPos.getX();
+                this.targetY = blockPos.getY();
+                this.targetZ = blockPos.getZ();
+                return true;
             }
-
-            this.targetX = blockPos.getX();
-            this.targetY = blockPos.getY();
-            this.targetZ = blockPos.getZ();
-            return true;
-        } else {
-            Vec3d vec3d = TargetFinder.getTarget(this.entity, 5, 4);
-            if (vec3d == null) {
-                return false;
-            }
-
-            this.targetX = vec3d.x;
-            this.targetY = vec3d.y;
-            this.targetZ = vec3d.z;
-            return true;
         }
+
+        return this.findTarget();
+    }
+
+    private boolean findTarget() {
+        Vec3d vec3d = TargetFinder.getTarget(this.entity, 5, 4);
+        if (vec3d == null) {
+            return false;
+        }
+
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
+        return true;
     }
 
     @Override

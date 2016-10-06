@@ -6,7 +6,7 @@ import net.minecraft.util.datafix.DataFix;
 public class ShulkerBoxColorFix implements DataFix {
     @Override
     public int getVersion() {
-        return 812;
+        return 813;
     }
 
     @Override
