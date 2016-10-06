@@ -65,21 +65,24 @@ public class CakeBlock extends Block {
         float g,
         float h
     ) {
-        this.eat(world, blockPos, blockState, playerEntity);
-        return true;
+        return world.isClient || this.eat(world, blockPos, blockState, playerEntity);
     }
 
-    private void eat(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
-        if (playerEntity.canEat(false)) {
-            playerEntity.incrementStat(Stats.CAKE_SLICES_EATEN);
-            playerEntity.getHungerManager().add(2, 0.1F);
-            int i = blockState.get(BITES);
-            if (i < 6) {
-                world.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
-            } else {
-                world.removeBlock(blockPos);
-            }
+    private boolean eat(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+        if (!playerEntity.canEat(false)) {
+            return false;
         }
+
+        playerEntity.incrementStat(Stats.CAKE_SLICES_EATEN);
+        playerEntity.getHungerManager().add(2, 0.1F);
+        int i = blockState.get(BITES);
+        if (i < 6) {
+            world.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
+        } else {
+            world.removeBlock(blockPos);
+        }
+
+        return true;
     }
 
     @Override

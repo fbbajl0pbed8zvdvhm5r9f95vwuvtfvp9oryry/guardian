@@ -227,7 +227,7 @@ public class Blocks {
     public static final Block BONE_BLOCK;
     public static final Block STRUCTURE_VOID;
     public static final Block OBSERVER;
-    public static final Block SHULKER_BOX;
+    public static final Block WHITE_SHULKER_BOX;
     public static final Block ORANGE_SHULKER_BOX;
     public static final Block MAGENTA_SHULKER_BOX;
     public static final Block LIGHT_BLUE_SHULKER_BOX;
@@ -480,7 +480,7 @@ public class Blocks {
         BONE_BLOCK = getOrThrow("bone_block");
         STRUCTURE_VOID = getOrThrow("structure_void");
         OBSERVER = getOrThrow("observer");
-        SHULKER_BOX = getOrThrow("white_shulker_box");
+        WHITE_SHULKER_BOX = getOrThrow("white_shulker_box");
         ORANGE_SHULKER_BOX = getOrThrow("orange_shulker_box");
         MAGENTA_SHULKER_BOX = getOrThrow("magenta_shulker_box");
         LIGHT_BLUE_SHULKER_BOX = getOrThrow("light_blue_shulker_box");

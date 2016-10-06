@@ -89,7 +89,7 @@ public class RabbitEntity extends AnimalEntity {
             Path path = this.entityNavigation.getPath();
             if (path != null && path.getCurrentIndex() < path.length()) {
                 Vec3d vec3d = path.getCurrentPos(this);
-                if (vec3d.y > this.y) {
+                if (vec3d.y > this.y + 0.5) {
                     return 0.5F;
                 }
             }

@@ -603,14 +603,14 @@ public class ArmorStandEntity extends LivingEntity {
 
         boolean bl = this.isMarker();
         if (!this.marker && bl) {
-            this.updateSize(false);
+            this.updateSize(true);
             this.blocksBuilding = false;
         } else {
             if (!this.marker || bl) {
                 return;
             }
 
-            this.updateSize(true);
+            this.updateSize(false);
             this.blocksBuilding = true;
         }
 
@@ -622,9 +622,9 @@ public class ArmorStandEntity extends LivingEntity {
         double e = this.y;
         double f = this.z;
         if (bl) {
-            this.setSize(0.5F, 1.975F);
-        } else {
             this.setSize(0.0F, 0.0F);
+        } else {
+            this.setSize(0.5F, 1.975F);
         }
 
         this.setPosition(d, e, f);

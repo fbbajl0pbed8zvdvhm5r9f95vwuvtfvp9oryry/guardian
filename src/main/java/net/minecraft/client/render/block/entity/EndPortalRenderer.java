@@ -7,93 +7,120 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity> {
     private static final Identifier END_SKY_LOCATION = new Identifier("textures/environment/end_sky.png");
     private static final Identifier END_PORTAL_LOCATION = new Identifier("textures/entity/end_portal.png");
     private static final Random RANDOM = new Random(31100L);
-    FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
+    private static final FloatBuffer MODELVIEW = MemoryTracker.createFloatBuffer(16);
+    private static final FloatBuffer PROJECTION = MemoryTracker.createFloatBuffer(16);
+    private FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
 
     public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i) {
-        float h = (float)this.dispatcher.cameraX;
-        float j = (float)this.dispatcher.cameraY;
-        float k = (float)this.dispatcher.cameraZ;
         GlStateManager.disableLighting();
         RANDOM.setSeed(31100L);
-        float l = 0.75F;
+        GlStateManager.getFloat(2982, MODELVIEW);
+        GlStateManager.getFloat(2983, PROJECTION);
+        double h = d * d + e * e + f * f;
+        int j = this.m_5945063(h);
+        float k = this.m_2221734();
 
-        for (int m = 0; m < 16; m++) {
+        for (int l = 0; l < j; l++) {
             GlStateManager.pushMatrix();
-            float n = 16 - m;
-            float o = 0.0625F;
-            float p = 1.0F / (n + 1.0F);
-            if (m == 0) {
+            float m = 2.0F / (18 - l);
+            if (l == 0) {
                 this.bindTexture(END_SKY_LOCATION);
-                p = 0.1F;
-                n = 65.0F;
-                o = 0.125F;
+                m = 0.15F;
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             }
 
-            if (m >= 1) {
+            if (l >= 1) {
                 this.bindTexture(END_PORTAL_LOCATION);
             }
 
-            if (m == 1) {
+            if (l == 1) {
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-                o = 0.5F;
             }
 
-            float q = (float)(-(e + 0.75));
-            float r = q + (float)Camera.offset().y;
-            float s = q + n + (float)Camera.offset().y;
-            float t = r / s;
-            t = (float)(e + 0.75) + t;
-            GlStateManager.translatef(h, t, k);
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.S, 9217);
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.T, 9217);
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.R, 9217);
-            GlStateManager.texGenMode(GlStateManager.TexGenMode.Q, 9216);
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.S, 9473, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.T, 9473, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.R, 9473, this.getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
-            GlStateManager.texGenParam(GlStateManager.TexGenMode.Q, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+            GlStateManager.texGenMode(GlStateManager.TexGenMode.S, 9216);
+            GlStateManager.texGenMode(GlStateManager.TexGenMode.T, 9216);
+            GlStateManager.texGenMode(GlStateManager.TexGenMode.R, 9216);
+            GlStateManager.texGenParam(GlStateManager.TexGenMode.S, 9474, this.getBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager.TexGenMode.T, 9474, this.getBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+            GlStateManager.texGenParam(GlStateManager.TexGenMode.R, 9474, this.getBuffer(0.0F, 0.0F, 1.0F, 0.0F));
             GlStateManager.enableTexGen(GlStateManager.TexGenMode.S);
             GlStateManager.enableTexGen(GlStateManager.TexGenMode.T);
             GlStateManager.enableTexGen(GlStateManager.TexGenMode.R);
-            GlStateManager.enableTexGen(GlStateManager.TexGenMode.Q);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
             GlStateManager.loadIdentity();
-            GlStateManager.translatef(0.0F, (float)(Minecraft.getTime() % 700000L) / 700000.0F, 0.0F);
-            GlStateManager.scalef(o, o, o);
             GlStateManager.translatef(0.5F, 0.5F, 0.0F);
-            GlStateManager.rotatef((m * m * 4321 + m * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.translatef(-0.5F, -0.5F, 0.0F);
-            GlStateManager.translatef(-h, -k, -j);
-            r = q + (float)Camera.offset().y;
-            GlStateManager.translatef((float)Camera.offset().x * n / r, (float)Camera.offset().z * n / r, -j);
+            GlStateManager.scalef(0.5F, 0.5F, 1.0F);
+            float n = l + 1;
+            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)Minecraft.getTime() % 800000.0F / 800000.0F), 0.0F);
+            GlStateManager.rotatef((n * n * 4321.0F + n * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.scalef(4.5F - n / 4.0F, 4.5F - n / 4.0F, 1.0F);
+            GlStateManager.multMatrix(PROJECTION);
+            GlStateManager.multMatrix(MODELVIEW);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-            float v = (RANDOM.nextFloat() * 0.5F + 0.1F) * p;
-            float w = (RANDOM.nextFloat() * 0.5F + 0.4F) * p;
-            float x = (RANDOM.nextFloat() * 0.5F + 0.5F) * p;
-            bufferBuilder.vertex(d, e + 0.75, f).color(v, w, x, 1.0F).nextVertex();
-            bufferBuilder.vertex(d, e + 0.75, f + 1.0).color(v, w, x, 1.0F).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e + 0.75, f + 1.0).color(v, w, x, 1.0F).nextVertex();
-            bufferBuilder.vertex(d + 1.0, e + 0.75, f).color(v, w, x, 1.0F).nextVertex();
+            float o = (RANDOM.nextFloat() * 0.5F + 0.1F) * m;
+            float p = (RANDOM.nextFloat() * 0.5F + 0.4F) * m;
+            float q = (RANDOM.nextFloat() * 0.5F + 0.5F) * m;
+            if (endPortalBlockEntity.shouldRenderFace(Direction.SOUTH)) {
+                bufferBuilder.vertex(d, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+            }
+
+            if (endPortalBlockEntity.shouldRenderFace(Direction.NORTH)) {
+                bufferBuilder.vertex(d, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f).color(o, p, q, 1.0F).nextVertex();
+            }
+
+            if (endPortalBlockEntity.shouldRenderFace(Direction.EAST)) {
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f).color(o, p, q, 1.0F).nextVertex();
+            }
+
+            if (endPortalBlockEntity.shouldRenderFace(Direction.WEST)) {
+                bufferBuilder.vertex(d, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+            }
+
+            if (endPortalBlockEntity.shouldRenderFace(Direction.DOWN)) {
+                bufferBuilder.vertex(d, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+            }
+
+            if (endPortalBlockEntity.shouldRenderFace(Direction.UP)) {
+                bufferBuilder.vertex(d, e + k, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + k, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + k, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + k, f).color(o, p, q, 1.0F).nextVertex();
+            }
+
             tesselator.end();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);
@@ -104,8 +131,36 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         GlStateManager.disableTexGen(GlStateManager.TexGenMode.S);
         GlStateManager.disableTexGen(GlStateManager.TexGenMode.T);
         GlStateManager.disableTexGen(GlStateManager.TexGenMode.R);
-        GlStateManager.disableTexGen(GlStateManager.TexGenMode.Q);
         GlStateManager.enableLighting();
+    }
+
+    protected int m_5945063(double d) {
+        int i;
+        if (d > 36864.0) {
+            i = 1;
+        } else if (d > 25600.0) {
+            i = 3;
+        } else if (d > 16384.0) {
+            i = 5;
+        } else if (d > 9216.0) {
+            i = 7;
+        } else if (d > 4096.0) {
+            i = 9;
+        } else if (d > 1024.0) {
+            i = 11;
+        } else if (d > 576.0) {
+            i = 13;
+        } else if (d > 256.0) {
+            i = 14;
+        } else {
+            i = 15;
+        }
+
+        return i;
+    }
+
+    protected float m_2221734() {
+        return 0.75F;
     }
 
     private FloatBuffer getBuffer(float f, float g, float h, float i) {

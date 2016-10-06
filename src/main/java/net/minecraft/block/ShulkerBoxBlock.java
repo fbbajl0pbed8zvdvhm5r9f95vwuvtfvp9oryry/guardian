@@ -56,6 +56,11 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean isViewBlocking() {
+        return true;
+    }
+
+    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
@@ -249,7 +254,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public static Block byColor(DyeColor dyeColor) {
         switch (dyeColor) {
             case WHITE:
-                return Blocks.SHULKER_BOX;
+                return Blocks.WHITE_SHULKER_BOX;
             case ORANGE:
                 return Blocks.ORANGE_SHULKER_BOX;
             case MAGENTA:

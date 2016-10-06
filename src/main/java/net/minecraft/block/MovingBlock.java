@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
@@ -9,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -135,6 +137,14 @@ public class MovingBlock extends BlockWithBlockEntity {
     public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
         return movingBlockEntity == null ? null : movingBlockEntity.getShape(worldView, blockPos);
+    }
+
+    @Override
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
+        if (movingBlockEntity != null) {
+            movingBlockEntity.addCollisions(world, blockPos, box, list, entity);
+        }
     }
 
     @Override

@@ -245,7 +245,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
             }
         }
 
-        this.clearWeather();
+        if (this.getGameRules().getBoolean("doWeatherCycle")) {
+            this.clearWeather();
+        }
     }
 
     private void clearWeather() {

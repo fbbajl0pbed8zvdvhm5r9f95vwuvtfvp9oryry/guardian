@@ -120,7 +120,7 @@ public class EndermiteEntity extends MonsterEntity {
 
     @Override
     public double getRideHeight() {
-        return 0.3;
+        return 0.1;
     }
 
     public boolean isPlayerSpawned() {

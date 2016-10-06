@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,8 +8,6 @@ import net.minecraft.block.FenceBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -94,26 +93,21 @@ public class LeadKnotEntity extends DecorationEntity {
         }
 
         boolean bl = false;
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.LEAD) {
-            double d = 7.0;
+        double d = 7.0;
+        List<MobEntity> list = this.world
+            .getEntitiesOfType(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0));
 
-            for (MobEntity mobEntity : this.world
-                .getEntitiesOfType(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0))) {
-                if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
-                    mobEntity.attachLeash(this, true);
-                    bl = true;
-                }
+        for (MobEntity mobEntity : list) {
+            if (mobEntity.isLeashed() && mobEntity.getLeashHolder() == playerEntity) {
+                mobEntity.attachLeash(this, true);
+                bl = true;
             }
         }
 
         if (!bl) {
             this.remove();
             if (playerEntity.abilities.creativeMode) {
-                double e = 7.0;
-
-                for (MobEntity mobEntity2 : this.world
-                    .getEntitiesOfType(MobEntity.class, new Box(this.x - 7.0, this.y - 7.0, this.z - 7.0, this.x + 7.0, this.y + 7.0, this.z + 7.0))) {
+                for (MobEntity mobEntity2 : list) {
                     if (mobEntity2.isLeashed() && mobEntity2.getLeashHolder() == this) {
                         mobEntity2.detachLeash(true, false);
                     }

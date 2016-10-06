@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster.illager;
 
 import com.google.common.base.Predicate;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -58,12 +59,8 @@ public class EvokerEntity extends MonsterEntity {
         this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, EvokerEntity.class));
-        ActiveTargetGoal<PlayerEntity> activeTargetGoal = new ActiveTargetGoal<>(this, PlayerEntity.class, true);
-        activeTargetGoal.setMaxTimeWithoutVisibility(300);
-        this.targetSelector.addGoal(2, activeTargetGoal);
-        ActiveTargetGoal<VillagerEntity> activeTargetGoal2 = new ActiveTargetGoal<>(this, VillagerEntity.class, false);
-        activeTargetGoal2.setMaxTimeWithoutVisibility(300);
-        this.targetSelector.addGoal(3, activeTargetGoal2);
+        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true).setMaxTimeWithoutVisibility(300));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false).setMaxTimeWithoutVisibility(300));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, false));
     }
 
@@ -185,10 +182,11 @@ public class EvokerEntity extends MonsterEntity {
         return SoundEvents.ENTITY_EVOCATION_ILLAGER_HURT;
     }
 
-    private void setTargetSheep(SheepEntity sheepEntity) {
+    private void setTargetSheep(@Nullable SheepEntity sheepEntity) {
         this.targetSheep = sheepEntity;
     }
 
+    @Nullable
     private SheepEntity getTargetSheep() {
         return this.targetSheep;
     }

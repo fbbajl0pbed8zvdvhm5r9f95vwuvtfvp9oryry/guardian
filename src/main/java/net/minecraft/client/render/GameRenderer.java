@@ -345,7 +345,7 @@ public class GameRenderer implements ResourceReloadListener {
                     e = this.minecraft.crosshairTarget.facePos.distanceTo(vec3d);
                 }
 
-                Vec3d vec3d2 = entity.getRotationVec(f);
+                Vec3d vec3d2 = entity.getRotationVec(1.0F);
                 Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
                 this.targetEntity = null;
                 Vec3d vec3d4 = null;

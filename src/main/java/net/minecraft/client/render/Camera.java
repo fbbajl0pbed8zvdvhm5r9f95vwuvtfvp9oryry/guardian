@@ -76,10 +76,6 @@ public class Camera {
         return blockState;
     }
 
-    public static Vec3d offset() {
-        return offset;
-    }
-
     public static float dx() {
         return dx;
     }

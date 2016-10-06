@@ -173,8 +173,9 @@ public abstract class TrackTargetGoal extends Goal {
         return i * i + j * j <= 2.25;
     }
 
-    public void setMaxTimeWithoutVisibility(int i) {
+    public TrackTargetGoal setMaxTimeWithoutVisibility(int i) {
         this.maxTimeWithoutVisibility = i;
+        return this;
     }
 }
 

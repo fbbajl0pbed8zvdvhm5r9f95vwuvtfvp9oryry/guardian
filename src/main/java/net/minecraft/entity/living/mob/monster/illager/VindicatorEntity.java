@@ -1,8 +1,11 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -20,15 +23,20 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VindicatorEntity extends MonsterEntity {
     protected static final DataAttribute<Byte> f_2518607 = SyncedData.registerSerializer(VindicatorEntity.class, DataSerializers.BYTE);
+    private boolean isJohnny;
 
     public VindicatorEntity(World world) {
         super(world);
@@ -105,6 +113,36 @@ public class VindicatorEntity extends MonsterEntity {
     }
 
     @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
+        if (this.isJohnny) {
+            nbtCompound.putBoolean("Johnny", true);
+        }
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
+        if (nbtCompound.contains("Johnny", 99)) {
+            this.isJohnny = nbtCompound.getBoolean("Johnny");
+        }
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+        EntityData entityData2 = super.initialize(localDifficulty, entityData);
+        this.addRandomEquipment(localDifficulty);
+        this.enchantEquipment(localDifficulty);
+        return entityData2;
+    }
+
+    @Override
+    protected void addRandomEquipment(LocalDifficulty localDifficulty) {
+        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+    }
+
+    @Override
     protected void mobAiTick() {
         super.mobAiTick();
         this.setAggressive(this.getAttackTarget() != null);
@@ -118,6 +156,14 @@ public class VindicatorEntity extends MonsterEntity {
             return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
                 ? this.getTeam() == null && entity.getTeam() == null
                 : false;
+        }
+    }
+
+    @Override
+    public void setCustomName(String string) {
+        super.setCustomName(string);
+        if (!this.isJohnny && "Johnny".equals(string)) {
+            this.isJohnny = true;
         }
     }
 
@@ -143,7 +189,7 @@ public class VindicatorEntity extends MonsterEntity {
 
         @Override
         public boolean canStart() {
-            return this.mob.hasCustomName() && "Johnny".equals(this.mob.getCustomName()) && super.canStart();
+            return ((VindicatorEntity)this.mob).isJohnny && super.canStart();
         }
     }
 }

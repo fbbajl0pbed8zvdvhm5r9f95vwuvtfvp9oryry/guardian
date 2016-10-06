@@ -132,7 +132,6 @@ public abstract class Entity implements CommandSource {
     public float pushSpeedReduction;
     protected Random random;
     public int ticks;
-    public int safeOnFireTime;
     private int onFireTimer;
     protected boolean inWater;
     public int invulnerableTimer;
@@ -180,7 +179,7 @@ public abstract class Entity implements CommandSource {
         this.height = 1.8F;
         this.blocksWalkedOn = 1;
         this.random = new Random();
-        this.safeOnFireTime = 1;
+        this.onFireTimer = -this.getImmuneToFireTime();
         this.firstTick = true;
         this.uuid = MathHelper.nextUuid(this.random);
         this.uuidString = this.uuid.toString();
@@ -378,12 +377,12 @@ public abstract class Entity implements CommandSource {
         this.tickSprintingEffect();
         this.checkWaterCollisions();
         if (this.world.isClient) {
-            this.onFireTimer = 0;
+            this.extinguish();
         } else if (this.onFireTimer > 0) {
             if (this.immuneToFire) {
                 this.onFireTimer -= 4;
                 if (this.onFireTimer < 0) {
-                    this.onFireTimer = 0;
+                    this.extinguish();
                 }
             } else {
                 if (this.onFireTimer % 20 == 0) {
@@ -526,25 +525,32 @@ public abstract class Entity implements CommandSource {
 
             List<Box> list = this.world.getCollisions(this, this.getShape().expanded(d, e, f));
             Box box = this.getShape();
-            int n = 0;
+            if (e != 0.0) {
+                int n = 0;
 
-            for (int o = list.size(); n < o; n++) {
-                e = list.get(n).intersectY(this.getShape(), e);
+                for (int o = list.size(); n < o; n++) {
+                    e = list.get(n).intersectY(this.getShape(), e);
+                }
+
+                this.setShape(this.getShape().moved(0.0, e, 0.0));
             }
 
-            this.setShape(this.getShape().moved(0.0, e, 0.0));
             boolean bl2 = this.onGround || k != e && k < 0.0;
-            int p = 0;
+            if (d != 0.0) {
+                int p = 0;
 
-            for (int q = list.size(); p < q; p++) {
-                d = list.get(p).intersectX(this.getShape(), d);
+                for (int q = list.size(); p < q; p++) {
+                    d = list.get(p).intersectX(this.getShape(), d);
+                }
             }
 
             this.setShape(this.getShape().moved(d, 0.0, 0.0));
-            p = 0;
+            if (f != 0.0) {
+                int r = 0;
 
-            for (int s = list.size(); p < s; p++) {
-                f = list.get(p).intersectZ(this.getShape(), f);
+                for (int s = list.size(); r < s; r++) {
+                    f = list.get(r).intersectZ(this.getShape(), f);
+                }
             }
 
             this.setShape(this.getShape().moved(0.0, 0.0, f));
@@ -645,10 +651,10 @@ public abstract class Entity implements CommandSource {
             this.collidingVertically = k != e;
             this.onGround = this.collidingVertically && k < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
-            p = MathHelper.floor(this.x);
+            int sb = MathHelper.floor(this.x);
             int tb = MathHelper.floor(this.y - 0.2F);
             int ub = MathHelper.floor(this.z);
-            BlockPos blockPos = new BlockPos(p, tb, ub);
+            BlockPos blockPos = new BlockPos(sb, tb, ub);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getMaterial() == Material.AIR) {
                 BlockPos blockPos2 = blockPos.down();
@@ -725,12 +731,12 @@ public abstract class Entity implements CommandSource {
                     }
                 }
             } else if (this.onFireTimer <= 0) {
-                this.onFireTimer = -this.safeOnFireTime;
+                this.onFireTimer = -this.getImmuneToFireTime();
             }
 
             if (bl3 && this.isOnFire()) {
                 this.playSound(SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                this.onFireTimer = -this.safeOnFireTime;
+                this.onFireTimer = -this.getImmuneToFireTime();
             }
 
             this.world.profiler.pop();
@@ -882,7 +888,7 @@ public abstract class Entity implements CommandSource {
 
             this.fallDistance = 0.0F;
             this.inWater = true;
-            this.onFireTimer = 0;
+            this.extinguish();
         } else {
             this.inWater = false;
         }
@@ -2377,6 +2383,10 @@ public abstract class Entity implements CommandSource {
 
     public SoundCategory getSoundCategory() {
         return SoundCategory.ANIMALS;
+    }
+
+    protected int getImmuneToFireTime() {
+        return 1;
     }
 }
 

@@ -7,8 +7,12 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -58,7 +62,13 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
                 return;
             }
 
-            ItemStack itemStack2 = new ItemStack(this, 1);
+            int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
+            Item item = this.getDropItem(blockState, world.random, i);
+            if (item == Items.AIR) {
+                return;
+            }
+
+            ItemStack itemStack2 = new ItemStack(item, this.getBaseDropCount(world.random));
             itemStack2.setHoverName(((Nameable)blockEntity).getName());
             dropItem(world, blockPos, itemStack2);
         } else {

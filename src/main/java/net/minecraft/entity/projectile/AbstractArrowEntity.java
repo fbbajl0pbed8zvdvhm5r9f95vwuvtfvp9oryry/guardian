@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -154,18 +155,18 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
         if (this.inGround) {
             int i = block.getMetadataFromState(blockState);
-            if (block == this.block && i == this.blockData) {
-                this.inBlockTicks++;
-                if (this.inBlockTicks >= 1200) {
-                    this.remove();
-                }
-            } else {
+            if ((block != this.block || i != this.blockData) && !this.world.getCollisions(this.getShape().expand(0.05))) {
                 this.inGround = false;
                 this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
                 this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
                 this.velocityZ = this.velocityZ * (this.random.nextFloat() * 0.2F);
                 this.inBlockTicks = 0;
                 this.inAirTicks = 0;
+            } else {
+                this.inBlockTicks++;
+                if (this.inBlockTicks >= 1200) {
+                    this.remove();
+                }
             }
 
             this.inGroundTicks++;
@@ -531,6 +532,23 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     public boolean isCritical() {
         byte b = this.syncedData.get(PROJECTILE_FLAGS);
         return (b & 1) != 0;
+    }
+
+    public void applyEnchantmentEffects(LivingEntity livingEntity, float f) {
+        int i = EnchantmentHelper.getLevel(Enchantments.POWER, livingEntity);
+        int j = EnchantmentHelper.getLevel(Enchantments.PUNCH, livingEntity);
+        this.setDamage(f * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
+        if (i > 0) {
+            this.setDamage(this.getDamage() + i * 0.5 + 0.5);
+        }
+
+        if (j > 0) {
+            this.setPunchLevel(j);
+        }
+
+        if (EnchantmentHelper.getLevel(Enchantments.FLAME, livingEntity) > 0) {
+            this.setOnFireFor(100);
+        }
     }
 
     public enum Pickup {
