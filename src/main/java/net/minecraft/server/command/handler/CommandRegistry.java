@@ -16,6 +16,7 @@ import net.minecraft.server.command.Command;
 import net.minecraft.server.command.TargetSelector;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
@@ -40,40 +41,50 @@ public abstract class CommandRegistry implements CommandHandler {
         String string2 = strings[0];
         strings = getCommandArgs(strings);
         Command command = this.commandsByName.get(string2);
-        int i = this.getIndexOfTargetSelector(command, strings);
-        int j = 0;
-        if (command == null) {
-            TranslatableText translatableText = new TranslatableText("commands.generic.notFound");
-            translatableText.getStyle().setColor(Formatting.RED);
-            commandSource.sendMessage(translatableText);
-        } else if (command.canUse(this.getServer(), commandSource)) {
-            if (i > -1) {
-                List<Entity> list = TargetSelector.select(commandSource, strings[i], Entity.class);
-                String string3 = strings[i];
-                commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list.size());
+        int i = 0;
 
-                for (Entity entity : list) {
-                    strings[i] = entity.getUuidString();
+        try {
+            int j = this.getIndexOfTargetSelector(command, strings);
+            if (command == null) {
+                TranslatableText translatableText = new TranslatableText("commands.generic.notFound");
+                translatableText.getStyle().setColor(Formatting.RED);
+                commandSource.sendMessage(translatableText);
+            } else if (command.canUse(this.getServer(), commandSource)) {
+                if (j > -1) {
+                    List<Entity> list = TargetSelector.select(commandSource, strings[j], Entity.class);
+                    String string3 = strings[j];
+                    commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list.size());
+                    if (list.isEmpty()) {
+                        throw new PlayerNotFoundException("commands.generic.selector.notFound", strings[j]);
+                    }
+
+                    for (Entity entity : list) {
+                        strings[j] = entity.getUuidString();
+                        if (this.run(commandSource, strings, command, string)) {
+                            i++;
+                        }
+                    }
+
+                    strings[j] = string3;
+                } else {
+                    commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, 1);
                     if (this.run(commandSource, strings, command, string)) {
-                        j++;
+                        i++;
                     }
                 }
-
-                strings[i] = string3;
             } else {
-                commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, 1);
-                if (this.run(commandSource, strings, command, string)) {
-                    j++;
-                }
+                TranslatableText translatableText2 = new TranslatableText("commands.generic.permission");
+                translatableText2.getStyle().setColor(Formatting.RED);
+                commandSource.sendMessage(translatableText2);
             }
-        } else {
-            TranslatableText translatableText2 = new TranslatableText("commands.generic.permission");
-            translatableText2.getStyle().setColor(Formatting.RED);
-            commandSource.sendMessage(translatableText2);
+        } catch (CommandException commandException) {
+            TranslatableText translatableText3 = new TranslatableText(commandException.getMessage(), commandException.getArgs());
+            translatableText3.getStyle().setColor(Formatting.RED);
+            commandSource.sendMessage(translatableText3);
         }
 
-        commandSource.addResult(CommandResults.Type.SUCCESS_COUNT, j);
-        return j;
+        commandSource.addResult(CommandResults.Type.SUCCESS_COUNT, i);
+        return i;
     }
 
     protected boolean run(CommandSource commandSource, String[] strings, Command command, String string) {
@@ -166,7 +177,7 @@ public abstract class CommandRegistry implements CommandHandler {
         return this.commandsByName;
     }
 
-    private int getIndexOfTargetSelector(Command command, String[] strings) {
+    private int getIndexOfTargetSelector(Command command, String[] strings) throws CommandException {
         if (command == null) {
             return -1;
         }

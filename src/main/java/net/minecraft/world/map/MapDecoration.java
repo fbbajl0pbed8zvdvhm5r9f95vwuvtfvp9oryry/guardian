@@ -20,6 +20,10 @@ public class MapDecoration {
         return this.type.getId();
     }
 
+    public MapDecoration.Type getDecorationType() {
+        return this.type;
+    }
+
     public byte getX() {
         return this.x;
     }

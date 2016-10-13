@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -41,7 +42,7 @@ public enum Formatting {
     private final int id;
 
     private static String condenseName(String string) {
-        return string.toLowerCase().replaceAll("[^a-z]", "");
+        return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
     Formatting(String string, char c, int i) {
@@ -73,7 +74,7 @@ public enum Formatting {
     }
 
     public String getName() {
-        return this.name().toLowerCase();
+        return this.name().toLowerCase(Locale.ROOT);
     }
 
     @Override

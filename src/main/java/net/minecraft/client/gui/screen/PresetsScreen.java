@@ -258,7 +258,7 @@ public class PresetsScreen extends Screen {
             this.render(i + 1, j + 1);
             GlStateManager.enableRescaleNormal();
             Lighting.turnOnGui();
-            PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item, 1, k), i + 2, j + 2);
+            PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item, 1, item.hasCustomData() ? k : 0), i + 2, j + 2);
             Lighting.turnOff();
             GlStateManager.disableRescaleNormal();
         }

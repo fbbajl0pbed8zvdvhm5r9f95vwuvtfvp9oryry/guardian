@@ -8,7 +8,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.EntityNotFoundException;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -83,7 +83,7 @@ public class CommandResults {
             String string2;
             try {
                 string2 = AbstractCommand.parseEntityName(minecraftServer, commandSource2, string);
-            } catch (EntityNotFoundException entityNotFoundException) {
+            } catch (CommandException commandException) {
                 return;
             }
 

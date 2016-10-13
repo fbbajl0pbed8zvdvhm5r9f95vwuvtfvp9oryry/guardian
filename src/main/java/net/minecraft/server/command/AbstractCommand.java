@@ -185,11 +185,11 @@ public abstract class AbstractCommand implements Command {
         if (commandSource instanceof ServerPlayerEntity) {
             return (ServerPlayerEntity)commandSource;
         } else {
-            throw new PlayerNotFoundException("You must specify which player you wish to perform this action on.");
+            throw new PlayerNotFoundException("commands.generic.player.unspecified");
         }
     }
 
-    public static ServerPlayerEntity parsePlayer(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws PlayerNotFoundException {
+    public static ServerPlayerEntity parsePlayer(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
         ServerPlayerEntity serverPlayerEntity = TargetSelector.selectFirstPlayer(commandSource, string);
         if (serverPlayerEntity == null) {
             try {
@@ -203,17 +203,17 @@ public abstract class AbstractCommand implements Command {
         }
 
         if (serverPlayerEntity == null) {
-            throw new PlayerNotFoundException();
+            throw new PlayerNotFoundException(string);
         } else {
             return serverPlayerEntity;
         }
     }
 
-    public static Entity parseEntity(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws EntityNotFoundException {
+    public static Entity parseEntity(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
         return parseEntity(minecraftServer, commandSource, string, Entity.class);
     }
 
-    public static <T extends Entity> T parseEntity(MinecraftServer minecraftServer, CommandSource commandSource, String string, Class<? extends T> class_) throws EntityNotFoundException {
+    public static <T extends Entity> T parseEntity(MinecraftServer minecraftServer, CommandSource commandSource, String string, Class<? extends T> class_) throws CommandException {
         Entity entity = TargetSelector.selectFirst(commandSource, string, class_);
         if (entity == null) {
             entity = minecraftServer.getPlayerManager().get(string);
@@ -227,56 +227,58 @@ public abstract class AbstractCommand implements Command {
                     entity = minecraftServer.getPlayerManager().get(uUID);
                 }
             } catch (IllegalArgumentException illegalArgumentException) {
-                throw new EntityNotFoundException("commands.generic.entity.invalidUuid");
+                if (string.split("-").length == 5) {
+                    throw new EntityNotFoundException("commands.generic.entity.invalidUuid", string);
+                }
             }
         }
 
         if (entity != null && class_.isAssignableFrom(entity.getClass())) {
             return (T)entity;
         } else {
-            throw new EntityNotFoundException();
+            throw new EntityNotFoundException(string);
         }
     }
 
-    public static List<Entity> parseEntities(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws EntityNotFoundException {
+    public static List<Entity> parseEntities(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
         return TargetSelector.isValid(string)
             ? TargetSelector.select(commandSource, string, Entity.class)
             : Lists.newArrayList(parseEntity(minecraftServer, commandSource, string));
     }
 
-    public static String parsePlayerName(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws PlayerNotFoundException {
+    public static String parsePlayerName(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
         try {
             return parsePlayer(minecraftServer, commandSource, string).getName();
-        } catch (PlayerNotFoundException playerNotFoundException) {
-            if (string != null && !string.startsWith("@")) {
-                return string;
+        } catch (CommandException commandException) {
+            if (TargetSelector.isValid(string)) {
+                throw commandException;
             } else {
-                throw playerNotFoundException;
+                return string;
             }
         }
     }
 
-    public static String parseEntityName(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws EntityNotFoundException {
+    public static String parseEntityName(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
         try {
             return parsePlayer(minecraftServer, commandSource, string).getName();
         } catch (PlayerNotFoundException playerNotFoundException) {
             try {
                 return parseEntity(minecraftServer, commandSource, string).getUuidString();
             } catch (EntityNotFoundException entityNotFoundException) {
-                if (string != null && !string.startsWith("@")) {
-                    return string;
-                } else {
+                if (TargetSelector.isValid(string)) {
                     throw entityNotFoundException;
+                } else {
+                    return string;
                 }
             }
         }
     }
 
-    public static Text parseText(CommandSource commandSource, String[] strings, int i) throws PlayerNotFoundException {
+    public static Text parseText(CommandSource commandSource, String[] strings, int i) throws CommandException {
         return parseText(commandSource, strings, i, false);
     }
 
-    public static Text parseText(CommandSource commandSource, String[] strings, int i, boolean bl) throws PlayerNotFoundException {
+    public static Text parseText(CommandSource commandSource, String[] strings, int i, boolean bl) throws CommandException {
         Text text = new LiteralText("");
 
         for (int j = i; j < strings.length; j++) {
@@ -289,7 +291,7 @@ public abstract class AbstractCommand implements Command {
                 Text text3 = TargetSelector.getSelectionAsText(commandSource, strings[j]);
                 if (text3 == null) {
                     if (TargetSelector.isValid(strings[j])) {
-                        throw new PlayerNotFoundException();
+                        throw new PlayerNotFoundException("commands.generic.selector.notFound", strings[j]);
                     }
                 } else {
                     text2 = text3;

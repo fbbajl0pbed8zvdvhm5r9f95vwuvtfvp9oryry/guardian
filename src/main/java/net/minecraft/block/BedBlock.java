@@ -137,7 +137,7 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return blockState.get(PART) == BedBlock.Part.HEAD ? null : Items.BED;
+        return blockState.get(PART) == BedBlock.Part.HEAD ? Items.AIR : Items.BED;
     }
 
     @Override

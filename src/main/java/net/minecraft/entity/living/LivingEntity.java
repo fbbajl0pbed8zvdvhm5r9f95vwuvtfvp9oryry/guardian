@@ -3,6 +3,7 @@ package net.minecraft.entity.living;
 import com.google.common.base.Objects;
 import com.google.common.collect.Maps;
 import java.util.Collection;
+import java.util.ConcurrentModificationException;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -421,7 +422,7 @@ public abstract class LivingEntity extends Entity {
             if (item instanceof ArmorItem) {
                 soundEvent = ((ArmorItem)item).getTier().getEquipSound();
             } else if (item == Items.ELYTRA) {
-                soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_LEATHER;
+                soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_ELYTRA;
             }
 
             this.playSound(soundEvent, 1.0F, 1.0F);
@@ -504,17 +505,20 @@ public abstract class LivingEntity extends Entity {
     protected void tickStatusEffects() {
         Iterator<StatusEffect> iterator = this.statusEffects.keySet().iterator();
 
-        while (iterator.hasNext()) {
-            StatusEffect statusEffect = iterator.next();
-            StatusEffectInstance statusEffectInstance = this.statusEffects.get(statusEffect);
-            if (!statusEffectInstance.tick(this)) {
-                if (!this.world.isClient) {
-                    iterator.remove();
-                    this.onStatusEffectRemoved(statusEffectInstance);
+        try {
+            while (iterator.hasNext()) {
+                StatusEffect statusEffect = iterator.next();
+                StatusEffectInstance statusEffectInstance = this.statusEffects.get(statusEffect);
+                if (!statusEffectInstance.tick(this)) {
+                    if (!this.world.isClient) {
+                        iterator.remove();
+                        this.onStatusEffectRemoved(statusEffectInstance);
+                    }
+                } else if (statusEffectInstance.getDuration() % 600 == 0) {
+                    this.onStatusEffectUpgraded(statusEffectInstance, false);
                 }
-            } else if (statusEffectInstance.getDuration() % 600 == 0) {
-                this.onStatusEffectUpgraded(statusEffectInstance, false);
             }
+        } catch (ConcurrentModificationException var11) {
         }
 
         if (this.effectsChanged) {
@@ -824,6 +828,7 @@ public abstract class LivingEntity extends Entity {
         for (InteractionHand interactionHand : InteractionHand.values()) {
             ItemStack itemStack = this.getItemInHand(interactionHand);
             if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
+                itemStack.decrease(1);
                 bl = true;
                 break;
             }
@@ -1279,36 +1284,40 @@ public abstract class LivingEntity extends Entity {
             double m = entity.getShape().minY + entity.height;
             double n = entity.z;
             Direction direction = entity.getMovementDirection();
-            Direction direction2 = direction.clockwiseY();
-            int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
-            double o = Math.floor(this.x) + 0.5;
-            double p = Math.floor(this.z) + 0.5;
-            double q = this.getShape().maxX - this.getShape().minX;
-            double r = this.getShape().maxZ - this.getShape().minZ;
-            Box box = new Box(o - q / 2.0, this.getShape().minY, p - r / 2.0, o + q / 2.0, this.getShape().maxY, p + r / 2.0);
+            if (direction != null) {
+                Direction direction2 = direction.clockwiseY();
+                int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
+                double o = Math.floor(this.x) + 0.5;
+                double p = Math.floor(this.z) + 0.5;
+                double q = this.getShape().maxX - this.getShape().minX;
+                double r = this.getShape().maxZ - this.getShape().minZ;
+                Box box = new Box(o - q / 2.0, this.getShape().minY, p - r / 2.0, o + q / 2.0, this.getShape().maxY, p + r / 2.0);
 
-            for (int[] ks : is) {
-                double u = direction.getOffsetX() * ks[0] + direction2.getOffsetX() * ks[1];
-                double v = direction.getOffsetZ() * ks[0] + direction2.getOffsetZ() * ks[1];
-                double w = o + u;
-                double x = p + v;
-                Box box2 = box.moved(u, 1.0, v);
-                if (!this.world.getCollisions(box2)) {
-                    if (this.world.getBlockState(new BlockPos(w, this.y, x)).isFullBlock()) {
-                        this.teleport(w, this.y + 1.0, x);
-                        return;
-                    }
+                for (int[] ks : is) {
+                    double u = direction.getOffsetX() * ks[0] + direction2.getOffsetX() * ks[1];
+                    double v = direction.getOffsetZ() * ks[0] + direction2.getOffsetZ() * ks[1];
+                    double w = o + u;
+                    double x = p + v;
+                    Box box2 = box.moved(u, 1.0, v);
+                    if (!this.world.getCollisions(box2)) {
+                        if (this.world.getBlockState(new BlockPos(w, this.y, x)).isFullBlock()) {
+                            this.teleport(w, this.y + 1.0, x);
+                            return;
+                        }
 
-                    BlockPos blockPos = new BlockPos(w, this.y - 1.0, x);
-                    if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getMaterial() == Material.WATER) {
+                        BlockPos blockPos = new BlockPos(w, this.y - 1.0, x);
+                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getMaterial() == Material.WATER) {
+                            l = w;
+                            m = this.y + 1.0;
+                            n = x;
+                        }
+                    } else if (!this.world.getCollisions(box2.moved(0.0, 1.0, 0.0)) && this.world.getBlockState(new BlockPos(w, this.y + 1.0, x)).isFullBlock()
+                        )
+                     {
                         l = w;
-                        m = this.y + 1.0;
+                        m = this.y + 2.0;
                         n = x;
                     }
-                } else if (!this.world.getCollisions(box2.moved(0.0, 1.0, 0.0)) && this.world.getBlockState(new BlockPos(w, this.y + 1.0, x)).isFullBlock()) {
-                    l = w;
-                    m = this.y + 2.0;
-                    n = x;
                 }
             }
 
@@ -1824,7 +1833,7 @@ public abstract class LivingEntity extends Entity {
         List<Entity> list = this.world.getEntities(this, this.getShape(), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
             int i = this.world.getGameRules().getInt("maxEntityCramming");
-            if (list.size() > i && i > 0 && this.random.nextInt(4) == 0) {
+            if (list.size() > i - 1 && i > 0 && this.random.nextInt(4) == 0) {
                 this.takeDamage(DamageSource.IN_WALL, 6.0F);
             }
 
@@ -2191,6 +2200,10 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean isAffectedBySplashPotions() {
+        return true;
+    }
+
+    public boolean canAttack() {
         return true;
     }
 }

@@ -40,5 +40,10 @@ public class MuleEntity extends ChestedHorseEntity {
         super.getHurtSound();
         return SoundEvents.ENTITY_MULE_HURT;
     }
+
+    @Override
+    protected void getChestSound() {
+        this.playSound(SoundEvents.ENTITY_MULE_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+    }
 }
 

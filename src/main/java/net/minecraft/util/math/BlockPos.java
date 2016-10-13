@@ -54,15 +54,11 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos add(Vec3i vec3i) {
-        return vec3i.getX() == 0 && vec3i.getY() == 0 && vec3i.getZ() == 0
-            ? this
-            : new BlockPos(this.getX() + vec3i.getX(), this.getY() + vec3i.getY(), this.getZ() + vec3i.getZ());
+        return this.add(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
     public BlockPos subtract(Vec3i vec3i) {
-        return vec3i.getX() == 0 && vec3i.getY() == 0 && vec3i.getZ() == 0
-            ? this
-            : new BlockPos(this.getX() - vec3i.getX(), this.getY() - vec3i.getY(), this.getZ() - vec3i.getZ());
+        return this.add(-vec3i.getX(), -vec3i.getY(), -vec3i.getZ());
     }
 
     public BlockPos up() {
@@ -270,6 +266,26 @@ public class BlockPos extends Vec3i {
             this.posX = i;
             this.posY = j;
             this.posZ = k;
+        }
+
+        @Override
+        public BlockPos add(double d, double e, double f) {
+            return super.add(d, e, f).immutable();
+        }
+
+        @Override
+        public BlockPos add(int i, int j, int k) {
+            return super.add(i, j, k).immutable();
+        }
+
+        @Override
+        public BlockPos offset(Direction direction, int i) {
+            return super.offset(direction, i).immutable();
+        }
+
+        @Override
+        public BlockPos rotate(BlockRotation blockRotation) {
+            return super.rotate(blockRotation).immutable();
         }
 
         @Override

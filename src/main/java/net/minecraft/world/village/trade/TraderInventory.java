@@ -151,9 +151,9 @@ public class TraderInventory implements Inventory {
                     this.setItem(2, ItemStack.EMPTY);
                 }
             }
-        }
 
-        this.trader.updateOffer(this.getItem(2));
+            this.trader.updateOffer(this.getItem(2));
+        }
     }
 
     public TradeOffer getOffer() {

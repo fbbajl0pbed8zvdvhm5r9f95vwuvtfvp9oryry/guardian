@@ -535,25 +535,31 @@ public abstract class Entity implements CommandSource {
                 this.setShape(this.getShape().moved(0.0, e, 0.0));
             }
 
-            boolean bl2 = this.onGround || k != e && k < 0.0;
             if (d != 0.0) {
                 int p = 0;
 
                 for (int q = list.size(); p < q; p++) {
                     d = list.get(p).intersectX(this.getShape(), d);
                 }
+
+                if (d != 0.0) {
+                    this.setShape(this.getShape().moved(d, 0.0, 0.0));
+                }
             }
 
-            this.setShape(this.getShape().moved(d, 0.0, 0.0));
             if (f != 0.0) {
                 int r = 0;
 
                 for (int s = list.size(); r < s; r++) {
                     f = list.get(r).intersectZ(this.getShape(), f);
                 }
+
+                if (f != 0.0) {
+                    this.setShape(this.getShape().moved(0.0, 0.0, f));
+                }
             }
 
-            this.setShape(this.getShape().moved(0.0, 0.0, f));
+            boolean bl2 = this.onGround || k != e && k < 0.0;
             if (this.stepHeight > 0.0F && bl2 && (j != d || l != f)) {
                 double t = d;
                 double u = e;
@@ -1793,8 +1799,7 @@ public abstract class Entity implements CommandSource {
         double g = d - blockPos.getX();
         double h = e - blockPos.getY();
         double i = f - blockPos.getZ();
-        List<Box> list = this.world.getBlockCollisions(this.getShape());
-        if (list.isEmpty()) {
+        if (!this.world.getCollisions(this.getShape())) {
             return false;
         }
 

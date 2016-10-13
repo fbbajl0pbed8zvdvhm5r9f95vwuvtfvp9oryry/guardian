@@ -19,6 +19,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ARMORSTAND_PLACE;
     public static final SoundEvent ITEM_ARMOR_EQUIP_CHAIN;
     public static final SoundEvent ITEM_ARMOR_EQUIP_DIAMOND;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_ELYTRA;
     public static final SoundEvent ITEM_ARMOR_EQUIP_GENERIC;
     public static final SoundEvent ITEM_ARMOR_EQUIP_GOLD;
     public static final SoundEvent ITEM_ARMOR_EQUIP_IRON;
@@ -91,6 +92,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_CURSE;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_DEATH;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_DEATH_LAND;
+    public static final SoundEvent ENTITY_ELDER_GUARDIAN_FLOP;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_HURT;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_HURT_LAND;
     public static final SoundEvent ITEM_ELYTRA_FLYING;
@@ -237,6 +239,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_LINGERINGPOTION_THROW;
     public static final SoundEvent ENTITY_LLAMA_AMBIENT;
     public static final SoundEvent ENTITY_LLAMA_ANGRY;
+    public static final SoundEvent ENTITY_LLAMA_CHEST;
     public static final SoundEvent ENTITY_LLAMA_DEATH;
     public static final SoundEvent ENTITY_LLAMA_EAT;
     public static final SoundEvent ENTITY_LLAMA_HURT;
@@ -258,6 +261,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_MINECART_RIDING;
     public static final SoundEvent ENTITY_MOOSHROOM_SHEAR;
     public static final SoundEvent ENTITY_MULE_AMBIENT;
+    public static final SoundEvent ENTITY_MULE_CHEST;
     public static final SoundEvent ENTITY_MULE_DEATH;
     public static final SoundEvent ENTITY_MULE_HURT;
     public static final SoundEvent MUSIC_CREATIVE;
@@ -523,6 +527,7 @@ public class SoundEvents {
         ENTITY_ARMORSTAND_PLACE = getOrThrow("entity.armorstand.place");
         ITEM_ARMOR_EQUIP_CHAIN = getOrThrow("item.armor.equip_chain");
         ITEM_ARMOR_EQUIP_DIAMOND = getOrThrow("item.armor.equip_diamond");
+        ITEM_ARMOR_EQUIP_ELYTRA = getOrThrow("item.armor.equip_elytra");
         ITEM_ARMOR_EQUIP_GENERIC = getOrThrow("item.armor.equip_generic");
         ITEM_ARMOR_EQUIP_GOLD = getOrThrow("item.armor.equip_gold");
         ITEM_ARMOR_EQUIP_IRON = getOrThrow("item.armor.equip_iron");
@@ -595,6 +600,7 @@ public class SoundEvents {
         ENTITY_ELDER_GUARDIAN_CURSE = getOrThrow("entity.elder_guardian.curse");
         ENTITY_ELDER_GUARDIAN_DEATH = getOrThrow("entity.elder_guardian.death");
         ENTITY_ELDER_GUARDIAN_DEATH_LAND = getOrThrow("entity.elder_guardian.death_land");
+        ENTITY_ELDER_GUARDIAN_FLOP = getOrThrow("entity.elder_guardian.flop");
         ENTITY_ELDER_GUARDIAN_HURT = getOrThrow("entity.elder_guardian.hurt");
         ENTITY_ELDER_GUARDIAN_HURT_LAND = getOrThrow("entity.elder_guardian.hurt_land");
         ITEM_ELYTRA_FLYING = getOrThrow("item.elytra.flying");
@@ -741,6 +747,7 @@ public class SoundEvents {
         ENTITY_LINGERINGPOTION_THROW = getOrThrow("entity.lingeringpotion.throw");
         ENTITY_LLAMA_AMBIENT = getOrThrow("entity.llama.ambient");
         ENTITY_LLAMA_ANGRY = getOrThrow("entity.llama.angry");
+        ENTITY_LLAMA_CHEST = getOrThrow("entity.llama.chest");
         ENTITY_LLAMA_DEATH = getOrThrow("entity.llama.death");
         ENTITY_LLAMA_EAT = getOrThrow("entity.llama.eat");
         ENTITY_LLAMA_HURT = getOrThrow("entity.llama.hurt");
@@ -762,6 +769,7 @@ public class SoundEvents {
         ENTITY_MINECART_RIDING = getOrThrow("entity.minecart.riding");
         ENTITY_MOOSHROOM_SHEAR = getOrThrow("entity.mooshroom.shear");
         ENTITY_MULE_AMBIENT = getOrThrow("entity.mule.ambient");
+        ENTITY_MULE_CHEST = getOrThrow("entity.mule.chest");
         ENTITY_MULE_DEATH = getOrThrow("entity.mule.death");
         ENTITY_MULE_HURT = getOrThrow("entity.mule.hurt");
         MUSIC_CREATIVE = getOrThrow("music.creative");

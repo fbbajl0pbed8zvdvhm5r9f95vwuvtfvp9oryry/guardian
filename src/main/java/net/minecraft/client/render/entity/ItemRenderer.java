@@ -361,8 +361,6 @@ public class ItemRenderer implements ResourceReloadListener {
             }
 
             if (itemStack.isDamaged()) {
-                int k = (int)Math.round(13.0 - itemStack.getDamage() * 13.0 / itemStack.getMaxDamage());
-                int l = (int)Math.round(255.0 - itemStack.getDamage() * 255.0 / itemStack.getMaxDamage());
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableTexture();
@@ -370,9 +368,13 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.disableBlend();
                 Tesselator tesselator = Tesselator.getInstance();
                 BufferBuilder bufferBuilder = tesselator.getBuffer();
+                float f = itemStack.getDamage();
+                float g = itemStack.getMaxDamage();
+                float h = (g - f) / g;
+                int k = Math.round(13.0F - f * 13.0F / g);
+                int l = MathHelper.toRgb(h / 3.0F, 1.0F, 1.0F);
                 this.fill(bufferBuilder, i + 2, j + 13, 13, 2, 0, 0, 0, 255);
-                this.fill(bufferBuilder, i + 2, j + 13, 12, 1, (255 - l) / 4, 64, 0, 255);
-                this.fill(bufferBuilder, i + 2, j + 13, k, 1, 255 - l, l, 0, 255);
+                this.fill(bufferBuilder, i + 2, j + 13, k, 1, l >> 16 & 0xFF, l >> 8 & 0xFF, l & 0xFF, 255);
                 GlStateManager.enableBlend();
                 GlStateManager.enableAlphaTest();
                 GlStateManager.enableTexture();
@@ -381,16 +383,16 @@ public class ItemRenderer implements ResourceReloadListener {
             }
 
             LocalClientPlayerEntity localClientPlayerEntity = Minecraft.getInstance().player;
-            float f = localClientPlayerEntity == null
+            float m = localClientPlayerEntity == null
                 ? 0.0F
                 : localClientPlayerEntity.getItemCooldownManager().getCooldownProgress(itemStack.getItem(), Minecraft.getInstance().getPartialTick());
-            if (f > 0.0F) {
+            if (m > 0.0F) {
                 GlStateManager.disableLighting();
                 GlStateManager.disableDepthTest();
                 GlStateManager.disableTexture();
                 Tesselator tesselator2 = Tesselator.getInstance();
                 BufferBuilder bufferBuilder2 = tesselator2.getBuffer();
-                this.fill(bufferBuilder2, i, j + MathHelper.floor(16.0F * (1.0F - f)), 16, MathHelper.ceil(16.0F * f), 255, 255, 255, 127);
+                this.fill(bufferBuilder2, i, j + MathHelper.floor(16.0F * (1.0F - m)), 16, MathHelper.ceil(16.0F * m), 255, 255, 255, 127);
                 GlStateManager.enableTexture();
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();

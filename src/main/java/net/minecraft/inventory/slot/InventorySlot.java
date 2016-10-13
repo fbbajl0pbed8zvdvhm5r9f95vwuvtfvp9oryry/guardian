@@ -31,6 +31,9 @@ public class InventorySlot {
     protected void onQuickMoved(ItemStack itemStack, int i) {
     }
 
+    protected void onSwapCraft(int i) {
+    }
+
     protected void checkAchievements(ItemStack itemStack) {
     }
 

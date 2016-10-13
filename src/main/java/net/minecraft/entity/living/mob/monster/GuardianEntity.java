@@ -195,7 +195,7 @@ public class GuardianEntity extends MonsterEntity {
             if (!this.isInWater()) {
                 this.spikesExtensionRate = 2.0F;
                 if (this.velocityY > 0.0 && this.flopping && !this.isSilent()) {
-                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_GUARDIAN_FLOP, this.getSoundCategory(), 1.0F, 1.0F, false);
+                    this.world.playSound(this.x, this.y, this.z, this.getFlopSoundEvent(), this.getSoundCategory(), 1.0F, 1.0F, false);
                 }
 
                 this.flopping = this.velocityY < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down(), false);
@@ -279,6 +279,10 @@ public class GuardianEntity extends MonsterEntity {
         }
 
         super.mobTick();
+    }
+
+    protected SoundEvent getFlopSoundEvent() {
+        return SoundEvents.ENTITY_GUARDIAN_FLOP;
     }
 
     @Environment(EnvType.CLIENT)

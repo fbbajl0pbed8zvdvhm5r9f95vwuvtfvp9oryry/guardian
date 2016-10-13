@@ -7,7 +7,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -46,18 +45,8 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos, blockState.set(FACING, PistonBaseBlock.getFacingForPlacement(blockPos, livingEntity)), 2);
-    }
-
-    @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!world.isClient) {
-            Direction direction = blockState.get(FACING);
-            if (!blockPos.offset(direction).equals(blockPos2)) {
-                return;
-            }
-
+        if (!world.isClient && blockPos.offset(blockState.get(FACING)).equals(blockPos2)) {
             this.update(blockState, world, blockPos);
         }
     }
@@ -65,7 +54,7 @@ public class ObserverBlock extends FacingBlock {
     private void update(BlockState blockState, World world, BlockPos blockPos) {
         if (!blockState.get(POWERED)) {
             world.setBlockState(blockPos, blockState.set(POWERED, true), 4);
-            world.scheduleTick(blockPos, this, 2);
+            world.scheduleTick(blockPos, this, 4);
             this.updateNeighbors(world, blockPos, blockState);
         }
     }
@@ -74,7 +63,6 @@ public class ObserverBlock extends FacingBlock {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         world.neighborChanged(blockPos2, this, blockPos);
-        world.updateNeighborsExcept(blockPos2, this, direction);
     }
 
     @Override
@@ -89,23 +77,23 @@ public class ObserverBlock extends FacingBlock {
 
     @Override
     public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (!blockState.get(POWERED)) {
-            return 0;
-        } else {
-            return blockState.get(FACING) == direction ? 1 : 0;
-        }
+        return blockState.get(POWERED) && blockState.get(FACING) == direction ? 15 : 0;
     }
 
     @Override
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
         if (!world.isClient) {
+            if (blockState.get(POWERED)) {
+                this.tick(world, blockPos, blockState, world.random);
+            }
+
             this.update(blockState, world, blockPos);
         }
     }
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(blockPos, livingEntity));
+        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity).getOpposite());
     }
 
     @Override
@@ -117,6 +105,11 @@ public class ObserverBlock extends FacingBlock {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byId(i));
     }
 }
 

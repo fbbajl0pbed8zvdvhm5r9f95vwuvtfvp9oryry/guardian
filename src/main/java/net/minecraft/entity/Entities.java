@@ -69,6 +69,7 @@ import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
@@ -266,6 +267,7 @@ public class Entities {
         register(101, "rabbit", RabbitEntity.class, "Rabbit");
         register(102, "polar_bear", PolarBearEntity.class, "PolarBear");
         register(103, "llama", LlamaEntity.class, "Llama");
+        register(104, "llama_spit", LlamaSpitEntity.class, "LlamaSpit");
         register(120, "villager", VillagerEntity.class, "Villager");
         register(200, "ender_crystal", EnderCrystalEntity.class, "EnderCrystal");
         registerWithSpawnEgg("bat", 4996656, 986895);

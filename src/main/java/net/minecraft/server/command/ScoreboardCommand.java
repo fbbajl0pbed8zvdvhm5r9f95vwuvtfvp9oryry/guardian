@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -353,7 +354,7 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void updateTeam(CommandSource commandSource, String[] strings, int i, MinecraftServer minecraftServer) throws CommandException {
         Team team = this.getTeam(strings[i++], minecraftServer);
         if (team != null) {
-            String string = strings[i++].toLowerCase();
+            String string = strings[i++].toLowerCase(Locale.ROOT);
             if (!"color".equalsIgnoreCase(string)
                 && !"friendlyfire".equalsIgnoreCase(string)
                 && !"seeFriendlyInvisibles".equalsIgnoreCase(string)
@@ -487,7 +488,7 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             while (i < strings.length) {
                 String string3 = strings[i++];
-                if (string3.startsWith("@")) {
+                if (TargetSelector.isValid(string3)) {
                     for (Entity entity : parseEntities(minecraftServer, commandSource, string3)) {
                         String string4 = parseEntityName(minecraftServer, commandSource, entity.getUuidString());
                         if (scoreboard.addMemberToTeam(string4, string)) {
@@ -531,7 +532,7 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             while (i < strings.length) {
                 String string2 = strings[i++];
-                if (string2.startsWith("@")) {
+                if (TargetSelector.isValid(string2)) {
                     for (Entity entity : parseEntities(minecraftServer, commandSource, string2)) {
                         String string3 = parseEntityName(minecraftServer, commandSource, entity.getUuidString());
                         if (scoreboard.removeMemberFromTeam(string3)) {

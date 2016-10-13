@@ -46,6 +46,11 @@ public class CraftingResultSlot extends InventorySlot {
     }
 
     @Override
+    protected void onSwapCraft(int i) {
+        this.removeAmount += i;
+    }
+
+    @Override
     protected void checkAchievements(ItemStack itemStack) {
         if (this.removeAmount > 0) {
             itemStack.onResult(this.player.world, this.player, this.removeAmount);

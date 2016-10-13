@@ -196,6 +196,7 @@ public class SoundEvent {
         register("entity.elder_guardian.death");
         register("entity.elder_guardian.death_land");
         register("entity.elder_guardian.hurt");
+        register("entity.elder_guardian.flop");
         register("entity.elder_guardian.hurt_land");
         register("entity.enderdragon.ambient");
         register("entity.enderdragon.death");
@@ -300,6 +301,7 @@ public class SoundEvent {
         register("entity.lingeringpotion.throw");
         register("entity.llama.ambient");
         register("entity.llama.angry");
+        register("entity.llama.chest");
         register("entity.llama.death");
         register("entity.llama.eat");
         register("entity.llama.hurt");
@@ -314,6 +316,7 @@ public class SoundEvent {
         register("entity.minecart.riding");
         register("entity.mooshroom.shear");
         register("entity.mule.ambient");
+        register("entity.mule.chest");
         register("entity.mule.death");
         register("entity.mule.hurt");
         register("entity.painting.break");
@@ -467,6 +470,7 @@ public class SoundEvent {
         register("entity.zombie_villager.step");
         register("item.armor.equip_chain");
         register("item.armor.equip_diamond");
+        register("item.armor.equip_elytra");
         register("item.armor.equip_generic");
         register("item.armor.equip_gold");
         register("item.armor.equip_iron");

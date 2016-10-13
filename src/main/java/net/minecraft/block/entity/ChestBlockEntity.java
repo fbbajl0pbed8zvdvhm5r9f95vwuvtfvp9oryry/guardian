@@ -260,7 +260,9 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
             this.viewerCount++;
             this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
             this.world.updateNeighbors(this.pos, this.getBlock());
-            this.world.updateNeighbors(this.pos.down(), this.getBlock());
+            if (this.type == ChestBlock.Type.TRAP) {
+                this.world.updateNeighbors(this.pos.down(), this.getBlock());
+            }
         }
     }
 

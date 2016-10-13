@@ -70,7 +70,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         .setHasScreenEffects(true);
     private static final Predicate<Entity> UNDEAD_FILTER = new Predicate<Entity>() {
         public boolean apply(@Nullable Entity entity) {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD;
+            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD && ((LivingEntity)entity).canAttack();
         }
     };
 

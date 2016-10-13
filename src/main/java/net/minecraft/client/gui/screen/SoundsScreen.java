@@ -65,6 +65,15 @@ public class SoundsScreen extends Screen {
     }
 
     @Override
+    protected void keyPressed(char c, int i) {
+        if (i == 1) {
+            this.minecraft.options.save();
+        }
+
+        super.keyPressed(c, i);
+    }
+
+    @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.active) {
             if (buttonWidget.id == 200) {

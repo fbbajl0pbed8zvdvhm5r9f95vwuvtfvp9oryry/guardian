@@ -70,6 +70,11 @@ public class ElderGuardianEntity extends GuardianEntity {
     }
 
     @Override
+    protected SoundEvent getFlopSoundEvent() {
+        return SoundEvents.ENTITY_ELDER_GUARDIAN_FLOP;
+    }
+
+    @Override
     protected void mobAiTick() {
         super.mobAiTick();
         int i = 1200;

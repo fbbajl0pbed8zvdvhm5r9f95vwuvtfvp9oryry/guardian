@@ -12,6 +12,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -279,8 +280,8 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                         throw new URISyntaxException(clickEvent.getValue(), "Missing protocol");
                     }
 
-                    if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(string.toLowerCase())) {
-                        throw new URISyntaxException(clickEvent.getValue(), "Unsupported protocol: " + string.toLowerCase());
+                    if (!HYPERTEXT_TRANSFER_PROTOCOLS.contains(string.toLowerCase(Locale.ROOT))) {
+                        throw new URISyntaxException(clickEvent.getValue(), "Unsupported protocol: " + string.toLowerCase(Locale.ROOT));
                     }
 
                     if (this.minecraft.options.chatLinksPrompt) {

@@ -88,7 +88,7 @@ public class PistonBaseBlock extends FacingBlock {
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos, blockState.set(FACING, getFacingForPlacement(blockPos, livingEntity)), 2);
+        world.setBlockState(blockPos, blockState.set(FACING, Direction.nearest(blockPos, livingEntity)), 2);
         if (!world.isClient) {
             this.checkExtended(world, blockPos, blockState);
         }
@@ -110,7 +110,7 @@ public class PistonBaseBlock extends FacingBlock {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, getFacingForPlacement(blockPos, livingEntity)).set(EXTENDED, false);
+        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity)).set(EXTENDED, false);
     }
 
     private void checkExtended(World world, BlockPos blockPos, BlockState blockState) {
@@ -225,21 +225,6 @@ public class PistonBaseBlock extends FacingBlock {
     public static Direction getFacing(int i) {
         int j = i & 7;
         return j > 5 ? null : Direction.byId(j);
-    }
-
-    public static Direction getFacingForPlacement(BlockPos blockPos, LivingEntity livingEntity) {
-        if (Math.abs(livingEntity.x - blockPos.getX()) < 2.0 && Math.abs(livingEntity.z - blockPos.getZ()) < 2.0) {
-            double d = livingEntity.y + livingEntity.getEyeHeight();
-            if (d - blockPos.getY() > 2.0) {
-                return Direction.UP;
-            }
-
-            if (blockPos.getY() - d > 0.0) {
-                return Direction.DOWN;
-            }
-        }
-
-        return livingEntity.getHorizontalFacing().getOpposite();
     }
 
     public static boolean canMoveBlock(BlockState blockState, World world, BlockPos blockPos, Direction direction, boolean bl) {

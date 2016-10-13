@@ -174,7 +174,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
 
             if (!bl && !this.hasChest() && itemStack.getItem() == Item.byBlock(Blocks.CHEST)) {
                 this.setChest(true);
-                this.playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.getChestSound();
                 bl = true;
                 this.updateInventory();
             }
@@ -203,6 +203,10 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
 
         this.putPlayerOnBack(playerEntity);
         return true;
+    }
+
+    protected void getChestSound() {
+        this.playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
     }
 
     public int getInventoryColumns() {

@@ -64,6 +64,10 @@ public class CloneMapRecipe implements Recipe {
                 itemStack3.setHoverName(itemStack.getHoverName());
             }
 
+            if (itemStack.hasNbt()) {
+                itemStack3.setNbt(itemStack.getNbt());
+            }
+
             return itemStack3;
         } else {
             return ItemStack.EMPTY;

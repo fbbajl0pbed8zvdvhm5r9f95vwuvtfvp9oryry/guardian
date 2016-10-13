@@ -371,7 +371,9 @@ public class RedstoneWireBlock extends Block {
             Direction direction2 = blockState.get(RepeaterBlock.FACING);
             return direction2 == direction || direction2.getOpposite() == direction;
         } else {
-            return blockState.isSignalSource() && direction != null;
+            return Blocks.OBSERVER == blockState.getBlock()
+                ? direction == blockState.get(ObserverBlock.FACING)
+                : blockState.isSignalSource() && direction != null;
         }
     }
 

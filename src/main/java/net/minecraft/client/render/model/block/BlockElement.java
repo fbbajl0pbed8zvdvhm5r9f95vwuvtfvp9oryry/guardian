@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
@@ -105,7 +106,7 @@ public class BlockElement {
 
         private Direction.Axis deserializeAxis(JsonObject jsonObject) {
             String string = JsonUtils.getString(jsonObject, "axis");
-            Direction.Axis axis = Direction.Axis.byName(string.toLowerCase());
+            Direction.Axis axis = Direction.Axis.byName(string.toLowerCase(Locale.ROOT));
             if (axis == null) {
                 throw new JsonParseException("Invalid rotation axis: " + string);
             } else {

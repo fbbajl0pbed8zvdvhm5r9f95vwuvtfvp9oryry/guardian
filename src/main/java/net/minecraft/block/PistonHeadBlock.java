@@ -36,6 +36,12 @@ public class PistonHeadBlock extends FacingBlock {
     protected static final Box NORTH_ARM_SHAPE = new Box(0.375, 0.375, 0.25, 0.625, 0.625, 1.25);
     protected static final Box EAST_ARM_SHAPE = new Box(-0.25, 0.375, 0.375, 0.75, 0.625, 0.625);
     protected static final Box WEST_ARM_SHAPE = new Box(0.25, 0.375, 0.375, 1.25, 0.625, 0.625);
+    protected static final Box SHORT_UP_ARM_SHAPE = new Box(0.375, 0.0, 0.375, 0.625, 0.75, 0.625);
+    protected static final Box SHORT_DOWN_ARM_SHAPE = new Box(0.375, 0.25, 0.375, 0.625, 1.0, 0.625);
+    protected static final Box SHORT_SOUTH_ARM_SHAPE = new Box(0.375, 0.375, 0.0, 0.625, 0.625, 0.75);
+    protected static final Box SHORT_NORTH_ARM_SHAPE = new Box(0.375, 0.375, 0.25, 0.625, 0.625, 1.0);
+    protected static final Box SHORT_EAST_ARM_SHAPE = new Box(0.0, 0.375, 0.375, 0.75, 0.625, 0.625);
+    protected static final Box SHORT_WEST_ARM_SHAPE = new Box(0.25, 0.375, 0.375, 1.0, 0.625, 0.625);
 
     public PistonHeadBlock() {
         super(Material.PISTON);
@@ -70,20 +76,21 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     private Box getArmShape(BlockState blockState) {
+        boolean bl = blockState.get(SHORT);
         switch ((Direction)blockState.get(FACING)) {
             case DOWN:
             default:
-                return DOWN_ARM_SHAPE;
+                return bl ? SHORT_DOWN_ARM_SHAPE : DOWN_ARM_SHAPE;
             case UP:
-                return UP_ARM_SHAPE;
+                return bl ? SHORT_UP_ARM_SHAPE : UP_ARM_SHAPE;
             case NORTH:
-                return NORTH_ARM_SHAPE;
+                return bl ? SHORT_NORTH_ARM_SHAPE : NORTH_ARM_SHAPE;
             case SOUTH:
-                return SOUTH_ARM_SHAPE;
+                return bl ? SHORT_SOUTH_ARM_SHAPE : SOUTH_ARM_SHAPE;
             case WEST:
-                return WEST_ARM_SHAPE;
+                return bl ? SHORT_WEST_ARM_SHAPE : WEST_ARM_SHAPE;
             case EAST:
-                return EAST_ARM_SHAPE;
+                return bl ? SHORT_EAST_ARM_SHAPE : EAST_ARM_SHAPE;
         }
     }
 
