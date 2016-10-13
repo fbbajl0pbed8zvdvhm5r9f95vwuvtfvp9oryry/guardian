@@ -19,7 +19,7 @@ public class ShulkerInventoryScreen extends InventoryMenuScreen {
         super(new ShulkerBoxMenu(playerInventory, inventory, Minecraft.getInstance().player));
         this.playerInventory = playerInventory;
         this.inventory = inventory;
-        this.backgroundHeight += 2;
+        this.backgroundHeight++;
     }
 
     @Override

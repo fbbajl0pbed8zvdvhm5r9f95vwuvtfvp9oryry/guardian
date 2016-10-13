@@ -824,5 +824,10 @@ public class ArmorStandEntity extends LivingEntity {
     protected final void m_8872254(float f) {
         super.setSize(this.f_0970400 * f, this.f_0188339 * f);
     }
+
+    @Override
+    public boolean canAttack() {
+        return false;
+    }
 }
 

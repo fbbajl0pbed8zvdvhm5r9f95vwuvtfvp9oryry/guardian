@@ -17,7 +17,7 @@ public class TextUtils {
             if (TargetSelector.isValid(string)) {
                 List<Entity> list = TargetSelector.select(commandSource, string, Entity.class);
                 if (list.size() != 1) {
-                    throw new EntityNotFoundException();
+                    throw new EntityNotFoundException("commands.generic.selector.notFound", string);
                 }
 
                 Entity entity2 = list.get(0);

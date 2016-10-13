@@ -3,6 +3,7 @@ package net.minecraft.world.gen.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
@@ -68,7 +69,7 @@ public class FlatWorldGeneratorSettings {
                     stringBuilder.append(",");
                 }
 
-                stringBuilder.append(entry.getKey().toLowerCase());
+                stringBuilder.append(entry.getKey().toLowerCase(Locale.ROOT));
                 Map<String, String> map = entry.getValue();
                 if (!map.isEmpty()) {
                     stringBuilder.append("(");
@@ -197,7 +198,7 @@ public class FlatWorldGeneratorSettings {
 
                 flatWorldGeneratorSettings.setBiome(k);
                 if (i > 0 && strings.length > j) {
-                    String[] strings2 = strings[j++].toLowerCase().split(",");
+                    String[] strings2 = strings[j++].toLowerCase(Locale.ROOT).split(",");
 
                     for (String string2 : strings2) {
                         String[] strings4 = string2.split("\\(", 2);

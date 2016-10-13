@@ -43,21 +43,21 @@ public class BedItem extends Item {
         BlockPos blockPos2 = blockPos.offset(direction2);
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (playerEntity.canUseItemOn(blockPos, direction, itemStack) && playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            boolean bl2 = world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
+            BlockState blockState2 = world.getBlockState(blockPos2);
+            boolean bl2 = blockState2.getBlock().canBeReplaced(world, blockPos2);
             boolean bl3 = bl || world.isAir(blockPos);
             boolean bl4 = bl2 || world.isAir(blockPos2);
             if (bl3 && bl4 && world.getBlockState(blockPos.down()).isFullBlock() && world.getBlockState(blockPos2.down()).isFullBlock()) {
-                BlockState blockState2 = Blocks.BED
+                BlockState blockState3 = Blocks.BED
                     .defaultState()
                     .set(BedBlock.OCCUPIED, false)
                     .set(BedBlock.FACING, direction2)
                     .set(BedBlock.PART, BedBlock.Part.FOOT);
-                if (world.setBlockState(blockPos, blockState2, 11)) {
-                    BlockState blockState3 = blockState2.set(BedBlock.PART, BedBlock.Part.HEAD);
-                    world.setBlockState(blockPos2, blockState3, 11);
-                }
-
-                BlockSounds blockSounds = blockState2.getBlock().getSounds();
+                world.setBlockState(blockPos, blockState3, 10);
+                world.setBlockState(blockPos2, blockState3.set(BedBlock.PART, BedBlock.Part.HEAD), 10);
+                world.onBlockChanged(blockPos, block);
+                world.onBlockChanged(blockPos2, blockState2.getBlock());
+                BlockSounds blockSounds = blockState3.getBlock().getSounds();
                 world.playSound(
                     null, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
                 );

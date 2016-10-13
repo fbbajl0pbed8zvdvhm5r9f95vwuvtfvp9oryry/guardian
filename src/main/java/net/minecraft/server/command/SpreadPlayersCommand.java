@@ -61,14 +61,14 @@ public class SpreadPlayersCommand extends AbstractCommand {
             if (TargetSelector.isValid(string)) {
                 List<Entity> list2 = TargetSelector.select(commandSource, string, Entity.class);
                 if (list2.isEmpty()) {
-                    throw new EntityNotFoundException();
+                    throw new EntityNotFoundException("commands.generic.selector.notFound", string);
                 }
 
                 list.addAll(list2);
             } else {
                 PlayerEntity playerEntity = minecraftServer.getPlayerManager().get(string);
                 if (playerEntity == null) {
-                    throw new PlayerNotFoundException();
+                    throw new PlayerNotFoundException(string);
                 }
 
                 list.add(playerEntity);
@@ -77,7 +77,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
         commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list.size());
         if (list.isEmpty()) {
-            throw new EntityNotFoundException();
+            throw new EntityNotFoundException("commands.spreadplayers.noop");
         }
 
         commandSource.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (bl ? "teams" : "players"), list.size(), g, d, e, f));

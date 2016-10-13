@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -65,7 +66,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    protected void clickSlot(InventorySlot inventorySlot, int i, int j, ActionType actionType) {
+    protected void clickSlot(@Nullable InventorySlot inventorySlot, int i, int j, ActionType actionType) {
         this.scrolling = true;
         boolean bl = actionType == ActionType.QUICK_MOVE;
         actionType = i == -999 && actionType == ActionType.PICKUP ? ActionType.THROW : actionType;
@@ -79,9 +80,9 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 }
 
                 if (j == 1) {
-                    ItemStack itemStack9 = playerInventory2.getCursorItem().split(1);
-                    this.minecraft.player.dropItem(itemStack9, true);
-                    this.minecraft.interactionManager.dropItemFromCreativeMenu(itemStack9);
+                    ItemStack itemStack10 = playerInventory2.getCursorItem().split(1);
+                    this.minecraft.player.dropItem(itemStack10, true);
+                    this.minecraft.interactionManager.dropItemFromCreativeMenu(itemStack10);
                 }
             }
         } else if (inventorySlot == this.slot && bl) {
@@ -170,15 +171,20 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             } else {
                 playerInventory.setCursorItem(ItemStack.EMPTY);
             }
-        } else {
+        } else if (this.menu != null) {
+            ItemStack itemStack8 = inventorySlot == null ? ItemStack.EMPTY : this.menu.getSlot(inventorySlot.index).getItem();
             this.menu.onClickSlot(inventorySlot == null ? i : inventorySlot.index, j, actionType, this.minecraft.player);
             if (InventoryMenu.unpackClickDragStage(j) == 2) {
                 for (int l = 0; l < 9; l++) {
                     this.minecraft.interactionManager.addItemToCreativeMenu(this.menu.getSlot(45 + l).getItem(), 36 + l);
                 }
             } else if (inventorySlot != null) {
-                ItemStack itemStack8 = this.menu.getSlot(inventorySlot.index).getItem();
-                this.minecraft.interactionManager.addItemToCreativeMenu(itemStack8, inventorySlot.index - this.menu.slots.size() + 9 + 36);
+                ItemStack itemStack9 = this.menu.getSlot(inventorySlot.index).getItem();
+                this.minecraft.interactionManager.addItemToCreativeMenu(itemStack9, inventorySlot.index - this.menu.slots.size() + 9 + 36);
+                int m = 45 + j;
+                if (actionType == ActionType.SWAP) {
+                    this.minecraft.interactionManager.addItemToCreativeMenu(itemStack8, m - this.menu.slots.size() + 9 + 36);
+                }
             }
         }
     }
@@ -264,14 +270,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         Iterator<ItemStack> iterator3 = creativePlayerMenu.items.iterator();
-        String string = this.searchField.getText().toLowerCase();
+        String string = this.searchField.getText().toLowerCase(Locale.ROOT);
 
         while (iterator3.hasNext()) {
             ItemStack itemStack = iterator3.next();
             boolean bl = false;
 
             for (String string2 : itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
-                if (Formatting.strip(string2).toLowerCase().contains(string)) {
+                if (Formatting.strip(string2).toLowerCase(Locale.ROOT).contains(string)) {
                     bl = true;
                     break;
                 }

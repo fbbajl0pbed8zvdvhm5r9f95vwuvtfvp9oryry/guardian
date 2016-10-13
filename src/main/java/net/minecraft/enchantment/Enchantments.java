@@ -47,7 +47,7 @@ public class Enchantments {
 
     static {
         if (!Bootstrap.isInitialized()) {
-            throw new RuntimeException("Accessed MobEffects before Bootstrap!");
+            throw new RuntimeException("Accessed Enchantments before Bootstrap!");
         }
     }
 }

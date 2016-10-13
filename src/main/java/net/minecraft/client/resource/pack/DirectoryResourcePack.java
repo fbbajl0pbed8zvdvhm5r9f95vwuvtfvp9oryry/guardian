@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -68,7 +69,7 @@ public class DirectoryResourcePack extends CustomResourcePack {
         if (file.isDirectory()) {
             for (File file2 : file.listFiles(DirectoryFileFilter.DIRECTORY)) {
                 String string = relativize(file, file2);
-                if (string.equals(string.toLowerCase())) {
+                if (string.equals(string.toLowerCase(Locale.ROOT))) {
                     set.add(string.substring(0, string.length() - 1));
                 } else {
                     this.warnNonLowercaseNamespace(string);

@@ -17,7 +17,6 @@ public class SnowLayerItem extends BlockItem {
     public SnowLayerItem(Block block) {
         super(block);
         this.setMaxDamage(0);
-        this.setHasCustomData(true);
     }
 
     @Override

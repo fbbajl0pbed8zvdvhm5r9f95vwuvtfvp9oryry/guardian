@@ -27,6 +27,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
@@ -43,21 +44,52 @@ public class TargetSelector {
     private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([^ ]*)\\])?$");
     private static final Splitter ARG_SPLITTER = Splitter.on(',');
     private static final Splitter ARG_VALUE_SPLITTER = Splitter.on('=').limit(2);
-    private static final Set<String> POS_ARGS = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
+    private static final Set<String> ARGS = Sets.newHashSet();
+    private static final String MAX_DISTANCE = register("r");
+    private static final String MIN_DISTANCE = register("rm");
+    private static final String MAX_LEVEL = register("l");
+    private static final String MIN_LEVEL = register("lm");
+    private static final String X = register("x");
+    private static final String Y = register("y");
+    private static final String Z = register("z");
+    private static final String DX = register("dx");
+    private static final String DY = register("dy");
+    private static final String DZ = register("dz");
+    private static final String MAX_PITCH = register("rx");
+    private static final String MIN_PITCH = register("rxm");
+    private static final String MAX_YAW = register("ry");
+    private static final String MIN_YAW = register("rym");
+    private static final String COUNT = register("c");
+    private static final String GAME_MODE = register("m");
+    private static final String TEAM = register("team");
+    private static final String NAME = register("name");
+    private static final String TYPE = register("type");
+    private static final String NBT = register("tag");
+    private static final Predicate<String> IS_ARG = new Predicate<String>() {
+        public boolean apply(@Nullable String string) {
+            return string != null && (TargetSelector.ARGS.contains(string) || string.length() > "score_".length() && string.startsWith("score_"));
+        }
+    };
+    private static final Set<String> POS_ARGS = Sets.newHashSet(X, Y, Z, DX, DY, DZ, MIN_DISTANCE, MAX_DISTANCE);
+
+    private static String register(String string) {
+        ARGS.add(string);
+        return string;
+    }
 
     @Nullable
-    public static ServerPlayerEntity selectFirstPlayer(CommandSource commandSource, String string) {
+    public static ServerPlayerEntity selectFirstPlayer(CommandSource commandSource, String string) throws CommandException {
         return selectFirst(commandSource, string, ServerPlayerEntity.class);
     }
 
     @Nullable
-    public static <T extends Entity> T selectFirst(CommandSource commandSource, String string, Class<? extends T> class_) {
+    public static <T extends Entity> T selectFirst(CommandSource commandSource, String string, Class<? extends T> class_) throws CommandException {
         List<T> list = select(commandSource, string, class_);
         return list.size() == 1 ? list.get(0) : null;
     }
 
     @Nullable
-    public static Text getSelectionAsText(CommandSource commandSource, String string) {
+    public static Text getSelectionAsText(CommandSource commandSource, String string) throws CommandException {
         List<Entity> list = select(commandSource, string, Entity.class);
         if (list.isEmpty()) {
             return null;
@@ -72,7 +104,7 @@ public class TargetSelector {
         return AbstractCommand.listText(list2);
     }
 
-    public static <T extends Entity> List<T> select(CommandSource commandSource, String string, Class<? extends T> class_) {
+    public static <T extends Entity> List<T> select(CommandSource commandSource, String string, Class<? extends T> class_) throws CommandException {
         Matcher matcher = TARGET_SELECTOR_PATTERN.matcher(string);
         if (matcher.matches() && commandSource.canUseCommand(1, "@")) {
             Map<String, String> map = parseArgs(matcher.group(2));
@@ -120,7 +152,7 @@ public class TargetSelector {
     }
 
     private static <T extends Entity> boolean hasTypeArg(CommandSource commandSource, Map<String, String> map) {
-        String string = getArg(map, "type");
+        String string = getArg(map, TYPE);
         if (string == null) {
             return true;
         }
@@ -137,7 +169,7 @@ public class TargetSelector {
     }
 
     private static List<Predicate<Entity>> getTypePredicates(Map<String, String> map, String string) {
-        String string2 = getArg(map, "type");
+        String string2 = getArg(map, TYPE);
         if (string2 == null || !string.equals("e") && !string.equals("r")) {
             return !string.equals("e") ? Collections.singletonList(new Predicate<Entity>() {
                 public boolean apply(@Nullable Entity entity) {
@@ -157,8 +189,8 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getXpPredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        final int i = parseInt(map, "lm", -1);
-        final int j = parseInt(map, "l", -1);
+        final int i = parseInt(map, MIN_LEVEL, -1);
+        final int j = parseInt(map, MAX_LEVEL, -1);
         if (i > -1 || j > -1) {
             list.add(new Predicate<Entity>() {
                 public boolean apply(@Nullable Entity entity) {
@@ -177,7 +209,7 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getGameModePredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        String string = getArg(map, "m");
+        String string = getArg(map, GAME_MODE);
         if (string == null) {
             return list;
         }
@@ -212,7 +244,7 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getTeamPredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        String string = getArg(map, "team");
+        String string = getArg(map, TEAM);
         final boolean bl = string != null && string.startsWith("!");
         if (bl) {
             string = string.substring(1);
@@ -283,7 +315,7 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getNamePredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        String string = getArg(map, "name");
+        String string = getArg(map, NAME);
         final boolean bl = string != null && string.startsWith("!");
         if (bl) {
             string = string.substring(1);
@@ -303,7 +335,7 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getNbtPredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        String string = getArg(map, "tag");
+        String string = getArg(map, NBT);
         final boolean bl = string != null && string.startsWith("!");
         if (bl) {
             string = string.substring(1);
@@ -326,8 +358,8 @@ public class TargetSelector {
     }
 
     private static List<Predicate<Entity>> getDistancePredicates(Map<String, String> map, final Vec3d vec3d) {
-        double d = parseInt(map, "rm", -1);
-        double e = parseInt(map, "r", -1);
+        double d = parseInt(map, MIN_DISTANCE, -1);
+        double e = parseInt(map, MAX_DISTANCE, -1);
         final boolean bl = d < -0.5;
         final boolean bl2 = e < -0.5;
         if (bl && bl2) {
@@ -352,9 +384,9 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getRotationPredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
-        if (map.containsKey("rym") || map.containsKey("ry")) {
-            final int i = MathHelper.wrapDegrees(parseInt(map, "rym", 0));
-            final int j = MathHelper.wrapDegrees(parseInt(map, "ry", 359));
+        if (map.containsKey(MIN_YAW) || map.containsKey(MAX_YAW)) {
+            final int i = MathHelper.wrapDegrees(parseInt(map, MIN_YAW, 0));
+            final int j = MathHelper.wrapDegrees(parseInt(map, MAX_YAW, 359));
             list.add(new Predicate<Entity>() {
                 public boolean apply(@Nullable Entity entity) {
                     if (entity == null) {
@@ -367,9 +399,9 @@ public class TargetSelector {
             });
         }
 
-        if (map.containsKey("rxm") || map.containsKey("rx")) {
-            final int k = MathHelper.wrapDegrees(parseInt(map, "rxm", 0));
-            final int l = MathHelper.wrapDegrees(parseInt(map, "rx", 359));
+        if (map.containsKey(MIN_PITCH) || map.containsKey(MAX_PITCH)) {
+            final int k = MathHelper.wrapDegrees(parseInt(map, MIN_PITCH, 0));
+            final int l = MathHelper.wrapDegrees(parseInt(map, MAX_PITCH, 359));
             list.add(new Predicate<Entity>() {
                 public boolean apply(@Nullable Entity entity) {
                     if (entity == null) {
@@ -389,20 +421,20 @@ public class TargetSelector {
         Map<String, String> map, Class<? extends T> class_, List<Predicate<Entity>> list, String string, World world, BlockPos blockPos
     ) {
         List<T> list2 = Lists.newArrayList();
-        String string2 = getArg(map, "type");
+        String string2 = getArg(map, TYPE);
         string2 = string2 != null && string2.startsWith("!") ? string2.substring(1) : string2;
         boolean bl = !string.equals("e");
         boolean bl2 = string.equals("r") && string2 != null;
-        int i = parseInt(map, "dx", 0);
-        int j = parseInt(map, "dy", 0);
-        int k = parseInt(map, "dz", 0);
-        int l = parseInt(map, "r", -1);
+        int i = parseInt(map, DX, 0);
+        int j = parseInt(map, DY, 0);
+        int k = parseInt(map, DZ, 0);
+        int l = parseInt(map, MAX_DISTANCE, -1);
         Predicate<Entity> predicate = Predicates.and(list);
         Predicate<Entity> predicate2 = Predicates.and(EntityFilter.ALIVE, predicate);
         int m = world.players.size();
         int n = world.entities.size();
         boolean bl3 = m < n / 16;
-        if (map.containsKey("dx") || map.containsKey("dy") || map.containsKey("dz")) {
+        if (map.containsKey(DX) || map.containsKey(DY) || map.containsKey(DZ)) {
             final Box box = getBox(blockPos, i, j, k);
             if (bl && bl3 && !bl2) {
                 Predicate<Entity> predicate3 = new Predicate<Entity>() {
@@ -437,7 +469,7 @@ public class TargetSelector {
     private static <T extends Entity> List<T> filterSelection(
         List<T> list, Map<String, String> map, CommandSource commandSource, Class<? extends T> class_, String string, final Vec3d vec3d
     ) {
-        int i = parseInt(map, "c", !string.equals("a") && !string.equals("e") ? 1 : 0);
+        int i = parseInt(map, COUNT, !string.equals("a") && !string.equals("e") ? 1 : 0);
         if (string.equals("p") || string.equals("a") || string.equals("e")) {
             Collections.sort(
                 list,
@@ -483,11 +515,11 @@ public class TargetSelector {
     }
 
     private static BlockPos parsePos(Map<String, String> map, BlockPos blockPos) {
-        return new BlockPos(parseInt(map, "x", blockPos.getX()), parseInt(map, "y", blockPos.getY()), parseInt(map, "z", blockPos.getZ()));
+        return new BlockPos(parseInt(map, X, blockPos.getX()), parseInt(map, Y, blockPos.getY()), parseInt(map, Z, blockPos.getZ()));
     }
 
     private static Vec3d parsePos(Map<String, String> map, Vec3d vec3d) {
-        return new Vec3d(parseDouble(map, "x", vec3d.x, true), parseDouble(map, "y", vec3d.y, false), parseDouble(map, "z", vec3d.z, true));
+        return new Vec3d(parseDouble(map, X, vec3d.x, true), parseDouble(map, Y, vec3d.y, false), parseDouble(map, Z, vec3d.z, true));
     }
 
     private static double parseDouble(Map<String, String> map, String string, double d, boolean bl) {
@@ -525,7 +557,7 @@ public class TargetSelector {
         return map2;
     }
 
-    public static boolean matchesMultiple(String string) {
+    public static boolean matchesMultiple(String string) throws CommandException {
         Matcher matcher = TARGET_SELECTOR_PATTERN.matcher(string);
         if (!matcher.matches()) {
             return false;
@@ -534,14 +566,14 @@ public class TargetSelector {
         Map<String, String> map = parseArgs(matcher.group(2));
         String string2 = matcher.group(1);
         int i = !"a".equals(string2) && !"e".equals(string2) ? 1 : 0;
-        return parseInt(map, "c", i) != 1;
+        return parseInt(map, COUNT, i) != 1;
     }
 
     public static boolean isValid(String string) {
         return TARGET_SELECTOR_PATTERN.matcher(string).matches();
     }
 
-    private static Map<String, String> parseArgs(@Nullable String string) {
+    private static Map<String, String> parseArgs(@Nullable String string) throws CommandException {
         Map<String, String> map = Maps.newHashMap();
         if (string == null) {
             return map;
@@ -549,7 +581,12 @@ public class TargetSelector {
 
         for (String string2 : ARG_SPLITTER.split(string)) {
             Iterator<String> iterator2 = ARG_VALUE_SPLITTER.split(string2).iterator();
-            map.put(iterator2.next(), iterator2.hasNext() ? iterator2.next() : "");
+            String string3 = iterator2.next();
+            if (!IS_ARG.apply(string3)) {
+                throw new CommandException("commands.generic.selector_argument", string3);
+            }
+
+            map.put(string3, iterator2.hasNext() ? iterator2.next() : "");
         }
 
         return map;

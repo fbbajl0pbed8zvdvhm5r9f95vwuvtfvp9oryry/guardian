@@ -408,7 +408,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         } else {
             this.dirtyChunks.clear();
             this.compiledChunks.clear();
-            this.chunkStorage = null;
+            if (this.chunkStorage != null) {
+                this.chunkStorage.releaseBuffers();
+                this.chunkStorage = null;
+            }
+
             if (this.chunkRenderDispatcher != null) {
                 this.chunkRenderDispatcher.dispose();
             }

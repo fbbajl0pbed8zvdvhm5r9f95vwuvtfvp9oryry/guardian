@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -37,6 +38,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class VindicatorEntity extends MonsterEntity {
     protected static final DataAttribute<Byte> f_2518607 = SyncedData.registerSerializer(VindicatorEntity.class, DataSerializers.BYTE);
     private boolean isJohnny;
+    private static final Predicate<Entity> JOHNNY_SELECTOR = new Predicate<Entity>() {
+        public boolean apply(@Nullable Entity entity) {
+            return entity instanceof LivingEntity && ((LivingEntity)entity).canAttack();
+        }
+    };
 
     public VindicatorEntity(World world) {
         super(world);
@@ -105,6 +111,9 @@ public class VindicatorEntity extends MonsterEntity {
 
     public void setAggressive(boolean bl) {
         this.m_0928870(1, bl);
+        if (this.getEquipment(EquipmentSlot.MAIN_HAND) == ItemStack.EMPTY) {
+            this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -184,7 +193,7 @@ public class VindicatorEntity extends MonsterEntity {
 
     static class TargetGoal extends ActiveTargetGoal<LivingEntity> {
         public TargetGoal(VindicatorEntity vindicatorEntity) {
-            super(vindicatorEntity, LivingEntity.class, 0, true, true, null);
+            super(vindicatorEntity, LivingEntity.class, 0, true, true, VindicatorEntity.JOHNNY_SELECTOR);
         }
 
         @Override

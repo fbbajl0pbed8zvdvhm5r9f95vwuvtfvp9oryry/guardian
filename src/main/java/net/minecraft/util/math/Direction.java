@@ -4,11 +4,13 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Maps;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.StringSerializable;
 
 public enum Direction implements StringSerializable {
@@ -174,7 +176,7 @@ public enum Direction implements StringSerializable {
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Direction byKey(String string) {
-        return string == null ? null : BY_KEY.get(string.toLowerCase());
+        return string == null ? null : BY_KEY.get(string.toLowerCase(Locale.ROOT));
     }
 
     public static Direction byIdHorizontal(int i) {
@@ -229,6 +231,26 @@ public enum Direction implements StringSerializable {
         throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
     }
 
+    public static Direction nearest(BlockPos blockPos, LivingEntity livingEntity) {
+        if (Math.abs(livingEntity.x - (blockPos.getX() + 0.5F)) < 2.0 && Math.abs(livingEntity.z - (blockPos.getZ() + 0.5F)) < 2.0) {
+            double d = livingEntity.y + livingEntity.getEyeHeight();
+            if (d - blockPos.getY() > 2.0) {
+                return UP;
+            }
+
+            if (blockPos.getY() - d > 0.0) {
+                return DOWN;
+            }
+        }
+
+        return livingEntity.getHorizontalFacing().getOpposite();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3i getNormal() {
+        return this.normal;
+    }
+
     static {
         for (Direction direction : values()) {
             ALL[direction.id] = direction;
@@ -236,13 +258,8 @@ public enum Direction implements StringSerializable {
                 BY_ID_HORIZONTAL[direction.idHorizontal] = direction;
             }
 
-            BY_KEY.put(direction.getKey().toLowerCase(), direction);
+            BY_KEY.put(direction.getKey().toLowerCase(Locale.ROOT), direction);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3i getNormal() {
-        return this.normal;
     }
 
     public enum Axis implements Predicate<Direction>, StringSerializable {
@@ -262,7 +279,7 @@ public enum Direction implements StringSerializable {
         @Nullable
         @Environment(EnvType.CLIENT)
         public static Direction.Axis byName(String string) {
-            return string == null ? null : BY_NAME.get(string.toLowerCase());
+            return string == null ? null : BY_NAME.get(string.toLowerCase(Locale.ROOT));
         }
 
         public String getName() {
@@ -297,7 +314,7 @@ public enum Direction implements StringSerializable {
 
         static {
             for (Direction.Axis axis : values()) {
-                BY_NAME.put(axis.getName().toLowerCase(), axis);
+                BY_NAME.put(axis.getName().toLowerCase(Locale.ROOT), axis);
             }
         }
     }

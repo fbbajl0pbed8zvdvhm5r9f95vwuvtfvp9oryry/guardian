@@ -275,6 +275,7 @@ public abstract class InventoryMenu {
                 if (itemStack8.isEmpty()) {
                     if (inventorySlot5.canPickUp(playerEntity)) {
                         playerInventory.setItem(j, itemStack9);
+                        inventorySlot5.onSwapCraft(itemStack9.getSize());
                         inventorySlot5.setItem(ItemStack.EMPTY);
                         inventorySlot5.onItemRemoved(playerEntity, itemStack9);
                     }

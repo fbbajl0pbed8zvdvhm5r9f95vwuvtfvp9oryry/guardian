@@ -22,6 +22,10 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     public LlamaEntity llama;
     private NbtCompound owner;
 
+    public LlamaSpitEntity(World world) {
+        super(world);
+    }
+
     public LlamaSpitEntity(World world, LlamaEntity llamaEntity) {
         super(world);
         this.llama = llamaEntity;

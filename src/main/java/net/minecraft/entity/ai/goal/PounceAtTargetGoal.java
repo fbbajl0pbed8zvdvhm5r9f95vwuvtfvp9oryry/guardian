@@ -40,8 +40,11 @@ public class PounceAtTargetGoal extends Goal {
         double d = this.targetEntity.x - this.mob.x;
         double e = this.targetEntity.z - this.mob.z;
         float f = MathHelper.sqrt(d * d + e * e);
-        this.mob.velocityX = this.mob.velocityX + (d / f * 0.5 * 0.8F + this.mob.velocityX * 0.2F);
-        this.mob.velocityZ = this.mob.velocityZ + (e / f * 0.5 * 0.8F + this.mob.velocityZ * 0.2F);
+        if (f >= 1.0E-4) {
+            this.mob.velocityX = this.mob.velocityX + (d / f * 0.5 * 0.8F + this.mob.velocityX * 0.2F);
+            this.mob.velocityZ = this.mob.velocityZ + (e / f * 0.5 * 0.8F + this.mob.velocityZ * 0.2F);
+        }
+
         this.mob.velocityY = this.speed;
     }
 }

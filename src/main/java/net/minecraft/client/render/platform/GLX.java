@@ -6,6 +6,7 @@ import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -233,7 +234,7 @@ public class GLX {
         }
 
         usePostProcess = useFramebufferObjects && hasShaders;
-        String string = GL11.glGetString(7936).toLowerCase();
+        String string = GL11.glGetString(7936).toLowerCase(Locale.ROOT);
         isNvidia = string.contains("nvidia");
         useVboArb = !contextCapabilities.OpenGL15 && contextCapabilities.GL_ARB_vertex_buffer_object;
         useVbos = contextCapabilities.OpenGL15 || useVboArb;

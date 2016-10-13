@@ -78,11 +78,11 @@ public class HelpCommand extends AbstractCommand {
                     throw new IncorrectUsageException(command.getUsage(commandSource));
                 }
 
-                if (MathHelper.parseInt(strings[0], -1) != -1) {
-                    throw invalidNumberException;
+                if (MathHelper.parseInt(strings[0], -1) == -1 && MathHelper.parseInt(strings[0], -2) == -2) {
+                    throw new CommandNotFoundException();
                 }
 
-                throw new CommandNotFoundException();
+                throw invalidNumberException;
             }
 
             int l = Math.min((k + 1) * 7, list.size());

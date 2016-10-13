@@ -307,6 +307,7 @@ public class Stats {
                 .register();
     }
 
+    @Nullable
     public static Stat byKey(String string) {
         return BY_KEY.get(string);
     }

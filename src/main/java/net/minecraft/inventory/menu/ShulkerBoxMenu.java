@@ -24,12 +24,12 @@ public class ShulkerBoxMenu extends InventoryMenu {
 
         for (int m = 0; m < 3; m++) {
             for (int n = 0; n < 9; n++) {
-                this.addSlot(new InventorySlot(playerInventory, n + m * 9 + 9, 8 + n * 18, 85 + m * 18));
+                this.addSlot(new InventorySlot(playerInventory, n + m * 9 + 9, 8 + n * 18, 84 + m * 18));
             }
         }
 
         for (int o = 0; o < 9; o++) {
-            this.addSlot(new InventorySlot(playerInventory, o, 8 + o * 18, 143));
+            this.addSlot(new InventorySlot(playerInventory, o, 8 + o * 18, 142));
         }
     }
 

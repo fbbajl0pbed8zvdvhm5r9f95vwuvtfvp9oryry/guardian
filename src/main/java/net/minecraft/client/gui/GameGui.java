@@ -386,6 +386,10 @@ public class GameGui extends GuiElement {
                 if (statusEffect.hasIcon() && statusEffectInstance.hasParticles()) {
                     int k = window.getWidth();
                     int l = 1;
+                    if (this.minecraft.isDemo()) {
+                        l += 15;
+                    }
+
                     int m = statusEffect.getIconIndex();
                     if (statusEffect.isUsable()) {
                         i++;

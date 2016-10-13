@@ -152,12 +152,12 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(blockPos, livingEntity)).set(TRIGGERED, false);
+        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity)).set(TRIGGERED, false);
     }
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos, blockState.set(FACING, PistonBaseBlock.getFacingForPlacement(blockPos, livingEntity)), 2);
+        world.setBlockState(blockPos, blockState.set(FACING, Direction.nearest(blockPos, livingEntity)), 2);
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {

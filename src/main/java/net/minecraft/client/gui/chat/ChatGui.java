@@ -107,10 +107,12 @@ public class ChatGui extends GuiElement {
         }
     }
 
-    public void clear() {
+    public void clear(boolean bl) {
         this.trimmedMessages.clear();
         this.messages.clear();
-        this.recentMessages.clear();
+        if (bl) {
+            this.recentMessages.clear();
+        }
     }
 
     public void addMessage(Text text) {

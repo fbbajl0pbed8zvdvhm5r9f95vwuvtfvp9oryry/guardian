@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -25,6 +26,11 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     private Direction facing;
     private boolean extending;
     private boolean source;
+    private static final ThreadLocal<Boolean> NOCLIP_DIR = new ThreadLocal<Boolean>() {
+        protected Boolean initialValue() {
+            return Boolean.FALSE;
+        }
+    };
     private float progress;
     private float lastProgress;
 
@@ -40,6 +46,11 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
     public BlockState getMovedState() {
         return this.movedState;
+    }
+
+    @Override
+    public NbtCompound toNbt() {
+        return this.writeNbt(new NbtCompound());
     }
 
     @Override
@@ -107,70 +118,121 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     private void moveEntities(float f) {
-        Box box = this.getShape(this.world, this.pos, f).union(this.getShape(this.world, this.pos, this.progress)).move(this.pos);
-        List<Entity> list = this.world.getEntities(null, box);
+        Direction direction = this.extending ? this.facing : this.facing.getOpposite();
+        double d = f - this.progress;
+        List<Box> list = Lists.newArrayList();
+        this.getStateForShape().addCollisions(this.world, BlockPos.ORIGIN, new Box(BlockPos.ORIGIN), list, null);
         if (!list.isEmpty()) {
-            Direction direction = this.extending ? this.facing : this.facing.getOpposite();
+            Box box = this.moveBox(new Box(BlockPos.ORIGIN));
+            List<Entity> list2 = this.world.getEntities(null, this.getMovementArea(box, direction, d).union(box));
+            if (!list2.isEmpty()) {
+                boolean bl = this.movedState.getBlock() == Blocks.SLIME;
 
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
-                if (entity.getPistonMoveBehavior() != PistonMoveBehavior.IGNORE) {
-                    if (this.movedState.getBlock() == Blocks.SLIME) {
-                        switch (direction.getAxis()) {
-                            case X:
-                                entity.velocityX = direction.getOffsetX();
-                                break;
-                            case Y:
-                                entity.velocityY = direction.getOffsetY();
-                                break;
-                            case Z:
-                                entity.velocityZ = direction.getOffsetZ();
+                for (int i = 0; i < list2.size(); i++) {
+                    Entity entity = list2.get(i);
+                    if (entity.getPistonMoveBehavior() != PistonMoveBehavior.IGNORE) {
+                        if (bl) {
+                            switch (direction.getAxis()) {
+                                case X:
+                                    entity.velocityX = direction.getOffsetX();
+                                    break;
+                                case Y:
+                                    entity.velocityY = direction.getOffsetY();
+                                    break;
+                                case Z:
+                                    entity.velocityZ = direction.getOffsetZ();
+                            }
                         }
-                    }
 
-                    double d = 0.0;
-                    double e = 0.0;
-                    double g = 0.0;
-                    Box box2 = entity.getShape();
-                    switch (direction.getAxis()) {
-                        case X:
-                            d = getEntityMovementX(box, direction, box2) + 0.05;
-                            break;
-                        case Y:
-                            e = getEntityMovementY(box, direction, box2) + 0.05;
-                            break;
-                        case Z:
-                            g = getEntityMovementZ(box, direction, box2) + 0.05;
-                    }
+                        double e = 0.0;
 
-                    entity.move(d * direction.getOffsetX(), e * direction.getOffsetY(), g * direction.getOffsetZ());
-                    if (this.source && !this.extending) {
-                        this.moveEntity(entity, direction);
+                        for (int j = 0; j < list.size(); j++) {
+                            Box box2 = this.getMovementArea(this.moveBox(list.get(j)), direction, d);
+                            Box box3 = entity.getShape();
+                            if (box2.intersects(box3)) {
+                                e = Math.max(e, this.getEntityMovement(direction, d, box2, box3));
+                                if (e >= d) {
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (!(e <= 0.0)) {
+                            e = Math.min(e, d) + 0.01;
+                            NOCLIP_DIR.set(true);
+                            entity.move(e * direction.getOffsetX(), e * direction.getOffsetY(), e * direction.getOffsetZ());
+                            NOCLIP_DIR.set(false);
+                            if (!this.extending && this.source) {
+                                this.moveEntity(entity, direction);
+                            }
+                        }
                     }
                 }
             }
         }
     }
 
+    private double getEntityMovement(Direction direction, double d, Box box, Box box2) {
+        switch (direction.getAxis()) {
+            case X:
+                return getEntityMovementX(box, direction, box2);
+            case Y:
+                return getEntityMovementY(box, direction, box2);
+            case Z:
+                return getEntityMovementZ(box, direction, box2);
+            default:
+                return d;
+        }
+    }
+
+    private Box moveBox(Box box) {
+        double d = this.getAmountExtended(this.progress);
+        return box.moved(
+            this.pos.getX() + d * this.facing.getOffsetX(), this.pos.getY() + d * this.facing.getOffsetY(), this.pos.getZ() + d * this.facing.getOffsetZ()
+        );
+    }
+
+    private Box getMovementArea(Box box, Direction direction, double d) {
+        double e = d * direction.getAxisDirection().getOffset();
+        double f = Math.min(e, 0.0);
+        double g = Math.max(e, 0.0);
+        switch (direction) {
+            case WEST:
+                return new Box(box.minX + f, box.minY, box.minZ, box.minX + g, box.maxY, box.maxZ);
+            case EAST:
+                return new Box(box.maxX + f, box.minY, box.minZ, box.maxX + g, box.maxY, box.maxZ);
+            case DOWN:
+                return new Box(box.minX, box.minY + f, box.minZ, box.maxX, box.minY + g, box.maxZ);
+            case UP:
+            default:
+                return new Box(box.minX, box.maxY + f, box.minZ, box.maxX, box.maxY + g, box.maxZ);
+            case NORTH:
+                return new Box(box.minX, box.minY, box.minZ + f, box.maxX, box.maxY, box.minZ + g);
+            case SOUTH:
+                return new Box(box.minX, box.minY, box.maxZ + f, box.maxX, box.maxY, box.maxZ + g);
+        }
+    }
+
     private void moveEntity(Entity entity, Direction direction) {
         Box box = entity.getShape();
-        Box box2 = Block.FULL_BLOCK_SHAPE.move(this.getPos());
+        Box box2 = Block.FULL_BLOCK_SHAPE.move(this.pos);
         if (box.intersects(box2)) {
-            double d = 0.0;
-            double e = 0.0;
-            double f = 0.0;
+            double d = entity.x;
+            double e = entity.y;
+            double f = entity.z;
+            Direction direction2 = direction.getOpposite();
             switch (direction.getAxis()) {
                 case X:
-                    d = getEntityMovementX(box, direction, box2) + 0.05;
+                    d += direction2.getOffsetX() * (getEntityMovementX(box, direction, box2) + 0.01);
                     break;
                 case Y:
-                    e = getEntityMovementY(box, direction, box2) + 0.05;
+                    e += direction2.getOffsetY() * (getEntityMovementY(box, direction, box2) + 0.01);
                     break;
                 case Z:
-                    f = getEntityMovementZ(box, direction, box2) + 0.05;
+                    f += direction2.getOffsetZ() * (getEntityMovementZ(box, direction, box2) + 0.01);
             }
 
-            entity.setPosition(entity.x - d * direction.getOffsetX(), entity.y - e * direction.getOffsetY(), entity.z - f * direction.getOffsetZ());
+            entity.setPosition(d, e, f);
         }
     }
 
@@ -244,28 +306,31 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-        int i = list.size();
-        boolean bl = this.isSource();
-        BlockState blockState;
-        if (bl) {
-            blockState = Blocks.PISTON_HEAD.defaultState().set(PistonHeadBlock.FACING, this.facing);
-        } else {
-            blockState = this.movedState;
+        if (!this.isExtending() && this.isSource()) {
+            this.movedState.set(PistonBaseBlock.EXTENDED, true).addCollisions(world, blockPos, box, list, entity);
         }
 
-        float f = this.getAmountExtended(this.progress);
-        double d = this.facing.getOffsetX() * f;
-        double e = this.facing.getOffsetY() * f;
-        double g = this.facing.getOffsetZ() * f;
-        blockState.addCollisions(world, blockPos, box.moved(-d, -e, -g), list, entity);
-        if (i > 0) {
+        if (!(this.progress < 1.0) || !NOCLIP_DIR.get()) {
+            int i = list.size();
+            BlockState blockState;
+            if (this.isSource()) {
+                blockState = Blocks.PISTON_HEAD
+                    .defaultState()
+                    .set(PistonHeadBlock.FACING, this.facing)
+                    .set(PistonHeadBlock.SHORT, this.extending != 1.0F - this.progress < 0.25F);
+            } else {
+                blockState = this.movedState;
+            }
+
+            float f = this.getAmountExtended(this.progress);
+            double d = this.facing.getOffsetX() * f;
+            double e = this.facing.getOffsetY() * f;
+            double g = this.facing.getOffsetZ() * f;
+            blockState.addCollisions(world, blockPos, box.moved(-d, -e, -g), list, entity);
+
             for (int j = i; j < list.size(); j++) {
                 list.set(j, list.get(j).moved(d, e, g));
             }
-        }
-
-        if (!this.isExtending() && bl) {
-            this.movedState.set(PistonBaseBlock.EXTENDED, true).addCollisions(world, blockPos, box, list, entity);
         }
     }
 }

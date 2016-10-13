@@ -3,6 +3,8 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -37,10 +39,18 @@ public class VindicatorModel extends IllagerModel {
         this.leftArm.rotationZ = 0.0F;
         this.rightArm.rotationY = (float) (Math.PI / 20);
         this.leftArm.rotationY = (float) (-Math.PI / 20);
-        this.rightArm.rotationX = -1.8849558F + MathHelper.cos(h * 0.09F) * 0.15F;
-        this.leftArm.rotationX = -0.0F + MathHelper.cos(h * 0.19F) * 0.5F;
-        this.rightArm.rotationX += l * 2.2F - m * 0.4F;
-        this.leftArm.rotationX += l * 1.2F - m * 0.4F;
+        if (((LivingEntity)entity).getMainArm() == Arm.RIGHT) {
+            this.rightArm.rotationX = -1.8849558F + MathHelper.cos(h * 0.09F) * 0.15F;
+            this.leftArm.rotationX = -0.0F + MathHelper.cos(h * 0.19F) * 0.5F;
+            this.rightArm.rotationX += l * 2.2F - m * 0.4F;
+            this.leftArm.rotationX += l * 1.2F - m * 0.4F;
+        } else {
+            this.rightArm.rotationX = -0.0F + MathHelper.cos(h * 0.19F) * 0.5F;
+            this.leftArm.rotationX = -1.8849558F + MathHelper.cos(h * 0.09F) * 0.15F;
+            this.rightArm.rotationX += l * 1.2F - m * 0.4F;
+            this.leftArm.rotationX += l * 2.2F - m * 0.4F;
+        }
+
         this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
         this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
         this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;

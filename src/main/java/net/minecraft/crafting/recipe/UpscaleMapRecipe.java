@@ -5,6 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
 
 public class UpscaleMapRecipe extends ShapedRecipe {
@@ -44,10 +45,26 @@ public class UpscaleMapRecipe extends ShapedRecipe {
 
         if (itemStack.isEmpty()) {
             return false;
+        } else {
+            SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
+            if (savedMapData == null) {
+                return false;
+            } else {
+                return this.isExplorationMap(savedMapData) ? false : savedMapData.scale < 4;
+            }
+        }
+    }
+
+    private boolean isExplorationMap(SavedMapData savedMapData) {
+        if (savedMapData.decorations != null) {
+            for (MapDecoration mapDecoration : savedMapData.decorations.values()) {
+                if (mapDecoration.getDecorationType() == MapDecoration.Type.MANSION || mapDecoration.getDecorationType() == MapDecoration.Type.MONUMENT) {
+                    return true;
+                }
+            }
         }
 
-        SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
-        return savedMapData == null ? false : savedMapData.scale < 4;
+        return false;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive;
 
+import java.util.Locale;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -1172,7 +1173,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 ItemStack itemStack = FilledMapItem.of(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
                 FilledMapItem.updateExplorationMap(world, itemStack);
                 SavedMapData.addDecoration(itemStack, blockPos, "+", this.structureType);
-                itemStack.setLocalizedName("filled_map." + this.structureName.toLowerCase());
+                itemStack.setLocalizedName("filled_map." + this.structureName.toLowerCase(Locale.ROOT));
                 tradeOffers.add(new TradeOffer(new ItemStack(Items.EMERALD, i), new ItemStack(Items.COMPASS), itemStack));
             }
         }

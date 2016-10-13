@@ -61,7 +61,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     public LlamaEntity(World world) {
         super(world);
-        this.setSize(1.3964844F, 1.87F);
+        this.setSize(0.9F, 1.87F);
     }
 
     private void setStrength(int i) {
@@ -280,6 +280,11 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound(SoundEvents.ENTITY_LLAMA_STEP, 0.15F, 1.0F);
+    }
+
+    @Override
+    protected void getChestSound() {
+        this.playSound(SoundEvents.ENTITY_LLAMA_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
     }
 
     @Override

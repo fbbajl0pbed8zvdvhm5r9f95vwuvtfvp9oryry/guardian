@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
@@ -97,7 +98,7 @@ public class ResourcePacks {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "16w40a");
+        map.put("X-Minecraft-Version", "16w41a");
         return map;
     }
 
@@ -256,7 +257,7 @@ public class ResourcePacks {
                 return true;
             }
 
-            if (string2.toLowerCase().equals(string.toLowerCase())) {
+            if (string2.toLowerCase(Locale.ROOT).equals(string.toLowerCase(Locale.ROOT))) {
                 LOGGER.info("Found file {} matching requested hash {}", file, string);
                 return true;
             }

@@ -825,8 +825,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 this.player.setSprinting(false);
                 break;
             case STOP_SLEEPING:
-                this.player.wakeUp(false, true, true);
-                this.requestedTeleportPosition = new Vec3d(this.player.x, this.player.y, this.player.z);
+                if (this.player.isSleeping()) {
+                    this.player.wakeUp(false, true, true);
+                    this.requestedTeleportPosition = new Vec3d(this.player.x, this.player.y, this.player.z);
+                }
                 break;
             case START_RIDING_JUMP:
                 if (this.player.getMount() instanceof JumpingMount) {
