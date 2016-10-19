@@ -20,9 +20,9 @@ public class MineralRecipes {
     };
 
     public void register(CraftingManager craftingManager) {
-        for (Object[] objects2 : this.recipes) {
-            Block block = (Block)objects2[0];
-            ItemStack itemStack = (ItemStack)objects2[1];
+        for (Object[] objects : this.recipes) {
+            Block block = (Block)objects[0];
+            ItemStack itemStack = (ItemStack)objects[1];
             craftingManager.registerShaped(new ItemStack(block), "###", "###", "###", '#', itemStack);
             craftingManager.registerShaped(itemStack, "#", '#', block);
         }

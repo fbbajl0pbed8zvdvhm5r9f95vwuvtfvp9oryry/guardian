@@ -1552,6 +1552,12 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
+        for (Entity entity2 = entity; entity2.mount != null; entity2 = entity2.mount) {
+            if (entity2.mount == this) {
+                return false;
+            }
+        }
+
         if (bl || this.canRide(entity) && entity.canAddPassenger(this)) {
             if (this.isRiding()) {
                 this.stopRiding();

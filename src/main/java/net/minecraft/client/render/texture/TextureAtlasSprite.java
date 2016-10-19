@@ -254,12 +254,12 @@ public class TextureAtlasSprite {
                         public String call() throws Exception {
                             StringBuilder stringBuilder = new StringBuilder();
 
-                            for (int[] js : is) {
+                            for (int[] isx : is) {
                                 if (stringBuilder.length() > 0) {
                                     stringBuilder.append(", ");
                                 }
 
-                                stringBuilder.append(js == null ? "null" : js.length);
+                                stringBuilder.append(isx == null ? "null" : isx.length);
                             }
 
                             return stringBuilder.toString();

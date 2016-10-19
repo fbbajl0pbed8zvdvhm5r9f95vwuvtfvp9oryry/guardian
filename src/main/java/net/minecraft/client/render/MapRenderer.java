@@ -2,6 +2,7 @@ package net.minecraft.client.render;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -43,12 +44,22 @@ public class MapRenderer {
         return texture;
     }
 
+    @Nullable
+    public MapRenderer.Texture getTexture(String string) {
+        return this.mapTextures.get(string);
+    }
+
     public void clearStateTextures() {
         for (MapRenderer.Texture texture : this.mapTextures.values()) {
             this.textureManager.close(texture.currentTexture);
         }
 
         this.mapTextures.clear();
+    }
+
+    @Nullable
+    public SavedMapData getTextureMapData(@Nullable MapRenderer.Texture texture) {
+        return texture != null ? texture.mapData : null;
     }
 
     @Environment(EnvType.CLIENT)

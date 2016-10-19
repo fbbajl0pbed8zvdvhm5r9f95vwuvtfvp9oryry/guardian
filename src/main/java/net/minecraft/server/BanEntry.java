@@ -33,14 +33,14 @@ public abstract class BanEntry<T> extends StoredUserEntry<T> {
         this.startDate = date;
         this.source = jsonObject.has("source") ? jsonObject.get("source").getAsString() : "(Unknown)";
 
-        Date date2;
+        Date date3;
         try {
-            date2 = jsonObject.has("expires") ? DATE_FORMAT.parse(jsonObject.get("expires").getAsString()) : null;
+            date3 = jsonObject.has("expires") ? DATE_FORMAT.parse(jsonObject.get("expires").getAsString()) : null;
         } catch (ParseException parseException2) {
-            date2 = null;
+            date3 = null;
         }
 
-        this.expirationDate = date2;
+        this.expirationDate = date3;
         this.reason = jsonObject.has("reason") ? jsonObject.get("reason").getAsString() : "Banned by an operator.";
     }
 

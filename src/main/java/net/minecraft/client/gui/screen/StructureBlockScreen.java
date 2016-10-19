@@ -505,8 +505,8 @@ public class StructureBlockScreen extends Screen {
     private static boolean shouldHandleNameFieldKeyPressed(char c, int i) {
         boolean bl = true;
 
-        for (int l : NAME_FIELD_KEYS) {
-            if (l == i) {
+        for (int j : NAME_FIELD_KEYS) {
+            if (j == i) {
                 return true;
             }
         }

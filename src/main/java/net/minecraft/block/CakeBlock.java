@@ -65,7 +65,12 @@ public class CakeBlock extends Block {
         float g,
         float h
     ) {
-        return world.isClient || this.eat(world, blockPos, blockState, playerEntity);
+        if (!world.isClient) {
+            return this.eat(world, blockPos, blockState, playerEntity);
+        }
+
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        return this.eat(world, blockPos, blockState, playerEntity) || itemStack.isEmpty();
     }
 
     private boolean eat(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {

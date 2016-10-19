@@ -132,14 +132,14 @@ public class ChunkMap {
         if (!this.loading.isEmpty()) {
             long m = System.nanoTime() + 50000000L;
             int j = 49;
-            Iterator<ChunkHolder> iterator2 = this.loading.iterator();
+            Iterator<ChunkHolder> iterator = this.loading.iterator();
 
-            while (iterator2.hasNext()) {
-                ChunkHolder chunkHolder3 = iterator2.next();
+            while (iterator.hasNext()) {
+                ChunkHolder chunkHolder3 = iterator.next();
                 if (chunkHolder3.getChunk() == null) {
                     boolean bl = chunkHolder3.hasPlayer(GENERATES_CHUNKS);
                     if (chunkHolder3.load(bl)) {
-                        iterator2.remove();
+                        iterator.remove();
                         if (chunkHolder3.populate()) {
                             this.populating.remove(chunkHolder3);
                         }
@@ -154,12 +154,12 @@ public class ChunkMap {
 
         if (!this.populating.isEmpty()) {
             int k = 81;
-            Iterator<ChunkHolder> iterator3 = this.populating.iterator();
+            Iterator<ChunkHolder> iterator2 = this.populating.iterator();
 
-            while (iterator3.hasNext()) {
-                ChunkHolder chunkHolder4 = iterator3.next();
+            while (iterator2.hasNext()) {
+                ChunkHolder chunkHolder4 = iterator2.next();
                 if (chunkHolder4.populate()) {
-                    iterator3.remove();
+                    iterator2.remove();
                     if (--k < 0) {
                         break;
                     }

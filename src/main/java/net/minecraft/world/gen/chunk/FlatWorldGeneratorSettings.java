@@ -201,17 +201,17 @@ public class FlatWorldGeneratorSettings {
                     String[] strings2 = strings[j++].toLowerCase(Locale.ROOT).split(",");
 
                     for (String string2 : strings2) {
-                        String[] strings4 = string2.split("\\(", 2);
+                        String[] strings3 = string2.split("\\(", 2);
                         Map<String, String> map = Maps.newHashMap();
-                        if (!strings4[0].isEmpty()) {
-                            flatWorldGeneratorSettings.getFeatures().put(strings4[0], map);
-                            if (strings4.length > 1 && strings4[1].endsWith(")") && strings4[1].length() > 1) {
-                                String[] strings5 = strings4[1].substring(0, strings4[1].length() - 1).split(" ");
+                        if (!strings3[0].isEmpty()) {
+                            flatWorldGeneratorSettings.getFeatures().put(strings3[0], map);
+                            if (strings3.length > 1 && strings3[1].endsWith(")") && strings3[1].length() > 1) {
+                                String[] strings4 = strings3[1].substring(0, strings3[1].length() - 1).split(" ");
 
-                                for (String string3 : strings5) {
-                                    String[] strings7 = string3.split("=", 2);
-                                    if (strings7.length == 2) {
-                                        map.put(strings7[0], strings7[1]);
+                                for (String string3 : strings4) {
+                                    String[] strings5 = string3.split("=", 2);
+                                    if (strings5.length == 2) {
+                                        map.put(strings5[0], strings5[1]);
                                     }
                                 }
                             }

@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandNotFoundException;
@@ -97,7 +96,7 @@ public class HelpCommand extends AbstractCommand {
                 commandSource.sendMessage(translatableText2);
             }
 
-            if (k == 0 && commandSource instanceof PlayerEntity) {
+            if (k == 0) {
                 TranslatableText translatableText3 = new TranslatableText("commands.help.footer");
                 translatableText3.getStyle().setColor(Formatting.GREEN);
                 commandSource.sendMessage(translatableText3);

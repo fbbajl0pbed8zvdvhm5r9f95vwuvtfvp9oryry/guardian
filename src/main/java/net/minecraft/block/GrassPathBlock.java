@@ -40,6 +40,18 @@ public class GrassPathBlock extends Block {
     }
 
     @Override
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        super.onAdded(world, blockPos, blockState);
+        this.setDirtIfBlockAbove(world, blockPos);
+    }
+
+    private void setDirtIfBlockAbove(World world, BlockPos blockPos) {
+        if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
+            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
+        }
+    }
+
+    @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
@@ -67,9 +79,7 @@ public class GrassPathBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         super.neighborChanged(blockState, world, blockPos, block, blockPos2);
-        if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
-            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
-        }
+        this.setDirtIfBlockAbove(world, blockPos);
     }
 }
 

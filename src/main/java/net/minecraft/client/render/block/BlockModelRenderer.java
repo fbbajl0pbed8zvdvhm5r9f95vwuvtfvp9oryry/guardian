@@ -89,8 +89,8 @@ public class BlockModelRenderer {
         for (Direction direction : Direction.values()) {
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, l);
             if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
-                int k = blockState.getLightColor(worldView, blockPos.offset(direction));
-                this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, k, false, bufferBuilder, list, bitSet);
+                int i = blockState.getLightColor(worldView, blockPos.offset(direction));
+                this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
                 bl2 = true;
             }
         }

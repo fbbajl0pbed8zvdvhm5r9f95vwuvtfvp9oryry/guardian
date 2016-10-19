@@ -58,7 +58,8 @@ public class VindicatorEntity extends MonsterEntity {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
-        this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, VindicatorEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));

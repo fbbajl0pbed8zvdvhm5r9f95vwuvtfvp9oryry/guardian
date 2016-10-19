@@ -60,10 +60,10 @@ public class ItemColors {
                 int k = 0;
                 int l = 0;
 
-                for (int o : is) {
-                    j += (o & 0xFF0000) >> 16;
-                    k += (o & 0xFF00) >> 8;
-                    l += (o & 0xFF) >> 0;
+                for (int m : is) {
+                    j += (m & 0xFF0000) >> 16;
+                    k += (m & 0xFF00) >> 8;
+                    l += (m & 0xFF) >> 0;
                 }
 
                 j /= is.length;

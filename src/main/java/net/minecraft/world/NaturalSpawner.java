@@ -64,38 +64,38 @@ public final class NaturalSpawner {
 
         for (MobCategory mobCategory : MobCategory.values()) {
             if ((!mobCategory.isPeaceful() || bl2) && (mobCategory.isPeaceful() || bl) && (!mobCategory.isRare() || bl3)) {
-                int r = serverWorld.getEntityCount(mobCategory.getType());
-                int s = mobCategory.getCap() * i / MOB_CAPACITY_CHUNK_AREA;
-                if (r <= s) {
+                int p = serverWorld.getEntityCount(mobCategory.getType());
+                int q = mobCategory.getCap() * i / MOB_CAPACITY_CHUNK_AREA;
+                if (p <= q) {
                     BlockPos.Mutable mutable = new BlockPos.Mutable();
 
                     label134:
                     for (ChunkPos chunkPos2 : this.mobSpawningChunks) {
                         BlockPos blockPos2 = getRandomPosInChunk(serverWorld, chunkPos2.x, chunkPos2.z);
-                        int t = blockPos2.getX();
-                        int u = blockPos2.getY();
-                        int v = blockPos2.getZ();
+                        int r = blockPos2.getX();
+                        int s = blockPos2.getY();
+                        int t = blockPos2.getZ();
                         BlockState blockState = serverWorld.getBlockState(blockPos2);
                         if (!blockState.isSolid()) {
-                            int w = 0;
+                            int u = 0;
 
-                            for (int x = 0; x < 3; x++) {
+                            for (int v = 0; v < 3; v++) {
+                                int w = r;
+                                int x = s;
                                 int y = t;
-                                int z = u;
-                                int ab = v;
-                                int bb = 6;
+                                int z = 6;
                                 Biome.SpawnEntry spawnEntry = null;
                                 EntityData entityData = null;
-                                int cb = MathHelper.ceil(Math.random() * 4.0);
+                                int ab = MathHelper.ceil(Math.random() * 4.0);
 
-                                for (int db = 0; db < cb; db++) {
+                                for (int bb = 0; bb < ab; bb++) {
+                                    w += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
+                                    x += serverWorld.random.nextInt(1) - serverWorld.random.nextInt(1);
                                     y += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
-                                    z += serverWorld.random.nextInt(1) - serverWorld.random.nextInt(1);
-                                    ab += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
-                                    mutable.set(y, z, ab);
-                                    float f = y + 0.5F;
-                                    float g = ab + 0.5F;
-                                    if (!serverWorld.isPlayerWithinRange(f, z, g, 24.0) && !(blockPos.squaredDistanceTo(f, z, g) < 576.0)) {
+                                    mutable.set(w, x, y);
+                                    float f = w + 0.5F;
+                                    float g = y + 0.5F;
+                                    if (!serverWorld.isPlayerWithinRange(f, x, g, 24.0) && !(blockPos.squaredDistanceTo(f, x, g) < 576.0)) {
                                         if (spawnEntry == null) {
                                             spawnEntry = serverWorld.pickSpawnEntry(mobCategory, mutable);
                                             if (spawnEntry == null) {
@@ -113,22 +113,22 @@ public final class NaturalSpawner {
                                                 return o;
                                             }
 
-                                            mobEntity.setPositionAndAngles(f, z, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
+                                            mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
                                             if (mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
                                                 entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
                                                 if (mobEntity.isUnobstructed()) {
-                                                    w++;
+                                                    u++;
                                                     serverWorld.addEntity(mobEntity);
                                                 } else {
                                                     mobEntity.remove();
                                                 }
 
-                                                if (w >= mobEntity.getLimitPerChunk()) {
+                                                if (u >= mobEntity.getLimitPerChunk()) {
                                                     continue label134;
                                                 }
                                             }
 
-                                            o += w;
+                                            o += u;
                                         }
                                     }
                                 }

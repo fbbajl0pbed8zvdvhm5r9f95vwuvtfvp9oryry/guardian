@@ -452,9 +452,9 @@ public class RabbitEntity extends AnimalEntity {
         private final RabbitEntity rabbit;
         private boolean canJump;
 
-        public JumpControl(RabbitEntity rabbitEntity) {
-            super(rabbitEntity);
-            this.rabbit = rabbitEntity;
+        public JumpControl(RabbitEntity rabbitEntity2) {
+            super(rabbitEntity2);
+            this.rabbit = rabbitEntity2;
         }
 
         public boolean isActive() {

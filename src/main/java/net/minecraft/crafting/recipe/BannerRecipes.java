@@ -129,8 +129,8 @@ public class BannerRecipes {
                         boolean bl2 = false;
                         boolean bl3 = false;
 
-                        for (int k = 0; k < craftingInventory.getSize() && bl; k++) {
-                            ItemStack itemStack = craftingInventory.getItem(k);
+                        for (int i = 0; i < craftingInventory.getSize() && bl; i++) {
+                            ItemStack itemStack = craftingInventory.getItem(i);
                             if (!itemStack.isEmpty() && itemStack.getItem() != Items.BANNER) {
                                 if (itemStack.getItem() == Items.DYE) {
                                     if (bl3) {
@@ -154,30 +154,30 @@ public class BannerRecipes {
                             bl = false;
                         }
                     } else if (craftingInventory.getSize() == bannerPattern.getPatterns().length * bannerPattern.getPatterns()[0].length()) {
-                        int l = -1;
+                        int j = -1;
 
-                        for (int m = 0; m < craftingInventory.getSize() && bl; m++) {
-                            int n = m / 3;
-                            int o = m % 3;
-                            ItemStack itemStack2 = craftingInventory.getItem(m);
+                        for (int k = 0; k < craftingInventory.getSize() && bl; k++) {
+                            int l = k / 3;
+                            int m = k % 3;
+                            ItemStack itemStack2 = craftingInventory.getItem(k);
                             if (!itemStack2.isEmpty() && itemStack2.getItem() != Items.BANNER) {
                                 if (itemStack2.getItem() != Items.DYE) {
                                     bl = false;
                                     break;
                                 }
 
-                                if (l != -1 && l != itemStack2.getMetadata()) {
+                                if (j != -1 && j != itemStack2.getMetadata()) {
                                     bl = false;
                                     break;
                                 }
 
-                                if (bannerPattern.getPatterns()[n].charAt(o) == ' ') {
+                                if (bannerPattern.getPatterns()[l].charAt(m) == ' ') {
                                     bl = false;
                                     break;
                                 }
 
-                                l = itemStack2.getMetadata();
-                            } else if (bannerPattern.getPatterns()[n].charAt(o) != ' ') {
+                                j = itemStack2.getMetadata();
+                            } else if (bannerPattern.getPatterns()[l].charAt(m) != ' ') {
                                 bl = false;
                                 break;
                             }

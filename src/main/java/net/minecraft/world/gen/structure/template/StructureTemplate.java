@@ -428,7 +428,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 814);
+        nbtCompound.putInt("DataVersion", 815);
         return nbtCompound;
     }
 
@@ -480,8 +480,8 @@ public class StructureTemplate {
     private NbtList newIntList(int... is) {
         NbtList nbtList = new NbtList();
 
-        for (int k : is) {
-            nbtList.addElement(new NbtInt(k));
+        for (int i : is) {
+            nbtList.addElement(new NbtInt(i));
         }
 
         return nbtList;

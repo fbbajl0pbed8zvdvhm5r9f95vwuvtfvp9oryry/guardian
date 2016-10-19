@@ -447,6 +447,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         nbtCompound.putByte("pickup", (byte)this.pickup.ordinal());
         nbtCompound.putDouble("damage", this.damage);
+        nbtCompound.putBoolean("crit", this.isCritical());
     }
 
     @Override
@@ -473,6 +474,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         } else if (nbtCompound.contains("player", 99)) {
             this.pickup = nbtCompound.getBoolean("player") ? AbstractArrowEntity.Pickup.ALLOWED : AbstractArrowEntity.Pickup.DISALLOWED;
         }
+
+        this.setCritical(nbtCompound.getBoolean("crit"));
     }
 
     @Override

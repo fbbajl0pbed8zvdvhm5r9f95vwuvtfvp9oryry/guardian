@@ -118,8 +118,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                     }
                 }
 
-                for (int q = 0; q < path2.length(); q++) {
-                    PathNode pathNode5 = path2.getNode(q);
+                for (int k = 0; k < path2.length(); k++) {
+                    PathNode pathNode5 = path2.getNode(k);
                     if (!(this.distanceToCamera(pathNode5) > 40.0F)) {
                         DebugRenderer.renderText(String.format("%s", pathNode5.type), pathNode5.x + 0.5, pathNode5.y + 0.75, pathNode5.z + 0.5, f, -1);
                         DebugRenderer.renderText(String.format("%.2f", pathNode5.f_7376914), pathNode5.x + 0.5, pathNode5.y + 0.25, pathNode5.z + 0.5, f, -1);

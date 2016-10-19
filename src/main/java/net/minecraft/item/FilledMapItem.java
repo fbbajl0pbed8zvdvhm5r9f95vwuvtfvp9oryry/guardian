@@ -43,16 +43,11 @@ public class FilledMapItem extends NetworkSyncedItem {
         return itemStack;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static SavedMapData getMapData(int i, World world) {
         String string = "map_" + i;
-        SavedMapData savedMapData = (SavedMapData)world.loadSavedData(SavedMapData.class, string);
-        if (savedMapData == null) {
-            savedMapData = new SavedMapData(string);
-            world.setSavedData(string, savedMapData);
-        }
-
-        return savedMapData;
+        return (SavedMapData)world.loadSavedData(SavedMapData.class, string);
     }
 
     @Nullable

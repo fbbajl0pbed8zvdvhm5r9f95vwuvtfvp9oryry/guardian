@@ -87,10 +87,10 @@ public class CommandResults {
                 return;
             }
 
-            String string3 = this.lastObjectiveByType[type.getId()];
-            if (string3 != null) {
+            String string4 = this.lastObjectiveByType[type.getId()];
+            if (string4 != null) {
                 Scoreboard scoreboard = commandSource.getCommandSourceWorld().getScoreboard();
-                ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string3);
+                ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string4);
                 if (scoreboardObjective != null) {
                     if (scoreboard.hasScore(string2, scoreboardObjective)) {
                         ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);

@@ -149,7 +149,7 @@ public class SpectatorMenu {
 
         @Override
         public void select(SpectatorMenu spectatorMenu) {
-            spectatorMenu.page += this.slot;
+            spectatorMenu.page = spectatorMenu.page + this.slot;
         }
 
         @Override

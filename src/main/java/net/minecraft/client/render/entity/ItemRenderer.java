@@ -370,7 +370,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 BufferBuilder bufferBuilder = tesselator.getBuffer();
                 float f = itemStack.getDamage();
                 float g = itemStack.getMaxDamage();
-                float h = (g - f) / g;
+                float h = Math.max(0.0F, (g - f) / g);
                 int k = Math.round(13.0F - f * 13.0F / g);
                 int l = MathHelper.toRgb(h / 3.0F, 1.0F, 1.0F);
                 this.fill(bufferBuilder, i + 2, j + 13, 13, 2, 0, 0, 0, 255);

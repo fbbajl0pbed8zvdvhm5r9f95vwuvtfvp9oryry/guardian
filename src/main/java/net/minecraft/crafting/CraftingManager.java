@@ -409,12 +409,12 @@ public class CraftingManager {
 
         ItemStack[] itemStacks = new ItemStack[j * k];
 
-        for (int n = 0; n < j * k; n++) {
-            char c = string.charAt(n);
+        for (int l = 0; l < j * k; l++) {
+            char c = string.charAt(l);
             if (map.containsKey(c)) {
-                itemStacks[n] = map.get(c).copy();
+                itemStacks[l] = map.get(c).copy();
             } else {
-                itemStacks[n] = ItemStack.EMPTY;
+                itemStacks[l] = ItemStack.EMPTY;
             }
         }
 

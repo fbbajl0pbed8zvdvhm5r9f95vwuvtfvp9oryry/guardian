@@ -412,8 +412,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     static {
-        for (StatusEffect[] statusEffects2 : EFFECTS) {
-            Collections.addAll(VALID_EFFECTS, statusEffects2);
+        for (StatusEffect[] statusEffects : EFFECTS) {
+            Collections.addAll(VALID_EFFECTS, statusEffects);
         }
     }
 

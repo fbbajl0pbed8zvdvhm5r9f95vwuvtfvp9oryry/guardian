@@ -61,14 +61,14 @@ public class GoalSelector {
                 }
             }
         } else {
-            Iterator<GoalSelector.Entry> iterator2 = this.activeGoals.iterator();
+            Iterator<GoalSelector.Entry> iterator = this.activeGoals.iterator();
 
-            while (iterator2.hasNext()) {
-                GoalSelector.Entry entry2 = iterator2.next();
+            while (iterator.hasNext()) {
+                GoalSelector.Entry entry2 = iterator.next();
                 if (!this.canContinue(entry2)) {
                     entry2.running = false;
                     entry2.goal.stop();
-                    iterator2.remove();
+                    iterator.remove();
                 }
             }
         }

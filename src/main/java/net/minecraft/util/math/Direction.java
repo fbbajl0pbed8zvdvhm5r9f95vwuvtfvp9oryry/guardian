@@ -201,9 +201,9 @@ public enum Direction implements StringSerializable {
         float i = Float.MIN_VALUE;
 
         for (Direction direction2 : values()) {
-            float l = f * direction2.normal.getX() + g * direction2.normal.getY() + h * direction2.normal.getZ();
-            if (l > i) {
-                i = l;
+            float j = f * direction2.normal.getX() + g * direction2.normal.getY() + h * direction2.normal.getZ();
+            if (j > i) {
+                i = j;
                 direction = direction2;
             }
         }

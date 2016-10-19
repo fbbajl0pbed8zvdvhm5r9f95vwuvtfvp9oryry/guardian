@@ -269,11 +269,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
         }
 
-        Iterator<ItemStack> iterator3 = creativePlayerMenu.items.iterator();
+        Iterator<ItemStack> iterator = creativePlayerMenu.items.iterator();
         String string = this.searchField.getText().toLowerCase(Locale.ROOT);
 
-        while (iterator3.hasNext()) {
-            ItemStack itemStack = iterator3.next();
+        while (iterator.hasNext()) {
+            ItemStack itemStack = iterator.next();
             boolean bl = false;
 
             for (String string2 : itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
@@ -284,7 +284,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             if (!bl) {
-                iterator3.remove();
+                iterator.remove();
             }
         }
 
@@ -491,11 +491,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 list.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(creativeModeTab.getDisplayName()));
             }
 
-            for (int m = 0; m < list.size(); m++) {
-                if (m == 0) {
-                    list.set(m, itemStack.getRarity().formatting + list.get(m));
+            for (int k = 0; k < list.size(); k++) {
+                if (k == 0) {
+                    list.set(k, itemStack.getRarity().formatting + list.get(k));
                 } else {
-                    list.set(m, Formatting.GRAY + list.get(m));
+                    list.set(k, Formatting.GRAY + list.get(k));
                 }
             }
 
@@ -522,12 +522,12 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int m = this.x + 175;
-        int n = this.y + 18;
-        int o = n + 112;
+        int k = this.x + 175;
+        int l = this.y + 18;
+        int m = l + 112;
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
         if (creativeModeTab.hasScrollbar()) {
-            this.drawTexture(m, n + (int)((o - n - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+            this.drawTexture(k, l + (int)((m - l - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
 
         this.renderTabIcon(creativeModeTab);

@@ -40,9 +40,9 @@ public class ChunkOcclusionGraph {
         } else if (this.empty == 0) {
             occlusionData.fill(false);
         } else {
-            for (int k : EDGE_POINTS) {
-                if (!this.closed.get(k)) {
-                    occlusionData.add(this.getFaces(k));
+            for (int i : EDGE_POINTS) {
+                if (!this.closed.get(i)) {
+                    occlusionData.add(this.getFaces(i));
                 }
             }
         }
@@ -65,10 +65,10 @@ public class ChunkOcclusionGraph {
             this.addEdges(j, set);
 
             for (Direction direction : Direction.values()) {
-                int m = this.offset(j, direction);
-                if (m >= 0 && !this.closed.get(m)) {
-                    this.closed.set(m, true);
-                    queue.add(IntegerBuffer.get(m));
+                int k = this.offset(j, direction);
+                if (k >= 0 && !this.closed.get(k)) {
+                    this.closed.set(k, true);
+                    queue.add(IntegerBuffer.get(k));
                 }
             }
         }
