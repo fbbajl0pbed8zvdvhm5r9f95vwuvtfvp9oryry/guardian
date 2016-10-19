@@ -60,6 +60,7 @@ import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.debug.PathfindingRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
@@ -883,8 +884,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             boolean bl = entity.isPassenger(this.minecraft.player);
             entity.yeetPassengers();
 
-            for (int k : entityPassengersS2CPacket.getPassengerIds()) {
-                Entity entity2 = this.world.getEntity(k);
+            for (int i : entityPassengersS2CPacket.getPassengerIds()) {
+                Entity entity2 = this.world.getEntity(i);
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                     if (entity2 == this.minecraft.player && !bl) {
@@ -1238,9 +1239,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleMapData(MapDataS2CPacket mapDataS2CPacket) {
         PacketUtils.ensureOnSameThread(mapDataS2CPacket, this, this.minecraft);
+        MapRenderer mapRenderer = this.minecraft.gameRenderer.getMapRenderer();
         SavedMapData savedMapData = FilledMapItem.getMapData(mapDataS2CPacket.getId(), this.minecraft.world);
+        if (savedMapData == null) {
+            String string = "map_" + mapDataS2CPacket.getId();
+            savedMapData = new SavedMapData(string);
+            if (mapRenderer.getTexture(string) != null) {
+                SavedMapData savedMapData2 = mapRenderer.getTextureMapData(mapRenderer.getTexture(string));
+                if (savedMapData2 != null) {
+                    savedMapData = savedMapData2;
+                }
+            }
+
+            this.minecraft.world.setSavedData(string, savedMapData);
+        }
+
         mapDataS2CPacket.apply(savedMapData);
-        this.minecraft.gameRenderer.getMapRenderer().updateTexture(savedMapData);
+        mapRenderer.updateTexture(savedMapData);
     }
 
     @Override

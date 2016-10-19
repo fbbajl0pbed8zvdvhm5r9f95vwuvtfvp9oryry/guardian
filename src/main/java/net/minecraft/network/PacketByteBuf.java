@@ -69,8 +69,8 @@ public class PacketByteBuf extends ByteBuf {
     public PacketByteBuf writeIntArray(int[] is) {
         this.writeVarInt(is.length);
 
-        for (int k : is) {
-            this.writeVarInt(k);
+        for (int i : is) {
+            this.writeVarInt(i);
         }
 
         return this;

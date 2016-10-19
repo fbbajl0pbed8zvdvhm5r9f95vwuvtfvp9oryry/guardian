@@ -593,8 +593,8 @@ public class GameOptions {
 
             for (String string : list) {
                 try {
-                    Iterator<String> iterator2 = COLON_SPLITTER.omitEmptyStrings().limit(2).split(string).iterator();
-                    nbtCompound.putString(iterator2.next(), iterator2.next());
+                    Iterator<String> iterator = COLON_SPLITTER.omitEmptyStrings().limit(2).split(string).iterator();
+                    nbtCompound.putString(iterator.next(), iterator.next());
                 } catch (Exception exception) {
                     LOGGER.warn("Skipping bad option: {}", new Object[]{string});
                 }
@@ -890,7 +890,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:814");
+            printWriter.println("version:815");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);

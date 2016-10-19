@@ -24,13 +24,18 @@ public class ElderGuardianEntity extends GuardianEntity {
     public ElderGuardianEntity(World world) {
         super(world);
         this.setSize(this.width * 2.35F, this.height * 2.35F);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
-        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(8.0);
-        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(80.0);
         this.setPersistent();
         if (this.wanderGoal != null) {
             this.wanderGoal.setInterval(400);
         }
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(8.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(80.0);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {

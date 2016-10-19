@@ -36,9 +36,9 @@ public class ControlsListWidget extends EntryListWidget {
                 this.entries[i++] = new ControlsListWidget.CategoryEntry(string2);
             }
 
-            int l = minecraft.textRenderer.getWidth(I18n.translate(keyBinding.getName()));
-            if (l > this.maxKeyNameLength) {
-                this.maxKeyNameLength = l;
+            int j = minecraft.textRenderer.getWidth(I18n.translate(keyBinding.getName()));
+            if (j > this.maxKeyNameLength) {
+                this.maxKeyNameLength = j;
             }
 
             this.entries[i++] = new ControlsListWidget.KeyBindingEntry(keyBinding);

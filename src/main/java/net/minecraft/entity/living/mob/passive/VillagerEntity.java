@@ -437,14 +437,13 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        boolean bl = itemStack.getItem() == Items.SPAWN_EGG;
-        boolean bl2 = itemStack.getItem() == Items.NAME_TAG;
-        if (bl2) {
+        boolean bl = itemStack.getItem() == Items.NAME_TAG;
+        if (bl) {
             itemStack.interact(playerEntity, this, interactionHand);
             return true;
         }
 
-        if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
+        if (!this.isSpawnEggSameType(itemStack, (Class<? extends Entity>)this.getClass()) && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (this.traderOffers == null) {
                 this.levelUp();
             }

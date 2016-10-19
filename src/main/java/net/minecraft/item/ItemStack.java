@@ -603,8 +603,8 @@ public final class ItemStack {
                 list.add("");
                 list.add(Formatting.GRAY + I18n.translate("item.canBreak"));
 
-                for (int q = 0; q < nbtList3.size(); q++) {
-                    Block block = Block.byKey(nbtList3.getString(q));
+                for (int o = 0; o < nbtList3.size(); o++) {
+                    Block block = Block.byKey(nbtList3.getString(o));
                     if (block != null) {
                         list.add(Formatting.DARK_GRAY + block.getName());
                     } else {
@@ -620,8 +620,8 @@ public final class ItemStack {
                 list.add("");
                 list.add(Formatting.GRAY + I18n.translate("item.canPlace"));
 
-                for (int r = 0; r < nbtList4.size(); r++) {
-                    Block block2 = Block.byKey(nbtList4.getString(r));
+                for (int p = 0; p < nbtList4.size(); p++) {
+                    Block block2 = Block.byKey(nbtList4.getString(p));
                     if (block2 != null) {
                         list.add(Formatting.DARK_GRAY + block2.getName());
                     } else {
@@ -764,7 +764,7 @@ public final class ItemStack {
         }
 
         Text text = new LiteralText("[").append(literalText).append("]");
-        if (this.cachedIsEmpty) {
+        if (!this.cachedIsEmpty) {
             NbtCompound nbtCompound = this.writeNbt(new NbtCompound());
             text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new LiteralText(nbtCompound.toString())));
             text.getStyle().setColor(this.getRarity().formatting);

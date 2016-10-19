@@ -115,12 +115,12 @@ public class TripwireBlock extends Block {
 
     private void updateTripwireHooks(World world, BlockPos blockPos, BlockState blockState) {
         for (Direction direction : new Direction[]{Direction.SOUTH, Direction.WEST}) {
-            for (int k = 1; k < 42; k++) {
-                BlockPos blockPos2 = blockPos.offset(direction, k);
+            for (int i = 1; i < 42; i++) {
+                BlockPos blockPos2 = blockPos.offset(direction, i);
                 BlockState blockState2 = world.getBlockState(blockPos2);
                 if (blockState2.getBlock() == Blocks.TRIPWIRE_HOOK) {
                     if (blockState2.get(TripwireHookBlock.FACING) == direction.getOpposite()) {
-                        Blocks.TRIPWIRE_HOOK.updateState(world, blockPos2, blockState2, false, true, k, blockState);
+                        Blocks.TRIPWIRE_HOOK.updateState(world, blockPos2, blockState2, false, true, i, blockState);
                     }
                     break;
                 }

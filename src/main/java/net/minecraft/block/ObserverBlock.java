@@ -63,6 +63,7 @@ public class ObserverBlock extends FacingBlock {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         world.neighborChanged(blockPos2, this, blockPos);
+        world.updateNeighborsExcept(blockPos2, this, direction);
     }
 
     @Override

@@ -975,6 +975,7 @@ public class TemplePieces {
                 if (structureBox.contains(new BlockPos(k, l, m))) {
                     this.hasWitch = true;
                     WitchEntity witchEntity = new WitchEntity(world);
+                    witchEntity.setPersistent();
                     witchEntity.setPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
                     witchEntity.initialize(world.getLocalDifficulty(new BlockPos(k, l, m)), null);
                     world.addEntity(witchEntity);

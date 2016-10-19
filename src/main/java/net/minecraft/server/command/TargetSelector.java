@@ -42,7 +42,7 @@ import net.minecraft.world.World;
 
 public class TargetSelector {
     private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([^ ]*)\\])?$");
-    private static final Splitter ARG_SPLITTER = Splitter.on(',');
+    private static final Splitter ARG_SPLITTER = Splitter.on(',').omitEmptyStrings();
     private static final Splitter ARG_VALUE_SPLITTER = Splitter.on('=').limit(2);
     private static final Set<String> ARGS = Sets.newHashSet();
     private static final String MAX_DISTANCE = register("r");
@@ -227,7 +227,7 @@ public class TargetSelector {
             gameMode = GameMode.byKeyOrDefault(string, GameMode.NOT_SET);
         }
 
-        final GameMode gameMode2 = gameMode;
+        final GameMode gameMode3 = gameMode;
         list.add(new Predicate<Entity>() {
             public boolean apply(@Nullable Entity entity) {
                 if (!(entity instanceof ServerPlayerEntity)) {
@@ -236,7 +236,7 @@ public class TargetSelector {
 
                 ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
                 GameMode gameModex = serverPlayerEntity.interactionManager.getGameMode();
-                return bl ? gameModex != gameMode2 : gameModex == gameMode2;
+                return bl ? gameModex != gameMode3 : gameModex == gameMode3;
             }
         });
         return list;
@@ -431,12 +431,9 @@ public class TargetSelector {
         int l = parseInt(map, MAX_DISTANCE, -1);
         Predicate<Entity> predicate = Predicates.and(list);
         Predicate<Entity> predicate2 = Predicates.and(EntityFilter.ALIVE, predicate);
-        int m = world.players.size();
-        int n = world.entities.size();
-        boolean bl3 = m < n / 16;
         if (map.containsKey(DX) || map.containsKey(DY) || map.containsKey(DZ)) {
             final Box box = getBox(blockPos, i, j, k);
-            if (bl && bl3 && !bl2) {
+            if (bl && !bl2) {
                 Predicate<Entity> predicate3 = new Predicate<Entity>() {
                     public boolean apply(@Nullable Entity entity) {
                         return entity != null && box.intersects(entity.getShape());
@@ -450,7 +447,7 @@ public class TargetSelector {
             Box box2 = new Box(
                 blockPos.getX() - l, blockPos.getY() - l, blockPos.getZ() - l, blockPos.getX() + l + 1, blockPos.getY() + l + 1, blockPos.getZ() + l + 1
             );
-            if (bl && bl3 && !bl2) {
+            if (bl && !bl2) {
                 list2.addAll(world.getPlayers(class_, predicate2));
             } else {
                 list2.addAll(world.getEntitiesOfType(class_, box2, predicate2));
@@ -580,13 +577,13 @@ public class TargetSelector {
         }
 
         for (String string2 : ARG_SPLITTER.split(string)) {
-            Iterator<String> iterator2 = ARG_VALUE_SPLITTER.split(string2).iterator();
-            String string3 = iterator2.next();
+            Iterator<String> iterator = ARG_VALUE_SPLITTER.split(string2).iterator();
+            String string3 = iterator.next();
             if (!IS_ARG.apply(string3)) {
-                throw new CommandException("commands.generic.selector_argument", string3);
+                throw new CommandException("commands.generic.selector_argument", string2);
             }
 
-            map.put(string3, iterator2.hasNext() ? iterator2.next() : "");
+            map.put(string3, iterator.hasNext() ? iterator.next() : "");
         }
 
         return map;

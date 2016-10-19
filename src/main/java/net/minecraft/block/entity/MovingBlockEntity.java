@@ -150,7 +150,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                             Box box2 = this.getMovementArea(this.moveBox(list.get(j)), direction, d);
                             Box box3 = entity.getShape();
                             if (box2.intersects(box3)) {
-                                e = Math.max(e, this.getEntityMovement(direction, d, box2, box3));
+                                e = Math.max(e, this.getEntityMovement(box2, direction, box3));
                                 if (e >= d) {
                                     break;
                                 }
@@ -172,16 +172,15 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    private double getEntityMovement(Direction direction, double d, Box box, Box box2) {
+    private double getEntityMovement(Box box, Direction direction, Box box2) {
         switch (direction.getAxis()) {
             case X:
                 return getEntityMovementX(box, direction, box2);
             case Y:
+            default:
                 return getEntityMovementY(box, direction, box2);
             case Z:
                 return getEntityMovementZ(box, direction, box2);
-            default:
-                return d;
         }
     }
 
@@ -217,22 +216,11 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         Box box = entity.getShape();
         Box box2 = Block.FULL_BLOCK_SHAPE.move(this.pos);
         if (box.intersects(box2)) {
-            double d = entity.x;
-            double e = entity.y;
-            double f = entity.z;
             Direction direction2 = direction.getOpposite();
-            switch (direction.getAxis()) {
-                case X:
-                    d += direction2.getOffsetX() * (getEntityMovementX(box, direction, box2) + 0.01);
-                    break;
-                case Y:
-                    e += direction2.getOffsetY() * (getEntityMovementY(box, direction, box2) + 0.01);
-                    break;
-                case Z:
-                    f += direction2.getOffsetZ() * (getEntityMovementZ(box, direction, box2) + 0.01);
-            }
-
-            entity.setPosition(d, e, f);
+            double d = this.getEntityMovement(box2, direction2, box) + 0.01;
+            NOCLIP_DIR.set(true);
+            entity.move(d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
+            NOCLIP_DIR.set(false);
         }
     }
 

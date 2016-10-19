@@ -273,34 +273,34 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             double d = 0.5 - MathHelper.sin((0.5F + this.openProgress) * (float) Math.PI) * 0.5;
             double e = 0.5 - MathHelper.sin((0.5F + this.prevOpenProgress) * (float) Math.PI) * 0.5;
             double h = d - e;
+            double i = 0.0;
+            double j = 0.0;
             double k = 0.0;
-            double l = 0.0;
-            double m = 0.0;
             Direction direction4 = this.getAttachedFace();
             switch (direction4) {
                 case DOWN:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0 + d, this.z + 0.5));
-                    l = h;
+                    j = h;
                     break;
                 case UP:
                     this.setShape(new Box(this.x - 0.5, this.y - d, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    l = -h;
+                    j = -h;
                     break;
                 case NORTH:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5 + d));
-                    m = h;
+                    k = h;
                     break;
                 case SOUTH:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5 - d, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    m = -h;
+                    k = -h;
                     break;
                 case WEST:
                     this.setShape(new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5 + d, this.y + 1.0, this.z + 0.5));
-                    k = h;
+                    i = h;
                     break;
                 case EAST:
                     this.setShape(new Box(this.x - 0.5 - d, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5));
-                    k = -h;
+                    i = -h;
             }
 
             if (h > 0.0) {
@@ -308,7 +308,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 if (!list.isEmpty()) {
                     for (Entity entity : list) {
                         if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
-                            entity.move(k, l, m);
+                            entity.move(i, j, k);
                         }
                     }
                 }

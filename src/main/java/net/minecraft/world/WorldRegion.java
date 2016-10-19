@@ -115,9 +115,9 @@ public class WorldRegion implements WorldView {
                 int i = 0;
 
                 for (Direction direction : Direction.values()) {
-                    int l = this.getLight(lightType, blockPos.offset(direction));
-                    if (l > i) {
-                        i = l;
+                    int j = this.getLight(lightType, blockPos.offset(direction));
+                    if (j > i) {
+                        i = j;
                     }
 
                     if (i >= 15) {
@@ -127,9 +127,9 @@ public class WorldRegion implements WorldView {
 
                 return i;
             } else {
-                int m = (blockPos.getX() >> 4) - this.chunkX;
-                int n = (blockPos.getZ() >> 4) - this.chunkZ;
-                return this.chunks[m][n].getLight(lightType, blockPos);
+                int k = (blockPos.getX() >> 4) - this.chunkX;
+                int l = (blockPos.getZ() >> 4) - this.chunkZ;
+                return this.chunks[k][l].getLight(lightType, blockPos);
             }
         } else {
             return lightType.defaultValue;

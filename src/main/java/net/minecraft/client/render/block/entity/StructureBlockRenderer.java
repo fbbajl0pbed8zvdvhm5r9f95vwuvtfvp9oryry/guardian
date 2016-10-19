@@ -44,39 +44,39 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                             o = blockPos2.getZ() + 0.02;
                     }
 
-                    double p;
-                    double q;
-                    double r;
-                    double s;
+                    double fb;
+                    double gb;
+                    double hb;
+                    double ib;
                     switch (structureBlockEntity.getRotation()) {
                         case CLOCKWISE_90:
-                            p = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
-                            q = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            r = p - o;
-                            s = q + n;
+                            fb = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            gb = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = fb - o;
+                            ib = gb + n;
                             break;
                         case CLOCKWISE_180:
-                            p = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
-                            q = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            r = p - n;
-                            s = q - o;
+                            fb = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            gb = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = fb - n;
+                            ib = gb - o;
                             break;
                         case COUNTERCLOCKWISE_90:
-                            p = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
-                            q = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            r = p + o;
-                            s = q - n;
+                            fb = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            gb = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = fb + o;
+                            ib = gb - n;
                             break;
                         default:
-                            p = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
-                            q = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            r = p + n;
-                            s = q + o;
+                            fb = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            gb = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = fb + n;
+                            ib = gb + o;
                     }
 
-                    int t = 255;
-                    int u = 223;
-                    int v = 127;
+                    int jb = 255;
+                    int kb = 223;
+                    int lb = 127;
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     GlStateManager.disableFog();
@@ -91,7 +91,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     );
                     this.glTexture(true);
                     if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.showBoundingBox()) {
-                        this.m_90983259(tesselator, bufferBuilder, p, l, q, r, m, s, 255, 223, 127);
+                        this.m_90983259(tesselator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
                     }
 
                     if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE && structureBlockEntity.showAir()) {

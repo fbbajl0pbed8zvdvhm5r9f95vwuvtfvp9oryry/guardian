@@ -201,10 +201,10 @@ public class SoundEngine {
             }
         }
 
-        Iterator<Entry<String, SoundInstance>> iterator2 = this.eventsByChannel.entrySet().iterator();
+        Iterator<Entry<String, SoundInstance>> iterator = this.eventsByChannel.entrySet().iterator();
 
-        while (iterator2.hasNext()) {
-            Entry<String, SoundInstance> entry = iterator2.next();
+        while (iterator.hasNext()) {
+            Entry<String, SoundInstance> entry = iterator.next();
             String string2 = entry.getKey();
             SoundInstance soundInstance = entry.getValue();
             if (!this.system.playing(string2)) {
@@ -215,7 +215,7 @@ public class SoundEngine {
                         this.delayedEvents.put(soundInstance, this.ticks + j);
                     }
 
-                    iterator2.remove();
+                    iterator.remove();
                     LOGGER.debug(MARKER, "Removed channel {} because it's not playing anymore", string2);
                     this.system.removeSource(string2);
                     this.soundBuffer.remove(string2);
@@ -232,10 +232,10 @@ public class SoundEngine {
             }
         }
 
-        Iterator<Entry<SoundInstance, Integer>> iterator3 = this.delayedEvents.entrySet().iterator();
+        Iterator<Entry<SoundInstance, Integer>> iterator2 = this.delayedEvents.entrySet().iterator();
 
-        while (iterator3.hasNext()) {
-            Entry<SoundInstance, Integer> entry2 = iterator3.next();
+        while (iterator2.hasNext()) {
+            Entry<SoundInstance, Integer> entry2 = iterator2.next();
             if (this.ticks >= entry2.getValue()) {
                 SoundInstance soundInstance2 = entry2.getKey();
                 if (soundInstance2 instanceof TickableSoundInstance) {
@@ -243,7 +243,7 @@ public class SoundEngine {
                 }
 
                 this.play(soundInstance2);
-                iterator3.remove();
+                iterator2.remove();
             }
         }
     }

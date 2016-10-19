@@ -32,7 +32,11 @@ public class PotionItem extends Item {
 
         if (!world.isClient) {
             for (StatusEffectInstance statusEffectInstance : PotionUtils.getPotionEffects(itemStack)) {
-                livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
+                if (statusEffectInstance.getEffect().isInstant()) {
+                    statusEffectInstance.getEffect().affectHealth(playerEntity, playerEntity, livingEntity, statusEffectInstance.getAmplifier(), 1.0);
+                } else {
+                    livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
+                }
             }
         }
 

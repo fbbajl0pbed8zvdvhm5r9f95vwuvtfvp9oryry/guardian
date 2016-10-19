@@ -60,6 +60,15 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         }
     }
 
+    protected boolean isSpawnEggSameType(ItemStack itemStack, Class<? extends Entity> class_) {
+        if (itemStack.getItem() != Items.SPAWN_EGG) {
+            return false;
+        }
+
+        Class<? extends Entity> class_2 = Entities.REGISTRY.get(SpawnEggItem.readTypeFromNbt(itemStack));
+        return class_2 != null && class_ == class_2;
+    }
+
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();

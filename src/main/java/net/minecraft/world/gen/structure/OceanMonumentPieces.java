@@ -819,16 +819,16 @@ public class OceanMonumentPieces {
                         int x = getPieceIndex(u, w, v);
                         if (pieceDefinitions[x] != null) {
                             for (Direction direction : Direction.values()) {
-                                int ab = u + direction.getOffsetX();
-                                int bb = w + direction.getOffsetY();
-                                int cb = v + direction.getOffsetZ();
-                                if (ab >= 0 && ab < 5 && cb >= 0 && cb < 5 && bb >= 0 && bb < 3) {
-                                    int db = getPieceIndex(ab, bb, cb);
-                                    if (pieceDefinitions[db] != null) {
-                                        if (cb == v) {
-                                            pieceDefinitions[x].updateConnection(direction, pieceDefinitions[db]);
+                                int y = u + direction.getOffsetX();
+                                int z = w + direction.getOffsetY();
+                                int ab = v + direction.getOffsetZ();
+                                if (y >= 0 && y < 5 && ab >= 0 && ab < 5 && z >= 0 && z < 3) {
+                                    int bb = getPieceIndex(y, z, ab);
+                                    if (pieceDefinitions[bb] != null) {
+                                        if (ab == v) {
+                                            pieceDefinitions[x].updateConnection(direction, pieceDefinitions[bb]);
                                         } else {
-                                            pieceDefinitions[x].updateConnection(direction.getOpposite(), pieceDefinitions[db]);
+                                            pieceDefinitions[x].updateConnection(direction.getOpposite(), pieceDefinitions[bb]);
                                         }
                                     }
                                 }
@@ -868,24 +868,24 @@ public class OceanMonumentPieces {
 
             pieceDefinition.updateEntrances();
             Collections.shuffle(list, random);
-            int gb = 1;
+            int cb = 1;
 
             for (OceanMonumentPieces.PieceDefinition pieceDefinition5 : list) {
-                int hb = 0;
-                int ib = 0;
+                int db = 0;
+                int eb = 0;
 
-                while (hb < 2 && ib < 5) {
-                    ib++;
-                    int jb = random.nextInt(6);
-                    if (pieceDefinition5.hasEntrance[jb]) {
-                        int kb = Direction.byId(jb).getOpposite().getId();
-                        pieceDefinition5.hasEntrance[jb] = false;
-                        pieceDefinition5.connections[jb].hasEntrance[kb] = false;
-                        if (pieceDefinition5.findSource(gb++) && pieceDefinition5.connections[jb].findSource(gb++)) {
-                            hb++;
+                while (db < 2 && eb < 5) {
+                    eb++;
+                    int fb = random.nextInt(6);
+                    if (pieceDefinition5.hasEntrance[fb]) {
+                        int gb = Direction.byId(fb).getOpposite().getId();
+                        pieceDefinition5.hasEntrance[fb] = false;
+                        pieceDefinition5.connections[fb].hasEntrance[gb] = false;
+                        if (pieceDefinition5.findSource(cb++) && pieceDefinition5.connections[fb].findSource(cb++)) {
+                            db++;
                         } else {
-                            pieceDefinition5.hasEntrance[jb] = true;
-                            pieceDefinition5.connections[jb].hasEntrance[kb] = true;
+                            pieceDefinition5.hasEntrance[fb] = true;
+                            pieceDefinition5.connections[fb].hasEntrance[gb] = true;
                         }
                     }
                 }

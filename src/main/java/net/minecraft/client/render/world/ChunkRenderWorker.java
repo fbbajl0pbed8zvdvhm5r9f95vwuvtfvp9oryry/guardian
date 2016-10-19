@@ -160,11 +160,11 @@ public class ChunkRenderWorker implements Runnable {
                         ChunkRenderWorker.this.releaseBuffer(chunkCompileTask);
                         chunkCompileTask.getLock().lock();
 
-                        label44: {
+                        label43: {
                             try {
                                 if (chunkCompileTask.getStatus() == ChunkCompileTask.Status.UPLOADING) {
                                     chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
-                                    break label44;
+                                    break label43;
                                 }
 
                                 if (!chunkCompileTask.isCancelled()) {

@@ -46,10 +46,10 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     }
 
     private void init() {
-        for (OverworldGeneratorOptionsWidget.GeneratorOption[] generatorOptions2 : this.options) {
-            for (int k = 0; k < generatorOptions2.length; k += 2) {
-                OverworldGeneratorOptionsWidget.GeneratorOption generatorOption = generatorOptions2[k];
-                OverworldGeneratorOptionsWidget.GeneratorOption generatorOption2 = k < generatorOptions2.length - 1 ? generatorOptions2[k + 1] : null;
+        for (OverworldGeneratorOptionsWidget.GeneratorOption[] generatorOptions : this.options) {
+            for (int i = 0; i < generatorOptions.length; i += 2) {
+                OverworldGeneratorOptionsWidget.GeneratorOption generatorOption = generatorOptions[i];
+                OverworldGeneratorOptionsWidget.GeneratorOption generatorOption2 = i < generatorOptions.length - 1 ? generatorOptions[i + 1] : null;
                 GuiElement guiElement = this.createElement(generatorOption, 0, generatorOption2 == null);
                 GuiElement guiElement2 = this.createElement(generatorOption2, 160, generatorOption == null);
                 OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = new OverworldGeneratorOptionsWidget.GeneratorOptionsEntry(
@@ -246,28 +246,28 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
             if (!Screen.isPaste(i)) {
                 if (i == 15) {
                     textFieldWidget.setFocused(false);
-                    int n = this.textFields.indexOf(this.selected);
+                    int l = this.textFields.indexOf(this.selected);
                     if (Screen.isShiftDown()) {
-                        if (n == 0) {
-                            n = this.textFields.size() - 1;
+                        if (l == 0) {
+                            l = this.textFields.size() - 1;
                         } else {
-                            n--;
+                            l--;
                         }
-                    } else if (n == this.textFields.size() - 1) {
-                        n = 0;
+                    } else if (l == this.textFields.size() - 1) {
+                        l = 0;
                     } else {
-                        n++;
+                        l++;
                     }
 
-                    this.selected = this.textFields.get(n);
+                    this.selected = this.textFields.get(l);
                     textFieldWidget = (TextFieldWidget)this.selected;
                     textFieldWidget.setFocused(true);
-                    int o = textFieldWidget.y + this.entryHeight;
-                    int p = textFieldWidget.y;
-                    if (o > this.maxY) {
-                        this.scrollAmount = this.scrollAmount + (o - this.maxY);
-                    } else if (p < this.minY) {
-                        this.scrollAmount = p;
+                    int m = textFieldWidget.y + this.entryHeight;
+                    int n = textFieldWidget.y;
+                    if (m > this.maxY) {
+                        this.scrollAmount = this.scrollAmount + (m - this.maxY);
+                    } else if (n < this.minY) {
+                        this.scrollAmount = n;
                     }
                 } else {
                     textFieldWidget.keyPressed(c, i);

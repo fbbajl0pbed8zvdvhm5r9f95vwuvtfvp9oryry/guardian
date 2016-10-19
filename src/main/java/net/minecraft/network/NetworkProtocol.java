@@ -304,12 +304,12 @@ public enum NetworkProtocol {
 
     static {
         for (NetworkProtocol networkProtocol : values()) {
-            int k = networkProtocol.getId();
-            if (k < -1 || k > 2) {
-                throw new Error("Invalid protocol ID " + Integer.toString(k));
+            int i = networkProtocol.getId();
+            if (i < -1 || i > 2) {
+                throw new Error("Invalid protocol ID " + Integer.toString(i));
             }
 
-            BY_ID[k - -1] = networkProtocol;
+            BY_ID[i - -1] = networkProtocol;
 
             for (PacketFlow packetFlow : networkProtocol.packets.keySet()) {
                 for (Class<? extends Packet<?>> class_ : networkProtocol.packets.get(packetFlow).values()) {

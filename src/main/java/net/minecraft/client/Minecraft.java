@@ -505,7 +505,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 16w41a");
+        Display.setTitle("Minecraft 16w42a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -661,8 +661,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         int[] is = bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), null, 0, bufferedImage.getWidth());
         ByteBuffer byteBuffer = ByteBuffer.allocate(4 * is.length);
 
-        for (int k : is) {
-            byteBuffer.putInt(k << 8 | k >> 24 & 0xFF);
+        for (int i : is) {
+            byteBuffer.putInt(i << 8 | i >> 24 & 0xFF);
         }
 
         ((Buffer)byteBuffer).flip();
@@ -1229,12 +1229,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             case BLOCK:
                                 BlockPos blockPos = this.crosshairTarget.getPos();
                                 if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
-                                    int k = itemStack.getSize();
+                                    int i = itemStack.getSize();
                                     InteractionResult interactionResult = this.interactionManager
                                         .useBlock(this.player, this.world, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos, interactionHand);
                                     if (interactionResult == InteractionResult.SUCCESS) {
                                         this.player.swingArm(interactionHand);
-                                        if (!itemStack.isEmpty() && (itemStack.getSize() != k || this.interactionManager.hasCreativeInventory())) {
+                                        if (!itemStack.isEmpty() && (itemStack.getSize() != i || this.interactionManager.hasCreativeInventory())) {
                                             this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
                                         }
 
@@ -1824,7 +1824,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(311, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(312, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }

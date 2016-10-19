@@ -41,20 +41,20 @@ public class LootPool {
 
         for (LootPoolEntry lootPoolEntry : this.entryContainers) {
             if (LootItemConditions.test(lootPoolEntry.conditions, random, lootContext)) {
-                int l = lootPoolEntry.getWeight(lootContext.getLuck());
-                if (l > 0) {
+                int j = lootPoolEntry.getWeight(lootContext.getLuck());
+                if (j > 0) {
                     list.add(lootPoolEntry);
-                    i += l;
+                    i += j;
                 }
             }
         }
 
         if (i != 0 && !list.isEmpty()) {
-            int m = random.nextInt(i);
+            int k = random.nextInt(i);
 
             for (LootPoolEntry lootPoolEntry2 : list) {
-                m -= lootPoolEntry2.getWeight(lootContext.getLuck());
-                if (m < 0) {
+                k -= lootPoolEntry2.getWeight(lootContext.getLuck());
+                if (k < 0) {
                     lootPoolEntry2.addItems(collection, random, lootContext);
                     return;
                 }

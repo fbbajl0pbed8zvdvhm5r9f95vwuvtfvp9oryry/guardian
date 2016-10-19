@@ -66,8 +66,8 @@ public class EncryptionUtils {
         try {
             MessageDigest messageDigest = MessageDigest.getInstance(string);
 
-            for (byte[] ds : bs) {
-                messageDigest.update(ds);
+            for (byte[] cs : bs) {
+                messageDigest.update(cs);
             }
 
             return messageDigest.digest();

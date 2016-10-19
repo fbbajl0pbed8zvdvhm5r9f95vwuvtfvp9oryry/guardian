@@ -110,7 +110,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         }
     }
 
-    public boolean transferItems() {
+    private boolean transferItems() {
         if (this.world != null && !this.world.isClient) {
             if (!this.isOnCooldown() && HopperBlock.isEnabled(this.getBlockMetadata())) {
                 boolean bl = false;
@@ -192,17 +192,17 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             SidedInventory sidedInventory = (SidedInventory)inventory;
             int[] is = sidedInventory.getSlots(direction);
 
-            for (int k : is) {
-                ItemStack itemStack = sidedInventory.getItem(k);
+            for (int i : is) {
+                ItemStack itemStack = sidedInventory.getItem(i);
                 if (itemStack.isEmpty() || itemStack.getSize() != itemStack.getMaxSize()) {
                     return false;
                 }
             }
         } else {
-            int l = inventory.getSize();
+            int j = inventory.getSize();
 
-            for (int m = 0; m < l; m++) {
-                ItemStack itemStack2 = inventory.getItem(m);
+            for (int k = 0; k < j; k++) {
+                ItemStack itemStack2 = inventory.getItem(k);
                 if (itemStack2.isEmpty() || itemStack2.getSize() != itemStack2.getMaxSize()) {
                     return false;
                 }
@@ -217,16 +217,16 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             SidedInventory sidedInventory = (SidedInventory)inventory;
             int[] is = sidedInventory.getSlots(direction);
 
-            for (int k : is) {
-                if (!sidedInventory.getItem(k).isEmpty()) {
+            for (int i : is) {
+                if (!sidedInventory.getItem(i).isEmpty()) {
                     return false;
                 }
             }
         } else {
-            int l = inventory.getSize();
+            int j = inventory.getSize();
 
-            for (int m = 0; m < l; m++) {
-                if (!inventory.getItem(m).isEmpty()) {
+            for (int k = 0; k < j; k++) {
+                if (!inventory.getItem(k).isEmpty()) {
                     return false;
                 }
             }
@@ -247,16 +247,16 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
                 SidedInventory sidedInventory = (SidedInventory)inventory;
                 int[] is = sidedInventory.getSlots(direction);
 
-                for (int k : is) {
-                    if (pullItems(hopper, inventory, k, direction)) {
+                for (int i : is) {
+                    if (pullItems(hopper, inventory, i, direction)) {
                         return true;
                     }
                 }
             } else {
-                int l = inventory.getSize();
+                int j = inventory.getSize();
 
-                for (int m = 0; m < l; m++) {
-                    if (pullItems(hopper, inventory, m, direction)) {
+                for (int k = 0; k < j; k++) {
+                    if (pullItems(hopper, inventory, k, direction)) {
                         return true;
                     }
                 }

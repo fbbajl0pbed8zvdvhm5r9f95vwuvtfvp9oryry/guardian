@@ -279,9 +279,9 @@ public class PortalBlock extends TransparentBlock {
                 1
             );
 
-            for (int k = 0; k < portalBuilder.getWidth(); k++) {
-                for (int l = 0; l < portalBuilder.getHeight(); l++) {
-                    BlockPointer blockPointer = match.getBlock(k, l, 1);
+            for (int i = 0; i < portalBuilder.getWidth(); i++) {
+                for (int j = 0; j < portalBuilder.getHeight(); j++) {
+                    BlockPointer blockPointer = match.getBlock(i, j, 1);
                     if (blockPointer.getState() != null && blockPointer.getState().getMaterial() != Material.AIR) {
                         is[axisDirection.ordinal()]++;
                     }

@@ -361,28 +361,30 @@ public abstract class World implements WorldView {
     }
 
     public void updateNeighborsExcept(BlockPos blockPos, Block block, Direction direction) {
-        if (direction != Direction.WEST) {
-            this.neighborChanged(blockPos.west(), block, blockPos);
-        }
+        if (!this.getBlockState(blockPos).isSolid()) {
+            if (direction != Direction.WEST) {
+                this.neighborChanged(blockPos.west(), block, blockPos);
+            }
 
-        if (direction != Direction.EAST) {
-            this.neighborChanged(blockPos.east(), block, blockPos);
-        }
+            if (direction != Direction.EAST) {
+                this.neighborChanged(blockPos.east(), block, blockPos);
+            }
 
-        if (direction != Direction.DOWN) {
-            this.neighborChanged(blockPos.down(), block, blockPos);
-        }
+            if (direction != Direction.DOWN) {
+                this.neighborChanged(blockPos.down(), block, blockPos);
+            }
 
-        if (direction != Direction.UP) {
-            this.neighborChanged(blockPos.up(), block, blockPos);
-        }
+            if (direction != Direction.UP) {
+                this.neighborChanged(blockPos.up(), block, blockPos);
+            }
 
-        if (direction != Direction.NORTH) {
-            this.neighborChanged(blockPos.north(), block, blockPos);
-        }
+            if (direction != Direction.NORTH) {
+                this.neighborChanged(blockPos.north(), block, blockPos);
+            }
 
-        if (direction != Direction.SOUTH) {
-            this.neighborChanged(blockPos.south(), block, blockPos);
+            if (direction != Direction.SOUTH) {
+                this.neighborChanged(blockPos.south(), block, blockPos);
+            }
         }
     }
 
@@ -1998,9 +2000,9 @@ public abstract class World implements WorldView {
 
         for (Direction direction : Direction.values()) {
             pooledMutable.set(blockPos).move(direction);
-            int m = this.getLight(lightType, pooledMutable) - j;
-            if (m > i) {
-                i = m;
+            int k = this.getLight(lightType, pooledMutable) - j;
+            if (k > i) {
+                i = k;
             }
 
             if (i >= 14) {
@@ -2048,14 +2050,14 @@ public abstract class World implements WorldView {
                             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
                             for (Direction direction : Direction.values()) {
-                                int ab = q + direction.getOffsetX();
-                                int bb = r + direction.getOffsetY();
-                                int cb = s + direction.getOffsetZ();
-                                pooledMutable.set(ab, bb, cb);
-                                int db = Math.max(1, this.getBlockState(pooledMutable).getOpacity());
+                                int y = q + direction.getOffsetX();
+                                int z = r + direction.getOffsetY();
+                                int ab = s + direction.getOffsetZ();
+                                pooledMutable.set(y, z, ab);
+                                int bb = Math.max(1, this.getBlockState(pooledMutable).getOpacity());
                                 u = this.getLight(lightType, pooledMutable);
-                                if (u == t - db && j < this.lightPropagation.length) {
-                                    this.lightPropagation[j++] = ab - m + 32 | bb - n + 32 << 6 | cb - o + 32 << 12 | t - db << 18;
+                                if (u == t - bb && j < this.lightPropagation.length) {
+                                    this.lightPropagation[j++] = y - m + 32 | z - n + 32 << 6 | ab - o + 32 << 12 | t - bb << 18;
                                 }
                             }
 
@@ -2072,43 +2074,43 @@ public abstract class World implements WorldView {
         this.profiler.push("checkedPosition < toCheckCount");
 
         while (i < j) {
-            int eb = this.lightPropagation[i++];
-            int fb = (eb & 63) - 32 + m;
-            int gb = (eb >> 6 & 63) - 32 + n;
-            int hb = (eb >> 12 & 63) - 32 + o;
-            BlockPos blockPos3 = new BlockPos(fb, gb, hb);
-            int ib = this.getLight(lightType, blockPos3);
-            int jb = this.findLight(blockPos3, lightType);
-            if (jb != ib) {
-                this.setLight(lightType, blockPos3, jb);
-                if (jb > ib) {
-                    int kb = Math.abs(fb - m);
-                    int lb = Math.abs(gb - n);
-                    int mb = Math.abs(hb - o);
+            int cb = this.lightPropagation[i++];
+            int db = (cb & 63) - 32 + m;
+            int eb = (cb >> 6 & 63) - 32 + n;
+            int fb = (cb >> 12 & 63) - 32 + o;
+            BlockPos blockPos3 = new BlockPos(db, eb, fb);
+            int gb = this.getLight(lightType, blockPos3);
+            int hb = this.findLight(blockPos3, lightType);
+            if (hb != gb) {
+                this.setLight(lightType, blockPos3, hb);
+                if (hb > gb) {
+                    int ib = Math.abs(db - m);
+                    int jb = Math.abs(eb - n);
+                    int kb = Math.abs(fb - o);
                     boolean bl = j < this.lightPropagation.length - 6;
-                    if (kb + lb + mb < 17 && bl) {
-                        if (this.getLight(lightType, blockPos3.west()) < jb) {
-                            this.lightPropagation[j++] = fb - 1 - m + 32 + (gb - n + 32 << 6) + (hb - o + 32 << 12);
+                    if (ib + jb + kb < 17 && bl) {
+                        if (this.getLight(lightType, blockPos3.west()) < hb) {
+                            this.lightPropagation[j++] = db - 1 - m + 32 + (eb - n + 32 << 6) + (fb - o + 32 << 12);
                         }
 
-                        if (this.getLight(lightType, blockPos3.east()) < jb) {
-                            this.lightPropagation[j++] = fb + 1 - m + 32 + (gb - n + 32 << 6) + (hb - o + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.east()) < hb) {
+                            this.lightPropagation[j++] = db + 1 - m + 32 + (eb - n + 32 << 6) + (fb - o + 32 << 12);
                         }
 
-                        if (this.getLight(lightType, blockPos3.down()) < jb) {
-                            this.lightPropagation[j++] = fb - m + 32 + (gb - 1 - n + 32 << 6) + (hb - o + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.down()) < hb) {
+                            this.lightPropagation[j++] = db - m + 32 + (eb - 1 - n + 32 << 6) + (fb - o + 32 << 12);
                         }
 
-                        if (this.getLight(lightType, blockPos3.up()) < jb) {
-                            this.lightPropagation[j++] = fb - m + 32 + (gb + 1 - n + 32 << 6) + (hb - o + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.up()) < hb) {
+                            this.lightPropagation[j++] = db - m + 32 + (eb + 1 - n + 32 << 6) + (fb - o + 32 << 12);
                         }
 
-                        if (this.getLight(lightType, blockPos3.north()) < jb) {
-                            this.lightPropagation[j++] = fb - m + 32 + (gb - n + 32 << 6) + (hb - 1 - o + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.north()) < hb) {
+                            this.lightPropagation[j++] = db - m + 32 + (eb - n + 32 << 6) + (fb - 1 - o + 32 << 12);
                         }
 
-                        if (this.getLight(lightType, blockPos3.south()) < jb) {
-                            this.lightPropagation[j++] = fb - m + 32 + (gb - n + 32 << 6) + (hb + 1 - o + 32 << 12);
+                        if (this.getLight(lightType, blockPos3.south()) < hb) {
+                            this.lightPropagation[j++] = db - m + 32 + (eb - n + 32 << 6) + (fb + 1 - o + 32 << 12);
                         }
                     }
                 }
@@ -2349,13 +2351,13 @@ public abstract class World implements WorldView {
         int i = 0;
 
         for (Direction direction : Direction.values()) {
-            int l = this.getSignal(blockPos.offset(direction), direction);
-            if (l >= 15) {
+            int j = this.getSignal(blockPos.offset(direction), direction);
+            if (j >= 15) {
                 return 15;
             }
 
-            if (l > i) {
-                i = l;
+            if (j > i) {
+                i = j;
             }
         }
 

@@ -360,12 +360,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             Set<Biome> set = Sets.newHashSet(Biome.EXPLORABLE);
 
             for (String string2 : achievementProgress) {
-                Iterator<Biome> iterator2 = set.iterator();
+                Iterator<Biome> iterator = set.iterator();
 
-                while (iterator2.hasNext()) {
-                    Biome biome2 = iterator2.next();
+                while (iterator.hasNext()) {
+                    Biome biome2 = iterator.next();
                     if (biome2.getName().equals(string2)) {
-                        iterator2.remove();
+                        iterator.remove();
                     }
                 }
 

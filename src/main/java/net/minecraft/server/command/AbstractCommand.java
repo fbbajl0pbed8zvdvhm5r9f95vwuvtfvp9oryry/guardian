@@ -480,25 +480,25 @@ public abstract class AbstractCommand implements Command {
         }
 
         StateDefinition stateDefinition = block.stateDefinition();
-        Iterator iterator = BLOCK_STATE_PROPERTY_SPLITTER.split(string).iterator();
+        Iterator var4 = BLOCK_STATE_PROPERTY_SPLITTER.split(string).iterator();
 
         while (true) {
-            if (!iterator.hasNext()) {
+            if (!var4.hasNext()) {
                 return map;
             }
 
-            String string2 = (String)iterator.next();
-            Iterator<String> iterator2 = BLOCK_STATE_PROPERTY_VALUE_SPLITTER.split(string2).iterator();
-            if (!iterator2.hasNext()) {
+            String string2 = (String)var4.next();
+            Iterator<String> iterator = BLOCK_STATE_PROPERTY_VALUE_SPLITTER.split(string2).iterator();
+            if (!iterator.hasNext()) {
                 break;
             }
 
-            Property<?> property = stateDefinition.getProperty(iterator2.next());
-            if (property == null || !iterator2.hasNext()) {
+            Property<?> property = stateDefinition.getProperty(iterator.next());
+            if (property == null || !iterator.hasNext()) {
                 break;
             }
 
-            Comparable<?> comparable = parsePropertyValue((Property<Comparable<?>>)property, iterator2.next());
+            Comparable<?> comparable = parsePropertyValue((Property<Comparable<?>>)property, iterator.next());
             if (comparable == null) {
                 break;
             }

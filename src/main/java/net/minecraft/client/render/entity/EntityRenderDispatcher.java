@@ -419,17 +419,17 @@ public class EntityRenderDispatcher {
         Entity[] entitys = entity.getParts();
         if (entitys != null) {
             for (Entity entity2 : entitys) {
-                double l = (entity2.x - entity2.lastX) * h;
-                double m = (entity2.y - entity2.lastY) * h;
-                double n = (entity2.z - entity2.lastZ) * h;
+                double j = (entity2.x - entity2.lastX) * h;
+                double k = (entity2.y - entity2.lastY) * h;
+                double l = (entity2.z - entity2.lastZ) * h;
                 Box box2 = entity2.getShape();
                 WorldRenderer.renderOutlineShape(
-                    box2.minX - this.offsetX + l,
-                    box2.minY - this.offsetY + m,
-                    box2.minZ - this.offsetZ + n,
-                    box2.maxX - this.offsetX + l,
-                    box2.maxY - this.offsetY + m,
-                    box2.maxZ - this.offsetZ + n,
+                    box2.minX - this.offsetX + j,
+                    box2.minY - this.offsetY + k,
+                    box2.minZ - this.offsetZ + l,
+                    box2.maxX - this.offsetX + j,
+                    box2.maxY - this.offsetY + k,
+                    box2.maxZ - this.offsetZ + l,
                     0.25F,
                     1.0F,
                     0.0F,
@@ -439,7 +439,7 @@ public class EntityRenderDispatcher {
         }
 
         if (entity instanceof LivingEntity) {
-            float o = 0.01F;
+            float m = 0.01F;
             WorldRenderer.renderOutlineShape(
                 d - i, e + entity.getEyeHeight() - 0.01F, f - i, d + i, e + entity.getEyeHeight() + 0.01F, f + i, 1.0F, 0.0F, 0.0F, 1.0F
             );

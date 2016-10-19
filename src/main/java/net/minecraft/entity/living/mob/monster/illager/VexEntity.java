@@ -64,7 +64,8 @@ public class VexEntity extends MonsterEntity {
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(4, new VexEntity.ChargeTargetGoal());
-        this.goalSelector.addGoal(9, new VexEntity.LookAtTargetGoal());
+        this.goalSelector.addGoal(8, new VexEntity.LookAtTargetGoal());
+        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, VexEntity.class));
         this.targetSelector.addGoal(2, new VexEntity.TrackOwnerTargetGoal(this));
@@ -75,6 +76,7 @@ public class VexEntity extends MonsterEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(14.0);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
     }
 
     @Override
@@ -221,9 +223,16 @@ public class VexEntity extends MonsterEntity {
 
         @Override
         public void tick() {
-            if (VexEntity.this.getShape().intersects(VexEntity.this.getAttackTarget().getShape())) {
-                VexEntity.this.getAttackTarget().takeDamage(DamageSource.mob(VexEntity.this), 4.0F);
+            LivingEntity livingEntity = VexEntity.this.getAttackTarget();
+            if (VexEntity.this.getShape().intersects(livingEntity.getShape())) {
+                VexEntity.this.tryDamage(livingEntity);
                 VexEntity.this.setCharging(false);
+            } else {
+                double d = VexEntity.this.squaredDistanceTo(livingEntity);
+                if (d < 9.0) {
+                    Vec3d vec3d = livingEntity.getEyePosition(1.0F);
+                    VexEntity.this.movementControl.update(vec3d.x, vec3d.y, vec3d.z, 1.0);
+                }
             }
         }
     }

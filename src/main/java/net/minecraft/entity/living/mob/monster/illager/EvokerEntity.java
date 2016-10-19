@@ -56,7 +56,8 @@ public class EvokerEntity extends MonsterEntity {
         this.goalSelector.addGoal(4, new EvokerEntity.SpawnVexesSpellGoal());
         this.goalSelector.addGoal(5, new EvokerEntity.FangsSpellGoal());
         this.goalSelector.addGoal(6, new EvokerEntity.WololoSpellGoal());
-        this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(8, new WanderAroundGoal(this, 0.6));
+        this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, EvokerEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true).setMaxTimeWithoutVisibility(300));

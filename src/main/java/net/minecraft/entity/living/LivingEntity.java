@@ -1293,30 +1293,30 @@ public abstract class LivingEntity extends Entity {
                 double r = this.getShape().maxZ - this.getShape().minZ;
                 Box box = new Box(o - q / 2.0, this.getShape().minY, p - r / 2.0, o + q / 2.0, this.getShape().maxY, p + r / 2.0);
 
-                for (int[] ks : is) {
-                    double u = direction.getOffsetX() * ks[0] + direction2.getOffsetX() * ks[1];
-                    double v = direction.getOffsetZ() * ks[0] + direction2.getOffsetZ() * ks[1];
-                    double w = o + u;
-                    double x = p + v;
-                    Box box2 = box.moved(u, 1.0, v);
+                for (int[] js : is) {
+                    double s = direction.getOffsetX() * js[0] + direction2.getOffsetX() * js[1];
+                    double t = direction.getOffsetZ() * js[0] + direction2.getOffsetZ() * js[1];
+                    double u = o + s;
+                    double v = p + t;
+                    Box box2 = box.moved(s, 1.0, t);
                     if (!this.world.getCollisions(box2)) {
-                        if (this.world.getBlockState(new BlockPos(w, this.y, x)).isFullBlock()) {
-                            this.teleport(w, this.y + 1.0, x);
+                        if (this.world.getBlockState(new BlockPos(u, this.y, v)).isFullBlock()) {
+                            this.teleport(u, this.y + 1.0, v);
                             return;
                         }
 
-                        BlockPos blockPos = new BlockPos(w, this.y - 1.0, x);
+                        BlockPos blockPos = new BlockPos(u, this.y - 1.0, v);
                         if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getMaterial() == Material.WATER) {
-                            l = w;
+                            l = u;
                             m = this.y + 1.0;
-                            n = x;
+                            n = v;
                         }
-                    } else if (!this.world.getCollisions(box2.moved(0.0, 1.0, 0.0)) && this.world.getBlockState(new BlockPos(w, this.y + 1.0, x)).isFullBlock()
+                    } else if (!this.world.getCollisions(box2.moved(0.0, 1.0, 0.0)) && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()
                         )
                      {
-                        l = w;
+                        l = u;
                         m = this.y + 2.0;
-                        n = x;
+                        n = v;
                     }
                 }
             }
@@ -1605,23 +1605,23 @@ public abstract class LivingEntity extends Entity {
                         continue;
                 }
 
-                ItemStack itemStack2 = this.getEquipment(equipmentSlot);
-                if (!ItemStack.matches(itemStack2, itemStack)) {
-                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack2));
+                ItemStack itemStack4 = this.getEquipment(equipmentSlot);
+                if (!ItemStack.matches(itemStack4, itemStack)) {
+                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), equipmentSlot, itemStack4));
                     if (!itemStack.isEmpty()) {
                         this.getAttributes().removeModifiers(itemStack.getAttributeModifiers(equipmentSlot));
                     }
 
-                    if (!itemStack2.isEmpty()) {
-                        this.getAttributes().addModifiers(itemStack2.getAttributeModifiers(equipmentSlot));
+                    if (!itemStack4.isEmpty()) {
+                        this.getAttributes().addModifiers(itemStack4.getAttributeModifiers(equipmentSlot));
                     }
 
                     switch (equipmentSlot.getType()) {
                         case HAND:
-                            this.itemsInHands.set(equipmentSlot.getId(), itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy());
+                            this.itemsInHands.set(equipmentSlot.getId(), itemStack4.isEmpty() ? ItemStack.EMPTY : itemStack4.copy());
                             break;
                         case ARMOR:
-                            this.armor.set(equipmentSlot.getId(), itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy());
+                            this.armor.set(equipmentSlot.getId(), itemStack4.isEmpty() ? ItemStack.EMPTY : itemStack4.copy());
                     }
                 }
             }
@@ -1645,9 +1645,9 @@ public abstract class LivingEntity extends Entity {
         float g = this.bodyYaw;
         float h = 0.0F;
         this.lastWalkProgress = this.walkProgress;
-        float l = 0.0F;
+        float j = 0.0F;
         if (f > 0.0025000002F) {
-            l = 1.0F;
+            j = 1.0F;
             h = (float)Math.sqrt(f) * 3.0F;
             g = (float)MathHelper.fastAtan2(e, d) * (180.0F / (float)Math.PI) - 90.0F;
         }
@@ -1657,10 +1657,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (!this.onGround) {
-            l = 0.0F;
+            j = 0.0F;
         }
 
-        this.walkProgress = this.walkProgress + (l - this.walkProgress) * 0.3F;
+        this.walkProgress = this.walkProgress + (j - this.walkProgress) * 0.3F;
         this.world.profiler.push("headTurn");
         h = this.bodyMovement(g, h);
         this.world.profiler.pop();
@@ -1938,7 +1938,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean isPushable() {
-        return this.isAlive();
+        return this.isAlive() && !this.isClimbing();
     }
 
     @Override
