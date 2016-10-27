@@ -277,6 +277,12 @@ public abstract class Entity implements CommandSource {
             float h = this.width;
             this.width = f;
             this.height = g;
+            if (this.width < h) {
+                double d = f / 2.0;
+                this.setShape(new Box(this.x - d, this.y, this.z - d, this.x + d, this.y + this.height, this.z + d));
+                return;
+            }
+
             Box box = this.getShape();
             this.setShape(new Box(box.minX, box.minY, box.minZ, box.minX + this.width, box.minY + this.height, box.minZ + this.width));
             if (this.width > h && !this.firstTick && !this.world.isClient) {

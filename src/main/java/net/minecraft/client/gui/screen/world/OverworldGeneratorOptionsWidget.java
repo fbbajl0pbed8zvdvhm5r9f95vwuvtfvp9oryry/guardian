@@ -279,7 +279,9 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
                 int k = j;
 
                 for (String string2 : strings) {
-                    this.textFields.get(k).setText(string2);
+                    TextFieldWidget textFieldWidget2 = this.textFields.get(k);
+                    textFieldWidget2.setText(string2);
+                    textFieldWidget2.onTextChanged(textFieldWidget2.getId(), string2);
                     if (k == this.textFields.size() - 1) {
                         k = 0;
                     } else {

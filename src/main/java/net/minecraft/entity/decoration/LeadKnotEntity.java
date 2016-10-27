@@ -29,6 +29,7 @@ public class LeadKnotEntity extends DecorationEntity {
         float g = 0.1875F;
         float h = 0.25F;
         this.setShape(new Box(this.x - 0.1875, this.y - 0.25 + 0.125, this.z - 0.1875, this.x + 0.1875, this.y + 0.25 + 0.125, this.z + 0.1875));
+        this.teleporting = true;
     }
 
     @Override
@@ -125,7 +126,6 @@ public class LeadKnotEntity extends DecorationEntity {
 
     public static LeadKnotEntity attatch(World world, BlockPos blockPos) {
         LeadKnotEntity leadKnotEntity = new LeadKnotEntity(world, blockPos);
-        leadKnotEntity.teleporting = true;
         world.addEntity(leadKnotEntity);
         leadKnotEntity.playPlacementSound();
         return leadKnotEntity;

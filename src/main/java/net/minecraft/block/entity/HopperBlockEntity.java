@@ -355,15 +355,17 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             if (bl) {
                 if (bl2 && inventory2 instanceof HopperBlockEntity) {
                     HopperBlockEntity hopperBlockEntity = (HopperBlockEntity)inventory2;
-                    int l = 0;
-                    if (inventory != null && inventory instanceof HopperBlockEntity) {
-                        HopperBlockEntity hopperBlockEntity2 = (HopperBlockEntity)inventory;
-                        if (hopperBlockEntity.lastTickTime >= hopperBlockEntity2.lastTickTime) {
-                            l = 1;
+                    if (!hopperBlockEntity.isOnCooldown()) {
+                        int l = 0;
+                        if (inventory != null && inventory instanceof HopperBlockEntity) {
+                            HopperBlockEntity hopperBlockEntity2 = (HopperBlockEntity)inventory;
+                            if (hopperBlockEntity.lastTickTime >= hopperBlockEntity2.lastTickTime) {
+                                l = 1;
+                            }
                         }
-                    }
 
-                    hopperBlockEntity.setCooldown(8 - l);
+                        hopperBlockEntity.setCooldown(8 - l);
+                    }
                 }
 
                 inventory2.markDirty();
@@ -438,11 +440,15 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return this.pos.getZ() + 0.5;
     }
 
-    public void setCooldown(int i) {
+    private void setCooldown(int i) {
+        if (i != 0) {
+            System.out.println();
+        }
+
         this.transferCooldown = i;
     }
 
-    public boolean isOnCooldown() {
+    private boolean isOnCooldown() {
         return this.transferCooldown > 0;
     }
 

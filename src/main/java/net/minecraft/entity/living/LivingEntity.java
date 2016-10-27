@@ -1834,7 +1834,7 @@ public abstract class LivingEntity extends Entity {
         if (!list.isEmpty()) {
             int i = this.world.getGameRules().getInt("maxEntityCramming");
             if (list.size() > i - 1 && i > 0 && this.random.nextInt(4) == 0) {
-                this.takeDamage(DamageSource.IN_WALL, 6.0F);
+                this.takeDamage(DamageSource.CRAMMING, 6.0F);
             }
 
             for (int j = 0; j < list.size(); j++) {

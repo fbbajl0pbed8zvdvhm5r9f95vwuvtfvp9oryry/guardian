@@ -108,9 +108,13 @@ public class TextFieldWidget extends GuiElement {
         if (this.filter.apply(string2)) {
             this.text = string2;
             this.moveCursor(i - this.selectionEnd + l);
-            if (this.controller != null) {
-                this.controller.setValue(this.id, this.text);
-            }
+            this.onTextChanged(this.id, this.text);
+        }
+    }
+
+    public void onTextChanged(int i, String string) {
+        if (this.controller != null) {
+            this.controller.setValue(i, string);
         }
     }
 
@@ -147,9 +151,7 @@ public class TextFieldWidget extends GuiElement {
                         this.moveCursor(i);
                     }
 
-                    if (this.controller != null) {
-                        this.controller.setValue(this.id, this.text);
-                    }
+                    this.onTextChanged(this.id, this.text);
                 }
             }
         }

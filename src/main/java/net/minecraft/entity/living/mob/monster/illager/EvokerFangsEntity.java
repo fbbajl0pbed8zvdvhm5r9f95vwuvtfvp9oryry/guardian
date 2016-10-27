@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -7,6 +9,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
@@ -16,6 +19,7 @@ public class EvokerFangsEntity extends Entity {
     private int despawnTicks = 22;
     private boolean playingAnimation;
     private LivingEntity owner;
+    private UUID ownerUuid;
 
     public EvokerFangsEntity(World world) {
         super(world);
@@ -25,7 +29,7 @@ public class EvokerFangsEntity extends Entity {
     public EvokerFangsEntity(World world, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
         this(world);
         this.warmupTicks = i;
-        this.owner = livingEntity;
+        this.setOwner(livingEntity);
         this.yaw = g * (180.0F / (float)Math.PI);
         this.setPosition(d, e, f);
     }
@@ -34,14 +38,35 @@ public class EvokerFangsEntity extends Entity {
     protected void registerSyncedData() {
     }
 
+    public void setOwner(@Nullable LivingEntity livingEntity) {
+        this.owner = livingEntity;
+        this.ownerUuid = livingEntity == null ? null : livingEntity.getUuid();
+    }
+
+    @Nullable
+    public LivingEntity getOwner() {
+        if (this.owner == null && this.ownerUuid != null && this.world instanceof ServerWorld) {
+            Entity entity = ((ServerWorld)this.world).getEntity(this.ownerUuid);
+            if (entity instanceof LivingEntity) {
+                this.owner = (LivingEntity)entity;
+            }
+        }
+
+        return this.owner;
+    }
+
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         this.warmupTicks = nbtCompound.getInt("Warmup");
+        this.ownerUuid = nbtCompound.getUuid("OwnerUUID");
     }
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Warmup", this.warmupTicks);
+        if (this.ownerUuid != null) {
+            nbtCompound.putUuid("OwnerUUID", this.ownerUuid);
+        }
     }
 
     @Override
@@ -81,15 +106,16 @@ public class EvokerFangsEntity extends Entity {
     }
 
     private void damage(LivingEntity livingEntity) {
-        if (livingEntity.isAlive() && !livingEntity.isInvulnerable() && livingEntity != this.owner) {
-            if (this.owner == null) {
+        LivingEntity livingEntity2 = this.getOwner();
+        if (livingEntity.isAlive() && !livingEntity.isInvulnerable() && livingEntity != livingEntity2) {
+            if (livingEntity2 == null) {
                 livingEntity.takeDamage(DamageSource.MAGIC, 6.0F);
             } else {
-                if (this.owner.isAlliedTo(livingEntity)) {
+                if (livingEntity2.isAlliedTo(livingEntity)) {
                     return;
                 }
 
-                livingEntity.takeDamage(DamageSource.magic(this, this.owner), 6.0F);
+                livingEntity.takeDamage(DamageSource.magic(this, livingEntity2), 6.0F);
             }
         }
     }

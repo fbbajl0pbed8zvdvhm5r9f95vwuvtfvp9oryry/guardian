@@ -187,7 +187,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 hitResult = new HitResult(entity);
             }
 
-            if (hitResult != null && hitResult.entity != null && hitResult.entity instanceof PlayerEntity) {
+            if (hitResult != null && hitResult.entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)hitResult.entity;
                 if (this.shooter instanceof PlayerEntity && !((PlayerEntity)this.shooter).canAttack(playerEntity)) {
                     hitResult = null;

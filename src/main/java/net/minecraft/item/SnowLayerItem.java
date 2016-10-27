@@ -55,7 +55,7 @@ public class SnowLayerItem extends BlockItem {
                 }
             }
 
-            return super.useOn(playerEntity, world, blockPos2, interactionHand, direction, f, g, h);
+            return super.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
         } else {
             return InteractionResult.FAIL;
         }

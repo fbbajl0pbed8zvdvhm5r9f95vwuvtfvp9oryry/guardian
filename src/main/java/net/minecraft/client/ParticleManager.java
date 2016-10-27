@@ -382,11 +382,11 @@ public class ParticleManager {
             for (int j = 0; j < 4; j++) {
                 for (int k = 0; k < 4; k++) {
                     for (int l = 0; l < 4; l++) {
-                        double d = blockPos.getX() + (j + 0.5) / 4.0;
-                        double e = blockPos.getY() + (k + 0.5) / 4.0;
-                        double f = blockPos.getZ() + (l + 0.5) / 4.0;
+                        double d = (j + 0.5) / 4.0;
+                        double e = (k + 0.5) / 4.0;
+                        double f = (l + 0.5) / 4.0;
                         this.add(
-                            new BlockParticle(this.world, d, e, f, d - blockPos.getX() - 0.5, e - blockPos.getY() - 0.5, f - blockPos.getZ() - 0.5, blockState)
+                            new BlockParticle(this.world, blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + f, d - 0.5, e - 0.5, f - 0.5, blockState)
                                 .init(blockPos)
                         );
                     }

@@ -446,18 +446,18 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof FishingBobberEntity) {
-            Entity entity = ((FishingBobberEntity)this.entity).thrower;
-            return new AddEntityS2CPacket(this.entity, 90, entity != null ? entity.getNetworkId() : this.entity.getNetworkId());
+            Entity entity = ((FishingBobberEntity)this.entity).getOwner();
+            return new AddEntityS2CPacket(this.entity, 90, entity == null ? this.entity.getNetworkId() : entity.getNetworkId());
         }
 
         if (this.entity instanceof SpectralArrowEntity) {
             Entity entity2 = ((SpectralArrowEntity)this.entity).shooter;
-            return new AddEntityS2CPacket(this.entity, 91, 1 + (entity2 != null ? entity2.getNetworkId() : this.entity.getNetworkId()));
+            return new AddEntityS2CPacket(this.entity, 91, 1 + (entity2 == null ? this.entity.getNetworkId() : entity2.getNetworkId()));
         }
 
         if (this.entity instanceof ArrowEntity) {
             Entity entity3 = ((AbstractArrowEntity)this.entity).shooter;
-            return new AddEntityS2CPacket(this.entity, 60, 1 + (entity3 != null ? entity3.getNetworkId() : this.entity.getNetworkId()));
+            return new AddEntityS2CPacket(this.entity, 60, 1 + (entity3 == null ? this.entity.getNetworkId() : entity3.getNetworkId()));
         }
 
         if (this.entity instanceof SnowballEntity) {

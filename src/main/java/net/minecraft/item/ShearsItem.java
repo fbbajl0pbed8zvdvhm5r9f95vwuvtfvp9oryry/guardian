@@ -17,7 +17,10 @@ public class ShearsItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
-        itemStack.takeDamageAndBreak(1, livingEntity);
+        if (!world.isClient) {
+            itemStack.takeDamageAndBreak(1, livingEntity);
+        }
+
         Block block = blockState.getBlock();
         return blockState.getMaterial() != Material.LEAVES
                 && block != Blocks.WEB

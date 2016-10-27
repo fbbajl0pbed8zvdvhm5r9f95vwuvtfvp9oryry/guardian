@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -23,6 +24,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -30,6 +32,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VexEntity extends MonsterEntity {
     protected static final DataAttribute<Byte> VEX_FLAGS = SyncedData.registerSerializer(VexEntity.class, DataSerializers.BYTE);
@@ -51,6 +54,12 @@ public class VexEntity extends MonsterEntity {
     }
 
     @Override
+    public void move(double d, double e, double f) {
+        super.move(d, e, f);
+        this.checkBlockCollisions();
+    }
+
+    @Override
     public void tick() {
         super.tick();
         this.setNoGravity(true);
@@ -63,6 +72,7 @@ public class VexEntity extends MonsterEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
+        this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(4, new VexEntity.ChargeTargetGoal());
         this.goalSelector.addGoal(8, new VexEntity.LookAtTargetGoal());
         this.goalSelector.addGoal(9, new LookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
@@ -174,6 +184,12 @@ public class VexEntity extends MonsterEntity {
     @Override
     protected SoundEvent getHurtSound() {
         return SoundEvents.ENTITY_VEX_HURT;
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.VEX;
     }
 
     @Environment(EnvType.CLIENT)

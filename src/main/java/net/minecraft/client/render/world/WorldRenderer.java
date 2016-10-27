@@ -1932,9 +1932,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     @Override
-    public void addParticle(int i, boolean bl, final double d, final double e, final double f, double g, double h, double j, int... is) {
+    public void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
+        this.addParticle(i, bl, false, d, e, f, g, h, j, is);
+    }
+
+    @Override
+    public void addParticle(int i, boolean bl, boolean bl2, final double d, final double e, final double f, double g, double h, double j, int... is) {
         try {
-            this.tryAddParticle(i, bl, d, e, f, g, h, j, is);
+            this.tryAddParticle(i, bl, bl2, d, e, f, g, h, j, is);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Exception while adding particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
@@ -1958,13 +1963,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     @Nullable
     private Particle tryAddParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
+        return this.tryAddParticle(i, bl, false, d, e, f, g, h, j, is);
+    }
+
+    @Nullable
+    private Particle tryAddParticle(int i, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double j, int... is) {
         Entity entity = this.minecraft.getCamera();
         if (this.minecraft != null && entity != null && this.minecraft.particleManager != null) {
-            int k = this.minecraft.options.particles;
-            if (k == 1 && this.world.random.nextInt(3) == 0) {
-                k = 2;
-            }
-
+            int k = this.getParticleStatus(bl2);
             double l = entity.x - d;
             double m = entity.y - e;
             double n = entity.z - f;
@@ -1978,6 +1984,19 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         } else {
             return null;
         }
+    }
+
+    private int getParticleStatus(boolean bl) {
+        int i = this.minecraft.options.particles;
+        if (bl && i == 2 && this.world.random.nextInt(10) == 0) {
+            i = 1;
+        }
+
+        if (i == 1 && this.world.random.nextInt(3) == 0) {
+            i = 2;
+        }
+
+        return i;
     }
 
     @Override

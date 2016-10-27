@@ -68,7 +68,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             } else {
                 PlayerEntity playerEntity = minecraftServer.getPlayerManager().get(string);
                 if (playerEntity == null) {
-                    throw new PlayerNotFoundException(string);
+                    throw new PlayerNotFoundException("commands.generic.player.notFound", string);
                 }
 
                 list.add(playerEntity);

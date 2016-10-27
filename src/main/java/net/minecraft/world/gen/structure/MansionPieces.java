@@ -70,6 +70,11 @@ public class MansionPieces {
         public String get2x2(Random random) {
             return "2x2_a" + (random.nextInt(4) + 1);
         }
+
+        @Override
+        public String getSecret2x2(Random random) {
+            return "2x2_s1";
+        }
     }
 
     abstract static class FloorRooms {
@@ -87,6 +92,8 @@ public class MansionPieces {
         public abstract String getSecret1x2(Random random);
 
         public abstract String get2x2(Random random);
+
+        public abstract String getSecret2x2(Random random);
     }
 
     static class MansionGrid {
@@ -655,6 +662,8 @@ public class MansionPieces {
                                 }
 
                                 this.generate2x2(list, blockPos4, blockRotation, direction4, direction2, floorRoomss[m]);
+                            } else if (s == 262144 && direction2 == Direction.UP) {
+                                this.generateSecret2x2(list, blockPos4, blockRotation, floorRoomss[m]);
                             }
                         }
                     }
@@ -1116,6 +1125,13 @@ public class MansionPieces {
             blockPos2 = blockPos2.offset(blockRotation.apply(Direction.SOUTH), j);
             list.add(new MansionPieces.MansionPiece(this.manager, floorRooms.get2x2(this.random), blockPos2, blockRotation2, blockMirror));
         }
+
+        private void generateSecret2x2(
+            List<MansionPieces.MansionPiece> list, BlockPos blockPos, BlockRotation blockRotation, MansionPieces.FloorRooms floorRooms
+        ) {
+            BlockPos blockPos2 = blockPos.offset(blockRotation.apply(Direction.EAST), 1);
+            list.add(new MansionPieces.MansionPiece(this.manager, floorRooms.getSecret2x2(this.random), blockPos2, blockRotation, BlockMirror.NONE));
+        }
     }
 
     static class Placement {
@@ -1159,6 +1175,11 @@ public class MansionPieces {
         @Override
         public String get2x2(Random random) {
             return "2x2_b" + (random.nextInt(5) + 1);
+        }
+
+        @Override
+        public String getSecret2x2(Random random) {
+            return "2x2_s1";
         }
     }
 

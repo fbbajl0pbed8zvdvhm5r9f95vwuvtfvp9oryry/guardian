@@ -19,6 +19,7 @@ public class DamageSource {
     public static final DamageSource LAVA = new DamageSource("lava").setFire();
     public static final DamageSource HOT_FLOOR = new DamageSource("hotFloor").setFire();
     public static final DamageSource IN_WALL = new DamageSource("inWall").setBypassesArmor();
+    public static final DamageSource CRAMMING = new DamageSource("cramming").setBypassesArmor();
     public static final DamageSource DROWN = new DamageSource("drown").setBypassesArmor();
     public static final DamageSource STARVE = new DamageSource("starve").setBypassesArmor().setUnblockable();
     public static final DamageSource CACTUS = new DamageSource("cactus");

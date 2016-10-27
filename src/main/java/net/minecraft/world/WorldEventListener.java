@@ -21,6 +21,8 @@ public interface WorldEventListener {
 
     void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is);
 
+    void addParticle(int i, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double j, int... is);
+
     void notifyEntityAdded(Entity entity);
 
     void notifyEntityRemoved(Entity entity);
