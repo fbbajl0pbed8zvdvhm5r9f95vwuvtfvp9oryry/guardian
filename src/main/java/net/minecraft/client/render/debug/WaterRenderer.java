@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -48,7 +47,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             BlockState blockState = world.getBlockState(blockPos2);
             if (blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER) {
-                double d = BoatEntity.m_8352054(blockState, world, blockPos2);
+                double d = LiquidBlock.getHeightY(blockState, world, blockPos2);
                 WorldRenderer.renderShape(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F)
                         .moved(-this.x, -this.y, -this.z),

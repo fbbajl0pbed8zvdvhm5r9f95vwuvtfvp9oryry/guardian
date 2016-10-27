@@ -127,7 +127,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 16w42a");
+        LOGGER.info("Starting integrated minecraft server version 16w43a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -333,7 +333,9 @@ public class IntegratedServer extends MinecraftServer {
             @Override
             public void run() {
                 for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(IntegratedServer.this.getPlayerManager().getAll())) {
-                    IntegratedServer.this.getPlayerManager().remove(serverPlayerEntity);
+                    if (!serverPlayerEntity.getUuid().equals(IntegratedServer.this.minecraft.player.getUuid())) {
+                        IntegratedServer.this.getPlayerManager().remove(serverPlayerEntity);
+                    }
                 }
             }
         }));

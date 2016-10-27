@@ -70,7 +70,9 @@ public class FishingRodItem extends Item {
                 0.4F / (random.nextFloat() * 0.4F + 0.8F)
             );
             if (!world.isClient) {
-                world.addEntity(new FishingBobberEntity(world, playerEntity));
+                FishingBobberEntity fishingBobberEntity = new FishingBobberEntity(world, playerEntity);
+                fishingBobberEntity.thrown();
+                world.addEntity(fishingBobberEntity);
             }
 
             playerEntity.swingArm(interactionHand);

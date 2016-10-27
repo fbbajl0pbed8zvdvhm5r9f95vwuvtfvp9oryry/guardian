@@ -48,7 +48,7 @@ public class ToolItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
-        if (blockState.getMiningSpeed(world, blockPos) != 0.0) {
+        if (!world.isClient && blockState.getMiningSpeed(world, blockPos) != 0.0) {
             itemStack.takeDamageAndBreak(1, livingEntity);
         }
 

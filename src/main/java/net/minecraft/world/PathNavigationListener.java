@@ -67,6 +67,10 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
+    public void addParticle(int i, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double j, int... is) {
+    }
+
+    @Override
     public void notifyEntityAdded(Entity entity) {
         if (entity instanceof MobEntity) {
             this.navigations.add(((MobEntity)entity).getNavigation());

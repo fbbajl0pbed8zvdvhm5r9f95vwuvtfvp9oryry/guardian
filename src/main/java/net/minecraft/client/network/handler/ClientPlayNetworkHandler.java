@@ -307,7 +307,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 90) {
             Entity entity2 = this.world.getEntity(addEntityS2CPacket.getData());
             if (entity2 instanceof PlayerEntity) {
-                entity = new FishingBobberEntity(this.world, d, e, f, (PlayerEntity)entity2);
+                entity = new FishingBobberEntity(this.world, (PlayerEntity)entity2);
+                entity.setPosition(d, e, f);
             }
 
             addEntityS2CPacket.setData(0);

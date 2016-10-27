@@ -33,7 +33,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class BoatEntity extends Entity {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
@@ -346,7 +345,7 @@ public class BoatEntity extends Entity {
                         pooledMutable.set(p, o, q);
                         BlockState blockState = this.world.getBlockState(pooledMutable);
                         if (blockState.getMaterial() == Material.WATER) {
-                            f = Math.max(f, m_8612847(blockState, this.world, pooledMutable));
+                            f = Math.max(f, LiquidBlock.getHeight(blockState, this.world, pooledMutable));
                         }
 
                         if (f >= 1.0F) {
@@ -427,7 +426,7 @@ public class BoatEntity extends Entity {
                         pooledMutable.set(o, p, q);
                         BlockState blockState = this.world.getBlockState(pooledMutable);
                         if (blockState.getMaterial() == Material.WATER) {
-                            float f = m_8352054(blockState, this.world, pooledMutable);
+                            float f = LiquidBlock.getHeightY(blockState, this.world, pooledMutable);
                             this.waterLevel = Math.max(f, this.waterLevel);
                             bl |= box.minY < f;
                         }
@@ -460,7 +459,7 @@ public class BoatEntity extends Entity {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
                         BlockState blockState = this.world.getBlockState(pooledMutable);
-                        if (blockState.getMaterial() == Material.WATER && d < m_8352054(blockState, this.world, pooledMutable)) {
+                        if (blockState.getMaterial() == Material.WATER && d < LiquidBlock.getHeightY(blockState, this.world, pooledMutable)) {
                             if (blockState.get(LiquidBlock.LEVEL) != 0) {
                                 return BoatEntity.Status.UNDER_FLOWING_WATER;
                             }
@@ -475,15 +474,6 @@ public class BoatEntity extends Entity {
         }
 
         return bl ? BoatEntity.Status.UNDER_WATER : null;
-    }
-
-    public static float m_8612847(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        int i = blockState.get(LiquidBlock.LEVEL);
-        return (i & 7) == 0 && worldView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - LiquidBlock.getHeightLoss(i);
-    }
-
-    public static float m_8352054(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockPos.getY() + m_8612847(blockState, worldView, blockPos);
     }
 
     private void updateVelocity() {
@@ -555,7 +545,7 @@ public class BoatEntity extends Entity {
 
             this.velocityX = this.velocityX + MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0)) * f;
             this.velocityZ = this.velocityZ + MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * f;
-            this.setPaddleMovings(this.inputRight || this.inputUp, this.inputLeft || this.inputUp);
+            this.setPaddleMovings(this.inputRight && !this.inputLeft || this.inputUp, this.inputLeft && !this.inputRight || this.inputUp);
         }
     }
 

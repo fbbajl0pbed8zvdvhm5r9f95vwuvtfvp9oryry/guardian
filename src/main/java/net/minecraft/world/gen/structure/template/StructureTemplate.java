@@ -428,7 +428,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 815);
+        nbtCompound.putInt("DataVersion", 816);
         return nbtCompound;
     }
 

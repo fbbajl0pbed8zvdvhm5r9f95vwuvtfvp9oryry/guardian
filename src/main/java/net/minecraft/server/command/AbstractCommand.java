@@ -203,7 +203,7 @@ public abstract class AbstractCommand implements Command {
         }
 
         if (serverPlayerEntity == null) {
-            throw new PlayerNotFoundException(string);
+            throw new PlayerNotFoundException("commands.generic.player.notFound", string);
         } else {
             return serverPlayerEntity;
         }

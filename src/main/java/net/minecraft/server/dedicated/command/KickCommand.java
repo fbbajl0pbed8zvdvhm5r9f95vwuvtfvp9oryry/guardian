@@ -35,7 +35,7 @@ public class KickCommand extends AbstractCommand {
             String string = "Kicked by an operator.";
             boolean bl = false;
             if (serverPlayerEntity == null) {
-                throw new PlayerNotFoundException(strings[0]);
+                throw new PlayerNotFoundException("commands.generic.player.notFound", strings[0]);
             }
 
             if (strings.length >= 2) {

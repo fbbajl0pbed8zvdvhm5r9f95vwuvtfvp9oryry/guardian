@@ -496,7 +496,7 @@ public abstract class Biome {
             156,
             "mutated_birch_forest_hills",
             new TallBirchForestBiome(
-                new Biome.Settings("Birch Forest Hills M").parent("birch_forest").depth(0.55F).scale(0.5F).temperature(0.6F).downfall(0.6F)
+                new Biome.Settings("Birch Forest Hills M").parent("birch_forest_hills").depth(0.55F).scale(0.5F).temperature(0.6F).downfall(0.6F)
             )
         );
         register(

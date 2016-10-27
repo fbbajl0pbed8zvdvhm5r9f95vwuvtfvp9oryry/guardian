@@ -1044,7 +1044,7 @@ public abstract class MobEntity extends LivingEntity {
 
                 for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().expand(10.0))) {
                     if (livingEntity.getUuid().equals(uUID)) {
-                        this.leashHolder = livingEntity;
+                        this.attachLeash(livingEntity, true);
                         break;
                     }
                 }
@@ -1055,7 +1055,7 @@ public abstract class MobEntity extends LivingEntity {
                     leadKnotEntity = LeadKnotEntity.attatch(this.world, blockPos);
                 }
 
-                this.leashHolder = leadKnotEntity;
+                this.attachLeash(leadKnotEntity, true);
             } else {
                 this.detachLeash(false, true);
             }

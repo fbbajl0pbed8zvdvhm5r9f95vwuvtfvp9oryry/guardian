@@ -138,6 +138,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     private boolean reducedDebugInfo;
     private final ItemCooldownManager itemCooldownManager = this.createCooldownManager();
+    @Nullable
     public FishingBobberEntity fishingBobber;
 
     protected ItemCooldownManager createCooldownManager() {
@@ -752,7 +753,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 815);
+        nbtCompound.putInt("DataVersion", 816);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

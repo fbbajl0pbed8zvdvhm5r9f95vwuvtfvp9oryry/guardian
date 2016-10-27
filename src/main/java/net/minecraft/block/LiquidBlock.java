@@ -363,5 +363,14 @@ public abstract class LiquidBlock extends Block {
             throw new IllegalArgumentException("Invalid material");
         }
     }
+
+    public static float getHeight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        int i = blockState.get(LEVEL);
+        return (i & 7) == 0 && worldView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - getHeightLoss(i);
+    }
+
+    public static float getHeightY(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockPos.getY() + getHeight(blockState, worldView, blockPos);
+    }
 }
 

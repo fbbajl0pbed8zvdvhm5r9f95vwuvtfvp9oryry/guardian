@@ -30,6 +30,7 @@ import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseManag
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -42,6 +43,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -819,6 +821,12 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     protected float getSoundVolume() {
         return 5.0F;
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.ENDER_DRAGON;
     }
 
     @Environment(EnvType.CLIENT)
