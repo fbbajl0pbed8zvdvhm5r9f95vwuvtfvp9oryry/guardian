@@ -97,5 +97,7 @@ public interface BlockProperties {
     boolean isFullBlock();
 
     Vec3d getOffset(WorldView worldView, BlockPos blockPos);
+
+    boolean isViewBlocking();
 }
 

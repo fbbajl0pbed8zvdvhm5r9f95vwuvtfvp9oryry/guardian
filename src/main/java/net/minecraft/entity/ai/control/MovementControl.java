@@ -15,7 +15,7 @@ public class MovementControl {
     protected double speed;
     protected float strafeForward;
     protected float strafeRight;
-    protected MovementControl.Operation operation = MovementControl.Operation.WAIT;
+    public MovementControl.Operation operation = MovementControl.Operation.WAIT;
 
     public MovementControl(MobEntity mobEntity) {
         this.mob = mobEntity;
@@ -106,6 +106,12 @@ public class MovementControl {
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
             if (o > this.mob.stepHeight && d * d + e * e < Math.max(1.0F, this.mob.width)) {
                 this.mob.getJumpControl().setActive();
+                this.operation = MovementControl.Operation.JUMPING;
+            }
+        } else if (this.operation == MovementControl.Operation.JUMPING) {
+            this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
+            if (this.mob.onGround) {
+                this.operation = MovementControl.Operation.WAIT;
             }
         } else {
             this.mob.setForwardsSpeed(0.0F);
@@ -147,7 +153,8 @@ public class MovementControl {
     public enum Operation {
         WAIT,
         MOVE_TO,
-        STRAFE;
+        STRAFE,
+        JUMPING;
     }
 }
 

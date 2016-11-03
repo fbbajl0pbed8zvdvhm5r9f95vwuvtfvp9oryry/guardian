@@ -12,6 +12,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -244,7 +245,7 @@ public class BoatEntity extends Entity {
                 this.world.sendPacketToServer(new BoatPaddleC2SPacket(this.getPaddleState(0), this.getPaddleState(1)));
             }
 
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         } else {
             this.velocityX = 0.0;
             this.velocityY = 0.0;

@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob;
 
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.MoverType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -22,13 +23,13 @@ public abstract class FlyingMobEntity extends MobEntity {
     public void moveRelative(float f, float g) {
         if (this.isInWater()) {
             this.updateVelocity(f, g, 0.02F);
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.8F;
             this.velocityY *= 0.8F;
             this.velocityZ *= 0.8F;
         } else if (this.isInLava()) {
             this.updateVelocity(f, g, 0.02F);
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.5;
             this.velocityY *= 0.5;
             this.velocityZ *= 0.5;
@@ -53,7 +54,7 @@ public abstract class FlyingMobEntity extends MobEntity {
                     * 0.91F;
             }
 
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= h;
             this.velocityY *= h;
             this.velocityZ *= h;

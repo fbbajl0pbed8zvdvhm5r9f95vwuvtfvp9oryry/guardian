@@ -1668,6 +1668,11 @@ public class GameRenderer implements ResourceReloadListener {
         return this.colorBuffer;
     }
 
+    public void clearState() {
+        this.f_05130525 = null;
+        this.mapRenderer.clearStateTextures();
+    }
+
     public MapRenderer getMapRenderer() {
         return this.mapRenderer;
     }

@@ -42,13 +42,13 @@ public abstract class CreativeModeTab {
             return new ItemStack(Item.byBlock(Blocks.POWERED_RAIL));
         }
     };
-    public static final CreativeModeTab MISC = (new CreativeModeTab(4, "misc") {
+    public static final CreativeModeTab MISC = new CreativeModeTab(4, "misc") {
         @Environment(EnvType.CLIENT)
         @Override
         public ItemStack getIconItem() {
             return new ItemStack(Items.LAVA_BUCKET);
         }
-    }).setEnchantmentCategories(EnchantmentCategory.ALL);
+    };
     public static final CreativeModeTab SEARCH = (new CreativeModeTab(5, "search") {
         @Environment(EnvType.CLIENT)
         @Override
@@ -69,7 +69,7 @@ public abstract class CreativeModeTab {
         public ItemStack getIconItem() {
             return new ItemStack(Items.IRON_AXE);
         }
-    }).setEnchantmentCategories(EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
+    }).setEnchantmentCategories(EnchantmentCategory.ALL, EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
     public static final CreativeModeTab COMBAT = (new CreativeModeTab(8, "combat") {
             @Environment(EnvType.CLIENT)
             @Override
@@ -78,6 +78,7 @@ public abstract class CreativeModeTab {
             }
         })
         .setEnchantmentCategories(
+            EnchantmentCategory.ALL,
             EnchantmentCategory.ARMOR,
             EnchantmentCategory.ARMOR_FEET,
             EnchantmentCategory.ARMOR_HEAD,

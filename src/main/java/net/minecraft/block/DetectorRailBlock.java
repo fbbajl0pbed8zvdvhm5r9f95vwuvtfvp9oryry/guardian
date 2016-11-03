@@ -97,16 +97,16 @@ public class DetectorRailBlock extends AbstractRailBlock {
         if (bl2 && !bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
             this.updateConnectedRails(world, blockPos, blockState, true);
-            world.updateNeighbors(blockPos, this);
-            world.updateNeighbors(blockPos.down(), this);
+            world.updateNeighbors(blockPos, this, false);
+            world.updateNeighbors(blockPos.down(), this, false);
             world.notifyRegionChanged(blockPos, blockPos);
         }
 
         if (!bl2 && bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 3);
             this.updateConnectedRails(world, blockPos, blockState, false);
-            world.updateNeighbors(blockPos, this);
-            world.updateNeighbors(blockPos.down(), this);
+            world.updateNeighbors(blockPos, this, false);
+            world.updateNeighbors(blockPos.down(), this, false);
             world.notifyRegionChanged(blockPos, blockPos);
         }
 

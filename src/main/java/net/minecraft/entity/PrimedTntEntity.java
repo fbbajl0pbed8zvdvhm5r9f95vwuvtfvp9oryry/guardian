@@ -59,7 +59,7 @@ public class PrimedTntEntity extends Entity {
             this.velocityY -= 0.04F;
         }
 
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         this.velocityX *= 0.98F;
         this.velocityY *= 0.98F;
         this.velocityZ *= 0.98F;

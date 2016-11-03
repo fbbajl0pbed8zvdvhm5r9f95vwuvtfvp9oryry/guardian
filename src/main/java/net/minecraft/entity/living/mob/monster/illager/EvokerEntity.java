@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster.illager;
 import com.google.common.base.Predicate;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -31,6 +32,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -234,18 +236,27 @@ public class EvokerEntity extends MonsterEntity {
         private void conjureFangs(double d, double e, double f, double g, float h, int i) {
             BlockPos blockPos = new BlockPos(d, g, e);
             boolean bl = false;
+            double j = 0.0;
 
             do {
                 if (!EvokerEntity.this.world.isSolidBlockingCube(blockPos, true) && EvokerEntity.this.world.isSolidBlockingCube(blockPos.down(), true)) {
+                    if (!EvokerEntity.this.world.isAir(blockPos)) {
+                        BlockState blockState = EvokerEntity.this.world.getBlockState(blockPos);
+                        Box box = blockState.getCollisionShape(EvokerEntity.this.world, blockPos);
+                        if (box != null) {
+                            j = box.maxY;
+                        }
+                    }
+
                     bl = true;
                     break;
                 }
 
                 blockPos = blockPos.down();
-            } while (blockPos.getY() >= MathHelper.floor(f));
+            } while (blockPos.getY() >= MathHelper.floor(f) - 1);
 
             if (bl) {
-                EvokerFangsEntity evokerFangsEntity = new EvokerFangsEntity(EvokerEntity.this.world, d, blockPos.getY(), e, h, i, EvokerEntity.this);
+                EvokerFangsEntity evokerFangsEntity = new EvokerFangsEntity(EvokerEntity.this.world, d, blockPos.getY() + j, e, h, i, EvokerEntity.this);
                 EvokerEntity.this.world.addEntity(evokerFangsEntity);
             }
         }
@@ -326,6 +337,7 @@ public class EvokerEntity extends MonsterEntity {
                 BlockPos blockPos = new BlockPos(EvokerEntity.this).add(-2 + EvokerEntity.this.random.nextInt(5), 1, -2 + EvokerEntity.this.random.nextInt(5));
                 VexEntity vexEntity = new VexEntity(EvokerEntity.this.world);
                 vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
+                vexEntity.initialize(EvokerEntity.this.world.getLocalDifficulty(blockPos), null);
                 vexEntity.setSummoner(EvokerEntity.this);
                 vexEntity.setBounds(blockPos);
                 vexEntity.setTicksToLive(20 * (30 + EvokerEntity.this.random.nextInt(90)));

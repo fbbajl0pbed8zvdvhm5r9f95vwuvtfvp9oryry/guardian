@@ -573,7 +573,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             this.persistent = true;
-            this.sendPickup(itemEntity, 1);
+            this.sendPickup(itemEntity, itemStack.getSize());
             itemEntity.remove();
         }
     }

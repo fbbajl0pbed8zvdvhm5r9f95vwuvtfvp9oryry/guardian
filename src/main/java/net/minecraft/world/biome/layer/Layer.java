@@ -11,7 +11,7 @@ public abstract class Layer {
     private long chunkSeed;
     protected long seed;
 
-    public static Layer[] init(long l, WorldGeneratorType worldGeneratorType, String string) {
+    public static Layer[] init(long l, WorldGeneratorType worldGeneratorType, OverworldGeneratorOptions overworldGeneratorOptions) {
         Layer layer = new IslandLayer(1L);
         layer = new FuzzyZoomLayer(2000L, layer);
         layer = new AddIslandLayer(1L, layer);
@@ -33,8 +33,7 @@ public abstract class Layer {
         layer = NormalZoomLayer.zoom(1000L, layer, 0);
         int i = 4;
         int j = i;
-        if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED && !string.isEmpty()) {
-            OverworldGeneratorOptions overworldGeneratorOptions = OverworldGeneratorOptions.Builder.fromJson(string).build();
+        if (overworldGeneratorOptions != null) {
             i = overworldGeneratorOptions.biomeSize;
             j = overworldGeneratorOptions.riverSize;
         }
@@ -47,7 +46,7 @@ public abstract class Layer {
         layer2 = NormalZoomLayer.zoom(1000L, layer2, 0);
         layer2 = new RiverInitLayer(100L, layer2);
         Layer layer3 = layer;
-        layer3 = new BiomeInitLayer(200L, layer3, worldGeneratorType, string);
+        layer3 = new BiomeInitLayer(200L, layer3, worldGeneratorType, overworldGeneratorOptions);
         layer3 = NormalZoomLayer.zoom(1000L, layer3, 2);
         layer3 = new BiomeEdgeLayer(1000L, layer3);
         Layer layer4 = layer2;

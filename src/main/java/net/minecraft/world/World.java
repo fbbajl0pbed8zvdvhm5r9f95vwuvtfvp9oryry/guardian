@@ -16,6 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.ObserverBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -281,10 +282,12 @@ public abstract class World implements WorldView {
         }
 
         if (!this.isClient && (i & 1) != 0) {
-            this.onBlockChanged(blockPos, blockState2.getBlock());
+            this.onBlockChanged(blockPos, blockState2.getBlock(), true);
             if (blockState.isAnalogSignalSource()) {
                 this.updateNeighborComparators(blockPos, block);
             }
+        } else if (!this.isClient && (i & 16) == 0) {
+            this.updateObservers(blockPos, block);
         }
 
         return true;
@@ -319,9 +322,9 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void onBlockChanged(BlockPos blockPos, Block block) {
+    public void onBlockChanged(BlockPos blockPos, Block block, boolean bl) {
         if (this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            this.updateNeighbors(blockPos, block);
+            this.updateNeighbors(blockPos, block, bl);
         }
     }
 
@@ -351,40 +354,50 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void updateNeighbors(BlockPos blockPos, Block block) {
+    public void updateObservers(BlockPos blockPos, Block block) {
+        this.neighborStateChanged(blockPos.west(), block, blockPos);
+        this.neighborStateChanged(blockPos.east(), block, blockPos);
+        this.neighborStateChanged(blockPos.down(), block, blockPos);
+        this.neighborStateChanged(blockPos.up(), block, blockPos);
+        this.neighborStateChanged(blockPos.north(), block, blockPos);
+        this.neighborStateChanged(blockPos.south(), block, blockPos);
+    }
+
+    public void updateNeighbors(BlockPos blockPos, Block block, boolean bl) {
         this.neighborChanged(blockPos.west(), block, blockPos);
         this.neighborChanged(blockPos.east(), block, blockPos);
         this.neighborChanged(blockPos.down(), block, blockPos);
         this.neighborChanged(blockPos.up(), block, blockPos);
         this.neighborChanged(blockPos.north(), block, blockPos);
         this.neighborChanged(blockPos.south(), block, blockPos);
+        if (bl) {
+            this.updateObservers(blockPos, block);
+        }
     }
 
     public void updateNeighborsExcept(BlockPos blockPos, Block block, Direction direction) {
-        if (this.getBlockState(blockPos).isSolid()) {
-            if (direction != Direction.WEST) {
-                this.neighborChanged(blockPos.west(), block, blockPos);
-            }
+        if (direction != Direction.WEST) {
+            this.neighborChanged(blockPos.west(), block, blockPos);
+        }
 
-            if (direction != Direction.EAST) {
-                this.neighborChanged(blockPos.east(), block, blockPos);
-            }
+        if (direction != Direction.EAST) {
+            this.neighborChanged(blockPos.east(), block, blockPos);
+        }
 
-            if (direction != Direction.DOWN) {
-                this.neighborChanged(blockPos.down(), block, blockPos);
-            }
+        if (direction != Direction.DOWN) {
+            this.neighborChanged(blockPos.down(), block, blockPos);
+        }
 
-            if (direction != Direction.UP) {
-                this.neighborChanged(blockPos.up(), block, blockPos);
-            }
+        if (direction != Direction.UP) {
+            this.neighborChanged(blockPos.up(), block, blockPos);
+        }
 
-            if (direction != Direction.NORTH) {
-                this.neighborChanged(blockPos.north(), block, blockPos);
-            }
+        if (direction != Direction.NORTH) {
+            this.neighborChanged(blockPos.north(), block, blockPos);
+        }
 
-            if (direction != Direction.SOUTH) {
-                this.neighborChanged(blockPos.south(), block, blockPos);
-            }
+        if (direction != Direction.SOUTH) {
+            this.neighborChanged(blockPos.south(), block, blockPos);
         }
     }
 
@@ -408,6 +421,31 @@ public abstract class World implements WorldView {
                 });
                 CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
                 throw new CrashException(crashReport);
+            }
+        }
+    }
+
+    public void neighborStateChanged(BlockPos blockPos, final Block block, BlockPos blockPos2) {
+        if (!this.isClient) {
+            BlockState blockState = this.getBlockState(blockPos);
+            if (blockState.getBlock() == Blocks.OBSERVER) {
+                try {
+                    ((ObserverBlock)blockState.getBlock()).neighborStateChanged(blockState, this, blockPos, block, blockPos2);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.of(throwable, "Exception while updating neighbours");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
+                    crashReportCategory.add("Source block type", new CrashReportDetail<String>() {
+                        public String call() throws Exception {
+                            try {
+                                return String.format("ID #%d (%s // %s)", Block.getId(block), block.getTranslationKey(), block.getClass().getCanonicalName());
+                            } catch (Throwable throwablex) {
+                                return "ID #" + Block.getId(block);
+                            }
+                        }
+                    });
+                    CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
+                    throw new CrashException(crashReport);
+                }
             }
         }
     }
@@ -2350,12 +2388,18 @@ public abstract class World implements WorldView {
 
     @Nullable
     public PlayerEntity getNearestPlayer(double d, double e, double f, double g, boolean bl) {
+        Predicate<Entity> predicate = bl ? EntityFilter.NOT_SPECTATOR_NOT_CREATIVE : EntityFilter.NOT_SPECTATOR;
+        return this.getNearestPlayer(d, e, f, g, predicate);
+    }
+
+    @Nullable
+    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate) {
         double h = -1.0;
         PlayerEntity playerEntity = null;
 
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity2 = this.players.get(i);
-            if ((EntityFilter.NOT_SPECTATOR_NOT_CREATIVE.apply(playerEntity2) || !bl) && (EntityFilter.NOT_SPECTATOR.apply(playerEntity2) || bl)) {
+            if (predicate.apply(playerEntity2)) {
                 double j = playerEntity2.squaredDistanceTo(d, e, f);
                 if ((g < 0.0 || j < g * g) && (h == -1.0 || j < h)) {
                     h = j;
@@ -2457,21 +2501,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void checkSessionLock() throws SessionLockException {
         this.storage.checkSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long l) {
         this.data.setTime(l);
-    }
-
-    public long getSeed() {
-        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2499,6 +2543,10 @@ public abstract class World implements WorldView {
         this.data.setSpawnPoint(blockPos);
     }
 
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -2514,10 +2562,6 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(entity)) {
             this.entities.add(entity);
         }
-    }
-
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
     }
 
     public void doEntityEvent(Entity entity, byte b) {
@@ -2550,24 +2594,24 @@ public abstract class World implements WorldView {
         return (this.prevThunder + (this.thunder - this.prevThunder) * f) * this.getRain(f);
     }
 
-    public float getRain(float f) {
-        return this.prevRain + (this.rain - this.prevRain) * f;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRain(float f) {
-        this.prevRain = f;
-        this.rain = f;
+    public float getRain(float f) {
+        return this.prevRain + (this.rain - this.prevRain) * f;
     }
 
     public boolean isThundering() {
         return this.getThunder(1.0F) > 0.9;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
@@ -2654,11 +2698,6 @@ public abstract class World implements WorldView {
         return this.random;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -2682,6 +2721,11 @@ public abstract class World implements WorldView {
         return crashReportCategory;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             WorldEventListener worldEventListener = this.eventListeners.get(k);
@@ -2697,12 +2741,12 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
@@ -2746,13 +2790,13 @@ public abstract class World implements WorldView {
         this.ambientDarkness = i;
     }
 
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
+    }
+
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     public SavedVillageData getVillages() {

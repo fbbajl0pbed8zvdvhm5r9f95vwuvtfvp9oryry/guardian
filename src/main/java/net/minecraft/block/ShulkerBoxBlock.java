@@ -56,7 +56,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isViewBlocking() {
+    public boolean isViewBlocking(BlockState blockState) {
         return true;
     }
 
@@ -179,6 +179,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
                 dropItem(world, blockPos, itemStack);
             }
+
+            world.updateNeighborComparators(blockPos, blockState.getBlock());
         }
 
         super.onRemoved(world, blockPos, blockState);
@@ -306,6 +308,16 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     public static ItemStack getItemForColor(DyeColor dyeColor) {
         return new ItemStack(byColor(dyeColor));
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 }
 

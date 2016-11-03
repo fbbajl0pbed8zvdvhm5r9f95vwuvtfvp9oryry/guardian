@@ -8,6 +8,7 @@ import net.minecraft.block.DiodeBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -162,7 +163,7 @@ public abstract class DecorationEntity extends Entity {
     }
 
     @Override
-    public void move(double d, double e, double f) {
+    public void move(MoverType moverType, double d, double e, double f) {
         if (!this.world.isClient && !this.removed && d * d + e * e + f * f > 0.0) {
             this.remove();
             this.onAttack(null);

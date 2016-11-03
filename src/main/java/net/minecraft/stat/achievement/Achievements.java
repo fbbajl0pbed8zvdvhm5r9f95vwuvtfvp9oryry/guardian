@@ -5,6 +5,8 @@ import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.util.AchievementProgress;
 
 public class Achievements {
@@ -68,7 +70,10 @@ public class Achievements {
         .register();
     public static final AchievementStat GET_BLAZE_ROD = new AchievementStat("achievement.blazeRod", "blazeRod", 0, 9, Items.BLAZE_ROD, ENTER_THE_NETHER)
         .register();
-    public static final AchievementStat BREW_POTION = new AchievementStat("achievement.potion", "potion", 2, 8, Items.POTION, GET_BLAZE_ROD).register();
+    public static final AchievementStat BREW_POTION = new AchievementStat(
+            "achievement.potion", "potion", 2, 8, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.REGENERATION), GET_BLAZE_ROD
+        )
+        .register();
     public static final AchievementStat ENTER_THE_END = new AchievementStat("achievement.theEnd", "theEnd", 3, 10, Items.ENDER_EYE, GET_BLAZE_ROD)
         .setChallenge()
         .register();

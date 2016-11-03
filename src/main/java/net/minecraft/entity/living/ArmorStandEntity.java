@@ -69,8 +69,6 @@ public class ArmorStandEntity extends LivingEntity {
     private Rotation rightArmRotation = DEFAULT_RIGHT_ARM_ROTATION;
     private Rotation leftLegRotation = DEFAULT_LEFT_LEG_ROTATION;
     private Rotation rightLegRotation = DEFAULT_RIGHT_LEG_ROTATION;
-    private float f_83466435 = -1.0F;
-    private float f_81260934;
 
     public ArmorStandEntity(World world) {
         super(world);
@@ -81,6 +79,16 @@ public class ArmorStandEntity extends LivingEntity {
     public ArmorStandEntity(World world, double d, double e, double f) {
         this(world);
         this.setPosition(d, e, f);
+    }
+
+    @Override
+    protected final void setSize(float f, float g) {
+        double d = this.x;
+        double e = this.y;
+        double h = this.z;
+        float i = this.isMarker() ? 0.0F : (this.isBaby() ? 0.5F : 1.0F);
+        super.setSize(f * i, g * i);
+        this.setPosition(d, e, h);
     }
 
     @Override
@@ -602,32 +610,19 @@ public class ArmorStandEntity extends LivingEntity {
         }
 
         boolean bl = this.isMarker();
-        if (!this.marker && bl) {
-            this.updateSize(true);
-            this.blocksBuilding = false;
-        } else {
-            if (!this.marker || bl) {
-                return;
-            }
-
-            this.updateSize(false);
-            this.blocksBuilding = true;
+        if (this.marker != bl) {
+            this.onMarkerStatusUpdate(bl);
+            this.blocksBuilding = !bl;
+            this.marker = bl;
         }
-
-        this.marker = bl;
     }
 
-    private void updateSize(boolean bl) {
-        double d = this.x;
-        double e = this.y;
-        double f = this.z;
+    private void onMarkerStatusUpdate(boolean bl) {
         if (bl) {
             this.setSize(0.0F, 0.0F);
         } else {
             this.setSize(0.5F, 1.975F);
         }
-
-        this.setPosition(d, e, f);
     }
 
     @Override
@@ -663,7 +658,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setSmall(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 1, bl));
-        this.onMarkerStatusUpdate(bl);
+        this.setSize(0.5F, 1.975F);
     }
 
     public boolean isSmall() {
@@ -688,6 +683,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setMarker(boolean bl) {
         this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 16, bl));
+        this.setSize(0.5F, 1.975F);
     }
 
     public boolean isMarker() {
@@ -801,28 +797,10 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (SHARED_FLAGS.equals(dataAttribute)) {
-            this.onMarkerStatusUpdate(this.isBaby());
+            this.setSize(0.5F, 1.975F);
         }
 
         super.onDataValueChanged(dataAttribute);
-    }
-
-    public void onMarkerStatusUpdate(boolean bl) {
-        this.m_55265796(bl ? 0.5F : 1.0F);
-    }
-
-    @Override
-    protected final void setSize(float f, float g) {
-        boolean bl = this.f_83466435 > 0.0F && this.f_81260934 > 0.0F;
-        this.f_83466435 = f;
-        this.f_81260934 = g;
-        if (!bl) {
-            this.m_55265796(1.0F);
-        }
-    }
-
-    protected final void m_55265796(float f) {
-        super.setSize(this.f_83466435 * f, this.f_81260934 * f);
     }
 
     @Override

@@ -54,5 +54,15 @@ public class FixedBiomeSource extends BiomeSource {
     public boolean isBiomeWithin(int i, int j, int k, List<Biome> list) {
         return list.contains(this.biome);
     }
+
+    @Override
+    public boolean isFixed() {
+        return true;
+    }
+
+    @Override
+    public Biome getFixedBiome() {
+        return this.biome;
+    }
 }
 

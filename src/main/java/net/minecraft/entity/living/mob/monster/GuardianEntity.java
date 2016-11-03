@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -345,7 +346,7 @@ public class GuardianEntity extends MonsterEntity {
     public void moveRelative(float f, float g) {
         if (this.isLocallyControlled() && this.isInWater()) {
             this.updateVelocity(f, g, 0.1F);
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.9F;
             this.velocityY *= 0.9F;
             this.velocityZ *= 0.9F;

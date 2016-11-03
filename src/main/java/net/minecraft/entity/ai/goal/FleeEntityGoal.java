@@ -15,7 +15,7 @@ import net.minecraft.util.math.Vec3d;
 public class FleeEntityGoal<T extends Entity> extends Goal {
     private final Predicate<Entity> entityFilter = new Predicate<Entity>() {
         public boolean apply(@Nullable Entity entity) {
-            return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity);
+            return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity) && !FleeEntityGoal.this.mob.isAlliedTo(entity);
         }
     };
     protected PathFinderMobEntity mob;

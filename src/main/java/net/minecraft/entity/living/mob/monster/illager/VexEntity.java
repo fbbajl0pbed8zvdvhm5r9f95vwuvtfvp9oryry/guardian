@@ -3,7 +3,9 @@ package net.minecraft.entity.living.mob.monster.illager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
@@ -31,6 +33,7 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -44,24 +47,23 @@ public class VexEntity extends MonsterEntity {
 
     public VexEntity(World world) {
         super(world);
-        this.noClip = true;
         this.immuneToFire = true;
         this.movementControl = new VexEntity.VexMoveControl(this);
         this.setSize(0.4F, 0.8F);
-        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
-        this.setInventoryDropChances(EquipmentSlot.MAIN_HAND, 0.0F);
         this.xpDrop = 3;
     }
 
     @Override
-    public void move(double d, double e, double f) {
-        super.move(d, e, f);
+    public void move(MoverType moverType, double d, double e, double f) {
+        super.move(moverType, d, e, f);
         this.checkBlockCollisions();
     }
 
     @Override
     public void tick() {
+        this.noClip = true;
         super.tick();
+        this.noClip = false;
         this.setNoGravity(true);
         if (this.alive && --this.ticksToLive <= 0) {
             this.ticksToLive = 20;
@@ -201,6 +203,20 @@ public class VexEntity extends MonsterEntity {
     @Override
     public float getBrightness(float f) {
         return 1.0F;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+        this.addRandomEquipment(localDifficulty);
+        this.enchantEquipment(localDifficulty);
+        return super.initialize(localDifficulty, entityData);
+    }
+
+    @Override
+    protected void addRandomEquipment(LocalDifficulty localDifficulty) {
+        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        this.setInventoryDropChances(EquipmentSlot.MAIN_HAND, 0.0F);
     }
 
     class ChargeTargetGoal extends Goal {

@@ -113,7 +113,7 @@ public class ExperienceOrbEntity extends Entity {
             }
         }
 
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         float j = 0.98F;
         if (this.onGround) {
             j = this.world

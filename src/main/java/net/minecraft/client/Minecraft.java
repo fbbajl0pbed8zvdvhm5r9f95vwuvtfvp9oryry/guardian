@@ -505,7 +505,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 16w43a");
+        Display.setTitle("Minecraft 16w44a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1846,7 +1846,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
             this.server = null;
             this.toast.clear();
-            this.gameRenderer.getMapRenderer().clearStateTextures();
+            this.gameRenderer.clearState();
             this.interactionManager = null;
         }
 

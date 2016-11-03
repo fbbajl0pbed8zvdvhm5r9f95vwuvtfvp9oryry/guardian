@@ -94,7 +94,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
             world.removeBlock(blockPos);
 
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
         }
     }
@@ -192,7 +192,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
         if (this.powered) {
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
         }
 

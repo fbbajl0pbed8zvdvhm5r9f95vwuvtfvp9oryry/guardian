@@ -68,29 +68,31 @@ public class StoneBlock extends Block {
     }
 
     public enum Variant implements StringSerializable {
-        STONE(0, MapColor.STONE, "stone"),
-        GRANITE(1, MapColor.DIRT, "granite"),
-        GRANITE_SMOOTH(2, MapColor.DIRT, "smooth_granite", "graniteSmooth"),
-        DIORITE(3, MapColor.QUARTZ, "diorite"),
-        DIORITE_SMOOTH(4, MapColor.QUARTZ, "smooth_diorite", "dioriteSmooth"),
-        ANDESITE(5, MapColor.STONE, "andesite"),
-        ANDESITE_SMOOTH(6, MapColor.STONE, "smooth_andesite", "andesiteSmooth");
+        STONE(0, MapColor.STONE, "stone", true),
+        GRANITE(1, MapColor.DIRT, "granite", true),
+        GRANITE_SMOOTH(2, MapColor.DIRT, "smooth_granite", "graniteSmooth", false),
+        DIORITE(3, MapColor.QUARTZ, "diorite", true),
+        DIORITE_SMOOTH(4, MapColor.QUARTZ, "smooth_diorite", "dioriteSmooth", false),
+        ANDESITE(5, MapColor.STONE, "andesite", true),
+        ANDESITE_SMOOTH(6, MapColor.STONE, "smooth_andesite", "andesiteSmooth", false);
 
         private static final StoneBlock.Variant[] BY_ID = new StoneBlock.Variant[values().length];
         private final int id;
         private final String key;
         private final String name;
         private final MapColor color;
+        private final boolean replacable;
 
-        Variant(int i, MapColor mapColor, String string) {
-            this(i, mapColor, string, string);
+        Variant(int i, MapColor mapColor, String string, boolean bl) {
+            this(i, mapColor, string, string, bl);
         }
 
-        Variant(int i, MapColor mapColor, String string, String string2) {
+        Variant(int i, MapColor mapColor, String string, String string2, boolean bl) {
             this.id = i;
             this.key = string;
             this.name = string2;
             this.color = mapColor;
+            this.replacable = bl;
         }
 
         public int getId() {
@@ -121,6 +123,10 @@ public class StoneBlock extends Block {
 
         public String getName() {
             return this.name;
+        }
+
+        public boolean isReplacable() {
+            return this.replacable;
         }
 
         static {

@@ -264,9 +264,7 @@ public class CreeperEntity extends MonsterEntity {
             areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
 
             for (StatusEffectInstance statusEffectInstance : collection) {
-                areaEffectCloudEntity.addEffect(
-                    new StatusEffectInstance(statusEffectInstance.getEffect(), statusEffectInstance.getDuration(), statusEffectInstance.getAmplifier())
-                );
+                areaEffectCloudEntity.addEffect(new StatusEffectInstance(statusEffectInstance));
             }
 
             this.world.addEntity(areaEffectCloudEntity);

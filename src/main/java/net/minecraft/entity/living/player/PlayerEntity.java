@@ -526,6 +526,8 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.incrementStat(Stats.DEATHS);
         this.clearStat(Stats.TIME_SINCE_DEATH);
+        this.extinguish();
+        this.setFlag(0, false);
     }
 
     protected void vanishCursedItems() {
@@ -753,7 +755,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 816);
+        nbtCompound.putInt("DataVersion", 817);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

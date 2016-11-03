@@ -217,7 +217,7 @@ public class SkullBlock extends BlockWithBlockEntity {
                 for (int m = 0; m < blockPattern.getHeight(); m++) {
                     for (int n = 0; n < blockPattern.getWidth(); n++) {
                         BlockPointer blockPointer3 = match.getBlock(m, n, 0);
-                        world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR);
+                        world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR, false);
                     }
                 }
             }

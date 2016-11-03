@@ -13,6 +13,7 @@ import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -354,7 +355,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.velocityZ *= 0.5;
         }
 
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         if (!this.onGround) {
             this.velocityX *= 0.95F;
             this.velocityY *= 0.95F;
@@ -471,7 +472,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         double z = this.getMaxSpeed();
         x = MathHelper.clamp(x, -z, z);
         y = MathHelper.clamp(y, -z, z);
-        this.move(x, 0.0, y);
+        this.move(MoverType.SELF, x, 0.0, y);
         if (is[0][1] != 0 && MathHelper.floor(this.x) - blockPos.getX() == is[0][0] && MathHelper.floor(this.z) - blockPos.getZ() == is[0][2]) {
             this.setPosition(this.x, this.y + is[0][1], this.z);
         } else if (is[1][1] != 0 && MathHelper.floor(this.x) - blockPos.getX() == is[1][0] && MathHelper.floor(this.z) - blockPos.getZ() == is[1][2]) {

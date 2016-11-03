@@ -48,7 +48,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         if (enchantment == null) {
-            throw new InvalidNumberException("commands.enchant.notFound", Enchantment.getId(enchantment));
+            throw new InvalidNumberException("commands.enchant.notFound", strings[1]);
         }
 
         int i = 1;

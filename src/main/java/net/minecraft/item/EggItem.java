@@ -29,7 +29,7 @@ public class EggItem extends Item {
             playerEntity.y,
             playerEntity.z,
             SoundEvents.ENTITY_EGG_THROW,
-            SoundCategory.ANIMALS,
+            SoundCategory.PLAYERS,
             0.5F,
             0.4F / (random.nextFloat() * 0.4F + 0.8F)
         );

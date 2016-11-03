@@ -123,7 +123,7 @@ public class BowItem extends Item {
                         playerEntity.y,
                         playerEntity.z,
                         SoundEvents.ENTITY_ARROW_SHOOT,
-                        SoundCategory.ANIMALS,
+                        SoundCategory.PLAYERS,
                         1.0F,
                         1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F
                     );

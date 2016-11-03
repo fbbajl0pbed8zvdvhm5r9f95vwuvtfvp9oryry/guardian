@@ -3,8 +3,8 @@ package net.minecraft.world.gen.feature;
 import com.google.common.base.Predicate;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StoneBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.predicate.BlockPredicate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -15,7 +15,7 @@ public class VeinFeature extends Feature {
     private final Predicate<BlockState> replaceable;
 
     public VeinFeature(BlockState blockState, int i) {
-        this(blockState, i, BlockPredicate.of(Blocks.STONE));
+        this(blockState, i, new VeinFeature.Replacable());
     }
 
     public VeinFeature(BlockState blockState, int i, Predicate<BlockState> predicate) {
@@ -71,6 +71,20 @@ public class VeinFeature extends Feature {
         }
 
         return true;
+    }
+
+    static class Replacable implements Predicate<BlockState> {
+        private Replacable() {
+        }
+
+        public boolean apply(BlockState blockState) {
+            if (blockState != null && blockState.getBlock() == Blocks.STONE) {
+                StoneBlock.Variant variant = blockState.get(StoneBlock.VARIANT);
+                return variant.isReplacable();
+            } else {
+                return false;
+            }
+        }
     }
 }
 

@@ -75,7 +75,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
             for (int k = 0; k < this.getSnowGolemPattern().getWidth(); k++) {
                 BlockPointer blockPointer2 = match.getBlock(0, k, 0);
-                world.onBlockChanged(blockPointer2.getPos(), Blocks.AIR);
+                world.onBlockChanged(blockPointer2.getPos(), Blocks.AIR, false);
             }
         } else {
             match = this.getIronGolemPattern().find(world, blockPos);
@@ -107,7 +107,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
                 for (int o = 0; o < this.getIronGolemPattern().getHeight(); o++) {
                     for (int p = 0; p < this.getIronGolemPattern().getWidth(); p++) {
                         BlockPointer blockPointer3 = match.getBlock(o, p, 0);
-                        world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR);
+                        world.onBlockChanged(blockPointer3.getPos(), Blocks.AIR, false);
                     }
                 }
             }

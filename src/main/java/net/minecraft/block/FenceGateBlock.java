@@ -105,7 +105,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, livingEntity.getHorizontalFacing()).set(OPEN, false).set(POWERED, false).set(IN_WALL, false);
+        boolean bl = world.hasNeighborSignal(blockPos);
+        return this.defaultState().set(FACING, livingEntity.getHorizontalFacing()).set(OPEN, bl).set(POWERED, bl).set(IN_WALL, false);
     }
 
     @Override
@@ -141,15 +142,10 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
             boolean bl = world.hasNeighborSignal(blockPos);
-            if (bl || block.defaultState().isSignalSource()) {
-                if (bl && !blockState.get(OPEN) && !blockState.get(POWERED)) {
-                    world.setBlockState(blockPos, blockState.set(OPEN, true).set(POWERED, true), 2);
-                    world.doEvent(null, 1008, blockPos, 0);
-                } else if (!bl && blockState.get(OPEN) && blockState.get(POWERED)) {
-                    world.setBlockState(blockPos, blockState.set(OPEN, false).set(POWERED, false), 2);
-                    world.doEvent(null, 1014, blockPos, 0);
-                } else if (bl != blockState.get(POWERED)) {
-                    world.setBlockState(blockPos, blockState.set(POWERED, bl), 2);
+            if (blockState.get(POWERED) != bl) {
+                world.setBlockState(blockPos, blockState.set(POWERED, bl).set(OPEN, bl), 2);
+                if (blockState.get(OPEN) != bl) {
+                    world.doEvent(null, bl ? 1008 : 1014, blockPos, 0);
                 }
             }
         }

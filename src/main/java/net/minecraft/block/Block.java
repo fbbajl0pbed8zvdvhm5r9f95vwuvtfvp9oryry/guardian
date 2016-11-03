@@ -228,7 +228,8 @@ public class Block {
         return blockState.getMaterial().isSolidBlocking() && blockState.isCube() && !blockState.isSignalSource();
     }
 
-    public boolean isViewBlocking() {
+    @Deprecated
+    public boolean isViewBlocking(BlockState blockState) {
         return this.material.blocksMovement() && this.defaultState().isCube();
     }
 

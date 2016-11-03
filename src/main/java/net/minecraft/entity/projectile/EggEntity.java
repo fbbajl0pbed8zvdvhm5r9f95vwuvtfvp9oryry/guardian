@@ -1,5 +1,7 @@
 package net.minecraft.entity.projectile;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
@@ -27,43 +29,50 @@ public class EggEntity extends ThrownEntity {
         ThrownEntity.registerSchema(dataFixerUpper, "ThrownEgg");
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 3) {
+            double d = 0.08;
+
+            for (int i = 0; i < 8; i++) {
+                this.world
+                    .addParticle(
+                        ParticleType.ITEM_CRACK,
+                        this.x,
+                        this.y,
+                        this.z,
+                        (this.random.nextFloat() - 0.5) * 0.08,
+                        (this.random.nextFloat() - 0.5) * 0.08,
+                        (this.random.nextFloat() - 0.5) * 0.08,
+                        Item.getId(Items.EGG)
+                    );
+            }
+        }
+    }
+
     @Override
     protected void onCollision(HitResult hitResult) {
         if (hitResult.entity != null) {
             hitResult.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0.0F);
         }
 
-        if (!this.world.isClient && this.random.nextInt(8) == 0) {
-            int i = 1;
-            if (this.random.nextInt(32) == 0) {
-                i = 4;
-            }
-
-            for (int j = 0; j < i; j++) {
-                ChickenEntity chickenEntity = new ChickenEntity(this.world);
-                chickenEntity.setBreedingAge(-24000);
-                chickenEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                this.world.addEntity(chickenEntity);
-            }
-        }
-
-        double d = 0.08;
-
-        for (int k = 0; k < 8; k++) {
-            this.world
-                .addParticle(
-                    ParticleType.ITEM_CRACK,
-                    this.x,
-                    this.y,
-                    this.z,
-                    (this.random.nextFloat() - 0.5) * 0.08,
-                    (this.random.nextFloat() - 0.5) * 0.08,
-                    (this.random.nextFloat() - 0.5) * 0.08,
-                    Item.getId(Items.EGG)
-                );
-        }
-
         if (!this.world.isClient) {
+            if (this.random.nextInt(8) == 0) {
+                int i = 1;
+                if (this.random.nextInt(32) == 0) {
+                    i = 4;
+                }
+
+                for (int j = 0; j < i; j++) {
+                    ChickenEntity chickenEntity = new ChickenEntity(this.world);
+                    chickenEntity.setBreedingAge(-24000);
+                    chickenEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                    this.world.addEntity(chickenEntity);
+                }
+            }
+
+            this.world.doEntityEvent(this, (byte)3);
             this.remove();
         }
     }

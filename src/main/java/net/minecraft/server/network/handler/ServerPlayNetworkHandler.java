@@ -26,6 +26,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.JumpingMount;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -316,7 +317,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
-                entity.move(l, m, n);
+                entity.move(MoverType.PLAYER, l, m, n);
                 double q = m;
                 l = g - entity.x;
                 m = h - entity.y;
@@ -448,7 +449,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.jump();
                         }
 
-                        this.player.move(m, n, o);
+                        this.player.move(MoverType.PLAYER, m, n, o);
                         this.player.onGround = playerMoveC2SPacket.getOnGround();
                         double t = n;
                         m = h - this.player.x;
@@ -729,7 +730,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (packet instanceof ChatMessageS2CPacket) {
             ChatMessageS2CPacket chatMessageS2CPacket = (ChatMessageS2CPacket)packet;
             PlayerEntity.ChatVisibility chatVisibility = this.player.getChatVisibility();
-            if (chatVisibility == PlayerEntity.ChatVisibility.HIDDEN) {
+            if (chatVisibility == PlayerEntity.ChatVisibility.HIDDEN && chatMessageS2CPacket.getType() != 2) {
                 return;
             }
 

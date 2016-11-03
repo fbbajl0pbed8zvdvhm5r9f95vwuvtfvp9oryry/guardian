@@ -71,7 +71,6 @@ public class FishingRodItem extends Item {
             );
             if (!world.isClient) {
                 FishingBobberEntity fishingBobberEntity = new FishingBobberEntity(world, playerEntity);
-                fishingBobberEntity.thrown();
                 world.addEntity(fishingBobberEntity);
             }
 

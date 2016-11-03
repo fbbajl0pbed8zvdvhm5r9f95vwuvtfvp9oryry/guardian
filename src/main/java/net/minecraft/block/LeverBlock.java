@@ -148,18 +148,18 @@ public class LeverBlock extends Block {
         world.setBlockState(blockPos, blockState, 3);
         float i = blockState.get(POWERED) ? 0.6F : 0.5F;
         world.playSound(null, blockPos, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.3F, i);
-        world.updateNeighbors(blockPos, this);
+        world.updateNeighbors(blockPos, this, false);
         Direction direction2 = blockState.get(FACING).getAttachmentDirection();
-        world.updateNeighbors(blockPos.offset(direction2.getOpposite()), this);
+        world.updateNeighbors(blockPos.offset(direction2.getOpposite()), this, false);
         return true;
     }
 
     @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         if (blockState.get(POWERED)) {
-            world.updateNeighbors(blockPos, this);
+            world.updateNeighbors(blockPos, this, false);
             Direction direction = blockState.get(FACING).getAttachmentDirection();
-            world.updateNeighbors(blockPos.offset(direction.getOpposite()), this);
+            world.updateNeighbors(blockPos.offset(direction.getOpposite()), this, false);
         }
 
         super.onRemoved(world, blockPos, blockState);

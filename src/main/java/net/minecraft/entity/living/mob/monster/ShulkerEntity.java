@@ -14,6 +14,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
@@ -308,11 +309,20 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 if (!list.isEmpty()) {
                     for (Entity entity : list) {
                         if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
-                            entity.move(i, j, k);
+                            entity.move(MoverType.SHULKER, i, j, k);
                         }
                     }
                 }
             }
+        }
+    }
+
+    @Override
+    public void move(MoverType moverType, double d, double e, double f) {
+        if (moverType == MoverType.SHULKER_BOX) {
+            this.tryTeleport();
+        } else {
+            super.move(moverType, d, e, f);
         }
     }
 

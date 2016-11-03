@@ -17,7 +17,6 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -31,10 +30,9 @@ import net.minecraft.world.gen.loot.LootContext;
 
 public class FishingBobberEntity extends Entity {
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
-    private BlockPos blockPos = new BlockPos(-1, -1, -1);
-    private Block inBlock;
     private boolean inGround;
-    private PlayerEntity thrower;
+    private int life = 0;
+    private PlayerEntity owner;
     private int inAirTicks;
     private int selfHitTimer;
     private int catchTimer;
@@ -43,30 +41,42 @@ public class FishingBobberEntity extends Entity {
     public Entity hookedEntity;
     private FishingBobberEntity.HookState hookState = FishingBobberEntity.HookState.FLYING;
 
-    public FishingBobberEntity(World world, PlayerEntity playerEntity) {
+    @Environment(EnvType.CLIENT)
+    public FishingBobberEntity(World world, PlayerEntity playerEntity, double d, double e, double f) {
         super(world);
-        this.setSize(0.25F, 0.25F);
-        this.ignoreCameraFrustum = true;
-        this.thrower = playerEntity;
-        this.thrower.fishingBobber = this;
+        this.setOwner(playerEntity);
+        this.setPosition(d, e, f);
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
     }
 
-    public void thrown() {
-        float f = this.thrower.lastPitch + (this.thrower.pitch - this.thrower.lastPitch);
-        float g = this.thrower.lastYaw + (this.thrower.yaw - this.thrower.lastYaw);
+    public FishingBobberEntity(World world, PlayerEntity playerEntity) {
+        super(world);
+        this.setOwner(playerEntity);
+        this.thrown();
+    }
+
+    private void setOwner(PlayerEntity playerEntity) {
+        this.setSize(0.25F, 0.25F);
+        this.ignoreCameraFrustum = true;
+        this.owner = playerEntity;
+        this.owner.fishingBobber = this;
+    }
+
+    private void thrown() {
+        float f = this.owner.lastPitch + (this.owner.pitch - this.owner.lastPitch);
+        float g = this.owner.lastYaw + (this.owner.yaw - this.owner.lastYaw);
         float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
         float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
         float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
         float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
-        double d = this.thrower.lastX + (this.thrower.x - this.thrower.lastX);
-        double e = this.thrower.lastY + (this.thrower.y - this.thrower.lastY) + this.thrower.getEyeHeight();
-        double l = this.thrower.lastZ + (this.thrower.z - this.thrower.lastZ);
-        d -= i * 0.4;
-        e -= 0.1;
-        l -= h * 0.4;
+        double d = this.owner.lastX + (this.owner.x - this.owner.lastX) - i * 0.3;
+        double e = this.owner.lastY + (this.owner.y - this.owner.lastY) + this.owner.getEyeHeight();
+        double l = this.owner.lastZ + (this.owner.z - this.owner.lastZ) - h * 0.3;
         this.setPositionAndAngles(d, e, l, g, f);
         this.velocityX = -i;
-        this.velocityY = -(k / j);
+        this.velocityY = MathHelper.clamp(-(k / j), -5.0F, 5.0F);
         this.velocityZ = -h;
         float m = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
         this.velocityX = this.velocityX * (0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045);
@@ -94,24 +104,20 @@ public class FishingBobberEntity extends Entity {
         super.onDataValueChanged(dataAttribute);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRender(double d) {
-        double e = 64.0;
-        return d < e * e;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
-    }
-
     @Override
     public void tick() {
         super.tick();
-        if (this.thrower == null) {
+        if (this.owner == null) {
             this.remove();
-        } else {
+        } else if (this.world.isClient || !this.shouldStopFishing()) {
+            if (this.inGround) {
+                this.life++;
+                if (this.life >= 1200) {
+                    this.remove();
+                    return;
+                }
+            }
+
             float f = 0.0F;
             BlockPos blockPos = new BlockPos(this);
             BlockState blockState = this.world.getBlockState(blockPos);
@@ -120,18 +126,10 @@ public class FishingBobberEntity extends Entity {
             }
 
             if (this.hookState == FishingBobberEntity.HookState.FLYING) {
-                if (!this.world.isClient) {
-                    ItemStack itemStack = this.thrower.getItemInMainHand();
-                    ItemStack itemStack2 = this.thrower.getItemInOffHand();
-                    boolean bl = itemStack.getItem() == Items.FISHING_ROD;
-                    boolean bl2 = itemStack2.getItem() == Items.FISHING_ROD;
-                    if (this.thrower.removed || !this.thrower.isAlive() || !bl && !bl2 || this.squaredDistanceTo(this.thrower) > 1024.0) {
-                        this.remove();
-                        return;
-                    }
-                }
-
                 if (this.hookedEntity != null) {
+                    this.velocityX = 0.0;
+                    this.velocityY = 0.0;
+                    this.velocityZ = 0.0;
                     this.hookState = FishingBobberEntity.HookState.HOOKED_IN_ENTITY;
                     return;
                 }
@@ -161,6 +159,7 @@ public class FishingBobberEntity extends Entity {
                     if (this.hookedEntity != null) {
                         if (this.hookedEntity.removed) {
                             this.hookedEntity = null;
+                            this.hookState = FishingBobberEntity.HookState.FLYING;
                         } else {
                             this.x = this.hookedEntity.x;
                             double var10002 = this.hookedEntity.height;
@@ -192,7 +191,7 @@ public class FishingBobberEntity extends Entity {
                 this.velocityY -= 0.03;
             }
 
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.updateRotation();
             double e = 0.92;
             this.velocityX *= 0.92;
@@ -200,6 +199,31 @@ public class FishingBobberEntity extends Entity {
             this.velocityZ *= 0.92;
             this.setPosition(this.x, this.y, this.z);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double d) {
+        double e = 64.0;
+        return d < 4096.0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
+    }
+
+    private boolean shouldStopFishing() {
+        ItemStack itemStack = this.owner.getItemInMainHand();
+        ItemStack itemStack2 = this.owner.getItemInOffHand();
+        boolean bl = itemStack.getItem() == Items.FISHING_ROD;
+        boolean bl2 = itemStack2.getItem() == Items.FISHING_ROD;
+        if (!this.owner.removed && this.owner.isAlive() && (bl || bl2) && !(this.squaredDistanceTo(this.owner) > 1024.0)) {
+            return false;
+        }
+
+        this.remove();
+        return true;
     }
 
     private void updateRotation() {
@@ -215,11 +239,11 @@ public class FishingBobberEntity extends Entity {
             this.lastPitch += 360.0F;
         }
 
-        while (this.pitch - this.lastYaw < -180.0F) {
+        while (this.yaw - this.lastYaw < -180.0F) {
             this.lastYaw -= 360.0F;
         }
 
-        while (this.pitch - this.lastYaw >= 180.0F) {
+        while (this.yaw - this.lastYaw >= 180.0F) {
             this.lastYaw += 360.0F;
         }
 
@@ -242,7 +266,7 @@ public class FishingBobberEntity extends Entity {
         double d = 0.0;
 
         for (Entity entity2 : list) {
-            if (this.canHitEntity(entity2) && (entity2 != this.thrower || this.inAirTicks >= 5)) {
+            if (this.canHitEntity(entity2) && (entity2 != this.owner || this.inAirTicks >= 5)) {
                 Box box = entity2.getShape().expand(0.3F);
                 HitResult hitResult2 = box.clip(vec3d, vec3d2);
                 if (hitResult2 != null) {
@@ -351,7 +375,7 @@ public class FishingBobberEntity extends Entity {
             }
         } else {
             this.catchTimer = MathHelper.nextInt(this.random, 100, 600);
-            this.catchTimer = this.catchTimer - EnchantmentHelper.getLureLevel(this.thrower) * 20 * 5;
+            this.catchTimer = this.catchTimer - EnchantmentHelper.getLureLevel(this.owner) * 20 * 5;
         }
     }
 
@@ -361,28 +385,14 @@ public class FishingBobberEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("xTile", this.blockPos.getX());
-        nbtCompound.putInt("yTile", this.blockPos.getY());
-        nbtCompound.putInt("zTile", this.blockPos.getZ());
-        Identifier identifier = Block.REGISTRY.getKey(this.inBlock);
-        nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
-        nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockPos = new BlockPos(nbtCompound.getInt("xTile"), nbtCompound.getInt("yTile"), nbtCompound.getInt("zTile"));
-        if (nbtCompound.contains("inTile", 8)) {
-            this.inBlock = Block.byKey(nbtCompound.getString("inTile"));
-        } else {
-            this.inBlock = Block.byId(nbtCompound.getByte("inTile") & 255);
-        }
-
-        this.inGround = nbtCompound.getByte("inGround") == 1;
     }
 
     public int retrieve() {
-        if (!this.world.isClient && this.thrower != null) {
+        if (!this.world.isClient && this.owner != null) {
             int i = 0;
             if (this.hookedEntity != null) {
                 this.pullHookedEntity();
@@ -390,24 +400,22 @@ public class FishingBobberEntity extends Entity {
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.selfHitTimer > 0) {
                 LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
-                builder.setLuck(EnchantmentHelper.hasSilkTouch(this.thrower) + this.thrower.getLuck());
+                builder.setLuck(EnchantmentHelper.hasSilkTouch(this.owner) + this.owner.getLuck());
 
                 for (ItemStack itemStack : this.world.getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY).getRandomItems(this.random, builder.build())) {
                     ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
-                    double d = this.thrower.x - this.x;
-                    double e = this.thrower.y - this.y;
-                    double f = this.thrower.z - this.z;
+                    double d = this.owner.x - this.x;
+                    double e = this.owner.y - this.y;
+                    double f = this.owner.z - this.z;
                     double g = MathHelper.sqrt(d * d + e * e + f * f);
                     double h = 0.1;
                     itemEntity.velocityX = d * 0.1;
                     itemEntity.velocityY = e * 0.1 + MathHelper.sqrt(g) * 0.08;
                     itemEntity.velocityZ = f * 0.1;
                     this.world.addEntity(itemEntity);
-                    this.thrower
+                    this.owner
                         .world
-                        .addEntity(
-                            new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1)
-                        );
+                        .addEntity(new ExperienceOrbEntity(this.owner.world, this.owner.x, this.owner.y + 0.5, this.owner.z + 0.5, this.random.nextInt(6) + 1));
                 }
 
                 i = 1;
@@ -425,14 +433,13 @@ public class FishingBobberEntity extends Entity {
     }
 
     protected void pullHookedEntity() {
-        if (this.thrower != null) {
-            double d = this.thrower.x - this.x;
-            double e = this.thrower.y - this.y;
-            double f = this.thrower.z - this.z;
-            double g = MathHelper.sqrt(d * d + e * e + f * f);
-            double h = 0.1;
+        if (this.owner != null) {
+            double d = this.owner.x - this.x;
+            double e = this.owner.y - this.y;
+            double f = this.owner.z - this.z;
+            double g = 0.1;
             this.hookedEntity.velocityX += d * 0.1;
-            this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * 0.1 + MathHelper.sqrt(g) * 0.08);
+            this.hookedEntity.velocityY += e * 0.1;
             this.hookedEntity.velocityZ += f * 0.1;
         }
     }
@@ -455,13 +462,13 @@ public class FishingBobberEntity extends Entity {
     @Override
     public void remove() {
         super.remove();
-        if (this.thrower != null) {
-            this.thrower.fishingBobber = null;
+        if (this.owner != null) {
+            this.owner.fishingBobber = null;
         }
     }
 
     public PlayerEntity getOwner() {
-        return this.thrower;
+        return this.owner;
     }
 
     enum HookState {

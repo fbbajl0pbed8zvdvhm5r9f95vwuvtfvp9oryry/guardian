@@ -313,7 +313,7 @@ public class PortalForcer {
                     int nc = ub + lc;
                     int oc = vb + (kc - 1) * xb;
                     BlockPos blockPos = new BlockPos(mc, nc, oc);
-                    this.world.updateNeighbors(blockPos, this.world.getBlockState(blockPos).getBlock());
+                    this.world.updateNeighbors(blockPos, this.world.getBlockState(blockPos).getBlock(), false);
                 }
             }
         }

@@ -59,7 +59,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
         if (this.lit) {
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
         }
     }
@@ -68,7 +68,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         if (this.lit) {
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
         }
     }
@@ -98,6 +98,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
         if (this.lit) {
             if (bl) {
+                System.out.println("lskdjfldskjf");
                 world.setBlockState(blockPos, Blocks.UNLIT_REDSTONE_TORCH.defaultState().set(FACING, blockState.get(FACING)), 3);
                 if (this.shouldBurnOut(world, blockPos, true)) {
                     world.playSound(

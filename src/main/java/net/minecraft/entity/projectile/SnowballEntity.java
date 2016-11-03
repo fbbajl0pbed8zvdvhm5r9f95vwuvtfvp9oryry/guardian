@@ -1,5 +1,7 @@
 package net.minecraft.entity.projectile;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
@@ -25,6 +27,16 @@ public class SnowballEntity extends ThrownEntity {
         ThrownEntity.registerSchema(dataFixerUpper, "Snowball");
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 3) {
+            for (int i = 0; i < 8; i++) {
+                this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+            }
+        }
+    }
+
     @Override
     protected void onCollision(HitResult hitResult) {
         if (hitResult.entity != null) {
@@ -36,11 +48,8 @@ public class SnowballEntity extends ThrownEntity {
             hitResult.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), i);
         }
 
-        for (int j = 0; j < 8; j++) {
-            this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
-        }
-
         if (!this.world.isClient) {
+            this.world.doEntityEvent(this, (byte)3);
             this.remove();
         }
     }

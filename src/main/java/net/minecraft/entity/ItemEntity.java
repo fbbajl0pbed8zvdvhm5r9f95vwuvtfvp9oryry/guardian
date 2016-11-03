@@ -94,7 +94,7 @@ public class ItemEntity extends Entity {
                 this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
             }
 
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
                 if (this.world.getBlockState(new BlockPos(this)).getMaterial() == Material.LAVA) {

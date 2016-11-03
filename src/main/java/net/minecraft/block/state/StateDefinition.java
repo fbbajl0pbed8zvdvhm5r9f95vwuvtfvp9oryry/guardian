@@ -421,6 +421,11 @@ public class StateDefinition {
         public void neighborChanged(World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
             this.block.neighborChanged(this, world, blockPos, block, blockPos2);
         }
+
+        @Override
+        public boolean isViewBlocking() {
+            return this.block.isViewBlocking(this);
+        }
     }
 }
 

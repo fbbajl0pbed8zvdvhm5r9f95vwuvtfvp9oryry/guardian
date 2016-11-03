@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
@@ -52,6 +53,11 @@ public class StructureVoidBlock extends Block {
 
     @Override
     public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+    }
+
+    @Override
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.DESTROY;
     }
 }
 
