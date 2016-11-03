@@ -203,7 +203,7 @@ public abstract class AbstractLeavesBlock extends Block {
     }
 
     @Override
-    public boolean isViewBlocking() {
+    public boolean isViewBlocking(BlockState blockState) {
         return false;
     }
 

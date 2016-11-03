@@ -203,8 +203,8 @@ public class TripwireHookBlock extends Block {
     }
 
     private void updateNeighbors(World world, BlockPos blockPos, Direction direction) {
-        world.updateNeighbors(blockPos, this);
-        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this);
+        world.updateNeighbors(blockPos, this, false);
+        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this, false);
     }
 
     private boolean canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
@@ -226,8 +226,8 @@ public class TripwireHookBlock extends Block {
         }
 
         if (bl2) {
-            world.updateNeighbors(blockPos, this);
-            world.updateNeighbors(blockPos.offset(blockState.get(FACING).getOpposite()), this);
+            world.updateNeighbors(blockPos, this, false);
+            world.updateNeighbors(blockPos.offset(blockState.get(FACING).getOpposite()), this, false);
         }
 
         super.onRemoved(world, blockPos, blockState);

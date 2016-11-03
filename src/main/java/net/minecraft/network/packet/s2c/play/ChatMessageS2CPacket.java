@@ -49,7 +49,6 @@ public class ChatMessageS2CPacket implements Packet<ClientPlayPacketHandler> {
         return this.type == 1 || this.type == 2;
     }
 
-    @Environment(EnvType.CLIENT)
     public byte getType() {
         return this.type;
     }

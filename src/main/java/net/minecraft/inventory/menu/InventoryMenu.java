@@ -122,11 +122,7 @@ public abstract class InventoryMenu {
             } else if (this.clickDragStage == 1) {
                 InventorySlot inventorySlot = this.slots.get(i);
                 ItemStack itemStack2 = playerInventory.getCursorItem();
-                if (inventorySlot != null
-                    && canClickDragInto(inventorySlot, itemStack2, true)
-                    && inventorySlot.isItemAllowed(itemStack2)
-                    && itemStack2.getSize() > this.clickDragSlots.size()
-                    && this.canClickDragInto(inventorySlot)) {
+                if (this.m_1215529(inventorySlot, itemStack2)) {
                     this.clickDragSlots.add(inventorySlot);
                 }
             } else if (this.clickDragStage == 2) {
@@ -135,11 +131,7 @@ public abstract class InventoryMenu {
                     int l = playerInventory.getCursorItem().getSize();
 
                     for (InventorySlot inventorySlot2 : this.clickDragSlots) {
-                        if (inventorySlot2 != null
-                            && canClickDragInto(inventorySlot2, playerInventory.getCursorItem(), true)
-                            && inventorySlot2.isItemAllowed(playerInventory.getCursorItem())
-                            && playerInventory.getCursorItem().getSize() >= this.clickDragSlots.size()
-                            && this.canClickDragInto(inventorySlot2)) {
+                        if (this.m_1215529(inventorySlot2, playerInventory.getCursorItem())) {
                             ItemStack itemStack4 = itemStack3.copy();
                             int m = inventorySlot2.hasItem() ? inventorySlot2.getItem().getSize() : 0;
                             updateClickDragStackSize(this.clickDragSlots, this.clickDragMode, itemStack4, m);
@@ -354,6 +346,14 @@ public abstract class InventoryMenu {
         return itemStack;
     }
 
+    private boolean m_1215529(InventorySlot inventorySlot, ItemStack itemStack) {
+        return inventorySlot != null
+            && canClickDragInto(inventorySlot, itemStack, true)
+            && inventorySlot.isItemAllowed(itemStack)
+            && (this.clickDragMode == 2 || itemStack.getSize() > this.clickDragSlots.size())
+            && this.canClickDragInto(inventorySlot);
+    }
+
     public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
         return true;
     }
@@ -378,6 +378,10 @@ public abstract class InventoryMenu {
         this.getSlot(i).setItem(itemStack);
     }
 
+    public boolean isSynced(PlayerEntity playerEntity) {
+        return !this.restrictedPlayers.contains(playerEntity);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setItems(List<ItemStack> list) {
         for (int i = 0; i < list.size(); i++) {
@@ -393,10 +397,6 @@ public abstract class InventoryMenu {
     public short nextInteractionId(PlayerInventory playerInventory) {
         this.nextInteractionId++;
         return this.nextInteractionId;
-    }
-
-    public boolean isSynced(PlayerEntity playerEntity) {
-        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     public void setSynced(PlayerEntity playerEntity, boolean bl) {
@@ -487,17 +487,17 @@ public abstract class InventoryMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int packClickData(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidClickDragMode(int i, PlayerEntity playerEntity) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void dropClickDragging() {

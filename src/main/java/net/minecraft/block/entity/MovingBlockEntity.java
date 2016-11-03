@@ -12,6 +12,7 @@ import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MoverType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -160,7 +161,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                         if (!(e <= 0.0)) {
                             e = Math.min(e, d) + 0.01;
                             NOCLIP_DIR.set(true);
-                            entity.move(e * direction.getOffsetX(), e * direction.getOffsetY(), e * direction.getOffsetZ());
+                            entity.move(MoverType.PISTON, e * direction.getOffsetX(), e * direction.getOffsetY(), e * direction.getOffsetZ());
                             NOCLIP_DIR.set(false);
                             if (!this.extending && this.source) {
                                 this.moveEntity(entity, direction);
@@ -219,7 +220,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             Direction direction2 = direction.getOpposite();
             double d = this.getEntityMovement(box2, direction2, box) + 0.01;
             NOCLIP_DIR.set(true);
-            entity.move(d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
+            entity.move(MoverType.PISTON, d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
             NOCLIP_DIR.set(false);
         }
     }

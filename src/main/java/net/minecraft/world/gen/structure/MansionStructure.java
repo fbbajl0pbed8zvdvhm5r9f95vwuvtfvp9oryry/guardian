@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 
@@ -60,7 +61,10 @@ public class MansionStructure extends StructureFeature {
     @Override
     public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
         this.world = world;
-        return findNearestPosition(world, this, blockPos, 80, 20, 10387319, true, 100, bl);
+        BiomeSource biomeSource = world.getBiomeSource();
+        return biomeSource.isFixed() && biomeSource.getFixedBiome() != Biomes.ROOFED_FOREST
+            ? null
+            : findNearestPosition(world, this, blockPos, 80, 20, 10387319, true, 100, bl);
     }
 
     @Override
@@ -118,14 +122,26 @@ public class MansionStructure extends StructureFeature {
 
             for (int j = structureBox.minX; j <= structureBox.maxX; j++) {
                 for (int k = structureBox.minZ; k <= structureBox.maxZ; k++) {
-                    if (!world.isAir(new BlockPos(j, i, k))) {
-                        for (int l = i - 1; l > 1; l--) {
-                            BlockPos blockPos = new BlockPos(j, l, k);
-                            if (!world.isAir(blockPos) && !world.getBlockState(blockPos).getMaterial().isLiquid()) {
+                    BlockPos blockPos = new BlockPos(j, i, k);
+                    if (!world.isAir(blockPos) && this.bounds.contains(blockPos)) {
+                        boolean bl = false;
+
+                        for (StructurePiece structurePiece : this.pieces) {
+                            if (structurePiece.bounds.contains(blockPos)) {
+                                bl = true;
                                 break;
                             }
+                        }
 
-                            world.setBlockState(blockPos, Blocks.COBBLESTONE.defaultState(), 2);
+                        if (bl) {
+                            for (int l = i - 1; l > 1; l--) {
+                                BlockPos blockPos2 = new BlockPos(j, l, k);
+                                if (!world.isAir(blockPos2) && !world.getBlockState(blockPos2).getMaterial().isLiquid()) {
+                                    break;
+                                }
+
+                                world.setBlockState(blockPos2, Blocks.COBBLESTONE.defaultState(), 2);
+                            }
                         }
                     }
                 }

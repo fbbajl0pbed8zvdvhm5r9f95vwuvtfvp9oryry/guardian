@@ -44,8 +44,8 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isViewBlocking() {
-        return true;
+    public boolean isViewBlocking(BlockState blockState) {
+        return !blockState.get(EXTENDED);
     }
 
     @Override
@@ -318,16 +318,16 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {
-            world.updateNeighbors(list3.get(m), blockStates[j++].getBlock());
+            world.updateNeighbors(list3.get(m), blockStates[j++].getBlock(), false);
         }
 
         for (int n = list.size() - 1; n >= 0; n--) {
-            world.updateNeighbors(list.get(n), blockStates[j++].getBlock());
+            world.updateNeighbors(list.get(n), blockStates[j++].getBlock(), false);
         }
 
         if (bl) {
-            world.updateNeighbors(blockPos5, Blocks.PISTON_HEAD);
-            world.updateNeighbors(blockPos, this);
+            world.updateNeighbors(blockPos5, Blocks.PISTON_HEAD, false);
+            world.updateNeighbors(blockPos, this, false);
         }
 
         return true;

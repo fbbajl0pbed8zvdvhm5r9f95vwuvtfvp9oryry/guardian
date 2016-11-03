@@ -14,6 +14,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -391,8 +392,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     @Override
-    public void move(double d, double e, double f) {
-        super.move(d, e, f);
+    public void move(MoverType moverType, double d, double e, double f) {
+        super.move(moverType, d, e, f);
         if (this.inGround) {
             this.blockX = MathHelper.floor(this.x);
             this.blockY = MathHelper.floor(this.y);

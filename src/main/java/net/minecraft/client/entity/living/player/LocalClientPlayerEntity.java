@@ -34,6 +34,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.JumpingMount;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -818,10 +819,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void move(double d, double e, double f) {
+    public void move(MoverType moverType, double d, double e, double f) {
         double g = this.x;
         double h = this.z;
-        super.move(d, e, f);
+        super.move(moverType, d, e, f);
         this.autoJump((float)(this.x - g), (float)(this.z - h));
     }
 

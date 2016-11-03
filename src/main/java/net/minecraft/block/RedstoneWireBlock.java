@@ -155,7 +155,7 @@ public class RedstoneWireBlock extends Block {
         this.neighborsToUpdate.clear();
 
         for (BlockPos blockPos2 : list) {
-            world.updateNeighbors(blockPos2, this);
+            world.updateNeighbors(blockPos2, this, false);
         }
 
         return blockState;
@@ -221,10 +221,10 @@ public class RedstoneWireBlock extends Block {
 
     private void updateNeighborsOfWire(World world, BlockPos blockPos) {
         if (world.getBlockState(blockPos).getBlock() == this) {
-            world.updateNeighbors(blockPos, this);
+            world.updateNeighbors(blockPos, this, false);
 
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
         }
     }
@@ -235,7 +235,7 @@ public class RedstoneWireBlock extends Block {
             this.updatePower(world, blockPos, blockState);
 
             for (Direction direction : Direction.Plane.VERTICAL) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
 
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
@@ -258,7 +258,7 @@ public class RedstoneWireBlock extends Block {
         super.onRemoved(world, blockPos, blockState);
         if (!world.isClient) {
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this);
+                world.updateNeighbors(blockPos.offset(direction), this, false);
             }
 
             this.updatePower(world, blockPos, blockState);

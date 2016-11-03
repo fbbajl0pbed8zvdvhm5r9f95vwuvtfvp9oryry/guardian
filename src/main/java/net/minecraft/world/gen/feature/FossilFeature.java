@@ -64,9 +64,9 @@ public class FossilFeature extends Feature {
         int o = Math.max(l - 15 - random2.nextInt(10), 10);
         BlockPos blockPos3 = structureTemplate.getZeroPositionWithTransform(blockPos.add(j, o, k), BlockMirror.NONE, blockRotation);
         structurePlaceSettings.setIntegrity(0.9F);
-        structureTemplate.place(world, blockPos3, structurePlaceSettings, 4);
+        structureTemplate.place(world, blockPos3, structurePlaceSettings, 20);
         structurePlaceSettings.setIntegrity(0.1F);
-        structureTemplate2.place(world, blockPos3, structurePlaceSettings, 4);
+        structureTemplate2.place(world, blockPos3, structurePlaceSettings, 20);
         return true;
     }
 }

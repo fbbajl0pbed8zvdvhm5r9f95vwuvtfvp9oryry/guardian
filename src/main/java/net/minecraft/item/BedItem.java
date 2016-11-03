@@ -55,8 +55,8 @@ public class BedItem extends Item {
                     .set(BedBlock.PART, BedBlock.Part.FOOT);
                 world.setBlockState(blockPos, blockState3, 10);
                 world.setBlockState(blockPos2, blockState3.set(BedBlock.PART, BedBlock.Part.HEAD), 10);
-                world.onBlockChanged(blockPos, block);
-                world.onBlockChanged(blockPos2, blockState2.getBlock());
+                world.onBlockChanged(blockPos, block, false);
+                world.onBlockChanged(blockPos2, blockState2.getBlock(), false);
                 BlockSounds blockSounds = blockState3.getBlock().getSounds();
                 world.playSound(
                     null, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F

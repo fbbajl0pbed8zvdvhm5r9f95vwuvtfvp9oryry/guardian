@@ -217,7 +217,7 @@ public class StructureTemplate {
                 if (block == null || block != structureBlock3.state.getBlock()) {
                     BlockPos blockPos3 = calculateRelativePos(structurePlaceSettings, structureBlock3.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos3)) {
-                        world.onBlockChanged(blockPos3, structureBlock3.state.getBlock());
+                        world.onBlockChanged(blockPos3, structureBlock3.state.getBlock(), false);
                         if (structureBlock3.nbt != null) {
                             BlockEntity blockEntity3 = world.getBlockEntity(blockPos3);
                             if (blockEntity3 != null) {
@@ -428,7 +428,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 816);
+        nbtCompound.putInt("DataVersion", 817);
         return nbtCompound;
     }
 

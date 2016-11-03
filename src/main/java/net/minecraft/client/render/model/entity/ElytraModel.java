@@ -26,8 +26,17 @@ public class ElytraModel extends Model {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableCull();
-        this.rightWing.render(k);
-        this.leftWing.render(k);
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).isBaby()) {
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+            GlStateManager.translatef(0.0F, 1.5F, -0.1F);
+            this.rightWing.render(k);
+            this.leftWing.render(k);
+            GlStateManager.popMatrix();
+        } else {
+            this.rightWing.render(k);
+            this.leftWing.render(k);
+        }
     }
 
     @Override

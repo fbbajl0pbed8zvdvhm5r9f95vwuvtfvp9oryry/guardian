@@ -104,7 +104,7 @@ public class SetBlockCommand extends AbstractCommand {
             }
         }
 
-        world.onBlockChanged(blockPos, blockState.getBlock());
+        world.onBlockChanged(blockPos, blockState.getBlock(), false);
         commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
         sendSuccess(commandSource, this, "commands.setblock.success");
     }

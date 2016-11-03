@@ -15,8 +15,10 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.IntCache;
 import net.minecraft.world.biome.layer.Layer;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
 
 public class BiomeSource {
+    private OverworldGeneratorOptions options;
     private Layer noiseBiomes;
     private Layer biomes;
     private final BiomeCache cache = new BiomeCache(this);
@@ -29,7 +31,11 @@ public class BiomeSource {
 
     private BiomeSource(long l, WorldGeneratorType worldGeneratorType, String string) {
         this();
-        Layer[] layers = Layer.init(l, worldGeneratorType, string);
+        if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED && !string.isEmpty()) {
+            this.options = OverworldGeneratorOptions.Builder.fromJson(string).build();
+        }
+
+        Layer[] layers = Layer.init(l, worldGeneratorType, this.options);
         this.noiseBiomes = layers[0];
         this.biomes = layers[1];
     }
@@ -164,6 +170,14 @@ public class BiomeSource {
 
     public void tick() {
         this.cache.tick();
+    }
+
+    public boolean isFixed() {
+        return this.options != null && this.options.fixedBiome >= 0;
+    }
+
+    public Biome getFixedBiome() {
+        return this.options != null && this.options.fixedBiome >= 0 ? Biome.get(this.options.fixedBiome) : null;
     }
 }
 

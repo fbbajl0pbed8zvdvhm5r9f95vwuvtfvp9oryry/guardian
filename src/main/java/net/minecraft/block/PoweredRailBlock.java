@@ -141,9 +141,9 @@ public class PoweredRailBlock extends AbstractRailBlock {
             || this.isPoweredByConnectedRails(world, blockPos, blockState, false, 0);
         if (bl2 != bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, bl2), 3);
-            world.updateNeighbors(blockPos.down(), this);
+            world.updateNeighbors(blockPos.down(), this, false);
             if (blockState.get(SHAPE).isAscending()) {
-                world.updateNeighbors(blockPos.up(), this);
+                world.updateNeighbors(blockPos.up(), this, false);
             }
         }
     }

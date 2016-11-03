@@ -4,7 +4,7 @@ import net.minecraft.entity.EquipmentSlot;
 
 public class BindingCurseEnchantment extends Enchantment {
     public BindingCurseEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
-        super(rarity, EnchantmentCategory.ARMOR, equipmentSlots);
+        super(rarity, EnchantmentCategory.WEARABLE, equipmentSlots);
         this.setKey("binding_curse");
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.water;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -157,7 +158,7 @@ public class SquidEntity extends WaterMobEntity {
 
     @Override
     public void moveRelative(float f, float g) {
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
     }
 
     @Override

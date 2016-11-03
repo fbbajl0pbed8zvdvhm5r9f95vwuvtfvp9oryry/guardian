@@ -111,6 +111,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
             GlStateManager.translatef(0.0F, m * (0.001F + o * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);
             model.render(livingEntity, f, g, i, j, k, l);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         }
 
         GlStateManager.matrixMode(5890);

@@ -89,7 +89,7 @@ public class SavedMapData extends SavedData {
         nbtCompound.putShort("height", (short)128);
         nbtCompound.putByteArray("colors", this.colors);
         nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
-        nbtCompound.putBoolean("unlimitedTracking", this.trackingPosition);
+        nbtCompound.putBoolean("unlimitedTracking", this.unlimitedTracking);
         return nbtCompound;
     }
 

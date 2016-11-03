@@ -15,16 +15,14 @@ public class BiomeInitLayer extends Layer {
     private final Biome[] snowyBiomes = new Biome[]{Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.TAIGA_COLD};
     private final OverworldGeneratorOptions options;
 
-    public BiomeInitLayer(long l, Layer layer, WorldGeneratorType worldGeneratorType, String string) {
+    public BiomeInitLayer(long l, Layer layer, WorldGeneratorType worldGeneratorType, OverworldGeneratorOptions overworldGeneratorOptions) {
         super(l);
         this.parent = layer;
         if (worldGeneratorType == WorldGeneratorType.DEFAULT_1_1) {
             this.warmBiomes = new Biome[]{Biomes.DESERT, Biomes.FOREST, Biomes.EXTREME_HILLS, Biomes.SWAMPLAND, Biomes.PLAINS, Biomes.TAIGA};
             this.options = null;
-        } else if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED) {
-            this.options = OverworldGeneratorOptions.Builder.fromJson(string).build();
         } else {
-            this.options = null;
+            this.options = overworldGeneratorOptions;
         }
     }
 

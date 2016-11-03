@@ -9,6 +9,7 @@ import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -147,7 +148,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
                                 f += 0.01;
                         }
 
-                        entity.move(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
+                        entity.move(MoverType.SHULKER_BOX, d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
                     }
                 }
             }
@@ -259,6 +260,10 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
 
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
+        }
+
+        if (!nbtCompound.contains("Lock") && this.isLocked()) {
+            this.getLock().writeNbt(nbtCompound);
         }
 
         return nbtCompound;

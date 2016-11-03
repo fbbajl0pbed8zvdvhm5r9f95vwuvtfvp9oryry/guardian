@@ -242,8 +242,8 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     private void updateNeighbors(World world, BlockPos blockPos, Direction direction) {
-        world.updateNeighbors(blockPos, this);
-        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this);
+        world.updateNeighbors(blockPos, this, false);
+        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this, false);
     }
 
     @Override

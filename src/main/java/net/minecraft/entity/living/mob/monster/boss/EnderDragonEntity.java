@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.pathing.BinaryHeap;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -252,9 +253,9 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                         float w = 0.06F;
                         this.updateVelocity(0.0F, -1.0F, 0.06F * (u * v + (1.0F - v)));
                         if (this.restrictMovement) {
-                            this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
+                            this.move(MoverType.SELF, this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
                         } else {
-                            this.move(this.velocityX, this.velocityY, this.velocityZ);
+                            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                         }
 
                         Vec3d vec3d4 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
@@ -565,7 +566,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             }
         }
 
-        this.move(0.0, 0.1F, 0.0);
+        this.move(MoverType.SELF, 0.0, 0.1F, 0.0);
         this.yaw += 20.0F;
         this.bodyYaw = this.yaw;
         if (this.ticksSinceDeath == 200 && !this.world.isClient) {

@@ -1,6 +1,8 @@
 package net.minecraft.entity.projectile;
 
+import com.google.common.base.Predicate;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -32,6 +34,11 @@ import org.apache.logging.log4j.Logger;
 public class PotionEntity extends ThrownEntity {
     private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(PotionEntity.class, DataSerializers.ITEM_STACK);
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final Predicate<LivingEntity> AFFECTED_BY_WATER = new Predicate<LivingEntity>() {
+        public boolean apply(@Nullable LivingEntity livingEntity) {
+            return PotionEntity.isOnFire(livingEntity);
+        }
+    };
 
     public PotionEntity(World world) {
         super(world);
@@ -93,62 +100,87 @@ public class PotionEntity extends ThrownEntity {
                 }
             }
 
-            if (!list.isEmpty() || bl) {
+            if (bl) {
+                this.applyWater();
+            } else if (!list.isEmpty()) {
                 if (this.isLingering()) {
-                    AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
-                    areaEffectCloudEntity.setOwner(this.getThrower());
-                    areaEffectCloudEntity.setRadius(3.0F);
-                    areaEffectCloudEntity.setRadiusOnUse(-0.5F);
-                    areaEffectCloudEntity.setWaitTime(10);
-                    areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
-                    areaEffectCloudEntity.setPotion(potion);
-
-                    for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(itemStack)) {
-                        areaEffectCloudEntity.addEffect(
-                            new StatusEffectInstance(statusEffectInstance.getEffect(), statusEffectInstance.getDuration(), statusEffectInstance.getAmplifier())
-                        );
-                    }
-
-                    this.world.addEntity(areaEffectCloudEntity);
+                    this.applyLingeringPotion(itemStack, potion);
                 } else {
-                    Box box = this.getShape().grown(4.0, 2.0, 4.0);
-                    List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
-                    if (!list2.isEmpty()) {
-                        for (LivingEntity livingEntity : list2) {
-                            if (livingEntity.isAffectedBySplashPotions()) {
-                                double d = this.squaredDistanceTo(livingEntity);
-                                if (d < 16.0) {
-                                    double e = 1.0 - Math.sqrt(d) / 4.0;
-                                    if (livingEntity == hitResult.entity) {
-                                        e = 1.0;
-                                    }
+                    this.applySplashPotion(hitResult, list);
+                }
+            }
 
-                                    for (StatusEffectInstance statusEffectInstance2 : list) {
-                                        StatusEffect statusEffect = statusEffectInstance2.getEffect();
-                                        if (statusEffect.isInstant()) {
-                                            statusEffect.affectHealth(this, this.getThrower(), livingEntity, statusEffectInstance2.getAmplifier(), e);
-                                        } else {
-                                            int i = (int)(e * statusEffectInstance2.getDuration() + 0.5);
-                                            if (i > 20) {
-                                                livingEntity.addStatusEffect(new StatusEffectInstance(statusEffect, i, statusEffectInstance2.getAmplifier()));
-                                            }
-                                        }
-                                    }
+            int i = potion.hasInstantEffects() ? 2007 : 2002;
+            this.world.doEvent(i, new BlockPos(this), PotionUtils.getColor(itemStack));
+            this.remove();
+        }
+    }
 
-                                    if (bl && this.isOnFire(livingEntity)) {
-                                        livingEntity.takeDamage(DamageSource.DROWN, 1.0F);
-                                    }
+    private void applyWater() {
+        Box box = this.getShape().grown(4.0, 2.0, 4.0);
+        List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, box, AFFECTED_BY_WATER);
+        if (!list.isEmpty()) {
+            for (LivingEntity livingEntity : list) {
+                double d = this.squaredDistanceTo(livingEntity);
+                if (d < 16.0 && isOnFire(livingEntity)) {
+                    livingEntity.takeDamage(DamageSource.DROWN, 1.0F);
+                }
+            }
+        }
+    }
+
+    private void applySplashPotion(HitResult hitResult, List<StatusEffectInstance> list) {
+        Box box = this.getShape().grown(4.0, 2.0, 4.0);
+        List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
+        if (!list2.isEmpty()) {
+            for (LivingEntity livingEntity : list2) {
+                if (livingEntity.isAffectedBySplashPotions()) {
+                    double d = this.squaredDistanceTo(livingEntity);
+                    if (d < 16.0) {
+                        double e = 1.0 - Math.sqrt(d) / 4.0;
+                        if (livingEntity == hitResult.entity) {
+                            e = 1.0;
+                        }
+
+                        for (StatusEffectInstance statusEffectInstance : list) {
+                            StatusEffect statusEffect = statusEffectInstance.getEffect();
+                            if (statusEffect.isInstant()) {
+                                statusEffect.affectHealth(this, this.getThrower(), livingEntity, statusEffectInstance.getAmplifier(), e);
+                            } else {
+                                int i = (int)(e * statusEffectInstance.getDuration() + 0.5);
+                                if (i > 20) {
+                                    livingEntity.addStatusEffect(
+                                        new StatusEffectInstance(
+                                            statusEffect,
+                                            i,
+                                            statusEffectInstance.getAmplifier(),
+                                            statusEffectInstance.isAmbient(),
+                                            statusEffectInstance.hasParticles()
+                                        )
+                                    );
                                 }
                             }
                         }
                     }
                 }
             }
-
-            int j = potion.hasInstantEffects() ? 2007 : 2002;
-            this.world.doEvent(j, new BlockPos(this), PotionUtils.getColor(itemStack));
-            this.remove();
         }
+    }
+
+    private void applyLingeringPotion(ItemStack itemStack, Potion potion) {
+        AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
+        areaEffectCloudEntity.setOwner(this.getThrower());
+        areaEffectCloudEntity.setRadius(3.0F);
+        areaEffectCloudEntity.setRadiusOnUse(-0.5F);
+        areaEffectCloudEntity.setWaitTime(10);
+        areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
+        areaEffectCloudEntity.setPotion(potion);
+
+        for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(itemStack)) {
+            areaEffectCloudEntity.addEffect(new StatusEffectInstance(statusEffectInstance));
+        }
+
+        this.world.addEntity(areaEffectCloudEntity);
     }
 
     private boolean isLingering() {
@@ -186,7 +218,7 @@ public class PotionEntity extends ThrownEntity {
         }
     }
 
-    private boolean isOnFire(LivingEntity livingEntity) {
+    private static boolean isOnFire(LivingEntity livingEntity) {
         return livingEntity instanceof EndermanEntity || livingEntity instanceof BlazeEntity;
     }
 }

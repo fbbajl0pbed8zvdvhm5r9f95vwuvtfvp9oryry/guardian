@@ -10,6 +10,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.BrewingRecipes;
+import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.stat.achievement.Achievements;
@@ -186,7 +187,8 @@ public class BrewingStandMenu extends InventoryMenu {
 
         @Override
         public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
-            if (PotionUtils.getPotion(itemStack) != Potions.WATER) {
+            Potion potion = PotionUtils.getPotion(itemStack);
+            if (potion != Potions.WATER && potion != Potions.EMPTY) {
                 this.player.incrementStat(Achievements.BREW_POTION);
             }
 

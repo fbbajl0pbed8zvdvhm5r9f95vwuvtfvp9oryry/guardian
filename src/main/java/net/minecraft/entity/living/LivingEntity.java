@@ -28,6 +28,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTracker;
@@ -77,8 +78,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class LivingEntity extends Entity {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final UUID SPRINTING_SPEED_MODIFIER_ID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
     private static final AttributeModifier SPRINTING_SPEED_MODIFIER = new AttributeModifier(SPRINTING_SPEED_MODIFIER_ID, "Sprinting speed boost", 0.3F, 2)
         .setSerialized(false);
@@ -494,7 +498,10 @@ public abstract class LivingEntity extends Entity {
         this.lastAttackedTime = nbtCompound.getInt("HurtByTimestamp");
         if (nbtCompound.contains("Team", 8)) {
             String string = nbtCompound.getString("Team");
-            this.world.getScoreboard().addMemberToTeam(this.getUuidString(), string);
+            boolean bl = this.world.getScoreboard().addMemberToTeam(this.getUuidString(), string);
+            if (!bl) {
+                LOGGER.info("Unable to add mob to team \"" + string + "\" (that team probably doesn't exist)");
+            }
         }
 
         if (nbtCompound.getBoolean("FallFlying")) {
@@ -1422,7 +1429,7 @@ public abstract class LivingEntity extends Entity {
                         this.velocityX *= 0.99F;
                         this.velocityY *= 0.98F;
                         this.velocityZ *= 0.99F;
-                        this.move(this.velocityX, this.velocityY, this.velocityZ);
+                        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                         if (this.collidingHorizontally && !this.world.isClient) {
                             double r = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
                             double s = m - r;
@@ -1472,7 +1479,7 @@ public abstract class LivingEntity extends Entity {
                             }
                         }
 
-                        this.move(this.velocityX, this.velocityY, this.velocityZ);
+                        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                         if (this.collidingHorizontally && this.isClimbing()) {
                             this.velocityY = 0.2;
                         }
@@ -1501,7 +1508,7 @@ public abstract class LivingEntity extends Entity {
                 } else {
                     double e = this.y;
                     this.updateVelocity(f, g, 0.02F);
-                    this.move(this.velocityX, this.velocityY, this.velocityZ);
+                    this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                     this.velocityX *= 0.5;
                     this.velocityY *= 0.5;
                     this.velocityZ *= 0.5;
@@ -1532,7 +1539,7 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 this.updateVelocity(f, g, i);
-                this.move(this.velocityX, this.velocityY, this.velocityZ);
+                this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                 this.velocityX *= h;
                 this.velocityY *= 0.8F;
                 this.velocityZ *= h;
@@ -1833,12 +1840,22 @@ public abstract class LivingEntity extends Entity {
         List<Entity> list = this.world.getEntities(this, this.getShape(), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
             int i = this.world.getGameRules().getInt("maxEntityCramming");
-            if (list.size() > i - 1 && i > 0 && this.random.nextInt(4) == 0) {
-                this.takeDamage(DamageSource.CRAMMING, 6.0F);
+            if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
+                int j = 0;
+
+                for (int k = 0; k < list.size(); k++) {
+                    if (!list.get(k).isRiding()) {
+                        j++;
+                    }
+                }
+
+                if (j > i - 1) {
+                    this.takeDamage(DamageSource.CRAMMING, 6.0F);
+                }
             }
 
-            for (int j = 0; j < list.size(); j++) {
-                Entity entity = list.get(j);
+            for (int l = 0; l < list.size(); l++) {
+                Entity entity = list.get(l);
                 this.pushAway(entity);
             }
         }

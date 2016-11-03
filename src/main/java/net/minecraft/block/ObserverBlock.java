@@ -40,12 +40,19 @@ public class ObserverBlock extends FacingBlock {
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (blockState.get(POWERED)) {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 4);
-            this.updateNeighbors(world, blockPos, blockState);
+        } else {
+            world.setBlockState(blockPos, blockState.set(POWERED, true), 4);
+            world.scheduleTick(blockPos, this, 2);
         }
+
+        this.updateNeighbors(world, blockPos, blockState);
     }
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+    }
+
+    public void neighborStateChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient && blockPos.offset(blockState.get(FACING)).equals(blockPos2)) {
             this.update(blockState, world, blockPos);
         }
@@ -53,9 +60,9 @@ public class ObserverBlock extends FacingBlock {
 
     private void update(BlockState blockState, World world, BlockPos blockPos) {
         if (!blockState.get(POWERED)) {
-            world.setBlockState(blockPos, blockState.set(POWERED, true), 4);
-            world.scheduleTick(blockPos, this, 4);
-            this.updateNeighbors(world, blockPos, blockState);
+            if (!world.hasScheduledTick(blockPos, this)) {
+                world.scheduleTick(blockPos, this, 2);
+            }
         }
     }
 
@@ -110,7 +117,7 @@ public class ObserverBlock extends FacingBlock {
 
     @Override
     public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byId(i));
+        return this.defaultState().set(FACING, Direction.byId(i & 7));
     }
 }
 

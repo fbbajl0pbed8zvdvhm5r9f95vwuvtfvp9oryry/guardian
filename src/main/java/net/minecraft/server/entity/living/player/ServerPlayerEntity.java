@@ -417,6 +417,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.incrementStat(Stats.DEATHS);
         this.clearStat(Stats.TIME_SINCE_DEATH);
+        this.extinguish();
+        this.setFlag(0, false);
         this.getDamageTracker().resetStatus();
     }
 

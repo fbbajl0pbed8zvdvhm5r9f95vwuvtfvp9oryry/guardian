@@ -170,7 +170,7 @@ public class CloneCommand extends AbstractCommand {
                 }
 
                 for (CloneCommand.ClonedBlock clonedBlock4 : list5) {
-                    world.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock());
+                    world.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock(), false);
                 }
 
                 List<ScheduledTick> list6 = world.getScheduledTicks(structureBox, false);

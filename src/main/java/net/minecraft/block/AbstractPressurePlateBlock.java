@@ -143,8 +143,8 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     protected void updateNeighbors(World world, BlockPos blockPos) {
-        world.updateNeighbors(blockPos, this);
-        world.updateNeighbors(blockPos.down(), this);
+        world.updateNeighbors(blockPos, this, false);
+        world.updateNeighbors(blockPos.down(), this, false);
     }
 
     @Override

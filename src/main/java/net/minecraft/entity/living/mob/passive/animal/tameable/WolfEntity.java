@@ -515,7 +515,7 @@ public class WolfEntity extends TameableEntity {
         }
 
         private boolean isScaredOf(LlamaEntity llamaEntity) {
-            return llamaEntity.getStrength() >= WolfEntity.this.random.nextInt(7);
+            return llamaEntity.getStrength() >= WolfEntity.this.random.nextInt(5);
         }
 
         @Override

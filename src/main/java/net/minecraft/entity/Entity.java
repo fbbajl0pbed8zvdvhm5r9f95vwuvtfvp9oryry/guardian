@@ -286,7 +286,7 @@ public abstract class Entity implements CommandSource {
             Box box = this.getShape();
             this.setShape(new Box(box.minX, box.minY, box.minZ, box.minX + this.width, box.minY + this.height, box.minZ + this.width));
             if (this.width > h && !this.firstTick && !this.world.isClient) {
-                this.move(h - this.width, 0.0, h - this.width);
+                this.move(MoverType.SELF, h - this.width, 0.0, h - this.width);
             }
         }
     }
@@ -461,7 +461,7 @@ public abstract class Entity implements CommandSource {
         return this.world.getCollisions(this, box).isEmpty() && !this.world.containsLiquid(box);
     }
 
-    public void move(double d, double e, double f) {
+    public void move(MoverType moverType, double d, double e, double f) {
         if (this.noClip) {
             this.setShape(this.getShape().moved(d, e, f));
             this.setPositionFromShape();
@@ -484,10 +484,10 @@ public abstract class Entity implements CommandSource {
             double k = e;
             double l = f;
             boolean bl = this.onGround && this.isSneaking() && this instanceof PlayerEntity;
-            if (bl) {
+            if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && bl) {
                 double m = 0.05;
 
-                while (d != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -1.0, 0.0)).isEmpty()) {
+                while (d != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -this.stepHeight, 0.0)).isEmpty()) {
                     if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
@@ -499,7 +499,7 @@ public abstract class Entity implements CommandSource {
                     j = d;
                 }
 
-                for (; f != 0.0 && this.world.getCollisions(this, this.getShape().moved(0.0, -1.0, f)).isEmpty(); l = f) {
+                for (; f != 0.0 && this.world.getCollisions(this, this.getShape().moved(0.0, -this.stepHeight, f)).isEmpty(); l = f) {
                     if (f < 0.05 && f >= -0.05) {
                         f = 0.0;
                     } else if (f > 0.0) {
@@ -509,7 +509,7 @@ public abstract class Entity implements CommandSource {
                     }
                 }
 
-                for (; d != 0.0 && f != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -1.0, f)).isEmpty(); l = f) {
+                for (; d != 0.0 && f != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -this.stepHeight, f)).isEmpty(); l = f) {
                     if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
@@ -610,23 +610,23 @@ public abstract class Entity implements CommandSource {
                     fb = list2.get(gb).intersectY(box5, fb);
                 }
 
-                Box var82 = box5.moved(0.0, fb, 0.0);
+                Box var83 = box5.moved(0.0, fb, 0.0);
                 double ib = d;
                 int jb = 0;
 
                 for (int kb = list2.size(); jb < kb; jb++) {
-                    ib = list2.get(jb).intersectX(var82, ib);
+                    ib = list2.get(jb).intersectX(var83, ib);
                 }
 
-                Box var83 = var82.moved(ib, 0.0, 0.0);
+                Box var84 = var83.moved(ib, 0.0, 0.0);
                 double lb = f;
                 int mb = 0;
 
                 for (int nb = list2.size(); mb < nb; mb++) {
-                    lb = list2.get(mb).intersectZ(var83, lb);
+                    lb = list2.get(mb).intersectZ(var84, lb);
                 }
 
-                Box var84 = var83.moved(0.0, 0.0, lb);
+                Box var85 = var84.moved(0.0, 0.0, lb);
                 double ob = z * z + cb * cb;
                 double pb = ib * ib + lb * lb;
                 if (ob > pb) {
@@ -638,7 +638,7 @@ public abstract class Entity implements CommandSource {
                     d = ib;
                     f = lb;
                     e = -fb;
-                    this.setShape(var84);
+                    this.setShape(var85);
                 }
 
                 int qb = 0;
@@ -1500,7 +1500,7 @@ public abstract class Entity implements CommandSource {
             int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
             if (pooledMutable.getX() != k || pooledMutable.getY() != j || pooledMutable.getZ() != l) {
                 pooledMutable.set(k, j, l);
-                if (this.world.getBlockState(pooledMutable).getBlock().isViewBlocking()) {
+                if (this.world.getBlockState(pooledMutable).isViewBlocking()) {
                     pooledMutable.release();
                     return true;
                 }

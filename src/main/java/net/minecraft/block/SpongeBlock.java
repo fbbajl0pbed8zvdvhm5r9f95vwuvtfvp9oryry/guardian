@@ -87,7 +87,7 @@ public class SpongeBlock extends Block {
         }
 
         for (BlockPos blockPos4 : list) {
-            world.updateNeighbors(blockPos4, Blocks.AIR);
+            world.updateNeighbors(blockPos4, Blocks.AIR, false);
         }
 
         return i > 0;

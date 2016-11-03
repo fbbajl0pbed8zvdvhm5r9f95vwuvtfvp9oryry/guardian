@@ -52,6 +52,7 @@ public class ElytraLayer implements EntityRenderLayer<LivingEntity> {
                 AbstractArmorLayer.renderEnchantmentGlint(this.renderer, livingEntity, this.model, f, g, h, i, j, k, l);
             }
 
+            GlStateManager.disableBlend();
             GlStateManager.popMatrix();
         }
     }

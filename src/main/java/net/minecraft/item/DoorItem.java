@@ -76,8 +76,8 @@ public class DoorItem extends Item {
             .set(DoorBlock.OPEN, bl4);
         world.setBlockState(blockPos, blockState.set(DoorBlock.HALF, DoorBlock.Half.LOWER), 2);
         world.setBlockState(blockPos4, blockState.set(DoorBlock.HALF, DoorBlock.Half.UPPER), 2);
-        world.updateNeighbors(blockPos, block);
-        world.updateNeighbors(blockPos4, block);
+        world.updateNeighbors(blockPos, block, false);
+        world.updateNeighbors(blockPos4, block, false);
     }
 }
 

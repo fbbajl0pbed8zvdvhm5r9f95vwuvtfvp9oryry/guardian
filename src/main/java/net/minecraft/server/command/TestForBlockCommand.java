@@ -82,7 +82,7 @@ public class TestForBlockCommand extends AbstractCommand {
                 );
             } catch (NumberFormatException numberFormatException) {
                 throw new CommandException(
-                    "commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), strings[4], blockState.toString()
+                    "commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.toString(), strings[4]
                 );
             }
         } else {

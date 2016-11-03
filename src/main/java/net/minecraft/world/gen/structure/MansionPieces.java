@@ -454,12 +454,14 @@ public class MansionPieces {
                 evokerEntity.setPersistent();
                 evokerEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
                 world.addEntity(evokerEntity);
+                world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             } else if ("Warrior".equals(string)) {
                 VindicatorEntity vindicatorEntity = new VindicatorEntity(world);
                 vindicatorEntity.setPersistent();
                 vindicatorEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
                 vindicatorEntity.initialize(world.getLocalDifficulty(new BlockPos(vindicatorEntity)), null);
                 world.addEntity(vindicatorEntity);
+                world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             }
         }
     }

@@ -441,10 +441,6 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     private void setCooldown(int i) {
-        if (i != 0) {
-            System.out.println();
-        }
-
         this.transferCooldown = i;
     }
 

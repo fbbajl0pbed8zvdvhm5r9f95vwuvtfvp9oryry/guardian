@@ -510,6 +510,8 @@ public class Bootstrap {
                 if (itemStack2.hasCustomHoverName()) {
                     ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack2.getHoverName());
                 }
+
+                world.updateNeighborComparators(blockPos, blockState.getBlock());
             }
 
             return itemStack;

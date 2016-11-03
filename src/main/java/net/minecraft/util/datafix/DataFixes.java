@@ -97,6 +97,7 @@ import net.minecraft.util.datafix.fixes.EquipmentToArmorAndHandFix;
 import net.minecraft.util.datafix.fixes.HorseSaddleFix;
 import net.minecraft.util.datafix.fixes.HorseSplitFix;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
+import net.minecraft.util.datafix.fixes.LowerCaseLanguageFix;
 import net.minecraft.util.datafix.fixes.MinecartIdFix;
 import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVboFix;
@@ -148,10 +149,11 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new ShulkerColorFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new ShulkerBoxFix());
         dataFixerUpper.register(References.BLOCK_ENTITY, new ShulkerBoxColorFix());
+        dataFixerUpper.register(References.OPTIONS, new LowerCaseLanguageFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(816);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(817);
         WorldData.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);

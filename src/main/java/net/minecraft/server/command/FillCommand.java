@@ -155,7 +155,7 @@ public class FillCommand extends AbstractCommand {
 
             for (BlockPos blockPos6 : list) {
                 Block block3 = world.getBlockState(blockPos6).getBlock();
-                world.onBlockChanged(blockPos6, block3);
+                world.onBlockChanged(blockPos6, block3, false);
             }
 
             if (i <= 0) {

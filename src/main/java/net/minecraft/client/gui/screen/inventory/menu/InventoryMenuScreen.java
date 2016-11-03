@@ -234,19 +234,23 @@ public abstract class InventoryMenuScreen extends Screen {
     private void updateDraggedStackRemainder() {
         ItemStack itemStack = this.minecraft.player.inventory.getCursorItem();
         if (!itemStack.isEmpty() && this.isDraggingItem) {
-            this.draggedItemRemainder = itemStack.getSize();
+            if (this.clickDragMode == 2) {
+                this.draggedItemRemainder = itemStack.getMaxSize();
+            } else {
+                this.draggedItemRemainder = itemStack.getSize();
 
-            for (InventorySlot inventorySlot : this.draggedInvSlots) {
-                ItemStack itemStack2 = itemStack.copy();
-                ItemStack itemStack3 = inventorySlot.getItem();
-                int i = itemStack3.isEmpty() ? 0 : itemStack3.getSize();
-                InventoryMenu.updateClickDragStackSize(this.draggedInvSlots, this.clickDragMode, itemStack2, i);
-                int j = Math.min(itemStack2.getMaxSize(), inventorySlot.getMaxStackSize(itemStack2));
-                if (itemStack2.getSize() > j) {
-                    itemStack2.setSize(j);
+                for (InventorySlot inventorySlot : this.draggedInvSlots) {
+                    ItemStack itemStack2 = itemStack.copy();
+                    ItemStack itemStack3 = inventorySlot.getItem();
+                    int i = itemStack3.isEmpty() ? 0 : itemStack3.getSize();
+                    InventoryMenu.updateClickDragStackSize(this.draggedInvSlots, this.clickDragMode, itemStack2, i);
+                    int j = Math.min(itemStack2.getMaxSize(), inventorySlot.getMaxStackSize(itemStack2));
+                    if (itemStack2.getSize() > j) {
+                        itemStack2.setSize(j);
+                    }
+
+                    this.draggedItemRemainder = this.draggedItemRemainder - (itemStack2.getSize() - i);
                 }
-
-                this.draggedItemRemainder = this.draggedItemRemainder - (itemStack2.getSize() - i);
             }
         }
     }
@@ -367,7 +371,7 @@ public abstract class InventoryMenuScreen extends Screen {
         } else if (this.isDraggingItem
             && inventorySlot != null
             && !itemStack.isEmpty()
-            && itemStack.getSize() > this.draggedInvSlots.size()
+            && (itemStack.getSize() > this.draggedInvSlots.size() || this.clickDragMode == 2)
             && InventoryMenu.canClickDragInto(inventorySlot, itemStack, true)
             && inventorySlot.isItemAllowed(itemStack)
             && this.menu.canClickDragInto(inventorySlot)) {

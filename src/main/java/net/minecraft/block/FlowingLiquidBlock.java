@@ -74,7 +74,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                     blockState = blockState.set(LEVEL, i);
                     world.setBlockState(blockPos, blockState, 2);
                     world.scheduleTick(blockPos, this, k);
-                    world.updateNeighbors(blockPos, this);
+                    world.updateNeighbors(blockPos, this, false);
                 }
             }
         } else {

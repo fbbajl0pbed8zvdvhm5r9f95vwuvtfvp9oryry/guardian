@@ -65,7 +65,7 @@ public class FireworksEntity extends Entity {
         this.velocityX *= 1.15;
         this.velocityZ *= 1.15;
         this.velocityY += 0.04;
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
         this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);

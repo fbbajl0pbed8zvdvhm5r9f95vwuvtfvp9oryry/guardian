@@ -71,7 +71,7 @@ public class DebugCommand extends AbstractCommand {
             int j = i - this.startTicks;
             this.stop(m, j, minecraftServer);
             minecraftServer.profiler.profiling = false;
-            sendSuccess(commandSource, this, "commands.debug.stop", String.format("%.2s", (float)m / 1000.0F), j);
+            sendSuccess(commandSource, this, "commands.debug.stop", String.format("%.2f", (float)m / 1000.0F), j);
         }
     }
 
