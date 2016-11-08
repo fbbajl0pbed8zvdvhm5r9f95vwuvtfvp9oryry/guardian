@@ -154,6 +154,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
+    public Vec3d getRotationVec(float f) {
+        return this.getRotationVector(this.pitch, this.yaw);
+    }
+
+    @Override
     public void tick() {
         if (this.world.isChunkLoaded(new BlockPos(this.x, 0.0, this.z))) {
             super.tick();

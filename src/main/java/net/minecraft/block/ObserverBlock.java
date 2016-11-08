@@ -39,9 +39,9 @@ public class ObserverBlock extends FacingBlock {
     @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (blockState.get(POWERED)) {
-            world.setBlockState(blockPos, blockState.set(POWERED, false), 4);
+            world.setBlockState(blockPos, blockState.set(POWERED, false), 2);
         } else {
-            world.setBlockState(blockPos, blockState.set(POWERED, true), 4);
+            world.setBlockState(blockPos, blockState.set(POWERED, true), 2);
             world.scheduleTick(blockPos, this, 2);
         }
 
@@ -96,6 +96,13 @@ public class ObserverBlock extends FacingBlock {
             }
 
             this.update(blockState, world, blockPos);
+        }
+    }
+
+    @Override
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        if (blockState.get(POWERED) && world.hasScheduledTick(blockPos, this)) {
+            this.updateNeighbors(world, blockPos, blockState.set(POWERED, false));
         }
     }
 

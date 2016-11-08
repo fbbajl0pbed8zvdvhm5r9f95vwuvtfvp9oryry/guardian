@@ -1768,8 +1768,8 @@ public abstract class World implements WorldView {
 
                     this.pendingBlockEntities.add(blockEntity);
                 } else {
-                    this.addBlockEntity(blockEntity);
                     this.getChunk(blockPos).setBlockEntity(blockPos, blockEntity);
+                    this.addBlockEntity(blockEntity);
                 }
             }
         }

@@ -33,9 +33,9 @@ public class DesertBiome extends Biome {
             }
         }
 
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 25, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 5, 1, 1));
-        this.monsterEntries.add(new Biome.SpawnEntry(HuskEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 19, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 1, 1, 1));
+        this.monsterEntries.add(new Biome.SpawnEntry(HuskEntity.class, 80, 4, 4));
     }
 
     @Override

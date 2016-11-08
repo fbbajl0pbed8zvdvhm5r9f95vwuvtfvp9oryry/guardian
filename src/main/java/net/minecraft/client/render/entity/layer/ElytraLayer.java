@@ -29,6 +29,7 @@ public class ElytraLayer implements EntityRenderLayer<LivingEntity> {
         if (itemStack.getItem() == Items.ELYTRA) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
             if (livingEntity instanceof ClientPlayerEntity) {
                 ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)livingEntity;
                 if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {

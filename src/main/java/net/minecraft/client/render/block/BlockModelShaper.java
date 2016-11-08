@@ -26,7 +26,6 @@ import net.minecraft.block.Leaves2Block;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Log2Block;
 import net.minecraft.block.LogBlock;
-import net.minecraft.block.ObserverBlock;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.PrismarineBlock;
 import net.minecraft.block.QuartzBlock;
@@ -320,7 +319,6 @@ public class BlockModelShaper {
         this.register(Blocks.SAND, new VariantBlockModelProvider.Builder().setProperty(SandBlock.VARIANT).build());
         this.register(Blocks.HOPPER, new VariantBlockModelProvider.Builder().setUnusedProperties(HopperBlock.ENABLED).build());
         this.register(Blocks.FLOWER_POT, new VariantBlockModelProvider.Builder().setUnusedProperties(FlowerPotBlock.LEGACY_DATA).build());
-        this.register(Blocks.OBSERVER, new VariantBlockModelProvider.Builder().setUnusedProperties(ObserverBlock.POWERED).build());
         this.register(Blocks.QUARTZ_BLOCK, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {

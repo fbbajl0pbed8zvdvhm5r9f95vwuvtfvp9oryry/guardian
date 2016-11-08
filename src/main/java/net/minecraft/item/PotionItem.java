@@ -23,6 +23,12 @@ public class PotionItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.BREWING);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack defaultItem() {
+        return PotionUtils.setPotion(super.defaultItem(), Potions.WATER);
+    }
+
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         PlayerEntity playerEntity = livingEntity instanceof PlayerEntity ? (PlayerEntity)livingEntity : null;

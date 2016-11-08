@@ -17,7 +17,6 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SkullItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.map.SavedMapData;
@@ -106,10 +105,6 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                 }
             } else {
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-                if (!this.itemRenderer.isGui3d(itemEntity.getItem()) || item instanceof SkullItem) {
-                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                }
-
                 GlStateManager.pushLightingAttributes();
                 Lighting.turnOn();
                 this.itemRenderer.renderItemInHand(itemEntity.getItem(), ModelTransformations.Type.FIXED);

@@ -148,7 +148,7 @@ public class StatsScreen extends Screen implements StatsListener {
         this.renderSlot(i + 1, j + 1);
         GlStateManager.enableRescaleNormal();
         Lighting.turnOnGui();
-        this.itemRenderer.renderGuiItemModel(new ItemStack(item), i + 2, j + 2);
+        this.itemRenderer.renderGuiItemModel(item.defaultItem(), i + 2, j + 2);
         Lighting.turnOff();
         GlStateManager.disableRescaleNormal();
     }

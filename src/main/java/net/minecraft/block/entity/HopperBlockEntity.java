@@ -355,7 +355,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             if (bl) {
                 if (bl2 && inventory2 instanceof HopperBlockEntity) {
                     HopperBlockEntity hopperBlockEntity = (HopperBlockEntity)inventory2;
-                    if (!hopperBlockEntity.isOnCooldown()) {
+                    if (!hopperBlockEntity.isOnCustomCooldown()) {
                         int l = 0;
                         if (inventory != null && inventory instanceof HopperBlockEntity) {
                             HopperBlockEntity hopperBlockEntity2 = (HopperBlockEntity)inventory;
@@ -446,6 +446,10 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     private boolean isOnCooldown() {
         return this.transferCooldown > 0;
+    }
+
+    private boolean isOnCustomCooldown() {
+        return this.transferCooldown > 8;
     }
 
     @Override

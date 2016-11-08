@@ -18,8 +18,8 @@ public class FortressStructure extends StructureFeature {
     public FortressStructure() {
         this.monsterSpawnEntries.add(new Biome.SpawnEntry(BlazeEntity.class, 10, 2, 3));
         this.monsterSpawnEntries.add(new Biome.SpawnEntry(ZombiePigmanEntity.class, 5, 4, 4));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(WitherSkeletonEntity.class, 10, 4, 4));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 10, 1, 1));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(WitherSkeletonEntity.class, 8, 5, 5));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 2, 5, 5));
         this.monsterSpawnEntries.add(new Biome.SpawnEntry(MagmaCubeEntity.class, 3, 4, 4));
     }
 

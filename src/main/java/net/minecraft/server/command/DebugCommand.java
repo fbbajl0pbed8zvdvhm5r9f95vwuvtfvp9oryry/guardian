@@ -84,8 +84,9 @@ public class DebugCommand extends AbstractCommand {
             fileWriter = new FileWriter(file);
             fileWriter.write(this.buildReport(l, i, minecraftServer));
         } catch (Throwable throwable) {
-            IOUtils.closeQuietly(fileWriter);
             LOGGER.error("Could not save profiler results to {}", file, throwable);
+        } finally {
+            IOUtils.closeQuietly(fileWriter);
         }
     }
 
