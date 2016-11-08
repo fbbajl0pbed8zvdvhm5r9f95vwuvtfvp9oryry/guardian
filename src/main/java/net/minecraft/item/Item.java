@@ -126,8 +126,17 @@ public class Item {
         return item;
     }
 
+    @Environment(EnvType.CLIENT)
+    public ItemStack defaultItem() {
+        return new ItemStack(this);
+    }
+
     public final void addProperty(Identifier identifier, ItemProperty itemProperty) {
         this.properties.put(identifier, itemProperty);
+    }
+
+    public boolean validateNbt(NbtCompound nbtCompound) {
+        return false;
     }
 
     @Nullable
@@ -139,10 +148,6 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean hasProperties() {
         return !this.properties.keySet().isEmpty();
-    }
-
-    public boolean validateNbt(NbtCompound nbtCompound) {
-        return false;
     }
 
     public Item() {
@@ -229,11 +234,6 @@ public class Item {
         return this;
     }
 
-    public Item setKey(String string) {
-        this.key = string;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isHandheld() {
         return this.handheld;
@@ -242,6 +242,11 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean shouldRotate() {
         return false;
+    }
+
+    public Item setKey(String string) {
+        this.key = string;
+        return this;
     }
 
     public String getDescription(ItemStack itemStack) {
@@ -295,21 +300,21 @@ public class Item {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+    }
+
     public String getName(ItemStack itemStack) {
         return I18n.translate(this.getDescription(itemStack) + ".name").trim();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+    public Rarity getRarity(ItemStack itemStack) {
+        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return itemStack.hasEnchantments();
-    }
-
-    public Rarity getRarity(ItemStack itemStack) {
-        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -339,6 +344,11 @@ public class Item {
         return 0;
     }
 
+    public Item setCreativeModeTab(CreativeModeTab creativeModeTab) {
+        this.creativeModeTab = creativeModeTab;
+        return this;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(item));
@@ -348,11 +358,6 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
-    }
-
-    public Item setCreativeModeTab(CreativeModeTab creativeModeTab) {
-        this.creativeModeTab = creativeModeTab;
-        return this;
     }
 
     public boolean canUseOnBlockInAdventureMode() {

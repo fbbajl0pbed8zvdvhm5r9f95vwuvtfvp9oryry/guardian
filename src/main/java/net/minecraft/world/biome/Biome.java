@@ -120,9 +120,9 @@ public abstract class Biome {
         this.passiveEntries.add(new Biome.SpawnEntry(ChickenEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome.SpawnEntry(CowEntity.class, 8, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(SpiderEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 95, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 5, 1, 1));
         this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 25, 1, 1));
         this.monsterEntries.add(new Biome.SpawnEntry(CreeperEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(SlimeEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome.SpawnEntry(EndermanEntity.class, 10, 1, 4));

@@ -74,7 +74,7 @@ public class BlockEntityItemRenderer {
             if (SkullRenderer.INSTANCE != null) {
                 GlStateManager.pushMatrix();
                 GlStateManager.disableCull();
-                SkullRenderer.INSTANCE.render(0.0F, 0.0F, 0.0F, Direction.UP, 0.0F, itemStack.getMetadata(), gameProfile, -1, 0.0F);
+                SkullRenderer.INSTANCE.render(0.0F, 0.0F, 0.0F, Direction.UP, 180.0F, itemStack.getMetadata(), gameProfile, -1, 0.0F);
                 GlStateManager.enableCull();
                 GlStateManager.popMatrix();
             }

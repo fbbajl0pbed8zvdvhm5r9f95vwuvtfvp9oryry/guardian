@@ -9,7 +9,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -32,6 +31,7 @@ import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
@@ -44,7 +44,6 @@ import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
-    private static final AtomicInteger mcoAvailabilityCheckerCount = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
     private final float ticks;
@@ -52,10 +51,16 @@ public class TitleScreen extends Screen {
     private ButtonWidget buttonResetDemo;
     private int time;
     private DynamicTexture defualtBackgroundImage;
-    private final boolean realmsEnabled = true;
     private final Object threadedLock = new Object();
+    public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
+    private int warningTextWidth;
+    private int outdatedGpuTextWidth;
+    private int x1;
+    private int y1;
+    private int x2;
+    private int y2;
     private String outdatedGpuWarning;
-    private String warningInfo;
+    private String warningInfo = MORE_INFO;
     private String warningInfoLink;
     private static final Identifier SPLASHES_LOCATION = new Identifier("texts/splashes.txt");
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
@@ -67,20 +72,12 @@ public class TitleScreen extends Screen {
         new Identifier("textures/gui/title/background/panorama_4.png"),
         new Identifier("textures/gui/title/background/panorama_5.png")
     };
-    public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
-    private int warningTextWidth;
-    private int outdatedGpuTextWidth;
-    private int x1;
-    private int y1;
-    private int x2;
-    private int y2;
     private Identifier backgroundLocation;
     private ButtonWidget realmsButton;
     private boolean realmsNotificationScreenCreated;
     private Screen realmsNotifScreen;
 
     public TitleScreen() {
-        this.warningInfo = MORE_INFO;
         this.splashText = "missingno";
         Resource resource = null;
 
@@ -113,6 +110,13 @@ public class TitleScreen extends Screen {
             this.outdatedGpuWarning = I18n.translate("title.oldgl1");
             this.warningInfo = I18n.translate("title.oldgl2");
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
+        }
+
+        String string2 = System.getProperty("java_version");
+        if (string2 != null && (string2.startsWith("1.6") || string2.startsWith("1.7"))) {
+            this.outdatedGpuWarning = I18n.translate("title.oldjava1");
+            this.warningInfo = I18n.translate("title.oldjava2");
+            this.warningInfoLink = null;
         }
     }
 
@@ -456,7 +460,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 16w44a";
+        String string = "Minecraft 1.11-pre1";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -488,7 +492,12 @@ public class TitleScreen extends Screen {
     protected void mouseClicked(int i, int j, int k) {
         super.mouseClicked(i, j, k);
         synchronized (this.threadedLock) {
-            if (!this.outdatedGpuWarning.isEmpty() && i >= this.x1 && i <= this.x2 && j >= this.y1 && j <= this.y2) {
+            if (!this.outdatedGpuWarning.isEmpty()
+                && !StringUtils.isStringEmpty(this.warningInfoLink)
+                && i >= this.x1
+                && i <= this.x2
+                && j >= this.y1
+                && j <= this.y2) {
                 ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
                 confirmChatLinkScreen.noWarning();
                 this.minecraft.openScreen(confirmChatLinkScreen);

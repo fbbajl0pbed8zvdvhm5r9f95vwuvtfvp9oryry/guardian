@@ -41,11 +41,10 @@ public class ScoreText extends BaseText {
             if (scoreboard.hasScore(this.owner, scoreboardObjective)) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(this.owner, scoreboardObjective);
                 this.setValue(String.format("%d", scoreboardScore.get()));
-                return;
+            } else {
+                this.value = "";
             }
         }
-
-        this.value = "";
     }
 
     public ScoreText copy() {

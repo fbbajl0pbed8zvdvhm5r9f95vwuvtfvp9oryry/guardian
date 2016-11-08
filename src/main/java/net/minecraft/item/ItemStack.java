@@ -500,7 +500,7 @@ public final class ItemStack {
         if (this.hasNbt()) {
             if ((j & 1) == 0) {
                 NbtList nbtList = this.getEnchantments();
-                if (nbtList != null) {
+                if (nbtList != null && !nbtList.isEmpty()) {
                     for (int k = 0; k < nbtList.size(); k++) {
                         int l = nbtList.getCompound(k).getShort("id");
                         int m = nbtList.getCompound(k).getShort("lvl");
@@ -675,7 +675,7 @@ public final class ItemStack {
     }
 
     public boolean hasEnchantments() {
-        return this.nbt != null && this.nbt.contains("ench", 9);
+        return this.nbt != null && this.nbt.contains("ench", 9) ? !this.nbt.getList("ench", 10).isEmpty() : false;
     }
 
     public void addToNbt(String string, NbtElement nbtElement) {

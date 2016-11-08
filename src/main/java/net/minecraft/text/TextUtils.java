@@ -30,6 +30,7 @@ public class TextUtils {
 
             String string2 = entity != null && string.equals("*") ? entity.getName() : string;
             text2 = new ScoreText(string2, scoreText.getObjective());
+            ((ScoreText)text2).setValue(scoreText.getContent());
             ((ScoreText)text2).resolve(commandSource);
         } else if (text instanceof SelectorText) {
             String string3 = ((SelectorText)text).getPattern();

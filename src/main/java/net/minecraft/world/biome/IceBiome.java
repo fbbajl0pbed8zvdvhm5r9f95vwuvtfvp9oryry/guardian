@@ -38,8 +38,8 @@ public class IceBiome extends Biome {
             }
         }
 
-        this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 25, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(StrayEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 20, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(StrayEntity.class, 80, 4, 4));
     }
 
     @Override

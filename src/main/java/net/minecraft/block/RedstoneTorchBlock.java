@@ -98,7 +98,6 @@ public class RedstoneTorchBlock extends TorchBlock {
 
         if (this.lit) {
             if (bl) {
-                System.out.println("lskdjfldskjf");
                 world.setBlockState(blockPos, Blocks.UNLIT_REDSTONE_TORCH.defaultState().set(FACING, blockState.get(FACING)), 3);
                 if (this.shouldBurnOut(world, blockPos, true)) {
                     world.playSound(

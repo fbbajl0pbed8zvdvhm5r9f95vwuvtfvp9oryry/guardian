@@ -57,6 +57,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -415,10 +416,7 @@ public class Bootstrap {
     public static void init() {
         if (!initialized) {
             initialized = true;
-            if (LOGGER.isDebugEnabled()) {
-                wrapPrintStreams();
-            }
-
+            wrapPrintStreams();
             SoundEvent.init();
             Block.init();
             FireBlock.init();
@@ -435,8 +433,13 @@ public class Bootstrap {
     }
 
     private static void wrapPrintStreams() {
-        System.setErr(new PrintStreamLogger("STDERR", System.err));
-        System.setOut(new PrintStreamLogger("STDOUT", SYSOUT));
+        if (LOGGER.isDebugEnabled()) {
+            System.setErr(new DebugPrintStreamLogger("STDERR", System.err));
+            System.setOut(new DebugPrintStreamLogger("STDOUT", SYSOUT));
+        } else {
+            System.setErr(new PrintStreamLogger("STDERR", System.err));
+            System.setOut(new PrintStreamLogger("STDOUT", SYSOUT));
+        }
     }
 
     @Environment(EnvType.CLIENT)
