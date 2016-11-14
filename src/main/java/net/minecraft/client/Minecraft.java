@@ -505,7 +505,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.11-pre1");
+        Display.setTitle("Minecraft 1.11");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1824,7 +1824,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(314, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(315, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }

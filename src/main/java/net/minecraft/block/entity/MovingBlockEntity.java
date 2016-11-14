@@ -219,9 +219,12 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         if (box.intersects(box2)) {
             Direction direction2 = direction.getOpposite();
             double d = this.getEntityMovement(box2, direction2, box) + 0.01;
-            NOCLIP_DIR.set(true);
-            entity.move(MoverType.PISTON, d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
-            NOCLIP_DIR.set(false);
+            double e = this.getEntityMovement(box2, direction2, box.intersection(box2)) + 0.01;
+            if (Math.abs(d - e) < 0.01) {
+                NOCLIP_DIR.set(true);
+                entity.move(MoverType.PISTON, d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
+                NOCLIP_DIR.set(false);
+            }
         }
     }
 

@@ -3,6 +3,8 @@ package net.minecraft.entity.vehicle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
@@ -46,10 +48,11 @@ public class SpawnerMinecartEntity extends MinecartEntity {
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (Entities.getId(SpawnerMinecartEntity.class).equals(new Identifier(nbtCompound.getString("id")))) {
-                    nbtCompound.putString("id", "MobSpawner");
+                String string = nbtCompound.getString("id");
+                if (Entities.getId(SpawnerMinecartEntity.class).equals(new Identifier(string))) {
+                    nbtCompound.putString("id", BlockEntity.getKey(MobSpawnerBlockEntity.class).toString());
                     dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
-                    nbtCompound.putString("id", "MinecartSpawner");
+                    nbtCompound.putString("id", string);
                 }
 
                 return nbtCompound;

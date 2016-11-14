@@ -112,11 +112,11 @@ public class TitleScreen extends Screen {
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
         }
 
-        String string2 = System.getProperty("java_version");
+        String string2 = System.getProperty("java.version");
         if (string2 != null && (string2.startsWith("1.6") || string2.startsWith("1.7"))) {
             this.outdatedGpuWarning = I18n.translate("title.oldjava1");
             this.warningInfo = I18n.translate("title.oldjava2");
-            this.warningInfoLink = null;
+            this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/2636196?ref=game";
         }
     }
 
@@ -460,7 +460,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.11-pre1";
+        String string = "Minecraft 1.11";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

@@ -16,7 +16,13 @@ public enum EnchantmentCategory {
     ALL {
         @Override
         public boolean canEnchant(Item item) {
-            return true;
+            for (EnchantmentCategory enchantmentCategory : EnchantmentCategory.values()) {
+                if (enchantmentCategory != EnchantmentCategory.ALL && enchantmentCategory.canEnchant(item)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
     },
     ARMOR {
