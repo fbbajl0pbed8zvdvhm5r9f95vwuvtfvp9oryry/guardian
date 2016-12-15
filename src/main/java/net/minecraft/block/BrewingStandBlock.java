@@ -69,7 +69,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         addCollision(blockPos, box, list, COLLISION_SHAPE);
         addCollision(blockPos, box, list, SHAPE);
     }

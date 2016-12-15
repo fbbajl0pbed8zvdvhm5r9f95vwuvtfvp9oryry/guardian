@@ -77,7 +77,7 @@ public class ProjectileAttackGoal extends Goal {
 
         this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
         if (--this.ticksUntilNextAttack == 0) {
-            if (d > this.squaredAttackRange || !bl) {
+            if (!bl) {
                 return;
             }
 

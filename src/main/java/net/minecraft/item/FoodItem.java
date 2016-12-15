@@ -33,7 +33,6 @@ public class FoodItem extends Item {
 
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
-        itemStack.decrease(1);
         if (livingEntity instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             playerEntity.getHungerManager().add(this, itemStack);
@@ -51,6 +50,7 @@ public class FoodItem extends Item {
             playerEntity.incrementStat(Stats.itemUsed(this));
         }
 
+        itemStack.decrease(1);
         return itemStack;
     }
 

@@ -964,6 +964,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.CHORUS_FRUIT, "chorus_fruit");
         this.registerModel(Items.CHORUS_FRUIT_POPPED, "chorus_fruit_popped");
         this.registerModel(Items.SHULKER_SHELL, "shulker_shell");
+        this.registerModel(Items.IRON_NUGGET, "iron_nugget");
         this.registerModel(Items.RECORD_13, "record_13");
         this.registerModel(Items.RECORD_CAT, "record_cat");
         this.registerModel(Items.RECORD_BLOCKS, "record_blocks");

@@ -153,44 +153,51 @@ public class BlockPos extends Vec3i {
     }
 
     public static Iterable<BlockPos> iterateRegion(BlockPos blockPos, BlockPos blockPos2) {
-        final BlockPos blockPos3 = new BlockPos(
-            Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
+        return iterateRegion(
+            Math.min(blockPos.getX(), blockPos2.getX()),
+            Math.min(blockPos.getY(), blockPos2.getY()),
+            Math.min(blockPos.getZ(), blockPos2.getZ()),
+            Math.max(blockPos.getX(), blockPos2.getX()),
+            Math.max(blockPos.getY(), blockPos2.getY()),
+            Math.max(blockPos.getZ(), blockPos2.getZ())
         );
-        final BlockPos blockPos4 = new BlockPos(
-            Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
-        );
+    }
+
+    public static Iterable<BlockPos> iterateRegion(final int i, final int j, final int k, final int l, final int m, final int n) {
         return new Iterable<BlockPos>() {
             @Override
             public Iterator<BlockPos> iterator() {
                 return new AbstractIterator<BlockPos>() {
-                    private BlockPos pos;
+                    private boolean start = true;
+                    private int x;
+                    private int y;
+                    private int z;
 
                     protected BlockPos computeNext() {
-                        if (this.pos == null) {
-                            this.pos = blockPos3;
-                            return this.pos;
+                        if (this.start) {
+                            this.start = false;
+                            this.x = i;
+                            this.y = j;
+                            this.z = k;
+                            return new BlockPos(i, j, k);
                         }
 
-                        if (this.pos.equals(blockPos4)) {
+                        if (this.x == l && this.y == m && this.z == n) {
                             return this.endOfData();
                         }
 
-                        int i = this.pos.getX();
-                        int j = this.pos.getY();
-                        int k = this.pos.getZ();
-                        if (i < blockPos4.getX()) {
-                            i++;
-                        } else if (j < blockPos4.getY()) {
-                            i = blockPos3.getX();
-                            j++;
-                        } else if (k < blockPos4.getZ()) {
-                            i = blockPos3.getX();
-                            j = blockPos3.getY();
-                            k++;
+                        if (this.x < l) {
+                            this.x++;
+                        } else if (this.y < m) {
+                            this.x = i;
+                            this.y++;
+                        } else if (this.z < n) {
+                            this.x = i;
+                            this.y = j;
+                            this.z++;
                         }
 
-                        this.pos = new BlockPos(i, j, k);
-                        return this.pos;
+                        return new BlockPos(this.x, this.y, this.z);
                     }
                 };
             }
@@ -202,12 +209,17 @@ public class BlockPos extends Vec3i {
     }
 
     public static Iterable<BlockPos.Mutable> iterateRegionMutable(BlockPos blockPos, BlockPos blockPos2) {
-        final BlockPos blockPos3 = new BlockPos(
-            Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
+        return iterateRegionMutable(
+            Math.min(blockPos.getX(), blockPos2.getX()),
+            Math.min(blockPos.getY(), blockPos2.getY()),
+            Math.min(blockPos.getZ(), blockPos2.getZ()),
+            Math.max(blockPos.getX(), blockPos2.getX()),
+            Math.max(blockPos.getY(), blockPos2.getY()),
+            Math.max(blockPos.getZ(), blockPos2.getZ())
         );
-        final BlockPos blockPos4 = new BlockPos(
-            Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
-        );
+    }
+
+    public static Iterable<BlockPos.Mutable> iterateRegionMutable(final int i, final int j, final int k, final int l, final int m, final int n) {
         return new Iterable<BlockPos.Mutable>() {
             @Override
             public Iterator<BlockPos.Mutable> iterator() {
@@ -216,31 +228,25 @@ public class BlockPos extends Vec3i {
 
                     protected BlockPos.Mutable computeNext() {
                         if (this.pos == null) {
-                            this.pos = new BlockPos.Mutable(blockPos3.getX(), blockPos3.getY(), blockPos3.getZ());
+                            this.pos = new BlockPos.Mutable(i, j, k);
                             return this.pos;
                         }
 
-                        if (this.pos.equals(blockPos4)) {
+                        if (this.pos.posX == l && this.pos.posY == m && this.pos.posZ == n) {
                             return this.endOfData();
                         }
 
-                        int i = this.pos.getX();
-                        int j = this.pos.getY();
-                        int k = this.pos.getZ();
-                        if (i < blockPos4.getX()) {
-                            i++;
-                        } else if (j < blockPos4.getY()) {
-                            i = blockPos3.getX();
-                            j++;
-                        } else if (k < blockPos4.getZ()) {
-                            i = blockPos3.getX();
-                            j = blockPos3.getY();
-                            k++;
+                        if (this.pos.posX < l) {
+                            this.pos.posX++;
+                        } else if (this.pos.posY < m) {
+                            this.pos.posX = i;
+                            this.pos.posY++;
+                        } else if (this.pos.posZ < n) {
+                            this.pos.posX = i;
+                            this.pos.posY = j;
+                            this.pos.posZ++;
                         }
 
-                        this.pos.posX = i;
-                        this.pos.posY = j;
-                        this.pos.posZ = k;
                         return this.pos;
                     }
                 };

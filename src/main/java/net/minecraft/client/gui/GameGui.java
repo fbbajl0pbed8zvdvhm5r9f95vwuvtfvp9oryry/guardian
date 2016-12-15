@@ -361,9 +361,16 @@ public class GameGui extends GuiElement {
                 this.drawTexture(i / 2 - 7, j / 2 - 7, 0, 0, 16, 16);
                 if (this.minecraft.options.attackIndicator == 1) {
                     float g = this.minecraft.player.setAttackSpeed(0.0F);
-                    if (g < 1.0F) {
-                        int k = j / 2 - 7 + 16;
-                        int l = i / 2 - 7;
+                    boolean bl = false;
+                    if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && g >= 1.0F) {
+                        bl = ((LivingEntity)this.minecraft.targetEntity).isAlive();
+                    }
+
+                    int k = j / 2 - 7 + 16;
+                    int l = i / 2 - 7;
+                    if (bl) {
+                        this.drawTexture(l, k, 68, 94, 16, 16);
+                    } else if (g < 1.0F) {
                         int m = (int)(g * 17.0F);
                         this.drawTexture(l, k, 36, 94, 16, 4);
                         this.drawTexture(l, k, 52, 94, m, 4);

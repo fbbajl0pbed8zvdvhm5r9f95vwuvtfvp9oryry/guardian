@@ -2,24 +2,31 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class FireworksEntity extends Entity {
     private static final DataAttribute<ItemStack> FIREWORKS_ITEM = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<Integer> ATTACHED_ENTITY_ID = SyncedData.registerSerializer(FireworksEntity.class, DataSerializers.INTEGER);
     private int age;
     private int maxAge;
+    private LivingEntity attachedEntity;
 
     public FireworksEntity(World world) {
         super(world);
@@ -29,12 +36,19 @@ public class FireworksEntity extends Entity {
     @Override
     protected void registerSyncedData() {
         this.syncedData.register(FIREWORKS_ITEM, ItemStack.EMPTY);
+        this.syncedData.register(ATTACHED_ENTITY_ID, 0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double d) {
-        return d < 4096.0;
+        return d < 4096.0 && !this.isAttachedToEntity();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double d, double e, double f) {
+        return super.shouldRender(d, e, f) && !this.isAttachedToEntity();
     }
 
     public FireworksEntity(World world, double d, double e, double f, ItemStack itemStack) {
@@ -44,7 +58,7 @@ public class FireworksEntity extends Entity {
         this.setPosition(d, e, f);
         int i = 1;
         if (!itemStack.isEmpty() && itemStack.hasNbt()) {
-            this.syncedData.set(FIREWORKS_ITEM, itemStack);
+            this.syncedData.set(FIREWORKS_ITEM, itemStack.copy());
             NbtCompound nbtCompound = itemStack.getNbt();
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Fireworks");
             i += nbtCompound2.getByte("Flight");
@@ -56,16 +70,63 @@ public class FireworksEntity extends Entity {
         this.maxAge = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
     }
 
+    public FireworksEntity(World world, ItemStack itemStack, LivingEntity livingEntity) {
+        this(world, livingEntity.x, livingEntity.y, livingEntity.z, itemStack);
+        this.syncedData.set(ATTACHED_ENTITY_ID, livingEntity.getNetworkId());
+        this.attachedEntity = livingEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
+        }
+    }
+
     @Override
     public void tick() {
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevZ = this.z;
         super.tick();
-        this.velocityX *= 1.15;
-        this.velocityZ *= 1.15;
-        this.velocityY += 0.04;
-        this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+        if (this.isAttachedToEntity()) {
+            if (this.attachedEntity == null) {
+                Entity entity = this.world.getEntity(this.syncedData.get(ATTACHED_ENTITY_ID));
+                if (entity instanceof LivingEntity) {
+                    this.attachedEntity = (LivingEntity)entity;
+                }
+            }
+
+            if (this.attachedEntity != null) {
+                if (this.attachedEntity.isFallFlying()) {
+                    Vec3d vec3d = this.attachedEntity.getLookVector();
+                    double d = 1.5;
+                    double e = 0.1;
+                    this.attachedEntity.velocityX = this.attachedEntity.velocityX + (vec3d.x * 0.1 + (vec3d.x * 1.5 - this.attachedEntity.velocityX) * 0.5);
+                    this.attachedEntity.velocityY = this.attachedEntity.velocityY + (vec3d.y * 0.1 + (vec3d.y * 1.5 - this.attachedEntity.velocityY) * 0.5);
+                    this.attachedEntity.velocityZ = this.attachedEntity.velocityZ + (vec3d.z * 0.1 + (vec3d.z * 1.5 - this.attachedEntity.velocityZ) * 0.5);
+                }
+
+                this.setPosition(this.attachedEntity.x, this.attachedEntity.y, this.attachedEntity.z);
+                this.velocityX = this.attachedEntity.velocityX;
+                this.velocityY = this.attachedEntity.velocityY;
+                this.velocityZ = this.attachedEntity.velocityZ;
+            }
+        } else {
+            this.velocityX *= 1.15;
+            this.velocityZ *= 1.15;
+            this.velocityY += 0.04;
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+        }
+
         float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
         this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0F / (float)Math.PI);
@@ -108,23 +169,56 @@ public class FireworksEntity extends Entity {
 
         if (!this.world.isClient && this.age > this.maxAge) {
             this.world.doEntityEvent(this, (byte)17);
+            this.explode();
             this.remove();
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float g = MathHelper.sqrt(d * d + f * f);
-            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
-            this.lastYaw = this.yaw;
-            this.lastPitch = this.pitch;
+    private void explode() {
+        float f = 0.0F;
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        NbtCompound nbtCompound = itemStack.isEmpty() ? null : itemStack.getNbt("Fireworks");
+        NbtList nbtList = nbtCompound != null ? nbtCompound.getList("Explosions", 10) : null;
+        if (nbtList != null && !nbtList.isEmpty()) {
+            f = 5 + nbtList.size() * 2;
         }
+
+        if (f > 0.0F) {
+            if (this.attachedEntity != null) {
+                this.attachedEntity.takeDamage(DamageSource.FIREWORKS, 5 + nbtList.size() * 2);
+            }
+
+            double d = 5.0;
+            Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
+
+            for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().expand(5.0))) {
+                if (livingEntity != this.attachedEntity && !(this.squaredDistanceTo(livingEntity) > 25.0)) {
+                    boolean bl = false;
+
+                    for (int i = 0; i < 2; i++) {
+                        HitResult hitResult = this.world
+                            .rayTrace(vec3d, new Vec3d(livingEntity.x, livingEntity.y + livingEntity.height * 0.5 * i, livingEntity.z), false, true, false);
+                        if (hitResult == null || hitResult.type == HitResult.Type.MISS) {
+                            bl = true;
+                            break;
+                        }
+                    }
+
+                    if (bl) {
+                        float g = f * (float)Math.sqrt((5.0 - this.distanceTo(livingEntity)) / 5.0);
+                        livingEntity.takeDamage(DamageSource.FIREWORKS, g);
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean isAttachedToEntity() {
+        return this.syncedData.get(ATTACHED_ENTITY_ID) > 0;
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(FireworksEntity.class, "FireworksItem"));
     }
 
     @Environment(EnvType.CLIENT)
@@ -137,10 +231,6 @@ public class FireworksEntity extends Entity {
         }
 
         super.doEvent(b);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(FireworksEntity.class, "FireworksItem"));
     }
 
     @Override

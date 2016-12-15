@@ -124,6 +124,12 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
+    public void setCustomName(String string) {
+        super.setCustomName(string);
+        this.bossBar.setName(this.getDisplayName());
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_WITHER_AMBIENT;
     }

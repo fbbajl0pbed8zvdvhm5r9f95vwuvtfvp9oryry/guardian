@@ -79,7 +79,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     @Override
     public boolean isTameable(PlayerEntity playerEntity) {
-        return this.isTamed() && this.isOwner(playerEntity);
+        return !this.isLeashed();
     }
 
     protected void addTamingParticles(boolean bl) {

@@ -196,6 +196,13 @@ public class ZombieVillagerEntity extends ZombieEntity {
     }
 
     @Override
+    protected float getSoundPitch() {
+        return this.isBaby()
+            ? (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 2.0F
+            : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
+    }
+
+    @Override
     public SoundEvent getAmbientSound() {
         return SoundEvents.ENTITY_ZOMBIE_VILLAGER_AMBIENT;
     }

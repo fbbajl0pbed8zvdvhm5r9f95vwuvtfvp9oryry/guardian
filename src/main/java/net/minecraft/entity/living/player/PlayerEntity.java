@@ -755,7 +755,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 819);
+        nbtCompound.putInt("DataVersion", 920);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1049,6 +1049,8 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         if (bl4) {
+                            float o = 1.0F + EnchantmentHelper.getSweepingDamageRatio(this) * f;
+
                             for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, entity.getShape().grown(1.0, 0.25, 1.0))) {
                                 if (livingEntity != this
                                     && livingEntity != entity
@@ -1057,7 +1059,7 @@ public abstract class PlayerEntity extends LivingEntity {
                                     livingEntity.applyKnockback(
                                         this, 0.4F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                                     );
-                                    livingEntity.takeDamage(DamageSource.player(this), 1.0F);
+                                    livingEntity.takeDamage(DamageSource.player(this), o);
                                 }
                             }
 
@@ -1118,16 +1120,16 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         if (entity instanceof LivingEntity) {
-                            float o = k - ((LivingEntity)entity).getHealth();
-                            this.incrementStat(Stats.DAMAGE_DEALT, Math.round(o * 10.0F));
+                            float p = k - ((LivingEntity)entity).getHealth();
+                            this.incrementStat(Stats.DAMAGE_DEALT, Math.round(p * 10.0F));
                             if (l > 0) {
                                 entity.setOnFireFor(l * 4);
                             }
 
-                            if (this.world instanceof ServerWorld && o > 2.0F) {
-                                int p = (int)(o * 0.5);
+                            if (this.world instanceof ServerWorld && p > 2.0F) {
+                                int q = (int)(p * 0.5);
                                 ((ServerWorld)this.world)
-                                    .addParticle(ParticleType.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, p, 0.1, 0.0, 0.1, 0.2);
+                                    .addParticle(ParticleType.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, q, 0.1, 0.0, 0.1, 0.2);
                             }
                         }
 
@@ -1715,6 +1717,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    public boolean addItem(ItemStack itemStack) {
+        this.playEquipSound(itemStack);
+        return this.inventory.addItem(itemStack);
+    }
+
     @Override
     public Iterable<ItemStack> getItemsInHands() {
         return Lists.newArrayList(this.getItemInMainHand(), this.getItemInOffHand());
@@ -1724,8 +1731,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public Iterable<ItemStack> getArmor() {
         return this.inventory.armor;
     }
-
-    public abstract boolean isSpectator();
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -1741,6 +1746,8 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    public abstract boolean isSpectator();
 
     public abstract boolean isCreative();
 
@@ -1817,14 +1824,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
         return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
     }
 
     @Override
@@ -1881,11 +1888,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1894,6 +1896,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

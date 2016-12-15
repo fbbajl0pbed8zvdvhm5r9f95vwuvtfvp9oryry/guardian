@@ -85,6 +85,7 @@ import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BlockEntityIdFix;
@@ -110,6 +111,7 @@ import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SkeletonSplitFix;
 import net.minecraft.util.datafix.fixes.SpawnEggFix;
 import net.minecraft.util.datafix.fixes.StringUuidFix;
+import net.minecraft.util.datafix.fixes.TotemIdFix;
 import net.minecraft.util.datafix.fixes.WaterPotionFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieSplitFix;
@@ -150,11 +152,13 @@ public class DataFixes {
         dataFixerUpper.register(References.ITEM_INSTANCE, new ShulkerBoxFix());
         dataFixerUpper.register(References.BLOCK_ENTITY, new ShulkerBoxColorFix());
         dataFixerUpper.register(References.OPTIONS, new LowerCaseLanguageFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new TotemIdFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(819);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(920);
         WorldData.registerSchema(dataFixerUpper);
+        ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
         AnvilChunkStorage.registerSchema(dataFixerUpper);
         ItemStack.registerSchema(dataFixerUpper);

@@ -97,7 +97,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         } else {
             if (itemStack.isEmpty()) {
                 playerEntity.setItemInHand(interactionHand, itemStack2);
-            } else if (!playerEntity.inventory.addItem(itemStack2)) {
+            } else if (!playerEntity.addItem(itemStack2)) {
                 playerEntity.dropItem(itemStack2, false);
             }
 

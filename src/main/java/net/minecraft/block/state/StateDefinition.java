@@ -388,8 +388,8 @@ public class StateDefinition {
         }
 
         @Override
-        public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-            this.block.addCollisions(this, world, blockPos, box, list, entity);
+        public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
+            this.block.addCollisions(this, world, blockPos, box, list, entity, bl);
         }
 
         @Override

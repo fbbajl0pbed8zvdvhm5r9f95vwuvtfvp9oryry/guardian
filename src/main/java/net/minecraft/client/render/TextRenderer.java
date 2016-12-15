@@ -270,7 +270,7 @@ public class TextRenderer implements ResourceReloadListener {
         for (int i = 0; i < string.length(); i++) {
             char c = string.charAt(i);
             if (c == 167 && i + 1 < string.length()) {
-                int j = "0123456789abcdefklmnor".indexOf(string.toLowerCase(Locale.ENGLISH).charAt(i + 1));
+                int j = "0123456789abcdefklmnor".indexOf(String.valueOf(string.charAt(i + 1)).toLowerCase(Locale.ROOT).charAt(0));
                 if (j < 16) {
                     this.obfuscated = false;
                     this.bold = false;

@@ -35,8 +35,7 @@ public abstract class MobSpawner {
     @Nullable
     private Identifier getEntityId() {
         String string = this.spawnEntry.getProperties().getString("id");
-        Identifier identifier = new Identifier(string);
-        return !StringUtils.isStringEmpty(string) && org.apache.commons.lang3.StringUtils.equals(string, identifier.toString()) ? identifier : null;
+        return StringUtils.isStringEmpty(string) ? null : new Identifier(string);
     }
 
     public void setEntityId(@Nullable Identifier identifier) {
@@ -156,12 +155,12 @@ public abstract class MobSpawner {
             }
         }
 
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("SpawnData");
-        if (!nbtCompound2.contains("id", 8)) {
-            nbtCompound2.putString("id", "Pig");
+        if (nbtCompound.contains("SpawnData", 10)) {
+            this.setSpawnEntry(new MobSpawnerEntry(1, nbtCompound.getCompound("SpawnData")));
+        } else if (!this.spawnPotentials.isEmpty()) {
+            this.setSpawnEntry(WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
         }
 
-        this.setSpawnEntry(new MobSpawnerEntry(1, nbtCompound2));
         if (nbtCompound.contains("MinSpawnDelay", 99)) {
             this.minSpawnDelay = nbtCompound.getShort("MinSpawnDelay");
             this.maxSpawnDelay = nbtCompound.getShort("MaxSpawnDelay");

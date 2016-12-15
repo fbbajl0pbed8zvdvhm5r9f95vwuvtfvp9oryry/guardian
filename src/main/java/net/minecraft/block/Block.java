@@ -357,7 +357,7 @@ public class Block {
     }
 
     @Deprecated
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         addCollision(blockPos, box, list, blockState.getCollisionShape(world, blockPos));
     }
 

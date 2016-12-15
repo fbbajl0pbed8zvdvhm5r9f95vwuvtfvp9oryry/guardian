@@ -20,7 +20,7 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         if (!(entity instanceof BoatEntity)) {
             addCollision(blockPos, box, list, SHAPE);
         }

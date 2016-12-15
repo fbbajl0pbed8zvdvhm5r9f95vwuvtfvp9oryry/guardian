@@ -25,6 +25,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     private static final DataAttribute<Integer> COLOR = SyncedData.registerSerializer(ArrowEntity.class, DataSerializers.INTEGER);
     private Potion potion = Potions.EMPTY;
     private final Set<StatusEffectInstance> effects = Sets.newHashSet();
+    private boolean fixedColor;
 
     public ArrowEntity(World world) {
         super(world);
@@ -40,7 +41,7 @@ public class ArrowEntity extends AbstractArrowEntity {
 
     public void setEffects(ItemStack itemStack) {
         if (itemStack.getItem() == Items.TIPPED_ARROW) {
-            this.potion = PotionUtils.getPotion(itemStack.getNbt());
+            this.potion = PotionUtils.getPotion(itemStack);
             Collection<StatusEffectInstance> collection = PotionUtils.getCustomPotionEffects(itemStack);
             if (!collection.isEmpty()) {
                 for (StatusEffectInstance statusEffectInstance : collection) {
@@ -48,15 +49,26 @@ public class ArrowEntity extends AbstractArrowEntity {
                 }
             }
 
-            this.updateColor();
+            int i = getCustomColor(itemStack);
+            if (i == -1) {
+                this.updateColor();
+            } else {
+                this.setColor(i);
+            }
         } else if (itemStack.getItem() == Items.ARROW) {
             this.potion = Potions.EMPTY;
             this.effects.clear();
-            this.syncedData.set(COLOR, 0);
+            this.syncedData.set(COLOR, -1);
         }
     }
 
-    void updateColor() {
+    public static int getCustomColor(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt();
+        return nbtCompound != null && nbtCompound.contains("CustomPotionColor", 99) ? nbtCompound.getInt("CustomPotionColor") : -1;
+    }
+
+    private void updateColor() {
+        this.fixedColor = false;
         this.syncedData.set(COLOR, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, this.effects)));
     }
 
@@ -68,7 +80,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(COLOR, 0);
+        this.syncedData.register(COLOR, -1);
     }
 
     @Override
@@ -86,13 +98,13 @@ public class ArrowEntity extends AbstractArrowEntity {
             this.world.doEntityEvent(this, (byte)0);
             this.potion = Potions.EMPTY;
             this.effects.clear();
-            this.syncedData.set(COLOR, 0);
+            this.syncedData.set(COLOR, -1);
         }
     }
 
     private void spawnParticle(int i) {
         int j = this.getColor();
-        if (j != 0 && i > 0) {
+        if (j != -1 && i > 0) {
             double d = (j >> 16 & 0xFF) / 255.0;
             double e = (j >> 8 & 0xFF) / 255.0;
             double f = (j >> 0 & 0xFF) / 255.0;
@@ -116,6 +128,11 @@ public class ArrowEntity extends AbstractArrowEntity {
         return this.syncedData.get(COLOR);
     }
 
+    private void setColor(int i) {
+        this.fixedColor = true;
+        this.syncedData.set(COLOR, i);
+    }
+
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
         AbstractArrowEntity.registerSchema(dataFixerUpper, "TippedArrow");
     }
@@ -125,6 +142,10 @@ public class ArrowEntity extends AbstractArrowEntity {
         super.writeCustomNbt(nbtCompound);
         if (this.potion != Potions.EMPTY && this.potion != null) {
             nbtCompound.putString("Potion", Potion.REGISTRY.getKey(this.potion).toString());
+        }
+
+        if (this.fixedColor) {
+            nbtCompound.putInt("Color", this.getColor());
         }
 
         if (!this.effects.isEmpty()) {
@@ -149,8 +170,8 @@ public class ArrowEntity extends AbstractArrowEntity {
             this.addEffect(statusEffectInstance);
         }
 
-        if (this.potion == Potions.EMPTY) {
-            this.syncedData.set(COLOR, 0);
+        if (nbtCompound.contains("Color", 99)) {
+            this.setColor(nbtCompound.getInt("Color"));
         } else {
             this.updateColor();
         }
@@ -196,7 +217,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     public void doEvent(byte b) {
         if (b == 0) {
             int i = this.getColor();
-            if (i > 0) {
+            if (i != -1) {
                 double d = (i >> 16 & 0xFF) / 255.0;
                 double e = (i >> 8 & 0xFF) / 255.0;
                 double f = (i >> 0 & 0xFF) / 255.0;

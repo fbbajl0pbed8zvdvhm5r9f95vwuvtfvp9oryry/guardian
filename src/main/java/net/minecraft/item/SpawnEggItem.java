@@ -32,7 +32,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
-import org.apache.commons.lang3.StringUtils;
 
 public class SpawnEggItem extends Item {
     public SpawnEggItem() {
@@ -233,7 +232,11 @@ public class SpawnEggItem extends Item {
 
         String string = nbtCompound2.getString("id");
         Identifier identifier = new Identifier(string);
-        return !StringUtils.equals(string, identifier.toString()) ? null : identifier;
+        if (!string.contains(":")) {
+            nbtCompound2.putString("id", identifier.toString());
+        }
+
+        return identifier;
     }
 }
 

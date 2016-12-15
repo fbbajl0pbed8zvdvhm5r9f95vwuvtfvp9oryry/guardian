@@ -3,6 +3,7 @@ package net.minecraft.item;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -71,6 +72,16 @@ public class FishingRodItem extends Item {
             );
             if (!world.isClient) {
                 FishingBobberEntity fishingBobberEntity = new FishingBobberEntity(world, playerEntity);
+                int j = EnchantmentHelper.getLureLevel(itemStack);
+                if (j > 0) {
+                    fishingBobberEntity.setLureSpeed(j);
+                }
+
+                int k = EnchantmentHelper.getLuckOfTheSeaLevel(itemStack);
+                if (k > 0) {
+                    fishingBobberEntity.setLuck(k);
+                }
+
                 world.addEntity(fishingBobberEntity);
             }
 

@@ -223,7 +223,6 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -761,18 +760,32 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (entity != null) {
-            SoundEvent soundEvent = entity instanceof ExperienceOrbEntity ? SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP : SoundEvents.ENTITY_ITEM_PICKUP;
-            this.world
-                .playSound(
-                    entity.x,
-                    entity.y,
-                    entity.z,
-                    soundEvent,
-                    SoundCategory.PLAYERS,
-                    0.2F,
-                    ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
-                    false
-                );
+            if (entity instanceof ExperienceOrbEntity) {
+                this.world
+                    .playSound(
+                        entity.x,
+                        entity.y,
+                        entity.z,
+                        SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+                        SoundCategory.PLAYERS,
+                        0.1F,
+                        (this.random.nextFloat() - this.random.nextFloat()) * 0.35F + 0.9F,
+                        false
+                    );
+            } else {
+                this.world
+                    .playSound(
+                        entity.x,
+                        entity.y,
+                        entity.z,
+                        SoundEvents.ENTITY_ITEM_PICKUP,
+                        SoundCategory.PLAYERS,
+                        0.2F,
+                        (this.random.nextFloat() - this.random.nextFloat()) * 1.4F + 2.0F,
+                        false
+                    );
+            }
+
             if (entity instanceof ItemEntity) {
                 ((ItemEntity)entity).getItem().setSize(entityPickupS2CPacket.getCount());
             }

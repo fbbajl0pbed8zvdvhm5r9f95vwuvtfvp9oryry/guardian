@@ -44,7 +44,7 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         addCollision(blockPos, box, list, BASE_SHAPE);
         addCollision(blockPos, box, list, WALL_WEST_SHAPE);
         addCollision(blockPos, box, list, WALL_NORTH_SHAPE);

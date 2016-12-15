@@ -53,8 +53,11 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-        blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
+        if (!bl) {
+            blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+        }
+
         addCollision(blockPos, box, list, SHAPES[0]);
         if (blockState.get(NORTH)) {
             addCollision(blockPos, box, list, SHAPES[getShapeIndex(Direction.NORTH)]);

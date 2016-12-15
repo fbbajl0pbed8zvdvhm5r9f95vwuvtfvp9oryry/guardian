@@ -159,6 +159,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         }
     }
 
+    @Nullable
     @Override
     public NbtCompound loadPlayerData(PlayerEntity playerEntity) {
         NbtCompound nbtCompound = null;

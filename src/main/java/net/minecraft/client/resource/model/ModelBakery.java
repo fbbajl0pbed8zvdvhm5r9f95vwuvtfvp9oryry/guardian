@@ -561,6 +561,7 @@ public class ModelBakery {
         this.itemVariants.put(Item.byBlock(Blocks.FENCE), Lists.newArrayList("oak_fence"));
         this.itemVariants.put(Items.WOODEN_DOOR, Lists.newArrayList("oak_door"));
         this.itemVariants.put(Items.BOAT, Lists.newArrayList("oak_boat"));
+        this.itemVariants.put(Items.TOTEM_OF_UNDYING, Lists.newArrayList("totem"));
     }
 
     private List<String> getItemVariants(Item item) {

@@ -32,6 +32,10 @@ public class CarrotOnAStickItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (world.isClient) {
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+        }
+
         if (playerEntity.isRiding() && playerEntity.getMount() instanceof PigEntity) {
             PigEntity pigEntity = (PigEntity)playerEntity.getMount();
             if (itemStack.getMaxDamage() - itemStack.getMetadata() >= 7 && pigEntity.boost()) {

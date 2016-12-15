@@ -27,9 +27,9 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     private Direction facing;
     private boolean extending;
     private boolean source;
-    private static final ThreadLocal<Boolean> NOCLIP_DIR = new ThreadLocal<Boolean>() {
-        protected Boolean initialValue() {
-            return Boolean.FALSE;
+    private static final ThreadLocal<Direction> NOCLIP_DIR = new ThreadLocal<Direction>() {
+        protected Direction initialValue() {
+            return null;
         }
     };
     private float progress;
@@ -122,9 +122,9 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         Direction direction = this.extending ? this.facing : this.facing.getOpposite();
         double d = f - this.progress;
         List<Box> list = Lists.newArrayList();
-        this.getStateForShape().addCollisions(this.world, BlockPos.ORIGIN, new Box(BlockPos.ORIGIN), list, null);
+        this.getStateForShape().addCollisions(this.world, BlockPos.ORIGIN, new Box(BlockPos.ORIGIN), list, null, true);
         if (!list.isEmpty()) {
-            Box box = this.moveBox(new Box(BlockPos.ORIGIN));
+            Box box = this.moveBox(this.getBounds(list));
             List<Entity> list2 = this.world.getEntities(null, this.getMovementArea(box, direction, d).union(box));
             if (!list2.isEmpty()) {
                 boolean bl = this.movedState.getBlock() == Blocks.SLIME;
@@ -160,9 +160,9 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
                         if (!(e <= 0.0)) {
                             e = Math.min(e, d) + 0.01;
-                            NOCLIP_DIR.set(true);
+                            NOCLIP_DIR.set(direction);
                             entity.move(MoverType.PISTON, e * direction.getOffsetX(), e * direction.getOffsetY(), e * direction.getOffsetZ());
-                            NOCLIP_DIR.set(false);
+                            NOCLIP_DIR.set(null);
                             if (!this.extending && this.source) {
                                 this.moveEntity(entity, direction);
                             }
@@ -171,6 +171,26 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                 }
             }
         }
+    }
+
+    private Box getBounds(List<Box> list) {
+        double d = 0.0;
+        double e = 0.0;
+        double f = 0.0;
+        double g = 1.0;
+        double h = 1.0;
+        double i = 1.0;
+
+        for (Box box : list) {
+            d = Math.min(box.minX, d);
+            e = Math.min(box.minY, e);
+            f = Math.min(box.minZ, f);
+            g = Math.max(box.maxX, g);
+            h = Math.max(box.maxY, h);
+            i = Math.max(box.maxZ, i);
+        }
+
+        return new Box(d, e, f, g, h, i);
     }
 
     private double getEntityMovement(Box box, Direction direction, Box box2) {
@@ -221,9 +241,9 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             double d = this.getEntityMovement(box2, direction2, box) + 0.01;
             double e = this.getEntityMovement(box2, direction2, box.intersection(box2)) + 0.01;
             if (Math.abs(d - e) < 0.01) {
-                NOCLIP_DIR.set(true);
+                NOCLIP_DIR.set(direction);
                 entity.move(MoverType.PISTON, d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
-                NOCLIP_DIR.set(false);
+                NOCLIP_DIR.set(null);
             }
         }
     }
@@ -284,6 +304,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         this.progress = nbtCompound.getFloat("progress");
         this.lastProgress = this.progress;
         this.extending = nbtCompound.getBoolean("extending");
+        this.source = nbtCompound.getBoolean("source");
     }
 
     @Override
@@ -294,15 +315,17 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         nbtCompound.putInt("facing", this.facing.getId());
         nbtCompound.putFloat("progress", this.lastProgress);
         nbtCompound.putBoolean("extending", this.extending);
+        nbtCompound.putBoolean("source", this.source);
         return nbtCompound;
     }
 
     public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-        if (!this.isExtending() && this.isSource()) {
-            this.movedState.set(PistonBaseBlock.EXTENDED, true).addCollisions(world, blockPos, box, list, entity);
+        if (!this.extending && this.source) {
+            this.movedState.set(PistonBaseBlock.EXTENDED, true).addCollisions(world, blockPos, box, list, entity, false);
         }
 
-        if (!(this.progress < 1.0) || !NOCLIP_DIR.get()) {
+        Direction direction = NOCLIP_DIR.get();
+        if (!(this.progress < 1.0) || direction != (this.extending ? this.facing : this.facing.getOpposite())) {
             int i = list.size();
             BlockState blockState;
             if (this.isSource()) {
@@ -318,7 +341,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             double d = this.facing.getOffsetX() * f;
             double e = this.facing.getOffsetY() * f;
             double g = this.facing.getOffsetZ() * f;
-            blockState.addCollisions(world, blockPos, box.moved(-d, -e, -g), list, entity);
+            blockState.addCollisions(world, blockPos, box.moved(-d, -e, -g), list, entity, true);
 
             for (int j = i; j < list.size(); j++) {
                 list.set(j, list.get(j).moved(d, e, g));

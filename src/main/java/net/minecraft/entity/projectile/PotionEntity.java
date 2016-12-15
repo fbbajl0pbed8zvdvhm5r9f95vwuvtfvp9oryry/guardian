@@ -180,6 +180,11 @@ public class PotionEntity extends ThrownEntity {
             areaEffectCloudEntity.addEffect(new StatusEffectInstance(statusEffectInstance));
         }
 
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null && nbtCompound.contains("CustomPotionColor", 99)) {
+            areaEffectCloudEntity.setColor(nbtCompound.getInt("CustomPotionColor"));
+        }
+
         this.world.addEntity(areaEffectCloudEntity);
     }
 

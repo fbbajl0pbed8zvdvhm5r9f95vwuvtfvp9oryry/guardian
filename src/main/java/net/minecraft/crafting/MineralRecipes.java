@@ -29,6 +29,8 @@ public class MineralRecipes {
 
         craftingManager.registerShaped(new ItemStack(Items.GOLD_INGOT), "###", "###", "###", '#', Items.GOLD_NUGGET);
         craftingManager.registerShaped(new ItemStack(Items.GOLD_NUGGET, 9), "#", '#', Items.GOLD_INGOT);
+        craftingManager.registerShaped(new ItemStack(Items.IRON_INGOT), "###", "###", "###", '#', Items.IRON_NUGGET);
+        craftingManager.registerShaped(new ItemStack(Items.IRON_NUGGET, 9), "#", '#', Items.IRON_INGOT);
     }
 }
 
