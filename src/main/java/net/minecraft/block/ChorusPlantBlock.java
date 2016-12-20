@@ -65,8 +65,11 @@ public class ChorusPlantBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-        blockState = blockState.resolveVirtualProperties(world, blockPos);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
+        if (!bl) {
+            blockState = blockState.resolveVirtualProperties(world, blockPos);
+        }
+
         float f = 0.1875F;
         float g = 0.8125F;
         addCollision(blockPos, box, list, new Box(0.1875, 0.1875, 0.1875, 0.8125, 0.8125, 0.8125));

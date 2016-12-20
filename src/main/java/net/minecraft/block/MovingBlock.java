@@ -140,7 +140,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
         if (movingBlockEntity != null) {
             movingBlockEntity.addCollisions(world, blockPos, box, list, entity);

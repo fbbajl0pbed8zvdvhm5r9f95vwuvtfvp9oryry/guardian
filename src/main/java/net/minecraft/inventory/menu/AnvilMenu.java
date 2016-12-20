@@ -16,6 +16,7 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.NameTagItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
@@ -70,12 +71,18 @@ public class AnvilMenu extends InventoryMenu {
                         playerEntity.addXp(-AnvilMenu.this.repairCost);
                     }
 
-                    AnvilMenu.this.repairInventory.setItem(0, ItemStack.EMPTY);
+                    ItemStack itemStack2 = AnvilMenu.this.repairInventory.getItem(0);
+                    if (itemStack2.getSize() != 1 && !playerEntity.abilities.creativeMode && !(itemStack2.getItem() instanceof NameTagItem)) {
+                        itemStack2.setSize(itemStack2.getSize() - 1);
+                    } else {
+                        AnvilMenu.this.repairInventory.setItem(0, ItemStack.EMPTY);
+                    }
+
                     if (AnvilMenu.this.minRepairItemCount > 0) {
-                        ItemStack itemStack2 = AnvilMenu.this.repairInventory.getItem(1);
-                        if (!itemStack2.isEmpty() && itemStack2.getSize() > AnvilMenu.this.minRepairItemCount) {
-                            itemStack2.decrease(AnvilMenu.this.minRepairItemCount);
-                            AnvilMenu.this.repairInventory.setItem(1, itemStack2);
+                        ItemStack itemStack3 = AnvilMenu.this.repairInventory.getItem(1);
+                        if (!itemStack3.isEmpty() && itemStack3.getSize() > AnvilMenu.this.minRepairItemCount) {
+                            itemStack3.decrease(AnvilMenu.this.minRepairItemCount);
+                            AnvilMenu.this.repairInventory.setItem(1, itemStack3);
                         } else {
                             AnvilMenu.this.repairInventory.setItem(1, ItemStack.EMPTY);
                         }
@@ -136,6 +143,10 @@ public class AnvilMenu extends InventoryMenu {
             this.repairCost = 0;
         } else {
             ItemStack itemStack2 = itemStack.copy();
+            if (itemStack2.getSize() > 1 && !this.player.abilities.creativeMode && !(itemStack2.getItem() instanceof NameTagItem)) {
+                itemStack2.setSize(1);
+            }
+
             ItemStack itemStack3 = this.repairInventory.getItem(1);
             Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack2);
             j += itemStack.getRepairCost() + (itemStack3.isEmpty() ? 0 : itemStack3.getRepairCost());
@@ -183,25 +194,30 @@ public class AnvilMenu extends InventoryMenu {
                     }
 
                     Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
+                    boolean bl2 = false;
+                    boolean bl3 = false;
 
                     for (Enchantment enchantment : map2.keySet()) {
                         if (enchantment != null) {
                             int t = map.containsKey(enchantment) ? map.get(enchantment) : 0;
                             int u = map2.get(enchantment);
                             u = t == u ? u + 1 : Math.max(u, t);
-                            boolean bl2 = enchantment.canEnchant(itemStack);
+                            boolean bl4 = enchantment.canEnchant(itemStack);
                             if (this.player.abilities.creativeMode || itemStack.getItem() == Items.ENCHANTED_BOOK) {
-                                bl2 = true;
+                                bl4 = true;
                             }
 
                             for (Enchantment enchantment2 : map.keySet()) {
-                                if (enchantment2 != enchantment && !enchantment.isCompatible(enchantment2)) {
-                                    bl2 = false;
+                                if (enchantment2 != enchantment && !enchantment.isCompatibleWith(enchantment2)) {
+                                    bl4 = false;
                                     i++;
                                 }
                             }
 
-                            if (bl2) {
+                            if (!bl4) {
+                                bl3 = true;
+                            } else {
+                                bl2 = true;
                                 if (u > enchantment.getMaxLevel()) {
                                     u = enchantment.getMaxLevel();
                                 }
@@ -229,6 +245,12 @@ public class AnvilMenu extends InventoryMenu {
                                 i += v * u;
                             }
                         }
+                    }
+
+                    if (bl3 && !bl2) {
+                        this.resultInventory.setItem(0, ItemStack.EMPTY);
+                        this.repairCost = 0;
+                        return;
                     }
                 }
             }

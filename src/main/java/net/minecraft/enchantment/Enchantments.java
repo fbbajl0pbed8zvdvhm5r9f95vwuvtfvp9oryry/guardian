@@ -22,6 +22,7 @@ public class Enchantments {
     public static final Enchantment KNOCKBACK = getOrThrow("knockback");
     public static final Enchantment FIRE_ASPECT = getOrThrow("fire_aspect");
     public static final Enchantment LOOTING = getOrThrow("looting");
+    public static final Enchantment SWEEPING = getOrThrow("sweeping");
     public static final Enchantment EFFICIENCY = getOrThrow("efficiency");
     public static final Enchantment SILK_TOUCH = getOrThrow("silk_touch");
     public static final Enchantment UNBREAKING = getOrThrow("unbreaking");

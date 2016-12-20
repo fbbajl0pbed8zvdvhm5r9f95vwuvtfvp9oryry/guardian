@@ -52,7 +52,7 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
     }
 
     private String getKey(Object object) {
-        return object instanceof Enum ? ((Enum)object).name().toLowerCase(Locale.US) : object.toString().toLowerCase(Locale.US);
+        return object instanceof Enum ? ((Enum)object).name().toLowerCase(Locale.ROOT) : object.toString().toLowerCase(Locale.ROOT);
     }
 }
 

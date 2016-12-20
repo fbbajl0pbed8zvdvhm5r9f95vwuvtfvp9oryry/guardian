@@ -1260,14 +1260,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         }
     }
 
-    public void renderClouds(float f, int i) {
+    public void renderClouds(float f, int i, double d, double e, double g) {
         if (this.minecraft.world.dimension.isNatural()) {
             if (this.minecraft.options.getCloudRenderMode() == 2) {
-                this.renderFancyClouds(f, i);
+                this.renderFancyClouds(f, i, d, e, g);
             } else {
                 GlStateManager.disableCull();
-                Entity entity = this.minecraft.getCamera();
-                float g = (float)(entity.prevY + (entity.y - entity.prevY) * f);
                 int j = 32;
                 int k = 8;
                 Tesselator tesselator = Tesselator.getInstance();
@@ -1294,34 +1292,34 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
 
                 float q = 4.8828125E-4F;
-                double d = this.ticks + f;
-                double e = entity.lastX + (entity.x - entity.lastX) * f + d * 0.03F;
-                double r = entity.lastZ + (entity.z - entity.lastZ) * f;
-                int s = MathHelper.floor(e / 2048.0);
-                int t = MathHelper.floor(r / 2048.0);
-                e -= s * 2048;
-                r -= t * 2048;
-                float u = this.world.dimension.getCloudHeight() - g + 0.33F;
-                float v = (float)(e * 4.8828125E-4);
-                float w = (float)(r * 4.8828125E-4);
+                double r = this.ticks + f;
+                double s = d + r * 0.03F;
+                double t = g;
+                int u = MathHelper.floor(s / 2048.0);
+                int v = MathHelper.floor(t / 2048.0);
+                s -= u * 2048;
+                t -= v * 2048;
+                float w = this.world.dimension.getCloudHeight() - (float)e + 0.33F;
+                float x = (float)(s * 4.8828125E-4);
+                float y = (float)(t * 4.8828125E-4);
                 bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
-                for (int x = -256; x < 256; x += 32) {
-                    for (int y = -256; y < 256; y += 32) {
-                        bufferBuilder.vertex(x + 0, u, y + 32)
-                            .texture((x + 0) * 4.8828125E-4F + v, (y + 32) * 4.8828125E-4F + w)
+                for (int z = -256; z < 256; z += 32) {
+                    for (int ab = -256; ab < 256; ab += 32) {
+                        bufferBuilder.vertex(z + 0, w, ab + 32)
+                            .texture((z + 0) * 4.8828125E-4F + x, (ab + 32) * 4.8828125E-4F + y)
                             .color(h, l, m, 0.8F)
                             .nextVertex();
-                        bufferBuilder.vertex(x + 32, u, y + 32)
-                            .texture((x + 32) * 4.8828125E-4F + v, (y + 32) * 4.8828125E-4F + w)
+                        bufferBuilder.vertex(z + 32, w, ab + 32)
+                            .texture((z + 32) * 4.8828125E-4F + x, (ab + 32) * 4.8828125E-4F + y)
                             .color(h, l, m, 0.8F)
                             .nextVertex();
-                        bufferBuilder.vertex(x + 32, u, y + 0)
-                            .texture((x + 32) * 4.8828125E-4F + v, (y + 0) * 4.8828125E-4F + w)
+                        bufferBuilder.vertex(z + 32, w, ab + 0)
+                            .texture((z + 32) * 4.8828125E-4F + x, (ab + 0) * 4.8828125E-4F + y)
                             .color(h, l, m, 0.8F)
                             .nextVertex();
-                        bufferBuilder.vertex(x + 0, u, y + 0)
-                            .texture((x + 0) * 4.8828125E-4F + v, (y + 0) * 4.8828125E-4F + w)
+                        bufferBuilder.vertex(z + 0, w, ab + 0)
+                            .texture((z + 0) * 4.8828125E-4F + x, (ab + 0) * 4.8828125E-4F + y)
                             .color(h, l, m, 0.8F)
                             .nextVertex();
                     }
@@ -1339,22 +1337,20 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         return false;
     }
 
-    private void renderFancyClouds(float f, int i) {
+    private void renderFancyClouds(float f, int i, double d, double e, double g) {
         GlStateManager.disableCull();
-        Entity entity = this.minecraft.getCamera();
-        float g = (float)(entity.prevY + (entity.y - entity.prevY) * f);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float h = 12.0F;
         float j = 4.0F;
-        double d = this.ticks + f;
-        double e = (entity.lastX + (entity.x - entity.lastX) * f + d * 0.03F) / 12.0;
-        double k = (entity.lastZ + (entity.z - entity.lastZ) * f) / 12.0 + 0.33F;
-        float l = this.world.dimension.getCloudHeight() - g + 0.33F;
-        int m = MathHelper.floor(e / 2048.0);
-        int n = MathHelper.floor(k / 2048.0);
-        e -= m * 2048;
-        k -= n * 2048;
+        double k = this.ticks + f;
+        double l = (d + k * 0.03F) / 12.0;
+        double m = g / 12.0 + 0.33F;
+        float n = this.world.dimension.getCloudHeight() - (float)e + 0.33F;
+        int o = MathHelper.floor(l / 2048.0);
+        int p = MathHelper.floor(m / 2048.0);
+        l -= o * 2048;
+        m -= p * 2048;
         this.textureManager.bind(CLOUDS_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
@@ -1364,39 +1360,39 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.DestFactor.ZERO
         );
         Vec3d vec3d = this.world.getCloudColor(f);
-        float o = (float)vec3d.x;
-        float p = (float)vec3d.y;
-        float q = (float)vec3d.z;
+        float q = (float)vec3d.x;
+        float r = (float)vec3d.y;
+        float s = (float)vec3d.z;
         if (i != 2) {
-            float r = (o * 30.0F + p * 59.0F + q * 11.0F) / 100.0F;
-            float s = (o * 30.0F + p * 70.0F) / 100.0F;
-            float t = (o * 30.0F + q * 70.0F) / 100.0F;
-            o = r;
-            p = s;
+            float t = (q * 30.0F + r * 59.0F + s * 11.0F) / 100.0F;
+            float u = (q * 30.0F + r * 70.0F) / 100.0F;
+            float v = (q * 30.0F + s * 70.0F) / 100.0F;
             q = t;
+            r = u;
+            s = v;
         }
 
-        float u = o * 0.9F;
-        float v = p * 0.9F;
         float w = q * 0.9F;
-        float x = o * 0.7F;
-        float y = p * 0.7F;
+        float x = r * 0.9F;
+        float y = s * 0.9F;
         float z = q * 0.7F;
-        float ab = o * 0.8F;
-        float bb = p * 0.8F;
+        float ab = r * 0.7F;
+        float bb = s * 0.7F;
         float cb = q * 0.8F;
-        float db = 0.00390625F;
-        float eb = MathHelper.floor(e) * 0.00390625F;
-        float fb = MathHelper.floor(k) * 0.00390625F;
-        float gb = (float)(e - MathHelper.floor(e));
-        float hb = (float)(k - MathHelper.floor(k));
-        int ib = 8;
-        int jb = 4;
-        float kb = 9.765625E-4F;
+        float db = r * 0.8F;
+        float eb = s * 0.8F;
+        float fb = 0.00390625F;
+        float gb = MathHelper.floor(l) * 0.00390625F;
+        float hb = MathHelper.floor(m) * 0.00390625F;
+        float ib = (float)(l - MathHelper.floor(l));
+        float jb = (float)(m - MathHelper.floor(m));
+        int kb = 8;
+        int lb = 4;
+        float mb = 9.765625E-4F;
         GlStateManager.scalef(12.0F, 1.0F, 12.0F);
 
-        for (int lb = 0; lb < 2; lb++) {
-            if (lb == 0) {
+        for (int nb = 0; nb < 2; nb++) {
+            if (nb == 0) {
                 GlStateManager.colorMask(false, false, false, false);
             } else {
                 switch (i) {
@@ -1411,154 +1407,154 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
-            for (int mb = -3; mb <= 4; mb++) {
-                for (int nb = -3; nb <= 4; nb++) {
+            for (int ob = -3; ob <= 4; ob++) {
+                for (int pb = -3; pb <= 4; pb++) {
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-                    float ob = mb * 8;
-                    float pb = nb * 8;
-                    float qb = ob - gb;
-                    float rb = pb - hb;
-                    if (l > -5.0F) {
-                        bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + 8.0F)
-                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                            .color(x, y, z, 0.8F)
+                    float qb = ob * 8;
+                    float rb = pb * 8;
+                    float sb = qb - ib;
+                    float tb = rb - jb;
+                    if (n > -5.0F) {
+                        bufferBuilder.vertex(sb + 0.0F, n + 0.0F, tb + 8.0F)
+                            .texture((qb + 0.0F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                            .color(z, ab, bb, 0.8F)
                             .normal(0.0F, -1.0F, 0.0F)
                             .nextVertex();
-                        bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + 8.0F)
-                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                            .color(x, y, z, 0.8F)
+                        bufferBuilder.vertex(sb + 8.0F, n + 0.0F, tb + 8.0F)
+                            .texture((qb + 8.0F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                            .color(z, ab, bb, 0.8F)
                             .normal(0.0F, -1.0F, 0.0F)
                             .nextVertex();
-                        bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + 0.0F)
-                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                            .color(x, y, z, 0.8F)
+                        bufferBuilder.vertex(sb + 8.0F, n + 0.0F, tb + 0.0F)
+                            .texture((qb + 8.0F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                            .color(z, ab, bb, 0.8F)
                             .normal(0.0F, -1.0F, 0.0F)
                             .nextVertex();
-                        bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + 0.0F)
-                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                            .color(x, y, z, 0.8F)
+                        bufferBuilder.vertex(sb + 0.0F, n + 0.0F, tb + 0.0F)
+                            .texture((qb + 0.0F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                            .color(z, ab, bb, 0.8F)
                             .normal(0.0F, -1.0F, 0.0F)
                             .nextVertex();
                     }
 
-                    if (l <= 5.0F) {
-                        bufferBuilder.vertex(qb + 0.0F, l + 4.0F - 9.765625E-4F, rb + 8.0F)
-                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                            .color(o, p, q, 0.8F)
+                    if (n <= 5.0F) {
+                        bufferBuilder.vertex(sb + 0.0F, n + 4.0F - 9.765625E-4F, tb + 8.0F)
+                            .texture((qb + 0.0F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                            .color(q, r, s, 0.8F)
                             .normal(0.0F, 1.0F, 0.0F)
                             .nextVertex();
-                        bufferBuilder.vertex(qb + 8.0F, l + 4.0F - 9.765625E-4F, rb + 8.0F)
-                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                            .color(o, p, q, 0.8F)
+                        bufferBuilder.vertex(sb + 8.0F, n + 4.0F - 9.765625E-4F, tb + 8.0F)
+                            .texture((qb + 8.0F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                            .color(q, r, s, 0.8F)
                             .normal(0.0F, 1.0F, 0.0F)
                             .nextVertex();
-                        bufferBuilder.vertex(qb + 8.0F, l + 4.0F - 9.765625E-4F, rb + 0.0F)
-                            .texture((ob + 8.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                            .color(o, p, q, 0.8F)
+                        bufferBuilder.vertex(sb + 8.0F, n + 4.0F - 9.765625E-4F, tb + 0.0F)
+                            .texture((qb + 8.0F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                            .color(q, r, s, 0.8F)
                             .normal(0.0F, 1.0F, 0.0F)
                             .nextVertex();
-                        bufferBuilder.vertex(qb + 0.0F, l + 4.0F - 9.765625E-4F, rb + 0.0F)
-                            .texture((ob + 0.0F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                            .color(o, p, q, 0.8F)
+                        bufferBuilder.vertex(sb + 0.0F, n + 4.0F - 9.765625E-4F, tb + 0.0F)
+                            .texture((qb + 0.0F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                            .color(q, r, s, 0.8F)
                             .normal(0.0F, 1.0F, 0.0F)
                             .nextVertex();
                     }
 
-                    if (mb > -1) {
-                        for (int sb = 0; sb < 8; sb++) {
-                            bufferBuilder.vertex(qb + sb + 0.0F, l + 0.0F, rb + 8.0F)
-                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(-1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                            bufferBuilder.vertex(qb + sb + 0.0F, l + 4.0F, rb + 8.0F)
-                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(-1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                            bufferBuilder.vertex(qb + sb + 0.0F, l + 4.0F, rb + 0.0F)
-                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(-1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                            bufferBuilder.vertex(qb + sb + 0.0F, l + 0.0F, rb + 0.0F)
-                                .texture((ob + sb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(-1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                        }
-                    }
-
-                    if (mb <= 1) {
-                        for (int tb = 0; tb < 8; tb++) {
-                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 0.0F, rb + 8.0F)
-                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 4.0F, rb + 8.0F)
-                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 8.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 4.0F, rb + 0.0F)
-                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                            bufferBuilder.vertex(qb + tb + 1.0F - 9.765625E-4F, l + 0.0F, rb + 0.0F)
-                                .texture((ob + tb + 0.5F) * 0.00390625F + eb, (pb + 0.0F) * 0.00390625F + fb)
-                                .color(u, v, w, 0.8F)
-                                .normal(1.0F, 0.0F, 0.0F)
-                                .nextVertex();
-                        }
-                    }
-
-                    if (nb > -1) {
+                    if (ob > -1) {
                         for (int ub = 0; ub < 8; ub++) {
-                            bufferBuilder.vertex(qb + 0.0F, l + 4.0F, rb + ub + 0.0F)
-                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + ub + 0.0F, n + 0.0F, tb + 8.0F)
+                                .texture((qb + ub + 0.5F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(sb + ub + 0.0F, n + 4.0F, tb + 8.0F)
+                                .texture((qb + ub + 0.5F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(sb + ub + 0.0F, n + 4.0F, tb + 0.0F)
+                                .texture((qb + ub + 0.5F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(sb + ub + 0.0F, n + 0.0F, tb + 0.0F)
+                                .texture((qb + ub + 0.5F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                        }
+                    }
+
+                    if (ob <= 1) {
+                        for (int vb = 0; vb < 8; vb++) {
+                            bufferBuilder.vertex(sb + vb + 1.0F - 9.765625E-4F, n + 0.0F, tb + 8.0F)
+                                .texture((qb + vb + 0.5F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(sb + vb + 1.0F - 9.765625E-4F, n + 4.0F, tb + 8.0F)
+                                .texture((qb + vb + 0.5F) * 0.00390625F + gb, (rb + 8.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(sb + vb + 1.0F - 9.765625E-4F, n + 4.0F, tb + 0.0F)
+                                .texture((qb + vb + 0.5F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                            bufferBuilder.vertex(sb + vb + 1.0F - 9.765625E-4F, n + 0.0F, tb + 0.0F)
+                                .texture((qb + vb + 0.5F) * 0.00390625F + gb, (rb + 0.0F) * 0.00390625F + hb)
+                                .color(w, x, y, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
+                                .nextVertex();
+                        }
+                    }
+
+                    if (pb > -1) {
+                        for (int wb = 0; wb < 8; wb++) {
+                            bufferBuilder.vertex(sb + 0.0F, n + 4.0F, tb + wb + 0.0F)
+                                .texture((qb + 0.0F) * 0.00390625F + gb, (rb + wb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, -1.0F)
                                 .nextVertex();
-                            bufferBuilder.vertex(qb + 8.0F, l + 4.0F, rb + ub + 0.0F)
-                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + 8.0F, n + 4.0F, tb + wb + 0.0F)
+                                .texture((qb + 8.0F) * 0.00390625F + gb, (rb + wb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, -1.0F)
                                 .nextVertex();
-                            bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + ub + 0.0F)
-                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + 8.0F, n + 0.0F, tb + wb + 0.0F)
+                                .texture((qb + 8.0F) * 0.00390625F + gb, (rb + wb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, -1.0F)
                                 .nextVertex();
-                            bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + ub + 0.0F)
-                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + ub + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + 0.0F, n + 0.0F, tb + wb + 0.0F)
+                                .texture((qb + 0.0F) * 0.00390625F + gb, (rb + wb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, -1.0F)
                                 .nextVertex();
                         }
                     }
 
-                    if (nb <= 1) {
-                        for (int vb = 0; vb < 8; vb++) {
-                            bufferBuilder.vertex(qb + 0.0F, l + 4.0F, rb + vb + 1.0F - 9.765625E-4F)
-                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                    if (pb <= 1) {
+                        for (int xb = 0; xb < 8; xb++) {
+                            bufferBuilder.vertex(sb + 0.0F, n + 4.0F, tb + xb + 1.0F - 9.765625E-4F)
+                                .texture((qb + 0.0F) * 0.00390625F + gb, (rb + xb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, 1.0F)
                                 .nextVertex();
-                            bufferBuilder.vertex(qb + 8.0F, l + 4.0F, rb + vb + 1.0F - 9.765625E-4F)
-                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + 8.0F, n + 4.0F, tb + xb + 1.0F - 9.765625E-4F)
+                                .texture((qb + 8.0F) * 0.00390625F + gb, (rb + xb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, 1.0F)
                                 .nextVertex();
-                            bufferBuilder.vertex(qb + 8.0F, l + 0.0F, rb + vb + 1.0F - 9.765625E-4F)
-                                .texture((ob + 8.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + 8.0F, n + 0.0F, tb + xb + 1.0F - 9.765625E-4F)
+                                .texture((qb + 8.0F) * 0.00390625F + gb, (rb + xb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, 1.0F)
                                 .nextVertex();
-                            bufferBuilder.vertex(qb + 0.0F, l + 0.0F, rb + vb + 1.0F - 9.765625E-4F)
-                                .texture((ob + 0.0F) * 0.00390625F + eb, (pb + vb + 0.5F) * 0.00390625F + fb)
-                                .color(ab, bb, cb, 0.8F)
+                            bufferBuilder.vertex(sb + 0.0F, n + 0.0F, tb + xb + 1.0F - 9.765625E-4F)
+                                .texture((qb + 0.0F) * 0.00390625F + gb, (rb + xb + 0.5F) * 0.00390625F + hb)
+                                .color(cb, db, eb, 0.8F)
                                 .normal(0.0F, 0.0F, 1.0F)
                                 .nextVertex();
                         }

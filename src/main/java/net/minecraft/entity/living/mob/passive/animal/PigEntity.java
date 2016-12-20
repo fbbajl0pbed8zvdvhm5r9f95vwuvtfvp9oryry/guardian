@@ -41,6 +41,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class PigEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> SADDLED = SyncedData.registerSerializer(PigEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Integer> BOOST_TIME = SyncedData.registerSerializer(PigEntity.class, DataSerializers.INTEGER);
     private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.CARROT, Items.POTATO, Items.BEETROOT);
     private boolean boosted;
     private int boostedTime;
@@ -89,9 +90,21 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (BOOST_TIME.equals(dataAttribute) && this.world.isClient) {
+            this.boosted = true;
+            this.boostedTime = 0;
+            this.boostTime = this.syncedData.get(BOOST_TIME);
+        }
+
+        super.onDataValueChanged(dataAttribute);
+    }
+
+    @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(SADDLED, false);
+        this.syncedData.register(BOOST_TIME, 0);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -223,13 +236,13 @@ public class PigEntity extends AnimalEntity {
             this.headYaw = this.yaw;
             this.stepHeight = 1.0F;
             this.flyingSpeed = this.getSpeed() * 0.1F;
+            if (this.boosted && this.boostedTime++ > this.boostTime) {
+                this.boosted = false;
+            }
+
             if (this.isLogicalSideForUpdatingMovement()) {
                 float h = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
                 if (this.boosted) {
-                    if (this.boostedTime++ > this.boostTime) {
-                        this.boosted = false;
-                    }
-
                     h += h * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
                 }
 
@@ -266,6 +279,7 @@ public class PigEntity extends AnimalEntity {
         this.boosted = true;
         this.boostedTime = 0;
         this.boostTime = this.getRandom().nextInt(841) + 140;
+        this.getSyncedData().set(BOOST_TIME, this.boostTime);
         return true;
     }
 

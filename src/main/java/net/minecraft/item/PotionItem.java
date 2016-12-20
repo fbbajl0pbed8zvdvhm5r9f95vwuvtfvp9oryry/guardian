@@ -93,7 +93,7 @@ public class PotionItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasEnchantmentGlint(ItemStack itemStack) {
-        return !PotionUtils.getPotionEffects(itemStack).isEmpty();
+        return super.hasEnchantmentGlint(itemStack) || !PotionUtils.getPotionEffects(itemStack).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

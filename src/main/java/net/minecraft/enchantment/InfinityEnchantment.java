@@ -22,5 +22,10 @@ public class InfinityEnchantment extends Enchantment {
     public int getMaxLevel() {
         return 1;
     }
+
+    @Override
+    public boolean isCompatible(Enchantment enchantment) {
+        return enchantment instanceof MendingEnchantment ? false : super.isCompatible(enchantment);
+    }
 }
 

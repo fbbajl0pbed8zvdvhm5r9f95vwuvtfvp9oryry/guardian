@@ -65,8 +65,10 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-        blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
+        if (!bl) {
+            blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+        }
 
         for (Box box2 : getCollisionShapes(blockState)) {
             addCollision(blockPos, box, list, box2);

@@ -56,6 +56,30 @@ public class SmeltingManager {
         this.register(Blocks.REDSTONE_ORE, new ItemStack(Items.REDSTONE), 0.7F);
         this.register(Blocks.LAPIS_ORE, new ItemStack(Items.DYE, 1, DyeColor.BLUE.getMetadata()), 0.2F);
         this.register(Blocks.QUARTZ_ORE, new ItemStack(Items.QUARTZ), 0.2F);
+        this.register(Items.CHAINMAIL_HELMET, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.CHAINMAIL_CHESTPLATE, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.CHAINMAIL_LEGGINGS, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.CHAINMAIL_BOOTS, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_PICKAXE, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_SHOVEL, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_AXE, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_HOE, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_SWORD, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_HELMET, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_CHESTPLATE, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_LEGGINGS, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_BOOTS, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.IRON_HORSE_ARMOR, new ItemStack(Items.IRON_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_PICKAXE, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_SHOVEL, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_AXE, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_HOE, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_SWORD, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_HELMET, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_CHESTPLATE, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_LEGGINGS, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_BOOTS, new ItemStack(Items.GOLD_NUGGET), 0.1F);
+        this.register(Items.GOLDEN_HORSE_ARMOR, new ItemStack(Items.GOLD_NUGGET), 0.1F);
     }
 
     public void register(Block block, ItemStack itemStack, float f) {

@@ -18,7 +18,7 @@ public class GoldenAppleItem extends FoodItem {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasEnchantmentGlint(ItemStack itemStack) {
-        return itemStack.getMetadata() > 0;
+        return super.hasEnchantmentGlint(itemStack) || itemStack.getMetadata() > 0;
     }
 
     @Override

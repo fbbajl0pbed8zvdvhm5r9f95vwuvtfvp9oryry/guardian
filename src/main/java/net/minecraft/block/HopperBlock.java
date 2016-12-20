@@ -55,7 +55,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         addCollision(blockPos, box, list, DOWN_SHAPE);
         addCollision(blockPos, box, list, WEST_SHAPE);
         addCollision(blockPos, box, list, EAST_SHAPE);

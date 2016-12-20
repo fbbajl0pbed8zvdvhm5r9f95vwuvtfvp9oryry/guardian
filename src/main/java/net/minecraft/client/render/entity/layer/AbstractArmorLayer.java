@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -92,6 +93,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
     ) {
         float m = livingEntity.ticks + h;
         livingEntityRenderer.bindTexture(ENCHANTMENT_GLINT_TEXTURE);
+        Minecraft.getInstance().gameRenderer.resetFogColor(true);
         GlStateManager.enableBlend();
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);
@@ -121,6 +123,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         GlStateManager.depthMask(true);
         GlStateManager.depthFunc(515);
         GlStateManager.disableBlend();
+        Minecraft.getInstance().gameRenderer.resetFogColor(false);
     }
 
     private Identifier getArmorTexture(ArmorItem armorItem, boolean bl) {

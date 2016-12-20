@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.layer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.CreeperRenderer;
 import net.minecraft.client.render.model.entity.CreeperModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -34,7 +35,9 @@ public class CreeperChargeLayer implements EntityRenderLayer<CreeperEntity> {
             GlStateManager.disableLighting();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.model.copyPropertiesFrom(this.parent.getModel());
+            Minecraft.getInstance().gameRenderer.resetFogColor(true);
             this.model.render(creeperEntity, f, g, i, j, k, l);
+            Minecraft.getInstance().gameRenderer.resetFogColor(false);
             GlStateManager.matrixMode(5890);
             GlStateManager.loadIdentity();
             GlStateManager.matrixMode(5888);

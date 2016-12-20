@@ -62,9 +62,8 @@ public class FireworksRecipe implements Recipe {
 
         if (j >= 1 && i == 1 && m == 0) {
             this.result = new ItemStack(Items.FIREWORKS, 3);
+            NbtCompound nbtCompound = new NbtCompound();
             if (l > 0) {
-                NbtCompound nbtCompound = new NbtCompound();
-                NbtCompound nbtCompound2 = new NbtCompound();
                 NbtList nbtList = new NbtList();
 
                 for (int p = 0; p < craftingInventory.getSize(); p++) {
@@ -74,12 +73,13 @@ public class FireworksRecipe implements Recipe {
                     }
                 }
 
-                nbtCompound2.put("Explosions", nbtList);
-                nbtCompound2.putByte("Flight", (byte)j);
-                nbtCompound.put("Fireworks", nbtCompound2);
-                this.result.setNbt(nbtCompound);
+                nbtCompound.put("Explosions", nbtList);
             }
 
+            nbtCompound.putByte("Flight", (byte)j);
+            NbtCompound nbtCompound2 = new NbtCompound();
+            nbtCompound2.put("Fireworks", nbtCompound);
+            this.result.setNbt(nbtCompound2);
             return true;
         } else if (j == 1 && i == 0 && l == 0 && k > 0 && n <= 1) {
             this.result = new ItemStack(Items.FIREWORKS_CHARGE);

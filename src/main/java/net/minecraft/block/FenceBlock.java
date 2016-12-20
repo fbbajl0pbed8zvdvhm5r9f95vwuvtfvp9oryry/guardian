@@ -58,8 +58,11 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
-        blockState = blockState.resolveVirtualProperties(world, blockPos);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
+        if (!bl) {
+            blockState = blockState.resolveVirtualProperties(world, blockPos);
+        }
+
         addCollision(blockPos, box, list, COLLISION_SHAPE);
         if (blockState.get(NORTH)) {
             addCollision(blockPos, box, list, NORTH_COLLISION_SHAPE);

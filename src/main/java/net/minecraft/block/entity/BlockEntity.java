@@ -219,12 +219,7 @@ public abstract class BlockEntity {
     }
 
     public void setPos(BlockPos blockPos) {
-        if (blockPos instanceof BlockPos.Mutable || blockPos instanceof BlockPos.PooledMutable) {
-            LOGGER.warn("Tried to assign a mutable BlockPos to a block entity...", new Error(blockPos.getClass().toString()));
-            blockPos = new BlockPos(blockPos);
-        }
-
-        this.pos = blockPos;
+        this.pos = blockPos.immutable();
     }
 
     public boolean requireOpForPlacingWithNbt() {

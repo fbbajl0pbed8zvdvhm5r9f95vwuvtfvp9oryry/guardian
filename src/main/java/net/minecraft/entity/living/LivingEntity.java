@@ -1298,7 +1298,9 @@ public abstract class LivingEntity extends Entity {
                 double p = Math.floor(this.z) + 0.5;
                 double q = this.getShape().maxX - this.getShape().minX;
                 double r = this.getShape().maxZ - this.getShape().minZ;
-                Box box = new Box(o - q / 2.0, this.getShape().minY, p - r / 2.0, o + q / 2.0, this.getShape().maxY, p + r / 2.0);
+                Box box = new Box(
+                    o - q / 2.0, this.getShape().minY - entity.height, p - r / 2.0, o + q / 2.0, this.getShape().maxY - entity.height, p + r / 2.0
+                );
 
                 for (int[] js : is) {
                     double s = direction.getOffsetX() * js[0] + direction2.getOffsetX() * js[1];

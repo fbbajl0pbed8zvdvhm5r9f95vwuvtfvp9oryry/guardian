@@ -95,6 +95,10 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
+import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -180,16 +184,33 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        dataFixerUpper.register(References.PLAYER, new Schema() {
+            @Override
+            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
+                if (nbtCompound.contains("RootVehicle", 10)) {
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
+                    if (nbtCompound2.contains("Entity", 10)) {
+                        nbtCompound2.put("Entity", dataFixer.run(References.ENTITY, nbtCompound2.getCompound("Entity"), i));
+                    }
+                }
+
+                return nbtCompound;
+            }
+        });
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("playerGameType", this.interactionManager.getGameMode().getId());
         Entity entity = this.getVehicle();
-        if (this.getMount() != null && entity != this & entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
+        Entity entity2 = this.getMount();
+        if (entity2 != null && entity != this & entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
             NbtCompound nbtCompound2 = new NbtCompound();
             NbtCompound nbtCompound3 = new NbtCompound();
             entity.writeNbtIfNotMount(nbtCompound3);
-            nbtCompound2.putUuid("Attach", this.getMount().getUuid());
+            nbtCompound2.putUuid("Attach", entity2.getUuid());
             nbtCompound2.put("Entity", nbtCompound3);
             nbtCompound.put("RootVehicle", nbtCompound2);
         }

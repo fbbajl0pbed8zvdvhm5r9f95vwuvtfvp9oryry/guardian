@@ -81,8 +81,6 @@ public class Stats {
     public static final Stat ANIMALS_BRED = new DistanceStat("stat.animalsBred", new TranslatableText("stat.animalsBred")).register();
     public static final Stat PLAYERS_KILLED = new DistanceStat("stat.playerKills", new TranslatableText("stat.playerKills")).register();
     public static final Stat FISH_CAUGHT = new DistanceStat("stat.fishCaught", new TranslatableText("stat.fishCaught")).register();
-    public static final Stat JUNK_FISHED = new DistanceStat("stat.junkFished", new TranslatableText("stat.junkFished")).register();
-    public static final Stat TREASURE_FISHED = new DistanceStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).register();
     public static final Stat TALKED_TO_VILLAGER = new DistanceStat("stat.talkedToVillager", new TranslatableText("stat.talkedToVillager")).register();
     public static final Stat TRADED_WITH_VILLAGER = new DistanceStat("stat.tradedWithVillager", new TranslatableText("stat.tradedWithVillager")).register();
     public static final Stat CAKE_SLICES_EATEN = new DistanceStat("stat.cakeSlicesEaten", new TranslatableText("stat.cakeSlicesEaten")).register();

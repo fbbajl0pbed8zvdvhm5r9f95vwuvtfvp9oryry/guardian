@@ -433,7 +433,9 @@ public class OverworldChunkGenerator implements ChunkGenerator {
     @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
-        if ("Stronghold".equals(string) && this.stronghold != null) {
+        if (!this.placeStructures) {
+            return null;
+        } else if ("Stronghold".equals(string) && this.stronghold != null) {
             return this.stronghold.findNearestPosition(world, blockPos, bl);
         } else if ("Mansion".equals(string) && this.mansion != null) {
             return this.mansion.findNearestPosition(world, blockPos, bl);

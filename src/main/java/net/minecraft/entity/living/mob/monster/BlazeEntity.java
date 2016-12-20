@@ -16,6 +16,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -232,7 +233,7 @@ public class BlazeEntity extends MonsterEntity {
                 }
 
                 this.blaze.getMovementControl().update(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
-            } else if (d < 256.0) {
+            } else if (d < this.getFollowRange() * this.getFollowRange()) {
                 double e = livingEntity.x - this.blaze.x;
                 double f = livingEntity.getShape().minY + livingEntity.height / 2.0F - (this.blaze.y + this.blaze.height / 2.0F);
                 double g = livingEntity.z - this.blaze.z;
@@ -270,6 +271,11 @@ public class BlazeEntity extends MonsterEntity {
             }
 
             super.tick();
+        }
+
+        private double getFollowRange() {
+            EntityAttributeInstance entityAttributeInstance = this.blaze.getAttribute(EntityAttributes.FOLLOW_RANGE);
+            return entityAttributeInstance == null ? 16.0 : entityAttributeInstance.get();
         }
     }
 }

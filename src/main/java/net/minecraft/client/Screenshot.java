@@ -80,21 +80,8 @@ public class Screenshot {
 
         pixels.get(pixelBuffer);
         TextureUtil.copyTextureValues(pixelBuffer, i, j);
-        BufferedImage bufferedImage;
-        if (GLX.useFbo()) {
-            bufferedImage = new BufferedImage(renderTarget.viewWidth, renderTarget.viewHeight, 1);
-            int l = renderTarget.height - renderTarget.viewHeight;
-
-            for (int m = l; m < renderTarget.height; m++) {
-                for (int n = 0; n < renderTarget.viewWidth; n++) {
-                    bufferedImage.setRGB(n, m - l, pixelBuffer[m * renderTarget.width + n]);
-                }
-            }
-        } else {
-            bufferedImage = new BufferedImage(i, j, 1);
-            bufferedImage.setRGB(0, 0, i, j, pixelBuffer, 0, i);
-        }
-
+        BufferedImage bufferedImage = new BufferedImage(i, j, 1);
+        bufferedImage.setRGB(0, 0, i, j, pixelBuffer, 0, i);
         return bufferedImage;
     }
 

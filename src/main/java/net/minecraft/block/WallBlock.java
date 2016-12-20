@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -17,6 +19,7 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WallBlock extends Block {
@@ -85,6 +88,15 @@ public class WallBlock extends Block {
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
         return SHAPES[getShapeIndex(blockState)];
+    }
+
+    @Override
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
+        if (!bl) {
+            blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+        }
+
+        addCollision(blockPos, box, list, SHAPES[getShapeIndex(blockState)]);
     }
 
     @Nullable

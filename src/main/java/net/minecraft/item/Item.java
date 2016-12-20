@@ -853,8 +853,9 @@ public class Item {
         register(446, "jungle_boat", new BoatItem(BoatEntity.Type.JUNGLE));
         register(447, "acacia_boat", new BoatItem(BoatEntity.Type.ACACIA));
         register(448, "dark_oak_boat", new BoatItem(BoatEntity.Type.DARK_OAK));
-        register(449, "totem", new Item().setKey("totem").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.COMBAT));
+        register(449, "totem_of_undying", new Item().setKey("totem").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.COMBAT));
         register(450, "shulker_shell", new Item().setKey("shulkerShell").setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(452, "iron_nugget", new Item().setKey("ironNugget").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(2256, "record_13", new MusicDiscItem("13", SoundEvents.RECORD_13).setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat", SoundEvents.RECORD_CAT).setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks", SoundEvents.RECORD_BLOCKS).setKey("record"));

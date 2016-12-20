@@ -88,7 +88,7 @@ public interface BlockProperties {
     @Nullable
     Box getCollisionShape(WorldView worldView, BlockPos blockPos);
 
-    void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity);
+    void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl);
 
     Box getShape(WorldView worldView, BlockPos blockPos);
 

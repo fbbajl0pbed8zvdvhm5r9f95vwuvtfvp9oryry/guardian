@@ -143,7 +143,7 @@ public class SnowLayerBlock extends Block {
 
         BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
         return blockState2.getBlock() == this && blockState2.get(LAYERS) >= blockState.get(LAYERS)
-            ? true
+            ? false
             : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 

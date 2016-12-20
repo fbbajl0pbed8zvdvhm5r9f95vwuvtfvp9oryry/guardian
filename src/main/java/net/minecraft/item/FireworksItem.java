@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class FireworksItem extends Item {
@@ -30,6 +31,24 @@ public class FireworksItem extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        if (playerEntity.isFallFlying()) {
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (!world.isClient) {
+                FireworksEntity fireworksEntity = new FireworksEntity(world, itemStack, playerEntity);
+                world.addEntity(fireworksEntity);
+                if (!playerEntity.abilities.creativeMode) {
+                    itemStack.decrease(1);
+                }
+            }
+
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, playerEntity.getItemInHand(interactionHand));
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.PASS, playerEntity.getItemInHand(interactionHand));
+        }
     }
 
     @Environment(EnvType.CLIENT)

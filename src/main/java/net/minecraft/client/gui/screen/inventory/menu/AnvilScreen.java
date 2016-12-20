@@ -44,7 +44,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
-        this.renameTextField.setMaxLength(30);
+        this.renameTextField.setMaxLength(31);
         this.menu.removeListener(this);
         this.menu.addListener(this);
     }

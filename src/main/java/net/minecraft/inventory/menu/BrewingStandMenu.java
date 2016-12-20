@@ -88,7 +88,7 @@ public class BrewingStandMenu extends InventoryMenu {
                     if (!this.moveItem(itemStack2, 3, 4, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (BrewingStandMenu.PotionSlot.matches(itemStack)) {
+                } else if (BrewingStandMenu.PotionSlot.matches(itemStack) && itemStack.getSize() == 1) {
                     if (!this.moveItem(itemStack2, 0, 3, false)) {
                         return ItemStack.EMPTY;
                     }

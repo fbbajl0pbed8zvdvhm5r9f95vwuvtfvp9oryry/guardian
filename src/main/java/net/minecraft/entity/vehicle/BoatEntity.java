@@ -389,7 +389,7 @@ public class BoatEntity extends Entity {
                             if (r <= 0 || s != k && s != l - 1) {
                                 pooledMutable.set(p, s, q);
                                 BlockState blockState = this.world.getBlockState(pooledMutable);
-                                blockState.addCollisions(this.world, pooledMutable, box2, list, this);
+                                blockState.addCollisions(this.world, pooledMutable, box2, list, this, false);
                                 if (!list.isEmpty()) {
                                     f += blockState.getBlock().slipperiness;
                                     o++;

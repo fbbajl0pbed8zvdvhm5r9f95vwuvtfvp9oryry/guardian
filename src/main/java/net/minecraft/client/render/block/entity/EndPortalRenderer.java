@@ -32,6 +32,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         double h = d * d + e * e + f * f;
         int j = this.m_15946924(h);
         float k = this.m_35731894();
+        boolean bl = false;
 
         for (int l = 0; l < j; l++) {
             GlStateManager.pushMatrix();
@@ -45,6 +46,8 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
 
             if (l >= 1) {
                 this.bindTexture(END_PORTAL_LOCATION);
+                bl = true;
+                Minecraft.getInstance().gameRenderer.resetFogColor(true);
             }
 
             if (l == 1) {
@@ -132,6 +135,9 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
         GlStateManager.disableTexGen(GlStateManager.TexGenMode.T);
         GlStateManager.disableTexGen(GlStateManager.TexGenMode.R);
         GlStateManager.enableLighting();
+        if (bl) {
+            Minecraft.getInstance().gameRenderer.resetFogColor(false);
+        }
     }
 
     protected int m_15946924(double d) {

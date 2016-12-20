@@ -61,6 +61,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.MapRenderer;
+import net.minecraft.client.render.debug.BlockUpdateRenderer;
 import net.minecraft.client.render.debug.PathfindingRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
@@ -223,7 +224,6 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -761,18 +761,32 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (entity != null) {
-            SoundEvent soundEvent = entity instanceof ExperienceOrbEntity ? SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP : SoundEvents.ENTITY_ITEM_PICKUP;
-            this.world
-                .playSound(
-                    entity.x,
-                    entity.y,
-                    entity.z,
-                    soundEvent,
-                    SoundCategory.PLAYERS,
-                    0.2F,
-                    ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
-                    false
-                );
+            if (entity instanceof ExperienceOrbEntity) {
+                this.world
+                    .playSound(
+                        entity.x,
+                        entity.y,
+                        entity.z,
+                        SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+                        SoundCategory.PLAYERS,
+                        0.1F,
+                        (this.random.nextFloat() - this.random.nextFloat()) * 0.35F + 0.9F,
+                        false
+                    );
+            } else {
+                this.world
+                    .playSound(
+                        entity.x,
+                        entity.y,
+                        entity.z,
+                        SoundEvents.ENTITY_ITEM_PICKUP,
+                        SoundCategory.PLAYERS,
+                        0.2F,
+                        (this.random.nextFloat() - this.random.nextFloat()) * 1.4F + 2.0F,
+                        false
+                    );
+            }
+
             if (entity instanceof ItemEntity) {
                 ((ItemEntity)entity).getItem().setSize(entityPickupS2CPacket.getCount());
             }
@@ -1671,10 +1685,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             float f = packetByteBuf2.readFloat();
             Path path = Path.fromPacket(packetByteBuf2);
             ((PathfindingRenderer)this.minecraft.debugRenderer.pathfindingRenderer).addPath(j, path, f);
-        } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
+        } else if ("MC|DebugNeighborsUpdate".equals(customPayloadS2CPacket.getChannel())) {
             PacketByteBuf packetByteBuf3 = customPayloadS2CPacket.getData();
-            String string = packetByteBuf3.readString(32767);
-            String string2 = packetByteBuf3.readString(256);
+            long l = packetByteBuf3.readVarLong();
+            BlockPos blockPos = packetByteBuf3.readBlockPos();
+            ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
+        } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
+            PacketByteBuf packetByteBuf4 = customPayloadS2CPacket.getData();
+            String string = packetByteBuf4.readString(32767);
+            String string2 = packetByteBuf4.readString(256);
             this.minecraft.getSoundManager().stop(string2, SoundCategory.byName(string));
         }
     }

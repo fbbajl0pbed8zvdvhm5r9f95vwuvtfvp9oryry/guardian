@@ -47,7 +47,7 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
         addCollision(blockPos, box, list, SHAPE);
         if (world.getBlockState(blockPos).get(EYE)) {
             addCollision(blockPos, box, list, EYE_SHAPE);

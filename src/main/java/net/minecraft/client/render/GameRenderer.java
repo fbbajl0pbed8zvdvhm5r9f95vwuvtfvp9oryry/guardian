@@ -324,7 +324,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.minecraft.profiler.push("pick");
                 this.minecraft.targetEntity = null;
                 double d = this.minecraft.interactionManager.getReach();
-                this.minecraft.crosshairTarget = entity.rayTrace(d, 1.0F);
+                this.minecraft.crosshairTarget = entity.rayTrace(d, f);
                 Vec3d vec3d = entity.getEyePosition(f);
                 boolean bl = false;
                 int i = 3;
@@ -1082,7 +1082,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.setupFog(0, f);
         GlStateManager.shadeModel(7425);
         if (entity.y + entity.getEyeHeight() < 128.0) {
-            this.renderClouds(worldRenderer, f, i);
+            this.renderClouds(worldRenderer, f, i, d, e, g);
         }
 
         this.minecraft.profiler.swap("prepareterrain");
@@ -1182,7 +1182,7 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.disableFog();
         if (entity.y + entity.getEyeHeight() >= 128.0) {
             this.minecraft.profiler.swap("aboveClouds");
-            this.renderClouds(worldRenderer, f, i);
+            this.renderClouds(worldRenderer, f, i, d, e, g);
         }
 
         this.minecraft.profiler.swap("hand");
@@ -1192,7 +1192,7 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    private void renderClouds(WorldRenderer worldRenderer, float f, int i) {
+    private void renderClouds(WorldRenderer worldRenderer, float f, int i, double d, double e, double g) {
         if (this.minecraft.options.getCloudRenderMode() != 0) {
             this.minecraft.profiler.swap("clouds");
             GlStateManager.matrixMode(5889);
@@ -1201,7 +1201,7 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.matrixMode(5888);
             GlStateManager.pushMatrix();
             this.setupFog(0, f);
-            worldRenderer.renderClouds(f, i);
+            worldRenderer.renderClouds(f, i, d, e, g);
             GlStateManager.disableFog();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5889);
@@ -1594,7 +1594,7 @@ public class GameRenderer implements ResourceReloadListener {
 
     private void setupFog(int i, float f) {
         Entity entity = this.minecraft.getCamera();
-        GlStateManager.fog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
+        this.resetFogColor(false);
         GlStateManager.normal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
@@ -1658,6 +1658,14 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.enableColorMaterial();
         GlStateManager.enableFog();
         GlStateManager.colorMaterial(1028, 4608);
+    }
+
+    public void resetFogColor(boolean bl) {
+        if (bl) {
+            GlStateManager.fog(2918, this.updateColorBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+        } else {
+            GlStateManager.fog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
+        }
     }
 
     private FloatBuffer updateColorBuffer(float f, float g, float h, float i) {

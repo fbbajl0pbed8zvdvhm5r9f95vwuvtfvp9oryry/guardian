@@ -124,6 +124,11 @@ public class EnchantmentHelper {
         return DAMAGE_MODIFIER.damage;
     }
 
+    public static float getSweepingDamageRatio(LivingEntity livingEntity) {
+        int i = getLevel(Enchantments.SWEEPING, livingEntity);
+        return i > 0 ? SweepingEdgeEnchantment.getSweepingDamageRatio(i) : 0.0F;
+    }
+
     public static void applyProtectionWildcard(LivingEntity livingEntity, Entity entity) {
         PROTECTION_WILDCARD.target = entity;
         PROTECTION_WILDCARD.attacker = livingEntity;
@@ -186,12 +191,12 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.EFFICIENCY, livingEntity);
     }
 
-    public static int hasSilkTouch(LivingEntity livingEntity) {
-        return getLevel(Enchantments.LUCK_OF_THE_SEA, livingEntity);
+    public static int getLuckOfTheSeaLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.LUCK_OF_THE_SEA, itemStack);
     }
 
-    public static int getLureLevel(LivingEntity livingEntity) {
-        return getLevel(Enchantments.LURE, livingEntity);
+    public static int getLureLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.LURE, itemStack);
     }
 
     public static int getLootingLevel(LivingEntity livingEntity) {
@@ -301,7 +306,7 @@ public class EnchantmentHelper {
         Iterator<EnchantmentEntry> iterator = list.iterator();
 
         while (iterator.hasNext()) {
-            if (!enchantmentEntry.enchantment.isCompatible(iterator.next().enchantment)) {
+            if (!enchantmentEntry.enchantment.isCompatibleWith(iterator.next().enchantment)) {
                 iterator.remove();
             }
         }

@@ -103,6 +103,14 @@ public class FarmlandBlock extends Block {
         }
     }
 
+    @Override
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        super.onAdded(world, blockPos, blockState);
+        if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
+            this.setDirt(world, blockPos);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {

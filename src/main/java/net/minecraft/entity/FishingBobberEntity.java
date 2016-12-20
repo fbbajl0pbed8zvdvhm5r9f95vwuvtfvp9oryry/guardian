@@ -8,17 +8,18 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -40,6 +41,8 @@ public class FishingBobberEntity extends Entity {
     private float fishAngle;
     public Entity hookedEntity;
     private FishingBobberEntity.HookState hookState = FishingBobberEntity.HookState.FLYING;
+    private int luck;
+    private int lureSpeed;
 
     @Environment(EnvType.CLIENT)
     public FishingBobberEntity(World world, PlayerEntity playerEntity, double d, double e, double f) {
@@ -62,6 +65,14 @@ public class FishingBobberEntity extends Entity {
         this.ignoreCameraFrustum = true;
         this.owner = playerEntity;
         this.owner.fishingBobber = this;
+    }
+
+    public void setLureSpeed(int i) {
+        this.lureSpeed = i;
+    }
+
+    public void setLuck(int i) {
+        this.luck = i;
     }
 
     private void thrown() {
@@ -375,7 +386,7 @@ public class FishingBobberEntity extends Entity {
             }
         } else {
             this.catchTimer = MathHelper.nextInt(this.random, 100, 600);
-            this.catchTimer = this.catchTimer - EnchantmentHelper.getLureLevel(this.owner) * 20 * 5;
+            this.catchTimer = this.catchTimer - this.lureSpeed * 20 * 5;
         }
     }
 
@@ -400,7 +411,7 @@ public class FishingBobberEntity extends Entity {
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.selfHitTimer > 0) {
                 LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
-                builder.setLuck(EnchantmentHelper.hasSilkTouch(this.owner) + this.owner.getLuck());
+                builder.setLuck(this.luck + this.owner.getLuck());
 
                 for (ItemStack itemStack : this.world.getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY).getRandomItems(this.random, builder.build())) {
                     ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
@@ -416,6 +427,10 @@ public class FishingBobberEntity extends Entity {
                     this.owner
                         .world
                         .addEntity(new ExperienceOrbEntity(this.owner.world, this.owner.x, this.owner.y + 0.5, this.owner.z + 0.5, this.random.nextInt(6) + 1));
+                    Item item = itemStack.getItem();
+                    if (item == Items.FISH || item == Items.COOKED_FISH) {
+                        this.owner.incrementStat(Stats.FISH_CAUGHT, 1);
+                    }
                 }
 
                 i = 1;
