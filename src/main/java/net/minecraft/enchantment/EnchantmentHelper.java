@@ -306,7 +306,7 @@ public class EnchantmentHelper {
         Iterator<EnchantmentEntry> iterator = list.iterator();
 
         while (iterator.hasNext()) {
-            if (!enchantmentEntry.enchantment.isCompatible(iterator.next().enchantment)) {
+            if (!enchantmentEntry.enchantment.isCompatibleWith(iterator.next().enchantment)) {
                 iterator.remove();
             }
         }

@@ -82,7 +82,11 @@ public abstract class Enchantment {
         return 0.0F;
     }
 
-    public boolean isCompatible(Enchantment enchantment) {
+    public final boolean isCompatibleWith(Enchantment enchantment) {
+        return this.isCompatible(enchantment) && enchantment.isCompatible(this);
+    }
+
+    protected boolean isCompatible(Enchantment enchantment) {
         return this != enchantment;
     }
 

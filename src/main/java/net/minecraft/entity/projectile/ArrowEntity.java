@@ -209,6 +209,16 @@ public class ArrowEntity extends AbstractArrowEntity {
         ItemStack itemStack = new ItemStack(Items.TIPPED_ARROW);
         PotionUtils.setPotion(itemStack, this.potion);
         PotionUtils.setCustomPotionEffects(itemStack, this.effects);
+        if (this.fixedColor) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (nbtCompound == null) {
+                nbtCompound = new NbtCompound();
+                itemStack.setNbt(nbtCompound);
+            }
+
+            nbtCompound.putInt("CustomPotionColor", this.getColor());
+        }
+
         return itemStack;
     }
 

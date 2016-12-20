@@ -61,6 +61,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.MapRenderer;
+import net.minecraft.client.render.debug.BlockUpdateRenderer;
 import net.minecraft.client.render.debug.PathfindingRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
@@ -1684,10 +1685,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             float f = packetByteBuf2.readFloat();
             Path path = Path.fromPacket(packetByteBuf2);
             ((PathfindingRenderer)this.minecraft.debugRenderer.pathfindingRenderer).addPath(j, path, f);
-        } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
+        } else if ("MC|DebugNeighborsUpdate".equals(customPayloadS2CPacket.getChannel())) {
             PacketByteBuf packetByteBuf3 = customPayloadS2CPacket.getData();
-            String string = packetByteBuf3.readString(32767);
-            String string2 = packetByteBuf3.readString(256);
+            long l = packetByteBuf3.readVarLong();
+            BlockPos blockPos = packetByteBuf3.readBlockPos();
+            ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
+        } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
+            PacketByteBuf packetByteBuf4 = customPayloadS2CPacket.getData();
+            String string = packetByteBuf4.readString(32767);
+            String string2 = packetByteBuf4.readString(256);
             this.minecraft.getSoundManager().stop(string2, SoundCategory.byName(string));
         }
     }

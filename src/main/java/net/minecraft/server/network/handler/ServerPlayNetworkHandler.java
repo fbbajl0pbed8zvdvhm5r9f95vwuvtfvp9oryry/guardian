@@ -274,7 +274,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 && Floats.isFinite(playerMoveC2SPacket.getPitch(0.0F))
                 && Floats.isFinite(playerMoveC2SPacket.getYaw(0.0F))
             ? false
-            : !(Math.abs(playerMoveC2SPacket.getX(0.0)) > 3.0E7) && !(Math.abs(playerMoveC2SPacket.getX(0.0)) > 3.0E7);
+            : !(Math.abs(playerMoveC2SPacket.getX(0.0)) > 3.0E7) && !(Math.abs(playerMoveC2SPacket.getZ(0.0)) > 3.0E7);
     }
 
     private static boolean isInvalidMove(VehicleMoveC2SPacket vehicleMoveC2SPacket) {

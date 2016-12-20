@@ -15,11 +15,13 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer chunkBorderRenderer;
     public final DebugRenderer.SimpleDebugRenderer heightMapRenderer;
     public final DebugRenderer.SimpleDebugRenderer collisionRenderer;
+    public final DebugRenderer.SimpleDebugRenderer blockUpdateRenderer;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
     private boolean renderWater;
     private boolean renderHeightMap;
     private boolean renderCollisions;
+    private boolean renderBlockUpdates;
 
     public DebugRenderer(Minecraft minecraft) {
         this.pathfindingRenderer = new PathfindingRenderer(minecraft);
@@ -27,10 +29,16 @@ public class DebugRenderer {
         this.chunkBorderRenderer = new ChunkBorderRenderer(minecraft);
         this.heightMapRenderer = new HeightMapRenderer(minecraft);
         this.collisionRenderer = new CollisionRenderer(minecraft);
+        this.blockUpdateRenderer = new BlockUpdateRenderer(minecraft);
     }
 
     public boolean shouldRender() {
-        return this.renderChunkBorders || this.renderPathfinding || this.renderWater || this.renderHeightMap || this.renderCollisions;
+        return this.renderChunkBorders
+            || this.renderPathfinding
+            || this.renderWater
+            || this.renderHeightMap
+            || this.renderCollisions
+            || this.renderBlockUpdates;
     }
 
     public boolean toggleRenderChunkBorders() {
@@ -58,6 +66,14 @@ public class DebugRenderer {
         if (this.renderCollisions) {
             this.collisionRenderer.render(f, l);
         }
+
+        if (this.renderBlockUpdates) {
+            this.blockUpdateRenderer.render(f, l);
+        }
+    }
+
+    public static void renderText(String string, int i, int j, int k, float f, int l) {
+        renderText(string, i + 0.5, j + 0.5, k + 0.5, f, l);
     }
 
     public static void renderText(String string, double d, double e, double f, float g, int i) {

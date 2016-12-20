@@ -479,7 +479,7 @@ public abstract class Entity implements CommandSource {
 
                 if (d != 0.0) {
                     int i = Direction.Axis.X.ordinal();
-                    double g = MathHelper.clamp(d + this.pistonMovementDelta[i], -0.5, 0.5);
+                    double g = MathHelper.clamp(d + this.pistonMovementDelta[i], -0.51, 0.51);
                     d = g - this.pistonMovementDelta[i];
                     this.pistonMovementDelta[i] = g;
                     if (Math.abs(d) <= 1.0E-5F) {
@@ -487,7 +487,7 @@ public abstract class Entity implements CommandSource {
                     }
                 } else if (e != 0.0) {
                     int j = Direction.Axis.Y.ordinal();
-                    double h = MathHelper.clamp(e + this.pistonMovementDelta[j], -0.5, 0.5);
+                    double h = MathHelper.clamp(e + this.pistonMovementDelta[j], -0.51, 0.51);
                     e = h - this.pistonMovementDelta[j];
                     this.pistonMovementDelta[j] = h;
                     if (Math.abs(e) <= 1.0E-5F) {
@@ -499,7 +499,7 @@ public abstract class Entity implements CommandSource {
                     }
 
                     int k = Direction.Axis.Z.ordinal();
-                    double m = MathHelper.clamp(f + this.pistonMovementDelta[k], -0.5, 0.5);
+                    double m = MathHelper.clamp(f + this.pistonMovementDelta[k], -0.51, 0.51);
                     f = m - this.pistonMovementDelta[k];
                     this.pistonMovementDelta[k] = m;
                     if (Math.abs(f) <= 1.0E-5F) {
@@ -754,6 +754,15 @@ public abstract class Entity implements CommandSource {
                                 this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
                             )
                             * 0.35F;
+                        if (this.hasPassengers()) {
+                            fc = MathHelper.sqrt(
+                                    this.getControllingPassenger().velocityX * this.getControllingPassenger().velocityX * 0.2F
+                                        + this.getControllingPassenger().velocityY * this.getControllingPassenger().velocityY
+                                        + this.getControllingPassenger().velocityZ * this.getControllingPassenger().velocityZ * 0.2F
+                                )
+                                * 0.4F;
+                        }
+
                         if (fc > 1.0F) {
                             fc = 1.0F;
                         }
@@ -951,6 +960,15 @@ public abstract class Entity implements CommandSource {
 
     protected void doSplashEffect() {
         float f = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F) * 0.2F;
+        if (this.hasPassengers()) {
+            f = MathHelper.sqrt(
+                    this.getControllingPassenger().velocityX * this.getControllingPassenger().velocityX * 0.2F
+                        + this.getControllingPassenger().velocityY * this.getControllingPassenger().velocityY
+                        + this.getControllingPassenger().velocityZ * this.getControllingPassenger().velocityZ * 0.2F
+                )
+                * 0.9F;
+        }
+
         if (f > 1.0F) {
             f = 1.0F;
         }

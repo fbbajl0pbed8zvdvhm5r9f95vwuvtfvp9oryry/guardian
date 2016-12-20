@@ -30,10 +30,5 @@ public class SweepingEdgeEnchantment extends Enchantment {
     public String getTranslationKey() {
         return "enchantment.sweeping";
     }
-
-    @Override
-    public boolean isCompatible(Enchantment enchantment) {
-        return !(enchantment instanceof SweepingEdgeEnchantment);
-    }
 }
 

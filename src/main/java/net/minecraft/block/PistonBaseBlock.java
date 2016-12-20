@@ -167,7 +167,7 @@ public class PistonBaseBlock extends FacingBlock {
                 return false;
             }
 
-            world.setBlockState(blockPos, blockState.set(EXTENDED, true), 2);
+            world.setBlockState(blockPos, blockState.set(EXTENDED, true), 3);
             world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
         } else if (i == 1) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction));
@@ -291,7 +291,7 @@ public class PistonBaseBlock extends FacingBlock {
             BlockPos blockPos3 = list3.get(k);
             BlockState blockState = world.getBlockState(blockPos3);
             blockState.getBlock().dropItems(world, blockPos3, blockState, 0);
-            world.removeBlock(blockPos3);
+            world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 4);
             blockStates[--j] = blockState;
         }
 
@@ -327,7 +327,6 @@ public class PistonBaseBlock extends FacingBlock {
 
         if (bl) {
             world.updateNeighbors(blockPos5, Blocks.PISTON_HEAD, false);
-            world.updateNeighbors(blockPos, this, false);
         }
 
         return true;

@@ -72,7 +72,7 @@ public class EnchantCommand extends AbstractCommand {
                     int k = nbtList.getCompound(j).getShort("id");
                     if (Enchantment.byId(k) != null) {
                         Enchantment enchantment3 = Enchantment.byId(k);
-                        if (!enchantment.isCompatible(enchantment3)) {
+                        if (!enchantment.isCompatibleWith(enchantment3)) {
                             throw new CommandException(
                                 "commands.enchant.cantCombine", enchantment.getName(i), enchantment3.getName(nbtList.getCompound(j).getShort("lvl"))
                             );

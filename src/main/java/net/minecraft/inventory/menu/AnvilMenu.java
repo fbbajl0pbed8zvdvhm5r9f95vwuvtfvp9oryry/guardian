@@ -194,25 +194,30 @@ public class AnvilMenu extends InventoryMenu {
                     }
 
                     Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
+                    boolean bl2 = false;
+                    boolean bl3 = false;
 
                     for (Enchantment enchantment : map2.keySet()) {
                         if (enchantment != null) {
                             int t = map.containsKey(enchantment) ? map.get(enchantment) : 0;
                             int u = map2.get(enchantment);
                             u = t == u ? u + 1 : Math.max(u, t);
-                            boolean bl2 = enchantment.canEnchant(itemStack);
+                            boolean bl4 = enchantment.canEnchant(itemStack);
                             if (this.player.abilities.creativeMode || itemStack.getItem() == Items.ENCHANTED_BOOK) {
-                                bl2 = true;
+                                bl4 = true;
                             }
 
                             for (Enchantment enchantment2 : map.keySet()) {
-                                if (enchantment2 != enchantment && !enchantment.isCompatible(enchantment2)) {
-                                    bl2 = false;
+                                if (enchantment2 != enchantment && !enchantment.isCompatibleWith(enchantment2)) {
+                                    bl4 = false;
                                     i++;
                                 }
                             }
 
-                            if (bl2) {
+                            if (!bl4) {
+                                bl3 = true;
+                            } else {
+                                bl2 = true;
                                 if (u > enchantment.getMaxLevel()) {
                                     u = enchantment.getMaxLevel();
                                 }
@@ -240,6 +245,12 @@ public class AnvilMenu extends InventoryMenu {
                                 i += v * u;
                             }
                         }
+                    }
+
+                    if (bl3 && !bl2) {
+                        this.resultInventory.setItem(0, ItemStack.EMPTY);
+                        this.repairCost = 0;
+                        return;
                     }
                 }
             }

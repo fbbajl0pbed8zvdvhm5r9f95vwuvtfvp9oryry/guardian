@@ -164,7 +164,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                             entity.move(MoverType.PISTON, e * direction.getOffsetX(), e * direction.getOffsetY(), e * direction.getOffsetZ());
                             NOCLIP_DIR.set(null);
                             if (!this.extending && this.source) {
-                                this.moveEntity(entity, direction);
+                                this.moveEntity(entity, direction, d);
                             }
                         }
                     }
@@ -233,16 +233,17 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    private void moveEntity(Entity entity, Direction direction) {
+    private void moveEntity(Entity entity, Direction direction, double d) {
         Box box = entity.getShape();
         Box box2 = Block.FULL_BLOCK_SHAPE.move(this.pos);
         if (box.intersects(box2)) {
             Direction direction2 = direction.getOpposite();
-            double d = this.getEntityMovement(box2, direction2, box) + 0.01;
-            double e = this.getEntityMovement(box2, direction2, box.intersection(box2)) + 0.01;
-            if (Math.abs(d - e) < 0.01) {
+            double e = this.getEntityMovement(box2, direction2, box) + 0.01;
+            double f = this.getEntityMovement(box2, direction2, box.intersection(box2)) + 0.01;
+            if (Math.abs(e - f) < 0.01) {
+                e = Math.min(e, d) + 0.01;
                 NOCLIP_DIR.set(direction);
-                entity.move(MoverType.PISTON, d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ());
+                entity.move(MoverType.PISTON, e * direction2.getOffsetX(), e * direction2.getOffsetY(), e * direction2.getOffsetZ());
                 NOCLIP_DIR.set(null);
             }
         }
