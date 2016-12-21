@@ -96,7 +96,7 @@ public class WallBlock extends Block {
             blockState = this.resolveVirtualProperties(blockState, world, blockPos);
         }
 
-        addCollision(blockPos, box, list, SHAPES[getShapeIndex(blockState)]);
+        addCollision(blockPos, box, list, COLLISION_SHAPES[getShapeIndex(blockState)]);
     }
 
     @Nullable
