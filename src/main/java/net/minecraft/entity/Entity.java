@@ -651,23 +651,23 @@ public abstract class Entity implements CommandSource {
                     mb = list2.get(nb).intersectY(box5, mb);
                 }
 
-                Box var88 = box5.moved(0.0, mb, 0.0);
+                Box var90 = box5.moved(0.0, mb, 0.0);
                 double pb = d;
                 int qb = 0;
 
                 for (int rb = list2.size(); qb < rb; qb++) {
-                    pb = list2.get(qb).intersectX(var88, pb);
+                    pb = list2.get(qb).intersectX(var90, pb);
                 }
 
-                Box var89 = var88.moved(pb, 0.0, 0.0);
+                Box var91 = var90.moved(pb, 0.0, 0.0);
                 double sb = f;
                 int tb = 0;
 
                 for (int ub = list2.size(); tb < ub; tb++) {
-                    sb = list2.get(tb).intersectZ(var89, sb);
+                    sb = list2.get(tb).intersectZ(var91, sb);
                 }
 
-                Box var90 = var89.moved(0.0, 0.0, sb);
+                Box var92 = var91.moved(0.0, 0.0, sb);
                 double vb = gb * gb + jb * jb;
                 double wb = pb * pb + sb * sb;
                 if (vb > wb) {
@@ -679,7 +679,7 @@ public abstract class Entity implements CommandSource {
                     d = pb;
                     f = sb;
                     e = -mb;
-                    this.setShape(var90);
+                    this.setShape(var92);
                 }
 
                 int xb = 0;
@@ -750,24 +750,17 @@ public abstract class Entity implements CommandSource {
                 if (this.distanceMoved > this.blocksWalkedOn && blockState.getMaterial() != Material.AIR) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
-                        float fc = MathHelper.sqrt(
-                                this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
+                        Entity entity = this.hasPassengers() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
+                        float fc = entity == this ? 0.35F : 0.4F;
+                        float gc = MathHelper.sqrt(
+                                entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F
                             )
-                            * 0.35F;
-                        if (this.hasPassengers()) {
-                            fc = MathHelper.sqrt(
-                                    this.getControllingPassenger().velocityX * this.getControllingPassenger().velocityX * 0.2F
-                                        + this.getControllingPassenger().velocityY * this.getControllingPassenger().velocityY
-                                        + this.getControllingPassenger().velocityZ * this.getControllingPassenger().velocityZ * 0.2F
-                                )
-                                * 0.4F;
+                            * fc;
+                        if (gc > 1.0F) {
+                            gc = 1.0F;
                         }
 
-                        if (fc > 1.0F) {
-                            fc = 1.0F;
-                        }
-
-                        this.playSound(this.getSwimSound(), fc, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound(this.getSwimSound(), gc, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     } else {
                         this.playStepSound(blockPos, block2);
                     }
@@ -959,42 +952,36 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void doSplashEffect() {
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F) * 0.2F;
-        if (this.hasPassengers()) {
-            f = MathHelper.sqrt(
-                    this.getControllingPassenger().velocityX * this.getControllingPassenger().velocityX * 0.2F
-                        + this.getControllingPassenger().velocityY * this.getControllingPassenger().velocityY
-                        + this.getControllingPassenger().velocityZ * this.getControllingPassenger().velocityZ * 0.2F
-                )
-                * 0.9F;
+        Entity entity = this.hasPassengers() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
+        float f = entity == this ? 0.2F : 0.9F;
+        float g = MathHelper.sqrt(entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F)
+            * f;
+        if (g > 1.0F) {
+            g = 1.0F;
         }
 
-        if (f > 1.0F) {
-            f = 1.0F;
-        }
-
-        this.playSound(this.getSplashSound(), f, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-        float g = MathHelper.floor(this.getShape().minY);
+        this.playSound(this.getSplashSound(), g, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+        float h = MathHelper.floor(this.getShape().minY);
 
         for (int i = 0; i < 1.0F + this.width * 20.0F; i++) {
-            float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             float j = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            float k = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             this.world
                 .addParticle(
                     ParticleType.WATER_BUBBLE,
-                    this.x + h,
-                    g + 1.0F,
-                    this.z + j,
+                    this.x + j,
+                    h + 1.0F,
+                    this.z + k,
                     this.velocityX,
                     this.velocityY - this.random.nextFloat() * 0.2F,
                     this.velocityZ
                 );
         }
 
-        for (int k = 0; k < 1.0F + this.width * 20.0F; k++) {
-            float l = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+        for (int l = 0; l < 1.0F + this.width * 20.0F; l++) {
             float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            this.world.addParticle(ParticleType.WATER_SPLASH, this.x + l, g + 1.0F, this.z + m, this.velocityX, this.velocityY, this.velocityZ);
+            float n = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            this.world.addParticle(ParticleType.WATER_SPLASH, this.x + m, h + 1.0F, this.z + n, this.velocityX, this.velocityY, this.velocityZ);
         }
     }
 
