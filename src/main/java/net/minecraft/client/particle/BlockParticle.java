@@ -1,5 +1,6 @@
 package net.minecraft.client.particle;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -18,6 +19,7 @@ public class BlockParticle extends BlockDustParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory {
+        @Nullable
         @Override
         public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
             BlockState blockState = Block.getStateFromRawId(arr[0]);

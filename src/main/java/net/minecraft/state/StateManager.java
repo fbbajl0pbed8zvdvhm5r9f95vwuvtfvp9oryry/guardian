@@ -298,6 +298,12 @@ public class StateManager {
 
         @Environment(EnvType.CLIENT)
         @Override
+        public boolean method_13762() {
+            return this.block.method_13704(this);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
         public int method_11712(BlockView view, BlockPos pos) {
             return this.block.method_11564(this, view, pos);
         }
@@ -382,13 +388,13 @@ public class StateManager {
 
         @Nullable
         @Override
-        public Box getCollisionBox(World world, BlockPos pos) {
-            return this.block.getCollisionBox(this, world, pos);
+        public Box method_11726(BlockView view, BlockPos pos) {
+            return this.block.method_8640(this, view, pos);
         }
 
         @Override
-        public void addCollisionBoxesToList(World world, BlockPos pos, Box entityBox, List<Box> boxes, @Nullable Entity entity) {
-            this.block.appendCollisionBoxes(this, world, pos, entityBox, boxes, entity);
+        public void appendCollisionBoxes(World world, BlockPos pos, Box box, List<Box> boxes, @Nullable Entity entity, boolean isActualState) {
+            this.block.appendCollisionBoxes(this, world, pos, box, boxes, entity, isActualState);
         }
 
         @Override
@@ -407,13 +413,23 @@ public class StateManager {
         }
 
         @Override
+        public Vec3d method_13761(BlockView view, BlockPos pos) {
+            return this.block.method_13702(this, view, pos);
+        }
+
+        @Override
         public boolean onSyncedBlockEvent(World world, BlockPos pos, int type, int data) {
             return this.block.onSyncedBlockEvent(this, world, pos, type, data);
         }
 
         @Override
-        public void method_11707(World world, BlockPos blockPos, Block block) {
-            this.block.method_8641(this, world, blockPos, block);
+        public void neighbourUpdate(World world, BlockPos pos, Block block, BlockPos sourcePos) {
+            this.block.neighborUpdate(this, world, pos, block, sourcePos);
+        }
+
+        @Override
+        public boolean method_13763() {
+            return this.block.method_13703(this);
         }
     }
 }

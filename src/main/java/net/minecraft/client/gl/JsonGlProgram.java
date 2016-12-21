@@ -12,6 +12,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.Texture;
@@ -200,12 +201,14 @@ public class JsonGlProgram {
         this.uniformStateDirty = true;
     }
 
+    @Nullable
     public GlUniform getUniformByName(String name) {
-        return this.uniformByName.containsKey(name) ? this.uniformByName.get(name) : null;
+        return this.uniformByName.get(name);
     }
 
     public GlUniform getUniformByNameOrDummy(String name) {
-        return this.uniformByName.containsKey(name) ? this.uniformByName.get(name) : dummyUniform;
+        GlUniform glUniform = this.getUniformByName(name);
+        return glUniform == null ? dummyUniform : glUniform;
     }
 
     private void finalizeUniformsAndSamplers() {
@@ -239,7 +242,7 @@ public class JsonGlProgram {
         }
     }
 
-    private void addSampler(JsonElement jsonElement) throws ShaderParseException {
+    private void addSampler(JsonElement jsonElement) {
         JsonObject jsonObject = JsonHelper.asObject(jsonElement, "sampler");
         String string = JsonHelper.getString(jsonObject, "name");
         if (!JsonHelper.hasString(jsonObject, "file")) {

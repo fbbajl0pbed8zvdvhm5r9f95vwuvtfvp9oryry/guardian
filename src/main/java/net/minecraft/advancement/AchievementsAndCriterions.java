@@ -5,6 +5,8 @@ import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.potion.PotionUtil;
+import net.minecraft.potion.Potions;
 import net.minecraft.util.JsonSet;
 
 public class AchievementsAndCriterions {
@@ -116,7 +118,10 @@ public class AchievementsAndCriterions {
     /**
      * Achieved when a potion is brewed
      */
-    public static final Achievement POTION = new Achievement("achievement.potion", "potion", 2, 8, Items.POTION, BLAZE_ROD).addStat();
+    public static final Achievement POTION = new Achievement(
+            "achievement.potion", "potion", 2, 8, PotionUtil.setPotion(new ItemStack(Items.POTION), Potions.REGENERATION), BLAZE_ROD
+        )
+        .addStat();
     /**
      * Achieved when the player enters the end
      */

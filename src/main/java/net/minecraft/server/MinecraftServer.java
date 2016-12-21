@@ -18,7 +18,9 @@ import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.Proxy;
+import java.net.URLEncoder;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -106,37 +108,38 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
     protected final Proxy proxy;
     private boolean onlineMode;
     public int progress;
-    private boolean spawnNpcs;
     private boolean spawnAnimals;
-    private boolean flightEnabled;
+    private boolean field_15357;
     private boolean pvpEnabled;
-    private int worldHeight;
+    private boolean spawnNpcs;
     private String motd;
-    public final long[] lastTickLengths = new long[100];
+    private boolean flightEnabled;
     private int playerIdleTimeout;
-    private KeyPair keyPair;
+    private int worldHeight;
     public long[][] field_3858;
-    private String levelName;
+    public final long[] lastTickLengths = new long[100];
     private String userName;
+    private KeyPair keyPair;
     @Environment(EnvType.CLIENT)
     private String displayName;
     private boolean demo;
-    private boolean forceWorldUpgrade;
+    private String levelName;
     private String resourcePackUrl = "";
-    private String resourcePackHash = "";
+    private boolean forceWorldUpgrade;
     private boolean loading;
-    private long lastWarnTime;
+    private String resourcePackHash = "";
     private String serverOperation;
-    private boolean profiling;
+    private long lastWarnTime;
     private boolean forceGameMode;
-    private final YggdrasilAuthenticationService authService;
+    private boolean profiling;
     private final MinecraftSessionService sessionService;
-    private final GameProfileRepository gameProfileRepo;
+    private final YggdrasilAuthenticationService authService;
     private final UserCache userCache;
-    private long lastPlayerSampleUpdate;
+    private final GameProfileRepository gameProfileRepo;
     public final Queue<FutureTask<?>> queue = Queues.newArrayDeque();
-    private Thread serverThread;
+    private long lastPlayerSampleUpdate;
     private long timeReference = getTimeMillis();
+    private Thread serverThread;
     @Environment(EnvType.CLIENT)
     private boolean field_13902;
 
@@ -207,6 +210,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
         this.serverOperation = operation;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public synchronized String getServerOperation() {
         return this.serverOperation;
@@ -303,7 +307,11 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
     public void loadResourcePack(String levelName, SaveHandler saveHandler) {
         File file = new File(saveHandler.getWorldFolder(), "resources.zip");
         if (file.isFile()) {
-            this.setResourcePack("level://" + levelName + "/" + "resources.zip", "");
+            try {
+                this.setResourcePack("level://" + URLEncoder.encode(levelName, Charsets.UTF_8.toString()) + "/" + "resources.zip", "");
+            } catch (UnsupportedEncodingException unsupportedEncodingException) {
+                LOGGER.warn("Something went wrong url encoding {}", new Object[]{levelName});
+            }
         }
     }
 
@@ -410,7 +418,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
                 this.timeReference = getTimeMillis();
                 long l = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.setVersion(new ServerMetadata.Version("1.10.2", 210));
+                this.serverMetadata.setVersion(new ServerMetadata.Version("1.11.2", 316));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -769,7 +777,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
     }
 
     public String getVersion() {
-        return "1.10.2";
+        return "1.11.2";
     }
 
     public int getCurrentPlayerCount() {
@@ -1048,6 +1056,15 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
         this.onlineMode = onlineMode;
     }
 
+    public boolean method_13912() {
+        return this.field_15357;
+    }
+
+    @Environment(EnvType.SERVER)
+    public void method_13913(boolean bl) {
+        this.field_15357 = bl;
+    }
+
     public boolean shouldSpawnAnimals() {
         return this.spawnAnimals;
     }
@@ -1122,13 +1139,13 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
         return this.networkIo;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract String openToLAN(GameMode mode, boolean cheats);
@@ -1141,14 +1158,14 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.field_13903;
-    }
-
     @Override
     public BlockPos getBlockPos() {
         return BlockPos.ORIGIN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.field_13903;
     }
 
     @Override
@@ -1298,13 +1315,13 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
         return this.timeReference;
     }
 
-    public DataFixerUpper method_12836() {
-        return this.dataFixer;
-    }
-
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.serverThread;
+    }
+
+    public DataFixerUpper method_12836() {
+        return this.dataFixer;
     }
 
     public int method_12834(@Nullable ServerWorld serverWorld) {

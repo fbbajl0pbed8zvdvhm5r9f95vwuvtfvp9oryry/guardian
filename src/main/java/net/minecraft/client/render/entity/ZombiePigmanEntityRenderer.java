@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ArmorRenderer;
-import net.minecraft.client.render.entity.feature.HeldItemRenderer;
 import net.minecraft.client.render.entity.model.AbstractZombieModel;
 import net.minecraft.entity.mob.ZombiePigmanEntity;
 import net.minecraft.util.Identifier;
@@ -13,8 +12,7 @@ public class ZombiePigmanEntityRenderer extends BipedEntityRenderer<ZombiePigman
     private static final Identifier ZOMBIE_PIGMAN = new Identifier("textures/entity/zombie_pigman.png");
 
     public ZombiePigmanEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new AbstractZombieModel(), 0.5F, 1.0F);
-        this.addFeature(new HeldItemRenderer(this));
+        super(entityRenderDispatcher, new AbstractZombieModel(), 0.5F);
         this.addFeature(new ArmorRenderer(this) {
             @Override
             protected void init() {

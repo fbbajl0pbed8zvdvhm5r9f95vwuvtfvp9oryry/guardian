@@ -5,14 +5,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Texts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
-public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
+public class DeathScreen extends Screen {
     private int ticksSinceDeath;
     private final Text message;
 

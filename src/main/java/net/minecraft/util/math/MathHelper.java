@@ -172,6 +172,11 @@ public class MathHelper {
         return (dividend % divisor + divisor) % divisor;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static double floorMod(double dividend, double divisor) {
+        return (dividend % divisor + divisor) % divisor;
+    }
+
     public static double wrapDegrees(double degrees) {
         degrees %= 360.0;
         if (degrees >= 180.0) {
@@ -262,10 +267,9 @@ public class MathHelper {
         return i == 0 ? value : value + stepSize - i;
     }
 
-    public static UUID randomUuid(Random random) {
-        long l = random.nextLong() & -61441L | 16384L;
-        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
-        return new UUID(l, m);
+    public static long hashCode(int x, int y, int z) {
+        long l = x * 3129871 ^ z * 116129781L ^ y;
+        return l * l * 42317861L + l * 11L;
     }
 
     @Environment(EnvType.CLIENT)
@@ -304,10 +308,10 @@ public class MathHelper {
         return hashCode(vec.getX(), vec.getY(), vec.getZ());
     }
 
-    @Environment(EnvType.CLIENT)
-    public static long hashCode(int x, int y, int z) {
-        long l = x * 3129871 ^ z * 116129781L ^ y;
-        return l * l * 42317861L + l * 11L;
+    public static UUID randomUuid(Random random) {
+        long l = random.nextLong() & -61441L | 16384L;
+        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+        return new UUID(l, m);
     }
 
     public static UUID randomUuid() {
@@ -375,6 +379,14 @@ public class MathHelper {
         return x * (1.5 - d * x * x);
     }
 
+    public static int idealHash(int value) {
+        value ^= value >>> 16;
+        value *= -2048144789;
+        value ^= value >>> 13;
+        value *= -1028477387;
+        return value ^ value >>> 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public static int hsvToRgb(float hue, float saturation, float value) {
         int i = (int)(hue * 6.0F) % 6;
@@ -420,18 +432,10 @@ public class MathHelper {
                 throw new RuntimeException("Something went wrong when converting from HSV to RGB. Input was " + hue + ", " + saturation + ", " + value);
         }
 
-        int n = clamp((int)(k * 255.0F), 0, 255);
-        int o = clamp((int)(l * 255.0F), 0, 255);
-        int p = clamp((int)(m * 255.0F), 0, 255);
-        return n << 16 | o << 8 | p;
-    }
-
-    public static int idealHash(int value) {
-        value ^= value >>> 16;
-        value *= -2048144789;
-        value ^= value >>> 13;
-        value *= -1028477387;
-        return value ^ value >>> 16;
+        int fb = clamp((int)(k * 255.0F), 0, 255);
+        int gb = clamp((int)(l * 255.0F), 0, 255);
+        int hb = clamp((int)(m * 255.0F), 0, 255);
+        return fb << 16 | gb << 8 | hb;
     }
 
     static {

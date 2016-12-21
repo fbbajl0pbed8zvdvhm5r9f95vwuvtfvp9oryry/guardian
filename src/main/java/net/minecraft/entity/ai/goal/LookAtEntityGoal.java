@@ -1,8 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.predicate.EntityPredicate;
 
 public class LookAtEntityGoal extends Goal {
     protected MobEntity mob;
@@ -39,7 +42,8 @@ public class LookAtEntityGoal extends Goal {
         }
 
         if (this.targetType == PlayerEntity.class) {
-            this.target = this.mob.world.getClosestPlayer(this.mob, this.range);
+            Predicate<Entity> predicate = Predicates.and(EntityPredicate.EXCEPT_SPECTATOR, EntityPredicate.method_13945(this.mob));
+            this.target = this.mob.world.method_13686(this.mob.x, this.mob.y, this.mob.z, this.range, predicate);
         } else {
             this.target = this.mob.world.getEntitiesByClass(this.targetType, this.mob.getBoundingBox().expand(this.range, 3.0, this.range), this.mob);
         }

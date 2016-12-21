@@ -31,7 +31,6 @@ public abstract class class_2957 {
         return this.title;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setTitle(Text title) {
         this.title = title;
     }
@@ -48,22 +47,22 @@ public abstract class class_2957 {
         return this.color;
     }
 
-    public class_2957.Division getDivision() {
-        return this.division;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setColor(class_2957.Color color) {
         this.color = color;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setDivision(class_2957.Division division) {
-        this.division = division;
+    public class_2957.Division getDivision() {
+        return this.division;
     }
 
     public boolean method_12929() {
         return this.field_14418;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDivision(class_2957.Division division) {
+        this.division = division;
     }
 
     public class_2957 method_12921(boolean bl) {

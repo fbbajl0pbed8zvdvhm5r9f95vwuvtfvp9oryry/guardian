@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
@@ -32,8 +31,8 @@ public class EnchantmentHelper {
     /**
      * Gets the level of an enchantment on an item stack.
      */
-    public static int getLevel(Enchantment enchantment, @Nullable ItemStack stack) {
-        if (stack == null) {
+    public static int getLevel(Enchantment enchantment, ItemStack stack) {
+        if (stack.isEmpty()) {
             return 0;
         }
 
@@ -112,7 +111,7 @@ public class EnchantmentHelper {
     }
 
     private static void forEachEnchantment(EnchantmentHelper.Consumer consumer, ItemStack stack) {
-        if (stack != null) {
+        if (!stack.isEmpty()) {
             NbtList nbtList = stack.getEnchantments();
             if (nbtList != null) {
                 for (int i = 0; i < nbtList.size(); i++) {
@@ -144,6 +143,11 @@ public class EnchantmentHelper {
         DAMAGE_CONSUMER.target = group;
         forEachEnchantment(DAMAGE_CONSUMER, stack);
         return DAMAGE_CONSUMER.damage;
+    }
+
+    public static float getSweepingMultiplier(LivingEntity entity) {
+        int i = getEquipmentLevel(Enchantments.SWEEPING, entity);
+        return i > 0 ? SweepingEnchantment.getMultiplier(i) : 0.0F;
     }
 
     public static void onUserDamaged(LivingEntity user, Entity attacker) {
@@ -178,7 +182,7 @@ public class EnchantmentHelper {
      * @param entity the entity whose equipment slots are checked
      */
     public static int getEquipmentLevel(Enchantment enchantment, LivingEntity entity) {
-        Iterable<ItemStack> iterable = enchantment.method_11445(entity);
+        Iterable<ItemStack> iterable = enchantment.method_13673(entity);
         if (iterable == null) {
             return 0;
         }
@@ -215,12 +219,12 @@ public class EnchantmentHelper {
         return getEquipmentLevel(Enchantments.EFFICIENCY, entity);
     }
 
-    public static int getLuckOfTheSea(LivingEntity entity) {
-        return getEquipmentLevel(Enchantments.LUCK_OF_THE_SEA, entity);
+    public static int getLuckOfTheSea(ItemStack stack) {
+        return getLevel(Enchantments.LUCK_OF_THE_SEA, stack);
     }
 
-    public static int getLure(LivingEntity entity) {
-        return getEquipmentLevel(Enchantments.LURE, entity);
+    public static int getLure(ItemStack stack) {
+        return getLevel(Enchantments.LURE, stack);
     }
 
     public static int getLooting(LivingEntity stack) {
@@ -235,22 +239,29 @@ public class EnchantmentHelper {
         return getEquipmentLevel(Enchantments.FROST_WALKER, entity) > 0;
     }
 
-    @Nullable
+    public static boolean hasBindingCurse(ItemStack stack) {
+        return getLevel(Enchantments.BINDING_CURSE, stack) > 0;
+    }
+
+    public static boolean hasVanishingCurse(ItemStack stack) {
+        return getLevel(Enchantments.VANISHING_CURSE, stack) > 0;
+    }
+
     public static ItemStack chooseEquipmentWith(Enchantment enchantment, LivingEntity entity) {
-        Iterable<ItemStack> iterable = enchantment.method_11445(entity);
-        if (iterable == null) {
-            return null;
+        List<ItemStack> list = enchantment.method_13673(entity);
+        if (list.isEmpty()) {
+            return ItemStack.EMPTY;
         }
 
-        List<ItemStack> list = Lists.newArrayList();
+        List<ItemStack> list2 = Lists.newArrayList();
 
-        for (ItemStack itemStack : iterable) {
-            if (itemStack != null && getLevel(enchantment, itemStack) > 0) {
-                list.add(itemStack);
+        for (ItemStack itemStack : list) {
+            if (!itemStack.isEmpty() && getLevel(enchantment, itemStack) > 0) {
+                list2.add(itemStack);
             }
         }
 
-        return list.isEmpty() ? null : list.get(entity.getRandom().nextInt(list.size()));
+        return list2.isEmpty() ? ItemStack.EMPTY : list2.get(entity.getRandom().nextInt(list2.size()));
     }
 
     /**
@@ -290,10 +301,10 @@ public class EnchantmentHelper {
      * @param treasureAllowed whether treasure enchantments may appear
      */
     public static ItemStack enchant(Random random, ItemStack stack, int level, boolean treasureAllowed) {
-        boolean bl = stack.getItem() == Items.BOOK;
         List<EnchantmentLevelEntry> list = generateEnchantments(random, stack, level, treasureAllowed);
+        boolean bl = stack.getItem() == Items.BOOK;
         if (bl) {
-            stack.setItem(Items.ENCHANTED_BOOK);
+            stack = new ItemStack(Items.ENCHANTED_BOOK);
         }
 
         for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
@@ -349,7 +360,7 @@ public class EnchantmentHelper {
         Iterator<EnchantmentLevelEntry> iterator = possibleEntries.iterator();
 
         while (iterator.hasNext()) {
-            if (!pickedEntry.enchantment.differs(iterator.next().enchantment)) {
+            if (!pickedEntry.enchantment.isDifferent(iterator.next().enchantment)) {
                 iterator.remove();
             }
         }

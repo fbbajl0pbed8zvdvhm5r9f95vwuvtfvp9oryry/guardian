@@ -3,6 +3,8 @@ package net.minecraft.block;
 import com.google.common.base.Predicate;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -71,6 +73,12 @@ public class SkullBlock extends BlockWithEntity {
     @Override
     public boolean method_11562(BlockState state) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_13704(BlockState state) {
+        return true;
     }
 
     @Override
@@ -148,7 +156,6 @@ public class SkullBlock extends BlockWithEntity {
         }
     }
 
-    @Nullable
     @Override
     public Item getDropItem(BlockState state, Random random, int id) {
         return Items.SKULL;
@@ -211,7 +218,7 @@ public class SkullBlock extends BlockWithEntity {
                 for (int m = 0; m < blockPattern.getWidth(); m++) {
                     for (int n = 0; n < blockPattern.getHeight(); n++) {
                         CachedBlockPosition cachedBlockPosition3 = result.translate(m, n, 0);
-                        world.updateNeighbors(cachedBlockPosition3.getPos(), Blocks.AIR);
+                        world.method_8531(cachedBlockPosition3.getPos(), Blocks.AIR, false);
                     }
                 }
             }

@@ -36,20 +36,20 @@ public class class_2776 {
 
         for (class_2778 lvt9 : this.field_13178) {
             if (class_2818.method_12082(lvt9.field_13184, random, lvt3)) {
-                int l = lvt9.method_11974(lvt3.method_11993());
-                if (l > 0) {
+                int j = lvt9.method_11974(lvt3.method_11993());
+                if (j > 0) {
                     list.add(lvt9);
-                    i += l;
+                    i += j;
                 }
             }
         }
 
         if (i != 0 && !list.isEmpty()) {
-            int m = random.nextInt(i);
+            int k = random.nextInt(i);
 
             for (class_2778 lvt8 : list) {
-                m -= lvt8.method_11974(lvt3.method_11993());
-                if (m < 0) {
+                k -= lvt8.method_11974(lvt3.method_11993());
+                if (k < 0) {
                     lvt8.method_11976(collection, random, lvt3);
                     return;
                 }

@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage;
 
 import java.io.File;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientException;
@@ -23,6 +24,7 @@ public interface LevelStorageAccess {
     @Environment(EnvType.CLIENT)
     void clearAll();
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     LevelProperties getLevelProperties(String name);
 

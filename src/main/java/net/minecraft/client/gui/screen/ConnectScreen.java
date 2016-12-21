@@ -64,7 +64,7 @@ public class ConnectScreen extends Screen {
                             .setPacketListener(
                                 new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.client, ConnectScreen.this.parent)
                             );
-                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(210, address, port, NetworkState.LOGIN));
+                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(316, address, port, NetworkState.LOGIN));
                         ConnectScreen.this.connection.send(new LoginHelloC2SPacket(ConnectScreen.this.client.getSession().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
                         if (ConnectScreen.this.connectingCancelled) {

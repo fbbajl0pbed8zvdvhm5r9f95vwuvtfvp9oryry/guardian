@@ -3,6 +3,7 @@ package net.minecraft.entity;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -27,6 +28,9 @@ import net.minecraft.client.particle.ParticleType;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.CommandStats;
+import net.minecraft.datafixer.DataFixer;
+import net.minecraft.datafixer.DataFixerUpper;
+import net.minecraft.datafixer.Schema;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
@@ -58,6 +62,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashCallable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -71,11 +76,13 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.level.storage.LevelDataType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class Entity implements CommandSource {
     private static final Logger LOGGER_ = LogManager.getLogger();
+    private static final List<ItemStack> EMPTY_STACK_LIST = Collections.emptyList();
     private static final Box HITBOX = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static double renderDistanceMultiplier = 1.0;
     private static int entityCount;
@@ -123,7 +130,6 @@ public abstract class Entity implements CommandSource {
     public float pushSpeedReduction;
     protected Random random;
     public int ticksAlive;
-    public int fireResistance;
     private int fireTicks;
     protected boolean touchingWater;
     public int timeUntilRegen;
@@ -159,10 +165,11 @@ public abstract class Entity implements CommandSource {
     protected UUID playerUuid;
     protected String uuidString;
     private final CommandStats commandStats;
-    private final List<ItemStack> field_14496;
     protected boolean isGlowing;
     private final Set<String> scoreboardTags;
     private boolean teleportRequested;
+    private double[] pistonMovementDelta;
+    private long field_15444;
 
     public Entity(World world) {
         this.entityId = entityCount++;
@@ -172,13 +179,13 @@ public abstract class Entity implements CommandSource {
         this.height = 1.8F;
         this.field_3233 = 1;
         this.random = new Random();
-        this.fireResistance = 1;
+        this.fireTicks = -this.getBurningDuration();
         this.firstUpdate = true;
         this.playerUuid = MathHelper.randomUuid(this.random);
         this.uuidString = this.playerUuid.toString();
         this.commandStats = new CommandStats();
-        this.field_14496 = Lists.newArrayList();
         this.scoreboardTags = Sets.newHashSet();
+        this.pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
         this.world = world;
         this.updatePosition(0.0, 0.0, 0.0);
         if (world != null) {
@@ -271,10 +278,16 @@ public abstract class Entity implements CommandSource {
             float f = this.width;
             this.width = width;
             this.height = height;
+            if (this.width < f) {
+                double d = width / 2.0;
+                this.setBoundingBox(new Box(this.x - d, this.y, this.z - d, this.x + d, this.y + this.height, this.z + d));
+                return;
+            }
+
             Box box = this.getBoundingBox();
             this.setBoundingBox(new Box(box.minX, box.minY, box.minZ, box.minX + this.width, box.minY + this.height, box.minZ + this.width));
             if (this.width > f && !this.firstUpdate && !this.world.isClient) {
-                this.move(f - this.width, 0.0, f - this.width);
+                this.move(MovementType.SELF, f - this.width, 0.0, f - this.width);
             }
         }
     }
@@ -371,12 +384,12 @@ public abstract class Entity implements CommandSource {
         this.attemptSprintingParticles();
         this.updateWaterState();
         if (this.world.isClient) {
-            this.fireTicks = 0;
+            this.extinguish();
         } else if (this.fireTicks > 0) {
             if (this.isFireImmune) {
                 this.fireTicks -= 4;
                 if (this.fireTicks < 0) {
-                    this.fireTicks = 0;
+                    this.extinguish();
                 }
             } else {
                 if (this.fireTicks % 20 == 0) {
@@ -449,187 +462,242 @@ public abstract class Entity implements CommandSource {
         return this.world.doesBoxCollide(this, box).isEmpty() && !this.world.containsFluid(box);
     }
 
-    public void move(double velocityX, double velocityY, double velocityZ) {
+    public void move(MovementType type, double movementX, double movementY, double movementZ) {
         if (this.noClip) {
-            this.setBoundingBox(this.getBoundingBox().offset(velocityX, velocityY, velocityZ));
+            this.setBoundingBox(this.getBoundingBox().offset(movementX, movementY, movementZ));
             this.updateSubmergedInWaterState();
         } else {
+            if (type == MovementType.PISTON) {
+                long l = this.world.getLastUpdateTime();
+                if (l != this.field_15444) {
+                    Arrays.fill(this.pistonMovementDelta, 0.0);
+                    this.field_15444 = l;
+                }
+
+                if (movementX != 0.0) {
+                    int i = Direction.Axis.X.ordinal();
+                    double d = MathHelper.clamp(movementX + this.pistonMovementDelta[i], -0.51, 0.51);
+                    movementX = d - this.pistonMovementDelta[i];
+                    this.pistonMovementDelta[i] = d;
+                    if (Math.abs(movementX) <= 1.0E-5F) {
+                        return;
+                    }
+                } else if (movementY != 0.0) {
+                    int j = Direction.Axis.Y.ordinal();
+                    double e = MathHelper.clamp(movementY + this.pistonMovementDelta[j], -0.51, 0.51);
+                    movementY = e - this.pistonMovementDelta[j];
+                    this.pistonMovementDelta[j] = e;
+                    if (Math.abs(movementY) <= 1.0E-5F) {
+                        return;
+                    }
+                } else {
+                    if (movementZ == 0.0) {
+                        return;
+                    }
+
+                    int k = Direction.Axis.Z.ordinal();
+                    double f = MathHelper.clamp(movementZ + this.pistonMovementDelta[k], -0.51, 0.51);
+                    movementZ = f - this.pistonMovementDelta[k];
+                    this.pistonMovementDelta[k] = f;
+                    if (Math.abs(movementZ) <= 1.0E-5F) {
+                        return;
+                    }
+                }
+            }
+
             this.world.profiler.push("move");
-            double d = this.x;
-            double e = this.y;
-            double f = this.z;
+            double g = this.x;
+            double h = this.y;
+            double m = this.z;
             if (this.inWeb) {
                 this.inWeb = false;
-                velocityX *= 0.25;
-                velocityY *= 0.05F;
-                velocityZ *= 0.25;
+                movementX *= 0.25;
+                movementY *= 0.05F;
+                movementZ *= 0.25;
                 this.velocityX = 0.0;
                 this.velocityY = 0.0;
                 this.velocityZ = 0.0;
             }
 
-            double g = velocityX;
-            double h = velocityY;
-            double i = velocityZ;
-            boolean bl = this.onGround && this.isSneaking() && this instanceof PlayerEntity;
-            if (bl) {
-                double j = 0.05;
+            double n = movementX;
+            double o = movementY;
+            double p = movementZ;
+            if ((type == MovementType.SELF || type == MovementType.PLAYER) && this.onGround && this.isSneaking() && this instanceof PlayerEntity) {
+                double q = 0.05;
 
-                while (velocityX != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(velocityX, -1.0, 0.0)).isEmpty()) {
-                    if (velocityX < 0.05 && velocityX >= -0.05) {
-                        velocityX = 0.0;
-                    } else if (velocityX > 0.0) {
-                        velocityX -= 0.05;
+                while (movementX != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(movementX, -this.stepHeight, 0.0)).isEmpty()) {
+                    if (movementX < 0.05 && movementX >= -0.05) {
+                        movementX = 0.0;
+                    } else if (movementX > 0.0) {
+                        movementX -= 0.05;
                     } else {
-                        velocityX += 0.05;
+                        movementX += 0.05;
                     }
 
-                    g = velocityX;
+                    n = movementX;
                 }
 
-                for (; velocityZ != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(0.0, -1.0, velocityZ)).isEmpty(); i = velocityZ) {
-                    if (velocityZ < 0.05 && velocityZ >= -0.05) {
-                        velocityZ = 0.0;
-                    } else if (velocityZ > 0.0) {
-                        velocityZ -= 0.05;
+                for (;
+                    movementZ != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(0.0, -this.stepHeight, movementZ)).isEmpty();
+                    p = movementZ
+                ) {
+                    if (movementZ < 0.05 && movementZ >= -0.05) {
+                        movementZ = 0.0;
+                    } else if (movementZ > 0.0) {
+                        movementZ -= 0.05;
                     } else {
-                        velocityZ += 0.05;
+                        movementZ += 0.05;
                     }
                 }
 
                 for (;
-                    velocityX != 0.0 && velocityZ != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(velocityX, -1.0, velocityZ)).isEmpty();
-                    i = velocityZ
+                    movementX != 0.0
+                        && movementZ != 0.0
+                        && this.world.doesBoxCollide(this, this.getBoundingBox().offset(movementX, -this.stepHeight, movementZ)).isEmpty();
+                    p = movementZ
                 ) {
-                    if (velocityX < 0.05 && velocityX >= -0.05) {
-                        velocityX = 0.0;
-                    } else if (velocityX > 0.0) {
-                        velocityX -= 0.05;
+                    if (movementX < 0.05 && movementX >= -0.05) {
+                        movementX = 0.0;
+                    } else if (movementX > 0.0) {
+                        movementX -= 0.05;
                     } else {
-                        velocityX += 0.05;
+                        movementX += 0.05;
                     }
 
-                    g = velocityX;
-                    if (velocityZ < 0.05 && velocityZ >= -0.05) {
-                        velocityZ = 0.0;
-                    } else if (velocityZ > 0.0) {
-                        velocityZ -= 0.05;
+                    n = movementX;
+                    if (movementZ < 0.05 && movementZ >= -0.05) {
+                        movementZ = 0.0;
+                    } else if (movementZ > 0.0) {
+                        movementZ -= 0.05;
                     } else {
-                        velocityZ += 0.05;
+                        movementZ += 0.05;
                     }
                 }
             }
 
-            List<Box> list = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(velocityX, velocityY, velocityZ));
+            List<Box> list = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(movementX, movementY, movementZ));
             Box box = this.getBoundingBox();
-            int k = 0;
+            if (movementY != 0.0) {
+                int r = 0;
 
-            for (int l = list.size(); k < l; k++) {
-                velocityY = list.get(k).method_589(this.getBoundingBox(), velocityY);
+                for (int s = list.size(); r < s; r++) {
+                    movementY = list.get(r).method_589(this.getBoundingBox(), movementY);
+                }
+
+                this.setBoundingBox(this.getBoundingBox().offset(0.0, movementY, 0.0));
             }
 
-            this.setBoundingBox(this.getBoundingBox().offset(0.0, velocityY, 0.0));
-            boolean bl2 = this.onGround || h != velocityY && h < 0.0;
-            int m = 0;
+            if (movementX != 0.0) {
+                int t = 0;
 
-            for (int n = list.size(); m < n; m++) {
-                velocityX = list.get(m).method_583(this.getBoundingBox(), velocityX);
+                for (int u = list.size(); t < u; t++) {
+                    movementX = list.get(t).method_583(this.getBoundingBox(), movementX);
+                }
+
+                if (movementX != 0.0) {
+                    this.setBoundingBox(this.getBoundingBox().offset(movementX, 0.0, 0.0));
+                }
             }
 
-            this.setBoundingBox(this.getBoundingBox().offset(velocityX, 0.0, 0.0));
-            m = 0;
+            if (movementZ != 0.0) {
+                int v = 0;
 
-            for (int p = list.size(); m < p; m++) {
-                velocityZ = list.get(m).method_594(this.getBoundingBox(), velocityZ);
+                for (int w = list.size(); v < w; v++) {
+                    movementZ = list.get(v).method_594(this.getBoundingBox(), movementZ);
+                }
+
+                if (movementZ != 0.0) {
+                    this.setBoundingBox(this.getBoundingBox().offset(0.0, 0.0, movementZ));
+                }
             }
 
-            this.setBoundingBox(this.getBoundingBox().offset(0.0, 0.0, velocityZ));
-            if (this.stepHeight > 0.0F && bl2 && (g != velocityX || i != velocityZ)) {
-                double q = velocityX;
-                double r = velocityY;
-                double s = velocityZ;
+            boolean bl = this.onGround || o != movementY && o < 0.0;
+            if (this.stepHeight > 0.0F && bl && (n != movementX || p != movementZ)) {
+                double x = movementX;
+                double y = movementY;
+                double z = movementZ;
                 Box box2 = this.getBoundingBox();
                 this.setBoundingBox(box);
-                velocityX = g;
-                velocityY = this.stepHeight;
-                velocityZ = i;
-                List<Box> list2 = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(velocityX, velocityY, velocityZ));
+                movementX = n;
+                movementY = this.stepHeight;
+                movementZ = p;
+                List<Box> list2 = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(movementX, movementY, movementZ));
                 Box box3 = this.getBoundingBox();
-                Box box4 = box3.stretch(velocityX, 0.0, velocityZ);
-                double t = velocityY;
-                int u = 0;
+                Box box4 = box3.stretch(movementX, 0.0, movementZ);
+                double ab = movementY;
+                int bb = 0;
 
-                for (int v = list2.size(); u < v; u++) {
-                    t = list2.get(u).method_589(box4, t);
+                for (int cb = list2.size(); bb < cb; bb++) {
+                    ab = list2.get(bb).method_589(box4, ab);
                 }
 
-                box3 = box3.offset(0.0, t, 0.0);
-                double w = velocityX;
-                int x = 0;
+                box3 = box3.offset(0.0, ab, 0.0);
+                double db = movementX;
+                int eb = 0;
 
-                for (int y = list2.size(); x < y; x++) {
-                    w = list2.get(x).method_583(box3, w);
+                for (int fb = list2.size(); eb < fb; eb++) {
+                    db = list2.get(eb).method_583(box3, db);
                 }
 
-                box3 = box3.offset(w, 0.0, 0.0);
-                double z = velocityZ;
-                int ab = 0;
+                box3 = box3.offset(db, 0.0, 0.0);
+                double gb = movementZ;
+                int hb = 0;
 
-                for (int bb = list2.size(); ab < bb; ab++) {
-                    z = list2.get(ab).method_594(box3, z);
+                for (int ib = list2.size(); hb < ib; hb++) {
+                    gb = list2.get(hb).method_594(box3, gb);
                 }
 
-                box3 = box3.offset(0.0, 0.0, z);
+                box3 = box3.offset(0.0, 0.0, gb);
                 Box box5 = this.getBoundingBox();
-                double cb = velocityY;
-                int db = 0;
+                double jb = movementY;
+                int kb = 0;
 
-                for (int eb = list2.size(); db < eb; db++) {
-                    cb = list2.get(db).method_589(box5, cb);
+                for (int lb = list2.size(); kb < lb; kb++) {
+                    jb = list2.get(kb).method_589(box5, jb);
                 }
 
-                Box var82 = box5.offset(0.0, cb, 0.0);
-                double fb = velocityX;
-                int gb = 0;
-
-                for (int hb = list2.size(); gb < hb; gb++) {
-                    fb = list2.get(gb).method_583(var82, fb);
-                }
-
-                Box var83 = var82.offset(fb, 0.0, 0.0);
-                double ib = velocityZ;
-                int jb = 0;
-
-                for (int kb = list2.size(); jb < kb; jb++) {
-                    ib = list2.get(jb).method_594(var83, ib);
-                }
-
-                Box var84 = var83.offset(0.0, 0.0, ib);
-                double lb = w * w + z * z;
-                double mb = fb * fb + ib * ib;
-                if (lb > mb) {
-                    velocityX = w;
-                    velocityZ = z;
-                    velocityY = -t;
-                    this.setBoundingBox(box3);
-                } else {
-                    velocityX = fb;
-                    velocityZ = ib;
-                    velocityY = -cb;
-                    this.setBoundingBox(var84);
-                }
-
+                Box var90 = box5.offset(0.0, jb, 0.0);
+                double mb = movementX;
                 int nb = 0;
 
                 for (int ob = list2.size(); nb < ob; nb++) {
-                    velocityY = list2.get(nb).method_589(this.getBoundingBox(), velocityY);
+                    mb = list2.get(nb).method_583(var90, mb);
                 }
 
-                this.setBoundingBox(this.getBoundingBox().offset(0.0, velocityY, 0.0));
-                if (q * q + s * s >= velocityX * velocityX + velocityZ * velocityZ) {
-                    velocityX = q;
-                    velocityY = r;
-                    velocityZ = s;
+                Box var91 = var90.offset(mb, 0.0, 0.0);
+                double pb = movementZ;
+                int qb = 0;
+
+                for (int rb = list2.size(); qb < rb; qb++) {
+                    pb = list2.get(qb).method_594(var91, pb);
+                }
+
+                Box var92 = var91.offset(0.0, 0.0, pb);
+                double sb = db * db + gb * gb;
+                double tb = mb * mb + pb * pb;
+                if (sb > tb) {
+                    movementX = db;
+                    movementZ = gb;
+                    movementY = -ab;
+                    this.setBoundingBox(box3);
+                } else {
+                    movementX = mb;
+                    movementZ = pb;
+                    movementY = -jb;
+                    this.setBoundingBox(var92);
+                }
+
+                int ub = 0;
+
+                for (int vb = list2.size(); ub < vb; ub++) {
+                    movementY = list2.get(ub).method_589(this.getBoundingBox(), movementY);
+                }
+
+                this.setBoundingBox(this.getBoundingBox().offset(0.0, movementY, 0.0));
+                if (x * x + z * z >= movementX * movementX + movementZ * movementZ) {
+                    movementX = x;
+                    movementY = y;
+                    movementZ = z;
                     this.setBoundingBox(box2);
                 }
             }
@@ -637,14 +705,14 @@ public abstract class Entity implements CommandSource {
             this.world.profiler.pop();
             this.world.profiler.push("rest");
             this.updateSubmergedInWaterState();
-            this.horizontalCollision = g != velocityX || i != velocityZ;
-            this.verticalCollision = h != velocityY;
-            this.onGround = this.verticalCollision && h < 0.0;
+            this.horizontalCollision = n != movementX || p != movementZ;
+            this.verticalCollision = o != movementY;
+            this.onGround = this.verticalCollision && o < 0.0;
             this.colliding = this.horizontalCollision || this.verticalCollision;
-            m = MathHelper.floor(this.x);
-            int qb = MathHelper.floor(this.y - 0.2F);
-            int rb = MathHelper.floor(this.z);
-            BlockPos blockPos = new BlockPos(m, qb, rb);
+            int wb = MathHelper.floor(this.x);
+            int xb = MathHelper.floor(this.y - 0.2F);
+            int yb = MathHelper.floor(this.z);
+            BlockPos blockPos = new BlockPos(wb, xb, yb);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getMaterial() == Material.AIR) {
                 BlockPos blockPos2 = blockPos.down();
@@ -656,49 +724,51 @@ public abstract class Entity implements CommandSource {
                 }
             }
 
-            this.fall(velocityY, this.onGround, blockState, blockPos);
-            if (g != velocityX) {
+            this.fall(movementY, this.onGround, blockState, blockPos);
+            if (n != movementX) {
                 this.velocityX = 0.0;
             }
 
-            if (i != velocityZ) {
+            if (p != movementZ) {
                 this.velocityZ = 0.0;
             }
 
             Block block2 = blockState.getBlock();
-            if (h != velocityY) {
+            if (o != movementY) {
                 block2.setEntityVelocity(this.world, this);
             }
 
-            if (this.canClimb() && !bl && !this.hasMount()) {
-                double sb = this.x - d;
-                double tb = this.y - e;
-                double ub = this.z - f;
+            if (this.canClimb() && (!this.onGround || !this.isSneaking() || !(this instanceof PlayerEntity)) && !this.hasMount()) {
+                double zb = this.x - g;
+                double ac = this.y - h;
+                double bc = this.z - m;
                 if (block2 != Blocks.LADDER) {
-                    tb = 0.0;
+                    ac = 0.0;
                 }
 
                 if (block2 != null && this.onGround) {
                     block2.onSteppedOn(this.world, blockPos, this);
                 }
 
-                this.horizontalSpeed = (float)(this.horizontalSpeed + MathHelper.sqrt(sb * sb + ub * ub) * 0.6);
-                this.distanceTraveled = (float)(this.distanceTraveled + MathHelper.sqrt(sb * sb + tb * tb + ub * ub) * 0.6);
+                this.horizontalSpeed = (float)(this.horizontalSpeed + MathHelper.sqrt(zb * zb + bc * bc) * 0.6);
+                this.distanceTraveled = (float)(this.distanceTraveled + MathHelper.sqrt(zb * zb + ac * ac + bc * bc) * 0.6);
                 if (this.distanceTraveled > this.field_3233 && blockState.getMaterial() != Material.AIR) {
                     this.field_3233 = (int)this.distanceTraveled + 1;
                     if (this.isTouchingWater()) {
-                        float vb = MathHelper.sqrt(
-                                this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
+                        Entity entity = this.hasPassengers() && this.getPrimaryPassenger() != null ? this.getPrimaryPassenger() : this;
+                        float cc = entity == this ? 0.35F : 0.4F;
+                        float dc = MathHelper.sqrt(
+                                entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F
                             )
-                            * 0.35F;
-                        if (vb > 1.0F) {
-                            vb = 1.0F;
+                            * cc;
+                        if (dc > 1.0F) {
+                            dc = 1.0F;
                         }
 
-                        this.playSound(this.method_12984(), vb, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound(this.method_12984(), dc, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                    } else {
+                        this.playStepSound(blockPos, block2);
                     }
-
-                    this.playStepSound(blockPos, block2);
                 }
             }
 
@@ -711,22 +781,22 @@ public abstract class Entity implements CommandSource {
                 throw new CrashException(crashReport);
             }
 
-            boolean bl3 = this.tickFire();
+            boolean bl2 = this.tickFire();
             if (this.world.containsFireSource(this.getBoundingBox().contract(0.001))) {
                 this.burn(1);
-                if (!bl3) {
+                if (!bl2) {
                     this.fireTicks++;
                     if (this.fireTicks == 0) {
                         this.setOnFireFor(8);
                     }
                 }
             } else if (this.fireTicks <= 0) {
-                this.fireTicks = -this.fireResistance;
+                this.fireTicks = -this.getBurningDuration();
             }
 
-            if (bl3 && this.fireTicks > 0) {
+            if (bl2 && this.isOnFire()) {
                 this.playSound(Sounds.ENTITY_GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                this.fireTicks = -this.fireResistance;
+                this.fireTicks = -this.getBurningDuration();
             }
 
             this.world.profiler.pop();
@@ -881,7 +951,7 @@ public abstract class Entity implements CommandSource {
 
             this.fallDistance = 0.0F;
             this.touchingWater = true;
-            this.fireTicks = 0;
+            this.extinguish();
         } else {
             this.touchingWater = false;
         }
@@ -890,27 +960,30 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void onSwimmingStart() {
-        float f = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F) * 0.2F;
-        if (f > 1.0F) {
-            f = 1.0F;
+        Entity entity = this.hasPassengers() && this.getPrimaryPassenger() != null ? this.getPrimaryPassenger() : this;
+        float f = entity == this ? 0.2F : 0.9F;
+        float g = MathHelper.sqrt(entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F)
+            * f;
+        if (g > 1.0F) {
+            g = 1.0F;
         }
 
-        this.playSound(this.method_12985(), f, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-        float g = MathHelper.floor(this.getBoundingBox().minY);
+        this.playSound(this.method_12985(), g, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+        float h = MathHelper.floor(this.getBoundingBox().minY);
 
         for (int i = 0; i < 1.0F + this.width * 20.0F; i++) {
-            float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             float j = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            float k = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             this.world
                 .addParticle(
-                    ParticleType.BUBBLE, this.x + h, g + 1.0F, this.z + j, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
+                    ParticleType.BUBBLE, this.x + j, h + 1.0F, this.z + k, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
                 );
         }
 
-        for (int k = 0; k < 1.0F + this.width * 20.0F; k++) {
-            float l = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+        for (int l = 0; l < 1.0F + this.width * 20.0F; l++) {
             float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            this.world.addParticle(ParticleType.WATER, this.x + l, g + 1.0F, this.z + m, this.velocityX, this.velocityY, this.velocityZ);
+            float n = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            this.world.addParticle(ParticleType.WATER, this.x + m, h + 1.0F, this.z + n, this.velocityX, this.velocityY, this.velocityZ);
         }
     }
 
@@ -1160,11 +1233,6 @@ public abstract class Entity implements CommandSource {
         return new Vec3d(g * h, i, f * h);
     }
 
-    public boolean collides() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vec3d getCameraPosVec(float tickDelta) {
         if (tickDelta == 1.0F) {
             return new Vec3d(this.x, this.y + this.getEyeHeight(), this.z);
@@ -1185,11 +1253,26 @@ public abstract class Entity implements CommandSource {
         return this.world.rayTrace(vec3d, vec3d3, false, false, true);
     }
 
+    public boolean collides() {
+        return false;
+    }
+
     public boolean isPushable() {
         return false;
     }
 
     public void updateKilledAdvancementCriterion(Entity entity, int score) {
+    }
+
+    public boolean saveSelfToNbt(NbtCompound nbt) {
+        String string = this.getSavedEntityId();
+        if (!this.removed && string != null) {
+            nbt.putString("id", string);
+            this.toNbt(nbt);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1212,17 +1295,6 @@ public abstract class Entity implements CommandSource {
         return distance < d * d;
     }
 
-    public boolean saveSelfToNbt(NbtCompound nbt) {
-        String string = this.getSavedEntityId();
-        if (!this.removed && string != null) {
-            nbt.putString("id", string);
-            this.toNbt(nbt);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     public boolean saveToNbt(NbtCompound nbt) {
         String string = this.getSavedEntityId();
         if (!this.removed && string != null && !this.hasMount()) {
@@ -1232,6 +1304,23 @@ public abstract class Entity implements CommandSource {
         } else {
             return false;
         }
+    }
+
+    public static void registerDataFixes(DataFixerUpper dataFixer) {
+        dataFixer.addSchema(LevelDataType.ENTITY, new Schema() {
+            @Override
+            public NbtCompound fixData(DataFixer dataFixer, NbtCompound tag, int dataVersion) {
+                if (tag.contains("Passengers", 9)) {
+                    NbtList nbtList = tag.getList("Passengers", 10);
+
+                    for (int i = 0; i < nbtList.size(); i++) {
+                        nbtList.set(i, dataFixer.update(LevelDataType.ENTITY, nbtList.getCompound(i), dataVersion));
+                    }
+                }
+
+                return tag;
+            }
+        });
     }
 
     public NbtCompound toNbt(NbtCompound nbt) {
@@ -1247,7 +1336,7 @@ public abstract class Entity implements CommandSource {
             nbt.putBoolean("Invulnerable", this.invulnerable);
             nbt.putInt("PortalCooldown", this.netherPortalCooldown);
             nbt.putUuid("UUID", this.getUuid());
-            if (this.getCustomName() != null && !this.getCustomName().isEmpty()) {
+            if (this.hasCustomName()) {
                 nbt.putString("CustomName", this.getCustomName());
             }
 
@@ -1390,8 +1479,10 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
+    @Nullable
     protected final String getSavedEntityId() {
-        return EntityType.getEntityName(this);
+        Identifier identifier = EntityType.getId(this);
+        return identifier == null ? null : identifier.toString();
     }
 
     protected abstract void readCustomDataFromNbt(NbtCompound nbt);
@@ -1418,23 +1509,26 @@ public abstract class Entity implements CommandSource {
         return nbtList;
     }
 
+    @Nullable
     public ItemEntity dropItem(Item item, int yOffset) {
         return this.dropItem(item, yOffset, 0.0F);
     }
 
+    @Nullable
     public ItemEntity dropItem(Item item, int count, float yOffset) {
         return this.dropItem(new ItemStack(item, count, 0), yOffset);
     }
 
+    @Nullable
     public ItemEntity dropItem(ItemStack stack, float yOffset) {
-        if (stack.count != 0 && stack.getItem() != null) {
-            ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y + yOffset, this.z, stack);
-            itemEntity.setToDefaultPickupDelay();
-            this.world.spawnEntity(itemEntity);
-            return itemEntity;
-        } else {
+        if (stack.isEmpty()) {
             return null;
         }
+
+        ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y + yOffset, this.z, stack);
+        itemEntity.setToDefaultPickupDelay();
+        this.world.spawnEntity(itemEntity);
+        return itemEntity;
     }
 
     public boolean isAlive() {
@@ -1454,7 +1548,7 @@ public abstract class Entity implements CommandSource {
             int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
             if (pooled.getX() != k || pooled.getY() != j || pooled.getZ() != l) {
                 pooled.setPosition(k, j, l);
-                if (this.world.getBlockState(pooled).getBlock().isLeafBlock()) {
+                if (this.world.getBlockState(pooled).method_13763()) {
                     pooled.method_12576();
                     return true;
                 }
@@ -1465,7 +1559,7 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public boolean method_6100(PlayerEntity playerEntity, @Nullable ItemStack itemStack, Hand hand) {
+    public boolean interact(PlayerEntity player, Hand hand) {
         return false;
     }
 
@@ -1512,6 +1606,12 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean startRiding(Entity entity, boolean force) {
+        for (Entity entity2 = entity; entity2.mount != null; entity2 = entity2.mount) {
+            if (entity2.mount == this) {
+                return false;
+            }
+        }
+
         if (force || this.canStartRiding(entity) && entity.canAddPassenger(this)) {
             if (this.hasMount()) {
                 this.stopRiding();
@@ -1620,7 +1720,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public Iterable<ItemStack> getItemsHand() {
-        return this.field_14496;
+        return EMPTY_STACK_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1639,14 +1739,14 @@ public abstract class Entity implements CommandSource {
     }
 
     public Iterable<ItemStack> getArmorItems() {
-        return this.field_14496;
+        return EMPTY_STACK_LIST;
     }
 
     public Iterable<ItemStack> getItemsEquipped() {
         return Iterables.concat(this.getItemsHand(), this.getArmorItems());
     }
 
-    public void equipStack(EquipmentSlot slot, @Nullable ItemStack stack) {
+    public void equipStack(EquipmentSlot slot, ItemStack stack) {
     }
 
     public boolean isOnFire() {
@@ -1759,8 +1859,7 @@ public abstract class Entity implements CommandSource {
         double d = x - blockPos.getX();
         double e = y - blockPos.getY();
         double f = z - blockPos.getZ();
-        List<Box> list = this.world.method_3608(this.getBoundingBox());
-        if (list.isEmpty()) {
+        if (!this.world.method_11488(this.getBoundingBox())) {
             return false;
         }
 
@@ -1794,11 +1893,17 @@ public abstract class Entity implements CommandSource {
         float h = this.random.nextFloat() * 0.2F + 0.1F;
         float i = direction.getAxisDirection().offset();
         if (direction.getAxis() == Direction.Axis.X) {
-            this.velocityX += i * h;
+            this.velocityX = i * h;
+            this.velocityY *= 0.75;
+            this.velocityZ *= 0.75;
         } else if (direction.getAxis() == Direction.Axis.Y) {
-            this.velocityY += i * h;
+            this.velocityX *= 0.75;
+            this.velocityY = i * h;
+            this.velocityZ *= 0.75;
         } else if (direction.getAxis() == Direction.Axis.Z) {
-            this.velocityZ += i * h;
+            this.velocityX *= 0.75;
+            this.velocityY *= 0.75;
+            this.velocityZ = i * h;
         }
 
         return true;
@@ -1823,6 +1928,7 @@ public abstract class Entity implements CommandSource {
         return CommonI18n.translate("entity." + string + ".name");
     }
 
+    @Nullable
     public Entity[] getParts() {
         return null;
     }
@@ -1865,6 +1971,10 @@ public abstract class Entity implements CommandSource {
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
         return this.invulnerable && damageSource != DamageSource.OUT_OF_WORLD && !damageSource.isSourceCreativePlayer();
+    }
+
+    public boolean isInvulnerable() {
+        return this.invulnerable;
     }
 
     public void setInvulnerable(boolean invulnerable) {
@@ -1928,7 +2038,7 @@ public abstract class Entity implements CommandSource {
 
             serverWorld.checkChunk(this, false);
             this.world.profiler.swap("reloading");
-            Entity entity = EntityType.createInstanceFromName(EntityType.getEntityName(this), serverWorld2);
+            Entity entity = EntityType.createInstanceFromClass((Class<? extends Entity>)this.getClass(), serverWorld2);
             if (entity != null) {
                 entity.copyPortalInfo(this);
                 if (i == 1 && newDimension == 1) {
@@ -1987,7 +2097,7 @@ public abstract class Entity implements CommandSource {
     public void populateCrashReport(CrashReportSection section) {
         section.add("Entity Type", new CrashCallable<String>() {
             public String call() throws Exception {
-                return EntityType.getEntityName(Entity.this) + " (" + Entity.this.getClass().getCanonicalName() + ")";
+                return EntityType.getId(Entity.this) + " (" + Entity.this.getClass().getCanonicalName() + ")";
             }
         });
         section.add("Entity ID", this.entityId);
@@ -2013,14 +2123,14 @@ public abstract class Entity implements CommandSource {
         });
     }
 
-    public void setUuid(UUID uuid) {
-        this.playerUuid = uuid;
-        this.uuidString = this.playerUuid.toString();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean doesRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public void setUuid(UUID uuid) {
+        this.playerUuid = uuid;
+        this.uuidString = this.playerUuid.toString();
     }
 
     public UUID getUuid() {
@@ -2035,14 +2145,6 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
-    @Override
-    public Text getName() {
-        LiteralText literalText = new LiteralText(Team.decorateName(this.getScoreboardTeam(), this.getTranslationKey()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getEntityName());
-        return literalText;
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getRenderDistanceMultiplier() {
         return renderDistanceMultiplier;
@@ -2051,6 +2153,14 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setRenderDistanceMultiplier(double value) {
         renderDistanceMultiplier = value;
+    }
+
+    @Override
+    public Text getName() {
+        LiteralText literalText = new LiteralText(Team.decorateName(this.getScoreboardTeam(), this.getTranslationKey()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getEntityName());
+        return literalText;
     }
 
     public void setCustomName(String name) {
@@ -2079,12 +2189,12 @@ public abstract class Entity implements CommandSource {
         this.world.checkChunk(this, false);
     }
 
+    public void onTrackedDataSet(TrackedData<?> data) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderName() {
         return this.isCustomNameVisible();
-    }
-
-    public void onTrackedDataSet(TrackedData<?> data) {
     }
 
     public Direction getHorizontalDirection() {
@@ -2097,10 +2207,10 @@ public abstract class Entity implements CommandSource {
 
     protected HoverEvent getHoverEvent() {
         NbtCompound nbtCompound = new NbtCompound();
-        String string = EntityType.getEntityName(this);
+        Identifier identifier = EntityType.getId(this);
         nbtCompound.putString("id", this.getEntityName());
-        if (string != null) {
-            nbtCompound.putString("type", string);
+        if (identifier != null) {
+            nbtCompound.putString("type", identifier.toString());
         }
 
         nbtCompound.putString("name", this.getTranslationKey());
@@ -2115,13 +2225,13 @@ public abstract class Entity implements CommandSource {
         return this.boundingBox;
     }
 
+    public void setBoundingBox(Box boundingBox) {
+        this.boundingBox = boundingBox;
+    }
+
     @Environment(EnvType.CLIENT)
     public Box getVisibilityBoundingBox() {
         return this.getBoundingBox();
-    }
-
-    public void setBoundingBox(Box boundingBox) {
-        this.boundingBox = boundingBox;
     }
 
     public float getEyeHeight() {
@@ -2195,7 +2305,7 @@ public abstract class Entity implements CommandSource {
         this.commandStats.setAllStats(entity.getCommandStats());
     }
 
-    public ActionResult method_12976(PlayerEntity playerEntity, Vec3d vec3d, @Nullable ItemStack itemStack, Hand hand) {
+    public ActionResult interactAt(PlayerEntity player, Vec3d hitPos, Hand hand) {
         return ActionResult.PASS;
     }
 
@@ -2341,6 +2451,10 @@ public abstract class Entity implements CommandSource {
 
     public SoundCategory getSoundCategory() {
         return SoundCategory.NEUTRAL;
+    }
+
+    protected int getBurningDuration() {
+        return 1;
     }
 }
 

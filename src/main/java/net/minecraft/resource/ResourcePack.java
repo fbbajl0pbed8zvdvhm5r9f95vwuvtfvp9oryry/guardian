@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceMetadataProvider;
@@ -18,6 +19,7 @@ public interface ResourcePack {
 
     Set<String> getNamespaces();
 
+    @Nullable
     <T extends ResourceMetadataProvider> T parseMetadata(MetadataSerializer serializer, String key) throws IOException;
 
     BufferedImage getIcon() throws IOException;

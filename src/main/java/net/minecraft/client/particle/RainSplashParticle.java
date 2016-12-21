@@ -7,7 +7,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -57,7 +56,7 @@ public class RainSplashParticle extends Particle {
             if (blockState.getBlock() instanceof AbstractFluidBlock) {
                 d = 1.0F - AbstractFluidBlock.getHeightPercent(blockState.get(AbstractFluidBlock.LEVEL));
             } else {
-                d = blockState.getCollisionBox((BlockView)this.field_13424, blockPos).maxY;
+                d = blockState.getCollisionBox(this.field_13424, blockPos).maxY;
             }
 
             double f = MathHelper.floor(this.field_13429) + d;

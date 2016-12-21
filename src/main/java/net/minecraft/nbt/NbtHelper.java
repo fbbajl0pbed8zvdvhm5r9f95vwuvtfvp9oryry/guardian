@@ -27,38 +27,38 @@ public final class NbtHelper {
             string2 = nbt.getString("Id");
         }
 
-        if (ChatUtil.isEmpty(string) && ChatUtil.isEmpty(string2)) {
-            return null;
-        }
-
-        UUID uUID;
         try {
-            uUID = UUID.fromString(string2);
-        } catch (Throwable throwable) {
-            uUID = null;
-        }
+            UUID uUID;
+            try {
+                uUID = UUID.fromString(string2);
+            } catch (Throwable throwable) {
+                uUID = null;
+            }
 
-        GameProfile gameProfile = new GameProfile(uUID, string);
-        if (nbt.contains("Properties", 10)) {
-            NbtCompound nbtCompound = nbt.getCompound("Properties");
+            GameProfile gameProfile = new GameProfile(uUID, string);
+            if (nbt.contains("Properties", 10)) {
+                NbtCompound nbtCompound = nbt.getCompound("Properties");
 
-            for (String string3 : nbtCompound.getKeys()) {
-                NbtList nbtList = nbtCompound.getList(string3, 10);
+                for (String string3 : nbtCompound.getKeys()) {
+                    NbtList nbtList = nbtCompound.getList(string3, 10);
 
-                for (int i = 0; i < nbtList.size(); i++) {
-                    NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                    String string4 = nbtCompound2.getString("Value");
-                    if (nbtCompound2.contains("Signature", 8)) {
-                        gameProfile.getProperties()
-                            .put(string3, new com.mojang.authlib.properties.Property(string3, string4, nbtCompound2.getString("Signature")));
-                    } else {
-                        gameProfile.getProperties().put(string3, new com.mojang.authlib.properties.Property(string3, string4));
+                    for (int i = 0; i < nbtList.size(); i++) {
+                        NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                        String string4 = nbtCompound2.getString("Value");
+                        if (nbtCompound2.contains("Signature", 8)) {
+                            gameProfile.getProperties()
+                                .put(string3, new com.mojang.authlib.properties.Property(string3, string4, nbtCompound2.getString("Signature")));
+                        } else {
+                            gameProfile.getProperties().put(string3, new com.mojang.authlib.properties.Property(string3, string4));
+                        }
                     }
                 }
             }
-        }
 
-        return gameProfile;
+            return gameProfile;
+        } catch (Throwable var13) {
+            return null;
+        }
     }
 
     public static NbtCompound fromGameProfile(NbtCompound nbt, GameProfile profile) {
@@ -128,8 +128,8 @@ public final class NbtHelper {
         } else if (standard instanceof NbtList && equalValue) {
             NbtList nbtList = (NbtList)standard;
             NbtList nbtList2 = (NbtList)subject;
-            if (nbtList.size() == 0) {
-                return nbtList2.size() == 0;
+            if (nbtList.isEmpty()) {
+                return nbtList2.isEmpty();
             }
 
             for (int i = 0; i < nbtList.size(); i++) {

@@ -46,17 +46,17 @@ public class LanguageManager implements ResourceReloadListener {
                     }
                 }
             } catch (RuntimeException runtimeException) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: {}", resourcePack.getName(), runtimeException);
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", resourcePack.getName(), runtimeException);
             } catch (IOException iOException) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: {}", resourcePack.getName(), iOException);
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", resourcePack.getName(), iOException);
             }
         }
     }
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        List<String> list = Lists.newArrayList("en_US");
-        if (!"en_US".equals(this.currentLanguageCode)) {
+        List<String> list = Lists.newArrayList("en_us");
+        if (!"en_us".equals(this.currentLanguageCode)) {
             list.add(this.currentLanguageCode);
         }
 
@@ -77,7 +77,7 @@ public class LanguageManager implements ResourceReloadListener {
     }
 
     public LanguageDefinition getLanguage() {
-        String string = this.languageDefs.containsKey(this.currentLanguageCode) ? this.currentLanguageCode : "en_US";
+        String string = this.languageDefs.containsKey(this.currentLanguageCode) ? this.currentLanguageCode : "en_us";
         return this.languageDefs.get(string);
     }
 

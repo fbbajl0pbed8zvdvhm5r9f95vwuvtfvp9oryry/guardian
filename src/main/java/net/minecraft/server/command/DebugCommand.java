@@ -72,7 +72,7 @@ public class DebugCommand extends AbstractCommand {
             int j = i - this.field_2728;
             this.method_2057(m, j, minecraftServer);
             minecraftServer.profiler.enabled = false;
-            run(commandSource, this, "commands.debug.stop", (float)m / 1000.0F, j);
+            run(commandSource, this, "commands.debug.stop", String.format("%.2f", (float)m / 1000.0F), j);
         }
     }
 
@@ -85,8 +85,9 @@ public class DebugCommand extends AbstractCommand {
             fileWriter = new FileWriter(file);
             fileWriter.write(this.method_2058(l, i, minecraftServer));
         } catch (Throwable throwable) {
-            IOUtils.closeQuietly(fileWriter);
             field_7445.error("Could not save profiler results to {}", file, throwable);
+        } finally {
+            IOUtils.closeQuietly(fileWriter);
         }
     }
 

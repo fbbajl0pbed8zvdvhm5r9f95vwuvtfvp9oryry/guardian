@@ -3,15 +3,16 @@ package net.minecraft.client.gui;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_3082;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.texture.TextureManager;
-import net.minecraft.item.map.MapIcon;
 import net.minecraft.item.map.MapState;
 import net.minecraft.util.Identifier;
 
@@ -43,12 +44,22 @@ public class MapRenderer {
         return mapTexture;
     }
 
+    @Nullable
+    public MapRenderer.MapTexture method_13835(String string) {
+        return this.mapTextures.get(string);
+    }
+
     public void clearStateTextures() {
         for (MapRenderer.MapTexture mapTexture : this.mapTextures.values()) {
             this.textureManager.close(mapTexture.currentTexture);
         }
 
         this.mapTextures.clear();
+    }
+
+    @Nullable
+    public MapState method_13834(@Nullable MapRenderer.MapTexture mapTexture) {
+        return mapTexture != null ? mapTexture.mapState : null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,14 +116,14 @@ public class MapRenderer {
             MapRenderer.this.textureManager.bindTexture(MapRenderer.MAP_ICONS_TEXTURE);
             int k = 0;
 
-            for (MapIcon mapIcon : this.mapState.icons.values()) {
-                if (!noIcons || mapIcon.getTypeId() == 1) {
+            for (class_3082 lvt9 : this.mapState.icons.values()) {
+                if (!noIcons || lvt9.method_13824()) {
                     GlStateManager.pushMatrix();
-                    GlStateManager.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F, 0.0F + mapIcon.getY() / 2.0F + 64.0F, -0.02F);
-                    GlStateManager.rotate(mapIcon.getRotation() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.translate(0.0F + lvt9.method_13821() / 2.0F + 64.0F, 0.0F + lvt9.method_13822() / 2.0F + 64.0F, -0.02F);
+                    GlStateManager.rotate(lvt9.method_13823() * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
                     GlStateManager.scale(4.0F, 4.0F, 3.0F);
                     GlStateManager.translate(-0.125F, 0.125F, 0.0F);
-                    byte b = mapIcon.getTypeId();
+                    byte b = lvt9.method_13819();
                     float g = (b % 4 + 0) / 4.0F;
                     float h = (b / 4 + 0) / 4.0F;
                     float l = (b % 4 + 1) / 4.0F;

@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class RootSpectatorCommandGroup implements SpectatorMenuCommandGroup {
@@ -23,7 +23,7 @@ public class RootSpectatorCommandGroup implements SpectatorMenuCommandGroup {
 
     @Override
     public Text getPrompt() {
-        return new LiteralText("Press a key to select a command, and again to use it.");
+        return new TranslatableText("spectatorMenu.root.prompt");
     }
 }
 

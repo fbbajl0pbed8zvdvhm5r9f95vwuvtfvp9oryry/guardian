@@ -207,8 +207,8 @@ public class ServerChunkProvider implements ChunkProvider {
     }
 
     @Nullable
-    public BlockPos method_12773(World world, String string, BlockPos blockPos) {
-        return this.generator.method_3866(world, string, blockPos);
+    public BlockPos method_12773(World world, String string, BlockPos pos, boolean bl) {
+        return this.generator.method_3866(world, string, pos, bl);
     }
 
     public int method_3874() {
@@ -217,6 +217,11 @@ public class ServerChunkProvider implements ChunkProvider {
 
     public boolean method_3864(int x, int z) {
         return this.loadedChunksMap.containsKey(ChunkPos.getIdFromCoords(x, z));
+    }
+
+    @Override
+    public boolean isChunkGenerated(int x, int z) {
+        return this.loadedChunksMap.containsKey(ChunkPos.getIdFromCoords(x, z)) || this.chunkWriter.chunkExists(x, z);
     }
 }
 

@@ -44,12 +44,12 @@ public class PistonBlockEntityRenderer extends BlockEntityRenderer<PistonBlockEn
 
             bufferBuilder.begin(7, VertexFormats.BLOCK);
             bufferBuilder.offset(
-                (float)d - blockPos.getX() + pistonBlockEntity.getRenderOffsetX(g),
-                (float)e - blockPos.getY() + pistonBlockEntity.getRenderOffsetY(g),
-                (float)f - blockPos.getZ() + pistonBlockEntity.getRenderOffsetZ(g)
+                d - blockPos.getX() + pistonBlockEntity.getRenderOffsetX(g),
+                e - blockPos.getY() + pistonBlockEntity.getRenderOffsetY(g),
+                f - blockPos.getZ() + pistonBlockEntity.getRenderOffsetZ(g)
             );
             World world = this.getWorld();
-            if (block == Blocks.PISTON_HEAD && pistonBlockEntity.getAmountExtended(g) < 0.5F) {
+            if (block == Blocks.PISTON_HEAD && pistonBlockEntity.getAmountExtended(g) <= 0.25F) {
                 blockState = blockState.with(PistonHeadBlock.SHORT, true);
                 this.method_12411(blockPos, blockState, bufferBuilder, world, true);
             } else if (pistonBlockEntity.isSource() && !pistonBlockEntity.isExtending()) {
@@ -62,7 +62,7 @@ public class PistonBlockEntityRenderer extends BlockEntityRenderer<PistonBlockEn
                     .with(PistonHeadBlock.FACING, blockState.get(PistonBlock.FACING));
                 blockState2 = blockState2.with(PistonHeadBlock.SHORT, pistonBlockEntity.getAmountExtended(g) >= 0.5F);
                 this.method_12411(blockPos, blockState2, bufferBuilder, world, true);
-                bufferBuilder.offset((float)d - blockPos.getX(), (float)e - blockPos.getY(), (float)f - blockPos.getZ());
+                bufferBuilder.offset(d - blockPos.getX(), e - blockPos.getY(), f - blockPos.getZ());
                 blockState = blockState.with(PistonBlock.EXTENDED, true);
                 this.method_12411(blockPos, blockState, bufferBuilder, world, true);
             } else {

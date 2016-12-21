@@ -8,7 +8,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PrismarineBlock;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.GuardianEntity;
+import net.minecraft.entity.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -95,7 +95,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        protected void deserialize(NbtCompound structureNbt) {
+        protected void method_5530(NbtCompound nbtCompound, class_2763 lvt2) {
         }
 
         protected void setAirAndWater(World world, BlockBox box, int x, int y, int z, int width, int height, int depth, boolean bl) {
@@ -154,12 +154,11 @@ public class OceanMonumentPieces {
             int j = this.applyYTransform(y);
             int k = this.applyZTransform(x, z);
             if (box.contains(new BlockPos(i, j, k))) {
-                GuardianEntity guardianEntity = new GuardianEntity(world);
-                guardianEntity.setElder(true);
-                guardianEntity.heal(guardianEntity.getMaxHealth());
-                guardianEntity.refreshPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
-                guardianEntity.initialize(world.getLocalDifficulty(new BlockPos(guardianEntity)), null);
-                world.spawnEntity(guardianEntity);
+                ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(world);
+                elderGuardianEntity.heal(elderGuardianEntity.getMaxHealth());
+                elderGuardianEntity.refreshPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
+                elderGuardianEntity.initialize(world.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null);
+                world.spawnEntity(elderGuardianEntity);
                 return true;
             } else {
                 return false;
@@ -977,16 +976,16 @@ public class OceanMonumentPieces {
                         int x = getIndex(u, w, v);
                         if (pieceSettings[x] != null) {
                             for (Direction direction : Direction.values()) {
-                                int ab = u + direction.getOffsetX();
-                                int bb = w + direction.getOffsetY();
-                                int cb = v + direction.getOffsetZ();
-                                if (ab >= 0 && ab < 5 && cb >= 0 && cb < 5 && bb >= 0 && bb < 3) {
-                                    int db = getIndex(ab, bb, cb);
-                                    if (pieceSettings[db] != null) {
-                                        if (cb == v) {
-                                            pieceSettings[x].setNeighbor(direction, pieceSettings[db]);
+                                int y = u + direction.getOffsetX();
+                                int z = w + direction.getOffsetY();
+                                int ab = v + direction.getOffsetZ();
+                                if (y >= 0 && y < 5 && ab >= 0 && ab < 5 && z >= 0 && z < 3) {
+                                    int bb = getIndex(y, z, ab);
+                                    if (pieceSettings[bb] != null) {
+                                        if (ab == v) {
+                                            pieceSettings[x].setNeighbor(direction, pieceSettings[bb]);
                                         } else {
-                                            pieceSettings[x].setNeighbor(direction.getOpposite(), pieceSettings[db]);
+                                            pieceSettings[x].setNeighbor(direction.getOpposite(), pieceSettings[bb]);
                                         }
                                     }
                                 }
@@ -1026,24 +1025,24 @@ public class OceanMonumentPieces {
 
             pieceSetting.checkNeighborStates();
             Collections.shuffle(list, random);
-            int gb = 1;
+            int cb = 1;
 
             for (OceanMonumentPieces.PieceSetting pieceSetting5 : list) {
-                int hb = 0;
-                int ib = 0;
+                int db = 0;
+                int eb = 0;
 
-                while (hb < 2 && ib < 5) {
-                    ib++;
-                    int jb = random.nextInt(6);
-                    if (pieceSetting5.neighborPresences[jb]) {
-                        int kb = Direction.getById(jb).getOpposite().getId();
-                        pieceSetting5.neighborPresences[jb] = false;
-                        pieceSetting5.neighbors[jb].neighborPresences[kb] = false;
-                        if (pieceSetting5.method_9260(gb++) && pieceSetting5.neighbors[jb].method_9260(gb++)) {
-                            hb++;
+                while (db < 2 && eb < 5) {
+                    eb++;
+                    int fb = random.nextInt(6);
+                    if (pieceSetting5.neighborPresences[fb]) {
+                        int gb = Direction.getById(fb).getOpposite().getId();
+                        pieceSetting5.neighborPresences[fb] = false;
+                        pieceSetting5.neighbors[fb].neighborPresences[gb] = false;
+                        if (pieceSetting5.method_9260(cb++) && pieceSetting5.neighbors[fb].method_9260(cb++)) {
+                            db++;
                         } else {
-                            pieceSetting5.neighborPresences[jb] = true;
-                            pieceSetting5.neighbors[jb].neighborPresences[kb] = true;
+                            pieceSetting5.neighborPresences[fb] = true;
+                            pieceSetting5.neighbors[fb].neighborPresences[gb] = true;
                         }
                     }
                 }

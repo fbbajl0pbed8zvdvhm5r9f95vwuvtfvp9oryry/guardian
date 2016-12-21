@@ -3,29 +3,17 @@ package net.minecraft.potion;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.BiDefaultedRegistry;
 
 public class Potion {
-    private static final Identifier field_12335 = new Identifier("water");
+    private static final Identifier field_12335 = new Identifier("empty");
     public static final BiDefaultedRegistry<Identifier, Potion> REGISTRY = new BiDefaultedRegistry<>(field_12335);
     private static int field_12336;
     private final String id;
     private final ImmutableList<StatusEffectInstance> effects;
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static Potion byIndex(int index) {
-        return REGISTRY.getByRawId(index);
-    }
-
-    public static int getId(Potion potion) {
-        return REGISTRY.getRawId(potion);
-    }
 
     @Nullable
     public static Potion get(String id) {
@@ -94,7 +82,6 @@ public class Potion {
         REGISTRY.add(field_12336++, new Identifier(id), potion);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean method_11415() {
         if (!this.effects.isEmpty()) {
             for (StatusEffectInstance statusEffectInstance : this.effects) {

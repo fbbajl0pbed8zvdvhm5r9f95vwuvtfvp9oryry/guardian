@@ -104,7 +104,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.10.2");
+        LOGGER.info("Starting minecraft server version 1.11.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -122,6 +122,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             this.setServerIp("127.0.0.1");
         } else {
             this.setOnlineMode(this.abstractPropertiesHandler.getBooleanOrDefault("online-mode", true));
+            this.method_13913(this.abstractPropertiesHandler.getBooleanOrDefault("prevent-proxy-connections", false));
             this.setServerIp(this.abstractPropertiesHandler.getOrDefault("server-ip", ""));
         }
 
@@ -296,10 +297,6 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public boolean isHardcore() {
         return this.abstractPropertiesHandler.getBooleanOrDefault("hardcore", false);
-    }
-
-    @Override
-    protected void setCrashReport(CrashReport report) {
     }
 
     @Override

@@ -37,7 +37,7 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        if (this.mob.getStack(EquipmentSlot.HEAD) != null) {
+        if (!this.mob.getStack(EquipmentSlot.HEAD).isEmpty()) {
             return false;
         }
 

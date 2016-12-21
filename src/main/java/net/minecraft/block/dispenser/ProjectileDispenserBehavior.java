@@ -18,7 +18,7 @@ public abstract class ProjectileDispenserBehavior extends ItemDispenserBehavior 
         Projectile projectile = this.createProjectile(world, position, stack);
         projectile.setVelocity(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
         world.spawnEntity((Entity)projectile);
-        stack.split(1);
+        stack.decrement(1);
         return stack;
     }
 

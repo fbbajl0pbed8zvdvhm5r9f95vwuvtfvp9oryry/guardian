@@ -83,18 +83,22 @@ public class AreaEffectCloudEntity extends Entity {
     public void setPotion(Potion potion) {
         this.potion = potion;
         if (!this.customColor) {
-            if (potion == Potions.EMPTY && this.effects.isEmpty()) {
-                this.getDataTracker().set(COLOR, 0);
-            } else {
-                this.getDataTracker().set(COLOR, PotionUtil.getColor(PotionUtil.getPotionEffects(potion, this.effects)));
-            }
+            this.updateColor();
+        }
+    }
+
+    private void updateColor() {
+        if (this.potion == Potions.EMPTY && this.effects.isEmpty()) {
+            this.getDataTracker().set(COLOR, 0);
+        } else {
+            this.getDataTracker().set(COLOR, PotionUtil.getColor(PotionUtil.getPotionEffects(this.potion, this.effects)));
         }
     }
 
     public void addEffect(StatusEffectInstance effect) {
         this.effects.add(effect);
         if (!this.customColor) {
-            this.getDataTracker().set(COLOR, PotionUtil.getColor(PotionUtil.getPotionEffects(this.potion, this.effects)));
+            this.updateColor();
         }
     }
 
@@ -175,9 +179,9 @@ public class AreaEffectCloudEntity extends Entity {
                             int m = l >> 16 & 0xFF;
                             int n = l >> 8 & 0xFF;
                             int o = l & 0xFF;
-                            this.world.addParticle(ParticleType.MOB_SPELL, this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
+                            this.world.method_13687(ParticleType.MOB_SPELL.getId(), this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
                         } else {
-                            this.world.addParticle(particleType, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0, is);
+                            this.world.method_13687(particleType.getId(), this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0, is);
                         }
                     }
                 }
@@ -194,11 +198,11 @@ public class AreaEffectCloudEntity extends Entity {
                         int w = v >> 16 & 0xFF;
                         int x = v >> 8 & 0xFF;
                         int y = v & 0xFF;
-                        this.world.addParticle(ParticleType.MOB_SPELL, this.x + t, this.y, this.z + u, w / 255.0F, x / 255.0F, y / 255.0F);
+                        this.world.method_13687(ParticleType.MOB_SPELL.getId(), this.x + t, this.y, this.z + u, w / 255.0F, x / 255.0F, y / 255.0F);
                     } else {
                         this.world
-                            .addParticle(
-                                particleType,
+                            .method_13687(
+                                particleType.getId(),
                                 this.x + t,
                                 this.y,
                                 this.z + u,

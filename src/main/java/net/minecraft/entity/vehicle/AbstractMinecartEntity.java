@@ -14,6 +14,7 @@ import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.datafixer.DataFixerUpper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -172,8 +173,8 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         this.remove();
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = new ItemStack(Items.MINECART, 1);
-            if (this.getTranslationKey() != null) {
-                itemStack.setCustomName(this.getTranslationKey());
+            if (this.hasCustomName()) {
+                itemStack.setCustomName(this.getCustomName());
             }
 
             this.dropItem(itemStack, 0.0F);
@@ -191,11 +192,6 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
     @Override
     public boolean collides() {
         return !this.removed;
-    }
-
-    @Override
-    public void remove() {
-        super.remove();
     }
 
     @Override
@@ -359,7 +355,7 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
             this.velocityZ *= 0.5;
         }
 
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.move(MovementType.SELF, this.velocityX, this.velocityY, this.velocityZ);
         if (!this.onGround) {
             this.velocityX *= 0.95F;
             this.velocityY *= 0.95F;
@@ -476,7 +472,7 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         double z = this.getMaxOffRailSpeed();
         x = MathHelper.clamp(x, -z, z);
         y = MathHelper.clamp(y, -z, z);
-        this.move(x, 0.0, y);
+        this.move(MovementType.SELF, x, 0.0, y);
         if (is[0][1] != 0 && MathHelper.floor(this.x) - pos.getX() == is[0][0] && MathHelper.floor(this.z) - pos.getZ() == is[0][2]) {
             this.updatePosition(this.x, this.y + is[0][1], this.z);
         } else if (is[1][1] != 0 && MathHelper.floor(this.x) - pos.getX() == is[1][0] && MathHelper.floor(this.z) - pos.getZ() == is[1][2]) {
@@ -548,43 +544,7 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         this.setBoundingBox(new Box(x - f, y, z - f, x + f, y + g, z + f));
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d snapPositionToRailWithOffset(double x, double y, double z, double offset) {
-        int i = MathHelper.floor(x);
-        int j = MathHelper.floor(y);
-        int k = MathHelper.floor(z);
-        if (AbstractRailBlock.isRail(this.world, new BlockPos(i, j - 1, k))) {
-            j--;
-        }
-
-        BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-        if (AbstractRailBlock.isRail(blockState)) {
-            AbstractRailBlock.RailShapeType railShapeType = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
-            y = j;
-            if (railShapeType.isAscending()) {
-                y = j + 1;
-            }
-
-            int[][] is = ADJACENT_RAIL_POSITIONS[railShapeType.getData()];
-            double d = is[1][0] - is[0][0];
-            double e = is[1][2] - is[0][2];
-            double f = Math.sqrt(d * d + e * e);
-            d /= f;
-            e /= f;
-            x += d * offset;
-            z += e * offset;
-            if (is[0][1] != 0 && MathHelper.floor(x) - i == is[0][0] && MathHelper.floor(z) - k == is[0][2]) {
-                y += is[0][1];
-            } else if (is[1][1] != 0 && MathHelper.floor(x) - i == is[1][0] && MathHelper.floor(z) - k == is[1][2]) {
-                y += is[1][1];
-            }
-
-            return this.snapPositionToRail(x, y, z);
-        } else {
-            return null;
-        }
-    }
-
+    @Nullable
     public Vec3d snapPositionToRail(double x, double y, double z) {
         int i = MathHelper.floor(x);
         int j = MathHelper.floor(y);
@@ -634,7 +594,42 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         }
     }
 
-    public static void method_13302(DataFixerUpper dataFixerUpper, String string) {
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public Vec3d snapPositionToRailWithOffset(double x, double y, double z, double offset) {
+        int i = MathHelper.floor(x);
+        int j = MathHelper.floor(y);
+        int k = MathHelper.floor(z);
+        if (AbstractRailBlock.isRail(this.world, new BlockPos(i, j - 1, k))) {
+            j--;
+        }
+
+        BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
+        if (AbstractRailBlock.isRail(blockState)) {
+            AbstractRailBlock.RailShapeType railShapeType = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
+            y = j;
+            if (railShapeType.isAscending()) {
+                y = j + 1;
+            }
+
+            int[][] is = ADJACENT_RAIL_POSITIONS[railShapeType.getData()];
+            double d = is[1][0] - is[0][0];
+            double e = is[1][2] - is[0][2];
+            double f = Math.sqrt(d * d + e * e);
+            d /= f;
+            e /= f;
+            x += d * offset;
+            z += e * offset;
+            if (is[0][1] != 0 && MathHelper.floor(x) - i == is[0][0] && MathHelper.floor(z) - k == is[0][2]) {
+                y += is[0][1];
+            } else if (is[1][1] != 0 && MathHelper.floor(x) - i == is[1][0] && MathHelper.floor(z) - k == is[1][2]) {
+                y += is[1][1];
+            }
+
+            return this.snapPositionToRail(x, y, z);
+        } else {
+            return null;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -642,6 +637,9 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
     public Box getVisibilityBoundingBox() {
         Box box = this.getBoundingBox();
         return this.hasCustomBlock() ? box.expand(Math.abs(this.getBlockOffset()) / 16.0) : box;
+    }
+
+    public static void registerDataFixes(DataFixerUpper dataFixer, Class<?> class_) {
     }
 
     @Override
@@ -746,10 +744,6 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         }
     }
 
-    public void setDamageWobbleStrength(float damageWobbleStrength) {
-        this.dataTracker.set(DAMAGE_WOBBLE_STRENGTH, damageWobbleStrength);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
@@ -773,6 +767,10 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         this.clientXVelocity = this.velocityX;
         this.clientYVelocity = this.velocityY;
         this.clientZVelocity = this.velocityZ;
+    }
+
+    public void setDamageWobbleStrength(float damageWobbleStrength) {
+        this.dataTracker.set(DAMAGE_WOBBLE_STRENGTH, damageWobbleStrength);
     }
 
     public float getDamageWobbleStrength() {

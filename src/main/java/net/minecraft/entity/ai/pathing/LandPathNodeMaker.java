@@ -88,7 +88,7 @@ public class LandPathNodeMaker extends class_2771 {
 
     @Override
     public PathNode method_11911(double d, double e, double f) {
-        return this.method_11912(MathHelper.floor(d - this.field_13076.width / 2.0F), MathHelper.floor(e), MathHelper.floor(f - this.field_13076.width / 2.0F));
+        return this.method_11912(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
     }
 
     @Override
@@ -101,7 +101,7 @@ public class LandPathNodeMaker extends class_2771 {
         }
 
         BlockPos blockPos = new BlockPos(pathNode.posX, pathNode.posY, pathNode.posZ).down();
-        double d = pathNode.posY - (1.0 - this.field_13075.getBlockState(blockPos).getCollisionBox((BlockView)this.field_13075, blockPos).maxY);
+        double d = pathNode.posY - (1.0 - this.field_13075.getBlockState(blockPos).getCollisionBox(this.field_13075, blockPos).maxY);
         PathNode pathNode3 = this.method_11946(pathNode.posX, pathNode.posY, pathNode.posZ + 1, j, d, Direction.SOUTH);
         PathNode pathNode4 = this.method_11946(pathNode.posX - 1, pathNode.posY, pathNode.posZ, j, d, Direction.WEST);
         PathNode pathNode5 = this.method_11946(pathNode.posX + 1, pathNode.posY, pathNode.posZ, j, d, Direction.EAST);
@@ -162,7 +162,7 @@ public class LandPathNodeMaker extends class_2771 {
         PathNode pathNode = null;
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockPos blockPos2 = blockPos.down();
-        double e = j - (1.0 - this.field_13075.getBlockState(blockPos2).getCollisionBox((BlockView)this.field_13075, blockPos2).maxY);
+        double e = j - (1.0 - this.field_13075.getBlockState(blockPos2).getCollisionBox(this.field_13075, blockPos2).maxY);
         if (e - d > 1.125) {
             return null;
         }
@@ -186,7 +186,7 @@ public class LandPathNodeMaker extends class_2771 {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;
                 Box box = new Box(h - g, j + 0.001, m - g, h + g, j + this.field_13076.height, m + g);
-                Box box2 = this.field_13075.getBlockState(blockPos).getCollisionBox((BlockView)this.field_13075, blockPos);
+                Box box2 = this.field_13075.getBlockState(blockPos).getCollisionBox(this.field_13075, blockPos);
                 Box box3 = box.stretch(0.0, box2.maxY - 0.002, 0.0);
                 if (this.field_13076.world.method_11488(box3)) {
                     pathNode = null;

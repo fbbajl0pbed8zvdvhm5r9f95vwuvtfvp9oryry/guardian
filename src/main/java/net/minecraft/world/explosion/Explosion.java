@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -136,7 +137,7 @@ public class Explosion {
                         double eb = this.world.method_3612(vec3d, entity.getBoundingBox());
                         double fb = (1.0 - z) * eb;
                         entity.damage(DamageSource.explosion(this), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
-                        double gb = 1.0;
+                        double gb = fb;
                         if (entity instanceof LivingEntity) {
                             gb = ProtectionEnchantment.method_11465((LivingEntity)entity, fb);
                         }
@@ -224,6 +225,7 @@ public class Explosion {
         return this.affectedPlayers;
     }
 
+    @Nullable
     public LivingEntity getCausingEntity() {
         if (this.causingEntity == null) {
             return null;

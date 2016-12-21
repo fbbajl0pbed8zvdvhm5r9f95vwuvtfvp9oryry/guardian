@@ -76,5 +76,10 @@ public class ClientChunkProvider implements ChunkProvider {
     public String getChunkProviderName() {
         return "MultiplayerChunkCache: " + this.chunkMap.size() + ", " + this.chunkMap.size();
     }
+
+    @Override
+    public boolean isChunkGenerated(int x, int z) {
+        return this.chunkMap.containsKey(ChunkPos.getIdFromCoords(x, z));
+    }
 }
 

@@ -46,6 +46,9 @@ public interface BaseBlockState {
     BlockRenderType getRenderType();
 
     @Environment(EnvType.CLIENT)
+    boolean method_13762();
+
+    @Environment(EnvType.CLIENT)
     int method_11712(BlockView view, BlockPos pos);
 
     @Environment(EnvType.CLIENT)
@@ -82,14 +85,18 @@ public interface BaseBlockState {
     boolean method_11724(BlockView view, BlockPos pos, Direction direction);
 
     @Nullable
-    Box getCollisionBox(World world, BlockPos pos);
+    Box method_11726(BlockView view, BlockPos pos);
 
-    void addCollisionBoxesToList(World world, BlockPos pos, Box entityBox, List<Box> boxes, @Nullable Entity entity);
+    void appendCollisionBoxes(World world, BlockPos pos, Box box, List<Box> boxes, @Nullable Entity entity, boolean isActualState);
 
     Box getCollisionBox(BlockView view, BlockPos pos);
 
     BlockHitResult method_11711(World world, BlockPos pos, Vec3d vec3d, Vec3d vec3d2);
 
     boolean method_11739();
+
+    Vec3d method_13761(BlockView view, BlockPos pos);
+
+    boolean method_13763();
 }
 

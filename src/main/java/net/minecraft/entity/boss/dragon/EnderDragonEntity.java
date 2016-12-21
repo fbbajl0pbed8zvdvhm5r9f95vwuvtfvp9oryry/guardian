@@ -18,6 +18,7 @@ import net.minecraft.entity.EndCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.MultipartEntityProvider;
 import net.minecraft.entity.ai.class_2769;
 import net.minecraft.entity.ai.pathing.PathMinHeap;
@@ -32,10 +33,12 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.DragonRespawnAnimation;
 import net.minecraft.sound.Sound;
 import net.minecraft.sound.Sounds;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -244,9 +247,9 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
                         float w = 0.06F;
                         this.updateVelocity(0.0F, -1.0F, 0.06F * (u * v + (1.0F - v)));
                         if (this.field_3745) {
-                            this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
+                            this.move(MovementType.SELF, this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
                         } else {
-                            this.move(this.velocityX, this.velocityY, this.velocityZ);
+                            this.move(MovementType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                         }
 
                         Vec3d vec3d4 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
@@ -275,18 +278,24 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
                 this.partWingRight.width = 4.0F;
                 this.partWingLeft.height = 3.0F;
                 this.partWingLeft.width = 4.0F;
-                float y = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
-                float z = MathHelper.cos(y);
-                float ab = MathHelper.sin(y);
-                float bb = this.yaw * (float) (Math.PI / 180.0);
-                float cb = MathHelper.sin(bb);
-                float db = MathHelper.cos(bb);
+                Vec3d[] vec3ds = new Vec3d[this.parts.length];
+
+                for (int y = 0; y < this.parts.length; y++) {
+                    vec3ds[y] = new Vec3d(this.parts[y].x, this.parts[y].y, this.parts[y].z);
+                }
+
+                float z = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
+                float ab = MathHelper.cos(z);
+                float bb = MathHelper.sin(z);
+                float cb = this.yaw * (float) (Math.PI / 180.0);
+                float db = MathHelper.sin(cb);
+                float eb = MathHelper.cos(cb);
                 this.partBody.tick();
-                this.partBody.refreshPositionAndAngles(this.x + cb * 0.5F, this.y, this.z - db * 0.5F, 0.0F, 0.0F);
+                this.partBody.refreshPositionAndAngles(this.x + db * 0.5F, this.y, this.z - eb * 0.5F, 0.0F, 0.0F);
                 this.partWingRight.tick();
-                this.partWingRight.refreshPositionAndAngles(this.x + db * 4.5F, this.y + 2.0, this.z + cb * 4.5F, 0.0F, 0.0F);
+                this.partWingRight.refreshPositionAndAngles(this.x + eb * 4.5F, this.y + 2.0, this.z + db * 4.5F, 0.0F, 0.0F);
                 this.partWingLeft.tick();
-                this.partWingLeft.refreshPositionAndAngles(this.x - db * 4.5F, this.y + 2.0, this.z - cb * 4.5F, 0.0F, 0.0F);
+                this.partWingLeft.refreshPositionAndAngles(this.x - eb * 4.5F, this.y + 2.0, this.z - db * 4.5F, 0.0F, 0.0F);
                 if (!this.world.isClient && this.hurtTime == 0) {
                     this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingRight.getBoundingBox().expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
                     this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingLeft.getBoundingBox().expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
@@ -295,37 +304,37 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
                 }
 
                 double[] ds = this.getSegmentProperties(5, 1.0F);
-                float eb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.field_6782 * 0.01F);
-                float fb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.field_6782 * 0.01F);
+                float fb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.field_6782 * 0.01F);
+                float gb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.field_6782 * 0.01F);
                 this.partHead.tick();
                 this.field_14670.tick();
-                float gb = this.method_13172(1.0F);
-                this.partHead.refreshPositionAndAngles(this.x + eb * 6.5F * z, this.y + gb + ab * 6.5F, this.z - fb * 6.5F * z, 0.0F, 0.0F);
-                this.field_14670.refreshPositionAndAngles(this.x + eb * 5.5F * z, this.y + gb + ab * 5.5F, this.z - fb * 5.5F * z, 0.0F, 0.0F);
+                float hb = this.method_13172(1.0F);
+                this.partHead.refreshPositionAndAngles(this.x + fb * 6.5F * ab, this.y + hb + bb * 6.5F, this.z - gb * 6.5F * ab, 0.0F, 0.0F);
+                this.field_14670.refreshPositionAndAngles(this.x + fb * 5.5F * ab, this.y + hb + bb * 5.5F, this.z - gb * 5.5F * ab, 0.0F, 0.0F);
 
-                for (int hb = 0; hb < 3; hb++) {
+                for (int ib = 0; ib < 3; ib++) {
                     EnderDragonPart enderDragonPart = null;
-                    if (hb == 0) {
+                    if (ib == 0) {
                         enderDragonPart = this.partTail1;
                     }
 
-                    if (hb == 1) {
+                    if (ib == 1) {
                         enderDragonPart = this.partTail2;
                     }
 
-                    if (hb == 2) {
+                    if (ib == 2) {
                         enderDragonPart = this.partTail3;
                     }
 
-                    double[] es = this.getSegmentProperties(12 + hb * 2, 1.0F);
-                    float ib = this.yaw * (float) (Math.PI / 180.0) + this.wrapYawChange(es[0] - ds[0]) * (float) (Math.PI / 180.0);
-                    float jb = MathHelper.sin(ib);
-                    float kb = MathHelper.cos(ib);
-                    float lb = 1.5F;
-                    float mb = (hb + 1) * 2.0F;
+                    double[] es = this.getSegmentProperties(12 + ib * 2, 1.0F);
+                    float jb = this.yaw * (float) (Math.PI / 180.0) + this.wrapYawChange(es[0] - ds[0]) * (float) (Math.PI / 180.0);
+                    float kb = MathHelper.sin(jb);
+                    float lb = MathHelper.cos(jb);
+                    float mb = 1.5F;
+                    float nb = (ib + 1) * 2.0F;
                     enderDragonPart.tick();
                     enderDragonPart.refreshPositionAndAngles(
-                        this.x - (cb * 1.5F + jb * mb) * z, this.y + (es[1] - ds[1]) - (mb + 1.5F) * ab + 1.5, this.z + (db * 1.5F + kb * mb) * z, 0.0F, 0.0F
+                        this.x - (db * 1.5F + kb * nb) * ab, this.y + (es[1] - ds[1]) - (nb + 1.5F) * bb + 1.5, this.z + (eb * 1.5F + lb * nb) * ab, 0.0F, 0.0F
                     );
                 }
 
@@ -336,6 +345,12 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
                     if (this.field_14663 != null) {
                         this.field_14663.method_11806(this);
                     }
+                }
+
+                for (int ob = 0; ob < this.parts.length; ob++) {
+                    this.parts[ob].prevX = vec3ds[ob].x;
+                    this.parts[ob].prevY = vec3ds[ob].y;
+                    this.parts[ob].prevZ = vec3ds[ob].z;
                 }
             }
         }
@@ -348,7 +363,7 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
         } else {
             double[] ds = this.getSegmentProperties(5, 1.0F);
             double[] es = this.getSegmentProperties(0, 1.0F);
-            d = ds[1] - es[0];
+            d = ds[1] - es[1];
         }
 
         return (float)d;
@@ -552,7 +567,7 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
             }
         }
 
-        this.move(0.0, 0.1F, 0.0);
+        this.move(MovementType.SELF, 0.0, 0.1F, 0.0);
         this.yaw += 20.0F;
         this.bodyYaw = this.yaw;
         if (this.field_3746 == 200 && !this.world.isClient) {
@@ -754,7 +769,7 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
     }
 
     public static void registerDataFixes(DataFixerUpper dataFixer) {
-        MobEntity.method_13496(dataFixer, "EnderDragon");
+        MobEntity.registerDataFixes(dataFixer, EnderDragonEntity.class);
     }
 
     @Override
@@ -808,6 +823,12 @@ public class EnderDragonEntity extends MobEntity implements MultipartEntityProvi
     @Override
     protected float getSoundVolume() {
         return 5.0F;
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getLootTableId() {
+        return LootTables.ENDER_DRAGON_ENTITIE;
     }
 
     @Environment(EnvType.CLIENT)

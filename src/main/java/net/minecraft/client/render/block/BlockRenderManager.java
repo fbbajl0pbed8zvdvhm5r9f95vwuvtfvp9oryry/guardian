@@ -2,7 +2,6 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.BlockColors;
@@ -100,15 +99,6 @@ public class BlockRenderManager implements ResourceReloadListener {
                 case LIQUID:
             }
         }
-    }
-
-    public boolean method_12345(Block block) {
-        if (block == null) {
-            return false;
-        }
-
-        BlockRenderType blockRenderType = block.getDefaultState().getRenderType();
-        return blockRenderType == BlockRenderType.MODEL ? false : blockRenderType == BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override

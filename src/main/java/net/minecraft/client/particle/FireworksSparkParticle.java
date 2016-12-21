@@ -1,5 +1,6 @@
 package net.minecraft.client.particle;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -99,7 +100,7 @@ public class FireworksSparkParticle {
         boolean flicker;
 
         public FireworkParticle(
-            World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, NbtCompound nbtCompound
+            World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, @Nullable NbtCompound nbtCompound
         ) {
             super(world, d, e, f, 0.0, 0.0, 0.0);
             this.velocityX = g;

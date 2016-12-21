@@ -319,7 +319,7 @@ public class PortalTeleporter {
                     int nc = ub + lc;
                     int oc = vb + (kc - 1) * xb;
                     BlockPos blockPos = new BlockPos(mc, nc, oc);
-                    this.world.updateNeighborsAlways(blockPos, this.world.getBlockState(blockPos).getBlock());
+                    this.world.method_13692(blockPos, this.world.getBlockState(blockPos).getBlock(), false);
                 }
             }
         }

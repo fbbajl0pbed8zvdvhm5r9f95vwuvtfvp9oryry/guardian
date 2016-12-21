@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -11,10 +12,7 @@ public class EntityEntityRenderer extends EntityRenderer<AreaEffectCloudEntity> 
         super(entityRenderDispatcher);
     }
 
-    public void render(AreaEffectCloudEntity areaEffectCloudEntity, double d, double e, double f, float g, float h) {
-        super.render(areaEffectCloudEntity, d, e, f, g, h);
-    }
-
+    @Nullable
     protected Identifier getTexture(AreaEffectCloudEntity areaEffectCloudEntity) {
         return null;
     }

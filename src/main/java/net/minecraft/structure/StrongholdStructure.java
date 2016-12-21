@@ -49,29 +49,29 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
-    public BlockPos method_9269(World world, BlockPos pos) {
+    public BlockPos method_9269(World world, BlockPos blockPos, boolean bl) {
         if (!this.initialized) {
             this.method_11850();
             this.initialized = true;
         }
 
-        BlockPos blockPos = null;
+        BlockPos blockPos2 = null;
         BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
         double d = Double.MAX_VALUE;
 
         for (ChunkPos chunkPos : this.count) {
             mutable.setPosition((chunkPos.x << 4) + 8, 32, (chunkPos.z << 4) + 8);
-            double e = mutable.getSquaredDistance(pos);
-            if (blockPos == null) {
-                blockPos = new BlockPos(mutable);
+            double e = mutable.getSquaredDistance(blockPos);
+            if (blockPos2 == null) {
+                blockPos2 = new BlockPos(mutable);
                 d = e;
             } else if (e < d) {
-                blockPos = new BlockPos(mutable);
+                blockPos2 = new BlockPos(mutable);
                 d = e;
             }
         }
 
-        return blockPos;
+        return blockPos2;
     }
 
     @Override
@@ -131,19 +131,6 @@ public class StrongholdStructure extends StructureFeature {
                 }
             }
         }
-    }
-
-    @Override
-    protected List<BlockPos> method_50() {
-        List<BlockPos> list = Lists.newArrayList();
-
-        for (ChunkPos chunkPos : this.count) {
-            if (chunkPos != null) {
-                list.add(chunkPos.toBlockPos(64));
-            }
-        }
-
-        return list;
     }
 
     @Override

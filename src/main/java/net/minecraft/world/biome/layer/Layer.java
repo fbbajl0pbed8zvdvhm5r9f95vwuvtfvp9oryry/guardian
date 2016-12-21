@@ -11,7 +11,7 @@ public abstract class Layer {
     private long field_174;
     protected long field_175;
 
-    public static Layer[] init(long seed, LevelGeneratorType type, String string) {
+    public static Layer[] method_146(long l, LevelGeneratorType levelGeneratorType, CustomizedWorldProperties customizedWorldProperties) {
         Layer layer = new class_74(1L);
         layer = new class_71(2000L, layer);
         layer = new class_67(1L, layer);
@@ -33,13 +33,12 @@ public abstract class Layer {
         layer = class_84.method_148(1000L, layer, 0);
         int i = 4;
         int j = i;
-        if (type == LevelGeneratorType.CUSTOMIZED && !string.isEmpty()) {
-            CustomizedWorldProperties customizedWorldProperties = CustomizedWorldProperties.Builder.fromJson(string).build();
+        if (customizedWorldProperties != null) {
             i = customizedWorldProperties.biomeSize;
             j = customizedWorldProperties.riverSize;
         }
 
-        if (type == LevelGeneratorType.LARGE_BIOMES) {
+        if (levelGeneratorType == LevelGeneratorType.LARGE_BIOMES) {
             i = 6;
         }
 
@@ -47,7 +46,7 @@ public abstract class Layer {
         layer2 = class_84.method_148(1000L, layer2, 0);
         layer2 = new class_77(100L, layer2);
         Layer layer3 = layer;
-        layer3 = new SetBaseBiomesLayer(200L, layer3, type, string);
+        layer3 = new SetBaseBiomesLayer(200L, layer3, levelGeneratorType, customizedWorldProperties);
         layer3 = class_84.method_148(1000L, layer3, 2);
         layer3 = new XBiomeLayer(1000L, layer3);
         Layer layer4 = layer2;
@@ -74,8 +73,8 @@ public abstract class Layer {
         layer3 = new class_79(100L, layer3, layer2);
         Layer layer5 = layer3;
         Layer layer6 = new class_83(10L, layer3);
-        layer3.method_144(seed);
-        layer6.method_144(seed);
+        layer3.method_144(l);
+        layer6.method_144(l);
         return new Layer[]{layer3, layer6, layer5};
     }
 

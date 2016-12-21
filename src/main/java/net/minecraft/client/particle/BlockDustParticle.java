@@ -45,7 +45,7 @@ public class BlockDustParticle extends Particle {
             return this;
         }
 
-        this.method_12261(null);
+        this.method_12261(this.pos);
         return this;
     }
 

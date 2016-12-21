@@ -45,39 +45,39 @@ public class StructureBlockEntityRenderer extends BlockEntityRenderer<StructureB
                             o = blockPos2.getZ() + 0.02;
                     }
 
-                    double p;
-                    double q;
-                    double r;
-                    double s;
+                    double fb;
+                    double gb;
+                    double hb;
+                    double ib;
                     switch (structureBlockEntity.method_13352()) {
                         case CLOCKWISE_90:
-                            p = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
-                            q = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            r = p - o;
-                            s = q + n;
+                            fb = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            gb = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = fb - o;
+                            ib = gb + n;
                             break;
                         case CLOCKWISE_180:
-                            p = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
-                            q = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            r = p - n;
-                            s = q - o;
+                            fb = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            gb = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = fb - n;
+                            ib = gb - o;
                             break;
                         case COUNTERCLOCKWISE_90:
-                            p = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
-                            q = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            r = p + o;
-                            s = q - n;
+                            fb = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            gb = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = fb + o;
+                            ib = gb - n;
                             break;
                         default:
-                            p = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
-                            q = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            r = p + n;
-                            s = q + o;
+                            fb = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            gb = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = fb + n;
+                            ib = gb + o;
                     }
 
-                    int t = 255;
-                    int u = 223;
-                    int v = 127;
+                    int jb = 255;
+                    int kb = 223;
+                    int lb = 127;
                     Tessellator tessellator = Tessellator.getInstance();
                     BufferBuilder bufferBuilder = tessellator.getBuffer();
                     GlStateManager.disableFog();
@@ -92,7 +92,7 @@ public class StructureBlockEntityRenderer extends BlockEntityRenderer<StructureB
                     );
                     this.method_13445(true);
                     if (structureBlockEntity.method_13354() == StructureBlockEntity.class_2739.SAVE || structureBlockEntity.method_13336()) {
-                        this.method_13447(tessellator, bufferBuilder, p, l, q, r, m, s, 255, 223, 127);
+                        this.method_13447(tessellator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
                     }
 
                     if (structureBlockEntity.method_13354() == StructureBlockEntity.class_2739.SAVE && structureBlockEntity.method_13335()) {
@@ -128,7 +128,7 @@ public class StructureBlockEntityRenderer extends BlockEntityRenderer<StructureB
         BlockPos blockPos2 = structureBlockEntity.getPos();
         BlockPos blockPos3 = blockPos2.add(blockPos);
 
-        for (BlockPos blockPos4 : BlockPos.Mutable.iterate(blockPos3, blockPos3.add(structureBlockEntity.method_13350()).add(-1, -1, -1))) {
+        for (BlockPos blockPos4 : BlockPos.iterate(blockPos3, blockPos3.add(structureBlockEntity.method_13350()).add(-1, -1, -1))) {
             BlockState blockState = world.getBlockState(blockPos4);
             boolean bl2 = blockState == Blocks.AIR.getDefaultState();
             boolean bl3 = blockState == Blocks.STRUCTURE_VOID.getDefaultState();

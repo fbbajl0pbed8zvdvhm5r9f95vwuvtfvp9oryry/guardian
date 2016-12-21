@@ -21,7 +21,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class class_2759 {
-    public static final class_2763 field_12995 = new class_2763("structures");
     private static final StructurePlacementData field_12996 = new StructurePlacementData().method_11870(true);
     private static final StructurePlacementData field_12997 = new StructurePlacementData().method_11870(true).method_11866(Blocks.AIR);
     private static final class_2759.class_1926 field_12998 = new class_2759.class_1926() {
@@ -30,39 +29,39 @@ public class class_2759 {
         }
 
         @Override
-        public boolean method_11849(int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
+        public boolean method_11849(class_2763 lvt1, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             if (i > 8) {
                 return false;
             }
 
             BlockRotation blockRotation = structurePiece.field_13017.method_11874();
             class_2759.class_2760 structurePiece2 = class_2759.method_13366(
-                list, class_2759.method_11839(structurePiece, blockPos, "base_floor", blockRotation, true)
+                list, class_2759.method_11839(lvt1, structurePiece, blockPos, "base_floor", blockRotation, true)
             );
             int j = random.nextInt(3);
             if (j == 0) {
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 4, -1), "base_roof", blockRotation, true)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 4, -1), "base_roof", blockRotation, true)
                 );
             } else if (j == 1) {
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
                 );
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 8, -1), "second_roof", blockRotation, false)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 8, -1), "second_roof", blockRotation, false)
                 );
-                class_2759.method_11840(class_2759.field_13000, i + 1, structurePiece2, null, list, random);
+                class_2759.method_11840(lvt1, class_2759.field_13000, i + 1, structurePiece2, null, list, random);
             } else if (j == 2) {
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
                 );
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 4, -1), "third_floor_c", blockRotation, false)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 4, -1), "third_floor_c", blockRotation, false)
                 );
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true)
                 );
-                class_2759.method_11840(class_2759.field_13000, i + 1, structurePiece2, null, list, random);
+                class_2759.method_11840(lvt1, class_2759.field_13000, i + 1, structurePiece2, null, list, random);
             }
 
             return true;
@@ -80,20 +79,24 @@ public class class_2759 {
         }
 
         @Override
-        public boolean method_11849(int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
+        public boolean method_11849(class_2763 lvt1, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             BlockRotation blockRotation = structurePiece.field_13017.method_11874();
             class_2759.class_2760 structurePiece2 = structurePiece;
             structurePiece2 = class_2759.method_13366(
                 list,
-                class_2759.method_11839(structurePiece2, new BlockPos(3 + random.nextInt(2), -3, 3 + random.nextInt(2)), "tower_base", blockRotation, true)
+                class_2759.method_11839(
+                    lvt1, structurePiece2, new BlockPos(3 + random.nextInt(2), -3, 3 + random.nextInt(2)), "tower_base", blockRotation, true
+                )
             );
-            structurePiece2 = class_2759.method_13366(list, class_2759.method_11839(structurePiece2, new BlockPos(0, 7, 0), "tower_piece", blockRotation, true));
+            structurePiece2 = class_2759.method_13366(
+                list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, 7, 0), "tower_piece", blockRotation, true)
+            );
             class_2759.class_2760 structurePiece3 = random.nextInt(3) == 0 ? structurePiece2 : null;
             int j = 1 + random.nextInt(3);
 
             for (int k = 0; k < j; k++) {
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(0, 4, 0), "tower_piece", blockRotation, true)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, 4, 0), "tower_piece", blockRotation, true)
                 );
                 if (k < j - 1 && random.nextBoolean()) {
                     structurePiece3 = structurePiece2;
@@ -104,22 +107,22 @@ public class class_2759 {
                 for (Pair<BlockRotation, BlockPos> pair : class_2759.field_12999) {
                     if (random.nextBoolean()) {
                         class_2759.class_2760 structurePiece4 = class_2759.method_13366(
-                            list, class_2759.method_11839(structurePiece3, pair.getRight(), "bridge_end", blockRotation.rotate(pair.getLeft()), true)
+                            list, class_2759.method_11839(lvt1, structurePiece3, pair.getRight(), "bridge_end", blockRotation.rotate(pair.getLeft()), true)
                         );
-                        class_2759.method_11840(class_2759.field_13001, i + 1, structurePiece4, null, list, random);
+                        class_2759.method_11840(lvt1, class_2759.field_13001, i + 1, structurePiece4, null, list, random);
                     }
                 }
 
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true)
                 );
             } else {
                 if (i != 7) {
-                    return class_2759.method_11840(class_2759.field_13003, i + 1, structurePiece2, null, list, random);
+                    return class_2759.method_11840(lvt1, class_2759.field_13003, i + 1, structurePiece2, null, list, random);
                 }
 
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-1, 4, -1), "tower_top", blockRotation, true)
                 );
             }
 
@@ -135,11 +138,11 @@ public class class_2759 {
         }
 
         @Override
-        public boolean method_11849(int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
+        public boolean method_11849(class_2763 lvt1, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             BlockRotation blockRotation = structurePiece.field_13017.method_11874();
             int j = random.nextInt(4) + 1;
             class_2759.class_2760 structurePiece2 = class_2759.method_13366(
-                list, class_2759.method_11839(structurePiece, new BlockPos(0, 0, -4), "bridge_piece", blockRotation, true)
+                list, class_2759.method_11839(lvt1, structurePiece, new BlockPos(0, 0, -4), "bridge_piece", blockRotation, true)
             );
             structurePiece2.chainLength = -1;
             int k = 0;
@@ -147,17 +150,17 @@ public class class_2759 {
             for (int l = 0; l < j; l++) {
                 if (random.nextBoolean()) {
                     structurePiece2 = class_2759.method_13366(
-                        list, class_2759.method_11839(structurePiece2, new BlockPos(0, k, -4), "bridge_piece", blockRotation, true)
+                        list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, k, -4), "bridge_piece", blockRotation, true)
                     );
                     k = 0;
                 } else {
                     if (random.nextBoolean()) {
                         structurePiece2 = class_2759.method_13366(
-                            list, class_2759.method_11839(structurePiece2, new BlockPos(0, k, -4), "bridge_steep_stairs", blockRotation, true)
+                            list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, k, -4), "bridge_steep_stairs", blockRotation, true)
                         );
                     } else {
                         structurePiece2 = class_2759.method_13366(
-                            list, class_2759.method_11839(structurePiece2, new BlockPos(0, k, -8), "bridge_gentle_stairs", blockRotation, true)
+                            list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, k, -8), "bridge_gentle_stairs", blockRotation, true)
                         );
                     }
 
@@ -168,15 +171,18 @@ public class class_2759 {
             if (!this.field_13004 && random.nextInt(10 - i) == 0) {
                 class_2759.method_13366(
                     list,
-                    class_2759.method_11839(structurePiece2, new BlockPos(-8 + random.nextInt(8), k, -70 + random.nextInt(10)), "ship", blockRotation, true)
+                    class_2759.method_11839(
+                        lvt1, structurePiece2, new BlockPos(-8 + random.nextInt(8), k, -70 + random.nextInt(10)), "ship", blockRotation, true
+                    )
                 );
                 this.field_13004 = true;
-            } else if (!class_2759.method_11840(class_2759.field_12998, i + 1, structurePiece2, new BlockPos(-3, k + 1, -11), list, random)) {
+            } else if (!class_2759.method_11840(lvt1, class_2759.field_12998, i + 1, structurePiece2, new BlockPos(-3, k + 1, -11), list, random)) {
                 return false;
             }
 
             structurePiece2 = class_2759.method_13366(
-                list, class_2759.method_11839(structurePiece2, new BlockPos(4, k, 0), "bridge_end", blockRotation.rotate(BlockRotation.CLOCKWISE_180), true)
+                list,
+                class_2759.method_11839(lvt1, structurePiece2, new BlockPos(4, k, 0), "bridge_end", blockRotation.rotate(BlockRotation.CLOCKWISE_180), true)
             );
             structurePiece2.chainLength = -1;
             return true;
@@ -194,32 +200,32 @@ public class class_2759 {
         }
 
         @Override
-        public boolean method_11849(int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
+        public boolean method_11849(class_2763 lvt1, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             BlockRotation blockRotation = structurePiece.field_13017.method_11874();
             class_2759.class_2760 structurePiece2 = class_2759.method_13366(
-                list, class_2759.method_11839(structurePiece, new BlockPos(-3, 4, -3), "fat_tower_base", blockRotation, true)
+                list, class_2759.method_11839(lvt1, structurePiece, new BlockPos(-3, 4, -3), "fat_tower_base", blockRotation, true)
             );
             structurePiece2 = class_2759.method_13366(
-                list, class_2759.method_11839(structurePiece2, new BlockPos(0, 4, 0), "fat_tower_middle", blockRotation, true)
+                list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, 4, 0), "fat_tower_middle", blockRotation, true)
             );
 
             for (int j = 0; j < 2 && random.nextInt(3) != 0; j++) {
                 structurePiece2 = class_2759.method_13366(
-                    list, class_2759.method_11839(structurePiece2, new BlockPos(0, 8, 0), "fat_tower_middle", blockRotation, true)
+                    list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(0, 8, 0), "fat_tower_middle", blockRotation, true)
                 );
 
                 for (Pair<BlockRotation, BlockPos> pair : class_2759.field_13002) {
                     if (random.nextBoolean()) {
                         class_2759.class_2760 structurePiece3 = class_2759.method_13366(
-                            list, class_2759.method_11839(structurePiece2, pair.getRight(), "bridge_end", blockRotation.rotate(pair.getLeft()), true)
+                            list, class_2759.method_11839(lvt1, structurePiece2, pair.getRight(), "bridge_end", blockRotation.rotate(pair.getLeft()), true)
                         );
-                        class_2759.method_11840(class_2759.field_13001, i + 1, structurePiece3, null, list, random);
+                        class_2759.method_11840(lvt1, class_2759.field_13001, i + 1, structurePiece3, null, list, random);
                     }
                 }
             }
 
             structurePiece2 = class_2759.method_13366(
-                list, class_2759.method_11839(structurePiece2, new BlockPos(-2, 8, -2), "fat_tower_top", blockRotation, true)
+                list, class_2759.method_11839(lvt1, structurePiece2, new BlockPos(-2, 8, -2), "fat_tower_top", blockRotation, true)
             );
             return true;
         }
@@ -230,24 +236,24 @@ public class class_2759 {
     }
 
     private static class_2759.class_2760 method_11839(
-        class_2759.class_2760 structurePiece, BlockPos blockPos, String string, BlockRotation blockRotation, boolean bl
+        class_2763 lvt0, class_2759.class_2760 structurePiece, BlockPos blockPos, String string, BlockRotation blockRotation, boolean bl
     ) {
-        class_2759.class_2760 structurePiece2 = new class_2759.class_2760(string, structurePiece.field_13018, blockRotation, bl);
+        class_2759.class_2760 structurePiece2 = new class_2759.class_2760(lvt0, string, structurePiece.field_13018, blockRotation, bl);
         BlockPos blockPos2 = structurePiece.field_13016.method_11887(structurePiece.field_13017, blockPos, structurePiece2.field_13017, BlockPos.ORIGIN);
         structurePiece2.translate(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
         return structurePiece2;
     }
 
-    public static void method_11837(BlockPos blockPos, BlockRotation blockRotation, List<StructurePiece> list, Random random) {
+    public static void method_11837(class_2763 lvt0, BlockPos blockPos, BlockRotation blockRotation, List<StructurePiece> list, Random random) {
         field_13003.method_10465();
         field_12998.method_10465();
         field_13001.method_10465();
         field_13000.method_10465();
-        class_2759.class_2760 structurePiece = method_13366(list, new class_2759.class_2760("base_floor", blockPos, blockRotation, true));
-        structurePiece = method_13366(list, method_11839(structurePiece, new BlockPos(-1, 0, -1), "second_floor", blockRotation, false));
-        structurePiece = method_13366(list, method_11839(structurePiece, new BlockPos(-1, 4, -1), "third_floor", blockRotation, false));
-        structurePiece = method_13366(list, method_11839(structurePiece, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
-        method_11840(field_13000, 1, structurePiece, null, list, random);
+        class_2759.class_2760 structurePiece = method_13366(list, new class_2759.class_2760(lvt0, "base_floor", blockPos, blockRotation, true));
+        structurePiece = method_13366(list, method_11839(lvt0, structurePiece, new BlockPos(-1, 0, -1), "second_floor", blockRotation, false));
+        structurePiece = method_13366(list, method_11839(lvt0, structurePiece, new BlockPos(-1, 4, -1), "third_floor", blockRotation, false));
+        structurePiece = method_13366(list, method_11839(lvt0, structurePiece, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
+        method_11840(lvt0, field_13000, 1, structurePiece, null, list, random);
     }
 
     private static class_2759.class_2760 method_13366(List<StructurePiece> list, class_2759.class_2760 structurePiece) {
@@ -256,14 +262,14 @@ public class class_2759 {
     }
 
     private static boolean method_11840(
-        class_2759.class_1926 lvt0, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random
+        class_2763 lvt0, class_2759.class_1926 lvt1, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random
     ) {
         if (i > 8) {
             return false;
         }
 
         List<StructurePiece> list2 = Lists.newArrayList();
-        if (lvt0.method_11849(i, structurePiece, blockPos, list2, random)) {
+        if (lvt1.method_11849(lvt0, i, structurePiece, blockPos, list2, random)) {
             boolean bl = false;
             int j = random.nextInt();
 
@@ -288,7 +294,7 @@ public class class_2759 {
     interface class_1926 {
         void method_10465();
 
-        boolean method_11849(int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random);
+        boolean method_11849(class_2763 var1, int i, class_2759.class_2760 structurePiece, BlockPos blockPos, List<StructurePiece> list, Random random);
     }
 
     public static class class_2760 extends class_2762 {
@@ -299,24 +305,21 @@ public class class_2759 {
         public class_2760() {
         }
 
-        public class_2760(String string, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
+        public class_2760(class_2763 lvt1, String string, BlockPos blockPos, BlockRotation blockRotation, boolean bl) {
             super(0);
             this.field_13005 = string;
+            this.field_13018 = blockPos;
             this.field_13006 = blockRotation;
             this.field_13007 = bl;
-            this.method_11848(blockPos);
+            this.method_13773(lvt1);
         }
 
-        private void method_11848(BlockPos blockPos) {
-            Structure structure = class_2759.field_12995.method_11861(null, new Identifier("endcity/" + this.field_13005));
-            StructurePlacementData structurePlacementData;
-            if (this.field_13007) {
-                structurePlacementData = class_2759.field_12996.method_11864().method_11868(this.field_13006);
-            } else {
-                structurePlacementData = class_2759.field_12997.method_11864().method_11868(this.field_13006);
-            }
-
-            this.method_11856(structure, blockPos, structurePlacementData);
+        private void method_13773(class_2763 lvt1) {
+            Structure structure = lvt1.method_11861(null, new Identifier("endcity/" + this.field_13005));
+            StructurePlacementData structurePlacementData = (this.field_13007 ? class_2759.field_12996 : class_2759.field_12997)
+                .method_11864()
+                .method_11868(this.field_13006);
+            this.method_11856(structure, this.field_13018, structurePlacementData);
         }
 
         @Override
@@ -328,12 +331,12 @@ public class class_2759 {
         }
 
         @Override
-        protected void deserialize(NbtCompound structureNbt) {
-            super.deserialize(structureNbt);
-            this.field_13005 = structureNbt.getString("Template");
-            this.field_13006 = BlockRotation.valueOf(structureNbt.getString("Rot"));
-            this.field_13007 = structureNbt.getBoolean("OW");
-            this.method_11848(this.field_13018);
+        protected void method_5530(NbtCompound nbtCompound, class_2763 lvt2) {
+            super.method_5530(nbtCompound, lvt2);
+            this.field_13005 = nbtCompound.getString("Template");
+            this.field_13006 = BlockRotation.valueOf(nbtCompound.getString("Rot"));
+            this.field_13007 = nbtCompound.getBoolean("OW");
+            this.method_13773(lvt2);
         }
 
         @Override

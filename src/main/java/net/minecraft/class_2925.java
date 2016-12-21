@@ -77,6 +77,14 @@ public class class_2925 extends class_2957 {
         return this;
     }
 
+    @Override
+    public void setTitle(Text title) {
+        if (!Objects.equal(title, this.title)) {
+            super.setTitle(title);
+            this.updateClients(BossBarS2CPacket.Action.UPDATE_NAME);
+        }
+    }
+
     private void updateClients(BossBarS2CPacket.Action action) {
         if (this.field_13849) {
             BossBarS2CPacket bossBarS2CPacket = new BossBarS2CPacket(action, this);
@@ -84,15 +92,6 @@ public class class_2925 extends class_2957 {
             for (ServerPlayerEntity serverPlayerEntity : this.field_13847) {
                 serverPlayerEntity.networkHandler.sendPacket(bossBarS2CPacket);
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setTitle(Text title) {
-        if (!Objects.equal(title, this.title)) {
-            super.setTitle(title);
-            this.updateClients(BossBarS2CPacket.Action.UPDATE_NAME);
         }
     }
 

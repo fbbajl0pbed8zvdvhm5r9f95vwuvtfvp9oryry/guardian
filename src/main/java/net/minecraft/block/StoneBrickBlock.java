@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -10,6 +9,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.collection.DefaultedList;
 
 public class StoneBrickBlock extends Block {
     public static final EnumProperty<StoneBrickBlock.Type> VARIANT = EnumProperty.of("variant", StoneBrickBlock.Type.class);
@@ -31,9 +31,9 @@ public class StoneBrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
         for (StoneBrickBlock.Type type : StoneBrickBlock.Type.values()) {
-            stacks.add(new ItemStack(item, 1, type.byId()));
+            defaultedList.add(new ItemStack(item, 1, type.byId()));
         }
     }
 

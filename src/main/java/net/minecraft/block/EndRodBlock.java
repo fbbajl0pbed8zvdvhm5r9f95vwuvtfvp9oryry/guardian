@@ -80,14 +80,6 @@ public class EndRodBlock extends FacingBlock {
         return this.getDefaultState().with(FACING, dir);
     }
 
-    @Override
-    public void onCreation(World world, BlockPos pos, BlockState state) {
-    }
-
-    @Override
-    public void method_8641(BlockState blockState, World world, BlockPos blockPos, Block block) {
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {

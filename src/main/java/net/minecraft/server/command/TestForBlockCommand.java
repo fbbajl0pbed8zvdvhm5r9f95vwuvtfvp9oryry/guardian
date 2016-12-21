@@ -44,14 +44,9 @@ public class TestForBlockCommand extends AbstractCommand {
 
         commandSource.setStat(CommandStats.Type.AFFECTED_BLOCKS, 0);
         BlockPos blockPos = getBlockPos(commandSource, args, 0, false);
-        Block block = Block.get(args[3]);
+        Block block = getBlock(commandSource, args[3]);
         if (block == null) {
             throw new InvalidNumberException("commands.setblock.notFound", args[3]);
-        }
-
-        int i = -1;
-        if (args.length >= 5) {
-            i = parseClampedInt(args[4], -1, 15);
         }
 
         World world = commandSource.getWorld();
@@ -80,27 +75,31 @@ public class TestForBlockCommand extends AbstractCommand {
             );
         }
 
-        if (i > -1) {
-            int j = blockState.getBlock().getData(blockState);
-            if (j != i) {
-                throw new CommandException("commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), j, i);
+        if (args.length >= 5 && !AbstractCommand.method_13904(block, args[4]).apply(blockState)) {
+            try {
+                int i = blockState.getBlock().getData(blockState);
+                throw new CommandException("commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, Integer.parseInt(args[4]));
+            } catch (NumberFormatException numberFormatException) {
+                throw new CommandException(
+                    "commands.testforblock.failed.data", blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockState.toString(), args[4]
+                );
             }
+        } else {
+            if (bl) {
+                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                if (blockEntity == null) {
+                    throw new CommandException("commands.testforblock.failed.tileEntity", blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                }
+
+                NbtCompound nbtCompound2 = blockEntity.toNbt(new NbtCompound());
+                if (!NbtHelper.matches(nbtCompound, nbtCompound2, true)) {
+                    throw new CommandException("commands.testforblock.failed.nbt", blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                }
+            }
+
+            commandSource.setStat(CommandStats.Type.AFFECTED_BLOCKS, 1);
+            run(commandSource, this, "commands.testforblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
-
-        if (bl) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity == null) {
-                throw new CommandException("commands.testforblock.failed.tileEntity", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            }
-
-            NbtCompound nbtCompound2 = blockEntity.toNbt(new NbtCompound());
-            if (!NbtHelper.matches(nbtCompound, nbtCompound2, true)) {
-                throw new CommandException("commands.testforblock.failed.nbt", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            }
-        }
-
-        commandSource.setStat(CommandStats.Type.AFFECTED_BLOCKS, 1);
-        run(commandSource, this, "commands.testforblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
     @Override

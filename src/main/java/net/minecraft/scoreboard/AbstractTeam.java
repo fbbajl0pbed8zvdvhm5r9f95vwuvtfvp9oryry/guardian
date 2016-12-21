@@ -47,6 +47,7 @@ public abstract class AbstractTeam {
             return field_13270.keySet().toArray(new String[field_13270.size()]);
         }
 
+        @Nullable
         public static AbstractTeam.CollisionRule method_12132(String string) {
             return field_13270.get(string);
         }
@@ -77,6 +78,7 @@ public abstract class AbstractTeam {
             return RULES.keySet().toArray(new String[RULES.size()]);
         }
 
+        @Nullable
         public static AbstractTeam.VisibilityRule getRuleByName(String name) {
             return RULES.get(name);
         }

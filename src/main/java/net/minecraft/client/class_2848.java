@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.level.storage.LevelStorageAccess;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.logging.log4j.LogManager;
@@ -35,7 +36,7 @@ public class class_2848 extends EntryListWidget {
             list = levelStorageAccess.getLevelList();
         } catch (ClientException clientException) {
             field_13373.error("Couldn't load level list", clientException);
-            this.client.setScreen(new FatalErrorScreen("Unable to load worlds", clientException.getMessage()));
+            this.client.setScreen(new FatalErrorScreen(I18n.translate("selectWorld.unable_to_load"), clientException.getMessage()));
             return;
         }
 

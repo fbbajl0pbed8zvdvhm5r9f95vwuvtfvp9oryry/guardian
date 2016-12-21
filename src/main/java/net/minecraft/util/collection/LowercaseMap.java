@@ -2,6 +2,7 @@ package net.minecraft.util.collection;
 
 import com.google.common.collect.Maps;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -21,7 +22,7 @@ public class LowercaseMap<V> implements Map<String, V> {
 
     @Override
     public boolean containsKey(Object object) {
-        return this.delegate.containsKey(object.toString().toLowerCase());
+        return this.delegate.containsKey(object.toString().toLowerCase(Locale.ROOT));
     }
 
     @Override
@@ -31,16 +32,16 @@ public class LowercaseMap<V> implements Map<String, V> {
 
     @Override
     public V get(Object object) {
-        return this.delegate.get(object.toString().toLowerCase());
+        return this.delegate.get(object.toString().toLowerCase(Locale.ROOT));
     }
 
     public V put(String string, V object) {
-        return this.delegate.put(string.toLowerCase(), object);
+        return this.delegate.put(string.toLowerCase(Locale.ROOT), object);
     }
 
     @Override
     public V remove(Object object) {
-        return this.delegate.remove(object.toString().toLowerCase());
+        return this.delegate.remove(object.toString().toLowerCase(Locale.ROOT));
     }
 
     @Override
