@@ -158,5 +158,9 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     protected boolean isGrownUp() {
         return true;
     }
+
+    public boolean isAngryAt(PlayerEntity playerEntity) {
+        return true;
+    }
 }
 

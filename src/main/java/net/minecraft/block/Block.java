@@ -1340,6 +1340,24 @@ public class Block {
         register(232, "green_shulker_box", new ShulkerBoxBlock(DyeColor.GREEN).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxGreen"));
         register(233, "red_shulker_box", new ShulkerBoxBlock(DyeColor.RED).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxRed"));
         register(234, "black_shulker_box", new ShulkerBoxBlock(DyeColor.BLACK).setStrength(2.0F).setSounds(BlockSounds.STONE).setKey("shulkerBoxBlack"));
+        register(235, "white_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.WHITE));
+        register(236, "orange_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.ORANGE));
+        register(237, "magenta_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.MAGENTA));
+        register(238, "light_blue_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.LIGHT_BLUE));
+        register(239, "yellow_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.YELLOW));
+        register(240, "lime_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.LIME));
+        register(241, "pink_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.PINK));
+        register(242, "gray_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.GRAY));
+        register(243, "silver_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.SILVER));
+        register(244, "cyan_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.CYAN));
+        register(245, "purple_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.PURPLE));
+        register(246, "blue_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.BLUE));
+        register(247, "brown_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.BROWN));
+        register(248, "green_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.GREEN));
+        register(249, "red_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.RED));
+        register(250, "black_glazed_terracotta", new GlazedTerracottaBlock(DyeColor.BLACK));
+        register(251, "concrete", new ColoredBlock(Material.STONE).setStrength(1.8F).setSounds(BlockSounds.STONE).setKey("concrete"));
+        register(252, "concrete_powder", new ConcretePowderBlock().setStrength(0.5F).setSounds(BlockSounds.SAND).setKey("concretePowder"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock"));
         REGISTRY.validate();
 

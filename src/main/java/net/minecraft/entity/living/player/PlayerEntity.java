@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.player;
 
 import com.google.common.base.Charsets;
+import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.util.Collection;
@@ -755,7 +756,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 922);
+        nbtCompound.putInt("DataVersion", 1022);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1229,7 +1230,8 @@ public abstract class PlayerEntity extends LivingEntity {
                         blockPos.getX() + 8.0,
                         blockPos.getY() + 5.0,
                         blockPos.getZ() + 8.0
-                    )
+                    ),
+                    new PlayerEntity.IsAngryAtPlayerPredicate(this)
                 );
             if (!list.isEmpty()) {
                 return PlayerEntity.SleepAllowedStatus.NOT_SAFE;
@@ -1971,6 +1973,18 @@ public abstract class PlayerEntity extends LivingEntity {
             for (PlayerEntity.ChatVisibility chatVisibility : values()) {
                 ALL[chatVisibility.index] = chatVisibility;
             }
+        }
+    }
+
+    static class IsAngryAtPlayerPredicate implements Predicate<MonsterEntity> {
+        private PlayerEntity target;
+
+        private IsAngryAtPlayerPredicate(PlayerEntity playerEntity) {
+            this.target = playerEntity;
+        }
+
+        public boolean apply(@Nullable MonsterEntity monsterEntity) {
+            return monsterEntity.isAngryAt(this.target);
         }
     }
 

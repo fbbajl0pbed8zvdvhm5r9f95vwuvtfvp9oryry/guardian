@@ -319,6 +319,8 @@ public class BlockModelShaper {
         this.register(Blocks.SAND, new VariantBlockModelProvider.Builder().setProperty(SandBlock.VARIANT).build());
         this.register(Blocks.HOPPER, new VariantBlockModelProvider.Builder().setUnusedProperties(HopperBlock.ENABLED).build());
         this.register(Blocks.FLOWER_POT, new VariantBlockModelProvider.Builder().setUnusedProperties(FlowerPotBlock.LEGACY_DATA).build());
+        this.register(Blocks.CONCRETE, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_concrete").build());
+        this.register(Blocks.CONCRETE_POWDER, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_concrete_powder").build());
         this.register(Blocks.QUARTZ_BLOCK, new AbstractBlockModelProvider() {
             @Override
             protected ModelIdentifier provide(BlockState blockState) {

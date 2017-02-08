@@ -27,7 +27,8 @@ public class ShovelItem extends ToolItem {
         Blocks.SNOW,
         Blocks.SNOW_LAYER,
         Blocks.SOUL_SAND,
-        Blocks.GRASS_PATH
+        Blocks.GRASS_PATH,
+        Blocks.CONCRETE_POWDER
     );
 
     public ShovelItem(Item.Tier tier) {

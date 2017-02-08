@@ -129,7 +129,7 @@ public class FireBlock extends Block {
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
-            boolean bl = block == Blocks.NETHERRACK;
+            boolean bl = block == Blocks.NETHERRACK || block == Blocks.MAGMA;
             if (world.dimension instanceof TheEndDimension && block == Blocks.BEDROCK) {
                 bl = true;
             }

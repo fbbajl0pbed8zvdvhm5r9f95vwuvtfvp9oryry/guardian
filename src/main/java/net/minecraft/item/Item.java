@@ -126,17 +126,8 @@ public class Item {
         return item;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ItemStack defaultItem() {
-        return new ItemStack(this);
-    }
-
     public final void addProperty(Identifier identifier, ItemProperty itemProperty) {
         this.properties.put(identifier, itemProperty);
-    }
-
-    public boolean validateNbt(NbtCompound nbtCompound) {
-        return false;
     }
 
     @Nullable
@@ -148,6 +139,10 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean hasProperties() {
         return !this.properties.keySet().isEmpty();
+    }
+
+    public boolean validateNbt(NbtCompound nbtCompound) {
+        return false;
     }
 
     public Item() {
@@ -234,6 +229,11 @@ public class Item {
         return this;
     }
 
+    public Item setKey(String string) {
+        this.key = string;
+        return this;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isHandheld() {
         return this.handheld;
@@ -242,11 +242,6 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean shouldRotate() {
         return false;
-    }
-
-    public Item setKey(String string) {
-        this.key = string;
-        return this;
     }
 
     public String getDescription(ItemStack itemStack) {
@@ -300,21 +295,21 @@ public class Item {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-    }
-
     public String getName(ItemStack itemStack) {
         return I18n.translate(this.getDescription(itemStack) + ".name").trim();
     }
 
-    public Rarity getRarity(ItemStack itemStack) {
-        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return itemStack.hasEnchantments();
+    }
+
+    public Rarity getRarity(ItemStack itemStack) {
+        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -344,11 +339,6 @@ public class Item {
         return 0;
     }
 
-    public Item setCreativeModeTab(CreativeModeTab creativeModeTab) {
-        this.creativeModeTab = creativeModeTab;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(item));
@@ -358,6 +348,11 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
+    }
+
+    public Item setCreativeModeTab(CreativeModeTab creativeModeTab) {
+        this.creativeModeTab = creativeModeTab;
+        return this;
     }
 
     public boolean canUseOnBlockInAdventureMode() {
@@ -647,6 +642,24 @@ public class Item {
         register(Blocks.GREEN_SHULKER_BOX, new ShulkerBoxItem(Blocks.GREEN_SHULKER_BOX));
         register(Blocks.RED_SHULKER_BOX, new ShulkerBoxItem(Blocks.RED_SHULKER_BOX));
         register(Blocks.BLACK_SHULKER_BOX, new ShulkerBoxItem(Blocks.BLACK_SHULKER_BOX));
+        register(Blocks.WHITE_GLAZED_TERRACOTTA);
+        register(Blocks.ORANGE_GLAZED_TERRACOTTA);
+        register(Blocks.MAGENTA_GLAZED_TERRACOTTA);
+        register(Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA);
+        register(Blocks.YELLOW_GLAZED_TERRACOTTA);
+        register(Blocks.LIME_GLAZED_TERRACOTTA);
+        register(Blocks.PINK_GLAZED_TERRACOTTA);
+        register(Blocks.GRAY_GLAZED_TERRACOTTA);
+        register(Blocks.SILVER_GLAZED_TERRACOTTA);
+        register(Blocks.CYAN_GLAZED_TERRACOTTA);
+        register(Blocks.PURPLE_GLAZED_TERRACOTTA);
+        register(Blocks.BLUE_GLAZED_TERRACOTTA);
+        register(Blocks.BROWN_GLAZED_TERRACOTTA);
+        register(Blocks.GREEN_GLAZED_TERRACOTTA);
+        register(Blocks.RED_GLAZED_TERRACOTTA);
+        register(Blocks.BLACK_GLAZED_TERRACOTTA);
+        register(Blocks.CONCRETE, new ColoredBlockItem(Blocks.CONCRETE).setKey("concrete"));
+        register(Blocks.CONCRETE_POWDER, new ColoredBlockItem(Blocks.CONCRETE_POWDER).setKey("concrete_powder"));
         register(Blocks.STRUCTURE_BLOCK);
         register(256, "iron_shovel", new ShovelItem(Item.Tier.IRON).setKey("shovelIron"));
         register(257, "iron_pickaxe", new PickaxeItem(Item.Tier.IRON).setKey("pickaxeIron"));
@@ -885,6 +898,11 @@ public class Item {
 
     private static void register(int i, Identifier identifier, Item item) {
         REGISTRY.register(i, identifier, item);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack defaultItem() {
+        return new ItemStack(this);
     }
 
     public enum Tier {

@@ -1,5 +1,7 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.StringSerializable;
@@ -46,6 +48,11 @@ public enum DyeColor implements StringSerializable {
 
     public int getMetadata() {
         return this.metadata;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getKey() {
+        return this.key;
     }
 
     public String getName() {

@@ -57,6 +57,15 @@ public class SheepEntity extends AnimalEntity {
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal;
 
+    private static float[] getDyedColor(DyeColor dyeColor) {
+        int i = dyeColor.getMapColor().color;
+        int j = (i & 0xFF0000) >> 16;
+        int k = (i & 0xFF00) >> 8;
+        int l = (i & 0xFF) >> 0;
+        float f = 0.75F;
+        return new float[]{j / 255.0F * 0.75F, k / 255.0F * 0.75F, l / 255.0F * 0.75F};
+    }
+
     public static float[] getColorRgb(DyeColor dyeColor) {
         return DYE_COLOR_TO_RGB.get(dyeColor);
     }
@@ -328,22 +337,9 @@ public class SheepEntity extends AnimalEntity {
     }
 
     static {
-        DYE_COLOR_TO_RGB.put(DyeColor.WHITE, new float[]{1.0F, 1.0F, 1.0F});
-        DYE_COLOR_TO_RGB.put(DyeColor.ORANGE, new float[]{0.85F, 0.5F, 0.2F});
-        DYE_COLOR_TO_RGB.put(DyeColor.MAGENTA, new float[]{0.7F, 0.3F, 0.85F});
-        DYE_COLOR_TO_RGB.put(DyeColor.LIGHT_BLUE, new float[]{0.4F, 0.6F, 0.85F});
-        DYE_COLOR_TO_RGB.put(DyeColor.YELLOW, new float[]{0.9F, 0.9F, 0.2F});
-        DYE_COLOR_TO_RGB.put(DyeColor.LIME, new float[]{0.5F, 0.8F, 0.1F});
-        DYE_COLOR_TO_RGB.put(DyeColor.PINK, new float[]{0.95F, 0.5F, 0.65F});
-        DYE_COLOR_TO_RGB.put(DyeColor.GRAY, new float[]{0.3F, 0.3F, 0.3F});
-        DYE_COLOR_TO_RGB.put(DyeColor.SILVER, new float[]{0.6F, 0.6F, 0.6F});
-        DYE_COLOR_TO_RGB.put(DyeColor.CYAN, new float[]{0.3F, 0.5F, 0.6F});
-        DYE_COLOR_TO_RGB.put(DyeColor.PURPLE, new float[]{0.5F, 0.25F, 0.7F});
-        DYE_COLOR_TO_RGB.put(DyeColor.BLUE, new float[]{0.2F, 0.3F, 0.7F});
-        DYE_COLOR_TO_RGB.put(DyeColor.BROWN, new float[]{0.4F, 0.3F, 0.2F});
-        DYE_COLOR_TO_RGB.put(DyeColor.GREEN, new float[]{0.4F, 0.5F, 0.2F});
-        DYE_COLOR_TO_RGB.put(DyeColor.RED, new float[]{0.6F, 0.2F, 0.2F});
-        DYE_COLOR_TO_RGB.put(DyeColor.BLACK, new float[]{0.1F, 0.1F, 0.1F});
+        for (DyeColor dyeColor : DyeColor.values()) {
+            DYE_COLOR_TO_RGB.put(dyeColor, getDyedColor(dyeColor));
+        }
     }
 }
 
