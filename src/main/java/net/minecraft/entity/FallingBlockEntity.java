@@ -26,6 +26,8 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class FallingBlockEntity extends Entity {
@@ -106,14 +108,30 @@ public class FallingBlockEntity extends Entity {
             }
 
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.98F;
-            this.velocityY *= 0.98F;
-            this.velocityZ *= 0.98F;
             if (!this.world.isClient) {
                 BlockPos blockPos2 = new BlockPos(this);
-                if (this.onGround) {
+                boolean bl = this.state.getBlock() == Blocks.CONCRETE_POWDER;
+                boolean bl2 = bl && this.world.getBlockState(blockPos2).getMaterial() == Material.WATER;
+                double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
+                if (bl && d > 1.0) {
+                    HitResult hitResult = this.world.rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), true);
+                    if (hitResult != null && this.world.getBlockState(hitResult.getPos()).getMaterial() == Material.WATER) {
+                        blockPos2 = hitResult.getPos();
+                        bl2 = true;
+                    }
+                }
+
+                if (!this.onGround && !bl2) {
+                    if (this.fallingTicks > 100 && !this.world.isClient && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600) {
+                        if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
+                            this.dropItem(new ItemStack(block, 1, block.getDropItemMetadata(this.state)), 0.0F);
+                        }
+
+                        this.remove();
+                    }
+                } else {
                     BlockState blockState = this.world.getBlockState(blockPos2);
-                    if (FallingBlock.canFallThrough(this.world.getBlockState(new BlockPos(this.x, this.y - 0.01F, this.z)))) {
+                    if (!bl2 && FallingBlock.canFallThrough(this.world.getBlockState(new BlockPos(this.x, this.y - 0.01F, this.z)))) {
                         this.onGround = false;
                         return;
                     }
@@ -125,7 +143,7 @@ public class FallingBlockEntity extends Entity {
                         this.remove();
                         if (!this.brokeAnvil) {
                             if (this.world.canPlace(block, blockPos2, true, Direction.UP, null)
-                                && !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down()))
+                                && (bl2 || !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())))
                                 && this.world.setBlockState(blockPos2, this.state, 3)) {
                                 if (block instanceof FallingBlock) {
                                     ((FallingBlock)block).onTickFallingBlockEntity(this.world, blockPos2);
@@ -154,14 +172,12 @@ public class FallingBlockEntity extends Entity {
                             ((FallingBlock)block).pop(this.world, blockPos2);
                         }
                     }
-                } else if (this.fallingTicks > 100 && !this.world.isClient && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600) {
-                    if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                        this.dropItem(new ItemStack(block, 1, block.getDropItemMetadata(this.state)), 0.0F);
-                    }
-
-                    this.remove();
                 }
             }
+
+            this.velocityX *= 0.98F;
+            this.velocityY *= 0.98F;
+            this.velocityZ *= 0.98F;
         }
     }
 

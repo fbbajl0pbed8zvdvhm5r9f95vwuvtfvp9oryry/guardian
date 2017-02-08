@@ -58,6 +58,7 @@ import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
@@ -246,6 +247,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public boolean skipGameRender;
     public HitResult crosshairTarget;
     public GameOptions options;
+    public HotbarManager hotbarManager;
     public Mouse mouse;
     public final File gameDir;
     private final File assetsDir;
@@ -380,6 +382,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void init() throws LWJGLException {
         this.options = new GameOptions(this, this.gameDir);
+        this.hotbarManager = new HotbarManager(this, this.gameDir);
         this.defaultResourcePacks.add(this.defaultResourcePack);
         this.initTimerHackThread();
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
@@ -507,7 +510,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.11.2");
+        Display.setTitle("Minecraft 17w06a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1648,8 +1651,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             if (this.options.hotbarKeyBindings[i].consumeClick()) {
                 if (this.player.isSpectator()) {
                     this.gui.getSpectatorGui().selectSlot(i);
-                } else {
+                } else if (!this.player.isCreative() || this.screen != null || !Screen.isShiftDown() && !Screen.isControlDown()) {
                     this.player.inventory.selectedSlot = i;
+                } else {
+                    CreativeInventoryScreen.saveOrLoadToolbar(this, i);
                 }
             }
         }
@@ -1826,7 +1831,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(316, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(317, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }

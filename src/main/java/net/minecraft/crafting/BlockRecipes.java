@@ -146,6 +146,22 @@ public class BlockRecipes {
         craftingManager.registerShaped(new ItemStack(Blocks.END_BRICKS, 4, 0), "##", "##", '#', Blocks.END_STONE);
         craftingManager.registerShaped(new ItemStack(Blocks.MAGMA, 1, 0), "##", "##", '#', Items.MAGMA_CREAM);
         craftingManager.registerShaped(new ItemStack(Blocks.NETHER_WART_BLOCK, 1, 0), "###", "###", "###", '#', Items.NETHER_WART);
+
+        for (DyeColor dyeColor : DyeColor.values()) {
+            ItemStack itemStack = new ItemStack(Items.DYE, 1, dyeColor.getMetadata());
+            craftingManager.registerShapeless(
+                new ItemStack(Blocks.CONCRETE_POWDER, 8, dyeColor.getId()),
+                itemStack,
+                Blocks.SAND,
+                Blocks.SAND,
+                Blocks.SAND,
+                Blocks.SAND,
+                Blocks.GRAVEL,
+                Blocks.GRAVEL,
+                Blocks.GRAVEL,
+                Blocks.GRAVEL
+            );
+        }
     }
 }
 

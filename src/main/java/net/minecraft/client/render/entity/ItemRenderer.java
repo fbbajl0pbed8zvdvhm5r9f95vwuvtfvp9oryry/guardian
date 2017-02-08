@@ -732,6 +732,28 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.GREEN_SHULKER_BOX, "green_shulker_box");
         this.registerModel(Blocks.RED_SHULKER_BOX, "red_shulker_box");
         this.registerModel(Blocks.BLACK_SHULKER_BOX, "black_shulker_box");
+        this.registerModel(Blocks.WHITE_GLAZED_TERRACOTTA, "white_glazed_terracotta");
+        this.registerModel(Blocks.ORANGE_GLAZED_TERRACOTTA, "orange_glazed_terracotta");
+        this.registerModel(Blocks.MAGENTA_GLAZED_TERRACOTTA, "magenta_glazed_terracotta");
+        this.registerModel(Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA, "light_blue_glazed_terracotta");
+        this.registerModel(Blocks.YELLOW_GLAZED_TERRACOTTA, "yellow_glazed_terracotta");
+        this.registerModel(Blocks.LIME_GLAZED_TERRACOTTA, "lime_glazed_terracotta");
+        this.registerModel(Blocks.PINK_GLAZED_TERRACOTTA, "pink_glazed_terracotta");
+        this.registerModel(Blocks.GRAY_GLAZED_TERRACOTTA, "gray_glazed_terracotta");
+        this.registerModel(Blocks.SILVER_GLAZED_TERRACOTTA, "silver_glazed_terracotta");
+        this.registerModel(Blocks.CYAN_GLAZED_TERRACOTTA, "cyan_glazed_terracotta");
+        this.registerModel(Blocks.PURPLE_GLAZED_TERRACOTTA, "purple_glazed_terracotta");
+        this.registerModel(Blocks.BLUE_GLAZED_TERRACOTTA, "blue_glazed_terracotta");
+        this.registerModel(Blocks.BROWN_GLAZED_TERRACOTTA, "brown_glazed_terracotta");
+        this.registerModel(Blocks.GREEN_GLAZED_TERRACOTTA, "green_glazed_terracotta");
+        this.registerModel(Blocks.RED_GLAZED_TERRACOTTA, "red_glazed_terracotta");
+        this.registerModel(Blocks.BLACK_GLAZED_TERRACOTTA, "black_glazed_terracotta");
+
+        for (DyeColor dyeColor : DyeColor.values()) {
+            this.registerModel(Blocks.CONCRETE, dyeColor.getId(), dyeColor.getKey() + "_concrete");
+            this.registerModel(Blocks.CONCRETE_POWDER, dyeColor.getId(), dyeColor.getKey() + "_concrete_powder");
+        }
+
         this.registerModel(Blocks.CHEST, "chest");
         this.registerModel(Blocks.TRAPPED_CHEST, "trapped_chest");
         this.registerModel(Blocks.ENDER_CHEST, "ender_chest");

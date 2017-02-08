@@ -195,6 +195,11 @@ public class ZombiePigmanEntity extends ZombieEntity {
         return ItemStack.EMPTY;
     }
 
+    @Override
+    public boolean isAngryAt(PlayerEntity playerEntity) {
+        return this.isAngry();
+    }
+
     static class RevengeGoal extends net.minecraft.entity.ai.goal.RevengeGoal {
         public RevengeGoal(ZombiePigmanEntity zombiePigmanEntity) {
             super(zombiePigmanEntity, true);

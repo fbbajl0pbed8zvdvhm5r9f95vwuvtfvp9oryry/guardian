@@ -1,6 +1,7 @@
 package net.minecraft.entity.decoration;
 
 import com.google.common.collect.Lists;
+import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -25,16 +26,30 @@ public class PaintingEntity extends DecorationEntity {
     public PaintingEntity(World world, BlockPos blockPos, Direction direction) {
         super(world, blockPos);
         List<PaintingEntity.Motive> list = Lists.newArrayList();
+        int i = 0;
 
         for (PaintingEntity.Motive motive : PaintingEntity.Motive.values()) {
             this.motive = motive;
             this.setDirection(direction);
             if (this.canSurvive()) {
                 list.add(motive);
+                int j = motive.width * motive.height;
+                if (j > i) {
+                    i = j;
+                }
             }
         }
 
         if (!list.isEmpty()) {
+            Iterator<PaintingEntity.Motive> iterator = list.iterator();
+
+            while (iterator.hasNext()) {
+                PaintingEntity.Motive motive2 = iterator.next();
+                if (motive2.width * motive2.height < i) {
+                    iterator.remove();
+                }
+            }
+
             this.motive = list.get(this.random.nextInt(list.size()));
         }
 
