@@ -1,13 +1,13 @@
 package net.minecraft.server.entity.living.player;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.advancement.PlayerAdvancements;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
@@ -69,6 +69,7 @@ import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -76,6 +77,7 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.OpEntry;
 import net.minecraft.server.ServerPlayerInteractionManager;
+import net.minecraft.server.crafting.ServerRecipeBook;
 import net.minecraft.server.network.ServerItemCooldownManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.stat.ServerPlayerStats;
@@ -84,13 +86,11 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
-import net.minecraft.stat.achievement.AchievementStat;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.MessageType;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.AchievementProgress;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -104,7 +104,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
@@ -119,6 +118,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public double trackedX;
     public double trackedZ;
     private final List<Integer> removedEntities = Lists.newLinkedList();
+    private final PlayerAdvancements advancements;
     private final ServerPlayerStats stats;
     private float completeHealth = Float.MIN_VALUE;
     private int lastFoodScore = Integer.MIN_VALUE;
@@ -136,6 +136,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private long lastActionTime = System.currentTimeMillis();
     private Entity camera;
     private boolean inTeleportationState;
+    private boolean seenCredits;
+    private ServerRecipeBook recipeBook = new ServerRecipeBook();
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -164,6 +166,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.server = minecraftServer;
         this.stats = minecraftServer.getPlayerManager().getStats(this);
+        this.advancements = minecraftServer.getPlayerManager().getAdvancements(this);
         this.stepHeight = 0.0F;
         this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
@@ -182,6 +185,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.interactionManager.setGameMode(GameMode.byId(nbtCompound.getInt("playerGameType")));
             }
         }
+
+        this.seenCredits = nbtCompound.getBoolean("seenCredits");
+        this.recipeBook.m_62946882(nbtCompound);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -204,6 +210,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("playerGameType", this.interactionManager.getGameMode().getId());
+        nbtCompound.putBoolean("seenCredits", this.seenCredits);
         Entity entity = this.getVehicle();
         Entity entity2 = this.getMount();
         if (entity2 != null && entity != this & entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
@@ -214,6 +221,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             nbtCompound2.put("Entity", nbtCompound3);
             nbtCompound.put("RootVehicle", nbtCompound2);
         }
+
+        this.recipeBook.m_04370913(nbtCompound);
     }
 
     @Override
@@ -223,9 +232,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void applyEnchantmentCosts(int i) {
-        super.applyEnchantmentCosts(i);
+    public void applyEnchantmentCosts(ItemStack itemStack, int i) {
+        super.applyEnchantmentCosts(itemStack, i);
         this.lastSentXp = -1;
+        CriterionTriggers.ENCHANTED_ITEM.run(this, itemStack, i);
     }
 
     public void initMenu() {
@@ -242,6 +252,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void endCombat() {
         super.endCombat();
         this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.END_COMBAT));
+    }
+
+    @Override
+    protected void onBlockCollision(BlockState blockState) {
+        CriterionTriggers.ENTER_BLOCK.run(this, blockState);
     }
 
     @Override
@@ -289,6 +304,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.setCamera(this);
             }
         }
+
+        this.advancements.tick(this);
     }
 
     public void tickPlayer() {
@@ -350,8 +367,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.networkHandler.sendPacket(new PlayerXpS2CPacket(this.xpProgress, this.xp, this.xpLevel));
             }
 
-            if (this.ticks % 100 == 0 && !this.getStats().hasAchievement(Achievements.ENTER_ALL_BIOMES)) {
-                this.updateExploredBiomes();
+            if (this.ticks % 20 == 0) {
+                CriterionTriggers.LOCATION.run(this);
             }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Ticking player");
@@ -365,39 +382,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(scoreboardCriterion)) {
             ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
             scoreboardScore.set(i);
-        }
-    }
-
-    protected void updateExploredBiomes() {
-        Biome biome = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
-        String string = biome.getName();
-        AchievementProgress achievementProgress = this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
-        if (achievementProgress == null) {
-            achievementProgress = this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
-        }
-
-        achievementProgress.add(string);
-        if (this.getStats().hasParentAchievement(Achievements.ENTER_ALL_BIOMES) && achievementProgress.size() >= Biome.EXPLORABLE.size()) {
-            Set<Biome> set = Sets.newHashSet(Biome.EXPLORABLE);
-
-            for (String string2 : achievementProgress) {
-                Iterator<Biome> iterator = set.iterator();
-
-                while (iterator.hasNext()) {
-                    Biome biome2 = iterator.next();
-                    if (biome2.getName().equals(string2)) {
-                        iterator.remove();
-                    }
-                }
-
-                if (set.isEmpty()) {
-                    break;
-                }
-            }
-
-            if (set.isEmpty()) {
-                this.incrementStat(Achievements.ENTER_ALL_BIOMES);
-            }
         }
     }
 
@@ -416,6 +400,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
         }
 
+        this.dropShoulderEntities();
         if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
             this.vanishCursedItems();
             this.inventory.dropAll();
@@ -488,21 +473,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.world.removeEntity(this);
             if (!this.leavingTheEnd) {
                 this.leavingTheEnd = true;
-                if (this.hasAchievement(Achievements.LEAVE_THE_END)) {
-                    this.networkHandler.sendPacket(new GameEventS2CPacket(4, 0.0F));
-                } else {
-                    this.incrementStat(Achievements.LEAVE_THE_END);
-                    this.networkHandler.sendPacket(new GameEventS2CPacket(4, 1.0F));
-                }
+                this.networkHandler.sendPacket(new GameEventS2CPacket(4, this.seenCredits ? 1.0F : 0.0F));
+                this.seenCredits = true;
             }
 
             return this;
         } else {
             if (this.dimension == 0 && i == 1) {
-                this.incrementStat(Achievements.ENTER_THE_END);
                 i = 1;
-            } else {
-                this.incrementStat(Achievements.ENTER_THE_NETHER);
             }
 
             this.server.getPlayerManager().changeDimension(this, i);
@@ -659,7 +637,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             if (inventory instanceof LockableMenuProvider) {
                 LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
                 if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
-                    this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), (byte)2));
+                    this.networkHandler
+                        .sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), MessageType.GAME_INFO));
                     this.networkHandler
                         .sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, this.x, this.y, this.z, 1.0F, 1.0F));
                     return;
@@ -737,6 +716,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void onSlotChanged(InventoryMenu inventoryMenu, int i, ItemStack itemStack) {
         if (!(inventoryMenu.getSlot(i) instanceof CraftingResultSlot)) {
+            if (inventoryMenu == this.playerMenu) {
+                CriterionTriggers.INVENTORY_CHANGED.run(this, this.inventory);
+            }
+
             if (!this.useItemCooldown) {
                 this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(inventoryMenu.networkId, i, itemStack));
             }
@@ -798,21 +781,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public boolean hasAchievement(AchievementStat achievementStat) {
-        return this.stats.hasAchievement(achievementStat);
-    }
-
-    @Override
     public void incrementStat(Stat stat, int i) {
         if (stat != null) {
             this.stats.increment(this, stat, i);
 
             for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(stat.getCriterion())) {
                 this.getScoreboard().getScore(this.getName(), scoreboardObjective).increase(i);
-            }
-
-            if (this.stats.isDirty()) {
-                this.stats.sendStats(this);
             }
         }
     }
@@ -825,11 +799,37 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(stat.getCriterion())) {
                 this.getScoreboard().getScore(this.getName(), scoreboardObjective).set(0);
             }
-
-            if (this.stats.isDirty()) {
-                this.stats.sendStats(this);
-            }
         }
+    }
+
+    @Override
+    public void unlockRecipes(List<Identifier> list) {
+        if (list != null) {
+            for (Identifier identifier : list) {
+                if (this.recipeBook.add(identifier)) {
+                    this.sendMessage(new TranslatableText("recipe.given", identifier));
+                }
+            }
+
+            this.recipeBook.removeRecipes(this);
+        }
+    }
+
+    @Override
+    public void lockRecipes(List<Identifier> list) {
+        if (list != null) {
+            for (Identifier identifier : list) {
+                this.recipeBook.add(identifier, false, false);
+            }
+
+            this.recipeBook.removeRecipes(this);
+        }
+    }
+
+    @Override
+    public void onKill(LivingEntity livingEntity) {
+        super.onKill(livingEntity);
+        CriterionTriggers.PLAYER_HURT_ENTITY.run(this, livingEntity);
     }
 
     public void onDisconnect() {
@@ -845,7 +845,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void addMessage(Text text, boolean bl) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, (byte)(bl ? 2 : 0)));
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, bl ? MessageType.GAME_INFO : MessageType.CHAT));
     }
 
     @Override
@@ -862,7 +862,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
+        this.recipeBook.getRecipes().putAll(((ServerPlayerEntity)playerEntity).recipeBook.getRecipes());
         this.removedEntities.addAll(((ServerPlayerEntity)playerEntity).removedEntities);
+        this.seenCredits = ((ServerPlayerEntity)playerEntity).seenCredits;
     }
 
     @Override
@@ -992,6 +994,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.stats;
     }
 
+    public ServerRecipeBook getRecipeBook() {
+        return this.recipeBook;
+    }
+
     public void sendRemoveEntity(Entity entity) {
         if (entity instanceof PlayerEntity) {
             this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(entity.getNetworkId()));
@@ -1075,6 +1081,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void clearFlying() {
         this.setFlag(7, true);
         this.setFlag(7, false);
+    }
+
+    public PlayerAdvancements getAdvancements() {
+        return this.advancements;
     }
 }
 

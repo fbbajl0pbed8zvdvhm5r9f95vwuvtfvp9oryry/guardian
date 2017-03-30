@@ -130,7 +130,7 @@ public class SnooperScreen extends Screen {
         }
 
         @Override
-        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             SnooperScreen.this.textRenderer.draw(SnooperScreen.this.snooperKeys.get(i), 10, k, 16777215);
             SnooperScreen.this.textRenderer.draw(SnooperScreen.this.snooperValues.get(i), 230, k, 16777215);
         }

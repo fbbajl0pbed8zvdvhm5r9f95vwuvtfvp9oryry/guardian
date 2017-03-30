@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -31,7 +30,7 @@ public class GameMenuScreen extends Screen {
             new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.shareToLan"))
         );
         buttonWidget.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
-        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.achievements")));
+        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.advancements")));
         this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.stats")));
     }
 
@@ -64,7 +63,7 @@ public class GameMenuScreen extends Screen {
                 this.minecraft.lockMouse();
                 break;
             case 5:
-                this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
+                this.minecraft.openScreen(new AdvancementsScreen(this.minecraft.player.networkHandler.getAdvancements()));
                 break;
             case 6:
                 this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));

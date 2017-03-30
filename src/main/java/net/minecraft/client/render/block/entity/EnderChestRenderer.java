@@ -12,7 +12,7 @@ public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntit
     private static final Identifier ENDER_CHEST_LOCATION = new Identifier("textures/entity/chest/ender.png");
     private final ChestModel model = new ChestModel();
 
-    public void render(EnderChestBlockEntity enderChestBlockEntity, double d, double e, double f, float g, int i) {
+    public void render(EnderChestBlockEntity enderChestBlockEntity, double d, double e, double f, float g, int i, float h) {
         int j = 0;
         if (enderChestBlockEntity.hasWorld()) {
             j = enderChestBlockEntity.getBlockMetadata();
@@ -31,7 +31,7 @@ public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntit
 
         GlStateManager.pushMatrix();
         GlStateManager.enableRescaleNormal();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, h);
         GlStateManager.translatef((float)d, (float)e + 1.0F, (float)f + 1.0F);
         GlStateManager.scalef(1.0F, -1.0F, -1.0F);
         GlStateManager.translatef(0.5F, 0.5F, 0.5F);
@@ -54,10 +54,10 @@ public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntit
 
         GlStateManager.rotatef(k, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-        float h = enderChestBlockEntity.lastAnimationProgress + (enderChestBlockEntity.animationProgress - enderChestBlockEntity.lastAnimationProgress) * g;
-        h = 1.0F - h;
-        h = 1.0F - h * h * h;
-        this.model.lid.rotationX = -(h * (float) (Math.PI / 2));
+        float l = enderChestBlockEntity.lastAnimationProgress + (enderChestBlockEntity.animationProgress - enderChestBlockEntity.lastAnimationProgress) * g;
+        l = 1.0F - l;
+        l = 1.0F - l * l * l;
+        this.model.lid.rotationX = -(l * (float) (Math.PI / 2));
         this.model.renderParts();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

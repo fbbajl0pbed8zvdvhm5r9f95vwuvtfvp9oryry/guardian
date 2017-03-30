@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -95,29 +94,15 @@ public class GroundPathNavigation extends PathNavigation {
     @Override
     protected void trimPath() {
         super.trimPath();
-
-        for (int i = 0; i < this.path.length(); i++) {
-            PathNode pathNode = this.path.getNode(i);
-            PathNode pathNode2 = i + 1 < this.path.length() ? this.path.getNode(i + 1) : null;
-            BlockState blockState = this.world.getBlockState(new BlockPos(pathNode.x, pathNode.y, pathNode.z));
-            Block block = blockState.getBlock();
-            if (block == Blocks.CAULDRON) {
-                this.path.setNode(i, pathNode.clone(pathNode.x, pathNode.y + 1, pathNode.z));
-                if (pathNode2 != null && pathNode.y >= pathNode2.y) {
-                    this.path.setNode(i + 1, pathNode2.clone(pathNode2.x, pathNode.y + 1, pathNode2.z));
-                }
-            }
-        }
-
         if (this.avoidSunLight) {
             if (this.world.hasSkyAccess(new BlockPos(MathHelper.floor(this.mob.x), (int)(this.mob.getShape().minY + 0.5), MathHelper.floor(this.mob.z)))) {
                 return;
             }
 
-            for (int j = 0; j < this.path.length(); j++) {
-                PathNode pathNode3 = this.path.getNode(j);
-                if (this.world.hasSkyAccess(new BlockPos(pathNode3.x, pathNode3.y, pathNode3.z))) {
-                    this.path.truncate(j - 1);
+            for (int i = 0; i < this.path.length(); i++) {
+                PathNode pathNode = this.path.getNode(i);
+                if (this.world.hasSkyAccess(new BlockPos(pathNode.x, pathNode.y, pathNode.z))) {
+                    this.path.truncate(i - 1);
                     return;
                 }
             }

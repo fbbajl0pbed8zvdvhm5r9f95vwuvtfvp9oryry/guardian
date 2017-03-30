@@ -6,7 +6,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class WaterAvoidingWanderAroundGoal extends WanderAroundGoal {
-    private final float probability;
+    protected final float probability;
 
     public WaterAvoidingWanderAroundGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this(pathFinderMobEntity, d, 0.001F);

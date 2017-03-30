@@ -223,7 +223,7 @@ public abstract class InventoryMenuScreen extends Screen {
             }
 
             GlStateManager.enableDepthTest();
-            this.itemRenderer.renderGuiItem(this.minecraft.player, itemStack, i, j);
+            this.itemRenderer.m_70263149(this.minecraft.player, itemStack, i, j);
             this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j, string);
         }
 

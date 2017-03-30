@@ -23,6 +23,7 @@ import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
@@ -32,6 +33,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
@@ -98,6 +100,7 @@ import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
+import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
@@ -110,6 +113,7 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
@@ -135,6 +139,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, AddPlayerS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityAnimationS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, StatsS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, UpdateAdvancementsS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BlockMiningProgressS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BlockEntityUpdateS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BlockEventS2CPacket.class);
@@ -175,6 +180,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, PlayerInfoS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerMoveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerSleepS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, RecipeS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RemoveEntitiesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityRemoveStatusEffectS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, ResourcePackS2CPacket.class);
@@ -204,6 +210,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityAttributesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, PlaceRecipeC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, CommandSuggestionsC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ClientStatusC2SPacket.class);
@@ -225,6 +232,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerHandActionC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMovementActionC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerInputC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, RecipeBookUpdateC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ResourcePackC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, SelectSlotC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, CreativeMenuSlotC2SPacket.class);
@@ -280,7 +288,7 @@ public enum NetworkProtocol {
         }
     }
 
-    public Integer getPacketId(PacketFlow packetFlow, Packet<?> packet) {
+    public Integer getPacketId(PacketFlow packetFlow, Packet<?> packet) throws Exception {
         return this.packets.get(packetFlow).inverse().get(packet.getClass());
     }
 

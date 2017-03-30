@@ -15,6 +15,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -48,6 +49,7 @@ import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.References;
@@ -78,6 +80,7 @@ public abstract class PlayerManager {
     private final Ops ops = new Ops(OPS_FILE);
     private final Whitelist whitelist = new Whitelist(WHITELIST_FILE);
     private final Map<UUID, ServerPlayerStats> stats = Maps.newHashMap();
+    private final Map<UUID, PlayerAdvancements> advancements = Maps.newHashMap();
     private PlayerDataStorage dataStorage;
     private boolean enforceWhitelist;
     protected int maxPlayerCount;
@@ -140,7 +143,8 @@ public abstract class PlayerManager {
         serverPlayNetworkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
         this.updatePermissions(serverPlayerEntity);
         serverPlayerEntity.getStats().markAllDirty();
-        serverPlayerEntity.getStats().sendAchievements(serverPlayerEntity);
+        serverPlayerEntity.getRecipeBook().m_52200385();
+        serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
         this.updateScoreboard((ServerScoreboard)serverWorld.getScoreboard(), serverPlayerEntity);
         this.server.forcePlayerSampleUpdate();
         TranslatableText translatableText;
@@ -285,6 +289,11 @@ public abstract class PlayerManager {
         if (serverPlayerStats != null) {
             serverPlayerStats.save();
         }
+
+        PlayerAdvancements playerAdvancements = this.advancements.get(serverPlayerEntity.getUuid());
+        if (playerAdvancements != null) {
+            playerAdvancements.save();
+        }
     }
 
     public void add(ServerPlayerEntity serverPlayerEntity) {
@@ -326,6 +335,7 @@ public abstract class PlayerManager {
 
         serverWorld.removeEntity(serverPlayerEntity);
         serverWorld.getChunkMap().removePlayer(serverPlayerEntity);
+        serverPlayerEntity.getAdvancements().stopListening();
         this.players.remove(serverPlayerEntity);
         UUID uUID = serverPlayerEntity.getUuid();
         ServerPlayerEntity serverPlayerEntity2 = this.playersByUuid.get(uUID);
@@ -845,8 +855,8 @@ public abstract class PlayerManager {
 
     public void sendMessage(Text text, boolean bl) {
         this.server.sendMessage(text);
-        byte b = (byte)(bl ? 1 : 0);
-        this.sendPacket(new ChatMessageS2CPacket(text, b));
+        MessageType messageType = bl ? MessageType.SYSTEM : MessageType.CHAT;
+        this.sendPacket(new ChatMessageS2CPacket(text, messageType));
     }
 
     public void sendSystemMessage(Text text) {
@@ -872,6 +882,20 @@ public abstract class PlayerManager {
         }
 
         return serverPlayerStats;
+    }
+
+    public PlayerAdvancements getAdvancements(ServerPlayerEntity serverPlayerEntity) {
+        UUID uUID = serverPlayerEntity.getUuid();
+        PlayerAdvancements playerAdvancements = this.advancements.get(uUID);
+        if (playerAdvancements == null) {
+            File file = new File(this.server.getWorld(0).getStorage().getDirectory(), "advancements");
+            File file2 = new File(file, uUID + ".json");
+            playerAdvancements = new PlayerAdvancements(this.server, file2, serverPlayerEntity);
+            this.advancements.put(uUID, playerAdvancements);
+        }
+
+        playerAdvancements.setPlayer(serverPlayerEntity);
+        return playerAdvancements;
     }
 
     public void updateViewDistance(int i) {

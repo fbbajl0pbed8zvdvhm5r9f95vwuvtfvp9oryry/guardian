@@ -1,0 +1,301 @@
+package net.minecraft.advancement;
+
+import com.google.common.base.Charsets;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
+import com.google.common.io.Files;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.reflect.TypeToken;
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Map.Entry;
+import net.minecraft.advancement.criterion.Criterion;
+import net.minecraft.advancement.criterion.CriterionProgress;
+import net.minecraft.advancement.criterion.CriterionTrigger;
+import net.minecraft.advancement.criterion.CriterionTriggerInstance;
+import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class PlayerAdvancements {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Gson GSON = new GsonBuilder()
+        .registerTypeAdapter(AdvancementProgress.class, new AdvancementProgress.Serializer())
+        .registerTypeAdapter(Identifier.class, new Identifier.Serializer())
+        .setPrettyPrinting()
+        .create();
+    private static final TypeToken<Map<Identifier, AdvancementProgress>> TYPE_TOKEN = new TypeToken<Map<Identifier, AdvancementProgress>>() {};
+    private final MinecraftServer server;
+    private final File file;
+    private final Map<Advancement, AdvancementProgress> advancements = Maps.newHashMap();
+    private final Set<Advancement> visible = Sets.newHashSet();
+    private final Set<Advancement> visibilityChanged = Sets.newHashSet();
+    private final Set<Advancement> progressChanged = Sets.newHashSet();
+    private ServerPlayerEntity player;
+
+    public PlayerAdvancements(MinecraftServer minecraftServer, File file, ServerPlayerEntity serverPlayerEntity) {
+        this.server = minecraftServer;
+        this.file = file;
+        this.player = serverPlayerEntity;
+        this.load();
+        this.grantFreeAdvancements();
+        this.ensureVisibility();
+        this.startListening();
+    }
+
+    public void setPlayer(ServerPlayerEntity serverPlayerEntity) {
+        this.player = serverPlayerEntity;
+    }
+
+    public void stopListening() {
+        for (CriterionTrigger<?> criterionTrigger : CriterionTriggers.getAll()) {
+            criterionTrigger.clearListeners(this);
+        }
+    }
+
+    private void startListening() {
+        for (Advancement advancement : this.server.getAdvancements().getAll()) {
+            AdvancementProgress advancementProgress = this.advancements.get(advancement);
+
+            for (Entry<String, Criterion> entry : advancement.getCriteria().entrySet()) {
+                if (advancementProgress != null) {
+                    CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
+                    if (criterionProgress != null && criterionProgress.isComplete()) {
+                        continue;
+                    }
+                }
+
+                CriterionTriggerInstance criterionTriggerInstance = entry.getValue().getTrigger();
+                if (criterionTriggerInstance != null) {
+                    Identifier identifier = criterionTriggerInstance.getId();
+                    CriterionTrigger criterionTrigger = CriterionTriggers.get(identifier);
+                    if (criterionTrigger != null) {
+                        criterionTrigger.addListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, entry.getKey()));
+                    }
+                }
+            }
+        }
+    }
+
+    private void ensureVisibility() {
+        List<Advancement> list = Lists.newArrayList();
+
+        for (Entry<Advancement, AdvancementProgress> entry : this.advancements.entrySet()) {
+            if (entry.getValue().isComplete()) {
+                list.add(entry.getKey());
+                this.progressChanged.add(entry.getKey());
+            }
+        }
+
+        for (Advancement advancement : list) {
+            this.ensureVisible(advancement);
+        }
+    }
+
+    private void grantFreeAdvancements() {
+        for (Advancement advancement : this.server.getAdvancements().getAll()) {
+            if (advancement.getCriteria().isEmpty()) {
+                this.award(advancement, "");
+                advancement.getRewards().grant(this.player);
+            }
+        }
+    }
+
+    private void load() {
+        if (this.file.isFile()) {
+            try {
+                String string = Files.toString(this.file, Charsets.UTF_8);
+                Map<Identifier, AdvancementProgress> map = GSON.fromJson(string, TYPE_TOKEN.getType());
+
+                for (Entry<Identifier, AdvancementProgress> entry : map.entrySet()) {
+                    Advancement advancement = this.server.getAdvancements().get(entry.getKey());
+                    if (advancement == null) {
+                        LOGGER.warn("Ignored advancement '" + entry.getKey() + "' in progress file " + this.file + " - it doesn't exist anymore?");
+                    } else {
+                        this.startProgress(advancement, entry.getValue());
+                    }
+                }
+            } catch (JsonParseException jsonParseException) {
+                LOGGER.error("Couldn't parse player advancements in " + this.file, jsonParseException);
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't access player advancements in " + this.file, iOException);
+            }
+        }
+    }
+
+    public void save() {
+        Map<Identifier, AdvancementProgress> map = Maps.newHashMap();
+
+        for (Entry<Advancement, AdvancementProgress> entry : this.advancements.entrySet()) {
+            AdvancementProgress advancementProgress = entry.getValue();
+            if (advancementProgress.hasProgress()) {
+                map.put(entry.getKey().getId(), advancementProgress);
+            }
+        }
+
+        if (this.file.getParentFile() != null) {
+            this.file.getParentFile().mkdirs();
+        }
+
+        try {
+            Files.write(GSON.toJson(map), this.file, Charsets.UTF_8);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't save player advancements to " + this.file, iOException);
+        }
+    }
+
+    public boolean award(Advancement advancement, String string) {
+        boolean bl = false;
+        AdvancementProgress advancementProgress = this.getProgress(advancement);
+        if (advancementProgress.add(string)) {
+            Criterion criterion = advancement.getCriteria().get(string);
+            CriterionTriggerInstance criterionTriggerInstance = criterion.getTrigger();
+            if (criterionTriggerInstance != null) {
+                CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
+                if (criterionTrigger != null) {
+                    criterionTrigger.removeListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, string));
+                }
+            }
+
+            this.progressChanged.add(advancement);
+            bl = true;
+            if (advancementProgress.isComplete()) {
+                advancement.getRewards().grant(this.player);
+            }
+        }
+
+        if (advancementProgress.isComplete()) {
+            this.ensureVisible(advancement);
+        }
+
+        return bl;
+    }
+
+    public boolean revoke(Advancement advancement, String string) {
+        boolean bl = false;
+        AdvancementProgress advancementProgress = this.getProgress(advancement);
+        if (advancementProgress.remove(string)) {
+            Criterion criterion = advancement.getCriteria().get(string);
+            CriterionTriggerInstance criterionTriggerInstance = criterion.getTrigger();
+            if (criterionTriggerInstance != null) {
+                CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
+                if (criterionTrigger != null) {
+                    criterionTrigger.addListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, string));
+                }
+            }
+
+            this.progressChanged.add(advancement);
+            bl = true;
+        }
+
+        if (!advancementProgress.hasProgress()) {
+            this.ensureVisible(advancement);
+        }
+
+        return bl;
+    }
+
+    public void tick(ServerPlayerEntity serverPlayerEntity) {
+        if (!this.visibilityChanged.isEmpty() || !this.progressChanged.isEmpty()) {
+            Map<Identifier, AdvancementProgress> map = Maps.newHashMap();
+            Set<Advancement> set = Sets.newLinkedHashSet();
+            Set<Identifier> set2 = Sets.newLinkedHashSet();
+
+            for (Advancement advancement : this.progressChanged) {
+                map.put(advancement.getId(), this.advancements.get(advancement));
+            }
+
+            for (Advancement advancement2 : this.visibilityChanged) {
+                if (this.visible.contains(advancement2)) {
+                    set.add(advancement2);
+                } else {
+                    set2.add(advancement2.getId());
+                }
+            }
+
+            serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(false, set, set2, map));
+            this.visibilityChanged.clear();
+            this.progressChanged.clear();
+        }
+    }
+
+    public AdvancementProgress getProgress(Advancement advancement) {
+        AdvancementProgress advancementProgress = this.advancements.get(advancement);
+        if (advancementProgress == null) {
+            advancementProgress = new AdvancementProgress();
+            this.startProgress(advancement, advancementProgress);
+        }
+
+        return advancementProgress;
+    }
+
+    private void startProgress(Advancement advancement, AdvancementProgress advancementProgress) {
+        advancementProgress.set(advancement.getCriteria(), advancement.getRequirements());
+        this.advancements.put(advancement, advancementProgress);
+    }
+
+    private void ensureVisible(Advancement advancement) {
+        boolean bl = this.shouldBeVisible(advancement);
+        boolean bl2 = this.visible.contains(advancement);
+        if (bl && !bl2) {
+            this.visible.add(advancement);
+            this.visibilityChanged.add(advancement);
+        } else if (!bl && bl2) {
+            this.visible.remove(advancement);
+            this.visibilityChanged.add(advancement);
+        }
+
+        if (bl != bl2 && advancement.getParent() != null) {
+            this.ensureVisible(advancement.getParent());
+        }
+
+        for (Advancement advancement2 : advancement.getChildren()) {
+            this.ensureVisible(advancement2);
+        }
+    }
+
+    private boolean shouldBeVisible(Advancement advancement) {
+        for (int i = 0; advancement != null && i <= 2; i++) {
+            if (i == 0) {
+                if (this.isCompleteOrHasCompleteChildren(advancement)) {
+                    return true;
+                }
+            } else {
+                AdvancementProgress advancementProgress = this.getProgress(advancement);
+                if (advancementProgress.isComplete()) {
+                    return true;
+                }
+            }
+
+            advancement = advancement.getParent();
+        }
+
+        return false;
+    }
+
+    private boolean isCompleteOrHasCompleteChildren(Advancement advancement) {
+        AdvancementProgress advancementProgress = this.getProgress(advancement);
+        if (advancementProgress.isComplete()) {
+            return true;
+        }
+
+        for (Advancement advancement2 : advancement.getChildren()) {
+            if (this.isCompleteOrHasCompleteChildren(advancement2)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+

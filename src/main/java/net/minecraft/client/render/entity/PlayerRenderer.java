@@ -9,6 +9,7 @@ import net.minecraft.client.render.entity.layer.CapeLayer;
 import net.minecraft.client.render.entity.layer.Deadmou5Layer;
 import net.minecraft.client.render.entity.layer.ElytraLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
+import net.minecraft.client.render.entity.layer.ParrotOnShoulderLayer;
 import net.minecraft.client.render.entity.layer.StuckArrowLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
@@ -43,6 +44,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         this.addLayer(new CapeLayer(this));
         this.addLayer(new WornSkullLayer(this.getModel().head));
         this.addLayer(new ElytraLayer(this));
+        this.addLayer(new ParrotOnShoulderLayer(entityRenderDispatcher));
     }
 
     public PlayerModel getModel() {
@@ -114,7 +116,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         }
     }
 
-    protected Identifier getTextureLocation(ClientPlayerEntity clientPlayerEntity) {
+    public Identifier getTextureLocation(ClientPlayerEntity clientPlayerEntity) {
         return clientPlayerEntity.getSkinTextureLocation();
     }
 

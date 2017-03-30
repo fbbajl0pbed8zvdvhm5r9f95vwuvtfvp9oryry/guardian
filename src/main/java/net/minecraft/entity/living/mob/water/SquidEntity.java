@@ -157,7 +157,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g) {
+    public void moveRelative(float f, float g, float h) {
         this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
     }
 

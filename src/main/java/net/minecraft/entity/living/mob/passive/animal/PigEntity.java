@@ -31,7 +31,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -215,17 +214,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public void takeFallDamage(float f, float g) {
-        super.takeFallDamage(f, g);
-        if (f > 5.0F) {
-            for (PlayerEntity playerEntity : this.getAllUniquePassengersOfType(PlayerEntity.class)) {
-                playerEntity.incrementStat(Achievements.RIDE_PIG_OFF_CLIFF);
-            }
-        }
-    }
-
-    @Override
-    public void moveRelative(float f, float g) {
+    public void moveRelative(float f, float g, float h) {
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (this.hasPassengers() && this.canBeControlledByRider()) {
             this.yaw = entity.yaw;
@@ -241,13 +230,13 @@ public class PigEntity extends AnimalEntity {
             }
 
             if (this.isLogicalSideForUpdatingMovement()) {
-                float h = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
+                float i = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get() * 0.225F;
                 if (this.boosted) {
-                    h += h * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
+                    i += i * 1.15F * MathHelper.sin((float)this.boostedTime / this.boostTime * (float) Math.PI);
                 }
 
-                this.setSpeed(h);
-                super.moveRelative(0.0F, 1.0F);
+                this.setSpeed(i);
+                super.moveRelative(0.0F, 0.0F, 1.0F);
             } else {
                 this.velocityX = 0.0;
                 this.velocityY = 0.0;
@@ -257,17 +246,17 @@ public class PigEntity extends AnimalEntity {
             this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
             double d = this.x - this.lastX;
             double e = this.z - this.lastZ;
-            float i = MathHelper.sqrt(d * d + e * e) * 4.0F;
-            if (i > 1.0F) {
-                i = 1.0F;
+            float j = MathHelper.sqrt(d * d + e * e) * 4.0F;
+            if (j > 1.0F) {
+                j = 1.0F;
             }
 
-            this.walkAnimationSpeed = this.walkAnimationSpeed + (i - this.walkAnimationSpeed) * 0.4F;
+            this.walkAnimationSpeed = this.walkAnimationSpeed + (j - this.walkAnimationSpeed) * 0.4F;
             this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         } else {
             this.stepHeight = 0.5F;
             this.flyingSpeed = 0.02F;
-            super.moveRelative(f, g);
+            super.moveRelative(f, g, h);
         }
     }
 

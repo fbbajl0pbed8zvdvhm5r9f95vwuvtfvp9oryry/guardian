@@ -2,17 +2,24 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class FireworksRecipe implements Recipe {
+public class FireworksRecipe extends Recipe {
     private ItemStack result = ItemStack.EMPTY;
+
+    public FireworksRecipe() {
+        super(new Identifier("fireworks"));
+    }
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
@@ -184,6 +191,17 @@ public class FireworksRecipe implements Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List<ItemStack> getIngredients() {
+        return Lists.newArrayList();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 }
 

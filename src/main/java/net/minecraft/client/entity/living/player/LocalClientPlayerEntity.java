@@ -30,6 +30,7 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
@@ -59,7 +60,9 @@ import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -80,6 +83,7 @@ import net.minecraft.world.village.trade.Trader;
 public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public final ClientPlayNetworkHandler networkHandler;
     private final PlayerStats stats;
+    private final RecipeBook recipeBook;
     private int clientPermissionLevel = 0;
     private double sentX;
     private double sentY;
@@ -111,10 +115,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private int ticksToNextAutojump;
     private boolean falling;
 
-    public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
+    public LocalClientPlayerEntity(
+        Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats, RecipeBook recipeBook
+    ) {
         super(world, clientPlayNetworkHandler.getProfile());
         this.networkHandler = clientPlayNetworkHandler;
         this.stats = playerStats;
+        this.recipeBook = recipeBook;
         this.minecraft = minecraft;
         this.dimension = 0;
     }
@@ -175,7 +182,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
     }
 
-    public void sendMovementToServer() {
+    private void sendMovementToServer() {
         boolean bl = this.isSprinting();
         if (bl != this.sentSprinting) {
             if (bl) {
@@ -350,6 +357,15 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     public PlayerStats getStats() {
         return this.stats;
+    }
+
+    public RecipeBook getRecipeBook() {
+        return this.recipeBook;
+    }
+
+    public void onRecipeDisplayed(Identifier identifier) {
+        this.recipeBook.grant(identifier);
+        this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(identifier, RecipeBookUpdateC2SPacket.f_91179769));
     }
 
     public int getPermissions() {

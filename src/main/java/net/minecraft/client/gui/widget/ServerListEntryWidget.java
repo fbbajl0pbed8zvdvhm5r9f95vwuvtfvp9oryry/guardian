@@ -52,7 +52,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
     }
 
     @Override
-    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
         if (!this.entry.loaded) {
             this.entry.loaded = true;
             this.entry.ping = -2L;
@@ -74,8 +74,8 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             });
         }
 
-        boolean bl2 = this.entry.protocol > 317;
-        boolean bl3 = this.entry.protocol < 317;
+        boolean bl2 = this.entry.protocol > 318;
+        boolean bl3 = this.entry.protocol < 318;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);
@@ -261,7 +261,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
     }
 
     @Override
-    public void renderOutOfBounds(int i, int j, int k) {
+    public void renderOutOfBounds(int i, int j, int k, float f) {
     }
 
     @Override

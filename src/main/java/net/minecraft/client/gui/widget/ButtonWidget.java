@@ -48,7 +48,7 @@ public class ButtonWidget extends GuiElement {
         return i;
     }
 
-    public void render(Minecraft minecraft, int i, int j) {
+    public void render(Minecraft minecraft, int i, int j, float f) {
         if (this.visible) {
             TextRenderer textRenderer = minecraft.textRenderer;
             minecraft.getTextureManager().bind(WIDGETS_LOCATION);

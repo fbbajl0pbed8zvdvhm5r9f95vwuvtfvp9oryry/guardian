@@ -9,6 +9,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StainedGlassBlock;
@@ -28,7 +29,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -43,10 +44,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     };
     private static final Set<StatusEffect> VALID_EFFECTS = Sets.newHashSet();
     private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
-    @Environment(EnvType.CLIENT)
-    private long lastBeamRenderTime;
-    @Environment(EnvType.CLIENT)
-    private float beamAngle;
     private boolean active;
     private int levels = -1;
     @Nullable
@@ -175,39 +172,16 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             }
         }
 
-        if (!this.world.isClient && this.levels == 4 && i < this.levels) {
-            for (PlayerEntity playerEntity : this.world.getEntitiesOfType(PlayerEntity.class, new Box(j, k, l, j, k - 4, l).grown(10.0, 5.0, 10.0))) {
-                playerEntity.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
+        if (!this.world.isClient) {
+            for (ServerPlayerEntity serverPlayerEntity : this.world
+                .getEntitiesOfType(ServerPlayerEntity.class, new Box(j, k, l, j, k - 4, l).grown(10.0, 5.0, 10.0))) {
+                CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);
             }
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public List<BeaconBlockEntity.BeamSection> getBeamSections() {
-        return this.beamSections;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getBeamAngle() {
-        if (!this.active) {
-            return 0.0F;
-        }
-
-        int i = (int)(this.world.getTime() - this.lastBeamRenderTime);
-        this.lastBeamRenderTime = this.world.getTime();
-        if (i > 1) {
-            this.beamAngle -= i / 40.0F;
-            if (this.beamAngle < 0.0F) {
-                this.beamAngle = 0.0F;
-            }
-        }
-
-        this.beamAngle += 0.025F;
-        if (this.beamAngle > 1.0F) {
-            this.beamAngle = 1.0F;
-        }
-
-        return this.beamAngle;
+    public int getLevel() {
+        return this.levels;
     }
 
     @Nullable
@@ -432,11 +406,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
         public float[] getColor() {
             return this.color;
-        }
-
-        @Environment(EnvType.CLIENT)
-        public int getHeight() {
-            return this.height;
         }
     }
 }

@@ -32,22 +32,6 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     private final SkullModel model = new SkullModel(0, 0, 64, 32);
     private final SkullModel humanoidModel = new HumanoidSkullModel();
 
-    public void render(SkullBlockEntity skullBlockEntity, double d, double e, double f, float g, int i) {
-        Direction direction = Direction.byId(skullBlockEntity.getBlockMetadata() & 7);
-        float h = skullBlockEntity.getAnimationTicks(g);
-        this.render(
-            (float)d,
-            (float)e,
-            (float)f,
-            direction,
-            skullBlockEntity.getRotation() * 360 / 16.0F,
-            skullBlockEntity.getType(),
-            skullBlockEntity.getProfile(),
-            i,
-            h
-        );
-    }
-
     @Override
     public void init(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
         super.init(blockEntityRenderDispatcher);

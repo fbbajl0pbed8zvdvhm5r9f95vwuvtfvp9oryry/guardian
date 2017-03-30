@@ -100,17 +100,16 @@ public class JsonUtils {
         }
     }
 
-    public static boolean getBooleanOrDefault(JsonObject jsonObject, String string, boolean bl) {
-        return jsonObject.has(string) ? asBoolean(jsonObject.get(string), string) : bl;
-    }
-
-    @Environment(EnvType.CLIENT)
     public static boolean getBoolean(JsonObject jsonObject, String string) {
         if (jsonObject.has(string)) {
             return asBoolean(jsonObject.get(string), string);
         } else {
             throw new JsonSyntaxException("Missing " + string + ", expected to find a Boolean");
         }
+    }
+
+    public static boolean getBooleanOrDefault(JsonObject jsonObject, String string, boolean bl) {
+        return jsonObject.has(string) ? asBoolean(jsonObject.get(string), string) : bl;
     }
 
     public static float asFloat(JsonElement jsonElement, String string) {
@@ -169,7 +168,6 @@ public class JsonUtils {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static JsonObject getJsonObjectOrDefault(JsonObject jsonObject, String string, JsonObject jsonObject2) {
         return jsonObject.has(string) ? asJsonObject(jsonObject.get(string), string) : jsonObject2;
     }
@@ -190,7 +188,6 @@ public class JsonUtils {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static JsonArray getJsonArrayOrDefault(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
         return jsonObject.has(string) ? asJsonArray(jsonObject.get(string), string) : jsonArray;
     }

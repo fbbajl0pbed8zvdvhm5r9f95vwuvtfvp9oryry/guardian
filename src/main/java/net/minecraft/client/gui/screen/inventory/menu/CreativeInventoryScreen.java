@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.StatsScreen;
-import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.GameOptions;
@@ -664,10 +663,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0) {
-            this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
-        }
-
         if (buttonWidget.id == 1) {
             this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
         }
@@ -780,7 +775,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CreativePlayerMenu extends InventoryMenu {
+    public static class CreativePlayerMenu extends InventoryMenu {
         public DefaultedList<ItemStack> items = DefaultedList.ofNull();
 
         public CreativePlayerMenu(PlayerEntity playerEntity) {
@@ -825,10 +820,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         public boolean isMaxTabsReached() {
             return this.items.size() > 45;
-        }
-
-        @Override
-        protected void clickSlot(int i, int j, boolean bl, PlayerEntity playerEntity) {
         }
 
         @Override

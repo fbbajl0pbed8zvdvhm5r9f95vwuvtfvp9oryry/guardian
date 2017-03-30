@@ -30,7 +30,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
     }
 
     @Override
-    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
         int p = this.getFormat();
         if (p != 3) {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -193,7 +193,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
     }
 
     @Override
-    public void renderOutOfBounds(int i, int j, int k) {
+    public void renderOutOfBounds(int i, int j, int k, float f) {
     }
 
     @Override

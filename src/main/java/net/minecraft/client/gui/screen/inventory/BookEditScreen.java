@@ -367,7 +367,7 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    protected boolean handleClickEvent(Text text) {
+    public boolean handleClickEvent(Text text) {
         ClickEvent clickEvent = text.getStyle().getClickEvent();
         if (clickEvent == null) {
             return false;
@@ -442,7 +442,7 @@ public class BookEditScreen extends Screen {
         }
 
         @Override
-        public void render(Minecraft minecraft, int i, int j) {
+        public void render(Minecraft minecraft, int i, int j, float f) {
             if (this.visible) {
                 boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);

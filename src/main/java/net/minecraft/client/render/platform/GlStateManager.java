@@ -302,10 +302,6 @@ public class GlStateManager {
         }
     }
 
-    public static void enableTexGen(GlStateManager.TexGenMode texGenMode) {
-        getTexGenCoord(texGenMode).state.enable();
-    }
-
     public static void disableTexGen(GlStateManager.TexGenMode texGenMode) {
         getTexGenCoord(texGenMode).state.disable();
     }

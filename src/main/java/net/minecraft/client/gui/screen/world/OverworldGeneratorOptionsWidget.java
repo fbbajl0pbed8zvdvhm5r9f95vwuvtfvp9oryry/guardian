@@ -370,15 +370,15 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
-            this.renderOption(this.left, k, n, o, false);
-            this.renderOption(this.right, k, n, o, false);
+        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            this.renderOption(this.left, k, n, o, false, f);
+            this.renderOption(this.right, k, n, o, false, f);
         }
 
-        private void renderOption(GuiElement guiElement, int i, int j, int k, boolean bl) {
+        private void renderOption(GuiElement guiElement, int i, int j, int k, boolean bl, float f) {
             if (guiElement != null) {
                 if (guiElement instanceof ButtonWidget) {
-                    this.renderButton((ButtonWidget)guiElement, i, j, k, bl);
+                    this.renderButton((ButtonWidget)guiElement, i, j, k, bl, f);
                 } else if (guiElement instanceof TextFieldWidget) {
                     this.renderTextField((TextFieldWidget)guiElement, i, bl);
                 } else if (guiElement instanceof LabelWidget) {
@@ -387,10 +387,10 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
             }
         }
 
-        private void renderButton(ButtonWidget buttonWidget, int i, int j, int k, boolean bl) {
+        private void renderButton(ButtonWidget buttonWidget, int i, int j, int k, boolean bl, float f) {
             buttonWidget.y = i;
             if (!bl) {
-                buttonWidget.render(this.minecraft, j, k);
+                buttonWidget.render(this.minecraft, j, k, f);
             }
         }
 
@@ -409,9 +409,9 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
 
         @Override
-        public void renderOutOfBounds(int i, int j, int k) {
-            this.renderOption(this.left, k, 0, 0, true);
-            this.renderOption(this.right, k, 0, 0, true);
+        public void renderOutOfBounds(int i, int j, int k, float f) {
+            this.renderOption(this.left, k, 0, 0, true, f);
+            this.renderOption(this.right, k, 0, 0, true, f);
         }
 
         @Override

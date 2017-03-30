@@ -83,7 +83,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements Runnable, CommandSource, BlockableEventLoop, SnooperPopulator {
+public abstract class MinecraftServer implements CommandSource, Runnable, BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private final WorldStorageSource worldStorageSource;
@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w06a", 317));
+                this.status.setVersion(new ServerStatus.Version("17w13a", 318));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -773,7 +773,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "17w06a";
+        return "17w13a";
     }
 
     public int getPlayerCount() {
@@ -1218,6 +1218,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return new LiteralText(this.getName());
     }
 
+    @Environment(EnvType.SERVER)
     public boolean shouldAnnouncePlayerAchievements() {
         return true;
     }
@@ -1311,17 +1312,21 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.nextTickTime;
     }
 
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
+    }
+
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
-        return this.dfu;
-    }
-
     public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
         return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
+    }
+
+    public AdvancementManager getAdvancements() {
+        return this.worlds[0].getAdvancements();
     }
 }
 

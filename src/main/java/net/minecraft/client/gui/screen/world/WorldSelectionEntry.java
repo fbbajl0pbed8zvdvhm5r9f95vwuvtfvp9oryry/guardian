@@ -60,7 +60,7 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
     }
 
     @Override
-    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
         String string = this.info.getName();
         String string2 = this.info.getSaveName() + " (" + DATE_FORMAT.format(new Date(this.info.getLastPlayed())) + ")";
         String string3 = "";
@@ -263,7 +263,7 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
     }
 
     @Override
-    public void renderOutOfBounds(int i, int j, int k) {
+    public void renderOutOfBounds(int i, int j, int k, float f) {
     }
 }
 

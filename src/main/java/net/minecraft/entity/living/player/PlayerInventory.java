@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ArmorItem;
@@ -14,6 +15,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -22,6 +25,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
+import net.minecraft.world.World;
 
 public class PlayerInventory implements Inventory {
     public final DefaultedList<ItemStack> items = DefaultedList.of(36, ItemStack.EMPTY);
@@ -207,28 +211,28 @@ public class PlayerInventory implements Inventory {
     }
 
     private int addItemStack(ItemStack itemStack) {
+        int i = this.getSlotWithSpace(itemStack);
+        if (i == -1) {
+            i = this.getEmptySlot();
+        }
+
+        return i == -1 ? itemStack.getSize() : this.addItemStack(i, itemStack);
+    }
+
+    private int addItemStack(int i, ItemStack itemStack) {
         Item item = itemStack.getItem();
-        int i = itemStack.getSize();
-        int j = this.getSlotWithSpace(itemStack);
-        if (j == -1) {
-            j = this.getEmptySlot();
-        }
-
-        if (j == -1) {
-            return i;
-        }
-
-        ItemStack itemStack2 = this.getItem(j);
+        int j = itemStack.getSize();
+        ItemStack itemStack2 = this.getItem(i);
         if (itemStack2.isEmpty()) {
             itemStack2 = new ItemStack(item, 0, itemStack.getMetadata());
             if (itemStack.hasNbt()) {
                 itemStack2.setNbt(itemStack.getNbt().copy());
             }
 
-            this.setItem(j, itemStack2);
+            this.setItem(i, itemStack2);
         }
 
-        int k = i;
+        int k = j;
         if (k > itemStack2.getMaxSize() - itemStack2.getSize()) {
             k = itemStack2.getMaxSize() - itemStack2.getSize();
         }
@@ -238,16 +242,16 @@ public class PlayerInventory implements Inventory {
         }
 
         if (k == 0) {
-            return i;
+            return j;
         }
 
-        i -= k;
+        j -= k;
         itemStack2.increase(k);
         itemStack2.setPopAnimationTime(5);
-        return i;
+        return j;
     }
 
-    private int getSlotWithSpace(ItemStack itemStack) {
+    public int getSlotWithSpace(ItemStack itemStack) {
         if (this.canCombineItems(this.getItem(this.selectedSlot), itemStack)) {
             return this.selectedSlot;
         }
@@ -275,17 +279,24 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public boolean addItem(final ItemStack itemStack) {
+    public boolean addItem(ItemStack itemStack) {
+        return this.addItem(-1, itemStack);
+    }
+
+    public boolean addItem(int i, final ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return false;
         }
 
         try {
             if (itemStack.isDamaged()) {
-                int j = this.getEmptySlot();
-                if (j >= 0) {
-                    this.items.set(j, itemStack.copy());
-                    this.items.get(j).setPopAnimationTime(5);
+                if (i == -1) {
+                    i = this.getEmptySlot();
+                }
+
+                if (i >= 0) {
+                    this.items.set(i, itemStack.copy());
+                    this.items.get(i).setPopAnimationTime(5);
                     itemStack.setSize(0);
                     return true;
                 } else if (this.player.abilities.creativeMode) {
@@ -295,17 +306,21 @@ public class PlayerInventory implements Inventory {
                     return false;
                 }
             } else {
-                int i;
+                int j;
                 do {
-                    i = itemStack.getSize();
-                    itemStack.setSize(this.addItemStack(itemStack));
-                } while (!itemStack.isEmpty() && itemStack.getSize() < i);
+                    j = itemStack.getSize();
+                    if (i == -1) {
+                        itemStack.setSize(this.addItemStack(itemStack));
+                    } else {
+                        itemStack.setSize(this.addItemStack(i, itemStack));
+                    }
+                } while (!itemStack.isEmpty() && itemStack.getSize() < j);
 
-                if (itemStack.getSize() == i && this.player.abilities.creativeMode) {
+                if (itemStack.getSize() == j && this.player.abilities.creativeMode) {
                     itemStack.setSize(0);
                     return true;
                 } else {
-                    return itemStack.getSize() < i;
+                    return itemStack.getSize() < j;
                 }
             }
         } catch (Throwable throwable) {
@@ -319,6 +334,21 @@ public class PlayerInventory implements Inventory {
                 }
             });
             throw new CrashException(crashReport);
+        }
+    }
+
+    public void offerItem(World world, ItemStack itemStack) {
+        if (!world.isClient) {
+            int i = this.getSlotWithSpace(itemStack);
+            if (i == -1) {
+                i = this.getEmptySlot();
+            }
+
+            if (i != -1 && this.addItem(i, itemStack)) {
+                ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-2, i, this.getItem(i)));
+            } else {
+                this.player.dropItem(itemStack, false);
+            }
         }
     }
 
@@ -523,6 +553,11 @@ public class PlayerInventory implements Inventory {
         return !itemStack.isEmpty() ? itemStack.canMineBlock(blockState) : false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor.get(i);
+    }
+
     public void damageArmor(float f) {
         f /= 4.0F;
         if (f < 1.0F) {
@@ -535,11 +570,6 @@ public class PlayerInventory implements Inventory {
                 itemStack.takeDamageAndBreak((int)f, this.player);
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor.get(i);
     }
 
     public void dropAll() {
@@ -586,6 +616,32 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public void onOpen(PlayerEntity playerEntity) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_33136009(ItemStack itemStack) {
+        int i = 0;
+
+        for (List<ItemStack> list : this.compartments) {
+            for (ItemStack itemStack2 : list) {
+                if (CraftingManager.m_79338785(itemStack, itemStack2)) {
+                    i += itemStack2.getSize();
+                }
+            }
+        }
+
+        return i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int m_35421141(ItemStack itemStack) {
+        for (int i = 0; i < this.items.size(); i++) {
+            if (!this.items.get(i).isEmpty() && CraftingManager.m_79338785(itemStack, this.items.get(i))) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     @Override

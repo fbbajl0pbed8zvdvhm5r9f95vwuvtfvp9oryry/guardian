@@ -215,7 +215,7 @@ public class EnchantingTableMenu extends InventoryMenu {
             if (!this.world.isClient) {
                 List<EnchantmentEntry> list = this.getEnchantments(itemStack, i, this.enchantingCosts[i]);
                 if (!list.isEmpty()) {
-                    playerEntity.applyEnchantmentCosts(j);
+                    playerEntity.applyEnchantmentCosts(itemStack, j);
                     boolean bl = itemStack.getItem() == Items.BOOK;
                     if (bl) {
                         itemStack = new ItemStack(Items.ENCHANTED_BOOK);
@@ -270,10 +270,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         super.close(playerEntity);
         if (!this.world.isClient) {
             for (int i = 0; i < this.inventory.getSize(); i++) {
-                ItemStack itemStack = this.inventory.removeItemQuietly(i);
-                if (!itemStack.isEmpty()) {
-                    playerEntity.dropItem(itemStack, false);
-                }
+                playerEntity.inventory.offerItem(this.world, this.inventory.removeItemQuietly(i));
             }
         }
     }

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
@@ -16,6 +17,7 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -61,6 +63,10 @@ public class PumpkinBlock extends HorizontalFacingBlock {
             snowGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
             world.addEntity(snowGolemEntity);
 
+            for (ServerPlayerEntity serverPlayerEntity : world.getEntitiesOfType(ServerPlayerEntity.class, snowGolemEntity.getShape().expand(5.0))) {
+                CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, snowGolemEntity);
+            }
+
             for (int j = 0; j < 120; j++) {
                 world.addParticle(
                     ParticleType.SNOW_SHOVEL,
@@ -91,6 +97,10 @@ public class PumpkinBlock extends HorizontalFacingBlock {
                 ironGolemEntity.setPlayerCreated(true);
                 ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
                 world.addEntity(ironGolemEntity);
+
+                for (ServerPlayerEntity serverPlayerEntity2 : world.getEntitiesOfType(ServerPlayerEntity.class, ironGolemEntity.getShape().expand(5.0))) {
+                    CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity2, ironGolemEntity);
+                }
 
                 for (int n = 0; n < 120; n++) {
                     world.addParticle(

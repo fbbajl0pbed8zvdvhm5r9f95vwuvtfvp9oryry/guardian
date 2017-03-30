@@ -46,6 +46,10 @@ public class ServerPlayerInteractionManager {
     public void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
         gameMode.apply(this.player.abilities);
+        if (gameMode == GameMode.ADVENTURE) {
+            this.player.getRecipeBook().m_04948169(this.player);
+        }
+
         this.player.syncAbilities();
         this.player.server.getPlayerManager().sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updatePlayersSleepingStatus();

@@ -34,7 +34,7 @@ dependencies {
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
     implementation("com.mojang:netty:1.8.8")
     implementation("oshi-project:oshi-core:1.1")
-    implementation("net.java.dev.jna:jna:3.4.0")
+    implementation("net.java.dev.jna:jna:4.2.2")
     implementation("net.java.dev.jna:platform:3.4.0")
     implementation("com.ibm.icu:icu4j-core-mojang:51.2")
     implementation("net.sf.jopt-simple:jopt-simple:4.6")
@@ -61,6 +61,7 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
     implementation("net.java.jinput:jinput-platform:2.0.5")
+    implementation("com.mojang:text2speech:1.5")
 
     if (os_name != "osx") {
         implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
@@ -72,5 +73,6 @@ dependencies {
         implementation("org.lwjgl.lwjgl:lwjgl:2.9.2-nightly-20140822")
         implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.2-nightly-20140822")
         implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.2-nightly-20140822")
+        implementation("ca.weblite:java-objc-bridge:1.0.0")
     }
 }

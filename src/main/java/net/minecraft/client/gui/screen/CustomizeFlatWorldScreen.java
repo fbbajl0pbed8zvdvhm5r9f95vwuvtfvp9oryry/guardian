@@ -188,7 +188,7 @@ public class CustomizeFlatWorldScreen extends Screen {
         }
 
         @Override
-        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             FlatWorldLayer flatWorldLayer = CustomizeFlatWorldScreen.this.generator
                 .getLayers()
                 .get(CustomizeFlatWorldScreen.this.generator.getLayers().size() - i - 1);

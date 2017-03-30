@@ -76,7 +76,7 @@ public class ControlsListWidget extends EntryListWidget {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             ControlsListWidget.this.minecraft
                 .textRenderer
                 .draw(
@@ -97,7 +97,7 @@ public class ControlsListWidget extends EntryListWidget {
         }
 
         @Override
-        public void renderOutOfBounds(int i, int j, int k) {
+        public void renderOutOfBounds(int i, int j, int k, float f) {
         }
     }
 
@@ -116,7 +116,7 @@ public class ControlsListWidget extends EntryListWidget {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             boolean bl2 = ControlsListWidget.this.parent.selectedKeyBinding == this.keyBinding;
             ControlsListWidget.this.minecraft
                 .textRenderer
@@ -129,7 +129,7 @@ public class ControlsListWidget extends EntryListWidget {
             this.resetButton.x = j + 190;
             this.resetButton.y = k;
             this.resetButton.active = this.keyBinding.getKeyCode() != this.keyBinding.getDefaultKeyCode();
-            this.resetButton.render(ControlsListWidget.this.minecraft, n, o);
+            this.resetButton.render(ControlsListWidget.this.minecraft, n, o, f);
             this.keyBindingButton.x = j + 105;
             this.keyBindingButton.y = k;
             this.keyBindingButton.message = GameOptions.getKeyName(this.keyBinding.getKeyCode());
@@ -149,7 +149,7 @@ public class ControlsListWidget extends EntryListWidget {
                 this.keyBindingButton.message = Formatting.RED + this.keyBindingButton.message;
             }
 
-            this.keyBindingButton.render(ControlsListWidget.this.minecraft, n, o);
+            this.keyBindingButton.render(ControlsListWidget.this.minecraft, n, o, f);
         }
 
         @Override
@@ -173,7 +173,7 @@ public class ControlsListWidget extends EntryListWidget {
         }
 
         @Override
-        public void renderOutOfBounds(int i, int j, int k) {
+        public void renderOutOfBounds(int i, int j, int k, float f) {
         }
     }
 }

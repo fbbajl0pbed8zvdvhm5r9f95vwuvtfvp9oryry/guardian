@@ -1,6 +1,7 @@
 package net.minecraft.client;
 
 import io.netty.buffer.Unpooled;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -14,6 +15,7 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -26,6 +28,7 @@ import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
@@ -383,8 +386,8 @@ public class ClientPlayerInteractionManager {
         return interactionResultHolder.getResult();
     }
 
-    public LocalClientPlayerEntity createPlayer(World world, PlayerStats playerStats) {
-        return new LocalClientPlayerEntity(this.minecraft, world, this.networkHandler, playerStats);
+    public LocalClientPlayerEntity createPlayer(World world, PlayerStats playerStats, RecipeBook recipeBook) {
+        return new LocalClientPlayerEntity(this.minecraft, world, this.networkHandler, playerStats, recipeBook);
     }
 
     public void attackEntity(PlayerEntity playerEntity, Entity entity) {
@@ -414,6 +417,11 @@ public class ClientPlayerInteractionManager {
         ItemStack itemStack = playerEntity.menu.onClickSlot(j, k, actionType, playerEntity);
         this.networkHandler.sendPacket(new InventoryMenuClickSlotC2SPacket(i, j, k, actionType, itemStack, s));
         return itemStack;
+    }
+
+    public void placeRecipe(int i, List<PlaceRecipeC2SPacket.C_29068163> list, PlayerEntity playerEntity, boolean bl) {
+        short s = playerEntity.menu.nextInteractionId(playerEntity.inventory);
+        this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, list, s, bl));
     }
 
     public void clickMenuButton(int i, int j) {

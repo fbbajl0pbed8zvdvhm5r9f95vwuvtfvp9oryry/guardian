@@ -1,17 +1,24 @@
 package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
 
-public class ShapelessRecipe implements Recipe {
+public class ShapelessRecipe extends Recipe {
     private final ItemStack result;
     private final List<ItemStack> ingredients;
 
-    public ShapelessRecipe(ItemStack itemStack, List<ItemStack> list) {
+    public ShapelessRecipe(Identifier identifier, ItemStack itemStack, List<ItemStack> list) {
+        super(identifier);
         this.result = itemStack;
         this.ingredients = list;
     }
@@ -33,6 +40,12 @@ public class ShapelessRecipe implements Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List<ItemStack> getIngredients() {
+        return this.ingredients;
     }
 
     @Override
@@ -72,6 +85,22 @@ public class ShapelessRecipe implements Recipe {
     @Override
     public int size() {
         return this.ingredients.size();
+    }
+
+    public static ShapelessRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+        List<ItemStack> list = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
+        ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
+        return new ShapelessRecipe(identifier, itemStack, list);
+    }
+
+    private static List<ItemStack> ingredientsFromJson(JsonArray jsonArray) {
+        List<ItemStack> list = Lists.newArrayList();
+
+        for (int i = 0; i < jsonArray.size(); i++) {
+            list.add(ShapedRecipe.stackFromJson(JsonUtils.asJsonObject(jsonArray.get(i), "ingredients[" + i + "]"), false));
+        }
+
+        return list;
     }
 }
 

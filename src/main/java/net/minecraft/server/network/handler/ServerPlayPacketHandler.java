@@ -15,6 +15,7 @@ import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
@@ -24,6 +25,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
@@ -45,6 +47,8 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleMenuClickButton(MenuClickButtonC2SPacket menuClickButtonC2SPacket);
 
     void handleInventoryMenuClickSlot(InventoryMenuClickSlotC2SPacket inventoryMenuClickSlotC2SPacket);
+
+    void handlePlaceRecipe(PlaceRecipeC2SPacket placeRecipeC2SPacket);
 
     void handleCloseInventoryMenu(CloseInventoryMenuC2SPacket closeInventoryMenuC2SPacket);
 
@@ -83,5 +87,7 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleVehicleMove(VehicleMoveC2SPacket vehicleMoveC2SPacket);
 
     void handleAcceptTeleport(AcceptTeleportC2SPacket acceptTeleportC2SPacket);
+
+    void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket);
 }
 

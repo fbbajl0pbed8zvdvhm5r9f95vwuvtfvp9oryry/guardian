@@ -312,6 +312,7 @@ public abstract class Biome {
         return this.downfall;
     }
 
+    @Environment(EnvType.CLIENT)
     public final String getName() {
         return this.name;
     }
@@ -324,13 +325,13 @@ public abstract class Biome {
         return this.temperature;
     }
 
-    public final boolean isCold() {
-        return this.snowy;
-    }
-
     @Environment(EnvType.CLIENT)
     public final int getWaterFogColor() {
         return this.waterFogColor;
+    }
+
+    public final boolean isCold() {
+        return this.snowy;
     }
 
     public static void init() {

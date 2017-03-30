@@ -13,6 +13,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
@@ -217,7 +218,11 @@ public class DragonFight {
         if (dragonRespawnStage == DragonRespawnStage.END) {
             this.respawnStage = null;
             this.dragonKilled = false;
-            this.createDragon();
+            EnderDragonEntity enderDragonEntity = this.createDragon();
+
+            for (ServerPlayerEntity serverPlayerEntity : this.bossEvent.getPlayers()) {
+                CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, enderDragonEntity);
+            }
         } else {
             this.respawnStage = dragonRespawnStage;
         }
@@ -355,13 +360,14 @@ public class DragonFight {
         endExitPortalFeature.place(this.world, new Random(), this.exitPortalPos);
     }
 
-    private void createDragon() {
+    private EnderDragonEntity createDragon() {
         this.world.getChunk(new BlockPos(0, 128, 0));
         EnderDragonEntity enderDragonEntity = new EnderDragonEntity(this.world);
         enderDragonEntity.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
         enderDragonEntity.setPositionAndAngles(0.0, 128.0, 0.0, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.addEntity(enderDragonEntity);
         this.dragonId = enderDragonEntity.getUuid();
+        return enderDragonEntity;
     }
 
     public void updateBossEvent(EnderDragonEntity enderDragonEntity) {

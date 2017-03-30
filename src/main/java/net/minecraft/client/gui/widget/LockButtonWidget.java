@@ -22,7 +22,7 @@ public class LockButtonWidget extends ButtonWidget {
     }
 
     @Override
-    public void render(Minecraft minecraft, int i, int j) {
+    public void render(Minecraft minecraft, int i, int j, float f) {
         if (this.visible) {
             minecraft.getTextureManager().bind(ButtonWidget.WIDGETS_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);

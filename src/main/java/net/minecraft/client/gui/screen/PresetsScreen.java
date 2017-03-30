@@ -306,7 +306,7 @@ public class PresetsScreen extends Screen {
         }
 
         @Override
-        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(i);
             this.renderEntry(j, k, flatWorldPreset.presetItem, flatWorldPreset.presetItemMetadata);
             PresetsScreen.this.textRenderer.draw(flatWorldPreset.presetName, j + 18 + 5, k + 6, 16777215);

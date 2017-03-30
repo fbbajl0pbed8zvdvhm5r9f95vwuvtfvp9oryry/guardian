@@ -1,0 +1,75 @@
+package net.minecraft.advancement;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSyntaxException;
+import java.lang.reflect.Type;
+import java.util.Arrays;
+import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.JsonUtils;
+import net.minecraft.world.gen.loot.LootContext;
+
+public class AdvancementRewards {
+    public static final AdvancementRewards EMPTY = new AdvancementRewards(0, new Identifier[0], new Identifier[0]);
+    private final int xp;
+    private final Identifier[] loot;
+    private final Identifier[] recipes;
+
+    public AdvancementRewards(int i, Identifier[] identifiers, Identifier[] identifiers2) {
+        this.xp = i;
+        this.loot = identifiers;
+        this.recipes = identifiers2;
+    }
+
+    public void grant(ServerPlayerEntity serverPlayerEntity) {
+        serverPlayerEntity.increaseXp(this.xp);
+        LootContext lootContext = new LootContext.Builder(serverPlayerEntity.getServerWorld()).setThisEntity(serverPlayerEntity).build();
+
+        for (Identifier identifier : this.loot) {
+            serverPlayerEntity.world.getLootTables().get(identifier).getRandomItems(serverPlayerEntity.getRandom(), lootContext);
+        }
+
+        if (this.recipes.length > 0) {
+            serverPlayerEntity.unlockRecipes(Arrays.asList(this.recipes));
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "AdvancementRewards{experience=" + this.xp + ", loot=" + Arrays.toString(this.loot) + ", recipes=" + Arrays.toString(this.recipes) + '}';
+    }
+
+    public static class Deserializer implements JsonDeserializer<AdvancementRewards> {
+        public AdvancementRewards deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "rewards");
+            int i = JsonUtils.getIntegerOrDefault(jsonObject, "experience", 0);
+            JsonArray jsonArray = JsonUtils.getJsonArrayOrDefault(jsonObject, "loot", new JsonArray());
+            Identifier[] identifiers = new Identifier[jsonArray.size()];
+
+            for (int j = 0; j < identifiers.length; j++) {
+                identifiers[j] = new Identifier(JsonUtils.asString(jsonArray.get(j), "loot[" + j + "]"));
+            }
+
+            JsonArray jsonArray2 = JsonUtils.getJsonArrayOrDefault(jsonObject, "recipes", new JsonArray());
+            Identifier[] identifiers2 = new Identifier[jsonArray2.size()];
+
+            for (int k = 0; k < identifiers2.length; k++) {
+                identifiers2[k] = new Identifier(JsonUtils.asString(jsonArray2.get(k), "recipes[" + k + "]"));
+                Recipe recipe = CraftingManager.getInstance().getRecipe(identifiers2[k]);
+                if (recipe == null) {
+                    throw new JsonSyntaxException("Unknown recipe '" + identifiers2[k] + "'");
+                }
+            }
+
+            return new AdvancementRewards(i, identifiers, identifiers2);
+        }
+    }
+}
+

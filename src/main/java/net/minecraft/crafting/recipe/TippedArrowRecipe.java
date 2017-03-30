@@ -1,14 +1,23 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class TippedArrowRecipe implements Recipe {
+public class TippedArrowRecipe extends Recipe {
+    public TippedArrowRecipe() {
+        super(new Identifier("tippedarrow"));
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         if (craftingInventory.getWidth() == 3 && craftingInventory.getHeight() == 3) {
@@ -62,6 +71,17 @@ public class TippedArrowRecipe implements Recipe {
     @Override
     public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
         return DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List<ItemStack> getIngredients() {
+        return Lists.newArrayList();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 }
 

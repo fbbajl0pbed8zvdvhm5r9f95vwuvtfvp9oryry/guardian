@@ -2,16 +2,23 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class DyeArmorRecipe implements Recipe {
+public class DyeArmorRecipe extends Recipe {
+    public DyeArmorRecipe() {
+        super(new Identifier("armordye"));
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -129,6 +136,17 @@ public class DyeArmorRecipe implements Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List<ItemStack> getIngredients() {
+        return Lists.newArrayList();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 }
 

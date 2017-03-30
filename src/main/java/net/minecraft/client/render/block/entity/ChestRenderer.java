@@ -30,7 +30,7 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
         }
     }
 
-    public void render(ChestBlockEntity chestBlockEntity, double d, double e, double f, float g, int i) {
+    public void render(ChestBlockEntity chestBlockEntity, double d, double e, double f, float g, int i, float h) {
         GlStateManager.enableDepthTest();
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
@@ -88,7 +88,7 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
             GlStateManager.pushMatrix();
             GlStateManager.enableRescaleNormal();
             if (i < 0) {
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, h);
             }
 
             GlStateManager.translatef((float)d, (float)e + 1.0F, (float)f + 1.0F);
@@ -121,26 +121,26 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
 
             GlStateManager.rotatef(l, 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
-            float h = chestBlockEntity.lastAnimationProgress + (chestBlockEntity.animationProgress - chestBlockEntity.lastAnimationProgress) * g;
+            float m = chestBlockEntity.lastAnimationProgress + (chestBlockEntity.animationProgress - chestBlockEntity.lastAnimationProgress) * g;
             if (chestBlockEntity.northNeighbor != null) {
-                float m = chestBlockEntity.northNeighbor.lastAnimationProgress
+                float n = chestBlockEntity.northNeighbor.lastAnimationProgress
                     + (chestBlockEntity.northNeighbor.animationProgress - chestBlockEntity.northNeighbor.lastAnimationProgress) * g;
-                if (m > h) {
-                    h = m;
+                if (n > m) {
+                    m = n;
                 }
             }
 
             if (chestBlockEntity.westNeighbor != null) {
-                float n = chestBlockEntity.westNeighbor.lastAnimationProgress
+                float o = chestBlockEntity.westNeighbor.lastAnimationProgress
                     + (chestBlockEntity.westNeighbor.animationProgress - chestBlockEntity.westNeighbor.lastAnimationProgress) * g;
-                if (n > h) {
-                    h = n;
+                if (o > m) {
+                    m = o;
                 }
             }
 
-            h = 1.0F - h;
-            h = 1.0F - h * h * h;
-            chestModel2.lid.rotationX = -(h * (float) (Math.PI / 2));
+            m = 1.0F - m;
+            m = 1.0F - m * m * m;
+            chestModel2.lid.rotationX = -(m * (float) (Math.PI / 2));
             chestModel2.renderParts();
             GlStateManager.disableRescaleNormal();
             GlStateManager.popMatrix();

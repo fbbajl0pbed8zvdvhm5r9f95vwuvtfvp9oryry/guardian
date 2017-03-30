@@ -38,6 +38,7 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 
@@ -61,6 +62,7 @@ public class SpawnPlacement {
         ENVIRONMENTS.put(OcelotEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(PigEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(RabbitEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(ParrotEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(SheepEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(SnowGolemEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(SquidEntity.class, MobEntity.SpawnEnvironment.IN_WATER);

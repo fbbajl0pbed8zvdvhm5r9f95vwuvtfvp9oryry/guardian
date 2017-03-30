@@ -57,6 +57,7 @@ import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
+import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
@@ -69,6 +70,7 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
@@ -93,6 +95,8 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleEntityAnimation(EntityAnimationS2CPacket entityAnimationS2CPacket);
 
     void handleStats(StatsS2CPacket statsS2CPacket);
+
+    void handleRecipe(RecipeS2CPacket recipeS2CPacket);
 
     void handleBlockMiningProgress(BlockMiningProgressS2CPacket blockMiningProgressS2CPacket);
 
@@ -221,5 +225,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleItemCooldown(ItemCooldownS2CPacket itemCooldownS2CPacket);
 
     void handleVehicleMove(VehicleMoveS2CPacket vehicleMoveS2CPacket);
+
+    void handleUpdateAdvancements(UpdateAdvancementsS2CPacket updateAdvancementsS2CPacket);
 }
 

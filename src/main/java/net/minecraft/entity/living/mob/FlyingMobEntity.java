@@ -20,34 +20,34 @@ public abstract class FlyingMobEntity extends MobEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g) {
+    public void moveRelative(float f, float g, float h) {
         if (this.isInWater()) {
-            this.updateVelocity(f, g, 0.02F);
+            this.updateVelocity(f, g, h, 0.02F);
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.8F;
             this.velocityY *= 0.8F;
             this.velocityZ *= 0.8F;
         } else if (this.isInLava()) {
-            this.updateVelocity(f, g, 0.02F);
+            this.updateVelocity(f, g, h, 0.02F);
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.5;
             this.velocityY *= 0.5;
             this.velocityZ *= 0.5;
         } else {
-            float h = 0.91F;
+            float i = 0.91F;
             if (this.onGround) {
-                h = this.world
+                i = this.world
                         .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                         .getBlock()
                         .slipperiness
                     * 0.91F;
             }
 
-            float i = 0.16277136F / (h * h * h);
-            this.updateVelocity(f, g, this.onGround ? 0.1F * i : 0.02F);
-            h = 0.91F;
+            float j = 0.16277136F / (i * i * i);
+            this.updateVelocity(f, g, h, this.onGround ? 0.1F * j : 0.02F);
+            i = 0.91F;
             if (this.onGround) {
-                h = this.world
+                i = this.world
                         .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                         .getBlock()
                         .slipperiness
@@ -55,20 +55,20 @@ public abstract class FlyingMobEntity extends MobEntity {
             }
 
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= h;
-            this.velocityY *= h;
-            this.velocityZ *= h;
+            this.velocityX *= i;
+            this.velocityY *= i;
+            this.velocityZ *= i;
         }
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
         double d = this.x - this.lastX;
         double e = this.z - this.lastZ;
-        float j = MathHelper.sqrt(d * d + e * e) * 4.0F;
-        if (j > 1.0F) {
-            j = 1.0F;
+        float k = MathHelper.sqrt(d * d + e * e) * 4.0F;
+        if (k > 1.0F) {
+            k = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (j - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (k - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
     }
 

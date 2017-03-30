@@ -3,9 +3,9 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.StatsScreen;
-import net.minecraft.client.gui.screen.menu.AchievementsScreen;
+import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ToggleButton;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -13,11 +13,19 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.menu.ActionType;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.unmapped.C_39620588;
+import net.minecraft.unmapped.C_70266325;
 
 @Environment(EnvType.CLIENT)
-public class SurvivalInventoryScreen extends PlayerInventoryScreen {
+public class SurvivalInventoryScreen extends PlayerInventoryScreen implements RecipeUpdateListener {
+    private static int f_54752544 = 0;
     private float mouseX;
     private float mouseY;
+    private ToggleButton recipeBookButton;
+    private C_39620588 recipeBookGui = new C_39620588();
+    private boolean slim;
 
     public SurvivalInventoryScreen(PlayerEntity playerEntity) {
         super(playerEntity.playerMenu);
@@ -39,6 +47,13 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         } else {
             super.init();
         }
+
+        this.slim = C_70266325.m_12580110(this.width, this.height);
+        this.recipeBookGui.m_10536087(this.width, this.height, this.minecraft, this.textRenderer, this.slim, this.menu);
+        this.x = C_70266325.m_18665901(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
+        this.recipeBookButton = new ToggleButton(f_54752544, this.x + 100, this.height / 2 - 25, 24, 22, false);
+        this.recipeBookButton.setTexture(178, 2, 26, 24, MENU_LOCATION);
+        this.buttons.add(this.recipeBookButton);
     }
 
     @Override
@@ -48,9 +63,15 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     public void render(int i, int j, float f) {
-        super.render(i, j, f);
+        if (this.recipeBookGui.m_24986368() && this.slim) {
+            this.renderMenuBackground(f, i, j);
+        } else {
+            super.render(i, j, f);
+        }
+
         this.mouseX = i;
         this.mouseY = j;
+        this.recipeBookGui.m_12509802(i, j, this.x, (this.height - this.backgroundHeight) / 2, false, this.slim, f);
     }
 
     @Override
@@ -103,14 +124,51 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0) {
-            this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
-        }
+    protected boolean isMouseInRegion(int i, int j, int k, int l, int m, int n) {
+        return (!this.slim || !this.recipeBookGui.m_24986368()) && super.isMouseInRegion(i, j, k, l, m, n);
+    }
 
-        if (buttonWidget.id == 1) {
-            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
+    @Override
+    protected void mouseClicked(int i, int j, int k) {
+        this.recipeBookGui.m_29145476(i, j, k);
+        if (!this.slim || !this.recipeBookGui.m_24986368()) {
+            super.mouseClicked(i, j, k);
         }
+    }
+
+    @Override
+    protected void mouseReleased(int i, int j, int k) {
+        this.recipeBookGui.m_25849253(i, j, k);
+        super.mouseReleased(i, j, k);
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == f_54752544) {
+            this.recipeBookGui.m_56363354();
+            this.x = C_70266325.m_18665901(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
+            this.recipeBookButton.setToggled(!this.recipeBookButton.isToggled());
+            this.recipeBookButton.setPosition(this.x + 100, this.height / 2 - 25);
+        }
+    }
+
+    @Override
+    protected void keyPressed(char c, int i) {
+        boolean bl = this.recipeBookGui.m_58414993(c, i);
+        if (!bl) {
+            super.keyPressed(c, i);
+        }
+    }
+
+    @Override
+    protected void clickSlot(InventorySlot inventorySlot, int i, int j, ActionType actionType) {
+        super.clickSlot(inventorySlot, i, j, actionType);
+        this.recipeBookGui.m_26195852(inventorySlot);
+    }
+
+    @Override
+    public void recipesUpdated() {
+        this.recipeBookGui.m_37762076(this.width, this.height);
     }
 }
 

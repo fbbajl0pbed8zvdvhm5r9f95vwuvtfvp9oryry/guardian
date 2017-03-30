@@ -8,14 +8,20 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 
 public abstract class InventoryMenu {
     public DefaultedList<ItemStack> items = DefaultedList.ofNull();
@@ -182,15 +188,15 @@ public abstract class InventoryMenu {
                 }
 
                 InventorySlot inventorySlot3 = this.slots.get(i);
-                if (inventorySlot3 != null && inventorySlot3.canPickUp(playerEntity)) {
-                    ItemStack itemStack6 = this.quickMoveItem(playerEntity, i);
-                    if (!itemStack6.isEmpty()) {
-                        Item item = itemStack6.getItem();
-                        itemStack = itemStack6.copy();
-                        if (inventorySlot3.getItem().getItem() == item) {
-                            this.clickSlot(i, j, true, playerEntity);
-                        }
-                    }
+                if (inventorySlot3 == null || !inventorySlot3.canPickUp(playerEntity)) {
+                    return ItemStack.EMPTY;
+                }
+
+                for (ItemStack itemStack6 = this.quickMoveItem(playerEntity, i);
+                    !itemStack6.isEmpty() && ItemStack.matchesItem(inventorySlot3.getItem(), itemStack6);
+                    itemStack6 = this.quickMoveItem(playerEntity, i)
+                ) {
+                    itemStack = itemStack6.copy();
                 }
             } else {
                 if (i < 0) {
@@ -359,10 +365,6 @@ public abstract class InventoryMenu {
         return true;
     }
 
-    protected void clickSlot(int i, int j, boolean bl, PlayerEntity playerEntity) {
-        this.onClickSlot(i, j, ActionType.QUICK_MOVE, playerEntity);
-    }
-
     public void close(PlayerEntity playerEntity) {
         PlayerInventory playerInventory = playerEntity.inventory;
         if (!playerInventory.getCursorItem().isEmpty()) {
@@ -377,6 +379,10 @@ public abstract class InventoryMenu {
 
     public void setItem(int i, ItemStack itemStack) {
         this.getSlot(i).setItem(itemStack);
+    }
+
+    public boolean isSynced(PlayerEntity playerEntity) {
+        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     @Environment(EnvType.CLIENT)
@@ -394,10 +400,6 @@ public abstract class InventoryMenu {
     public short nextInteractionId(PlayerInventory playerInventory) {
         this.nextInteractionId++;
         return this.nextInteractionId;
-    }
-
-    public boolean isSynced(PlayerEntity playerEntity) {
-        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     public void setSynced(PlayerEntity playerEntity, boolean bl) {
@@ -488,17 +490,17 @@ public abstract class InventoryMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int packClickData(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidClickDragMode(int i, PlayerEntity playerEntity) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void dropClickDragging() {
@@ -554,6 +556,30 @@ public abstract class InventoryMenu {
 
         f /= inventory.getSize();
         return MathHelper.floor(f * 14.0F) + (i > 0 ? 1 : 0);
+    }
+
+    protected void updateCraftingMenuSlot(World world, PlayerEntity playerEntity, CraftingInventory craftingInventory, ResultInventory resultInventory) {
+        if (!world.isClient) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
+            if (serverPlayerEntity.interactionManager != null) {
+                ItemStack itemStack = ItemStack.EMPTY;
+                if (world.getGameRules().getBoolean("doLimitedCrafting")) {
+                    Recipe recipe = CraftingManager.getInstance().findRecipe(craftingInventory, world);
+                    if (recipe != null && serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
+                        itemStack = recipe.getResult(craftingInventory);
+                    }
+                } else {
+                    Recipe recipe2 = CraftingManager.getInstance().findRecipe(craftingInventory, world);
+                    if (recipe2 != null) {
+                        resultInventory.setRecipe(recipe2.getLocation());
+                        itemStack = recipe2.getResult(craftingInventory);
+                    }
+                }
+
+                resultInventory.setItem(0, itemStack);
+                serverPlayerEntity.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(this.networkId, 0, itemStack));
+            }
+        }
     }
 }
 

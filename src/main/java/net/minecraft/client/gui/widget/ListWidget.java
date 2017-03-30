@@ -57,10 +57,6 @@ public abstract class ListWidget {
         this.maxX = i;
     }
 
-    public void setRenderSelectionHighlight(boolean bl) {
-        this.renderSelectionHighlight = bl;
-    }
-
     protected void setHeader(boolean bl, int i) {
         this.renderHeader = bl;
         this.headerHeight = i;
@@ -81,10 +77,10 @@ public abstract class ListWidget {
 
     protected abstract void renderBackground();
 
-    protected void renderEntryOutOfBounds(int i, int j, int k) {
+    protected void renderEntryOutOfBounds(int i, int j, int k, float f) {
     }
 
-    protected abstract void renderEntry(int i, int j, int k, int l, int m, int n);
+    protected abstract void renderEntry(int i, int j, int k, int l, int m, int n, float f);
 
     protected void renderHeader(int i, int j, Tesselator tesselator) {
     }
@@ -183,7 +179,7 @@ public abstract class ListWidget {
                 this.renderHeader(m, n, tesselator);
             }
 
-            this.renderList(m, n, i, j);
+            this.renderList(m, n, i, j, f);
             GlStateManager.disableDepthTest();
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
@@ -335,7 +331,7 @@ public abstract class ListWidget {
         return 220;
     }
 
-    protected void renderList(int i, int j, int k, int l) {
+    protected void renderList(int i, int j, int k, int l, float f) {
         int m = this.size();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
@@ -344,7 +340,7 @@ public abstract class ListWidget {
             int o = j + n * this.entryHeight + this.headerHeight;
             int p = this.entryHeight - 4;
             if (o > this.maxY || o + p < this.minY) {
-                this.renderEntryOutOfBounds(n, i, o);
+                this.renderEntryOutOfBounds(n, i, o, f);
             }
 
             if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
@@ -365,7 +361,7 @@ public abstract class ListWidget {
                 GlStateManager.enableTexture();
             }
 
-            this.renderEntry(n, i, o, p, k, l);
+            this.renderEntry(n, i, o, p, k, l, f);
         }
     }
 

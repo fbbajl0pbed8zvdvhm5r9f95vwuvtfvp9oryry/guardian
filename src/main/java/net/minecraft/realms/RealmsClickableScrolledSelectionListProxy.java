@@ -38,7 +38,7 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
         this.delegate.renderEntry(i, j, k, l, m, n);
     }
 
@@ -77,21 +77,21 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void renderList(int i, int j, int k, int l) {
+    protected void renderList(int i, int j, int k, int l, float f) {
         int m = this.size();
 
         for (int n = 0; n < m; n++) {
             int o = j + n * this.entryHeight + this.headerHeight;
             int p = this.entryHeight - 4;
             if (o > this.maxY || o + p < this.minY) {
-                this.renderEntryOutOfBounds(n, i, o);
+                this.renderEntryOutOfBounds(n, i, o, f);
             }
 
             if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
                 this.renderSelected(this.width, o, p, Tezzelator.INSTANCE);
             }
 
-            this.renderEntry(n, i, o, p, k, l);
+            this.renderEntry(n, i, o, p, k, l, f);
         }
     }
 }

@@ -5,6 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
@@ -27,7 +28,7 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -196,8 +197,8 @@ public class SkullBlock extends BlockWithBlockEntity {
                 witherEntity.bodyYaw = match.getForward().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
                 witherEntity.onSummoned();
 
-                for (PlayerEntity playerEntity : world.getEntitiesOfType(PlayerEntity.class, witherEntity.getShape().expand(50.0))) {
-                    playerEntity.incrementStat(Achievements.SUMMON_WITHER);
+                for (ServerPlayerEntity serverPlayerEntity : world.getEntitiesOfType(ServerPlayerEntity.class, witherEntity.getShape().expand(50.0))) {
+                    CriterionTriggers.SUMMONED_ENTITY.run(serverPlayerEntity, witherEntity);
                 }
 
                 world.addEntity(witherEntity);

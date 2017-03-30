@@ -2,14 +2,13 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
-import net.minecraft.entity.living.mob.passive.animal.CowEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
@@ -81,16 +80,14 @@ public class AnimalBreedGoal extends Goal {
     private void breed() {
         PassiveEntity passiveEntity = this.animal.makeChild(this.mate);
         if (passiveEntity != null) {
-            PlayerEntity playerEntity = this.animal.getLoveCausingPlayer();
-            if (playerEntity == null && this.mate.getLoveCausingPlayer() != null) {
-                playerEntity = this.mate.getLoveCausingPlayer();
+            ServerPlayerEntity serverPlayerEntity = this.animal.getLoveCausingPlayer();
+            if (serverPlayerEntity == null && this.mate.getLoveCausingPlayer() != null) {
+                serverPlayerEntity = this.mate.getLoveCausingPlayer();
             }
 
-            if (playerEntity != null) {
-                playerEntity.incrementStat(Stats.ANIMALS_BRED);
-                if (this.animal instanceof CowEntity) {
-                    playerEntity.incrementStat(Achievements.BREED_COW);
-                }
+            if (serverPlayerEntity != null) {
+                serverPlayerEntity.incrementStat(Stats.ANIMALS_BRED);
+                CriterionTriggers.BRED_ANIMALS.run(serverPlayerEntity, this.animal, this.mate, passiveEntity);
             }
 
             this.animal.setBreedingAge(6000);

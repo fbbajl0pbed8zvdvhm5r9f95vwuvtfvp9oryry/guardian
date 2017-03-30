@@ -51,8 +51,8 @@ public class RealmsButton {
         return this.proxy.getY();
     }
 
-    public void render(int i, int j) {
-        this.proxy.render(Minecraft.getInstance(), i, j);
+    public void render(int i, int j, float f) {
+        this.proxy.render(Minecraft.getInstance(), i, j, f);
     }
 
     public void mouseClicked(int i, int j) {

@@ -64,15 +64,15 @@ public class OptionListWidget extends EntryListWidget {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             if (this.left != null) {
                 this.left.y = k;
-                this.left.render(this.minecraft, n, o);
+                this.left.render(this.minecraft, n, o, f);
             }
 
             if (this.right != null) {
                 this.right.y = k;
-                this.right.render(this.minecraft, n, o);
+                this.right.render(this.minecraft, n, o, f);
             }
         }
 
@@ -109,7 +109,7 @@ public class OptionListWidget extends EntryListWidget {
         }
 
         @Override
-        public void renderOutOfBounds(int i, int j, int k) {
+        public void renderOutOfBounds(int i, int j, int k, float f) {
         }
     }
 }

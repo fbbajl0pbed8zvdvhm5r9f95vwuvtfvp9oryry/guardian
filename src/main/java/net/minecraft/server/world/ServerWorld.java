@@ -41,6 +41,7 @@ import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.scoreboard.SavedScoreboardData;
+import net.minecraft.server.AdvancementManager;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
@@ -143,6 +144,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         savedScoreboardData.setScoreboard(this.scoreboard);
         ((ServerScoreboard)this.scoreboard).addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
         this.lootTables = new LootTables(new File(new File(this.storage.getDirectory(), "data"), "loot_tables"));
+        this.advancements = new AdvancementManager(new File(new File(this.storage.getDirectory(), "data"), "advancements"));
         this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
         this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
         this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
@@ -1111,6 +1113,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl) {
         return this.getChunkSource().findNearestStructure(this, string, blockPos, bl);
+    }
+
+    public AdvancementManager getAdvancements() {
+        return this.advancements;
     }
 
     static class BlockEventQueue extends ArrayList<BlockEvent> {

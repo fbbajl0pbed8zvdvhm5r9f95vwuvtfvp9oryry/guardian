@@ -66,6 +66,7 @@ import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
@@ -75,6 +76,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
@@ -94,9 +96,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -373,6 +375,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     }
 
     @Override
+    public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
+        PacketUtils.ensureOnSameThread(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
+        if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_91179769) {
+            this.player.getRecipeBook().grant(recipeBookUpdateC2SPacket.getRecipe());
+        }
+    }
+
+    @Override
     public void handlePlayerMove(PlayerMoveC2SPacket playerMoveC2SPacket) {
         PacketUtils.ensureOnSameThread(playerMoveC2SPacket, this, this.player.getServerWorld());
         if (isInvalidMove(playerMoveC2SPacket)) {
@@ -638,7 +648,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         } else {
             TranslatableText translatableText = new TranslatableText("build.tooHigh", this.server.getWorldHeight());
             translatableText.getStyle().setColor(Formatting.RED);
-            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(translatableText, (byte)2));
+            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(translatableText, MessageType.GAME_INFO));
         }
 
         this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
@@ -742,7 +752,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (packet instanceof ChatMessageS2CPacket) {
             ChatMessageS2CPacket chatMessageS2CPacket = (ChatMessageS2CPacket)packet;
             PlayerEntity.ChatVisibility chatVisibility = this.player.getChatVisibility();
-            if (chatVisibility == PlayerEntity.ChatVisibility.HIDDEN && chatMessageS2CPacket.getType() != 2) {
+            if (chatVisibility == PlayerEntity.ChatVisibility.HIDDEN && chatMessageS2CPacket.getType() != MessageType.GAME_INFO) {
                 return;
             }
 
@@ -937,9 +947,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 break;
             case REQUEST_STATS:
                 this.player.getStats().sendStats(this.player);
-                break;
-            case OPEN_INVENTORY_ACHIEVEMENT:
-                this.player.incrementStat(Achievements.OPEN_INVENTORY);
         }
     }
 
@@ -999,6 +1006,49 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                     this.player.onMenuChanged(this.player.menu, defaultedList2);
                 }
+            }
+        }
+    }
+
+    @Override
+    public void handlePlaceRecipe(PlaceRecipeC2SPacket placeRecipeC2SPacket) {
+        PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
+        this.player.updateLastActionTime();
+        if (this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
+            if (placeRecipeC2SPacket.m_05263064()) {
+                this.player
+                    .networkHandler
+                    .sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_22862438(), true));
+
+                for (PlaceRecipeC2SPacket.C_29068163 c_29068163 : placeRecipeC2SPacket.m_12034906()) {
+                    ItemStack itemStack = this.player.inventory.getItem(c_29068163.f_00841849);
+                    if (itemStack.getSize() == 1) {
+                        this.player.inventory.removeItemQuietly(c_29068163.f_00841849);
+                    } else {
+                        itemStack.setSize(itemStack.getSize() - 1);
+                    }
+
+                    this.player.menu.setItem(c_29068163.f_34911092, c_29068163.f_55916840);
+                }
+
+                this.player.menu.updateListeners();
+            } else {
+                this.player
+                    .networkHandler
+                    .sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_22862438(), true));
+
+                for (PlaceRecipeC2SPacket.C_29068163 c_290681632 : placeRecipeC2SPacket.m_12034906()) {
+                    ItemStack itemStack2 = this.player.inventory.getItem(c_290681632.f_00841849);
+                    if (itemStack2.isEmpty()) {
+                        this.player.inventory.setItem(c_290681632.f_00841849, c_290681632.f_55916840);
+                    } else {
+                        itemStack2.setSize(itemStack2.getSize() + 1);
+                    }
+
+                    this.player.menu.setItem(c_290681632.f_34911092, ItemStack.EMPTY);
+                }
+
+                this.player.menu.updateListeners();
             }
         }
     }

@@ -15,10 +15,5 @@ public class SignModel extends Model {
         this.pole = new ModelPart(this, 0, 14);
         this.pole.addBox(-1.0F, -2.0F, -1.0F, 2, 14, 2, 0.0F);
     }
-
-    public void render() {
-        this.board.render(0.0625F);
-        this.pole.render(0.0625F);
-    }
 }
 

@@ -16,6 +16,7 @@ import java.nio.ByteOrder;
 import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
+import java.util.Date;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -25,6 +26,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtReadLimiter;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
@@ -301,6 +303,24 @@ public class PacketByteBuf extends ByteBuf {
 
         this.writeVarInt(bs.length);
         this.writeBytes(bs);
+        return this;
+    }
+
+    public Identifier readIdentifier() {
+        return new Identifier(this.readString(32767));
+    }
+
+    public PacketByteBuf writeIdentifier(Identifier identifier) {
+        this.writeString(identifier.toString());
+        return this;
+    }
+
+    public Date readDate() {
+        return new Date(this.readLong());
+    }
+
+    public PacketByteBuf writeDate(Date date) {
+        this.writeLong(date.getTime());
         return this;
     }
 

@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
@@ -210,6 +211,20 @@ public class DataSerializers {
             return new DataAttribute<>(i, this);
         }
     };
+    public static final DataSerializer<NbtCompound> NBT_COMPOUND = new DataSerializer<NbtCompound>() {
+        public void write(PacketByteBuf packetByteBuf, NbtCompound nbtCompound) {
+            packetByteBuf.writeNbtCompound(nbtCompound);
+        }
+
+        public NbtCompound read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readNbtCompound();
+        }
+
+        @Override
+        public DataAttribute<NbtCompound> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
 
     public static void register(DataSerializer<?> dataSerializer) {
         SERIALIZERS.add(dataSerializer);
@@ -238,6 +253,7 @@ public class DataSerializers {
         register(DIRECTION);
         register(UUID);
         register(OPTIONAL_BLOCK_STATE);
+        register(NBT_COMPOUND);
     }
 }
 

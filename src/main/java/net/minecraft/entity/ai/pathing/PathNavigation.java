@@ -1,6 +1,9 @@
 package net.minecraft.entity.ai.pathing;
 
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -19,15 +22,15 @@ public abstract class PathNavigation {
     protected Path path;
     protected double speed;
     private final EntityAttributeInstance followRange;
-    private int ticks;
+    protected int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = Vec3d.ZERO;
     private Vec3d timeoutCacheNode = Vec3d.ZERO;
     private long timeoutTimer;
     private long lastTimeoutCheck;
     private double timeoutLimit;
-    private float maxDistanceToWaypoint = 0.5F;
-    private boolean delayedRecomputation;
+    protected float maxDistanceToWaypoint = 0.5F;
+    protected boolean delayedRecomputation;
     private long lastRecomputeTime;
     protected NodeEvaluator nodeEvaluator;
     private BlockPos target;
@@ -135,7 +138,7 @@ public abstract class PathNavigation {
         }
 
         this.trimPath();
-        if (this.path.length() == 0) {
+        if (this.path.length() <= 0) {
             return false;
         }
 
@@ -171,16 +174,18 @@ public abstract class PathNavigation {
                 }
             }
 
+            this.sendPathFindingPacket();
             if (!this.isDone()) {
                 Vec3d vec3d3 = this.path.getCurrentPos(this.mob);
-                if (vec3d3 != null) {
-                    BlockPos blockPos = new BlockPos(vec3d3).down();
-                    Box box = this.world.getBlockState(blockPos).getShape(this.world, blockPos);
-                    vec3d3 = vec3d3.subtract(0.0, 1.0 - box.maxY, 0.0);
-                    this.mob.getMovementControl().update(vec3d3.x, vec3d3.y, vec3d3.z, this.speed);
-                }
+                BlockPos blockPos = new BlockPos(vec3d3).down();
+                Box box = this.world.getBlockState(blockPos).getShape(this.world, blockPos);
+                vec3d3 = vec3d3.subtract(0.0, 1.0 - box.maxY, 0.0);
+                this.mob.getMovementControl().update(vec3d3.x, vec3d3.y, vec3d3.z, this.speed);
             }
         }
+    }
+
+    protected void sendPathFindingPacket() {
     }
 
     protected void updatePath() {
@@ -264,6 +269,20 @@ public abstract class PathNavigation {
     }
 
     protected void trimPath() {
+        if (this.path != null) {
+            for (int i = 0; i < this.path.length(); i++) {
+                PathNode pathNode = this.path.getNode(i);
+                PathNode pathNode2 = i + 1 < this.path.length() ? this.path.getNode(i + 1) : null;
+                BlockState blockState = this.world.getBlockState(new BlockPos(pathNode.x, pathNode.y, pathNode.z));
+                Block block = blockState.getBlock();
+                if (block == Blocks.CAULDRON) {
+                    this.path.setNode(i, pathNode.clone(pathNode.x, pathNode.y + 1, pathNode.z));
+                    if (pathNode2 != null && pathNode.y >= pathNode2.y) {
+                        this.path.setNode(i + 1, pathNode2.clone(pathNode2.x, pathNode.y + 1, pathNode2.z));
+                    }
+                }
+            }
+        }
     }
 
     protected abstract boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k);

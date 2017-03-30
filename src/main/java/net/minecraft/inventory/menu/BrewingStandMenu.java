@@ -2,6 +2,7 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -12,8 +13,7 @@ import net.minecraft.item.Items;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
-import net.minecraft.potion.Potions;
-import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class BrewingStandMenu extends InventoryMenu {
     private final Inventory inventory;
@@ -188,8 +188,8 @@ public class BrewingStandMenu extends InventoryMenu {
         @Override
         public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
             Potion potion = PotionUtils.getPotion(itemStack);
-            if (potion != Potions.WATER && potion != Potions.EMPTY) {
-                this.player.incrementStat(Achievements.BREW_POTION);
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.BREWED_POTION.run((ServerPlayerEntity)playerEntity, potion);
             }
 
             super.onItemRemoved(playerEntity, itemStack);

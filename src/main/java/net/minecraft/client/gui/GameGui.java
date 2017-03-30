@@ -3,9 +3,11 @@ package net.minecraft.client.gui;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,6 +16,10 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
+import net.minecraft.client.gui.chat.ChatListener;
+import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.chat.OverlayChatListener;
+import net.minecraft.client.gui.chat.StandardChatListener;
 import net.minecraft.client.gui.overlay.BossEventOverlay;
 import net.minecraft.client.gui.overlay.DebugOverlay;
 import net.minecraft.client.gui.overlay.PlayerTabOverlay;
@@ -52,6 +58,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.MessageType;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -90,6 +97,7 @@ public class GameGui extends GuiElement {
     private int displayHealth;
     private long lastHealthTime;
     private long lastHealthAnimationTime;
+    private Map<MessageType, List<ChatListener>> chatListeners = Maps.newHashMap();
 
     public GameGui(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -100,6 +108,15 @@ public class GameGui extends GuiElement {
         this.playerTabOverlay = new PlayerTabOverlay(minecraft, this);
         this.bossEventOverlay = new BossEventOverlay(minecraft);
         this.subtitleOverlay = new SubtitleOverlay(minecraft);
+
+        for (MessageType messageType : MessageType.values()) {
+            this.chatListeners.put(messageType, Lists.newArrayList());
+        }
+
+        this.chatListeners.get(MessageType.CHAT).add(new StandardChatListener(minecraft));
+        this.chatListeners.get(MessageType.CHAT).add(new NarratorChatListener());
+        this.chatListeners.get(MessageType.SYSTEM).add(new StandardChatListener(minecraft));
+        this.chatListeners.get(MessageType.GAME_INFO).add(new OverlayChatListener(minecraft));
         this.resetTitleTimes();
     }
 
@@ -979,7 +996,7 @@ public class GameGui extends GuiElement {
                 GlStateManager.translatef(-(i + 8), -(j + 12), 0.0F);
             }
 
-            this.itemRenderer.renderGuiItem(playerEntity, itemStack, i, j);
+            this.itemRenderer.m_70263149(playerEntity, itemStack, i, j);
             if (g > 0.0F) {
                 GlStateManager.popMatrix();
             }
@@ -1062,6 +1079,12 @@ public class GameGui extends GuiElement {
 
     public void setOverlayMessage(Text text, boolean bl) {
         this.setOverlayMessage(text.getString(), bl);
+    }
+
+    public void handleChat(MessageType messageType, Text text) {
+        for (ChatListener chatListener : this.chatListeners.get(messageType)) {
+            chatListener.handle(messageType, text);
+        }
     }
 
     public ChatGui getChat() {

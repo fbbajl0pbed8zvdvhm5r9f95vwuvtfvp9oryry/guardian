@@ -51,7 +51,6 @@ import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -475,6 +474,10 @@ public abstract class MobEntity extends LivingEntity {
         this.forwardSpeed = f;
     }
 
+    public void setVerticalSpeed(float f) {
+        this.verticalSpeed = f;
+    }
+
     public void setSidewaysSpeed(float f) {
         this.sidewaysSpeed = f;
     }
@@ -554,13 +557,6 @@ public abstract class MobEntity extends LivingEntity {
 
             if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
                 this.dropItem(itemStack2, 0.0F);
-            }
-
-            if (itemStack.getItem() == Items.DIAMOND && itemEntity.getThrower() != null) {
-                PlayerEntity playerEntity = this.world.getPlayer(itemEntity.getThrower());
-                if (playerEntity != null) {
-                    playerEntity.incrementStat(Achievements.GIVE_DIAMOND);
-                }
             }
 
             this.setEquipment(equipmentSlot, itemStack);
@@ -700,13 +696,13 @@ public abstract class MobEntity extends LivingEntity {
             && this.world.isUnobstructed(this.getShape(), this);
     }
 
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     @Override

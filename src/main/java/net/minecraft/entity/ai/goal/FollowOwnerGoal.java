@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.ai.pathing.AirPathNavigation;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
@@ -31,7 +32,7 @@ public class FollowOwnerGoal extends Goal {
         this.minDistance = f;
         this.maxDistance = g;
         this.setControls(3);
-        if (!(tameableEntity.getNavigation() instanceof GroundPathNavigation)) {
+        if (!(tameableEntity.getNavigation() instanceof GroundPathNavigation) && !(tameableEntity.getNavigation() instanceof AirPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
         }
     }

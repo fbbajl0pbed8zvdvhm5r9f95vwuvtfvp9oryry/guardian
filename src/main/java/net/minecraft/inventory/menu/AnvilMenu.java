@@ -318,10 +318,7 @@ public class AnvilMenu extends InventoryMenu {
         super.close(playerEntity);
         if (!this.world.isClient) {
             for (int i = 0; i < this.repairInventory.getSize(); i++) {
-                ItemStack itemStack = this.repairInventory.removeItemQuietly(i);
-                if (!itemStack.isEmpty()) {
-                    playerEntity.dropItem(itemStack, false);
-                }
+                playerEntity.inventory.offerItem(this.world, this.repairInventory.removeItemQuietly(i));
             }
         }
     }
