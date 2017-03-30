@@ -3,7 +3,6 @@ package net.minecraft.inventory.menu;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -20,7 +19,7 @@ import net.minecraft.item.ItemStack;
 public class PlayerMenu extends InventoryMenu {
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
-    public Inventory resultInventory = new ResultInventory();
+    public ResultInventory resultInventory = new ResultInventory();
     public boolean active;
     private final PlayerEntity player;
 
@@ -85,26 +84,22 @@ public class PlayerMenu extends InventoryMenu {
                 return "minecraft:items/empty_armor_slot_shield";
             }
         });
-        this.onContentsChanged(this.craftingInventory);
     }
 
     @Override
     public void onContentsChanged(Inventory inventory) {
-        this.resultInventory.setItem(0, CraftingManager.getInstance().getResult(this.craftingInventory, this.player.world));
+        this.updateCraftingMenuSlot(this.player.world, this.player, this.craftingInventory, this.resultInventory);
     }
 
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-
-        for (int i = 0; i < 4; i++) {
-            ItemStack itemStack = this.craftingInventory.removeItemQuietly(i);
-            if (!itemStack.isEmpty()) {
-                playerEntity.dropItem(itemStack, false);
+        this.resultInventory.clear();
+        if (!playerEntity.world.isClient) {
+            for (int i = 0; i < 4; i++) {
+                playerEntity.inventory.offerItem(playerEntity.world, this.craftingInventory.removeItemQuietly(i));
             }
         }
-
-        this.resultInventory.setItem(0, ItemStack.EMPTY);
     }
 
     @Override

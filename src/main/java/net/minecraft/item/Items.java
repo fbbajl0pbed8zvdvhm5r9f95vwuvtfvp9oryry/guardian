@@ -213,6 +213,7 @@ public class Items {
     public static final Item TOTEM_OF_UNDYING;
     public static final Item SHULKER_SHELL;
     public static final Item IRON_NUGGET;
+    public static final Item KNOWLEDGE_BOOK;
 
     private static Item getOrThrow(String string) {
         Item item = Item.REGISTRY.get(new Identifier(string));
@@ -437,6 +438,7 @@ public class Items {
         TOTEM_OF_UNDYING = getOrThrow("totem_of_undying");
         SHULKER_SHELL = getOrThrow("shulker_shell");
         IRON_NUGGET = getOrThrow("iron_nugget");
+        KNOWLEDGE_BOOK = getOrThrow("knowledge_book");
     }
 }
 

@@ -34,6 +34,7 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.client.ClientAdvancements;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
@@ -41,6 +42,7 @@ import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
+import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConfirmationListener;
@@ -54,7 +56,6 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
-import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
@@ -69,6 +70,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -196,6 +198,7 @@ import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
+import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
@@ -208,6 +211,7 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
@@ -226,8 +230,6 @@ import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
-import net.minecraft.stat.achievement.AchievementStat;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
@@ -259,6 +261,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final Map<UUID, PlayerInfo> onlinePlayers = Maps.newHashMap();
     public int maxPlayerCount = 20;
     private boolean hasAchievements;
+    private final ClientAdvancements advancements = new ClientAdvancements();
     private final Random random = new Random();
 
     public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
@@ -799,11 +802,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleChatMessage(ChatMessageS2CPacket chatMessageS2CPacket) {
         PacketUtils.ensureOnSameThread(chatMessageS2CPacket, this, this.minecraft);
-        if (chatMessageS2CPacket.getType() == 2) {
-            this.minecraft.gui.setOverlayMessage(chatMessageS2CPacket.getMessage(), false);
-        } else {
-            this.minecraft.gui.getChat().addMessage(chatMessageS2CPacket.getMessage());
-        }
+        this.minecraft.gui.handleChat(chatMessageS2CPacket.getType(), chatMessageS2CPacket.getMessage());
     }
 
     @Override
@@ -1283,36 +1282,40 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleUpdateAdvancements(UpdateAdvancementsS2CPacket updateAdvancementsS2CPacket) {
+        PacketUtils.ensureOnSameThread(updateAdvancementsS2CPacket, this, this.minecraft);
+        this.advancements.update(updateAdvancementsS2CPacket);
+    }
+
+    @Override
     public void handleStats(StatsS2CPacket statsS2CPacket) {
         PacketUtils.ensureOnSameThread(statsS2CPacket, this, this.minecraft);
-        boolean bl = false;
 
         for (Entry<Stat, Integer> entry : statsS2CPacket.getStats().entrySet()) {
             Stat stat = entry.getKey();
             int i = entry.getValue();
-            if (stat.isAchievement() && i > 0) {
-                if (this.hasAchievements && this.minecraft.player.getStats().get(stat) == 0) {
-                    AchievementStat achievementStat = (AchievementStat)stat;
-                    this.minecraft.toast.set(achievementStat);
-                    if (stat == Achievements.OPEN_INVENTORY) {
-                        this.minecraft.options.showInventoryAchievementHint = false;
-                        this.minecraft.options.save();
-                    }
-                }
-
-                bl = true;
-            }
-
             this.minecraft.player.getStats().set(this.minecraft.player, stat, i);
         }
 
-        if (!this.hasAchievements && !bl && this.minecraft.options.showInventoryAchievementHint) {
-            this.minecraft.toast.setTutorial(Achievements.OPEN_INVENTORY);
+        this.hasAchievements = true;
+    }
+
+    @Override
+    public void handleRecipe(RecipeS2CPacket recipeS2CPacket) {
+        PacketUtils.ensureOnSameThread(recipeS2CPacket, this, this.minecraft);
+        boolean bl = false;
+
+        for (Entry<Identifier, RecipeBook.Status> entry : recipeS2CPacket.m_9754383().entrySet()) {
+            Identifier identifier = entry.getKey();
+            boolean bl2 = entry.getValue().unlocked;
+            boolean bl3 = entry.getValue().exists;
+            if (this.minecraft.player.getRecipeBook().add(identifier, bl2, bl3) && bl2) {
+                bl = true;
+            }
         }
 
-        this.hasAchievements = true;
-        if (this.minecraft.screen instanceof StatsListener) {
-            ((StatsListener)this.minecraft.screen).onStatsReady();
+        if (bl && this.minecraft.screen instanceof RecipeUpdateListener) {
+            ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
         }
     }
 
@@ -1899,6 +1902,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public GameProfile getProfile() {
         return this.profile;
+    }
+
+    public ClientAdvancements getAdvancements() {
+        return this.advancements;
     }
 }
 

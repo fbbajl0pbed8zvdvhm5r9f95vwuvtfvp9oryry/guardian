@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
@@ -30,7 +29,6 @@ public class GoldenAppleItem extends FoodItem {
     protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         if (!world.isClient) {
             if (itemStack.getMetadata() > 0) {
-                playerEntity.incrementStat(Achievements.EAT_ENCHANTED_GOLDEN_APPLE);
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1));
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 0));
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 6000, 0));

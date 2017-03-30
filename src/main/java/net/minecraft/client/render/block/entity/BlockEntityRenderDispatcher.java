@@ -111,19 +111,23 @@ public class BlockEntityRenderDispatcher {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, k, l);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos blockPos = blockEntity.getPos();
-            this.render(blockEntity, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, f, i);
+            this.render(blockEntity, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, f, i, 1.0F);
         }
     }
 
     public void render(BlockEntity blockEntity, double d, double e, double f, float g) {
-        this.render(blockEntity, d, e, f, g, -1);
+        this.render(blockEntity, d, e, f, g, 1.0F);
     }
 
-    public void render(BlockEntity blockEntity, double d, double e, double f, float g, int i) {
+    public void render(BlockEntity blockEntity, double d, double e, double f, float g, float h) {
+        this.render(blockEntity, d, e, f, g, -1, h);
+    }
+
+    public void render(BlockEntity blockEntity, double d, double e, double f, float g, int i, float h) {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             try {
-                blockEntityRenderer.render(blockEntity, d, e, f, g, i);
+                blockEntityRenderer.render(blockEntity, d, e, f, g, i, h);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering Block Entity");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");

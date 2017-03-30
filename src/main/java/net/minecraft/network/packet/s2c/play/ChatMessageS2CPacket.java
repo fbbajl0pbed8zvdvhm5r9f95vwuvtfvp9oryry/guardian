@@ -6,34 +6,35 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 
 public class ChatMessageS2CPacket implements Packet<ClientPlayPacketHandler> {
     private Text message;
-    private byte type;
+    private MessageType type;
 
     public ChatMessageS2CPacket() {
     }
 
     public ChatMessageS2CPacket(Text text) {
-        this(text, (byte)1);
+        this(text, MessageType.SYSTEM);
     }
 
-    public ChatMessageS2CPacket(Text text, byte b) {
+    public ChatMessageS2CPacket(Text text, MessageType messageType) {
         this.message = text;
-        this.type = b;
+        this.type = messageType;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.message = packetByteBuf.readText();
-        this.type = packetByteBuf.readByte();
+        this.type = MessageType.byId(packetByteBuf.readByte());
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeText(this.message);
-        packetByteBuf.writeByte(this.type);
+        packetByteBuf.writeByte(this.type.getId());
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -46,10 +47,10 @@ public class ChatMessageS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public boolean isSystemMessage() {
-        return this.type == 1 || this.type == 2;
+        return this.type == MessageType.SYSTEM || this.type == MessageType.GAME_INFO;
     }
 
-    public byte getType() {
+    public MessageType getType() {
         return this.type;
     }
 }

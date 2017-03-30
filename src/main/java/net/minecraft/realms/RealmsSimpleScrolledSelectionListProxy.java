@@ -40,7 +40,7 @@ public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
         this.delegate.renderItem(i, j, k, l, m, n);
     }
 
@@ -90,7 +90,7 @@ public class RealmsSimpleScrolledSelectionListProxy extends ListWidget {
                 this.renderHeader(m, n, tesselator);
             }
 
-            this.renderList(m, n, i, j);
+            this.renderList(m, n, i, j, f);
             GlStateManager.disableDepthTest();
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);

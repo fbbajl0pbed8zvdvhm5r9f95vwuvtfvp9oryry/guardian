@@ -21,9 +21,6 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatCounter;
 import net.minecraft.stat.StatProgress;
 import net.minecraft.stat.Stats;
-import net.minecraft.stat.achievement.AchievementStat;
-import net.minecraft.stat.achievement.Achievements;
-import net.minecraft.text.TranslatableText;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,7 +31,6 @@ public class ServerPlayerStats extends PlayerStats {
     private final File file;
     private final Set<Stat> dirtyStats = Sets.newHashSet();
     private int lastUpdate = -300;
-    private boolean dirty;
 
     public ServerPlayerStats(MinecraftServer minecraftServer, File file) {
         this.server = minecraftServer;
@@ -64,32 +60,13 @@ public class ServerPlayerStats extends PlayerStats {
 
     @Override
     public void set(PlayerEntity playerEntity, Stat stat, int i) {
-        int j = stat.isAchievement() ? this.get(stat) : 0;
         super.set(playerEntity, stat, i);
         this.dirtyStats.add(stat);
-        if (stat.isAchievement() && j == 0 && i > 0) {
-            this.dirty = true;
-            if (this.server.shouldAnnouncePlayerAchievements()) {
-                this.server
-                    .getPlayerManager()
-                    .sendSystemMessage(new TranslatableText("chat.type.achievement", playerEntity.getDisplayName(), stat.getNameForChat()));
-            }
-        }
-
-        if (stat.isAchievement() && j > 0 && i == 0) {
-            this.dirty = true;
-            if (this.server.shouldAnnouncePlayerAchievements()) {
-                this.server
-                    .getPlayerManager()
-                    .sendSystemMessage(new TranslatableText("chat.type.achievement.taken", playerEntity.getDisplayName(), stat.getNameForChat()));
-            }
-        }
     }
 
-    public Set<Stat> takeDirty() {
+    private Set<Stat> takeDirty() {
         Set<Stat> set = Sets.newHashSet(this.dirtyStats);
         this.dirtyStats.clear();
-        this.dirty = false;
         return set;
     }
 
@@ -146,7 +123,7 @@ public class ServerPlayerStats extends PlayerStats {
                 try {
                     jsonObject2.add("progress", entry.getValue().<StatProgress>getProgress().toJson());
                 } catch (Throwable throwable) {
-                    LOGGER.warn("Couldn't save statistic {}: error serializing progress", entry.getKey().getDecoratedName(), throwable);
+                    LOGGER.warn("Couldn't save statistic {}: error serializing progress", entry.getKey().getNameForChat(), throwable);
                 }
 
                 jsonObject.add(entry.getKey().key, jsonObject2);
@@ -159,15 +136,13 @@ public class ServerPlayerStats extends PlayerStats {
     }
 
     public void markAllDirty() {
-        for (Stat stat : this.counters.keySet()) {
-            this.dirtyStats.add(stat);
-        }
+        this.dirtyStats.addAll(this.counters.keySet());
     }
 
     public void sendStats(ServerPlayerEntity serverPlayerEntity) {
         int i = this.server.getTicks();
         Map<Stat, Integer> map = Maps.newHashMap();
-        if (this.dirty || i - this.lastUpdate > 300) {
+        if (i - this.lastUpdate > 300) {
             this.lastUpdate = i;
 
             for (Stat stat : this.takeDirty()) {
@@ -176,23 +151,6 @@ public class ServerPlayerStats extends PlayerStats {
         }
 
         serverPlayerEntity.networkHandler.sendPacket(new StatsS2CPacket(map));
-    }
-
-    public void sendAchievements(ServerPlayerEntity serverPlayerEntity) {
-        Map<Stat, Integer> map = Maps.newHashMap();
-
-        for (AchievementStat achievementStat : Achievements.ALL) {
-            if (this.hasAchievement(achievementStat)) {
-                map.put(achievementStat, this.get((Stat)achievementStat));
-                this.dirtyStats.remove(achievementStat);
-            }
-        }
-
-        serverPlayerEntity.networkHandler.sendPacket(new StatsS2CPacket(map));
-    }
-
-    public boolean isDirty() {
-        return this.dirty;
     }
 }
 

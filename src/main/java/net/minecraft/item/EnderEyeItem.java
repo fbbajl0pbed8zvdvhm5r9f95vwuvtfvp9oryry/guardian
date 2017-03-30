@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.pattern.BlockPattern;
@@ -7,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -83,6 +85,10 @@ public class EnderEyeItem extends Item {
                 EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y + playerEntity.height / 2.0F, playerEntity.z);
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);
+                if (playerEntity instanceof ServerPlayerEntity) {
+                    CriterionTriggers.USED_ENDER_EYE.run((ServerPlayerEntity)playerEntity, blockPos);
+                }
+
                 world.playSound(
                     null,
                     playerEntity.x,

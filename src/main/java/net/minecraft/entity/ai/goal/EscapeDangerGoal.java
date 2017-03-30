@@ -11,11 +11,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EscapeDangerGoal extends Goal {
-    private final PathFinderMobEntity entity;
+    protected final PathFinderMobEntity entity;
     protected double speed;
-    private double targetX;
-    private double targetY;
-    private double targetZ;
+    protected double targetX;
+    protected double targetY;
+    protected double targetZ;
 
     public EscapeDangerGoal(PathFinderMobEntity pathFinderMobEntity, double d) {
         this.entity = pathFinderMobEntity;
@@ -42,7 +42,7 @@ public class EscapeDangerGoal extends Goal {
         return this.findTarget();
     }
 
-    private boolean findTarget() {
+    protected boolean findTarget() {
         Vec3d vec3d = TargetFinder.getTarget(this.entity, 5, 4);
         if (vec3d == null) {
             return false;

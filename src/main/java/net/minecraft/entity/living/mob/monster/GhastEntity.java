@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -14,14 +13,12 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -69,19 +66,6 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         super.tick();
         if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
             this.remove();
-        }
-    }
-
-    @Override
-    public boolean takeDamage(DamageSource damageSource, float f) {
-        if (this.isInvulnerable(damageSource)) {
-            return false;
-        } else if ("fireball".equals(damageSource.getName()) && damageSource.getAttacker() instanceof PlayerEntity) {
-            super.takeDamage(damageSource, 1000.0F);
-            ((PlayerEntity)damageSource.getAttacker()).incrementStat(Achievements.KILL_GHAST_WITH_FIREBALL);
-            return true;
-        } else {
-            return super.takeDamage(damageSource, f);
         }
     }
 

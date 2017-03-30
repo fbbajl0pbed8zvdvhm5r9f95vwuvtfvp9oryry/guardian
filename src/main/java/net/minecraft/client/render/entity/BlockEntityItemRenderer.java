@@ -39,10 +39,14 @@ public class BlockEntityItemRenderer {
     private final TridentModel tridentModel = new TridentModel();
 
     public void render(ItemStack itemStack) {
+        this.render(itemStack, 1.0F);
+    }
+
+    public void render(ItemStack itemStack, float f) {
         Item item = itemStack.getItem();
         if (item == Items.BANNER) {
             this.banner.set(itemStack, false);
-            BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F, f);
         } else if (item == Items.SHIELD) {
             if (itemStack.getNbt("BlockEntityTag") != null) {
                 this.banner.set(itemStack, true);
@@ -64,8 +68,8 @@ public class BlockEntityItemRenderer {
                 if (nbtCompound.contains("SkullOwner", 10)) {
                     gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
                 } else if (nbtCompound.contains("SkullOwner", 8) && !StringUtils.isBlank(nbtCompound.getString("SkullOwner"))) {
-                    GameProfile var5 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
-                    gameProfile = SkullBlockEntity.updateProfile(var5);
+                    GameProfile var6 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                    gameProfile = SkullBlockEntity.updateProfile(var6);
                     nbtCompound.remove("SkullOwner");
                     nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
                 }
@@ -79,13 +83,13 @@ public class BlockEntityItemRenderer {
                 GlStateManager.popMatrix();
             }
         } else if (item == Item.byBlock(Blocks.ENDER_CHEST)) {
-            BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F, f);
         } else if (item == Item.byBlock(Blocks.TRAPPED_CHEST)) {
-            BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F, f);
         } else if (Block.byItem(item) instanceof ShulkerBoxBlock) {
-            BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[ShulkerBoxBlock.getColor(item).getId()], 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[ShulkerBoxBlock.getColor(item).getId()], 0.0, 0.0, 0.0, 0.0F, f);
         } else {
-            BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F, f);
         }
     }
 

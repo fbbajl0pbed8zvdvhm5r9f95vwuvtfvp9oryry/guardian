@@ -35,7 +35,7 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
         this.delegate.renderItem(i, j, k, l, m, n);
     }
 

@@ -18,7 +18,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 
 public class Stats {
@@ -151,13 +150,12 @@ public class Stats {
         initItemsBrokenStats();
         initItemsCraftedStats();
         initItemStats();
-        Achievements.init();
     }
 
     private static void initItemsCraftedStats() {
         Set<Item> set = Sets.newHashSet();
 
-        for (Recipe recipe : CraftingManager.getInstance().getRecipes()) {
+        for (Recipe recipe : CraftingManager.getInstance().getRecipes().values()) {
             ItemStack itemStack = recipe.getResult();
             if (!itemStack.isEmpty()) {
                 set.add(recipe.getResult().getItem());

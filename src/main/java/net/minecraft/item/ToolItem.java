@@ -61,10 +61,6 @@ public class ToolItem extends Item {
         return true;
     }
 
-    public Item.Tier getTier() {
-        return this.tier;
-    }
-
     @Override
     public int getEnchantability() {
         return this.tier.getEnchantability();

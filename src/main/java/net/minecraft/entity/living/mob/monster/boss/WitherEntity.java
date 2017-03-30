@@ -43,7 +43,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -504,12 +503,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         ItemEntity itemEntity = this.dropItem(Items.NETHER_STAR, 1);
         if (itemEntity != null) {
             itemEntity.setNeverDespawn();
-        }
-
-        if (!this.world.isClient) {
-            for (PlayerEntity playerEntity : this.world.getEntitiesOfType(PlayerEntity.class, this.getShape().grown(50.0, 100.0, 50.0))) {
-                playerEntity.incrementStat(Achievements.KILL_WITHER);
-            }
         }
     }
 

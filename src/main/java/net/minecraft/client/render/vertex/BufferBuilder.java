@@ -285,12 +285,12 @@ public class BufferBuilder {
         this.intBuffer.put(j, k);
     }
 
-    private void setColor(int i, int j) {
+    private void setColor(int i, int j, float f) {
         int k = this.getColorIndex(j);
         int l = i >> 16 & 0xFF;
         int m = i >> 8 & 0xFF;
         int n = i & 0xFF;
-        int o = i >> 24 & 0xFF;
+        int o = (int)((i >> 24 & 0xFF) * f);
         this.setColor(k, l, m, n, o);
     }
 
@@ -493,8 +493,12 @@ public class BufferBuilder {
     }
 
     public void setQuadColor(int i) {
+        this.m_4584716(i, 1.0F);
+    }
+
+    public void m_4584716(int i, float f) {
         for (int j = 0; j < 4; j++) {
-            this.setColor(i, j + 1);
+            this.setColor(i, j + 1, f);
         }
     }
 

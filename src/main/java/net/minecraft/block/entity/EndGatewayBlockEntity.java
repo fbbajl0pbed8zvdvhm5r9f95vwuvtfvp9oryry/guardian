@@ -101,16 +101,6 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         return new BlockEntityUpdateS2CPacket(this.pos, 8, this.toNbt());
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getBeamAngleWhileSpawning(float f) {
-        return MathHelper.clamp(((float)this.age + f) / 200.0F, 0.0F, 1.0F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getBeamAngle(float f) {
-        return 1.0F - MathHelper.clamp((this.teleportCooldown - f) / 40.0F, 0.0F, 1.0F);
-    }
-
     @Override
     public NbtCompound toNbt() {
         return this.writeNbt(new NbtCompound());

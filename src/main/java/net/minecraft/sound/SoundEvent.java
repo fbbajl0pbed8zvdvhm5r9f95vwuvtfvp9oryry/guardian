@@ -321,6 +321,12 @@ public class SoundEvent {
         register("entity.mule.hurt");
         register("entity.painting.break");
         register("entity.painting.place");
+        register("entity.parrot.ambient");
+        register("entity.parrot.death");
+        register("entity.parrot.hurt");
+        register("entity.parrot.step");
+        register("entity.parrot.fly");
+        register("entity.parrot.eat");
         register("entity.pig.ambient");
         register("entity.pig.death");
         register("entity.pig.hurt");

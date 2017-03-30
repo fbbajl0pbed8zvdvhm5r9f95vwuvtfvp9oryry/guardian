@@ -12,6 +12,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +21,7 @@ import net.minecraft.world.World;
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
     protected Block spawnableBlock = Blocks.GRASS;
     private int inLoveTimer;
-    private PlayerEntity loveCausingPlayer;
+    private ServerPlayerEntity loveCausingPlayer;
 
     public AnimalEntity(World world) {
         super(world);
@@ -150,11 +151,14 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
     public void lovePlayer(PlayerEntity playerEntity) {
         this.inLoveTimer = 600;
-        this.loveCausingPlayer = playerEntity;
+        if (playerEntity instanceof ServerPlayerEntity) {
+            this.loveCausingPlayer = (ServerPlayerEntity)playerEntity;
+        }
+
         this.world.doEntityEvent(this, (byte)18);
     }
 
-    public PlayerEntity getLoveCausingPlayer() {
+    public ServerPlayerEntity getLoveCausingPlayer() {
         return this.loveCausingPlayer;
     }
 

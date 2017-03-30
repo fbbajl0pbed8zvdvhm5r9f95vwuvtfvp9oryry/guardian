@@ -29,7 +29,7 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     };
     protected BlockEntityRenderDispatcher dispatcher;
 
-    public void render(T blockEntity, double d, double e, double f, float g, int i) {
+    public void render(T blockEntity, double d, double e, double f, float g, int i, float h) {
         Text text = blockEntity.getDisplayName();
         if (text != null && this.dispatcher.crosshairTarget != null && blockEntity.getPos().equals(this.dispatcher.crosshairTarget.getPos())) {
             this.glTexture(true);

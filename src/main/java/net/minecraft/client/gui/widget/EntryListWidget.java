@@ -24,13 +24,13 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int i, int j, int k, int l, int m, int n) {
-        this.getEntry(i).render(i, j, k, this.getRowWidth(), l, m, n, this.isMouseInList(n) && this.getEntryAt(m, n) == i);
+    protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
+        this.getEntry(i).render(i, j, k, this.getRowWidth(), l, m, n, this.isMouseInList(n) && this.getEntryAt(m, n) == i, f);
     }
 
     @Override
-    protected void renderEntryOutOfBounds(int i, int j, int k) {
-        this.getEntry(i).renderOutOfBounds(i, j, k);
+    protected void renderEntryOutOfBounds(int i, int j, int k, float f) {
+        this.getEntry(i).renderOutOfBounds(i, j, k, f);
     }
 
     public boolean mouseClicked(int i, int j, int k) {
@@ -68,9 +68,9 @@ public abstract class EntryListWidget extends ListWidget {
 
     @Environment(EnvType.CLIENT)
     public interface Entry {
-        void renderOutOfBounds(int i, int j, int k);
+        void renderOutOfBounds(int i, int j, int k, float f);
 
-        void render(int i, int j, int k, int l, int m, int n, int o, boolean bl);
+        void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f);
 
         boolean mouseClicked(int i, int j, int k, int l, int m, int n);
 

@@ -1,0 +1,42 @@
+package net.minecraft.advancement.criterion;
+
+import com.google.common.collect.Maps;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.resource.Identifier;
+
+public class CriterionTriggers {
+    private static final Map<Identifier, CriterionTrigger<?>> ALL = Maps.newHashMap();
+    public static final ImpossibleTrigger IMPOSSIBLE = register(new ImpossibleTrigger());
+    public static final PlayerHurtEntityTrigger PLAYER_HURT_ENTITY = register(new PlayerHurtEntityTrigger());
+    public static final EnterBlockTrigger ENTER_BLOCK = register(new EnterBlockTrigger());
+    public static final InventoryChangedTrigger INVENTORY_CHANGED = register(new InventoryChangedTrigger());
+    public static final RecipeUnlockedTrigger RECIPE_UNLOCKED = register(new RecipeUnlockedTrigger());
+    public static final EntityHurtPlayerTrigger ENTITY_HURT_PLAYER = register(new EntityHurtPlayerTrigger());
+    public static final EnchantedItemTrigger ENCHANTED_ITEM = register(new EnchantedItemTrigger());
+    public static final BrewedPotionTrigger BREWED_POTION = register(new BrewedPotionTrigger());
+    public static final ConstructBeaconTrigger CONSTRUCT_BEACON = register(new ConstructBeaconTrigger());
+    public static final UsedEnderEyeTrigger USED_ENDER_EYE = register(new UsedEnderEyeTrigger());
+    public static final SummonedEntityTrigger SUMMONED_ENTITY = register(new SummonedEntityTrigger());
+    public static final BredAnimalsTrigger BRED_ANIMALS = register(new BredAnimalsTrigger());
+    public static final LocationTrigger LOCATION = register(new LocationTrigger());
+
+    private static <T extends CriterionTrigger> T register(T criterionTrigger) {
+        if (ALL.containsKey(criterionTrigger.getId())) {
+            throw new IllegalArgumentException("Duplicate criterion id " + criterionTrigger.getId());
+        }
+
+        ALL.put(criterionTrigger.getId(), criterionTrigger);
+        return criterionTrigger;
+    }
+
+    @Nullable
+    public static CriterionTrigger<?> get(Identifier identifier) {
+        return ALL.get(identifier);
+    }
+
+    public static Iterable<? extends CriterionTrigger<?>> getAll() {
+        return ALL.values();
+    }
+}
+

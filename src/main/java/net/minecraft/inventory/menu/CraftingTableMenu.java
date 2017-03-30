@@ -1,7 +1,6 @@
 package net.minecraft.inventory.menu;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -15,13 +14,15 @@ import net.minecraft.world.World;
 
 public class CraftingTableMenu extends InventoryMenu {
     public CraftingInventory inventory = new CraftingInventory(this, 3, 3);
-    public Inventory resultInventory = new ResultInventory();
+    public ResultInventory resultInventory = new ResultInventory();
     private final World world;
     private final BlockPos pos;
+    private final PlayerEntity player;
 
     public CraftingTableMenu(PlayerInventory playerInventory, World world, BlockPos blockPos) {
         this.world = world;
         this.pos = blockPos;
+        this.player = playerInventory.player;
         this.addSlot(new CraftingResultSlot(playerInventory.player, this.inventory, this.resultInventory, 0, 124, 35));
 
         for (int i = 0; i < 3; i++) {
@@ -39,13 +40,11 @@ public class CraftingTableMenu extends InventoryMenu {
         for (int m = 0; m < 9; m++) {
             this.addSlot(new InventorySlot(playerInventory, m, 8 + m * 18, 142));
         }
-
-        this.onContentsChanged(this.inventory);
     }
 
     @Override
     public void onContentsChanged(Inventory inventory) {
-        this.resultInventory.setItem(0, CraftingManager.getInstance().getResult(this.inventory, this.world));
+        this.updateCraftingMenuSlot(this.world, this.player, this.inventory, this.resultInventory);
     }
 
     @Override
@@ -53,10 +52,7 @@ public class CraftingTableMenu extends InventoryMenu {
         super.close(playerEntity);
         if (!this.world.isClient) {
             for (int i = 0; i < 9; i++) {
-                ItemStack itemStack = this.inventory.removeItemQuietly(i);
-                if (!itemStack.isEmpty()) {
-                    playerEntity.dropItem(itemStack, false);
-                }
+                playerEntity.inventory.offerItem(this.world, this.inventory.removeItemQuietly(i));
             }
         }
     }

@@ -60,6 +60,7 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -132,6 +133,12 @@ public class Entities {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
+    public static Class<? extends Entity> getType(String string) {
+        return REGISTRY.get(new Identifier(string));
+    }
+
+    @Nullable
     public static Entity createSilently(@Nullable Class<? extends Entity> class_, World world) {
         if (class_ == null) {
             return null;
@@ -186,6 +193,17 @@ public class Entities {
 
     public static boolean exists(Identifier identifier) {
         return PLAYER_ID.equals(identifier) || getKeys().contains(identifier);
+    }
+
+    public static String getIdsAsString() {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        for (Identifier identifier : getKeys()) {
+            stringBuilder.append(identifier).append(", ");
+        }
+
+        stringBuilder.append(PLAYER_ID);
+        return stringBuilder.toString();
     }
 
     public static void init() {
@@ -268,6 +286,7 @@ public class Entities {
         register(102, "polar_bear", PolarBearEntity.class, "PolarBear");
         register(103, "llama", LlamaEntity.class, "Llama");
         register(104, "llama_spit", LlamaSpitEntity.class, "LlamaSpit");
+        register(105, "parrot", ParrotEntity.class, "Parrot");
         register(120, "villager", VillagerEntity.class, "Villager");
         register(200, "ender_crystal", EnderCrystalEntity.class, "EnderCrystal");
         registerWithSpawnEgg("bat", 4996656, 986895);
@@ -293,6 +312,7 @@ public class Entities {
         registerWithSpawnEgg("pig", 15771042, 14377823);
         registerWithSpawnEgg("polar_bear", 15921906, 9803152);
         registerWithSpawnEgg("rabbit", 10051392, 7555121);
+        registerWithSpawnEgg("parrot", 894731, 16711680);
         registerWithSpawnEgg("sheep", 15198183, 16758197);
         registerWithSpawnEgg("shulker", 9725844, 5060690);
         registerWithSpawnEgg("silverfish", 7237230, 3158064);

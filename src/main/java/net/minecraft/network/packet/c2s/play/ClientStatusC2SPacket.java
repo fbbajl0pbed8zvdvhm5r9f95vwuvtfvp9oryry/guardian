@@ -35,8 +35,7 @@ public class ClientStatusC2SPacket implements Packet<ServerPlayPacketHandler> {
 
     public enum Status {
         PERFORM_RESPAWN,
-        REQUEST_STATS,
-        OPEN_INVENTORY_ACHIEVEMENT;
+        REQUEST_STATS;
     }
 }
 

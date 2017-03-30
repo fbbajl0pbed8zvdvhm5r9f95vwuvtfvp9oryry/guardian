@@ -221,7 +221,7 @@ public class CustomizeWorldPresetsScreen extends Screen {
         }
 
         @Override
-        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             CustomizeWorldPresetsScreen.CustomWorldPreset customWorldPreset = CustomizeWorldPresetsScreen.PRESETS.get(i);
             this.renderEntry(j, k, customWorldPreset.iconLocation);
             CustomizeWorldPresetsScreen.this.textRenderer.draw(customWorldPreset.name, j + 32 + 10, k + 14, 16777215);

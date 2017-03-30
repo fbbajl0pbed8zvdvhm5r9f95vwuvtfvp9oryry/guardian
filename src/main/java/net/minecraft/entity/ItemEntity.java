@@ -3,7 +3,6 @@ package net.minecraft.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -17,7 +16,6 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntitySlotFix;
@@ -304,33 +302,6 @@ public class ItemEntity extends Entity {
             if (this.pickUpDelay == 0
                 && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(playerEntity.getName()))
                 && playerEntity.inventory.addItem(itemStack)) {
-                if (item == Item.byBlock(Blocks.LOG)) {
-                    playerEntity.incrementStat(Achievements.GET_LOG);
-                }
-
-                if (item == Item.byBlock(Blocks.LOG2)) {
-                    playerEntity.incrementStat(Achievements.GET_LOG);
-                }
-
-                if (item == Items.LEATHER) {
-                    playerEntity.incrementStat(Achievements.KILL_COW);
-                }
-
-                if (item == Items.DIAMOND) {
-                    playerEntity.incrementStat(Achievements.GET_DIAMOND);
-                }
-
-                if (item == Items.BLAZE_ROD) {
-                    playerEntity.incrementStat(Achievements.GET_BLAZE_ROD);
-                }
-
-                if (item == Items.DIAMOND && this.getThrower() != null) {
-                    PlayerEntity playerEntity2 = this.world.getPlayer(this.getThrower());
-                    if (playerEntity2 != null && playerEntity2 != playerEntity) {
-                        playerEntity2.incrementStat(Achievements.GIVE_DIAMOND);
-                    }
-                }
-
                 playerEntity.sendPickup(this, i);
                 if (itemStack.isEmpty()) {
                     this.remove();

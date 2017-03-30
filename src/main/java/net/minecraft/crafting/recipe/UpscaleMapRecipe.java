@@ -4,6 +4,7 @@ import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
@@ -11,6 +12,7 @@ import net.minecraft.world.map.SavedMapData;
 public class UpscaleMapRecipe extends ShapedRecipe {
     public UpscaleMapRecipe() {
         super(
+            new Identifier("mapextending"),
             3,
             3,
             new ItemStack[]{
@@ -86,6 +88,11 @@ public class UpscaleMapRecipe extends ShapedRecipe {
 
         itemStack.getNbt().putInt("map_scale_direction", 1);
         return itemStack;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 }
 

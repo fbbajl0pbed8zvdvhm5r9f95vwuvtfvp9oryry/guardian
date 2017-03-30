@@ -1,0 +1,156 @@
+package net.minecraft.client.gui.screen;
+
+import com.google.common.collect.Maps;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementInfo;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
+
+@Environment(EnvType.CLIENT)
+public class AdvancementsTab extends GuiElement {
+    private final Minecraft minecraft;
+    private final TabType type;
+    private final int index;
+    private final Advancement advancement;
+    private final AdvancementInfo info;
+    private final ItemStack icon;
+    private final String title;
+    private final AdvancementWidget root;
+    private final Map<Advancement, AdvancementWidget> widgets = Maps.newLinkedHashMap();
+    private int scrollX;
+    private int scrollY;
+    private int maxX;
+    private int maxY;
+    private float fade = 0.0F;
+
+    public AdvancementsTab(Minecraft minecraft, TabType tabType, int i, Advancement advancement, AdvancementInfo advancementInfo) {
+        this.minecraft = minecraft;
+        this.type = tabType;
+        this.index = i;
+        this.advancement = advancement;
+        this.info = advancementInfo;
+        this.icon = new ItemStack(advancementInfo.getIcon());
+        this.title = advancementInfo.getTitle().getFormattedString();
+        this.root = new AdvancementWidget(this, minecraft, advancement, advancementInfo);
+        this.widgets.put(advancement, this.root);
+    }
+
+    public String getTitle() {
+        return this.title;
+    }
+
+    public void render(int i, int j, boolean bl) {
+        this.type.render(this, i, j, bl, this.index);
+    }
+
+    public void renderIcon(int i, int j, ItemRenderer itemRenderer) {
+        this.type.renderIcon(i, j, this.index, itemRenderer, this.icon);
+    }
+
+    public void renderTooltips(int i, int j) {
+        GlStateManager.depthFunc(518);
+        fill(0, 0, 234, 113, -16777216);
+        GlStateManager.depthFunc(515);
+        Identifier identifier = this.info.getBackground();
+        if (identifier != null) {
+            this.minecraft.getTextureManager().bind(identifier);
+        }
+
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        int k = this.scrollX % 16;
+        int l = this.scrollY % 16;
+
+        for (int m = 0; m <= 15; m++) {
+            for (int n = 0; n <= 8; n++) {
+                drawTexture(k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
+            }
+        }
+
+        this.root.renderConnectivity(this.scrollX, this.scrollY);
+        this.root.render(this.scrollX, this.scrollY);
+        boolean bl = false;
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(0.0F, 0.0F, 200.0F);
+        fill(0, 0, 234, 113, MathHelper.floor(this.fade * 255.0F) << 24);
+        if (i > 0 && i < 234 && j > 0 && j < 113) {
+            for (AdvancementWidget advancementWidget : this.widgets.values()) {
+                if (advancementWidget.isHovered(this.scrollX, this.scrollY, i, j)) {
+                    bl = true;
+                    advancementWidget.renderHovered(this.scrollX, this.scrollY, this.fade);
+                    break;
+                }
+            }
+        }
+
+        GlStateManager.popMatrix();
+        if (bl) {
+            this.fade = MathHelper.clamp(this.fade + 0.01F, 0.0F, 0.25F);
+        } else {
+            this.fade = MathHelper.clamp(this.fade - 0.02F, 0.0F, 1.0F);
+        }
+    }
+
+    public boolean isHovered(int i, int j, int k, int l) {
+        return this.type.isHovered(i, j, this.index, k, l);
+    }
+
+    @Nullable
+    public static AdvancementsTab create(Minecraft minecraft, int i, Advancement advancement) {
+        if (advancement.getInfo() == null) {
+            return null;
+        }
+
+        for (TabType tabType : TabType.values()) {
+            if (i < tabType.max()) {
+                return new AdvancementsTab(minecraft, tabType, i, advancement, advancement.getInfo());
+            }
+
+            i -= tabType.max();
+        }
+
+        return null;
+    }
+
+    public void scroll(int i, int j) {
+        if (this.maxX > 204) {
+            this.scrollX = MathHelper.clamp(this.scrollX + i, -(this.maxX - 234 + 30), 0);
+        }
+
+        if (this.maxY > 83) {
+            this.scrollY = MathHelper.clamp(this.scrollY + j, -(this.maxY - 113 + 30), 0);
+        }
+    }
+
+    public void addAdvancement(Advancement advancement) {
+        if (advancement.getInfo() != null) {
+            AdvancementWidget advancementWidget = new AdvancementWidget(this, this.minecraft, advancement, advancement.getInfo());
+            this.widgets.put(advancement, advancementWidget);
+            if (advancementWidget.getX() > this.maxX) {
+                this.maxX = advancementWidget.getX();
+            }
+
+            if (advancementWidget.getY() > this.maxY) {
+                this.maxY = advancementWidget.getY();
+            }
+
+            for (AdvancementWidget advancementWidget2 : this.widgets.values()) {
+                advancementWidget2.attach();
+            }
+        }
+    }
+
+    @Nullable
+    public AdvancementWidget getWidget(Advancement advancement) {
+        return this.widgets.get(advancement);
+    }
+}
+

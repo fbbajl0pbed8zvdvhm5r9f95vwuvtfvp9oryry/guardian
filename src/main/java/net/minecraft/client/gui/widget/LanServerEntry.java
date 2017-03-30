@@ -20,7 +20,7 @@ public class LanServerEntry implements EntryListWidget.Entry {
     }
 
     @Override
-    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
         this.minecraft.textRenderer.draw(I18n.translate("lanServer.title"), j + 32 + 3, k + 1, 16777215);
         this.minecraft.textRenderer.draw(this.lanServerInfo.getMotd(), j + 32 + 3, k + 12, 8421504);
         if (this.minecraft.options.hideServerAddress) {
@@ -42,7 +42,7 @@ public class LanServerEntry implements EntryListWidget.Entry {
     }
 
     @Override
-    public void renderOutOfBounds(int i, int j, int k) {
+    public void renderOutOfBounds(int i, int j, int k, float f) {
     }
 
     @Override

@@ -1,27 +1,28 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.crafting.CraftingManager;
-import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShulkerBoxRecipes {
     void register(CraftingManager craftingManager) {
-        craftingManager.registerShaped(
-            ShulkerBoxBlock.getItemForColor(ShulkerEntity.DEFAULT_SHELL_COLOR), "-", "#", "-", '-', Items.SHULKER_SHELL, '#', Blocks.CHEST
-        );
         craftingManager.register(new ShulkerBoxRecipes.Coloring());
     }
 
-    static class Coloring implements Recipe {
-        private Coloring() {
+    static class Coloring extends Recipe {
+        public Coloring() {
+            super(new Identifier("shulkerboxcoloring"));
         }
 
         @Override
@@ -97,6 +98,17 @@ public class ShulkerBoxRecipes {
             }
 
             return defaultedList;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public List<ItemStack> getIngredients() {
+            return Lists.newArrayList();
+        }
+
+        @Override
+        public boolean isSpecial() {
+            return true;
         }
     }
 }

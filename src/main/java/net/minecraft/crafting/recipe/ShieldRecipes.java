@@ -1,22 +1,26 @@
 package net.minecraft.crafting.recipe;
 
-import net.minecraft.block.Blocks;
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShieldRecipes {
     public void register(CraftingManager craftingManager) {
-        craftingManager.registerShaped(new ItemStack(Items.SHIELD), "WoW", "WWW", " W ", 'W', Blocks.PLANKS, 'o', Items.IRON_INGOT);
         craftingManager.register(new ShieldRecipes.Decoration());
     }
 
-    static class Decoration implements Recipe {
-        private Decoration() {
+    static class Decoration extends Recipe {
+        public Decoration() {
+            super(new Identifier("shielddecoration"));
         }
 
         @Override
@@ -103,6 +107,17 @@ public class ShieldRecipes {
             }
 
             return defaultedList;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public List<ItemStack> getIngredients() {
+            return Lists.newArrayList();
+        }
+
+        @Override
+        public boolean isSpecial() {
+            return true;
         }
     }
 }

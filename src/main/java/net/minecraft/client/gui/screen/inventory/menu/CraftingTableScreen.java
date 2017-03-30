@@ -2,17 +2,27 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ToggleButton;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.CraftingTableMenu;
+import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_4359457;
+import net.minecraft.unmapped.C_5487241;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class CraftingTableScreen extends InventoryMenuScreen {
+public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUpdateListener {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/crafting_table.png");
+    private ToggleButton recipeBookButton;
+    private C_5487241 recipeBook = new C_5487241();
+    private boolean f_2813468;
 
     public CraftingTableScreen(PlayerInventory playerInventory, World world) {
         this(playerInventory, world, BlockPos.ORIGIN);
@@ -20,6 +30,28 @@ public class CraftingTableScreen extends InventoryMenuScreen {
 
     public CraftingTableScreen(PlayerInventory playerInventory, World world, BlockPos blockPos) {
         super(new CraftingTableMenu(playerInventory, world, blockPos));
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        this.f_2813468 = C_4359457.m_0846445(this.width, this.height);
+        this.recipeBook.m_0199167(this.width, this.height, this.minecraft, this.textRenderer, this.f_2813468, this.menu);
+        this.x = C_4359457.m_7812377(this.recipeBook, this.f_2813468, this.width, this.backgroundWidth);
+        this.recipeBookButton = new ToggleButton(10, this.x + 3, this.height / 2 - 53, 24, 22, false);
+        this.recipeBookButton.setTexture(0, 169, 26, 24, MENU_LOCATION);
+        this.buttons.add(this.recipeBookButton);
+    }
+
+    @Override
+    public void render(int i, int j, float f) {
+        if (this.recipeBook.m_4030012() && this.f_2813468) {
+            this.renderMenuBackground(f, i, j);
+        } else {
+            super.render(i, j, f);
+        }
+
+        this.recipeBook.m_6953635(i, j, this.x, (this.height - this.backgroundHeight) / 2, true, this.f_2813468, f);
     }
 
     @Override
@@ -32,9 +64,57 @@ public class CraftingTableScreen extends InventoryMenuScreen {
     protected void renderMenuBackground(float f, int i, int j) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(MENU_LOCATION);
-        int k = (this.width - this.backgroundWidth) / 2;
+        int k = this.x;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
+    }
+
+    @Override
+    protected boolean isMouseInRegion(int i, int j, int k, int l, int m, int n) {
+        return (!this.f_2813468 || !this.recipeBook.m_4030012()) && super.isMouseInRegion(i, j, k, l, m, n);
+    }
+
+    @Override
+    protected void mouseClicked(int i, int j, int k) {
+        this.recipeBook.m_7941967(i, j, k);
+        if (!this.f_2813468 || !this.recipeBook.m_4030012()) {
+            super.mouseClicked(i, j, k);
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int i, int j, int k) {
+        this.recipeBook.m_8639670(i, j, k);
+        super.mouseReleased(i, j, k);
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget buttonWidget) {
+        if (buttonWidget.id == 10) {
+            this.recipeBook.m_7710118();
+            this.recipeBookButton.setToggled(!this.recipeBookButton.isToggled());
+            this.x = C_4359457.m_7812377(this.recipeBook, this.f_2813468, this.width, this.backgroundWidth);
+            this.recipeBookButton.setPosition(this.x + 3, this.height / 2 - 53);
+        }
+    }
+
+    @Override
+    protected void keyPressed(char c, int i) {
+        boolean bl = this.recipeBook.m_5627019(c, i);
+        if (!bl) {
+            super.keyPressed(c, i);
+        }
+    }
+
+    @Override
+    protected void clickSlot(InventorySlot inventorySlot, int i, int j, ActionType actionType) {
+        super.clickSlot(inventorySlot, i, j, actionType);
+        this.recipeBook.m_9498907(inventorySlot);
+    }
+
+    @Override
+    public void recipesUpdated() {
+        this.recipeBook.m_6128307(this.width, this.height);
     }
 }
 

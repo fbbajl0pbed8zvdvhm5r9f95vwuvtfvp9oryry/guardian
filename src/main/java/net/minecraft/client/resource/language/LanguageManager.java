@@ -83,5 +83,9 @@ public class LanguageManager implements ResourceReloadListener {
     public SortedSet<Language> getLanguages() {
         return Sets.newTreeSet(this.languages.values());
     }
+
+    public Language getLanguage(String string) {
+        return this.languages.get(string);
+    }
 }
 

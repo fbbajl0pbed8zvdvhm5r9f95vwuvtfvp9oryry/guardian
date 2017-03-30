@@ -48,7 +48,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster {
+public class EnderDragonEntity extends MobEntity implements Monster, EnderDragon {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final DataAttribute<Integer> PHASE_TYPE = SyncedData.registerSerializer(EnderDragonEntity.class, DataSerializers.INTEGER);
     public double[][] circularSegmentBuffer = new double[64][3];
@@ -251,7 +251,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                         this.yaw = this.yaw + this.rotationSpeed * 0.1F;
                         float v = (float)(2.0 / (r + 1.0));
                         float w = 0.06F;
-                        this.updateVelocity(0.0F, -1.0F, 0.06F * (u * v + (1.0F - v)));
+                        this.updateVelocity(0.0F, 0.0F, -1.0F, 0.06F * (u * v + (1.0F - v)));
                         if (this.restrictMovement) {
                             this.move(MoverType.SELF, this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
                         } else {

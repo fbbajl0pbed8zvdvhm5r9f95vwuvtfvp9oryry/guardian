@@ -11,7 +11,7 @@ public class LanScanWidget implements EntryListWidget.Entry {
     private final Minecraft minecraft = Minecraft.getInstance();
 
     @Override
-    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
         int p = k + m / 2 - this.minecraft.textRenderer.fontHeight / 2;
         this.minecraft
             .textRenderer
@@ -43,7 +43,7 @@ public class LanScanWidget implements EntryListWidget.Entry {
     }
 
     @Override
-    public void renderOutOfBounds(int i, int j, int k) {
+    public void renderOutOfBounds(int i, int j, int k, float f) {
     }
 
     @Override

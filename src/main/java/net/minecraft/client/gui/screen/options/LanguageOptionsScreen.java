@@ -136,7 +136,7 @@ public class LanguageOptionsScreen extends Screen {
         }
 
         @Override
-        protected void renderEntry(int i, int j, int k, int l, int m, int n) {
+        protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             LanguageOptionsScreen.this.textRenderer.setBidirectional(true);
             LanguageOptionsScreen.this.drawCenteredString(
                 LanguageOptionsScreen.this.textRenderer, this.languages.get(this.languageCodes.get(i)).toString(), this.width / 2, k + 1, 16777215

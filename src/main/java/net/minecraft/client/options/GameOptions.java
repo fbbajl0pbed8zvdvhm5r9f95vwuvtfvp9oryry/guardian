@@ -102,7 +102,6 @@ public class GameOptions {
     public float chatWidth = 1.0F;
     public float unfocusedChatHeight = 0.44366196F;
     public float focusedChatHeight = 1.0F;
-    public boolean showInventoryAchievementHint = true;
     public int mipmapLevels = 4;
     private final Map<SoundCategory, Float> soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public boolean useNativeTransport = true;
@@ -112,6 +111,7 @@ public class GameOptions {
     public boolean showSubtitles;
     public boolean realmsNotifications = true;
     public boolean autoJump = true;
+    public boolean f_1070822;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -794,10 +794,6 @@ public class GameOptions {
                         this.chatWidth = this.parseFloat(string3);
                     }
 
-                    if ("showInventoryAchievementHint".equals(string2)) {
-                        this.showInventoryAchievementHint = "true".equals(string3);
-                    }
-
                     if ("mipmapLevels".equals(string2)) {
                         this.mipmapLevels = Integer.parseInt(string3);
                     }
@@ -836,6 +832,10 @@ public class GameOptions {
 
                     if ("autoJump".equals(string2)) {
                         this.autoJump = "true".equals(string3);
+                    }
+
+                    if ("narrator".equals(string2)) {
+                        this.f_1070822 = "true".equals(string3);
                     }
 
                     for (KeyBinding keyBinding : this.keyBindings) {
@@ -890,7 +890,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:1022");
+            printWriter.println("version:1122");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);
@@ -941,7 +941,6 @@ public class GameOptions {
             printWriter.println("chatHeightUnfocused:" + this.unfocusedChatHeight);
             printWriter.println("chatScale:" + this.chatScale);
             printWriter.println("chatWidth:" + this.chatWidth);
-            printWriter.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
             printWriter.println("mipmapLevels:" + this.mipmapLevels);
             printWriter.println("forceUnicodeFont:" + this.forceUnicodeFont);
             printWriter.println("reducedDebugInfo:" + this.reducedDebugInfo);
@@ -953,6 +952,7 @@ public class GameOptions {
             printWriter.println("realmsNotifications:" + this.realmsNotifications);
             printWriter.println("enableWeakAttacks:" + this.enableWeakAttacks);
             printWriter.println("autoJump:" + this.autoJump);
+            printWriter.println("narrator:" + this.f_1070822);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());

@@ -279,6 +279,12 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_NOTE_SNARE;
     public static final SoundEvent ENTITY_PAINTING_BREAK;
     public static final SoundEvent ENTITY_PAINTING_PLACE;
+    public static final SoundEvent ENTITY_PARROT_AMBIENT;
+    public static final SoundEvent ENTITY_PARROT_DEATH;
+    public static final SoundEvent ENTITY_PARROT_HURT;
+    public static final SoundEvent ENTITY_PARROT_STEP;
+    public static final SoundEvent ENTITY_PARROT_FLY;
+    public static final SoundEvent ENTITY_PARROT_EAT;
     public static final SoundEvent ENTITY_PIG_AMBIENT;
     public static final SoundEvent ENTITY_PIG_DEATH;
     public static final SoundEvent ENTITY_PIG_HURT;
@@ -787,6 +793,12 @@ public class SoundEvents {
         BLOCK_NOTE_SNARE = getOrThrow("block.note.snare");
         ENTITY_PAINTING_BREAK = getOrThrow("entity.painting.break");
         ENTITY_PAINTING_PLACE = getOrThrow("entity.painting.place");
+        ENTITY_PARROT_AMBIENT = getOrThrow("entity.parrot.ambient");
+        ENTITY_PARROT_DEATH = getOrThrow("entity.parrot.death");
+        ENTITY_PARROT_HURT = getOrThrow("entity.parrot.hurt");
+        ENTITY_PARROT_STEP = getOrThrow("entity.parrot.step");
+        ENTITY_PARROT_FLY = getOrThrow("entity.parrot.fly");
+        ENTITY_PARROT_EAT = getOrThrow("entity.parrot.eat");
         ENTITY_PIG_AMBIENT = getOrThrow("entity.pig.ambient");
         ENTITY_PIG_DEATH = getOrThrow("entity.pig.death");
         ENTITY_PIG_HURT = getOrThrow("entity.pig.hurt");

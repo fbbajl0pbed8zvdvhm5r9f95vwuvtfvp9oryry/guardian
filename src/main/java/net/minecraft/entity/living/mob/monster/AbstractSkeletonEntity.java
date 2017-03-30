@@ -20,7 +20,6 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -38,7 +37,6 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -143,19 +141,6 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         if (this.getMount() instanceof PathFinderMobEntity) {
             PathFinderMobEntity pathFinderMobEntity = (PathFinderMobEntity)this.getMount();
             this.bodyYaw = pathFinderMobEntity.bodyYaw;
-        }
-    }
-
-    @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-        if (damageSource.getSource() instanceof AbstractArrowEntity && damageSource.getAttacker() instanceof PlayerEntity) {
-            PlayerEntity playerEntity = (PlayerEntity)damageSource.getAttacker();
-            double d = playerEntity.x - this.x;
-            double e = playerEntity.z - this.z;
-            if (d * d + e * e >= 2500.0) {
-                playerEntity.incrementStat(Achievements.KILL_SKELETON_FROM_DISTANCE);
-            }
         }
     }
 

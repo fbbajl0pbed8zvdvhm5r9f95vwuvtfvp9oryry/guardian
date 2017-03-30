@@ -2,13 +2,20 @@ package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class RepairRecipe implements Recipe {
+public class RepairRecipe extends Recipe {
+    public RepairRecipe() {
+        super(new Identifier("repairitem"));
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         List<ItemStack> list = Lists.newArrayList();
@@ -94,6 +101,17 @@ public class RepairRecipe implements Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List<ItemStack> getIngredients() {
+        return Lists.newArrayList();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 }
 

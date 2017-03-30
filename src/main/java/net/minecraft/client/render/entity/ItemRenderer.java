@@ -78,10 +78,6 @@ public class ItemRenderer implements ResourceReloadListener {
         this.colors = itemColors;
     }
 
-    public void setUseCustomDisplayColor(boolean bl) {
-        this.useCustomDisplayColor = bl;
-    }
-
     public ItemModelShaper getModelShaper() {
         return this.modelShaper;
     }
@@ -102,39 +98,43 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(item, 0, string);
     }
 
-    private void render(BakedModel bakedModel, ItemStack itemStack) {
-        this.render(bakedModel, -1, itemStack);
+    private void render(BakedModel bakedModel, ItemStack itemStack, float f) {
+        this.render(bakedModel, -1, itemStack, f);
     }
 
-    private void render(BakedModel bakedModel, int i) {
-        this.render(bakedModel, i, ItemStack.EMPTY);
+    private void render(BakedModel bakedModel, int i, float f) {
+        this.render(bakedModel, i, ItemStack.EMPTY, f);
     }
 
-    private void render(BakedModel bakedModel, int i, ItemStack itemStack) {
+    private void render(BakedModel bakedModel, int i, ItemStack itemStack, float f) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
 
         for (Direction direction : Direction.values()) {
-            this.renderQuads(bufferBuilder, bakedModel.getQuads(null, direction, 0L), i, itemStack);
+            this.renderQuads(bufferBuilder, bakedModel.getQuads(null, direction, 0L), i, itemStack, f);
         }
 
-        this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, 0L), i, itemStack);
+        this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, 0L), i, itemStack, f);
         tesselator.end();
     }
 
-    public void renderItem(ItemStack itemStack, BakedModel bakedModel) {
+    public void m_8241664(ItemStack itemStack, BakedModel bakedModel) {
+        this.renderItem(itemStack, bakedModel, 1.0F);
+    }
+
+    public void renderItem(ItemStack itemStack, BakedModel bakedModel, float f) {
         if (!itemStack.isEmpty()) {
             GlStateManager.pushMatrix();
             GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
             if (bakedModel.isCustomRenderer()) {
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.enableRescaleNormal();
-                BlockEntityItemRenderer.INSTANCE.render(itemStack);
+                BlockEntityItemRenderer.INSTANCE.render(itemStack, f);
             } else {
-                this.render(bakedModel, itemStack);
+                this.render(bakedModel, itemStack, f);
                 if (itemStack.hasEnchantmentGlint()) {
-                    this.renderEnchantmentGlint(bakedModel);
+                    this.renderEnchantmentGlint(bakedModel, f);
                 }
             }
 
@@ -142,7 +142,7 @@ public class ItemRenderer implements ResourceReloadListener {
         }
     }
 
-    private void renderEnchantmentGlint(BakedModel bakedModel) {
+    private void renderEnchantmentGlint(BakedModel bakedModel, float f) {
         GlStateManager.depthMask(false);
         GlStateManager.depthFunc(514);
         GlStateManager.disableLighting();
@@ -151,17 +151,17 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.matrixMode(5890);
         GlStateManager.pushMatrix();
         GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float f = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
-        GlStateManager.translatef(f, 0.0F, 0.0F);
+        float g = (float)(Minecraft.getTime() % 3000L) / 3000.0F / 8.0F;
+        GlStateManager.translatef(g, 0.0F, 0.0F);
         GlStateManager.rotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-        this.render(bakedModel, -8372020);
+        this.render(bakedModel, -8372020, f);
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
         GlStateManager.scalef(8.0F, 8.0F, 8.0F);
-        float g = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
-        GlStateManager.translatef(-g, 0.0F, 0.0F);
+        float h = (float)(Minecraft.getTime() % 4873L) / 4873.0F / 8.0F;
+        GlStateManager.translatef(-h, 0.0F, 0.0F);
         GlStateManager.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
-        this.render(bakedModel, -8372020);
+        this.render(bakedModel, -8372020, f);
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -176,13 +176,13 @@ public class ItemRenderer implements ResourceReloadListener {
         bufferBuilder.postNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
-    private void renderQuad(BufferBuilder bufferBuilder, BakedQuad bakedQuad, int i) {
+    private void renderQuad(BufferBuilder bufferBuilder, BakedQuad bakedQuad, int i, float f) {
         bufferBuilder.vertices(bakedQuad.getVertices());
-        bufferBuilder.setQuadColor(i);
+        bufferBuilder.m_4584716(i, f);
         this.applyNormal(bufferBuilder, bakedQuad);
     }
 
-    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack) {
+    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack, float f) {
         boolean bl = i == -1 && !itemStack.isEmpty();
         int j = 0;
 
@@ -198,7 +198,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 l |= -16777216;
             }
 
-            this.renderQuad(bufferBuilder, bakedQuad, l);
+            this.renderQuad(bufferBuilder, bakedQuad, l, f);
         }
     }
 
@@ -253,7 +253,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
             }
 
-            this.renderItem(itemStack, bakedModel);
+            this.renderItem(itemStack, bakedModel, 1.0F);
             GlStateManager.cullFace(GlStateManager.CullFace.BACK);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
@@ -268,10 +268,14 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItemModel(ItemStack itemStack, int i, int j) {
-        this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, null));
+        this.m_0331225(itemStack, i, j, 1.0F);
     }
 
-    protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel) {
+    public void m_0331225(ItemStack itemStack, int i, int j, float f) {
+        this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, null), f);
+    }
+
+    protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel, float f) {
         GlStateManager.pushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
@@ -283,7 +287,7 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.prepareGuiItemRender(i, j, bakedModel.isGui3d());
         bakedModel.getTransformations().apply(ModelTransformations.Type.GUI);
-        this.renderItem(itemStack, bakedModel);
+        this.renderItem(itemStack, bakedModel, f);
         GlStateManager.disableAlphaTest();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableLighting();
@@ -305,15 +309,19 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItem(ItemStack itemStack, int i, int j) {
-        this.renderGuiItem(Minecraft.getInstance().player, itemStack, i, j);
+        this.m_6867683(Minecraft.getInstance().player, itemStack, i, j);
     }
 
-    public void renderGuiItem(@Nullable LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {
+    public void m_6867683(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
+        this.renderGuiItem(livingEntity, itemStack, i, j, 1.0F);
+    }
+
+    public void renderGuiItem(@Nullable LivingEntity livingEntity, final ItemStack itemStack, int i, int j, float f) {
         if (!itemStack.isEmpty()) {
             this.zOffset += 50.0F;
 
             try {
-                this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, livingEntity));
+                this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, livingEntity), f);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
@@ -1001,6 +1009,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.RECORD_WAIT, "record_wait");
         this.registerModel(Items.PRISMARINE_SHARD, "prismarine_shard");
         this.registerModel(Items.PRISMARINE_CRYSTALS, "prismarine_crystals");
+        this.registerModel(Items.KNOWLEDGE_BOOK, "knowledge_book");
         this.modelShaper.register(Items.ENCHANTED_BOOK, new ItemModelProvider() {
             @Override
             public ModelIdentifier provide(ItemStack itemStack) {

@@ -5,8 +5,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.SkullBlock;
@@ -79,11 +77,6 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAnimationTicks(float f) {
-        return this.isAnimating ? this.animationTicks + f : this.animationTicks;
-    }
-
     @Nullable
     public GameProfile getProfile() {
         return this.profile;
@@ -144,11 +137,6 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
 
     public int getType() {
         return this.skullType;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getRotation() {
-        return this.rotation;
     }
 
     public void setRotation(int i) {

@@ -1,7 +1,10 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.block.Blocks;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.crafting.CraftingManager;
@@ -12,23 +15,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class BannerRecipes {
     void register(CraftingManager craftingManager) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            craftingManager.registerShaped(
-                BannerItem.forColor(dyeColor, null), "###", "###", " | ", '#', new ItemStack(Blocks.WOOL, 1, dyeColor.getId()), '|', Items.STICK
-            );
-        }
-
         craftingManager.register(new BannerRecipes.DuplicatePattern());
         craftingManager.register(new BannerRecipes.AddPattern());
     }
 
-    static class AddPattern implements Recipe {
-        private AddPattern() {
+    static class AddPattern extends Recipe {
+        public AddPattern() {
+            super(new Identifier("banneraddpattern"));
         }
 
         @Override
@@ -120,6 +119,12 @@ public class BannerRecipes {
             return defaultedList;
         }
 
+        @Environment(EnvType.CLIENT)
+        @Override
+        public List<ItemStack> getIngredients() {
+            return Lists.newArrayList();
+        }
+
         @Nullable
         private BannerPattern getPattern(CraftingInventory craftingInventory) {
             for (BannerPattern bannerPattern : BannerPattern.values()) {
@@ -194,10 +199,16 @@ public class BannerRecipes {
 
             return null;
         }
+
+        @Override
+        public boolean isSpecial() {
+            return true;
+        }
     }
 
-    static class DuplicatePattern implements Recipe {
-        private DuplicatePattern() {
+    static class DuplicatePattern extends Recipe {
+        public DuplicatePattern() {
+            super(new Identifier("bannerduplicate"));
         }
 
         @Override
@@ -291,6 +302,17 @@ public class BannerRecipes {
             }
 
             return defaultedList;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public List<ItemStack> getIngredients() {
+            return Lists.newArrayList();
+        }
+
+        @Override
+        public boolean isSpecial() {
+            return true;
         }
     }
 }

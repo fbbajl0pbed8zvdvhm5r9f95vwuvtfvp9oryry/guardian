@@ -281,6 +281,7 @@ public final class ItemStack {
 
     public ItemStack copy() {
         ItemStack itemStack = new ItemStack(this.item, this.size, this.metadata);
+        itemStack.setPopAnimationTime(this.getPopAnimationTime());
         if (this.nbt != null) {
             itemStack.nbt = this.nbt.copy();
         }
@@ -817,7 +818,6 @@ public final class ItemStack {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getPopAnimationTime() {
         return this.popAnimationTime;
     }

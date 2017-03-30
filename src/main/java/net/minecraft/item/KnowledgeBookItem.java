@@ -1,0 +1,55 @@
+package net.minecraft.item;
+
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.minecraft.crafting.CraftingManager;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
+import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.World;
+
+public class KnowledgeBookItem extends Item {
+    private static String f_2470948 = "Recipes";
+
+    public KnowledgeBookItem() {
+        this.setMaxStackSize(1);
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null && this.m_0855952(nbtCompound)) {
+            List<Identifier> list = Lists.newArrayList();
+            NbtList nbtList = nbtCompound.getList(f_2470948, 8);
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                Identifier identifier = new Identifier(nbtList.getString(i));
+                if (this.m_7276510(identifier)) {
+                    list.add(identifier);
+                }
+            }
+
+            playerEntity.unlockRecipes(list);
+            playerEntity.incrementStat(Stats.itemUsed(this));
+            playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+        }
+    }
+
+    private boolean m_0855952(NbtCompound nbtCompound) {
+        return nbtCompound == null ? false : nbtCompound.contains(f_2470948);
+    }
+
+    private boolean m_7276510(Identifier identifier) {
+        return identifier == null ? false : CraftingManager.getInstance().getRecipe(identifier) != null;
+    }
+}
+

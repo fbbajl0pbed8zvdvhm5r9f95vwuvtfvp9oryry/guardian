@@ -700,7 +700,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     @Override
-    public void moveRelative(float f, float g) {
+    public void moveRelative(float f, float g, float h) {
         if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
             LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
             this.yaw = livingEntity.yaw;
@@ -710,15 +710,15 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.bodyYaw = this.yaw;
             this.headYaw = this.bodyYaw;
             f = livingEntity.sidewaysSpeed * 0.5F;
-            g = livingEntity.forwardSpeed;
-            if (g <= 0.0F) {
-                g *= 0.25F;
+            h = livingEntity.forwardSpeed;
+            if (h <= 0.0F) {
+                h *= 0.25F;
                 this.soundTicks = 0;
             }
 
             if (this.onGround && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
                 f = 0.0F;
-                g = 0.0F;
+                h = 0.0F;
             }
 
             if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
@@ -729,11 +729,11 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
                 this.setInAir(true);
                 this.velocityDirty = true;
-                if (g > 0.0F) {
-                    float h = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
-                    float i = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
-                    this.velocityX = this.velocityX + -0.4F * h * this.jumpStrength;
-                    this.velocityZ = this.velocityZ + 0.4F * i * this.jumpStrength;
+                if (h > 0.0F) {
+                    float i = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+                    float j = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
+                    this.velocityX = this.velocityX + -0.4F * i * this.jumpStrength;
+                    this.velocityZ = this.velocityZ + 0.4F * j * this.jumpStrength;
                     this.playSound(SoundEvents.ENTITY_HORSE_JUMP, 0.4F, 1.0F);
                 }
 
@@ -743,7 +743,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.flyingSpeed = this.getSpeed() * 0.1F;
             if (this.isLogicalSideForUpdatingMovement()) {
                 this.setSpeed((float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
-                super.moveRelative(f, g);
+                super.moveRelative(f, g, h);
             } else if (livingEntity instanceof PlayerEntity) {
                 this.velocityX = 0.0;
                 this.velocityY = 0.0;
@@ -758,16 +758,16 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
             double d = this.x - this.lastX;
             double e = this.z - this.lastZ;
-            float j = MathHelper.sqrt(d * d + e * e) * 4.0F;
-            if (j > 1.0F) {
-                j = 1.0F;
+            float k = MathHelper.sqrt(d * d + e * e) * 4.0F;
+            if (k > 1.0F) {
+                k = 1.0F;
             }
 
-            this.walkAnimationSpeed = this.walkAnimationSpeed + (j - this.walkAnimationSpeed) * 0.4F;
+            this.walkAnimationSpeed = this.walkAnimationSpeed + (k - this.walkAnimationSpeed) * 0.4F;
             this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         } else {
             this.flyingSpeed = 0.02F;
-            super.moveRelative(f, g);
+            super.moveRelative(f, g, h);
         }
     }
 

@@ -1,17 +1,13 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.block.Blocks;
+import com.google.common.collect.Lists;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.HoeItem;
-import net.minecraft.item.Item;
+import net.minecraft.inventory.ResultInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.SwordItem;
-import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 
 public class CraftingResultSlot extends InventorySlot {
@@ -57,44 +53,11 @@ public class CraftingResultSlot extends InventorySlot {
         }
 
         this.removeAmount = 0;
-        if (itemStack.getItem() == Item.byBlock(Blocks.CRAFTING_TABLE)) {
-            this.player.incrementStat(Achievements.CRAFT_CRAFTING_TABLE);
-        }
-
-        if (itemStack.getItem() instanceof PickaxeItem) {
-            this.player.incrementStat(Achievements.CRAFT_PICKAXE);
-        }
-
-        if (itemStack.getItem() == Item.byBlock(Blocks.FURNACE)) {
-            this.player.incrementStat(Achievements.CRAFT_FURNACE);
-        }
-
-        if (itemStack.getItem() instanceof HoeItem) {
-            this.player.incrementStat(Achievements.CRAFT_WOODEN_HOE);
-        }
-
-        if (itemStack.getItem() == Items.BREAD) {
-            this.player.incrementStat(Achievements.CRAFT_BREAD);
-        }
-
-        if (itemStack.getItem() == Items.CAKE) {
-            this.player.incrementStat(Achievements.CRAFT_CAKE);
-        }
-
-        if (itemStack.getItem() instanceof PickaxeItem && ((PickaxeItem)itemStack.getItem()).getTier() != Item.Tier.WOOD) {
-            this.player.incrementStat(Achievements.CRAFT_BETTER_PICKAXE);
-        }
-
-        if (itemStack.getItem() instanceof SwordItem) {
-            this.player.incrementStat(Achievements.CRAFT_SWORD);
-        }
-
-        if (itemStack.getItem() == Item.byBlock(Blocks.ENCHANTING_TABLE)) {
-            this.player.incrementStat(Achievements.CRAFT_ENCHANTING_TABLE);
-        }
-
-        if (itemStack.getItem() == Item.byBlock(Blocks.BOOKSHELF)) {
-            this.player.incrementStat(Achievements.CRAFT_BOOKSHELF);
+        ResultInventory resultInventory = (ResultInventory)this.inventory;
+        Identifier identifier = resultInventory.getRecipe();
+        if (identifier != null) {
+            this.player.unlockRecipes(Lists.newArrayList(identifier));
+            resultInventory.setRecipe(null);
         }
     }
 

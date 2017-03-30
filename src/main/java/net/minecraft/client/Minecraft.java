@@ -47,8 +47,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
-import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.chat.ChatGui;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -118,6 +118,7 @@ import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
 import net.minecraft.client.world.color.ItemColors;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -140,7 +141,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
-import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.GameProfileCache;
@@ -149,8 +149,6 @@ import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
-import net.minecraft.stat.achievement.AchievementStatFormatter;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
@@ -242,7 +240,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final int initHeight;
     @Nullable
     private IntegratedServer server;
-    public ToastGui toast;
     public GameGui gui;
     public boolean skipGameRender;
     public HitResult crosshairTarget;
@@ -428,16 +425,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.enchantingPhraseRenderer);
         this.resourceManager.addListener(new GrassColorReloader());
         this.resourceManager.addListener(new FoliageColorReloader());
-        Achievements.OPEN_INVENTORY.setFormatter(new AchievementStatFormatter() {
-            @Override
-            public String format(String string) {
-                try {
-                    return String.format(string, GameOptions.getKeyName(Minecraft.this.options.inventoryKey.getKeyCode()));
-                } catch (Exception exception) {
-                    return "Error: " + exception.getLocalizedMessage();
-                }
-            }
-        });
         this.mouse = new Mouse();
         this.logGlError("Pre startup");
         GlStateManager.enableTexture();
@@ -471,7 +458,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.blockRenderer);
         this.worldRenderer = new WorldRenderer(this);
         this.resourceManager.addListener(this.worldRenderer);
-        this.toast = new ToastGui(this);
         GlStateManager.viewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.logGlError("Post startup");
@@ -510,7 +496,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 17w06a");
+        Display.setTitle("Minecraft 17w13a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -903,7 +889,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.timeAfterLastTick = System.nanoTime();
         }
 
-        this.toast.render();
         this.renderTarget.unbindWrite();
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
@@ -1660,7 +1645,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         while (this.options.inventoryKey.consumeClick()) {
-            this.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.OPEN_INVENTORY_ACHIEVEMENT));
             if (this.interactionManager.hasRidingInventory()) {
                 this.player.openRidingInventory();
             } else {
@@ -1831,7 +1815,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(317, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(318, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1852,7 +1836,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
 
             this.server = null;
-            this.toast.clear();
             this.gameRenderer.clearState();
             this.interactionManager = null;
         }
@@ -1896,7 +1879,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
 
             if (this.player == null) {
-                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats());
+                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new RecipeBook());
                 this.interactionManager.initPlayer(this.player);
             }
 
@@ -1927,7 +1910,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         this.camera = null;
         LocalClientPlayerEntity localClientPlayerEntity = this.player;
-        this.player = this.interactionManager.createPlayer(this.world, this.player == null ? new PlayerStats() : this.player.getStats());
+        this.player = this.interactionManager
+            .createPlayer(
+                this.world,
+                this.player == null ? new PlayerStats() : this.player.getStats(),
+                this.player == null ? new RecipeBook() : this.player.getRecipeBook()
+            );
         this.player.getSyncedData().update(localClientPlayerEntity.getSyncedData().getAll());
         this.player.dimension = i;
         this.camera = this.player;
@@ -2477,6 +2465,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         this.toggleFullscreen();
                     } else if (i == this.options.screenshotKey.getKeyCode()) {
                         this.gui.getChat().addMessage(Screenshot.take(this.gameDir, this.width, this.height, this.renderTarget));
+                    } else if (i == 48 && Keyboard.isKeyDown(29)) {
+                        NarratorChatListener.m_5380672();
                     }
                 }
             }

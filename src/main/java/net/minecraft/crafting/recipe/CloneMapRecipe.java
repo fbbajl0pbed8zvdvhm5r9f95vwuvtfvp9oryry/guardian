@@ -1,12 +1,21 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class CloneMapRecipe implements Recipe {
+public class CloneMapRecipe extends Recipe {
+    public CloneMapRecipe() {
+        super(new Identifier("mapcloning"));
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -96,6 +105,17 @@ public class CloneMapRecipe implements Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public List<ItemStack> getIngredients() {
+        return Lists.newArrayList();
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 }
 

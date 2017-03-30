@@ -32,14 +32,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
-import net.minecraft.stat.Stat;
-import net.minecraft.stat.Stats;
-import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -59,7 +55,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     protected List<LabelWidget> labels = Lists.newArrayList();
     public boolean passEvents;
     protected TextRenderer textRenderer;
-    private ButtonWidget lastClickedButton;
+    protected ButtonWidget lastClickedButton;
     private int lastButton;
     private long lastUpdateTime;
     private int multiTouch;
@@ -67,7 +63,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
     public void render(int i, int j, float f) {
         for (int k = 0; k < this.buttons.size(); k++) {
-            this.buttons.get(k).render(this.minecraft, i, j);
+            this.buttons.get(k).render(this.minecraft, i, j, f);
         }
 
         for (int l = 0; l < this.labels.size(); l++) {
@@ -125,7 +121,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         this.renderTooltip(list, i, j);
     }
 
-    protected void renderTooltip(String string, int i, int j) {
+    public void renderTooltip(String string, int i, int j) {
         this.renderTooltip(Arrays.asList(string), i, j);
     }
 
@@ -205,7 +201,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                     if (nbtElement instanceof NbtCompound) {
                         itemStack = new ItemStack((NbtCompound)nbtElement);
                     }
-                } catch (NbtException var11) {
+                } catch (NbtException var9) {
                 }
 
                 if (itemStack.isEmpty()) {
@@ -232,22 +228,6 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                 }
             } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_TEXT) {
                 this.renderTooltip(LINE_SPLITTER.splitToList(hoverEvent.getValue().getFormattedString()), i, j);
-            } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_ACHIEVEMENT) {
-                Stat stat = Stats.byKey(hoverEvent.getValue().getString());
-                if (stat != null) {
-                    Text text2 = stat.getDecoratedName();
-                    Text text3 = new TranslatableText("stats.tooltip.type." + (stat.isAchievement() ? "achievement" : "statistic"));
-                    text3.getStyle().setItalic(true);
-                    String string2 = stat instanceof AchievementStat ? ((AchievementStat)stat).getDescription() : null;
-                    List<String> list2 = Lists.newArrayList(text2.getFormattedString(), text3.getFormattedString());
-                    if (string2 != null) {
-                        list2.addAll(this.textRenderer.split(string2, 150));
-                    }
-
-                    this.renderTooltip(list2, i, j);
-                } else {
-                    this.renderTooltip(Formatting.RED + "Invalid statistic/achievement!", i, j);
-                }
             }
 
             GlStateManager.disableLighting();
@@ -257,7 +237,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     protected void insertText(String string, boolean bl) {
     }
 
-    protected boolean handleClickEvent(Text text) {
+    public boolean handleClickEvent(Text text) {
         if (text == null) {
             return false;
         }

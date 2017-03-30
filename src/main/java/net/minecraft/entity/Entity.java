@@ -125,6 +125,7 @@ public abstract class Entity implements CommandSource {
     public float distanceMoved;
     public float fallDistance;
     private int blocksWalkedOn;
+    private float distanceBeforeNextFlap;
     public double prevX;
     public double prevY;
     public double prevZ;
@@ -181,6 +182,7 @@ public abstract class Entity implements CommandSource {
         this.width = 0.6F;
         this.height = 1.8F;
         this.blocksWalkedOn = 1;
+        this.distanceBeforeNextFlap = 1.0F;
         this.random = new Random();
         this.onFireTimer = -this.getImmuneToFireTime();
         this.firstTick = true;
@@ -764,6 +766,8 @@ public abstract class Entity implements CommandSource {
                     } else {
                         this.playStepSound(blockPos, block2);
                     }
+                } else if (this.distanceMoved > this.distanceBeforeNextFlap && this.makesFlapSounds()) {
+                    this.distanceBeforeNextFlap = this.playFlapSound(this.distanceMoved);
                 }
             }
 
@@ -827,6 +831,7 @@ public abstract class Entity implements CommandSource {
 
                         try {
                             blockState.getBlock().onEntityCollision(this.world, pooledMutable3, blockState, this);
+                            this.onBlockCollision(blockState);
                         } catch (Throwable throwable) {
                             CrashReport crashReport = CrashReport.of(throwable, "Colliding entity with block");
                             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
@@ -843,6 +848,9 @@ public abstract class Entity implements CommandSource {
         pooledMutable3.release();
     }
 
+    protected void onBlockCollision(BlockState blockState) {
+    }
+
     protected void playStepSound(BlockPos blockPos, Block block) {
         BlockSounds blockSounds = block.getSounds();
         if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
@@ -851,6 +859,14 @@ public abstract class Entity implements CommandSource {
         } else if (!block.defaultState().getMaterial().isLiquid()) {
             this.playSound(blockSounds.getStepping(), blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
         }
+    }
+
+    protected float playFlapSound(float f) {
+        return 0.0F;
+    }
+
+    protected boolean makesFlapSounds() {
+        return false;
     }
 
     public void playSound(SoundEvent soundEvent, float f, float g) {
@@ -931,6 +947,10 @@ public abstract class Entity implements CommandSource {
 
     public boolean isInWater() {
         return this.inWater;
+    }
+
+    public boolean checkWaterState() {
+        return this.world.applyLiquidDrag(this.getShape().grown(0.0, -20.0, 0.0).contract(0.001), Material.WATER, this);
     }
 
     public boolean checkWaterCollisions() {
@@ -1034,21 +1054,23 @@ public abstract class Entity implements CommandSource {
         return this.world.containsMaterial(this.getShape().grown(-0.1F, -0.4F, -0.1F), Material.LAVA);
     }
 
-    public void updateVelocity(float f, float g, float h) {
-        float i = f * f + g * g;
-        if (!(i < 1.0E-4F)) {
-            i = MathHelper.sqrt(i);
-            if (i < 1.0F) {
-                i = 1.0F;
+    public void updateVelocity(float f, float g, float h, float i) {
+        float j = f * f + g * g + h * h;
+        if (!(j < 1.0E-4F)) {
+            j = MathHelper.sqrt(j);
+            if (j < 1.0F) {
+                j = 1.0F;
             }
 
-            i = h / i;
-            f *= i;
-            g *= i;
-            float j = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
-            float k = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
-            this.velocityX += f * k - g * j;
-            this.velocityZ += g * k + f * j;
+            j = i / j;
+            f *= j;
+            g *= j;
+            h *= j;
+            float k = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
+            float l = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
+            this.velocityX += f * l - h * k;
+            this.velocityY += g;
+            this.velocityZ += h * l + f * k;
         }
     }
 

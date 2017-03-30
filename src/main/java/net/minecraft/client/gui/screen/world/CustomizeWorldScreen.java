@@ -1311,8 +1311,8 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirmTitle"), this.width / 2, 105, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm1"), this.width / 2, 125, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm2"), this.width / 2, 135, 16777215);
-            this.confirmYesButton.render(this.minecraft, i, j);
-            this.confirmNoButton.render(this.minecraft, i, j);
+            this.confirmYesButton.render(this.minecraft, i, j, f);
+            this.confirmNoButton.render(this.minecraft, i, j, f);
         }
     }
 }

@@ -8,8 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.criterion.StatCriterion;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.HoverEvent;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
 public class Stat {
@@ -96,27 +94,15 @@ public class Stat {
         return this;
     }
 
-    public boolean isAchievement() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public String format(int i) {
         return this.formatter.format(i);
     }
 
-    public Text getDecoratedName() {
+    public Text getNameForChat() {
         Text text = this.name.copy();
         text.getStyle().setColor(Formatting.GRAY);
-        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ACHIEVEMENT, new LiteralText(this.key)));
         return text;
-    }
-
-    public Text getNameForChat() {
-        Text text = this.getDecoratedName();
-        Text text2 = new LiteralText("[").append(text).append("]");
-        text2.setStyle(text.getStyle());
-        return text2;
     }
 
     @Override
@@ -157,11 +143,6 @@ public class Stat {
 
     public Class<? extends StatProgress> getProgressType() {
         return this.progressType;
-    }
-
-    public Stat setProgressType(Class<? extends StatProgress> class_) {
-        this.progressType = class_;
-        return this;
     }
 }
 

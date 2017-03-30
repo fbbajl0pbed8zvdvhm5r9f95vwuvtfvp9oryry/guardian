@@ -10,6 +10,7 @@ import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -46,6 +47,7 @@ public class JungleBiome extends Biome {
         this.decorator.flowerAttempts = 4;
         if (!bl) {
             this.monsterEntries.add(new Biome.SpawnEntry(OcelotEntity.class, 2, 1, 1));
+            this.monsterEntries.add(new Biome.SpawnEntry(ParrotEntity.class, 10, 1, 1));
         }
 
         this.passiveEntries.add(new Biome.SpawnEntry(ChickenEntity.class, 10, 4, 4));

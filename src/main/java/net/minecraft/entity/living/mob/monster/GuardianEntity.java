@@ -343,9 +343,9 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public void moveRelative(float f, float g) {
+    public void moveRelative(float f, float g, float h) {
         if (this.isLocallyControlled() && this.isInWater()) {
-            this.updateVelocity(f, g, 0.1F);
+            this.updateVelocity(f, g, h, 0.1F);
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             this.velocityX *= 0.9F;
             this.velocityY *= 0.9F;
@@ -354,7 +354,7 @@ public class GuardianEntity extends MonsterEntity {
                 this.velocityY -= 0.005;
             }
         } else {
-            super.moveRelative(f, g);
+            super.moveRelative(f, g, h);
         }
     }
 

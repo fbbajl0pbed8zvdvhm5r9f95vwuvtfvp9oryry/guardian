@@ -24,7 +24,6 @@ import net.minecraft.util.math.MathHelper;
 public class HelpCommand extends AbstractCommand {
     private static final String[] SEARGE_SAYS = new String[]{
         "Yolo",
-        "/achievement take achievement.understandCommands @p",
         "Ask for help on twitter",
         "/deop @p",
         "Scoreboard deleted, commands blocked",

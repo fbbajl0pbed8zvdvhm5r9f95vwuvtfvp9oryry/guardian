@@ -5,8 +5,6 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 
 public class FurnaceResultSlot extends InventorySlot {
@@ -70,13 +68,6 @@ public class FurnaceResultSlot extends InventorySlot {
         }
 
         this.removeAmount = 0;
-        if (itemStack.getItem() == Items.IRON_INGOT) {
-            this.player.incrementStat(Achievements.GET_IRON_INGOT);
-        }
-
-        if (itemStack.getItem() == Items.COOKED_FISH) {
-            this.player.incrementStat(Achievements.COOK_FISH);
-        }
     }
 }
 
