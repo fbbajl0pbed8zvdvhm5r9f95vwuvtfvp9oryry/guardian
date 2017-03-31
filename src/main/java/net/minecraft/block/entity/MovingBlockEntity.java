@@ -3,6 +3,8 @@ package net.minecraft.block.entity;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
@@ -67,6 +69,30 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
     public boolean isSource() {
         return this.source;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getProgress(float f) {
+        if (f > 1.0F) {
+            f = 1.0F;
+        }
+
+        return this.lastProgress + (this.progress - this.lastProgress) * f;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getRenderOffsetX(float f) {
+        return this.facing.getOffsetX() * this.getAmountExtended(this.getProgress(f));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getRenderOffsetY(float f) {
+        return this.facing.getOffsetY() * this.getAmountExtended(this.getProgress(f));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getRenderOffsetZ(float f) {
+        return this.facing.getOffsetZ() * this.getAmountExtended(this.getProgress(f));
     }
 
     private float getAmountExtended(float f) {

@@ -299,6 +299,11 @@ public class MathHelper {
     }
 
     @Environment(EnvType.CLIENT)
+    public static double fractionalPart(double d) {
+        return d - Math.floor(d);
+    }
+
+    @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i vec3i) {
         return hashCode(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }

@@ -44,6 +44,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     };
     private static final Set<StatusEffect> VALID_EFFECTS = Sets.newHashSet();
     private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
+    @Environment(EnvType.CLIENT)
+    private long lastBeamRenderTime;
+    @Environment(EnvType.CLIENT)
+    private float beamAngle;
     private boolean active;
     private int levels = -1;
     @Nullable
@@ -180,6 +184,34 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public List<BeaconBlockEntity.BeamSection> getBeamSections() {
+        return this.beamSections;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getBeamAngle() {
+        if (!this.active) {
+            return 0.0F;
+        }
+
+        int i = (int)(this.world.getTime() - this.lastBeamRenderTime);
+        this.lastBeamRenderTime = this.world.getTime();
+        if (i > 1) {
+            this.beamAngle -= i / 40.0F;
+            if (this.beamAngle < 0.0F) {
+                this.beamAngle = 0.0F;
+            }
+        }
+
+        this.beamAngle += 0.025F;
+        if (this.beamAngle > 1.0F) {
+            this.beamAngle = 1.0F;
+        }
+
+        return this.beamAngle;
+    }
+
     public int getLevel() {
         return this.levels;
     }
@@ -195,16 +227,16 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return this.writeNbt(new NbtCompound());
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public double getSquaredViewDistance() {
-        return 65536.0;
-    }
-
     @Nullable
     private static StatusEffect getBeaconEffect(int i) {
         StatusEffect statusEffect = StatusEffect.byId(i);
         return VALID_EFFECTS.contains(statusEffect) ? statusEffect : null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public double getSquaredViewDistance() {
+        return 65536.0;
     }
 
     @Override
@@ -406,6 +438,11 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
         public float[] getColor() {
             return this.color;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int getHeight() {
+            return this.height;
         }
     }
 }

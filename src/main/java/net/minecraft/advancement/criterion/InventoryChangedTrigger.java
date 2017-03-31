@@ -94,7 +94,7 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
                     j++;
                 } else {
                     k++;
-                    if (itemStack.getMaxSize() >= itemStack.getSize()) {
+                    if (itemStack.getSize() >= itemStack.getMaxSize()) {
                         i++;
                     }
 

@@ -13,7 +13,8 @@ public class ParrotRenderer extends MobRenderer<ParrotEntity> {
         new Identifier("textures/entity/parrot/parrot_red_blue.png"),
         new Identifier("textures/entity/parrot/parrot_blue.png"),
         new Identifier("textures/entity/parrot/parrot_green.png"),
-        new Identifier("textures/entity/parrot/parrot_yellow_blue.png")
+        new Identifier("textures/entity/parrot/parrot_yellow_blue.png"),
+        new Identifier("textures/entity/parrot/parrot_grey.png")
     };
 
     public ParrotRenderer(EntityRenderDispatcher entityRenderDispatcher) {

@@ -101,9 +101,9 @@ public class CraftingManager {
         FileSystem fileSystem = null;
 
         try {
-            URL uRL = CraftingManager.class.getResource("/pack.png");
+            URL uRL = CraftingManager.class.getResource("/assets/.mcassetsroot");
             if (uRL == null) {
-                LOGGER.error("Couldn't find pack.png");
+                LOGGER.error("Couldn't find .mcassetsroot");
             } else {
                 URI uRI = uRL.toURI();
                 Path path;

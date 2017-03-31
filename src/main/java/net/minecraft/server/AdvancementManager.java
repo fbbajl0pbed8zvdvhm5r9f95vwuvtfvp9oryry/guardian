@@ -104,9 +104,9 @@ public class AdvancementManager {
         FileSystem fileSystem = null;
 
         try {
-            URL uRL = AdvancementManager.class.getResource("/pack.png");
+            URL uRL = AdvancementManager.class.getResource("/assets/.mcassetsroot");
             if (uRL == null) {
-                LOGGER.error("Couldn't find pack.png");
+                LOGGER.error("Couldn't find .mcassetsroot");
             } else {
                 URI uRI = uRL.toURI();
                 Path path;

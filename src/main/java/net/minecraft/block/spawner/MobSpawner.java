@@ -3,6 +3,8 @@ package net.minecraft.block.spawner;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -206,6 +208,18 @@ public abstract class MobSpawner {
         return nbtCompound;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Entity getDisplayEntity() {
+        if (this.displayEntity == null) {
+            this.displayEntity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), false);
+            if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && this.displayEntity instanceof MobEntity) {
+                ((MobEntity)this.displayEntity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), null);
+            }
+        }
+
+        return this.displayEntity;
+    }
+
     public boolean doEvent(int i) {
         if (i == 1 && this.getWorld().isClient) {
             this.delay = this.minSpawnDelay;
@@ -224,5 +238,15 @@ public abstract class MobSpawner {
     public abstract World getWorld();
 
     public abstract BlockPos getPos();
+
+    @Environment(EnvType.CLIENT)
+    public double getRotation() {
+        return this.rotation;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getLastRotation() {
+        return this.lastRotation;
+    }
 }
 

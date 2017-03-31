@@ -79,7 +79,7 @@ public class FollowOwnerGoal extends Goal {
         this.pet.setPathfindingPenalty(PathBlockingType.WATER, this.oldWaterWeight);
     }
 
-    private boolean canTeleportTo(BlockPos blockPos) {
+    protected boolean canTeleportTo(BlockPos blockPos) {
         BlockState blockState = this.world.getBlockState(blockPos);
         return blockState.getMaterial() == Material.AIR ? true : !blockState.isCube();
     }
@@ -99,10 +99,7 @@ public class FollowOwnerGoal extends Goal {
 
                             for (int l = 0; l <= 4; l++) {
                                 for (int m = 0; m <= 4; m++) {
-                                    if ((l < 1 || m < 1 || l > 3 || m > 3)
-                                        && this.world.getBlockState(new BlockPos(i + l, k - 1, j + m)).isFullBlock()
-                                        && this.canTeleportTo(new BlockPos(i + l, k, j + m))
-                                        && this.canTeleportTo(new BlockPos(i + l, k + 1, j + m))) {
+                                    if ((l < 1 || m < 1 || l > 3 || m > 3) && this.canTeleportTo(i, j, k, l, m)) {
                                         this.pet.setPositionAndAngles(i + l + 0.5F, k, j + m + 0.5F, this.pet.yaw, this.pet.pitch);
                                         this.navigation.stop();
                                         return;
@@ -114,6 +111,11 @@ public class FollowOwnerGoal extends Goal {
                 }
             }
         }
+    }
+
+    protected boolean canTeleportTo(int i, int j, int k, int l, int m) {
+        BlockState blockState = this.world.getBlockState(new BlockPos(i + l, k - 1, j + m));
+        return blockState.isFullBlock() && this.canTeleportTo(new BlockPos(i + l, k, j + m)) && this.canTeleportTo(new BlockPos(i + l, k + 1, j + m));
     }
 }
 

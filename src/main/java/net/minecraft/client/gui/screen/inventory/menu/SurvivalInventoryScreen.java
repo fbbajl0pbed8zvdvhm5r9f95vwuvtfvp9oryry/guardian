@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
+import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -48,7 +49,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
             super.init();
         }
 
-        this.slim = C_4359457.m_0846445(this.width, this.height);
+        this.slim = C_4359457.m_0846445(this.width, this.height, new Window(this.minecraft).getScale());
         this.recipeBookGui.m_0199167(this.width, this.height, this.minecraft, this.textRenderer, this.slim, this.menu);
         this.x = C_4359457.m_7812377(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
         this.recipeBookButton = new ToggleButton(f_5846940, this.x + 100, this.height / 2 - 25, 24, 22, false);
