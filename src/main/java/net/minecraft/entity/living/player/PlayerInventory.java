@@ -622,12 +622,14 @@ public class PlayerInventory implements Inventory {
     public int m_33136009(ItemStack itemStack) {
         int i = 0;
 
-        for (List<ItemStack> list : this.compartments) {
-            for (ItemStack itemStack2 : list) {
-                if (CraftingManager.m_79338785(itemStack, itemStack2)) {
-                    i += itemStack2.getSize();
-                }
+        for (ItemStack itemStack2 : this.items) {
+            if (CraftingManager.m_79338785(itemStack, itemStack2)) {
+                i += itemStack2.getSize();
             }
+        }
+
+        if (CraftingManager.m_79338785(itemStack, this.offhand.get(0))) {
+            i += this.offhand.get(0).getSize();
         }
 
         return i;
@@ -641,7 +643,7 @@ public class PlayerInventory implements Inventory {
             }
         }
 
-        return -1;
+        return !this.offhand.get(0).isEmpty() && CraftingManager.m_79338785(itemStack, this.offhand.get(0)) ? 40 : -1;
     }
 
     @Override

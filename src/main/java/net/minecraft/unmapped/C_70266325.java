@@ -27,9 +27,9 @@ import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 
 @Environment(EnvType.CLIENT)
 public class C_70266325 extends GuiElement {
-    public static boolean m_12580110(int i, int j) {
+    public static boolean m_12580110(int i, int j, int k) {
         float f = (float)i / j;
-        return 1.33F < f && f < 1.68 || i < 410;
+        return k > 1 && (1.3F < f && f < 1.4 || i < 410);
     }
 
     public static int m_18665901(C_04160649 c_04160649, boolean bl, int i, int j) {

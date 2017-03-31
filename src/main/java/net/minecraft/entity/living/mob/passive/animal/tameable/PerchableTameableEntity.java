@@ -18,8 +18,9 @@ public abstract class PerchableTameableEntity extends TameableEntity {
             NbtCompound nbtCompound = new NbtCompound();
             nbtCompound.putString("id", this.getTypeId());
             this.writeNbtWithoutId(nbtCompound);
-            playerEntity.m_38011235(nbtCompound);
-            this.world.removeEntity(this);
+            if (playerEntity.placeOnShoulder(nbtCompound)) {
+                this.world.removeEntity(this);
+            }
         }
 
         return super.interactMob(playerEntity, interactionHand);

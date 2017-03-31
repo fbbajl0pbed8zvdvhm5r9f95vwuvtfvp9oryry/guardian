@@ -493,7 +493,7 @@ public abstract class PlayerEntity extends LivingEntity {
     private void playShoulderAmbientSound(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound != null) {
             String string = nbtCompound.getString("id");
-            if (string.equals(Entities.getId(ParrotEntity.class))) {
+            if (string.equals(Entities.getId(ParrotEntity.class).toString())) {
                 ParrotEntity.playAmbientSound(this.world, this);
             }
         }
@@ -786,7 +786,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1122);
+        nbtCompound.putInt("DataVersion", 1123);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1759,11 +1759,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.inventory.armor;
     }
 
-    public void m_38011235(NbtCompound nbtCompound) {
+    public boolean placeOnShoulder(NbtCompound nbtCompound) {
         if (this.getLeftShoulderData() == null) {
             this.setLeftShoulderData(nbtCompound);
+            return true;
         } else if (this.getRightShoulderData() == null) {
             this.setRightShoulderData(nbtCompound);
+            return true;
+        } else {
+            return false;
         }
     }
 

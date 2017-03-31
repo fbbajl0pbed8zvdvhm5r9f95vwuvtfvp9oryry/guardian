@@ -96,7 +96,13 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
     private void renderTabContents(int i, int j, int k, int l) {
         AdvancementsTab advancementsTab = this.currentTab;
-        if (advancementsTab != null) {
+        if (advancementsTab == null) {
+            fill(k + 9, l + 18, k + 9 + 234, l + 18 + 113, -16777216);
+            String string = I18n.translate("advancements.empty");
+            int m = this.textRenderer.getWidth(string);
+            this.textRenderer.draw(string, k + 9 + 117 - m / 2, l + 18 + 56 - this.textRenderer.fontHeight / 2, -1);
+            this.textRenderer.draw(":(", k + 9 + 117 - this.textRenderer.getWidth(":(") / 2, l + 18 + 113 - this.textRenderer.fontHeight, -1);
+        } else {
             GlStateManager.pushMatrix();
             GlStateManager.translatef(k + 9, l + 18, -400.0F);
             GlStateManager.enableDepthTest();
@@ -113,35 +119,39 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         Lighting.turnOff();
         this.minecraft.getTextureManager().bind(WINDOW_TEXTURE);
         this.drawTexture(i, j, 0, 0, 252, 140);
-        this.minecraft.getTextureManager().bind(TABS_TEXTURE);
+        if (this.tabs.size() > 1) {
+            this.minecraft.getTextureManager().bind(TABS_TEXTURE);
 
-        for (AdvancementsTab advancementsTab : this.tabs.values()) {
-            advancementsTab.render(i, j, advancementsTab == this.currentTab);
+            for (AdvancementsTab advancementsTab : this.tabs.values()) {
+                advancementsTab.render(i, j, advancementsTab == this.currentTab);
+            }
+
+            GlStateManager.enableRescaleNormal();
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
+            Lighting.turnOnGui();
+
+            for (AdvancementsTab advancementsTab2 : this.tabs.values()) {
+                advancementsTab2.renderIcon(i, j, this.itemRenderer);
+            }
+
+            GlStateManager.disableBlend();
         }
 
-        GlStateManager.enableRescaleNormal();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        Lighting.turnOnGui();
-
-        for (AdvancementsTab advancementsTab2 : this.tabs.values()) {
-            advancementsTab2.renderIcon(i, j, this.itemRenderer);
-        }
-
-        GlStateManager.disableBlend();
         this.textRenderer.draw(I18n.translate("gui.advancements"), i + 8, j + 6, 4210752);
     }
 
     private void renderTooltips(int i, int j, int k, int l) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-
-        for (AdvancementsTab advancementsTab : this.tabs.values()) {
-            if (advancementsTab.isHovered(k, l, i, j)) {
-                this.renderTooltip(advancementsTab.getTitle(), i, j);
+        if (this.tabs.size() > 1) {
+            for (AdvancementsTab advancementsTab : this.tabs.values()) {
+                if (advancementsTab.isHovered(k, l, i, j)) {
+                    this.renderTooltip(advancementsTab.getTitle(), i, j);
+                }
             }
         }
     }

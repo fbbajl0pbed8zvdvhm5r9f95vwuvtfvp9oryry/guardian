@@ -16,9 +16,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.control.FlyingMovementControl;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.FlyingFollowOwnerGoal;
 import net.minecraft.entity.ai.goal.FlyingWaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.FollowMobGoal;
-import net.minecraft.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -74,7 +74,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Nullable
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        this.setVariant(this.random.nextInt(4));
+        this.setVariant(this.random.nextInt(5));
         return super.initialize(localDifficulty, entityData);
     }
 
@@ -83,7 +83,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         this.goalSelector.addGoal(0, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.addGoal(2, new FollowOwnerGoal(this, 1.0, 5.0F, 1.0F));
+        this.goalSelector.addGoal(2, new FlyingFollowOwnerGoal(this, 1.0, 5.0F, 1.0F));
         this.goalSelector.addGoal(2, new FlyingWaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0, 3.0F, 20.0F));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, true));
@@ -103,6 +103,11 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         airPathNavigation.setCanSwim(true);
         airPathNavigation.setCanPassThroughDoors(true);
         return airPathNavigation;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height * 0.6F;
     }
 
     @Override
@@ -132,18 +137,15 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     private static boolean shouldImitateNearbyMob(World world, Entity entity) {
         if (!entity.isSilent() && world.random.nextInt(50) == 0) {
             List<MobEntity> list = world.getEntitiesOfType(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
-            SoundEvent soundEvent;
-            float f;
-            if (list.isEmpty()) {
-                soundEvent = SoundEvents.ENTITY_PARROT_AMBIENT;
-                f = 1.0F;
+            if (!list.isEmpty()) {
+                SoundEvent soundEvent = getImitationSound(
+                    Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass())
+                );
+                world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), 0.7F, getPitch(world.random));
+                return true;
             } else {
-                soundEvent = getImitationSound(Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass()));
-                f = 0.7F;
+                return false;
             }
-
-            world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), f, getPitch(world.random));
-            return true;
         } else {
             return false;
         }
@@ -190,6 +192,11 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     @Override
+    public boolean isBreedingItem(ItemStack itemStack) {
+        return false;
+    }
+
+    @Override
     public void takeFallDamage(float f, float g) {
     }
 
@@ -209,7 +216,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     public static void playAmbientSound(World world, Entity entity) {
-        if (!entity.isSilent() && !shouldImitateNearbyMob(world, entity) && world.random.nextInt(50) == 0) {
+        if (!entity.isSilent() && !shouldImitateNearbyMob(world, entity) && world.random.nextInt(200) == 0) {
             world.playSound(null, entity.x, entity.y, entity.z, pickAmbientSound(world.random), entity.getSoundCategory(), 1.0F, getPitch(world.random));
         }
     }
@@ -291,7 +298,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     public int getVariant() {
-        return MathHelper.clamp(this.syncedData.get(VARIANT), 0, 3);
+        return MathHelper.clamp(this.syncedData.get(VARIANT), 0, 4);
     }
 
     public void setVariant(int i) {
@@ -339,6 +346,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         SOUND_EVENTS.put(56, SoundEvents.ENTITY_GHAST_AMBIENT);
         SOUND_EVENTS.put(57, SoundEvents.ENTITY_ZOMBIE_PIG_AMBIENT);
         SOUND_EVENTS.put(58, SoundEvents.ENTITY_ENDERMEN_AMBIENT);
+        SOUND_EVENTS.put(59, SoundEvents.ENTITY_SPIDER_AMBIENT);
         SOUND_EVENTS.put(60, SoundEvents.ENTITY_SILVERFISH_AMBIENT);
         SOUND_EVENTS.put(61, SoundEvents.ENTITY_BLAZE_AMBIENT);
         SOUND_EVENTS.put(62, SoundEvents.ENTITY_MAGMACUBE_SQUISH);

@@ -806,9 +806,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void unlockRecipes(List<Identifier> list) {
         if (list != null) {
             for (Identifier identifier : list) {
-                if (this.recipeBook.add(identifier)) {
-                    this.sendMessage(new TranslatableText("recipe.given", identifier));
-                }
+                this.recipeBook.add(identifier);
             }
 
             this.recipeBook.removeRecipes(this);
@@ -917,6 +915,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager.setGameMode(gameMode);
         this.networkHandler.sendPacket(new GameEventS2CPacket(3, gameMode.getId()));
         if (gameMode == GameMode.SPECTATOR) {
+            this.dropShoulderEntities();
             this.stopRiding();
         } else {
             this.setCamera(this);

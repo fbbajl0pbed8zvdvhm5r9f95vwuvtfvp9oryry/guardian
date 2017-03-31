@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
+import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -35,7 +36,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     public void init() {
         super.init();
-        this.f_39130147 = C_70266325.m_12580110(this.width, this.height);
+        this.f_39130147 = C_70266325.m_12580110(this.width, this.height, new Window(this.minecraft).getScale());
         this.recipeBook.m_10536087(this.width, this.height, this.minecraft, this.textRenderer, this.f_39130147, this.menu);
         this.x = C_70266325.m_18665901(this.recipeBook, this.f_39130147, this.width, this.backgroundWidth);
         this.recipeBookButton = new ToggleButton(10, this.x + 3, this.height / 2 - 53, 24, 22, false);
