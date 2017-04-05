@@ -419,9 +419,9 @@ public class ClientPlayerInteractionManager {
         return itemStack;
     }
 
-    public void placeRecipe(int i, List<PlaceRecipeC2SPacket.C_2959218> list, PlayerEntity playerEntity, boolean bl) {
+    public void placeRecipe(int i, List<PlaceRecipeC2SPacket.C_2959218> list, List<PlaceRecipeC2SPacket.C_2959218> list2, PlayerEntity playerEntity) {
         short s = playerEntity.menu.nextInteractionId(playerEntity.inventory);
-        this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, list, s, bl));
+        this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, list, list2, s));
     }
 
     public void clickMenuButton(int i, int j) {

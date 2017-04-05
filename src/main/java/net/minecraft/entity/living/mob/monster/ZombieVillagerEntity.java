@@ -1,8 +1,10 @@
 package net.minecraft.entity.living.mob.monster;
 
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -18,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -31,6 +34,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> PROFESSION = SyncedData.registerSerializer(ZombieVillagerEntity.class, DataSerializers.INTEGER);
     private int conversionTicks;
+    private UUID converter;
 
     public ZombieVillagerEntity(World world) {
         super(world);
@@ -60,6 +64,9 @@ public class ZombieVillagerEntity extends ZombieEntity {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("Profession", this.getProfession());
         nbtCompound.putInt("ConversionTime", this.isConverting() ? this.conversionTicks : -1);
+        if (this.converter != null) {
+            nbtCompound.putUuid("ConversionPlayer", this.converter);
+        }
     }
 
     @Override
@@ -67,7 +74,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
         super.readCustomNbt(nbtCompound);
         this.setProfession(nbtCompound.getInt("Profession"));
         if (nbtCompound.contains("ConversionTime", 99) && nbtCompound.getInt("ConversionTime") > -1) {
-            this.startConverting(nbtCompound.getInt("ConversionTime"));
+            this.startConverting(nbtCompound.hasUuid("ConversionPlayer") ? nbtCompound.getUuid("ConversionPlayer") : null, nbtCompound.getInt("ConversionTime"));
         }
     }
 
@@ -100,7 +107,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
             }
 
             if (!this.world.isClient) {
-                this.startConverting(this.random.nextInt(2401) + 3600);
+                this.startConverting(playerEntity.getUuid(), this.random.nextInt(2401) + 3600);
             }
 
             return true;
@@ -118,7 +125,8 @@ public class ZombieVillagerEntity extends ZombieEntity {
         return this.getSyncedData().get(CONVERTING);
     }
 
-    protected void startConverting(int i) {
+    protected void startConverting(@Nullable UUID uUID, int i) {
+        this.converter = uUID;
         this.conversionTicks = i;
         this.getSyncedData().set(CONVERTING, true);
         this.removeStatusEffect(StatusEffects.WEAKNESS);
@@ -166,6 +174,11 @@ public class ZombieVillagerEntity extends ZombieEntity {
         }
 
         this.world.addEntity(villagerEntity);
+        PlayerEntity playerEntity = this.world.getPlayer(this.converter);
+        if (playerEntity instanceof ServerPlayerEntity) {
+            CriterionTriggers.CURED_ZOMBIE_VILLAGER.run((ServerPlayerEntity)playerEntity, this, villagerEntity);
+        }
+
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
         this.world.doEvent(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }

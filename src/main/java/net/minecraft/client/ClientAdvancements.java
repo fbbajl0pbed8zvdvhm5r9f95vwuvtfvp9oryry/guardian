@@ -17,9 +17,14 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientAdvancements {
     private static final Logger LOGGER = LogManager.getLogger();
+    private final Minecraft minecraft;
     private final Advancements advancements = new Advancements();
     private final Map<Advancement, AdvancementProgress> progress = Maps.newHashMap();
     private ClientAdvancements.Listener listener;
+
+    public ClientAdvancements(Minecraft minecraft) {
+        this.minecraft = minecraft;
+    }
 
     public void update(UpdateAdvancementsS2CPacket updateAdvancementsS2CPacket) {
         if (updateAdvancementsS2CPacket.shouldReset()) {
@@ -33,9 +38,14 @@ public class ClientAdvancements {
         for (Entry<Identifier, AdvancementProgress> entry : updateAdvancementsS2CPacket.getProgress().entrySet()) {
             Advancement advancement = this.advancements.get(entry.getKey());
             if (advancement != null) {
-                this.progress.put(advancement, entry.getValue());
+                AdvancementProgress advancementProgress = entry.getValue();
+                this.progress.put(advancement, advancementProgress);
                 if (this.listener != null) {
-                    this.listener.onUpdateAdvancementProgress(advancement, entry.getValue());
+                    this.listener.onUpdateAdvancementProgress(advancement, advancementProgress);
+                }
+
+                if (!updateAdvancementsS2CPacket.shouldReset() && advancementProgress.isComplete()) {
+                    this.minecraft.gui.m_1178059().addAdvancement(advancement);
                 }
             } else {
                 LOGGER.warn("Server informed client about progress for unknown advancement " + entry.getKey());

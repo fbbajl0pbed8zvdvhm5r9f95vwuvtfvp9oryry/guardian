@@ -12,7 +12,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 
 @Environment(EnvType.CLIENT)
 public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
-    private boolean hasStatusEffect;
+    protected boolean hasStatusEffect;
 
     public PlayerInventoryScreen(InventoryMenu inventoryMenu) {
         super(inventoryMenu);

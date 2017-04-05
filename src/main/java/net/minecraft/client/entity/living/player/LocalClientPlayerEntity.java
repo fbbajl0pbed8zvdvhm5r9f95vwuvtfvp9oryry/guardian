@@ -365,7 +365,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     public void onRecipeDisplayed(Identifier identifier) {
         this.recipeBook.grant(identifier);
-        this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(identifier, RecipeBookUpdateC2SPacket.f_9098059));
+        this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(identifier));
     }
 
     public int getPermissions() {

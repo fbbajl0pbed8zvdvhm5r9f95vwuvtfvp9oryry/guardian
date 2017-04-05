@@ -194,7 +194,7 @@ public class SyncedData {
                 list = Lists.newArrayList();
             }
 
-            list.add(entry);
+            list.add(entry.copy());
         }
 
         this.lock.readLock().unlock();
@@ -300,6 +300,10 @@ public class SyncedData {
 
         public void setDirty(boolean bl) {
             this.dirty = bl;
+        }
+
+        public SyncedData.Entry<T> copy() {
+            return new SyncedData.Entry<>(this.attribute, this.attribute.getSerializer().copy(this.value));
         }
     }
 }

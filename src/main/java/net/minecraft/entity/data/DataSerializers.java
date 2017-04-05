@@ -29,6 +29,10 @@ public class DataSerializers {
         public DataAttribute<Byte> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Byte copy(Byte byte_) {
+            return byte_;
+        }
     };
     public static final DataSerializer<Integer> INTEGER = new DataSerializer<Integer>() {
         public void write(PacketByteBuf packetByteBuf, Integer integer) {
@@ -42,6 +46,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<Integer> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public Integer copy(Integer integer) {
+            return integer;
         }
     };
     public static final DataSerializer<Float> FLOAT = new DataSerializer<Float>() {
@@ -57,6 +65,10 @@ public class DataSerializers {
         public DataAttribute<Float> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Float copy(Float float_) {
+            return float_;
+        }
     };
     public static final DataSerializer<String> STRING = new DataSerializer<String>() {
         public void write(PacketByteBuf packetByteBuf, String string) {
@@ -70,6 +82,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<String> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public String copy(String string) {
+            return string;
         }
     };
     public static final DataSerializer<Text> TEXT = new DataSerializer<Text>() {
@@ -85,6 +101,10 @@ public class DataSerializers {
         public DataAttribute<Text> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Text copy(Text text) {
+            return text.copy();
+        }
     };
     public static final DataSerializer<ItemStack> ITEM_STACK = new DataSerializer<ItemStack>() {
         public void write(PacketByteBuf packetByteBuf, ItemStack itemStack) {
@@ -98,6 +118,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<ItemStack> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public ItemStack copy(ItemStack itemStack) {
+            return itemStack.copy();
         }
     };
     public static final DataSerializer<Optional<BlockState>> OPTIONAL_BLOCK_STATE = new DataSerializer<Optional<BlockState>>() {
@@ -118,6 +142,10 @@ public class DataSerializers {
         public DataAttribute<Optional<BlockState>> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Optional<BlockState> copy(Optional<BlockState> optional) {
+            return optional;
+        }
     };
     public static final DataSerializer<Boolean> BOOLEAN = new DataSerializer<Boolean>() {
         public void write(PacketByteBuf packetByteBuf, Boolean boolean_) {
@@ -131,6 +159,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<Boolean> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public Boolean copy(Boolean boolean_) {
+            return boolean_;
         }
     };
     public static final DataSerializer<Rotation> ROTATION = new DataSerializer<Rotation>() {
@@ -148,6 +180,10 @@ public class DataSerializers {
         public DataAttribute<Rotation> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Rotation copy(Rotation rotation) {
+            return rotation;
+        }
     };
     public static final DataSerializer<BlockPos> BLOCK_POS = new DataSerializer<BlockPos>() {
         public void write(PacketByteBuf packetByteBuf, BlockPos blockPos) {
@@ -161,6 +197,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<BlockPos> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public BlockPos copy(BlockPos blockPos) {
+            return blockPos;
         }
     };
     public static final DataSerializer<Optional<BlockPos>> OPTIONAL_BLOCK_POS = new DataSerializer<Optional<BlockPos>>() {
@@ -179,6 +219,10 @@ public class DataSerializers {
         public DataAttribute<Optional<BlockPos>> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Optional<BlockPos> copy(Optional<BlockPos> optional) {
+            return optional;
+        }
     };
     public static final DataSerializer<Direction> DIRECTION = new DataSerializer<Direction>() {
         public void write(PacketByteBuf packetByteBuf, Direction direction) {
@@ -192,6 +236,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<Direction> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public Direction copy(Direction direction) {
+            return direction;
         }
     };
     public static final DataSerializer<Optional<UUID>> UUID = new DataSerializer<Optional<UUID>>() {
@@ -210,6 +258,10 @@ public class DataSerializers {
         public DataAttribute<Optional<UUID>> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
+
+        public Optional<UUID> copy(Optional<UUID> optional) {
+            return optional;
+        }
     };
     public static final DataSerializer<NbtCompound> NBT_COMPOUND = new DataSerializer<NbtCompound>() {
         public void write(PacketByteBuf packetByteBuf, NbtCompound nbtCompound) {
@@ -223,6 +275,10 @@ public class DataSerializers {
         @Override
         public DataAttribute<NbtCompound> createAttribute(int i) {
             return new DataAttribute<>(i, this);
+        }
+
+        public NbtCompound copy(NbtCompound nbtCompound) {
+            return nbtCompound.copy();
         }
     };
 

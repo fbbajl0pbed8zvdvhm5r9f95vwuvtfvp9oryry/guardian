@@ -8,12 +8,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.recipebook.RecipeShownListener;
-import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
@@ -45,10 +46,20 @@ public class RecipeButton extends ButtonWidget {
         return this.recipes;
     }
 
-    public Recipe getRecipe() {
-        return this.recipes.m_3119197().size() == 1
-            ? this.recipes.m_4532853().entrySet().iterator().next().getKey()
-            : CraftingManager.getInstance().m_1774345(this.f_0850832).get(0);
+    public Recipe getRecipe(PlayerInventory playerInventory, CraftingInventory craftingInventory) {
+        if (this.recipes.m_3119197().size() == 1) {
+            return this.recipes.m_4532853().entrySet().iterator().next().getKey();
+        }
+
+        for (ItemStack itemStack : this.recipes.m_3119197()) {
+            for (Recipe recipe : CraftingManager.getInstance().m_1774345(itemStack)) {
+                if (CraftingManager.m_5595858(playerInventory, craftingInventory, recipe)) {
+                    return recipe;
+                }
+            }
+        }
+
+        return CraftingManager.getInstance().m_1774345(this.f_0850832).get(0);
     }
 
     public void setPosition(int i, int j) {
@@ -99,26 +110,13 @@ public class RecipeButton extends ButtonWidget {
         }
     }
 
-    public void m_1040562(TextRenderer textRenderer) {
-        Lighting.turnOnGui();
-        GlStateManager.disableDepthTest();
-        GlStateManager.depthFunc(515);
-        String string = this.f_0850832.getHoverName();
-        int i = textRenderer.getWidth(string);
-        int j = this.x;
-        int k = this.y;
+    public List<String> getTooltip(Minecraft minecraft) {
+        List<String> list = minecraft.screen.getTooltip(this.f_0850832);
         if (this.recipes.m_4532853().size() > 1) {
-            String string2 = I18n.translate("gui.hold.moreRecipes");
-            int l = textRenderer.splitAndGetHeight(string2, i);
-            this.fillGradient(j - 3, k - 3, j + i + 3, k + l + 3 + 12, -1073741824, -1073741824);
-            textRenderer.splitAndDraw(string2, j, k + 12, i, -6250336);
-        } else {
-            this.fillGradient(j - 3, k - 3, j + i + 3, k + 10, -1073741824, -1073741824);
+            list.add(I18n.translate("gui.hold.moreRecipes"));
         }
 
-        textRenderer.drawWithShadow(string, j, k, -1);
-        Lighting.turnOff();
-        GlStateManager.enableDepthTest();
+        return list;
     }
 
     private void m_4395919(float f) {

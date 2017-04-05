@@ -38,9 +38,11 @@ public class MusicDiscItem extends Item {
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == Blocks.JUKEBOX && !blockState.get(JukeboxBlock.HAS_RECORD)) {
+            JukeboxBlock jukeboxBlock = (JukeboxBlock)Blocks.JUKEBOX;
+            jukeboxBlock.m_1824536(world, blockPos, true);
             if (!world.isClient) {
                 ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-                ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
+                jukeboxBlock.setRecord(world, blockPos, blockState, itemStack);
                 world.doEvent(null, 1010, blockPos, Item.getId(this));
                 itemStack.decrease(1);
                 playerEntity.incrementStat(Stats.RECORDS_PLAYED);

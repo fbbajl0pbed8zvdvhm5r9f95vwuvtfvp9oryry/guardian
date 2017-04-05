@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen.world;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
@@ -517,7 +517,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
 
         public TextOption(int i, String string, boolean bl, Predicate<String> predicate) {
             super(i, string, bl);
-            this.validator = (Predicate<String>)Objects.firstNonNull(predicate, Predicates.alwaysTrue());
+            this.validator = MoreObjects.firstNonNull(predicate, Predicates.alwaysTrue());
         }
 
         public Predicate<String> getValidator() {

@@ -5,27 +5,26 @@ import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
-    private boolean f_0252478;
     private int menuId;
     private short f_9464042;
     private List<PlaceRecipeC2SPacket.C_2959218> f_4842873;
+    private List<PlaceRecipeC2SPacket.C_2959218> f_5272705;
 
     public PlaceRecipeC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public PlaceRecipeC2SPacket(int i, List<PlaceRecipeC2SPacket.C_2959218> list, short s, boolean bl) {
+    public PlaceRecipeC2SPacket(int i, List<PlaceRecipeC2SPacket.C_2959218> list, List<PlaceRecipeC2SPacket.C_2959218> list2, short s) {
         this.menuId = i;
         this.f_9464042 = s;
-        this.f_0252478 = bl;
         this.f_4842873 = list;
+        this.f_5272705 = list2;
     }
 
     public int getMenuId() {
@@ -40,44 +39,37 @@ public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.menuId = packetByteBuf.readByte();
         this.f_9464042 = packetByteBuf.readShort();
-        this.f_0252478 = packetByteBuf.readBoolean();
+        this.f_4842873 = this.m_3167626(packetByteBuf);
+        this.f_5272705 = this.m_3167626(packetByteBuf);
+    }
+
+    private List<PlaceRecipeC2SPacket.C_2959218> m_3167626(PacketByteBuf packetByteBuf) {
         int i = packetByteBuf.readByte();
-        this.f_4842873 = Lists.newArrayList();
+        List<PlaceRecipeC2SPacket.C_2959218> list = Lists.newArrayListWithCapacity(i);
 
         for (int j = 0; j < i; j++) {
-            String string = packetByteBuf.readString(64);
-            ItemStack itemStack;
-            if (string.equals("empty")) {
-                itemStack = ItemStack.EMPTY;
-                packetByteBuf.readShort();
-            } else {
-                itemStack = new ItemStack(Item.byKey(string));
-                itemStack.setDamage(packetByteBuf.readShort());
-            }
-
+            ItemStack itemStack = packetByteBuf.readItem();
             byte b = packetByteBuf.readByte();
             byte c = packetByteBuf.readByte();
-            this.f_4842873.add(new PlaceRecipeC2SPacket.C_2959218(itemStack, b, c));
+            list.add(new PlaceRecipeC2SPacket.C_2959218(itemStack, b, c));
         }
+
+        return list;
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeByte(this.menuId);
         packetByteBuf.writeShort(this.f_9464042);
-        packetByteBuf.writeBoolean(this.f_0252478);
-        packetByteBuf.writeByte(this.f_4842873.size());
+        this.m_7232143(packetByteBuf, this.f_4842873);
+        this.m_7232143(packetByteBuf, this.f_5272705);
+    }
 
-        for (PlaceRecipeC2SPacket.C_2959218 c_2959218 : this.f_4842873) {
-            if (!c_2959218.f_1884527.isEmpty()) {
-                String string = Item.REGISTRY.getKey(c_2959218.f_1884527.getItem()).getPath();
-                packetByteBuf.writeString(string);
-                packetByteBuf.writeShort(c_2959218.f_1884527.getMetadata());
-            } else {
-                packetByteBuf.writeString("empty");
-                packetByteBuf.writeShort(0);
-            }
+    private void m_7232143(PacketByteBuf packetByteBuf, List<PlaceRecipeC2SPacket.C_2959218> list) {
+        packetByteBuf.writeByte(list.size());
 
+        for (PlaceRecipeC2SPacket.C_2959218 c_2959218 : list) {
+            packetByteBuf.writeItem(c_2959218.f_1884527);
             packetByteBuf.writeByte(c_2959218.f_9789431);
             packetByteBuf.writeByte(c_2959218.f_5999852);
         }
@@ -87,8 +79,8 @@ public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
         serverPlayPacketHandler.handlePlaceRecipe(this);
     }
 
-    public boolean m_9030093() {
-        return this.f_0252478;
+    public List<PlaceRecipeC2SPacket.C_2959218> m_2901807() {
+        return this.f_5272705;
     }
 
     public List<PlaceRecipeC2SPacket.C_2959218> m_8427702() {
@@ -101,7 +93,7 @@ public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
         public int f_5999852;
 
         public C_2959218(ItemStack itemStack, int i, int j) {
-            this.f_1884527 = itemStack;
+            this.f_1884527 = itemStack.copy();
             this.f_9789431 = i;
             this.f_5999852 = j;
         }

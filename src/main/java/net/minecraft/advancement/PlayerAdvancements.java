@@ -42,6 +42,7 @@ public class PlayerAdvancements {
     private final Set<Advancement> visibilityChanged = Sets.newHashSet();
     private final Set<Advancement> progressChanged = Sets.newHashSet();
     private ServerPlayerEntity player;
+    private boolean dirty = true;
 
     public PlayerAdvancements(MinecraftServer minecraftServer, File file, ServerPlayerEntity serverPlayerEntity) {
         this.server = minecraftServer;
@@ -223,7 +224,8 @@ public class PlayerAdvancements {
                 }
             }
 
-            serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(false, set, set2, map));
+            serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(this.dirty, set, set2, map));
+            this.dirty = false;
             this.visibilityChanged.clear();
             this.progressChanged.clear();
         }

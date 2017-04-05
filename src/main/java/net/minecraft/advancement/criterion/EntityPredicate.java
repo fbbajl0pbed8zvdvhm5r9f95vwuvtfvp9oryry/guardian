@@ -7,27 +7,31 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class EntityPredicate {
     public static final EntityPredicate ANY = new EntityPredicate();
     private final Identifier id;
+    private final NumberPredicate distance;
 
     public EntityPredicate() {
         this.id = null;
+        this.distance = NumberPredicate.ANY;
     }
 
-    public EntityPredicate(@Nullable Identifier identifier) {
+    public EntityPredicate(@Nullable Identifier identifier, NumberPredicate numberPredicate) {
         this.id = identifier;
+        this.distance = numberPredicate;
     }
 
-    public boolean matches(@Nullable Entity entity) {
+    public boolean matches(ServerPlayerEntity serverPlayerEntity, @Nullable Entity entity) {
         if (this == ANY) {
-            return this == ANY;
+            return true;
         } else if (entity == null) {
             return false;
         } else {
-            return this.id != null && !Entities.is(entity, this.id) ? false : false;
+            return !this.distance.matches(serverPlayerEntity.distanceTo(entity)) ? false : this.id == null || Entities.is(entity, this.id);
         }
     }
 
@@ -42,7 +46,8 @@ public class EntityPredicate {
                 }
             }
 
-            return new EntityPredicate(identifier);
+            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("distance"));
+            return new EntityPredicate(identifier, numberPredicate);
         } else {
             return ANY;
         }

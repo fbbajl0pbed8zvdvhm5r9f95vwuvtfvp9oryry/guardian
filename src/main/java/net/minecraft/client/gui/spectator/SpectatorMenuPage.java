@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.spectator;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,9 +18,7 @@ public class SpectatorMenuPage {
     }
 
     public SpectatorMenuItem getItem(int i) {
-        return i >= 0 && i < this.items.size()
-            ? (SpectatorMenuItem)Objects.firstNonNull(this.items.get(i), SpectatorMenu.EMPTY_SLOT)
-            : SpectatorMenu.EMPTY_SLOT;
+        return i >= 0 && i < this.items.size() ? MoreObjects.firstNonNull(this.items.get(i), SpectatorMenu.EMPTY_SLOT) : SpectatorMenu.EMPTY_SLOT;
     }
 
     public int getSelectedSlot() {

@@ -1,7 +1,7 @@
 package net.minecraft.block.state;
 
 import com.google.common.base.Function;
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -123,7 +123,7 @@ public class StateDefinition {
 
     @Override
     public String toString() {
-        return Objects.toStringHelper(this)
+        return MoreObjects.toStringHelper(this)
             .add("block", Block.REGISTRY.getKey(this.block))
             .add("properties", Iterables.transform(this.properties.values(), PROPERTY_TO_STRING))
             .toString();

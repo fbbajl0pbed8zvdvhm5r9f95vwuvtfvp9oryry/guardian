@@ -381,8 +381,13 @@ public abstract class InventoryMenu {
         this.getSlot(i).setItem(itemStack);
     }
 
-    public boolean isSynced(PlayerEntity playerEntity) {
-        return !this.restrictedPlayers.contains(playerEntity);
+    public void m_4128167(int i, ItemStack itemStack) {
+        ItemStack itemStack2 = this.getSlot(i).getItem();
+        if (itemStack2.isEmpty()) {
+            this.setItem(i, itemStack);
+        } else if (itemStack2.getTranslationKey().equals(itemStack.getTranslationKey()) && itemStack2.getSize() < itemStack2.getMaxSize()) {
+            itemStack2.setSize(itemStack2.getSize() + itemStack.getSize());
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -400,6 +405,10 @@ public abstract class InventoryMenu {
     public short nextInteractionId(PlayerInventory playerInventory) {
         this.nextInteractionId++;
         return this.nextInteractionId;
+    }
+
+    public boolean isSynced(PlayerEntity playerEntity) {
+        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     public void setSynced(PlayerEntity playerEntity, boolean bl) {
@@ -490,17 +499,17 @@ public abstract class InventoryMenu {
         return i & 3;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
+    }
+
     public static boolean isValidClickDragMode(int i, PlayerEntity playerEntity) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int packClickData(int i, int j) {
-        return i & 3 | (j & 3) << 2;
     }
 
     protected void dropClickDragging() {

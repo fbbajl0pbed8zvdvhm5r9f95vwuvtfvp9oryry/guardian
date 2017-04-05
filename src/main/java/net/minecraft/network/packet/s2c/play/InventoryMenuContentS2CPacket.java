@@ -23,9 +23,7 @@ public class InventoryMenuContentS2CPacket implements Packet<ClientPlayPacketHan
 
         for (int j = 0; j < this.items.size(); j++) {
             ItemStack itemStack = defaultedList.get(j);
-            if (!itemStack.isEmpty()) {
-                this.items.set(j, itemStack.copy());
-            }
+            this.items.set(j, itemStack.copy());
         }
     }
 

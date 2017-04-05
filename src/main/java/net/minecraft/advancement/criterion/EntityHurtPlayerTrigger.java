@@ -14,7 +14,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class EntityHurtPlayerTrigger implements CriterionTrigger<EntityHurtPlayerTrigger.Instance> {
-    private static final Identifier ID = new Identifier("player_damaged");
+    private static final Identifier ID = new Identifier("entity_hurt_player");
     private final Map<PlayerAdvancements, EntityHurtPlayerTrigger.PlayerListeners> listeners = Maps.newHashMap();
 
     @Override
@@ -55,6 +55,7 @@ public class EntityHurtPlayerTrigger implements CriterionTrigger<EntityHurtPlaye
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, DamageSource damageSource, float f, float g, boolean bl) {
+        System.out.println(ID);
         EntityHurtPlayerTrigger.PlayerListeners playerListeners = this.listeners.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
             playerListeners.run(serverPlayerEntity, damageSource, f, g, bl);
@@ -70,7 +71,7 @@ public class EntityHurtPlayerTrigger implements CriterionTrigger<EntityHurtPlaye
         }
 
         public boolean run(ServerPlayerEntity serverPlayerEntity, DamageSource damageSource, float f, float g, boolean bl) {
-            return this.damage.matches(damageSource, f, g, bl);
+            return this.damage.matches(serverPlayerEntity, damageSource, f, g, bl);
         }
     }
 

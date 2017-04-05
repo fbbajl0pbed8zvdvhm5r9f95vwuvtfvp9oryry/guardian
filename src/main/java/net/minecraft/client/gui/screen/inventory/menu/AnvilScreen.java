@@ -125,7 +125,9 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         super.render(i, j, f);
+        this.renderTooltip(i, j);
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
         this.renameTextField.render();

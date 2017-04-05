@@ -186,7 +186,9 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         super.render(i, j, f);
+        this.renderTooltip(i, j);
         boolean bl = this.minecraft.player.abilities.creativeMode;
         int k = this.menu.getLapisCount();
 

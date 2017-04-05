@@ -470,6 +470,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         boolean bl = Mouse.isButtonDown(0);
         int k = this.x;
         int l = this.y;
@@ -506,6 +507,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
+        this.renderTooltip(i, j);
     }
 
     @Override

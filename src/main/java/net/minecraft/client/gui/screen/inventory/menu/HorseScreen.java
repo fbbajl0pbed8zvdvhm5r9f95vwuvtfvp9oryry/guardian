@@ -65,9 +65,11 @@ public class HorseScreen extends InventoryMenuScreen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         this.mouseX = i;
         this.mouseY = j;
         super.render(i, j, f);
+        this.renderTooltip(i, j);
     }
 }
 

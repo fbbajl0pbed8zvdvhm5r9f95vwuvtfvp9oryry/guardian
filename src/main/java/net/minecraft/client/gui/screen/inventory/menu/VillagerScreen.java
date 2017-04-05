@@ -121,6 +121,7 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderBackground();
         super.render(i, j, f);
         TradeOffers tradeOffers = this.trader.getOffers(this.minecraft.player);
         if (tradeOffers != null && !tradeOffers.isEmpty()) {
@@ -164,6 +165,8 @@ public class VillagerScreen extends InventoryMenuScreen {
             GlStateManager.enableDepthTest();
             Lighting.turnOn();
         }
+
+        this.renderTooltip(i, j);
     }
 
     public Trader getTrader() {

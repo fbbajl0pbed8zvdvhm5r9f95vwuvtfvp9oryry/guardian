@@ -8,10 +8,12 @@ import net.minecraft.resource.Identifier;
 public class CriterionTriggers {
     private static final Map<Identifier, CriterionTrigger<?>> ALL = Maps.newHashMap();
     public static final ImpossibleTrigger IMPOSSIBLE = register(new ImpossibleTrigger());
-    public static final PlayerHurtEntityTrigger PLAYER_HURT_ENTITY = register(new PlayerHurtEntityTrigger());
+    public static final KilledTrigger PLAYER_KILLED_ENTITY = register(new KilledTrigger(new Identifier("player_killed_entity")));
+    public static final KilledTrigger ENTITY_KILLED_PLAYER = register(new KilledTrigger(new Identifier("entity_killed_player")));
     public static final EnterBlockTrigger ENTER_BLOCK = register(new EnterBlockTrigger());
     public static final InventoryChangedTrigger INVENTORY_CHANGED = register(new InventoryChangedTrigger());
     public static final RecipeUnlockedTrigger RECIPE_UNLOCKED = register(new RecipeUnlockedTrigger());
+    public static final PlayerHurtEntityTrigger PLAYER_HURT_ENTITY = register(new PlayerHurtEntityTrigger());
     public static final EntityHurtPlayerTrigger ENTITY_HURT_PLAYER = register(new EntityHurtPlayerTrigger());
     public static final EnchantedItemTrigger ENCHANTED_ITEM = register(new EnchantedItemTrigger());
     public static final BrewedPotionTrigger BREWED_POTION = register(new BrewedPotionTrigger());
@@ -19,7 +21,10 @@ public class CriterionTriggers {
     public static final UsedEnderEyeTrigger USED_ENDER_EYE = register(new UsedEnderEyeTrigger());
     public static final SummonedEntityTrigger SUMMONED_ENTITY = register(new SummonedEntityTrigger());
     public static final BredAnimalsTrigger BRED_ANIMALS = register(new BredAnimalsTrigger());
-    public static final LocationTrigger LOCATION = register(new LocationTrigger());
+    public static final LocationTrigger LOCATION = register(new LocationTrigger(new Identifier("location")));
+    public static final LocationTrigger SLEPT_IN_BED = register(new LocationTrigger(new Identifier("slept_in_bed")));
+    public static final CuredZombieVillagerTrigger CURED_ZOMBIE_VILLAGER = register(new CuredZombieVillagerTrigger());
+    public static final VillagerTradeTrigger VILLAGER_TRADE = register(new VillagerTradeTrigger());
 
     private static <T extends CriterionTrigger> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

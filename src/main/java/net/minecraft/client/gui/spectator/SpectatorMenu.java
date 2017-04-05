@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.spectator;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -56,9 +56,7 @@ public class SpectatorMenu {
         } else if (i == 8) {
             return CLOSE_HUD;
         } else {
-            return j >= 0 && j < this.category.getItems().size()
-                ? (SpectatorMenuItem)Objects.firstNonNull(this.category.getItems().get(j), EMPTY_SLOT)
-                : EMPTY_SLOT;
+            return j >= 0 && j < this.category.getItems().size() ? MoreObjects.firstNonNull(this.category.getItems().get(j), EMPTY_SLOT) : EMPTY_SLOT;
         }
     }
 

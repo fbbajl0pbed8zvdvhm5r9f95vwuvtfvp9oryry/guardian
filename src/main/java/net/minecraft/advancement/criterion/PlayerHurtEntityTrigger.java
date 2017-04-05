@@ -9,12 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancement.PlayerAdvancements;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class PlayerHurtEntityTrigger implements CriterionTrigger<PlayerHurtEntityTrigger.Instance> {
-    private static final Identifier ID = new Identifier("player_killed_entity");
+    private static final Identifier ID = new Identifier("player_hurt_entity");
     private final Map<PlayerAdvancements, PlayerHurtEntityTrigger.PlayerListeners> players = Maps.newHashMap();
 
     @Override
@@ -50,26 +51,31 @@ public class PlayerHurtEntityTrigger implements CriterionTrigger<PlayerHurtEntit
     }
 
     public PlayerHurtEntityTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        return new PlayerHurtEntityTrigger.Instance(EntityPredicate.fromJson(jsonObject.get("entity")));
+        DamagePredicate damagePredicate = DamagePredicate.fromJson(jsonObject.get("damage"));
+        EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("entity"));
+        return new PlayerHurtEntityTrigger.Instance(damagePredicate, entityPredicate);
     }
 
-    public void run(ServerPlayerEntity serverPlayerEntity, LivingEntity livingEntity) {
+    public void run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource, float f, float g, boolean bl) {
+        System.out.println(ID);
         PlayerHurtEntityTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
-            playerListeners.run(livingEntity);
+            playerListeners.run(serverPlayerEntity, entity, damageSource, f, g, bl);
         }
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
+        private final DamagePredicate damage;
         private final EntityPredicate entity;
 
-        public Instance(EntityPredicate entityPredicate) {
+        public Instance(DamagePredicate damagePredicate, EntityPredicate entityPredicate) {
             super(PlayerHurtEntityTrigger.ID);
+            this.damage = damagePredicate;
             this.entity = entityPredicate;
         }
 
-        public boolean run(LivingEntity livingEntity) {
-            return this.entity.matches(livingEntity);
+        public boolean run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource, float f, float g, boolean bl) {
+            return !this.damage.matches(serverPlayerEntity, damageSource, f, g, bl) ? false : this.entity.matches(serverPlayerEntity, entity);
         }
     }
 
@@ -93,11 +99,11 @@ public class PlayerHurtEntityTrigger implements CriterionTrigger<PlayerHurtEntit
             this.listeners.remove(listener);
         }
 
-        public void run(LivingEntity livingEntity) {
+        public void run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource, float f, float g, boolean bl) {
             List<CriterionTrigger.Listener<PlayerHurtEntityTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<PlayerHurtEntityTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(livingEntity)) {
+                if (listener.getTrigger().run(serverPlayerEntity, entity, damageSource, f, g, bl)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

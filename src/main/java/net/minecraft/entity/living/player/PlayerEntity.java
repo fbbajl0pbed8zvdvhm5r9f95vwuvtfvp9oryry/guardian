@@ -4,7 +4,6 @@ import com.google.common.base.Charsets;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -64,9 +63,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.scoreboard.ScoreboardScore;
-import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -174,8 +170,8 @@ public abstract class PlayerEntity extends LivingEntity {
         this.syncedData.register(SCORE, 0);
         this.syncedData.register(MODEL_PARTS, (byte)0);
         this.syncedData.register(MAIN_ARM, (byte)1);
-        this.syncedData.register(LEFT_SHOULDER_DATA, null);
-        this.syncedData.register(RIGHT_SHOULDER_DATA, null);
+        this.syncedData.register(LEFT_SHOULDER_DATA, new NbtCompound());
+        this.syncedData.register(RIGHT_SHOULDER_DATA, new NbtCompound());
     }
 
     @Override
@@ -564,50 +560,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return SoundEvents.ENTITY_PLAYER_DEATH;
     }
 
-    @Override
-    public void takeKillScore(Entity entity, int i) {
-        if (entity != this) {
-            this.addToScore(i);
-            Collection<ScoreboardObjective> collection = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
-            if (entity instanceof PlayerEntity) {
-                this.incrementStat(Stats.PLAYERS_KILLED);
-                collection.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
-            } else {
-                this.incrementStat(Stats.MOBS_KILLED);
-            }
-
-            collection.addAll(this.handleTeamKill(entity));
-
-            for (ScoreboardObjective scoreboardObjective : collection) {
-                this.getScoreboard().getScore(this.getName(), scoreboardObjective).increment();
-            }
-        }
-    }
-
-    private Collection<ScoreboardObjective> handleTeamKill(Entity entity) {
-        String string = entity instanceof PlayerEntity ? entity.getName() : entity.getUuidString();
-        Team team = this.getScoreboard().getTeamOfMember(this.getName());
-        if (team != null) {
-            int i = team.getColor().getId();
-            if (i >= 0 && i < ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR.length) {
-                for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR[i])) {
-                    ScoreboardScore scoreboardScore = this.getScoreboard().getScore(string, scoreboardObjective);
-                    scoreboardScore.increment();
-                }
-            }
-        }
-
-        Team team2 = this.getScoreboard().getTeamOfMember(string);
-        if (team2 != null) {
-            int j = team2.getColor().getId();
-            if (j >= 0 && j < ScoreboardCriterion.TEAM_KILL_BY_COLOR.length) {
-                return this.getScoreboard().getObjectives(ScoreboardCriterion.TEAM_KILL_BY_COLOR[j]);
-            }
-        }
-
-        return Lists.newArrayList();
-    }
-
     @Nullable
     public ItemEntity dropItem(boolean bl) {
         return this.dropItem(
@@ -786,7 +738,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1123);
+        nbtCompound.putInt("DataVersion", 1124);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -806,11 +758,11 @@ public abstract class PlayerEntity extends LivingEntity {
         this.hungerManager.writeNbt(nbtCompound);
         this.abilities.writeNbt(nbtCompound);
         nbtCompound.put("EnderItems", this.enderchest.toNbt());
-        if (this.getLeftShoulderData() != null) {
+        if (!this.getLeftShoulderData().isEmpty()) {
             nbtCompound.put("ShoulderEntityLeft", this.getLeftShoulderData());
         }
 
-        if (this.getRightShoulderData() != null) {
+        if (!this.getRightShoulderData().isEmpty()) {
             nbtCompound.put("ShoulderEntityRight", this.getRightShoulderData());
         }
     }
@@ -1760,10 +1712,10 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public boolean placeOnShoulder(NbtCompound nbtCompound) {
-        if (this.getLeftShoulderData() == null) {
+        if (this.getLeftShoulderData().isEmpty()) {
             this.setLeftShoulderData(nbtCompound);
             return true;
-        } else if (this.getRightShoulderData() == null) {
+        } else if (this.getRightShoulderData().isEmpty()) {
             this.setRightShoulderData(nbtCompound);
             return true;
         } else {
@@ -1773,13 +1725,13 @@ public abstract class PlayerEntity extends LivingEntity {
 
     protected void dropShoulderEntities() {
         this.dropShoulderEntity(this.getLeftShoulderData());
-        this.setLeftShoulderData(null);
+        this.setLeftShoulderData(new NbtCompound());
         this.dropShoulderEntity(this.getRightShoulderData());
-        this.setRightShoulderData(null);
+        this.setRightShoulderData(new NbtCompound());
     }
 
     private void dropShoulderEntity(@Nullable NbtCompound nbtCompound) {
-        if (!this.world.isClient && nbtCompound != null) {
+        if (!this.world.isClient && !nbtCompound.isEmpty()) {
             Entity entity = Entities.create(nbtCompound, this.world);
             if (entity instanceof TameableEntity) {
                 ((TameableEntity)entity).setOwnerUuid(this.uuid);
@@ -1970,7 +1922,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.syncedData.get(LEFT_SHOULDER_DATA);
     }
 
-    private void setLeftShoulderData(@Nullable NbtCompound nbtCompound) {
+    protected void setLeftShoulderData(@Nullable NbtCompound nbtCompound) {
         this.syncedData.set(LEFT_SHOULDER_DATA, nbtCompound);
     }
 
@@ -1979,7 +1931,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.syncedData.get(RIGHT_SHOULDER_DATA);
     }
 
-    private void setRightShoulderData(@Nullable NbtCompound nbtCompound) {
+    protected void setRightShoulderData(@Nullable NbtCompound nbtCompound) {
         this.syncedData.set(RIGHT_SHOULDER_DATA, nbtCompound);
     }
 

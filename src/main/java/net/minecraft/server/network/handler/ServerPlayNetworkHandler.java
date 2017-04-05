@@ -377,8 +377,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
         PacketUtils.ensureOnSameThread(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
-        if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_9098059) {
+        if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_2731751) {
             this.player.getRecipeBook().grant(recipeBookUpdateC2SPacket.getRecipe());
+        } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_1822391) {
+            this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
+            this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
         }
     }
 
@@ -1015,41 +1018,43 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
-            if (placeRecipeC2SPacket.m_9030093()) {
-                this.player
-                    .networkHandler
-                    .sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_4938355(), true));
-
+            this.player.networkHandler.sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_4938355(), true));
+            if (!placeRecipeC2SPacket.m_8427702().isEmpty()) {
                 for (PlaceRecipeC2SPacket.C_2959218 c_2959218 : placeRecipeC2SPacket.m_8427702()) {
-                    ItemStack itemStack = this.player.inventory.getItem(c_2959218.f_5999852);
-                    if (itemStack.getSize() == 1) {
-                        this.player.inventory.removeItemQuietly(c_2959218.f_5999852);
+                    if (c_2959218.f_5999852 == -1) {
+                        this.player.dropItem(c_2959218.f_1884527, true);
                     } else {
-                        itemStack.setSize(itemStack.getSize() - 1);
+                        ItemStack itemStack = this.player.inventory.getItem(c_2959218.f_5999852);
+                        if (itemStack.isEmpty()) {
+                            this.player.inventory.setItem(c_2959218.f_5999852, c_2959218.f_1884527);
+                        } else {
+                            itemStack.setSize(itemStack.getSize() + 1);
+                        }
                     }
 
-                    this.player.menu.setItem(c_2959218.f_9789431, c_2959218.f_1884527);
-                }
-
-                this.player.menu.updateListeners();
-            } else {
-                this.player
-                    .networkHandler
-                    .sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_4938355(), true));
-
-                for (PlaceRecipeC2SPacket.C_2959218 c_29592182 : placeRecipeC2SPacket.m_8427702()) {
-                    ItemStack itemStack2 = this.player.inventory.getItem(c_29592182.f_5999852);
-                    if (itemStack2.isEmpty()) {
-                        this.player.inventory.setItem(c_29592182.f_5999852, c_29592182.f_1884527);
+                    ItemStack itemStack2 = this.player.menu.getSlot(c_2959218.f_9789431).getItem();
+                    if (itemStack2.getSize() == 1) {
+                        this.player.menu.setItem(c_2959218.f_9789431, ItemStack.EMPTY);
                     } else {
-                        itemStack2.setSize(itemStack2.getSize() + 1);
+                        itemStack2.setSize(itemStack2.getSize() - 1);
                     }
-
-                    this.player.menu.setItem(c_29592182.f_9789431, ItemStack.EMPTY);
                 }
-
-                this.player.menu.updateListeners();
             }
+
+            if (!placeRecipeC2SPacket.m_2901807().isEmpty()) {
+                for (PlaceRecipeC2SPacket.C_2959218 c_29592182 : placeRecipeC2SPacket.m_2901807()) {
+                    ItemStack itemStack3 = this.player.inventory.getItem(c_29592182.f_5999852);
+                    if (itemStack3.getSize() == 1) {
+                        this.player.inventory.removeItemQuietly(c_29592182.f_5999852);
+                    } else {
+                        itemStack3.setSize(itemStack3.getSize() - 1);
+                    }
+
+                    this.player.menu.m_4128167(c_29592182.f_9789431, c_29592182.f_1884527);
+                }
+            }
+
+            this.player.menu.updateListeners();
         }
     }
 

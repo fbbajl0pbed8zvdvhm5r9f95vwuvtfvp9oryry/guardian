@@ -4,8 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public enum FrameType {
-    TASK("task", 200),
-    CHALLENGE("challenge", 226);
+    TASK("task", 0),
+    CHALLENGE("challenge", 26),
+    GOAL("goal", 52);
 
     private final String key;
     private final int id;
@@ -13,6 +14,11 @@ public enum FrameType {
     FrameType(String string, int i) {
         this.key = string;
         this.id = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getKey() {
+        return this.key;
     }
 
     @Environment(EnvType.CLIENT)

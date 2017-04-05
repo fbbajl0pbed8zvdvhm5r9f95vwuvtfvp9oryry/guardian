@@ -1,6 +1,6 @@
 package net.minecraft.client.resource.model;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Collections;
@@ -58,7 +58,7 @@ public class BlockModels {
     public Map<BlockState, ModelIdentifier> provide(Block block) {
         return this.custom.contains(block)
             ? Collections.emptyMap()
-            : ((BlockModelProvider)Objects.firstNonNull(this.providers.get(block), new SimpleBlockModelProvider())).provide(block);
+            : MoreObjects.firstNonNull(this.providers.get(block), new SimpleBlockModelProvider()).provide(block);
     }
 }
 

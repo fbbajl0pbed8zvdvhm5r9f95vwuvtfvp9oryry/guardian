@@ -26,6 +26,7 @@ import net.minecraft.client.gui.overlay.PlayerTabOverlay;
 import net.minecraft.client.gui.overlay.SubtitleOverlay;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.gui.spectator.SpectatorGui;
+import net.minecraft.client.gui.toast.ToastGui;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
@@ -87,6 +88,7 @@ public class GameGui extends GuiElement {
     private final SpectatorGui spectatorGui;
     private final PlayerTabOverlay playerTabOverlay;
     private final BossEventOverlay bossEventOverlay;
+    private final ToastGui f_0694726;
     private int titleTime;
     private String title = "";
     private String subtitle = "";
@@ -108,6 +110,7 @@ public class GameGui extends GuiElement {
         this.playerTabOverlay = new PlayerTabOverlay(minecraft, this);
         this.bossEventOverlay = new BossEventOverlay(minecraft);
         this.subtitleOverlay = new SubtitleOverlay(minecraft);
+        this.f_0694726 = new ToastGui(minecraft);
 
         for (MessageType messageType : MessageType.values()) {
             this.chatListeners.put(messageType, Lists.newArrayList());
@@ -255,6 +258,7 @@ public class GameGui extends GuiElement {
         }
 
         this.subtitleOverlay.render(window);
+        this.f_0694726.render(window);
         if (this.titleTime > 0) {
             this.minecraft.profiler.push("titleAndSubtitle");
             float q = this.titleTime - f;
@@ -1110,10 +1114,15 @@ public class GameGui extends GuiElement {
     public void resetPlayerTabOverlay() {
         this.playerTabOverlay.reset();
         this.bossEventOverlay.reset();
+        this.f_0694726.clear();
     }
 
     public BossEventOverlay getBossEventOverlay() {
         return this.bossEventOverlay;
+    }
+
+    public ToastGui m_1178059() {
+        return this.f_0694726;
     }
 }
 

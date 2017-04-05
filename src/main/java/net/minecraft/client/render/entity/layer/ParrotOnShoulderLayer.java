@@ -41,7 +41,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
             NbtCompound nbtCompound = playerEntity.getLeftShoulderData();
-            if (nbtCompound != null) {
+            if (!nbtCompound.isEmpty()) {
                 ParrotOnShoulderLayer.ShoulderEntity shoulderEntity = this.render(
                     playerEntity,
                     this.leftUuid,
@@ -67,7 +67,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
             }
 
             NbtCompound nbtCompound2 = playerEntity.getRightShoulderData();
-            if (nbtCompound2 != null) {
+            if (!nbtCompound2.isEmpty()) {
                 ParrotOnShoulderLayer.ShoulderEntity shoulderEntity2 = this.render(
                     playerEntity,
                     this.rightUuid,
@@ -132,6 +132,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
             i = 0.0F;
         }
 
+        model.prepare(playerEntity, f, g, h);
         model.setupAnimation(f, g, i, j, k, l, playerEntity);
         model.render(playerEntity, f, g, i, j, k, l);
         GlStateManager.popMatrix();
