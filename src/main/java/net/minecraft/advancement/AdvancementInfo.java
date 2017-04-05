@@ -91,7 +91,7 @@ public class AdvancementInfo {
         FrameType frameType = packetByteBuf.readEnum(FrameType.class);
         Identifier identifier = packetByteBuf.readBoolean() ? packetByteBuf.readIdentifier() : null;
         AdvancementInfo advancementInfo = new AdvancementInfo(item, text, identifier, frameType);
-        advancementInfo.setPosition(packetByteBuf.readVarInt(), packetByteBuf.readInt());
+        advancementInfo.setPosition(packetByteBuf.readVarInt(), packetByteBuf.readVarInt());
         return advancementInfo;
     }
 }

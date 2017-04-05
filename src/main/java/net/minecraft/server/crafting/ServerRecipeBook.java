@@ -2,9 +2,6 @@ package net.minecraft.server.crafting;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -64,71 +61,47 @@ public class ServerRecipeBook extends RecipeBook {
             }
         }
 
-        if (map.size() > 0) {
-            serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(map));
+        if (!map.isEmpty()) {
+            serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(false, map, this.guiOpen, this.filteringCraftable));
         }
     }
 
-    public void m_04370913(NbtCompound nbtCompound) {
-        String string = m_62855759(this.recipes);
-        nbtCompound.putString("recipeBook", string);
-    }
+    public NbtCompound toNbt() {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putBoolean("isGuiOpen", this.guiOpen);
+        nbtCompound.putBoolean("isFilteringCraftable", this.filteringCraftable);
+        NbtCompound nbtCompound2 = new NbtCompound();
 
-    public void m_62946882(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("recipeBook")) {
-            this.recipes.putAll(this.m_02315323(nbtCompound.getString("recipeBook")));
-        }
-    }
-
-    public Map<Identifier, RecipeBook.Status> m_02315323(String string) {
-        JsonElement jsonElement = new JsonParser().parse(string);
-        if (!jsonElement.isJsonObject()) {
-            return Maps.newHashMap();
-        }
-
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
-        Map<Identifier, RecipeBook.Status> map = Maps.newHashMap();
-
-        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-            Identifier identifier = new Identifier(entry.getKey());
-            boolean bl = false;
-            boolean bl2 = false;
-            JsonObject jsonObject2 = entry.getValue().getAsJsonObject();
-            if (jsonObject2.has("unlocked") && jsonObject2.get("unlocked").isJsonPrimitive() && jsonObject2.get("unlocked").getAsJsonPrimitive().isBoolean()) {
-                bl = jsonObject2.getAsJsonPrimitive("unlocked").getAsBoolean();
+        for (Entry<Identifier, RecipeBook.Status> entry : this.recipes.entrySet()) {
+            RecipeBook.Status status = entry.getValue();
+            if (status.unlocked) {
+                NbtCompound nbtCompound3 = new NbtCompound();
+                nbtCompound3.putBoolean("unlocked", status.unlocked);
+                nbtCompound3.putBoolean("displayed", status.exists);
+                nbtCompound2.put(entry.getKey().toString(), nbtCompound3);
             }
+        }
 
-            if (jsonObject2.has("displayed") && jsonObject2.get("displayed").isJsonPrimitive() && jsonObject2.get("displayed").getAsJsonPrimitive().isBoolean()
-                )
-             {
-                bl2 = jsonObject2.getAsJsonPrimitive("displayed").getAsBoolean();
-            }
+        nbtCompound.put("recipes", nbtCompound2);
+        return nbtCompound;
+    }
 
-            if (CraftingManager.getInstance().getRecipe(identifier) == null) {
+    public void readNbt(NbtCompound nbtCompound) {
+        this.guiOpen = nbtCompound.getBoolean("isGuiOpen");
+        this.filteringCraftable = nbtCompound.getBoolean("isFilteringCraftable");
+        this.recipes.clear();
+        CraftingManager craftingManager = CraftingManager.getInstance();
+        NbtCompound nbtCompound2 = nbtCompound.getCompound("recipes");
+
+        for (String string : nbtCompound2.getKeys()) {
+            Identifier identifier = new Identifier(string);
+            if (craftingManager.getRecipe(identifier) == null) {
                 LOGGER.info("[ServerRecipeBook] Tried to load unrecognized recipe: " + identifier + " removed now.");
             } else {
-                map.put(identifier, new RecipeBook.Status(bl, bl2));
+                NbtCompound nbtCompound3 = nbtCompound2.getCompound(string);
+                this.recipes.put(identifier, new RecipeBook.Status(nbtCompound3.getBoolean("unlocked"), nbtCompound3.getBoolean("displayed")));
             }
         }
-
-        return map;
-    }
-
-    public static String m_62855759(Map<Identifier, RecipeBook.Status> map) {
-        JsonObject jsonObject = new JsonObject();
-
-        for (Entry<Identifier, RecipeBook.Status> entry : map.entrySet()) {
-            if (CraftingManager.getInstance().getRecipe(entry.getKey()) == null) {
-                LOGGER.info("[ServerRecipeBook] Tried to save unrecognized recipe: " + entry.getKey() + " removed now.");
-            } else {
-                JsonObject jsonObject2 = new JsonObject();
-                jsonObject2.addProperty("unlocked", entry.getValue().unlocked);
-                jsonObject2.addProperty("displayed", entry.getValue().exists);
-                jsonObject.add(entry.getKey().toString(), jsonObject2);
-            }
-        }
-
-        return jsonObject.toString();
     }
 
     public void m_52200385() {
@@ -143,7 +116,7 @@ public class ServerRecipeBook extends RecipeBook {
         }
 
         this.f_03453830.clear();
-        serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(map));
+        serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(true, map, this.guiOpen, this.filteringCraftable));
     }
 }
 

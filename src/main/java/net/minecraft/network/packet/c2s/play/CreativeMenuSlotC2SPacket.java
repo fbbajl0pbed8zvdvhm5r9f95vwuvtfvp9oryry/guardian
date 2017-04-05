@@ -18,7 +18,7 @@ public class CreativeMenuSlotC2SPacket implements Packet<ServerPlayPacketHandler
     @Environment(EnvType.CLIENT)
     public CreativeMenuSlotC2SPacket(int i, ItemStack itemStack) {
         this.slot = i;
-        this.item = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+        this.item = itemStack.copy();
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {

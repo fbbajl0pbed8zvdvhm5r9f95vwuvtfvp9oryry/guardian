@@ -67,7 +67,6 @@ public abstract class InventoryMenuScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
-        this.renderBackground();
         int k = this.x;
         int l = this.y;
         this.renderMenuBackground(f, i, j);
@@ -145,14 +144,15 @@ public abstract class InventoryMenuScreen extends Screen {
         }
 
         GlStateManager.popMatrix();
-        if (playerInventory.getCursorItem().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            ItemStack itemStack2 = this.hoveredSlot.getItem();
-            this.renderTooltip(itemStack2, i, j);
-        }
-
         GlStateManager.enableLighting();
         GlStateManager.enableDepthTest();
         Lighting.turnOn();
+    }
+
+    protected void renderTooltip(int i, int j) {
+        if (this.minecraft.player.inventory.getCursorItem().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            this.renderTooltip(this.hoveredSlot.getItem(), i, j);
+        }
     }
 
     private void drawItem(ItemStack itemStack, int i, int j, String string) {

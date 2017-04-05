@@ -3,6 +3,7 @@ package net.minecraft.server.entity.living.player;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -74,6 +75,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.OpEntry;
 import net.minecraft.server.ServerPlayerInteractionManager;
@@ -187,7 +189,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.seenCredits = nbtCompound.getBoolean("seenCredits");
-        this.recipeBook.m_62946882(nbtCompound);
+        if (nbtCompound.contains("recipeBook", 10)) {
+            this.recipeBook.readNbt(nbtCompound.getCompound("recipeBook"));
+        }
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -213,7 +217,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         nbtCompound.putBoolean("seenCredits", this.seenCredits);
         Entity entity = this.getVehicle();
         Entity entity2 = this.getMount();
-        if (entity2 != null && entity != this & entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
+        if (entity2 != null && entity != this && entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
             NbtCompound nbtCompound2 = new NbtCompound();
             NbtCompound nbtCompound3 = new NbtCompound();
             entity.writeNbtIfNotMount(nbtCompound3);
@@ -222,7 +226,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             nbtCompound.put("RootVehicle", nbtCompound2);
         }
 
-        this.recipeBook.m_04370913(nbtCompound);
+        nbtCompound.put("recipeBook", this.recipeBook.toNbt());
     }
 
     @Override
@@ -418,7 +422,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.incrementStat(spawnEggData.entityKilledByStat);
             }
 
-            livingEntity.takeKillScore(this, this.score);
+            livingEntity.takeKillScore(this, this.score, damageSource);
         }
 
         this.incrementStat(Stats.DEATHS);
@@ -426,6 +430,53 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.extinguish();
         this.setFlag(0, false);
         this.getDamageTracker().resetStatus();
+    }
+
+    @Override
+    public void takeKillScore(Entity entity, int i, DamageSource damageSource) {
+        if (entity != this) {
+            super.takeKillScore(entity, i, damageSource);
+            this.addToScore(i);
+            Collection<ScoreboardObjective> collection = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
+            if (entity instanceof PlayerEntity) {
+                this.incrementStat(Stats.PLAYERS_KILLED);
+                collection.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
+            } else {
+                this.incrementStat(Stats.MOBS_KILLED);
+            }
+
+            collection.addAll(this.getKillObjectives(entity));
+
+            for (ScoreboardObjective scoreboardObjective : collection) {
+                this.getScoreboard().getScore(this.getName(), scoreboardObjective).increment();
+            }
+
+            CriterionTriggers.PLAYER_KILLED_ENTITY.run(this, entity, damageSource);
+        }
+    }
+
+    private Collection<ScoreboardObjective> getKillObjectives(Entity entity) {
+        String string = entity instanceof PlayerEntity ? entity.getName() : entity.getUuidString();
+        Team team = this.getScoreboard().getTeamOfMember(this.getName());
+        if (team != null) {
+            int i = team.getColor().getId();
+            if (i >= 0 && i < ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR.length) {
+                for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR[i])) {
+                    ScoreboardScore scoreboardScore = this.getScoreboard().getScore(string, scoreboardObjective);
+                    scoreboardScore.increment();
+                }
+            }
+        }
+
+        Team team2 = this.getScoreboard().getTeamOfMember(string);
+        if (team2 != null) {
+            int j = team2.getColor().getId();
+            if (j >= 0 && j < ScoreboardCriterion.TEAM_KILL_BY_COLOR.length) {
+                return this.getScoreboard().getObjectives(ScoreboardCriterion.TEAM_KILL_BY_COLOR[j]);
+            }
+        }
+
+        return Lists.newArrayList();
     }
 
     @Override
@@ -525,6 +576,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.getServerWorld().getEntityMap().sendPacket(this, packet);
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
             this.networkHandler.sendPacket(packet);
+            CriterionTriggers.SLEPT_IN_BED.run(this);
         }
 
         return sleepAllowedStatus;
@@ -824,12 +876,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
-    @Override
-    public void onKill(LivingEntity livingEntity) {
-        super.onKill(livingEntity);
-        CriterionTriggers.PLAYER_HURT_ENTITY.run(this, livingEntity);
-    }
-
     public void onDisconnect() {
         this.yeetPassengers();
         if (this.sleeping) {
@@ -860,9 +906,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
+        this.recipeBook.getRecipes().clear();
         this.recipeBook.getRecipes().putAll(((ServerPlayerEntity)playerEntity).recipeBook.getRecipes());
         this.removedEntities.addAll(((ServerPlayerEntity)playerEntity).removedEntities);
         this.seenCredits = ((ServerPlayerEntity)playerEntity).seenCredits;
+        this.setLeftShoulderData(playerEntity.getLeftShoulderData());
+        this.setRightShoulderData(playerEntity.getRightShoulderData());
     }
 
     @Override

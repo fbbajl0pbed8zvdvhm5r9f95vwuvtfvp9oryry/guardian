@@ -1,6 +1,6 @@
 package net.minecraft.block;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -137,7 +137,7 @@ public class TripwireHookBlock extends Block {
                 bl5 = false;
             } else {
                 if (k == i) {
-                    blockState3 = (BlockState)Objects.firstNonNull(blockState2, blockState3);
+                    blockState3 = MoreObjects.firstNonNull(blockState2, blockState3);
                 }
 
                 boolean bl7 = !blockState3.get(TripwireBlock.DISARMED);

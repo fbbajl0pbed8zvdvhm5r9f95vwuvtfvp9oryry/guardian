@@ -57,7 +57,7 @@ public class SummonedEntityTrigger implements CriterionTrigger<SummonedEntityTri
     public void run(ServerPlayerEntity serverPlayerEntity, Entity entity) {
         SummonedEntityTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
-            playerListeners.run(entity);
+            playerListeners.run(serverPlayerEntity, entity);
         }
     }
 
@@ -69,8 +69,8 @@ public class SummonedEntityTrigger implements CriterionTrigger<SummonedEntityTri
             this.entity = entityPredicate;
         }
 
-        public boolean run(Entity entity) {
-            return this.entity.matches(entity);
+        public boolean run(ServerPlayerEntity serverPlayerEntity, Entity entity) {
+            return this.entity.matches(serverPlayerEntity, entity);
         }
     }
 
@@ -94,11 +94,11 @@ public class SummonedEntityTrigger implements CriterionTrigger<SummonedEntityTri
             this.listeners.remove(listener);
         }
 
-        public void run(Entity entity) {
+        public void run(ServerPlayerEntity serverPlayerEntity, Entity entity) {
             List<CriterionTrigger.Listener<SummonedEntityTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<SummonedEntityTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(entity)) {
+                if (listener.getTrigger().run(serverPlayerEntity, entity)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

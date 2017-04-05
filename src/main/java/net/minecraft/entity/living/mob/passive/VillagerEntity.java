@@ -5,6 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
@@ -60,6 +61,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -707,6 +709,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
         if (tradeOffer.rewardXp()) {
             this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, i));
+        }
+
+        if (this.customer instanceof ServerPlayerEntity) {
+            CriterionTriggers.VILLAGER_TRADE.run((ServerPlayerEntity)this.customer, this, tradeOffer.getResult());
         }
     }
 

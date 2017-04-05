@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.ToggleButton;
+import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
@@ -15,6 +15,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.ActionType;
+import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.unmapped.C_39620588;
 import net.minecraft.unmapped.C_70266325;
@@ -24,7 +25,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     private static int f_54752544 = 0;
     private float mouseX;
     private float mouseY;
-    private ToggleButton recipeBookButton;
+    private TexturedButtonWidget recipeBookButton;
     private C_39620588 recipeBookGui = new C_39620588();
     private boolean slim;
 
@@ -50,10 +51,10 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         }
 
         this.slim = C_70266325.m_12580110(this.width, this.height, new Window(this.minecraft).getScale());
-        this.recipeBookGui.m_10536087(this.width, this.height, this.minecraft, this.textRenderer, this.slim, this.menu);
+        this.recipeBookGui
+            .m_10536087(this.width, this.height, this.minecraft, this.textRenderer, this.slim, this.menu, ((PlayerMenu)this.menu).craftingInventory);
         this.x = C_70266325.m_18665901(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
-        this.recipeBookButton = new ToggleButton(f_54752544, this.x + 100, this.height / 2 - 25, 24, 22, false);
-        this.recipeBookButton.setTexture(178, 2, 26, 24, MENU_LOCATION);
+        this.recipeBookButton = new TexturedButtonWidget(f_54752544, this.x + 104, this.height / 2 - 22, 20, 18, 178, 0, 19, MENU_LOCATION);
         this.buttons.add(this.recipeBookButton);
     }
 
@@ -64,15 +65,26 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     public void render(int i, int j, float f) {
-        if (this.recipeBookGui.m_24986368() && this.slim) {
-            this.renderMenuBackground(f, i, j);
+        this.renderBackground();
+        if (this.recipeBookGui.m_24986368()) {
+            this.hasStatusEffect = false;
         } else {
-            super.render(i, j, f);
+            this.hasStatusEffect = true;
         }
 
+        if (this.recipeBookGui.m_24986368() && this.slim) {
+            this.renderMenuBackground(f, i, j);
+            this.recipeBookGui.m_12509802(i, j, f);
+        } else {
+            this.recipeBookGui.m_12509802(i, j, f);
+            super.render(i, j, f);
+            this.recipeBookGui.m_32864347(i, j, this.x, this.y, false, this.slim);
+        }
+
+        this.renderTooltip(i, j);
+        this.recipeBookGui.m_23499951(this.x, this.y, i, j);
         this.mouseX = i;
         this.mouseY = j;
-        this.recipeBookGui.m_12509802(i, j, this.x, (this.height - this.backgroundHeight) / 2, false, this.slim, f);
     }
 
     @Override
@@ -148,8 +160,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         if (buttonWidget.id == f_54752544) {
             this.recipeBookGui.m_56363354();
             this.x = C_70266325.m_18665901(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
-            this.recipeBookButton.setToggled(!this.recipeBookButton.isToggled());
-            this.recipeBookButton.setPosition(this.x + 100, this.height / 2 - 25);
+            this.recipeBookButton.setPos(this.x + 104, this.height / 2 - 22);
         }
     }
 
@@ -170,6 +181,12 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     @Override
     public void recipesUpdated() {
         this.recipeBookGui.m_37762076(this.width, this.height);
+    }
+
+    @Override
+    public void removed() {
+        this.recipeBookGui.m_64625976();
+        super.removed();
     }
 }
 

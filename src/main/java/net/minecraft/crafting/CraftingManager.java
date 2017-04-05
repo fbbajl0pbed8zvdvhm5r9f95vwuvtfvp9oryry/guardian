@@ -229,21 +229,39 @@ public class CraftingManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean m_89958009(PlayerInventory playerInventory, Recipe recipe) {
-        boolean bl = false;
-        boolean bl2 = true;
-
+    public static boolean m_65982899(PlayerInventory playerInventory, Recipe recipe) {
         for (ItemStack itemStack : m_37023346(recipe)) {
             if (playerInventory.m_33136009(itemStack) < itemStack.getSize()) {
-                bl2 = false;
+                return false;
             }
         }
 
-        if (bl2) {
-            bl = true;
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean m_89958009(PlayerInventory playerInventory, CraftingInventory craftingInventory, Recipe recipe) {
+        for (ItemStack itemStack : m_37023346(recipe)) {
+            if (m_88587188(playerInventory, craftingInventory, itemStack) < itemStack.getSize()) {
+                return false;
+            }
         }
 
-        return bl;
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static int m_88587188(PlayerInventory playerInventory, CraftingInventory craftingInventory, ItemStack itemStack) {
+        int i = playerInventory.m_33136009(itemStack);
+
+        for (int j = 0; j < craftingInventory.getSize(); j++) {
+            ItemStack itemStack2 = craftingInventory.getItem(j);
+            if (m_79338785(itemStack, itemStack2)) {
+                i += itemStack2.getSize();
+            }
+        }
+
+        return i;
     }
 
     @Environment(EnvType.CLIENT)

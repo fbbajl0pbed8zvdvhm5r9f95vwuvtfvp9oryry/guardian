@@ -1,7 +1,7 @@
 package net.minecraft.world;
 
 import com.google.common.base.Function;
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.Calendar;
@@ -2445,7 +2445,7 @@ public abstract class World implements WorldView {
                 }
 
                 if (function != null) {
-                    l *= Objects.firstNonNull(function.apply(playerEntity2), 1.0);
+                    l *= MoreObjects.firstNonNull(function.apply(playerEntity2), 1.0);
                 }
 
                 if ((h < 0.0 || Math.abs(playerEntity2.y - e) < h * h) && (g < 0.0 || k < l * l) && (i == -1.0 || k < i)) {

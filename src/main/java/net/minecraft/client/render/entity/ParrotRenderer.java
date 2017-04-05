@@ -22,7 +22,7 @@ public class ParrotRenderer extends MobRenderer<ParrotEntity> {
     }
 
     protected Identifier getTextureLocation(ParrotEntity parrotEntity) {
-        return PARROT_LOCATIONS[parrotEntity.getVariant()];
+        return parrotEntity.isPartyParrot() ? PARROT_LOCATIONS[parrotEntity.ticks / 9 % PARROT_LOCATIONS.length] : PARROT_LOCATIONS[parrotEntity.getVariant()];
     }
 
     public float getBob(ParrotEntity parrotEntity, float f) {

@@ -1,6 +1,6 @@
 package net.minecraft.client.network;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
@@ -74,7 +74,7 @@ public class PlayerInfo {
 
     public Identifier getSkinTexture() {
         this.registerTextures();
-        return (Identifier)Objects.firstNonNull(this.TEXTURE_TYPES.get(Type.SKIN), DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
+        return MoreObjects.firstNonNull(this.TEXTURE_TYPES.get(Type.SKIN), DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
     }
 
     @Nullable

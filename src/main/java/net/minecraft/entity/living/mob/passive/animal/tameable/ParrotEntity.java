@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -21,6 +24,8 @@ import net.minecraft.entity.ai.goal.FlyingWaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.FollowMobGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.PerchOnShoulderGoal;
+import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.AirPathNavigation;
 import net.minecraft.entity.ai.pathing.PathNavigation;
@@ -64,6 +69,8 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     public float lastFlapSpeed;
     public float lastFlapProgress;
     public float flapping = 1.0F;
+    private boolean party;
+    private BlockPos nearbyRecordPos;
 
     public ParrotEntity(World world) {
         super(world);
@@ -80,11 +87,14 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     @Override
     protected void initGoals() {
+        this.sitGoal = new SitGoal(this);
         this.goalSelector.addGoal(0, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(2, this.sitGoal);
         this.goalSelector.addGoal(2, new FlyingFollowOwnerGoal(this, 1.0, 5.0F, 1.0F));
         this.goalSelector.addGoal(2, new FlyingWaterAvoidingWanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(3, new PerchOnShoulderGoal(this));
         this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0, 3.0F, 20.0F));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, true));
     }
@@ -113,8 +123,26 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Override
     public void mobTick() {
         shouldImitateNearbyMob(this.world, this);
+        if (this.nearbyRecordPos == null
+            || this.nearbyRecordPos.squaredDistanceTo(this.x, this.y, this.z) > 12.0
+            || this.world.getBlockState(this.nearbyRecordPos).getBlock() != Blocks.JUKEBOX) {
+            this.party = false;
+            this.nearbyRecordPos = null;
+        }
+
         super.mobTick();
         this.tickFlapping();
+    }
+
+    @Override
+    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
+        this.nearbyRecordPos = blockPos;
+        this.party = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isPartyParrot() {
+        return this.party;
     }
 
     private void tickFlapping() {
@@ -154,7 +182,11 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (POISON_ITEM.equals(itemStack.getItem())) {
+        if (!this.world.isClient && this.isTamed() && this.isOwner(playerEntity)) {
+            this.sitGoal.setEnabledWithOwner(!this.isSitting());
+        }
+
+        if (itemStack.getItem() == POISON_ITEM) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -184,7 +216,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
                     this.world.doEntityEvent(this, (byte)6);
                 }
             }
-        } else if (!itemStack.isEmpty() && TAMING_ITEMS.contains(itemStack.getItem()) && !playerEntity.abilities.creativeMode) {
+        } else if (TAMING_ITEMS.contains(itemStack.getItem()) && !playerEntity.abilities.creativeMode) {
             itemStack.decrease(1);
         }
 
@@ -297,6 +329,19 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         }
     }
 
+    @Override
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
+            return false;
+        }
+
+        if (this.sitGoal != null) {
+            this.sitGoal.setEnabledWithOwner(false);
+        }
+
+        return super.takeDamage(damageSource, f);
+    }
+
     public int getVariant() {
         return MathHelper.clamp(this.syncedData.get(VARIANT), 0, 4);
     }
@@ -327,6 +372,11 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PARROT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFlying() {
+        return this.world.getBlockState(new BlockPos(this.x, this.y, this.z).down()).isFullBlock();
     }
 
     static {

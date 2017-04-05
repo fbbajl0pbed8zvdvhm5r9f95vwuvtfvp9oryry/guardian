@@ -17,7 +17,7 @@ public class RecipeBookTabButton extends ToggleButton {
     public RecipeBookTabButton(int i, int j, int k, CreativeModeTab creativeModeTab, Identifier identifier) {
         super(i, j, k, 35, 27, false);
         this.tab = creativeModeTab;
-        this.setTexture(153, 2, 36, 0, identifier);
+        this.setTexture(152, 2, 37, 0, identifier);
     }
 
     public void startAnimation() {

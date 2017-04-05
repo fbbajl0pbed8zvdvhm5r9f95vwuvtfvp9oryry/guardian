@@ -13,6 +13,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
@@ -1281,7 +1282,10 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public void takeKillScore(Entity entity, int i) {
+    public void takeKillScore(Entity entity, int i, DamageSource damageSource) {
+        if (entity instanceof ServerPlayerEntity) {
+            CriterionTriggers.ENTITY_KILLED_PLAYER.run((ServerPlayerEntity)entity, this, damageSource);
+        }
     }
 
     public boolean writeNbt(NbtCompound nbtCompound) {

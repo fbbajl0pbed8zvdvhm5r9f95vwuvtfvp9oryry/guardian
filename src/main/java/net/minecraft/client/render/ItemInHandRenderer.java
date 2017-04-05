@@ -1,6 +1,7 @@
 package net.minecraft.client.render;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -270,7 +271,7 @@ public class ItemInHandRenderer {
     public void renderInFirstPerson(float f) {
         ClientPlayerEntity clientPlayerEntity = this.minecraft.player;
         float g = clientPlayerEntity.getAttackAnimationProgress(f);
-        InteractionHand interactionHand = (InteractionHand)Objects.firstNonNull(clientPlayerEntity.swingingArm, InteractionHand.MAIN_HAND);
+        InteractionHand interactionHand = MoreObjects.firstNonNull(clientPlayerEntity.swingingArm, InteractionHand.MAIN_HAND);
         float h = clientPlayerEntity.lastPitch + (clientPlayerEntity.pitch - clientPlayerEntity.lastPitch) * f;
         float i = clientPlayerEntity.lastYaw + (clientPlayerEntity.yaw - clientPlayerEntity.lastYaw) * f;
         boolean bl = true;
@@ -529,9 +530,9 @@ public class ItemInHandRenderer {
         } else {
             float f = localClientPlayerEntity.setAttackSpeed(1.0F);
             this.mainHandHeight = this.mainHandHeight
-                + MathHelper.clamp((Objects.equal(this.itemInMainHand, itemStack) ? f * f * f : 0.0F) - this.mainHandHeight, -0.4F, 0.4F);
+                + MathHelper.clamp((Objects.equals(this.itemInMainHand, itemStack) ? f * f * f : 0.0F) - this.mainHandHeight, -0.4F, 0.4F);
             this.offHandHeight = this.offHandHeight
-                + MathHelper.clamp((Objects.equal(this.itemInOffHand, itemStack2) ? 1 : 0) - this.offHandHeight, -0.4F, 0.4F);
+                + MathHelper.clamp((Objects.equals(this.itemInOffHand, itemStack2) ? 1 : 0) - this.offHandHeight, -0.4F, 0.4F);
         }
 
         if (this.mainHandHeight < 0.1F) {

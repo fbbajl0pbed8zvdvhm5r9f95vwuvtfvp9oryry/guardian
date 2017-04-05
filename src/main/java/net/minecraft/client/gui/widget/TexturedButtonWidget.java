@@ -1,0 +1,47 @@
+package net.minecraft.client.gui.widget;
+
+import javax.annotation.Nonnull;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.resource.Identifier;
+
+@Environment(EnvType.CLIENT)
+public class TexturedButtonWidget extends ButtonWidget {
+    private Identifier texture;
+    private int u;
+    private int v;
+    private int hoveredOffsetV;
+
+    public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, int p, Identifier identifier) {
+        super(i, j, k, l, m, "");
+        this.u = n;
+        this.v = o;
+        this.hoveredOffsetV = p;
+        this.texture = identifier;
+    }
+
+    public void setPos(int i, int j) {
+        this.x = i;
+        this.y = j;
+    }
+
+    @Override
+    public void render(@Nonnull Minecraft minecraft, int i, int j, float f) {
+        if (this.visible) {
+            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+            minecraft.getTextureManager().bind(this.texture);
+            GlStateManager.disableDepthTest();
+            int k = this.u;
+            int l = this.v;
+            if (this.hovered) {
+                l += this.hoveredOffsetV;
+            }
+
+            this.drawTexture(this.x, this.y, k, l, this.width, this.height);
+            GlStateManager.enableDepthTest();
+        }
+    }
+}
+

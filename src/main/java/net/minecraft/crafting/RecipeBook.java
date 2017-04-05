@@ -2,6 +2,8 @@ package net.minecraft.crafting;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
@@ -10,6 +12,8 @@ import org.apache.logging.log4j.Logger;
 public class RecipeBook {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Map<Identifier, RecipeBook.Status> recipes = Maps.newHashMap();
+    protected boolean guiOpen;
+    protected boolean filteringCraftable;
 
     public Map<Identifier, RecipeBook.Status> getRecipes() {
         return this.recipes;
@@ -30,12 +34,19 @@ public class RecipeBook {
             return false;
         }
 
-        if (this.recipes.containsKey(identifier) && bl && this.recipes.get(identifier).unlocked) {
-            return false;
+        RecipeBook.Status status = this.recipes.get(identifier);
+        if (status == null) {
+            this.recipes.put(identifier, new RecipeBook.Status(bl, bl2));
+        } else {
+            if (bl && status.unlocked) {
+                return false;
+            }
+
+            status.unlocked = bl;
+            status.exists = bl2;
         }
 
-        this.recipes.put(identifier, new RecipeBook.Status(bl, bl2));
-        return true;
+        return bl;
     }
 
     public boolean contains(Identifier identifier) {
@@ -48,6 +59,24 @@ public class RecipeBook {
 
     public void grant(Identifier identifier) {
         this.recipes.get(identifier).exists = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isGuiOpen() {
+        return this.guiOpen;
+    }
+
+    public void setGuiOpen(boolean bl) {
+        this.guiOpen = bl;
+    }
+
+    public void setFilteringCraftable(boolean bl) {
+        this.filteringCraftable = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFilteringCraftable() {
+        return this.filteringCraftable;
     }
 
     public static class Status {

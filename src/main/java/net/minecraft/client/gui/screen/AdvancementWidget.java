@@ -71,7 +71,6 @@ public class AdvancementWidget extends GuiElement {
 
     public void render(int i, int j) {
         float f = this.progress == null ? 0.0F : this.progress.getProgress();
-        int k = MathHelper.floor(f * this.width);
         AdvancementStatus advancementStatus;
         if (f >= 1.0F) {
             advancementStatus = AdvancementStatus.OBTAINED;
@@ -82,7 +81,7 @@ public class AdvancementWidget extends GuiElement {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
-        this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), advancementStatus.getId() * 26, 26, 26);
+        this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
         Lighting.turnOnGui();
         this.minecraft.getItemRenderer().m_70263149(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
 
@@ -139,7 +138,7 @@ public class AdvancementWidget extends GuiElement {
             this.drawTexture(i + this.x + k, j + this.y, 200 - l, advancementStatus2.getId() * 26, l, 26);
         }
 
-        this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), advancementStatus3.getId() * 26, 26, 26);
+        this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus3.getId() * 26, 26, 26);
         if (bl) {
             this.minecraft.textRenderer.draw(this.title, i + this.x - this.width + 26 + 8 + 5, j + this.y + 9, -1, true);
         } else {

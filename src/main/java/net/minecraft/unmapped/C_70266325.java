@@ -8,7 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.recipebook.GhostIngredient;
+import net.minecraft.client.gui.recipebook.GhostRecipe;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -43,24 +44,24 @@ public class C_70266325 extends GuiElement {
         return k;
     }
 
-    public static void m_79244939(List<GhostIngredient> list, int i, int j, Minecraft minecraft, TextRenderer textRenderer, boolean bl) {
+    public static void m_79244939(GhostRecipe ghostRecipe, int i, int j, Minecraft minecraft, TextRenderer textRenderer, boolean bl, int k, int l) {
         Lighting.turnOnGui();
         GlStateManager.disableLighting();
 
-        for (int k = 0; k < list.size(); k++) {
-            GhostIngredient ghostIngredient = list.get(k);
-            int l = ghostIngredient.x + i;
-            int m = ghostIngredient.y + j;
-            if (k == 0 && bl) {
-                fill(l - 4, m - 4, l + 20, m + 20, 822018048);
+        for (int m = 0; m < ghostRecipe.size(); m++) {
+            GhostRecipe.GhostIngredient ghostIngredient = ghostRecipe.getIngredient(m);
+            int n = ghostIngredient.x + i;
+            int o = ghostIngredient.y + j;
+            if (m == 0 && bl) {
+                fill(n - 4, o - 4, n + 20, o + 20, 822018048);
             } else {
-                fill(l, m, l + 16, m + 16, 822018048);
+                fill(n, o, n + 16, o + 16, 822018048);
             }
 
             GlStateManager.disableLighting();
-            minecraft.getItemRenderer().renderGuiItem(minecraft.player, ghostIngredient.item, l, m, 0.5F);
-            if (k == 0 && ghostIngredient.item.getSize() > 1) {
-                minecraft.getItemRenderer().renderGuiItemDecorations(textRenderer, ghostIngredient.item, l, m, ghostIngredient.item.getSize() + "");
+            minecraft.getItemRenderer().renderGuiItem(minecraft.player, ghostIngredient.stack, n, o, 0.5F);
+            if (m == 0 && ghostIngredient.stack.getSize() > 1) {
+                minecraft.getItemRenderer().renderGuiItemDecorations(textRenderer, ghostIngredient.stack, n, o, ghostIngredient.stack.getSize() + "");
             }
 
             GlStateManager.enableLighting();
@@ -69,7 +70,24 @@ public class C_70266325 extends GuiElement {
         Lighting.turnOff();
     }
 
-    public static void m_83127962(Recipe recipe, PlayerInventory playerInventory, InventoryMenu inventoryMenu, Minecraft minecraft, List<GhostIngredient> list) {
+    public static void m_38214923(Minecraft minecraft, GhostRecipe ghostRecipe, int i, int j, int k, int l) {
+        ItemStack itemStack = null;
+
+        for (int m = 0; m < ghostRecipe.size(); m++) {
+            GhostRecipe.GhostIngredient ghostIngredient = ghostRecipe.getIngredient(m);
+            int n = ghostIngredient.x + i;
+            int o = ghostIngredient.y + j;
+            if (k >= n && l >= o && k < n + 16 && l < o + 16) {
+                itemStack = ghostIngredient.stack;
+            }
+        }
+
+        if (itemStack != null) {
+            minecraft.screen.renderTooltip(minecraft.screen.getTooltip(itemStack), k, l);
+        }
+    }
+
+    public static void m_83127962(Recipe recipe, PlayerInventory playerInventory, InventoryMenu inventoryMenu, Minecraft minecraft, GhostRecipe ghostRecipe) {
         if (inventoryMenu instanceof CraftingTableMenu) {
             CraftingTableMenu craftingTableMenu = (CraftingTableMenu)inventoryMenu;
             m_43878875(
@@ -80,12 +98,19 @@ public class C_70266325 extends GuiElement {
                 minecraft,
                 craftingTableMenu.inventory,
                 craftingTableMenu.resultInventory,
-                list
+                ghostRecipe
             );
         } else if (inventoryMenu instanceof PlayerMenu) {
             PlayerMenu playerMenu = (PlayerMenu)inventoryMenu;
             m_43878875(
-                recipe, playerInventory, playerMenu.slots, playerMenu.networkId, minecraft, playerMenu.craftingInventory, playerMenu.resultInventory, list
+                recipe,
+                playerInventory,
+                playerMenu.slots,
+                playerMenu.networkId,
+                minecraft,
+                playerMenu.craftingInventory,
+                playerMenu.resultInventory,
+                ghostRecipe
             );
         }
     }
@@ -98,15 +123,18 @@ public class C_70266325 extends GuiElement {
         Minecraft minecraft,
         CraftingInventory craftingInventory,
         ResultInventory resultInventory,
-        List<GhostIngredient> list2
+        GhostRecipe ghostRecipe
     ) {
-        if (!CraftingManager.m_79338785(recipe.getResult(), resultInventory.getItem(0))) {
-            m_83936297(playerInventory, i, minecraft, craftingInventory, resultInventory, list2);
+        if ((Screen.isShiftDown() || !recipe.matches(craftingInventory, minecraft.world))
+            && (ghostRecipe.getRecipe() == null || ghostRecipe.getRecipe().getLocation() != recipe.getLocation())) {
+            List<PlaceRecipeC2SPacket.C_29068163> list2 = m_43670228(playerInventory, minecraft, craftingInventory, resultInventory, ghostRecipe);
             List<ItemStack> list3 = m_61801582(recipe, craftingInventory);
-            if (!CraftingManager.m_89958009(playerInventory, recipe)) {
-                m_94663356(recipe.getResult(), list3, list2, list);
+            if (CraftingManager.m_89958009(playerInventory, craftingInventory, recipe)) {
+                List<PlaceRecipeC2SPacket.C_29068163> list4 = m_92219196(playerInventory, list, list3, recipe, Screen.isShiftDown());
+                minecraft.interactionManager.placeRecipe(i, list2, list4, minecraft.player);
+                playerInventory.markDirty();
             } else {
-                m_60925392(playerInventory, list, i, minecraft, list3);
+                m_94663356(recipe, recipe.getResult(), list3, ghostRecipe, list);
             }
         }
     }
@@ -124,7 +152,7 @@ public class C_70266325 extends GuiElement {
                     iterator.remove();
                 }
 
-                if (++i > 3) {
+                if (++i > 2) {
                     i = 0;
                 }
             }
@@ -133,80 +161,99 @@ public class C_70266325 extends GuiElement {
         return list;
     }
 
-    private static void m_60925392(PlayerInventory playerInventory, List<InventorySlot> list, int i, Minecraft minecraft, List<ItemStack> list2) {
+    private static List<PlaceRecipeC2SPacket.C_29068163> m_92219196(
+        PlayerInventory playerInventory, List<InventorySlot> list, List<ItemStack> list2, Recipe recipe, boolean bl
+    ) {
         List<PlaceRecipeC2SPacket.C_29068163> list3 = Lists.newArrayList();
-        int j = 1;
 
-        for (ItemStack itemStack : list2) {
-            InventorySlot inventorySlot = list.get(j);
-            if (itemStack.isEmpty()) {
-                inventorySlot.setItem(ItemStack.EMPTY);
-            } else {
-                int k = playerInventory.m_35421141(itemStack);
-                ItemStack itemStack2 = playerInventory.getItem(k);
-                ItemStack itemStack3 = itemStack2.copy();
-                if (itemStack2.getSize() > 1) {
-                    itemStack2.setSize(itemStack2.getSize() - 1);
+        while (CraftingManager.m_65982899(playerInventory, recipe)) {
+            boolean bl2 = false;
+            int i = 1;
+
+            for (ItemStack itemStack : list2) {
+                InventorySlot inventorySlot = list.get(i);
+                if (itemStack.isEmpty()) {
+                    inventorySlot.setItem(ItemStack.EMPTY);
                 } else {
-                    playerInventory.removeItemQuietly(k);
+                    list3.add(m_22278961(inventorySlot, itemStack, playerInventory));
                 }
 
-                itemStack3.setSize(1);
-                inventorySlot.setItem(itemStack3);
-                list3.add(new PlaceRecipeC2SPacket.C_29068163(itemStack3, inventorySlot.index, k));
+                if (inventorySlot.getItem().getSize() == inventorySlot.getItem().getMaxSize()) {
+                    bl2 = true;
+                }
+
+                i++;
             }
 
-            j++;
+            if (!bl || bl2) {
+                break;
+            }
         }
 
-        if (list3.size() > 0) {
-            minecraft.interactionManager.placeRecipe(i, list3, minecraft.player, true);
-        }
-
-        playerInventory.markDirty();
+        return list3;
     }
 
-    private static void m_83936297(
-        PlayerInventory playerInventory,
-        int i,
-        Minecraft minecraft,
-        CraftingInventory craftingInventory,
-        ResultInventory resultInventory,
-        List<GhostIngredient> list
+    private static PlaceRecipeC2SPacket.C_29068163 m_22278961(InventorySlot inventorySlot, ItemStack itemStack, PlayerInventory playerInventory) {
+        int i = playerInventory.m_35421141(itemStack);
+        ItemStack itemStack2 = playerInventory.getItem(i);
+        ItemStack itemStack3 = itemStack2.copy();
+        if (itemStack2.getSize() > 1) {
+            itemStack2.setSize(itemStack2.getSize() - 1);
+        } else {
+            playerInventory.removeItemQuietly(i);
+        }
+
+        itemStack3.setSize(1);
+        if (inventorySlot.getItem().isEmpty()) {
+            inventorySlot.setItem(itemStack3);
+        } else {
+            inventorySlot.getItem().setSize(inventorySlot.getItem().getSize() + 1);
+        }
+
+        return new PlaceRecipeC2SPacket.C_29068163(itemStack3.copy(), inventorySlot.index, i);
+    }
+
+    private static List<PlaceRecipeC2SPacket.C_29068163> m_43670228(
+        PlayerInventory playerInventory, Minecraft minecraft, CraftingInventory craftingInventory, ResultInventory resultInventory, GhostRecipe ghostRecipe
     ) {
-        List<PlaceRecipeC2SPacket.C_29068163> list2 = Lists.newArrayList();
+        List<PlaceRecipeC2SPacket.C_29068163> list = Lists.newArrayList();
 
-        for (int j = 0; j < craftingInventory.getSize(); j++) {
-            ItemStack itemStack = craftingInventory.getItem(j);
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
             if (!itemStack.isEmpty()) {
-                int k = playerInventory.getSlotWithSpace(itemStack);
-                if (k == -1) {
-                    k = playerInventory.getEmptySlot();
-                    playerInventory.setItem(k, itemStack.copy());
-                } else {
-                    ItemStack itemStack2 = playerInventory.getItem(k);
-                    itemStack2.setSize(itemStack2.getSize() + 1);
-                }
+                while (itemStack.getSize() > 0) {
+                    int j = playerInventory.getSlotWithSpace(itemStack);
+                    ItemStack itemStack2 = itemStack.copy();
+                    itemStack2.setSize(1);
+                    if (j == -1) {
+                        j = playerInventory.getEmptySlot();
+                        if (j == -1) {
+                            minecraft.player.dropItem(itemStack2, true);
+                        } else {
+                            playerInventory.setItem(j, itemStack2);
+                        }
+                    } else {
+                        ItemStack itemStack3 = playerInventory.getItem(j);
+                        itemStack3.setSize(itemStack3.getSize() + 1);
+                    }
 
-                itemStack.setSize(1);
-                int l = j + 1;
-                list2.add(new PlaceRecipeC2SPacket.C_29068163(itemStack, l, k));
+                    itemStack.setSize(itemStack.getSize() - 1);
+                    int k = i + 1;
+                    list.add(new PlaceRecipeC2SPacket.C_29068163(itemStack2.copy(), k, j));
+                }
             }
         }
 
-        if (list2.size() > 0) {
-            minecraft.interactionManager.placeRecipe(i, list2, minecraft.player, false);
-        }
-
-        playerInventory.markDirty();
         craftingInventory.clear();
         resultInventory.clear();
-        list.clear();
+        ghostRecipe.clear();
+        return list;
     }
 
-    private static void m_94663356(ItemStack itemStack, List<ItemStack> list, List<GhostIngredient> list2, List<InventorySlot> list3) {
+    private static void m_94663356(Recipe recipe, ItemStack itemStack, List<ItemStack> list, GhostRecipe ghostRecipe, List<InventorySlot> list2) {
+        ghostRecipe.setRecipe(recipe);
         int i = 1;
-        list2.add(new GhostIngredient(itemStack, list3.get(0).x, list3.get(0).y, false));
+        ghostRecipe.addIngredient(new GhostRecipe.GhostIngredient(itemStack, list2.get(0).x, list2.get(0).y, false));
 
         for (ItemStack itemStack2 : list) {
             ItemStack itemStack3 = itemStack2.copy();
@@ -218,7 +265,7 @@ public class C_70266325 extends GuiElement {
                     itemStack3.setDamage(0);
                 }
 
-                list2.add(new GhostIngredient(itemStack3, list3.get(i).x, list3.get(i).y, bl));
+                ghostRecipe.addIngredient(new GhostRecipe.GhostIngredient(itemStack3, list2.get(i).x, list2.get(i).y, bl));
                 i++;
             }
         }

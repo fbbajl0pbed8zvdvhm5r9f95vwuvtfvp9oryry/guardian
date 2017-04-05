@@ -19,7 +19,7 @@ public class InventoryMenuSlotContentS2CPacket implements Packet<ClientPlayPacke
     public InventoryMenuSlotContentS2CPacket(int i, int j, ItemStack itemStack) {
         this.menuId = i;
         this.slot = j;
-        this.item = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+        this.item = itemStack.copy();
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

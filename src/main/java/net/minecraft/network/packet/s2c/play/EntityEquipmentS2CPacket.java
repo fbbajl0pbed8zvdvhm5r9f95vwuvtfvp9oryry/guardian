@@ -20,7 +20,7 @@ public class EntityEquipmentS2CPacket implements Packet<ClientPlayPacketHandler>
     public EntityEquipmentS2CPacket(int i, EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.id = i;
         this.slot = equipmentSlot;
-        this.item = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+        this.item = itemStack.copy();
     }
 
     @Override

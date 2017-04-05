@@ -18,12 +18,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 
 public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instance> {
-    private static final Identifier id = new Identifier("location");
+    private final Identifier id;
     private final Map<PlayerAdvancements, LocationTrigger.PlayerListeners> players = Maps.newHashMap();
+
+    public LocationTrigger(Identifier identifier) {
+        this.id = identifier;
+    }
 
     @Override
     public Identifier getId() {
-        return id;
+        return this.id;
     }
 
     @Override
@@ -67,7 +71,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             }
         }
 
-        return new LocationTrigger.Instance(numberPredicate, numberPredicate2, numberPredicate3, biome);
+        return new LocationTrigger.Instance(this.id, numberPredicate, numberPredicate2, numberPredicate3, biome);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity) {
@@ -85,8 +89,10 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
         final NumberPredicate f_51222033;
         final Biome f_70619275;
 
-        public Instance(NumberPredicate numberPredicate, NumberPredicate numberPredicate2, NumberPredicate numberPredicate3, @Nullable Biome biome) {
-            super(LocationTrigger.id);
+        public Instance(
+            Identifier identifier, NumberPredicate numberPredicate, NumberPredicate numberPredicate2, NumberPredicate numberPredicate3, @Nullable Biome biome
+        ) {
+            super(identifier);
             this.f_78471385 = numberPredicate;
             this.f_15982454 = numberPredicate2;
             this.f_51222033 = numberPredicate3;

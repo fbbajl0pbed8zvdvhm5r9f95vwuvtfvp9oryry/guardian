@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import net.minecraft.nbt.NbtIntArray;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
@@ -144,7 +144,7 @@ public class StructureBox {
 
     @Override
     public String toString() {
-        return Objects.toStringHelper(this)
+        return MoreObjects.toStringHelper(this)
             .add("x0", this.minX)
             .add("y0", this.minY)
             .add("z0", this.minZ)

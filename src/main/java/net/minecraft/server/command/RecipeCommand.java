@@ -39,47 +39,47 @@ public class RecipeCommand extends AbstractCommand {
 
         boolean bl = "give".equalsIgnoreCase(strings[0]);
         boolean bl2 = "take".equalsIgnoreCase(strings[0]);
-        if (bl || bl2) {
-            ServerPlayerEntity serverPlayerEntity = strings.length >= 3 ? parsePlayer(minecraftServer, commandSource, strings[1]) : asPlayer(commandSource);
-            Recipe recipe = CraftingManager.getInstance().getRecipe(new Identifier(strings[2]));
-            if (recipe == null && !"*".equals(strings[2])) {
-                throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
+        if (!bl && !bl2) {
+            throw new IncorrectUsageException("commands.recipe.usage");
+        }
+
+        ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[1]);
+        Recipe recipe = CraftingManager.getInstance().getRecipe(new Identifier(strings[2]));
+        if (recipe == null && !"*".equals(strings[2])) {
+            throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
+        }
+
+        if (recipe == null) {
+            if (bl) {
+                serverPlayerEntity.unlockRecipes(this.getAllRecipes());
+                sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
+            } else if (bl2) {
+                serverPlayerEntity.lockRecipes(this.getAllRecipes());
+                sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
+            }
+        } else {
+            if (recipe != null) {
+                if (bl) {
+                    if (serverPlayerEntity.getRecipeBook().exists(recipe.getLocation()) && serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
+                        throw new CommandException("commands.recipe.alreadyHave", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
+                    }
+
+                    serverPlayerEntity.unlockRecipes(Lists.newArrayList(recipe.getLocation()));
+                } else if (bl2) {
+                    if (serverPlayerEntity.getRecipeBook().exists(recipe.getLocation()) && !serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
+                        throw new CommandException("commands.recipe.dontHave", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
+                    }
+
+                    serverPlayerEntity.lockRecipes(Lists.newArrayList(recipe.getLocation()));
+                }
             }
 
-            if (recipe == null) {
-                if (bl) {
-                    serverPlayerEntity.unlockRecipes(this.getAllRecipes());
-                    sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
-                } else if (bl2) {
-                    serverPlayerEntity.lockRecipes(this.getAllRecipes());
-                    sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
-                }
-            } else {
-                if (recipe != null) {
-                    if (bl) {
-                        if (serverPlayerEntity.getRecipeBook().exists(recipe.getLocation())
-                            && serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
-                            throw new CommandException("commands.recipe.alreadyHave", serverPlayerEntity.getName(), recipe.getLocation());
-                        }
-
-                        serverPlayerEntity.unlockRecipes(Lists.newArrayList(recipe.getLocation()));
-                    } else if (bl2) {
-                        if (serverPlayerEntity.getRecipeBook().exists(recipe.getLocation())
-                            && !serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
-                            throw new CommandException("commands.recipe.dontHave", serverPlayerEntity.getName(), recipe.getLocation());
-                        }
-
-                        serverPlayerEntity.lockRecipes(Lists.newArrayList(recipe.getLocation()));
-                    }
-                }
-
-                if (bl) {
-                    serverPlayerEntity.unlockRecipes(Lists.newArrayList(recipe.getLocation()));
-                    sendSuccess(commandSource, this, "commands.recipe.give.success.one", serverPlayerEntity.getName(), recipe.getLocation());
-                } else if (bl2) {
-                    serverPlayerEntity.lockRecipes(Lists.newArrayList(recipe.getLocation()));
-                    sendSuccess(commandSource, this, "commands.recipe.take.success.one", recipe.getLocation(), serverPlayerEntity.getName());
-                }
+            if (bl) {
+                serverPlayerEntity.unlockRecipes(Lists.newArrayList(recipe.getLocation()));
+                sendSuccess(commandSource, this, "commands.recipe.give.success.one", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
+            } else if (bl2) {
+                serverPlayerEntity.lockRecipes(Lists.newArrayList(recipe.getLocation()));
+                sendSuccess(commandSource, this, "commands.recipe.take.success.one", recipe.getResult().getHoverName(), serverPlayerEntity.getName());
             }
         }
     }

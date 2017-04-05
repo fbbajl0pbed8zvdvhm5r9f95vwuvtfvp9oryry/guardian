@@ -11,8 +11,12 @@ import java.lang.reflect.Type;
 import java.util.Arrays;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
 
@@ -31,9 +35,35 @@ public class AdvancementRewards {
     public void grant(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.increaseXp(this.xp);
         LootContext lootContext = new LootContext.Builder(serverPlayerEntity.getServerWorld()).setThisEntity(serverPlayerEntity).build();
+        boolean bl = false;
 
         for (Identifier identifier : this.loot) {
-            serverPlayerEntity.world.getLootTables().get(identifier).getRandomItems(serverPlayerEntity.getRandom(), lootContext);
+            for (ItemStack itemStack : serverPlayerEntity.world.getLootTables().get(identifier).getRandomItems(serverPlayerEntity.getRandom(), lootContext)) {
+                if (serverPlayerEntity.addItem(itemStack)) {
+                    serverPlayerEntity.world
+                        .playSound(
+                            null,
+                            serverPlayerEntity.x,
+                            serverPlayerEntity.y,
+                            serverPlayerEntity.z,
+                            SoundEvents.ENTITY_ITEM_PICKUP,
+                            SoundCategory.PLAYERS,
+                            0.2F,
+                            ((serverPlayerEntity.getRandom().nextFloat() - serverPlayerEntity.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
+                        );
+                    bl = true;
+                } else {
+                    ItemEntity itemEntity = serverPlayerEntity.dropItem(itemStack, false);
+                    if (itemEntity != null) {
+                        itemEntity.setNoPickUpDelay();
+                        itemEntity.setOwner(serverPlayerEntity.getName());
+                    }
+                }
+            }
+        }
+
+        if (bl) {
+            serverPlayerEntity.playerMenu.updateListeners();
         }
 
         if (this.recipes.length > 0) {

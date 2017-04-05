@@ -1,6 +1,6 @@
 package net.minecraft.client.world.chunk;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import javax.annotation.Nullable;
@@ -57,7 +57,7 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public WorldChunk getChunk(int i, int j) {
-        return (WorldChunk)Objects.firstNonNull(this.getLoadedChunk(i, j), this.empty);
+        return MoreObjects.firstNonNull(this.getLoadedChunk(i, j), this.empty);
     }
 
     @Override

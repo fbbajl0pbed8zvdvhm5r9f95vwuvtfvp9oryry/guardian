@@ -108,24 +108,28 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     protected void renderTooltip(ItemStack itemStack, int i, int j) {
+        this.renderTooltip(this.getTooltip(itemStack), i, j);
+    }
+
+    public List<String> getTooltip(ItemStack itemStack) {
         List<String> list = itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
 
-        for (int k = 0; k < list.size(); k++) {
-            if (k == 0) {
-                list.set(k, itemStack.getRarity().formatting + list.get(k));
+        for (int i = 0; i < list.size(); i++) {
+            if (i == 0) {
+                list.set(i, itemStack.getRarity().formatting + list.get(i));
             } else {
-                list.set(k, Formatting.GRAY + list.get(k));
+                list.set(i, Formatting.GRAY + list.get(i));
             }
         }
 
-        this.renderTooltip(list, i, j);
+        return list;
     }
 
     public void renderTooltip(String string, int i, int j) {
         this.renderTooltip(Arrays.asList(string), i, j);
     }
 
-    protected void renderTooltip(List<String> list, int i, int j) {
+    public void renderTooltip(List<String> list, int i, int j) {
         if (!list.isEmpty()) {
             GlStateManager.disableRescaleNormal();
             Lighting.turnOff();

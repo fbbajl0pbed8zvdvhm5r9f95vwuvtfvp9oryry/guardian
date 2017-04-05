@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.AbstractSet;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +100,7 @@ public class TypeInstanceMultiMap<T> extends AbstractSet<T> {
             public Iterator<S> iterator() {
                 List<T> list = TypeInstanceMultiMap.this.delegate.get(TypeInstanceMultiMap.this.findOrThrow(class_));
                 if (list == null) {
-                    return Iterators.emptyIterator();
+                    return Collections.emptyIterator();
                 }
 
                 Iterator<T> iterator = list.iterator();
@@ -110,7 +111,7 @@ public class TypeInstanceMultiMap<T> extends AbstractSet<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return this.instances.isEmpty() ? Iterators.emptyIterator() : Iterators.unmodifiableIterator(this.instances.iterator());
+        return this.instances.isEmpty() ? Collections.emptyIterator() : Iterators.unmodifiableIterator(this.instances.iterator());
     }
 
     @Override

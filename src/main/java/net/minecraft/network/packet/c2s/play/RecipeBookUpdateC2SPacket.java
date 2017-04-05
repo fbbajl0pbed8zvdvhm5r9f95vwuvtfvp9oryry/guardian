@@ -9,29 +9,48 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
-    public static int f_91179769 = -1;
-    private int f_24929466;
+    public static int f_23845579 = 1;
+    public static int f_07286660 = 2;
+    private int f_96755148;
     private Identifier recipe;
+    private boolean guiOpen;
+    private boolean filteringCraftable;
 
     public RecipeBookUpdateC2SPacket() {
     }
 
-    @Environment(EnvType.CLIENT)
-    public RecipeBookUpdateC2SPacket(Identifier identifier, int i) {
+    public RecipeBookUpdateC2SPacket(Identifier identifier) {
+        this.f_96755148 = f_23845579;
         this.recipe = identifier;
-        this.f_24929466 = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public RecipeBookUpdateC2SPacket(boolean bl, boolean bl2) {
+        this.f_96755148 = f_07286660;
+        this.guiOpen = bl;
+        this.filteringCraftable = bl2;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.recipe = packetByteBuf.readIdentifier();
-        this.f_24929466 = packetByteBuf.readInt();
+        this.f_96755148 = packetByteBuf.readInt();
+        if (this.f_96755148 == f_23845579) {
+            this.recipe = packetByteBuf.readIdentifier();
+        } else if (this.f_96755148 == f_07286660) {
+            this.guiOpen = packetByteBuf.readBoolean();
+            this.filteringCraftable = packetByteBuf.readBoolean();
+        }
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeIdentifier(this.recipe);
-        packetByteBuf.writeInt(this.f_24929466);
+        packetByteBuf.writeInt(this.f_96755148);
+        if (this.f_96755148 == f_23845579) {
+            packetByteBuf.writeIdentifier(this.recipe);
+        } else if (this.f_96755148 == f_07286660) {
+            packetByteBuf.writeBoolean(this.guiOpen);
+            packetByteBuf.writeBoolean(this.filteringCraftable);
+        }
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
@@ -39,11 +58,19 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     }
 
     public int getPurpose() {
-        return this.f_24929466;
+        return this.f_96755148;
     }
 
     public Identifier getRecipe() {
         return this.recipe;
+    }
+
+    public boolean isGuiOpen() {
+        return this.guiOpen;
+    }
+
+    public boolean isFilteringCraftable() {
+        return this.filteringCraftable;
     }
 }
 

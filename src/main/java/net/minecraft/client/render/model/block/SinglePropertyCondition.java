@@ -1,7 +1,7 @@
 package net.minecraft.client.render.model.block;
 
 import com.google.common.base.Function;
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
@@ -74,7 +74,7 @@ public class SinglePropertyCondition implements Condition {
 
     @Override
     public String toString() {
-        return Objects.toStringHelper(this).add("key", this.key).add("value", this.value).toString();
+        return MoreObjects.toStringHelper(this).add("key", this.key).add("value", this.value).toString();
     }
 }
 

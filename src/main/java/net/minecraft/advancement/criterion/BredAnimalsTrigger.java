@@ -3,7 +3,6 @@ package net.minecraft.advancement.criterion;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import java.util.List;
@@ -14,7 +13,6 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.JsonUtils;
 
 public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.Instance> {
     private static final Identifier ID = new Identifier("bred_animals");
@@ -53,42 +51,36 @@ public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.I
     }
 
     public BredAnimalsTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        JsonArray jsonArray = JsonUtils.getJsonArrayOrDefault(jsonObject, "parents", new JsonArray());
-        EntityPredicate[] entityPredicates = new EntityPredicate[jsonArray.size()];
-
-        for (int i = 0; i < entityPredicates.length; i++) {
-            entityPredicates[i] = EntityPredicate.fromJson(jsonArray.get(i));
-        }
-
-        EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("child"));
-        return new BredAnimalsTrigger.Instance(entityPredicates, entityPredicate);
+        EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("parent"));
+        EntityPredicate entityPredicate2 = EntityPredicate.fromJson(jsonObject.get("partner"));
+        EntityPredicate entityPredicate3 = EntityPredicate.fromJson(jsonObject.get("child"));
+        return new BredAnimalsTrigger.Instance(entityPredicate, entityPredicate2, entityPredicate3);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
         BredAnimalsTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
-            playerListeners.run(animalEntity, animalEntity2, passiveEntity);
+            playerListeners.run(serverPlayerEntity, animalEntity, animalEntity2, passiveEntity);
         }
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate[] f_14846495;
+        private final EntityPredicate parent;
+        private final EntityPredicate partner;
         private final EntityPredicate child;
 
-        public Instance(EntityPredicate[] entityPredicates, EntityPredicate entityPredicate) {
+        public Instance(EntityPredicate entityPredicate, EntityPredicate entityPredicate2, EntityPredicate entityPredicate3) {
             super(BredAnimalsTrigger.ID);
-            this.f_14846495 = entityPredicates;
-            this.child = entityPredicate;
+            this.parent = entityPredicate;
+            this.partner = entityPredicate2;
+            this.child = entityPredicate3;
         }
 
-        public boolean run(AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
-            for (EntityPredicate entityPredicate : this.f_14846495) {
-                if (!entityPredicate.matches(animalEntity) && !entityPredicate.matches(animalEntity2)) {
-                    return false;
-                }
-            }
-
-            return this.child.matches(passiveEntity);
+        public boolean run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
+            return !this.child.matches(serverPlayerEntity, passiveEntity)
+                ? false
+                : this.parent.matches(serverPlayerEntity, animalEntity) && this.partner.matches(serverPlayerEntity, animalEntity2)
+                    || this.parent.matches(serverPlayerEntity, animalEntity2) && this.partner.matches(serverPlayerEntity, animalEntity);
         }
     }
 
@@ -112,11 +104,11 @@ public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.I
             this.listeners.remove(listener);
         }
 
-        public void run(AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
+        public void run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
             List<CriterionTrigger.Listener<BredAnimalsTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<BredAnimalsTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(animalEntity, animalEntity2, passiveEntity)) {
+                if (listener.getTrigger().run(serverPlayerEntity, animalEntity, animalEntity2, passiveEntity)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

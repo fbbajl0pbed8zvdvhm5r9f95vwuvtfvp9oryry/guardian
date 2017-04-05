@@ -261,7 +261,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final Map<UUID, PlayerInfo> onlinePlayers = Maps.newHashMap();
     public int maxPlayerCount = 20;
     private boolean hasAchievements;
-    private final ClientAdvancements advancements = new ClientAdvancements();
+    private final ClientAdvancements advancements;
     private final Random random = new Random();
 
     public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
@@ -269,6 +269,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.callbackScreen = screen;
         this.connection = connection;
         this.profile = gameProfile;
+        this.advancements = new ClientAdvancements(minecraft);
     }
 
     public void closeWorld() {
@@ -1303,6 +1304,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleRecipe(RecipeS2CPacket recipeS2CPacket) {
         PacketUtils.ensureOnSameThread(recipeS2CPacket, this, this.minecraft);
+        RecipeBook recipeBook = this.minecraft.player.getRecipeBook();
+        recipeBook.setGuiOpen(recipeS2CPacket.isGuiOpen());
+        recipeBook.setFilteringCraftable(recipeS2CPacket.isFilteringCraftable());
         boolean bl = false;
 
         for (Entry<Identifier, RecipeBook.Status> entry : recipeS2CPacket.m_65017713().entrySet()) {
@@ -1312,6 +1316,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (this.minecraft.player.getRecipeBook().add(identifier, bl2, bl3) && bl2) {
                 bl = true;
             }
+        }
+
+        if (bl && recipeS2CPacket.getState()) {
+            this.minecraft.gui.m_12417706().m_73419595();
         }
 
         if (bl && this.minecraft.screen instanceof RecipeUpdateListener) {

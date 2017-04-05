@@ -827,6 +827,10 @@ public abstract class LivingEntity extends Entity {
             CriterionTriggers.ENTITY_HURT_PLAYER.run((ServerPlayerEntity)this, damageSource, g, f, bl);
         }
 
+        if (entity2 instanceof ServerPlayerEntity) {
+            CriterionTriggers.PLAYER_HURT_ENTITY.run((ServerPlayerEntity)entity2, this, damageSource, g, f, bl);
+        }
+
         return bl3;
     }
 
@@ -918,7 +922,7 @@ public abstract class LivingEntity extends Entity {
             Entity entity = damageSource.getAttacker();
             LivingEntity livingEntity = this.getLastAttacker();
             if (this.score >= 0 && livingEntity != null) {
-                livingEntity.takeKillScore(this, this.score);
+                livingEntity.takeKillScore(this, this.score, damageSource);
             }
 
             if (entity != null) {
@@ -2238,6 +2242,9 @@ public abstract class LivingEntity extends Entity {
 
     public boolean canAttack() {
         return true;
+    }
+
+    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 }
 

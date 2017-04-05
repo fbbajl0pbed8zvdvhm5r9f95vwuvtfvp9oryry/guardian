@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -146,7 +146,7 @@ public class CaveWorldCarver extends Generator {
                                         double rb = (qb - 1 + 0.5 - e) / w;
                                         if (rb > -0.7 && nb * nb + rb * rb + pb * pb < 1.0) {
                                             BlockState blockState2 = blockStateStorage.get(mb, qb, ob);
-                                            BlockState blockState3 = (BlockState)Objects.firstNonNull(blockStateStorage.get(mb, qb + 1, ob), AIR);
+                                            BlockState blockState3 = MoreObjects.firstNonNull(blockStateStorage.get(mb, qb + 1, ob), AIR);
                                             if (blockState2.getBlock() == Blocks.GRASS || blockState2.getBlock() == Blocks.MYCELIUM) {
                                                 bl4 = true;
                                             }
