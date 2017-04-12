@@ -1,7 +1,5 @@
 package net.minecraft.sound;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.IdRegistry;
 
@@ -14,7 +12,6 @@ public class SoundEvent {
         this.location = identifier;
     }
 
-    @Environment(EnvType.CLIENT)
     public Identifier getLocation() {
         return this.location;
     }

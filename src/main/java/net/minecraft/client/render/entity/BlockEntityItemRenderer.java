@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
@@ -35,6 +36,7 @@ public class BlockEntityItemRenderer {
     private final ChestBlockEntity trappedChest = new ChestBlockEntity(ChestBlock.Type.TRAP);
     private final EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
     private final BannerBlockEntity banner = new BannerBlockEntity();
+    private final BedBlockEntity bed = new BedBlockEntity();
     private final SkullBlockEntity skull = new SkullBlockEntity();
     private final TridentModel tridentModel = new TridentModel();
 
@@ -47,6 +49,9 @@ public class BlockEntityItemRenderer {
         if (item == Items.BANNER) {
             this.banner.set(itemStack, false);
             BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F, f);
+        } else if (item == Items.BED) {
+            this.bed.setColor(itemStack);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.bed, 0.0, 0.0, 0.0, 0.0F);
         } else if (item == Items.SHIELD) {
             if (itemStack.getNbt("BlockEntityTag") != null) {
                 this.banner.set(itemStack, true);

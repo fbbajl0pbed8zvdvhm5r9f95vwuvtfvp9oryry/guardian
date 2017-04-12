@@ -294,8 +294,9 @@ public class Block {
         return FULL_BLOCK_SHAPE;
     }
 
-    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return worldView.getBlockState(blockPos).getMaterial().isSolid();
+    @Deprecated
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.SOLID;
     }
 
     @Deprecated

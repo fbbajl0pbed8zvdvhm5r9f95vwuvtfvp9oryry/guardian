@@ -222,5 +222,10 @@ public class HopperBlock extends BlockWithBlockEntity {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, ENABLED);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? FaceShape.BOWL : FaceShape.UNDEFINED;
+    }
 }
 

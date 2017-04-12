@@ -148,5 +148,10 @@ public class FarmlandBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, MOISTURE);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
 }
 

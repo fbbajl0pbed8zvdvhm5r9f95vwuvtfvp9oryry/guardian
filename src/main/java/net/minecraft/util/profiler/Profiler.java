@@ -26,7 +26,7 @@ public class Profiler {
 
     public void push(String string) {
         if (this.profiling) {
-            if (this.currentLocation.length() > 0) {
+            if (!this.currentLocation.isEmpty()) {
                 this.currentLocation = this.currentLocation + ".";
             }
 
@@ -65,7 +65,7 @@ public class Profiler {
         long l = this.timesByLocation.containsKey("root") ? this.timesByLocation.get("root") : 0L;
         long m = this.timesByLocation.containsKey(string) ? this.timesByLocation.get(string) : -1L;
         List<Profiler.Result> list = Lists.newArrayList();
-        if (string.length() > 0) {
+        if (!string.isEmpty()) {
             string = string + ".";
         }
 
@@ -115,7 +115,7 @@ public class Profiler {
     }
 
     public String getCurrentLocation() {
-        return this.locations.size() == 0 ? "[UNKNOWN]" : this.locations.get(this.locations.size() - 1);
+        return this.locations.isEmpty() ? "[UNKNOWN]" : this.locations.get(this.locations.size() - 1);
     }
 
     public static final class Result implements Comparable<Profiler.Result> {

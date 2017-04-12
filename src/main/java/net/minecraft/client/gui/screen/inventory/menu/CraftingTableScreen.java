@@ -53,7 +53,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
         } else {
             this.recipeBook.m_12509802(i, j, f);
             super.render(i, j, f);
-            this.recipeBook.m_32864347(i, j, this.x, this.y, false, this.f_39130147);
+            this.recipeBook.m_32864347(this.x, this.y, true, this.f_39130147);
         }
 
         this.renderTooltip(i, j);
@@ -82,8 +82,9 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     protected void mouseClicked(int i, int j, int k) {
+        boolean bl = this.recipeBook.m_24986368();
         this.recipeBook.m_29145476(i, j, k);
-        if (!this.f_39130147 || !this.recipeBook.m_24986368()) {
+        if (!this.f_39130147 || !bl) {
             super.mouseClicked(i, j, k);
         }
     }
@@ -91,7 +92,9 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void mouseReleased(int i, int j, int k) {
         this.recipeBook.m_25849253(i, j, k);
-        super.mouseReleased(i, j, k);
+        if (!C_70266325.m_18109438(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBook.m_48434849(), this.minecraft)) {
+            super.mouseReleased(i, j, k);
+        }
     }
 
     @Override

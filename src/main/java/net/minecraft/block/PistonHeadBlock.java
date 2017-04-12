@@ -209,6 +209,11 @@ public class PistonHeadBlock extends FacingBlock {
         return new StateDefinition(this, FACING, TYPE, SHORT);
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == blockState.get(FACING) ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
+
     public enum Type implements StringSerializable {
         DEFAULT("normal"),
         STICKY("sticky");

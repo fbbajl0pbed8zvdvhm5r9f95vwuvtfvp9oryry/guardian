@@ -1919,6 +1919,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.playingSongs.put(blockPos, soundInstance);
             this.minecraft.getSoundManager().play(soundInstance);
         }
+
+        this.notifyEntitiesOfRecord(this.world, blockPos, soundEvent != null);
+    }
+
+    private void notifyEntitiesOfRecord(World world, BlockPos blockPos, boolean bl) {
+        for (LivingEntity livingEntity : world.getEntitiesOfType(LivingEntity.class, new Box(blockPos).expand(3.0))) {
+            livingEntity.setRecordPlayingNearby(blockPos, bl);
+        }
     }
 
     @Override

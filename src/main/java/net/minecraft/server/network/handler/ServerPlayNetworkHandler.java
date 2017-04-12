@@ -170,7 +170,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.lastReceivedMovePacketCount = this.receivedMovePacketCount;
         if (this.floating) {
             if (++this.floatingTicks > 80) {
-                LOGGER.warn("{} was kicked for floating too long!", new Object[]{this.player.getName()});
+                LOGGER.warn("{} was kicked for floating too long!", this.player.getName());
                 this.disconnect("Flying is not enabled on this server");
                 return;
             }
@@ -189,7 +189,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.vehicleLastGoodZ = this.lastVehicle.z;
             if (this.vehicleFloating && this.player.getVehicle().getControllingPassenger() == this.player) {
                 if (++this.vehicleFloatingTicks > 80) {
-                    LOGGER.warn("{} was kicked for floating a vehicle too long!", new Object[]{this.player.getName()});
+                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName());
                     this.disconnect("Flying is not enabled on this server");
                     return;
                 }
@@ -332,7 +332,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 boolean bl2 = false;
                 if (p > 0.0625) {
                     bl2 = true;
-                    LOGGER.warn("{} moved wrongly!", new Object[]{entity.getName()});
+                    LOGGER.warn("{} moved wrongly!", entity.getName());
                 }
 
                 entity.updatePositionAndAngles(g, h, i, j, k);
@@ -491,7 +491,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 && !this.player.interactionManager.isCreative()
                                 && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR) {
                                 bl2 = true;
-                                LOGGER.warn("{} moved wrongly!", new Object[]{this.player.getName()});
+                                LOGGER.warn("{} moved wrongly!", this.player.getName());
                             }
 
                             this.player.updatePositionAndAngles(h, i, j, k, l);
@@ -785,7 +785,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.player.inventory.selectedSlot = selectSlotC2SPacket.getSlot();
             this.player.updateLastActionTime();
         } else {
-            LOGGER.warn("{} tried to set an invalid carried item", new Object[]{this.player.getName()});
+            LOGGER.warn("{} tried to set an invalid carried item", this.player.getName());
         }
     }
 

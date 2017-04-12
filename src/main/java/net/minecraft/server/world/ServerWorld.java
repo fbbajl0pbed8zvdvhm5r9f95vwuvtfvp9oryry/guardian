@@ -867,7 +867,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     private boolean canAddEntity(Entity entity) {
         if (entity.removed) {
-            LOGGER.warn("Tried to add entity {} but it was marked as removed already", new Object[]{Entities.getKey(entity)});
+            LOGGER.warn("Tried to add entity {} but it was marked as removed already", Entities.getKey(entity));
             return false;
         }
 
@@ -882,7 +882,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     return false;
                 }
 
-                LOGGER.warn("Force-added player with duplicate UUID {}", new Object[]{uUID.toString()});
+                LOGGER.warn("Force-added player with duplicate UUID {}", uUID.toString());
             }
 
             this.removeEntityNow(entity2);

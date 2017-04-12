@@ -20,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
@@ -67,6 +68,9 @@ public class GameOptions {
     private static final String[] STREAM_MIC_TOGGLE_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     private static final String[] GRAPHICS_SETTINGS = new String[]{"options.off", "options.graphics.fast", "options.graphics.fancy"};
     private static final String[] ATTACK_INDICATOR_SETTINGS = new String[]{"options.off", "options.attack.crosshair", "options.attack.hotbar"};
+    public static final String[] NARRATOR_SETTINGS = new String[]{
+        "options.narrator.off", "options.narrator.all", "options.narrator.chat", "options.narrator.system"
+    };
     public float mouseSensitivity = 0.5F;
     public boolean invertMouseY;
     public int viewDistance = -1;
@@ -111,7 +115,6 @@ public class GameOptions {
     public boolean showSubtitles;
     public boolean realmsNotifications = true;
     public boolean autoJump = true;
-    public boolean f_41612789;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -186,6 +189,7 @@ public class GameOptions {
     public float saturation;
     public int guiScale;
     public int particles;
+    public int narrator;
     public String language = "en_us";
     public boolean forceUnicodeFont;
 
@@ -404,6 +408,11 @@ public class GameOptions {
             this.autoJump = !this.autoJump;
         }
 
+        if (option == GameOptions.Option.NARRATOR) {
+            this.narrator = (this.narrator + i) % NARRATOR_SETTINGS.length;
+            NarratorChatListener.INSTANCE.updateStatus(this.narrator);
+        }
+
         this.save();
     }
 
@@ -575,8 +584,10 @@ public class GameOptions {
 
                 String string2 = "options.graphics.fast";
                 return string + I18n.translate("options.graphics.fast");
+            } else if (option == GameOptions.Option.ATTACK_INDICATOR) {
+                return string + translateIntegerValue(ATTACK_INDICATOR_SETTINGS, this.attackIndicator);
             } else {
-                return option == GameOptions.Option.ATTACK_INDICATOR ? string + translateIntegerValue(ATTACK_INDICATOR_SETTINGS, this.attackIndicator) : string;
+                return option == GameOptions.Option.NARRATOR ? string + translateIntegerValue(NARRATOR_SETTINGS, this.narrator) : string;
             }
         }
     }
@@ -596,7 +607,7 @@ public class GameOptions {
                     Iterator<String> iterator = COLON_SPLITTER.omitEmptyStrings().limit(2).split(string).iterator();
                     nbtCompound.putString(iterator.next(), iterator.next());
                 } catch (Exception exception) {
-                    LOGGER.warn("Skipping bad option: {}", new Object[]{string});
+                    LOGGER.warn("Skipping bad option: {}", string);
                 }
             }
 
@@ -835,7 +846,7 @@ public class GameOptions {
                     }
 
                     if ("narrator".equals(string2)) {
-                        this.f_41612789 = "true".equals(string3);
+                        this.narrator = Integer.parseInt(string3);
                     }
 
                     for (KeyBinding keyBinding : this.keyBindings) {
@@ -890,7 +901,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:1124");
+            printWriter.println("version:1125");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);
@@ -952,7 +963,7 @@ public class GameOptions {
             printWriter.println("realmsNotifications:" + this.realmsNotifications);
             printWriter.println("enableWeakAttacks:" + this.enableWeakAttacks);
             printWriter.println("autoJump:" + this.autoJump);
-            printWriter.println("narrator:" + this.f_41612789);
+            printWriter.println("narrator:" + this.narrator);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());
@@ -1070,7 +1081,8 @@ public class GameOptions {
         ENABLE_WEAK_ATTACKS("options.enableWeakAttacks", false, true),
         SHOW_SUBTITLES("options.showSubtitles", false, true),
         REALMS_NOTIFICATIONS("options.realmsNotifications", false, true),
-        AUTO_JUMP("options.autoJump", false, true);
+        AUTO_JUMP("options.autoJump", false, true),
+        NARRATOR("options.narrator", false, false);
 
         private final boolean isFloat;
         private final boolean isBoolean;

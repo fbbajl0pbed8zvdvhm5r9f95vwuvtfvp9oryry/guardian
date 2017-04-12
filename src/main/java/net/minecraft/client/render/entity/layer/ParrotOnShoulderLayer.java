@@ -37,9 +37,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
 
     public void render(PlayerEntity playerEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (playerEntity.getLeftShoulderData() != null || playerEntity.getRightShoulderData() != null) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GlStateManager.enableBlend();
-            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+            GlStateManager.enableRescaleNormal();
             NbtCompound nbtCompound = playerEntity.getLeftShoulderData();
             if (!nbtCompound.isEmpty()) {
                 ParrotOnShoulderLayer.ShoulderEntity shoulderEntity = this.render(
@@ -92,7 +90,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
                 this.rightType = shoulderEntity2.type;
             }
 
-            GlStateManager.disableBlend();
+            GlStateManager.disableRescaleNormal();
         }
     }
 

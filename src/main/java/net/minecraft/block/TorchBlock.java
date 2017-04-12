@@ -92,8 +92,30 @@ public class TorchBlock extends Block {
 
     private boolean canAttach(World world, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        boolean bl = direction.getAxis().isHorizontal();
-        return bl && world.isSolidBlockingCube(blockPos2, true) || direction.equals(Direction.UP) && this.canSitOnTop(world, blockPos2);
+        BlockState blockState = world.getBlockState(blockPos2);
+        Block block = blockState.getBlock();
+        FaceShape faceShape = blockState.getFaceShape(world, blockPos2, direction);
+        if (direction.equals(Direction.UP) && this.canSitOnTop(world, blockPos2)) {
+            return true;
+        } else {
+            return direction == Direction.UP ? false : !this.m_09406388(block) && faceShape == FaceShape.SOLID;
+        }
+    }
+
+    private boolean m_09406388(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.BARRIER
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.END_GATEWAY
+            || block == Blocks.GLASS
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.ICE
+            || block == Blocks.PISTON
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.TNT;
     }
 
     @Override
@@ -103,7 +125,7 @@ public class TorchBlock extends Block {
         }
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (world.isSolidBlockingCube(blockPos.offset(direction2.getOpposite()), true)) {
+            if (this.canAttach(world, blockPos, direction2)) {
                 return this.defaultState().set(FACING, direction2);
             }
         }
@@ -129,10 +151,11 @@ public class TorchBlock extends Block {
         Direction direction = blockState.get(FACING);
         Direction.Axis axis = direction.getAxis();
         Direction direction2 = direction.getOpposite();
+        BlockPos blockPos2 = blockPos.offset(direction2);
         boolean bl = false;
-        if (axis.isHorizontal() && !world.isSolidBlockingCube(blockPos.offset(direction2), true)) {
+        if (axis.isHorizontal() && world.getBlockState(blockPos2).getFaceShape(world, blockPos2, direction) != FaceShape.SOLID) {
             bl = true;
-        } else if (axis.isVertical() && !this.canSitOnTop(world, blockPos.offset(direction2))) {
+        } else if (axis.isVertical() && !this.canSitOnTop(world, blockPos2)) {
             bl = true;
         }
 
@@ -245,6 +268,11 @@ public class TorchBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 }
 

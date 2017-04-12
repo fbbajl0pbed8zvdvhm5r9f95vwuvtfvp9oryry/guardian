@@ -23,6 +23,7 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entities;
@@ -52,6 +53,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
+import net.minecraft.server.AdvancementManager;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -65,6 +67,7 @@ import net.minecraft.util.math.IPosition;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -429,6 +432,19 @@ public class Bootstrap {
             Stats.init();
             Biome.init();
             registerDispenseBehaviors();
+            if (LOGGER.isDebugEnabled()) {
+                if (new AdvancementManager(null).hasError()) {
+                    LOGGER.error("Errors with built-in advancements!");
+                }
+
+                if (CraftingManager.getInstance().m_67420675()) {
+                    LOGGER.error("Errors with built-in recipes!");
+                }
+
+                if (!BuiltInLootTables.validate()) {
+                    LOGGER.error("Errors with built-in loot tables");
+                }
+            }
         }
     }
 

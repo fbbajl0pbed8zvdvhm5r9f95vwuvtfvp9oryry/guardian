@@ -190,7 +190,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 public void progressStagePercentage(int i) {
                     if (MinecraftServer.getTimeMillis() - this.lastLogTime >= 1000L) {
                         this.lastLogTime = MinecraftServer.getTimeMillis();
-                        MinecraftServer.LOGGER.info("Converting... {}%", new Object[]{i});
+                        MinecraftServer.LOGGER.info("Converting... {}%", i);
                     }
                 }
 
@@ -310,7 +310,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             try {
                 this.setResourcePack("level://" + URLEncoder.encode(string, Charsets.UTF_8.toString()) + "/" + "resources.zip", "");
             } catch (UnsupportedEncodingException unsupportedEncodingException) {
-                LOGGER.warn("Something went wrong url encoding {}", new Object[]{string});
+                LOGGER.warn("Something went wrong url encoding {}", string);
             }
         }
     }
@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w14a", 320));
+                this.status.setVersion(new ServerStatus.Version("17w15a", 321));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -466,7 +466,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 new File(this.getRunDir(), "crash-reports"), "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
             );
             if (crashReport.writeToFile(file)) {
-                LOGGER.error("This crash report has been saved to: {}", new Object[]{file.getAbsolutePath()});
+                LOGGER.error("This crash report has been saved to: {}", file.getAbsolutePath());
             } else {
                 LOGGER.error("We were unable to save this crash report to disk.");
             }
@@ -773,7 +773,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w14a";
+        return "17w15a";
     }
 
     public int getPlayerCount() {

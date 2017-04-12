@@ -142,6 +142,13 @@ public class BeaconScreen extends InventoryMenuScreen {
     }
 
     @Override
+    public void render(int i, int j, float f) {
+        this.renderBackground();
+        super.render(i, j, f);
+        this.renderTooltip(i, j);
+    }
+
+    @Override
     protected void renderLabels(int i, int j) {
         Lighting.turnOff();
         this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);

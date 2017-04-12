@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class C_04160649 extends GuiElement implements RecipeShownListener, C_81894418 {
@@ -92,7 +94,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         if (bl) {
             this.f_73950306 = 0;
         } else {
-            this.f_73950306 = 102;
+            this.f_73950306 = 86;
         }
 
         int k = (i - 147) / 2 - this.f_73950306;
@@ -106,12 +108,13 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         this.f_77524116 = new ToggleButton(3, k + 110, l + 12, 26, 16, minecraft.player.getRecipeBook().isFilteringCraftable());
         this.f_77524116.setTexture(152, 41, 28, 18, f_75070487);
         this.f_17241045.add(this.f_77524116);
+        Keyboard.enableRepeatEvents(true);
         this.f_16070961 = new TextFieldWidget(2, textRenderer, k + 25, l + 14, 89, textRenderer.fontHeight + 5);
         this.f_16070961.setMaxLength(15);
         this.f_16070961.setHasBorder(false);
         this.f_16070961.setVisible(true);
         this.f_16070961.setEditableColor(16777215);
-        int m = k - 31;
+        int m = k - 30;
         int n = l + 4;
         this.f_30596589 = new RecipeBookTabButton(4, m, n, CreativeModeTab.SEARCH, f_75070487);
         this.f_30596589.setToggled(true);
@@ -130,9 +133,8 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     private void m_80282588() {
         for (Entry<Identifier, RecipeBook.Status> entry : this.f_34618802.player.getRecipeBook().getRecipes().entrySet()) {
             Recipe recipe = CraftingManager.getInstance().getRecipe(entry.getKey());
-            if (entry.getValue().unlocked && recipe != null && !recipe.isSpecial() && this.m_59290545(recipe)) {
-                this.m_96586576(CreativeModeTab.SEARCH, recipe, entry.getValue().exists);
-                this.m_96586576(this.m_88307575(recipe.getResult().getItem().getCreativeModeTab()), recipe, entry.getValue().exists);
+            if (entry.getValue().m_80629001() && recipe != null && !recipe.isSpecial() && this.m_59290545(recipe)) {
+                this.m_96586576(this.m_88307575(recipe.getResult().getItem().getCreativeModeTab()), recipe, entry.getValue().m_10177786());
             }
         }
 
@@ -157,8 +159,9 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         RecipeCollection recipeCollection = null;
 
         for (RecipeCollection recipeCollection2 : list) {
-            if (CraftingManager.m_79338785(recipeCollection2.m_64858846(), recipe.getResult())
-                || this.m_88076495(recipeCollection2.m_64858846(), recipe.getResult())) {
+            boolean bl2 = this.m_88076495(recipeCollection2.m_64858846(), recipe.getResult())
+                || CraftingManager.m_79338785(recipeCollection2.m_64858846(), recipe.getResult());
+            if (this.m_87944892(recipeCollection2.m_25069341().keySet().iterator().next(), recipe) && bl2) {
                 recipeCollection = recipeCollection2;
                 break;
             }
@@ -169,7 +172,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
             list.add(recipeCollection);
         }
 
-        recipeCollection.m_44543870(recipe, false, bl);
+        recipeCollection.m_44543870(recipe, bl);
     }
 
     private boolean m_88076495(ItemStack itemStack, ItemStack itemStack2) {
@@ -202,11 +205,18 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         }
     }
 
-    private CreativeModeTab m_88307575(CreativeModeTab creativeModeTab) {
-        if (creativeModeTab == CreativeModeTab.BUILDING_BLOCKS || creativeModeTab == CreativeModeTab.TOOLS || creativeModeTab == CreativeModeTab.REDSTONE) {
-            return creativeModeTab;
-        } else {
+    private boolean m_87944892(Recipe recipe, Recipe recipe2) {
+        return !recipe.getLocation().toString().contains("bed")
+            || !recipe2.getLocation().toString().contains("bed")
+            || recipe.getIngredients().size() == recipe2.getIngredients().size();
+    }
+
+    private CreativeModeTab m_88307575(@Nullable CreativeModeTab creativeModeTab) {
+        if (creativeModeTab == null
+            || creativeModeTab != CreativeModeTab.BUILDING_BLOCKS && creativeModeTab != CreativeModeTab.TOOLS && creativeModeTab != CreativeModeTab.REDSTONE) {
             return creativeModeTab == CreativeModeTab.COMBAT ? CreativeModeTab.TOOLS : CreativeModeTab.MISC;
+        } else {
+            return creativeModeTab;
         }
     }
 
@@ -218,7 +228,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         return this.f_34618802.player.getRecipeBook().isGuiOpen();
     }
 
-    public void m_26195852(InventorySlot inventorySlot) {
+    public void m_26195852(@Nullable InventorySlot inventorySlot) {
         if (inventorySlot != null && inventorySlot.index <= 9) {
             this.f_67138543.clear();
             if (inventorySlot instanceof CraftingResultSlot) {
@@ -236,14 +246,27 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
             }
         }
 
-        if (this.f_53364476.containsKey(this.f_86399980)) {
+        if (this.f_53364476.containsKey(this.f_86399980) || this.f_86399980 == CreativeModeTab.SEARCH) {
             String string = this.f_16070961.getText().toLowerCase(Locale.ROOT);
             this.m_50048118(string);
             if (!string.equals(this.f_12678348)) {
                 this.f_49734128 = 0;
             }
 
-            int i = this.m_61560869(string, this.f_86399980);
+            List<RecipeCollection> list;
+            if (this.f_86399980 == CreativeModeTab.SEARCH) {
+                list = Lists.newArrayList();
+
+                for (Entry<CreativeModeTab, List<RecipeCollection>> entry : this.f_53364476.entrySet()) {
+                    list.addAll(entry.getValue());
+                }
+
+                Collections.sort(list, new C_42905442());
+            } else {
+                list = this.f_53364476.get(this.f_86399980);
+            }
+
+            int i = this.m_61560869(string, list);
             this.f_46759677 = i < 20 ? 1 : (int)Math.ceil(i / 20.0);
             if (this.f_46759677 < this.f_49734128 + 1) {
                 this.f_49734128 = this.f_46759677 - 1;
@@ -256,7 +279,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
 
     private void m_26017366(int i, int j) {
         int k = 1;
-        int l = (i - 147) / 2 - this.f_73950306 - 31;
+        int l = (i - 147) / 2 - this.f_73950306 - 30;
         int m = (j - 166) / 2 + 4;
         int n = 26;
 
@@ -267,13 +290,13 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
                 List<RecipeCollection> list = this.f_53364476.get(creativeModeTab);
                 if (recipeBookTabButton.getTab() == CreativeModeTab.SEARCH) {
                     recipeBookTabButton.visible = true;
-                } else if (list != null && list.size() != 0) {
+                } else if (list != null && !list.isEmpty()) {
                     recipeBookTabButton.visible = true;
                     recipeBookTabButton.setPosition(l, m + 26 * k++);
                     boolean bl = true;
 
                     for (RecipeCollection recipeCollection : list) {
-                        if (recipeCollection.m_28401639().size() == 0) {
+                        if (recipeCollection.m_28401639().isEmpty()) {
                             bl = false;
                         }
                     }
@@ -288,12 +311,12 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         }
     }
 
-    private int m_61560869(String string, CreativeModeTab creativeModeTab) {
+    private int m_61560869(String string, List<RecipeCollection> list) {
         int i = this.f_49734128 * 20;
         int j = 0;
         int k = 0;
 
-        for (RecipeCollection recipeCollection : this.f_53364476.get(creativeModeTab)) {
+        for (RecipeCollection recipeCollection : list) {
             RecipeCollection recipeCollection2 = recipeCollection.m_00874544();
             if (this.m_70202586(recipeCollection2, string)) {
                 recipeCollection2.m_85772385(this.m_46569872(recipeCollection2));
@@ -332,7 +355,8 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         boolean bl = false;
 
         for (String string2 : itemStack.getTooltip(this.f_34618802.player, this.f_34618802.options.advancedItemTooltips)) {
-            if (Formatting.strip(string2).toLowerCase(Locale.ROOT).contains(string)) {
+            String string3 = Formatting.strip(string2);
+            if (string3 != null && string3.toLowerCase(Locale.ROOT).contains(string)) {
                 bl = true;
                 break;
             }
@@ -365,7 +389,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
             int k = (this.f_82230509 - 147) / 2 - this.f_73950306;
             int l = (this.f_66569484 - 166) / 2;
             this.drawTexture(k, l, 1, 1, 147, 166);
-            String string = this.f_49734128 + 1 + "/" + this.f_46759677;
+            String string = this.f_49734128 + 1 + "/" + Math.max(this.f_46759677, 1);
             int m = this.f_09038489.getWidth(string);
             this.f_09038489.draw(string, k - m / 2 + 73, l + 141, -1);
             this.m_08004124(k, l);
@@ -383,16 +407,8 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
             this.f_16070961.render();
             if (this.f_89271517) {
                 this.f_77030692++;
-                if (this.f_77030692 > 10 && this.f_25112127 != null && this.f_25112127.getRecipes().m_25069341().size() > 1) {
-                    this.f_92275488
-                        .init(
-                            this.f_34618802,
-                            this.f_25112127.getRecipes(),
-                            this.f_25112127.x,
-                            this.f_25112127.y,
-                            (this.f_82230509 - 147) / 2 - this.f_73950306 + 73,
-                            (this.f_66569484 - 166) / 2 + 13 + 83
-                        );
+                if (!this.f_92275488.isVisible() && this.f_77030692 > 10 && this.f_25112127 != null && this.f_25112127.getRecipes().m_20601995() > 1) {
+                    this.f_92275488.init(this.f_34618802, this.f_25112127.getRecipes(), this.f_25112127.x, this.f_25112127.y, k + 73, l + 13 + 83);
                 }
             }
 
@@ -401,27 +417,21 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     public void m_23499951(int i, int j, int k, int l) {
-        if (this.f_11044848 != null && !this.f_92275488.isVisible()) {
+        if (this.f_34618802.screen != null && this.f_11044848 != null && !this.f_92275488.isVisible()) {
             this.f_34618802.screen.renderTooltip(this.f_11044848.getTooltip(this.f_34618802), k, l);
         }
 
         if (this.f_77524116.isHovered()) {
-            String string;
-            if (this.f_77524116.isToggled()) {
-                string = I18n.translate("gui.toggleRecipes.craftable");
-            } else {
-                string = I18n.translate("gui.toggleRecipes.all");
-            }
-
+            String string = I18n.translate(this.f_77524116.isToggled() ? "gui.toggleRecipes.craftable" : "gui.toggleRecipes.all");
             this.f_34618802.screen.renderTooltip(string, k, l);
         }
 
         C_70266325.m_38214923(this.f_34618802, this.f_67138543, i, j, k, l);
     }
 
-    public void m_32864347(int i, int j, int k, int l, boolean bl, boolean bl2) {
+    public void m_32864347(int i, int j, boolean bl, boolean bl2) {
         if (!this.f_34618802.player.getRecipeBook().isGuiOpen() || !bl2) {
-            C_70266325.m_79244939(this.f_67138543, k, l, this.f_34618802, this.f_09038489, bl, i, j);
+            C_70266325.m_79244939(this.f_67138543, i, j, this.f_34618802, this.f_09038489, bl);
         }
     }
 
@@ -446,7 +456,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     public void m_29145476(int i, int j, int k) {
-        if (this.f_34618802.player.getRecipeBook().isGuiOpen()) {
+        if (this.f_34618802.player.getRecipeBook().isGuiOpen() && !this.f_34618802.player.isSpectator()) {
             this.f_89271517 = true;
             this.f_25112127 = null;
             if (k == 0) {
@@ -508,7 +518,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     private boolean m_20364730() {
-        return this.f_73950306 == 102;
+        return this.f_73950306 == 86;
     }
 
     private void m_85827925() {
@@ -537,7 +547,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
                     this.f_34618802,
                     this.f_67138543
                 );
-                if (!this.m_20364730() && recipeButton.getRecipes().m_25069341().size() == 1) {
+                if (!this.m_20364730() && recipeButton.getRecipes().m_20601995() == 1) {
                     this.m_56363354();
                 }
             } else if (buttonWidget.id == 4) {
@@ -583,7 +593,8 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     public void m_64625976() {
-        if (this.f_34618802 != null) {
+        Keyboard.enableRepeatEvents(false);
+        if (this.f_34618802 != null && this.f_34618802.getNetworkHandler() != null) {
             this.f_34618802
                 .getNetworkHandler()
                 .sendPacket(
@@ -592,6 +603,10 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
                     )
                 );
         }
+    }
+
+    public int m_48434849() {
+        return 147;
     }
 
     static {

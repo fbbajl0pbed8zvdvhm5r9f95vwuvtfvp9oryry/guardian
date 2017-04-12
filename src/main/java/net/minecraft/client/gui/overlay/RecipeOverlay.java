@@ -21,6 +21,7 @@ public class RecipeOverlay extends GuiElement {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private List<RecipeOverlay.RecipeButton> buttons = Lists.newArrayList();
     private List<C_81894418> f_73041589 = Lists.newArrayList();
+    private RecipeOverlay.RecipeButton lastClickedRecipe;
     private boolean visible;
     private int x;
     private int y;
@@ -28,7 +29,7 @@ public class RecipeOverlay extends GuiElement {
 
     public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l) {
         this.minecraft = minecraft;
-        int m = recipeCollection.m_25069341().entrySet().size();
+        int m = recipeCollection.m_20601995();
         int n = (int)Math.ceil(m / 4.0F);
         this.x = i;
         this.y = j;
@@ -51,15 +52,19 @@ public class RecipeOverlay extends GuiElement {
 
         this.visible = true;
         this.buttons.clear();
-        int o = 4;
+        int o = 6;
         int p = 0;
 
         for (Entry<Recipe, Boolean> entry : recipeCollection.m_25069341().entrySet()) {
-            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 4 + p * 27, this.y + o, entry.getKey(), entry.getValue()));
+            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 5 + p * 27, this.y + o, entry.getKey(), entry.getValue()));
             if (++p == 4) {
                 o += 27;
                 p = 0;
             }
+        }
+
+        if (!this.buttons.isEmpty()) {
+            this.lastClickedRecipe = this.buttons.get(0);
         }
     }
 
@@ -80,20 +85,25 @@ public class RecipeOverlay extends GuiElement {
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
             int k = Math.min(this.buttons.size(), 4);
             int l = (int)Math.ceil(this.buttons.size() / 4.0F);
-            int m = 26;
+            int m = 27;
             int n = 4;
             int o = 82;
             int p = 208;
-            this.drawOverlay(k, l, 26, 4, 82, 208);
+            this.drawOverlay(k, l, 27, 4, 82, 208);
+            GlStateManager.disableBlend();
             GlStateManager.enableDepthTest();
             Lighting.turnOff();
+            boolean bl = false;
 
             for (RecipeOverlay.RecipeButton recipeButton : this.buttons) {
                 recipeButton.m_32102188(this.minecraft, i, j);
                 if (recipeButton.f_73419249) {
                     this.m_68965344(recipeButton);
+                    bl = true;
                 }
             }
+
+            this.lastClickedRecipe = bl ? this.lastClickedRecipe : null;
         }
     }
 
@@ -116,7 +126,7 @@ public class RecipeOverlay extends GuiElement {
                 this.drawTexture(this.x + l + o * k, this.y + l + p * k, m + l, n + l, k, k);
                 this.drawTexture(this.x + l + (o + 1) * k, this.y + l + p * k, m + l, n + l, l, k);
                 this.drawTexture(this.x + l + o * k, this.y + l + (p + 1) * k, m + l, n + l, k, l);
-                this.drawTexture(this.x + l + (o + 1) * k, this.y + l + (p + 1) * k, m + l, n + l, l, l);
+                this.drawTexture(this.x + l + (o + 1) * k - 1, this.y + l + (p + 1) * k - 1, m + l, n + l, l + 1, l + 1);
                 if (o == i - 1) {
                     this.drawTexture(this.x + l * 2 + i * k, this.y + l + p * k, m + k + l, n + l, l, k);
                     this.drawTexture(this.x + l * 2 + i * k, this.y + l + (p + 1) * k, m + k + l, n + l, l, l);
@@ -136,8 +146,12 @@ public class RecipeOverlay extends GuiElement {
 
     private void m_68965344(RecipeOverlay.RecipeButton recipeButton) {
         if (recipeButton.f_70561173) {
-            for (C_81894418 c_81894418 : this.f_73041589) {
-                c_81894418.m_11899004(recipeButton.recipe);
+            if (this.lastClickedRecipe == null || this.lastClickedRecipe.recipe != recipeButton.recipe) {
+                this.lastClickedRecipe = recipeButton;
+
+                for (C_81894418 c_81894418 : this.f_73041589) {
+                    c_81894418.m_11899004(recipeButton.recipe);
+                }
             }
         }
     }
@@ -172,7 +186,6 @@ public class RecipeOverlay extends GuiElement {
                 GlStateManager.disableDepthTest();
                 GlStateManager.enableAlphaTest();
                 minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
-                GlStateManager.disableLighting();
                 this.f_73419249 = i >= this.f_86734128
                     && j >= this.f_50760092
                     && i < this.f_86734128 + this.f_92489182
@@ -217,6 +230,8 @@ public class RecipeOverlay extends GuiElement {
                     }
                 }
 
+                GlStateManager.enableDepthTest();
+                GlStateManager.disableAlphaTest();
                 Lighting.turnOff();
             }
         }

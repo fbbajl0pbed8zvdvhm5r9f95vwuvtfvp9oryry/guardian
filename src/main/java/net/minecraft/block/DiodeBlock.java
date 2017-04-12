@@ -242,6 +242,11 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return this.isSameDiode(block.defaultState());
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {

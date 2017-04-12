@@ -221,6 +221,17 @@ public class TrapdoorBlock extends Block {
         return new StateDefinition(this, FACING, OPEN, HALF);
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return (
+                    direction == Direction.UP && blockState.get(HALF) == TrapdoorBlock.Half.TOP
+                        || direction == Direction.DOWN && blockState.get(HALF) == TrapdoorBlock.Half.BOTTOM
+                )
+                && !blockState.get(OPEN)
+            ? FaceShape.SOLID
+            : FaceShape.UNDEFINED;
+    }
+
     public enum Half implements StringSerializable {
         TOP("top"),
         BOTTOM("bottom");

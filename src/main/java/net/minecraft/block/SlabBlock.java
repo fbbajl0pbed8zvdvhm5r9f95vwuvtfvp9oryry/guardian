@@ -52,6 +52,17 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        if (((SlabBlock)blockState.getBlock()).isDouble()) {
+            return FaceShape.SOLID;
+        } else if (direction == Direction.UP && blockState.get(HALF) == SlabBlock.Half.TOP) {
+            return FaceShape.SOLID;
+        } else {
+            return direction == Direction.DOWN && blockState.get(HALF) == SlabBlock.Half.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
+        }
+    }
+
+    @Override
     public boolean isSolidRender(BlockState blockState) {
         return this.isDouble();
     }

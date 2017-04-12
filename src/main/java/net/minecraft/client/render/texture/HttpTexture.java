@@ -73,7 +73,7 @@ public class HttpTexture extends SimpleTexture {
 
         if (this.downloader == null) {
             if (this.fle != null && this.fle.isFile()) {
-                LOGGER.debug("Loading http texture from local cache ({})", new Object[]{this.fle});
+                LOGGER.debug("Loading http texture from local cache ({})", this.fle);
 
                 try {
                     this.image = ImageIO.read(this.fle);

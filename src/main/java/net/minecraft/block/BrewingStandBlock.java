@@ -187,5 +187,10 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, HAS_BOTTLE[0], HAS_BOTTLE[1], HAS_BOTTLE[2]);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

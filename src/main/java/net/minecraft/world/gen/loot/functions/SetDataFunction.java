@@ -25,7 +25,7 @@ public class SetDataFunction extends LootItemFunction {
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
         if (itemStack.isDamageable()) {
-            LOGGER.warn("Couldn't set data of loot item {}", new Object[]{itemStack});
+            LOGGER.warn("Couldn't set data of loot item {}", itemStack);
         } else {
             itemStack.setDamage(this.data.getInt(random));
         }

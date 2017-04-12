@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
@@ -65,6 +66,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(BannerBlockEntity.class, new BannerRenderer());
         this.renderers.put(StructureBlockEntity.class, new StructureBlockRenderer());
         this.renderers.put(ShulkerBoxBlockEntity.class, new ShulkerBoxRenderer(new ShulkerModel()));
+        this.renderers.put(BedBlockEntity.class, new BedRenderer());
 
         for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
             blockEntityRenderer.init(this);

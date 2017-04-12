@@ -93,9 +93,9 @@ public class AdvancementsTab extends GuiElement {
 
         GlStateManager.popMatrix();
         if (bl) {
-            this.fade = MathHelper.clamp(this.fade + 0.01F, 0.0F, 0.25F);
+            this.fade = MathHelper.clamp(this.fade + 0.02F, 0.0F, 0.3F);
         } else {
-            this.fade = MathHelper.clamp(this.fade - 0.02F, 0.0F, 1.0F);
+            this.fade = MathHelper.clamp(this.fade - 0.04F, 0.0F, 1.0F);
         }
     }
 

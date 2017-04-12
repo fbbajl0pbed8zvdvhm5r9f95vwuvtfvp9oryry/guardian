@@ -29,7 +29,7 @@ public class SetDamageFunction extends LootItemFunction {
             float f = 1.0F - this.damage.getFloat(random);
             itemStack.setDamage(MathHelper.floor(f * itemStack.getMaxDamage()));
         } else {
-            LOGGER.warn("Couldn't set damage of loot item {}", new Object[]{itemStack});
+            LOGGER.warn("Couldn't set damage of loot item {}", itemStack);
         }
 
         return itemStack;

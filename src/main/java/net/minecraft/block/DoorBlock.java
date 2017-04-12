@@ -366,6 +366,11 @@ public class DoorBlock extends Block {
         return new StateDefinition(this, HALF, FACING, OPEN, HINGE, POWERED);
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     public enum Half implements StringSerializable {
         UPPER,
         LOWER;

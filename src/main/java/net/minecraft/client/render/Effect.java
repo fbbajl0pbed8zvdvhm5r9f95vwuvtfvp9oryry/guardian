@@ -240,7 +240,7 @@ public class Effect {
             String string2 = uniform.getName();
             int l = GLX.getUniformLocation(this.programId, string2);
             if (l == -1) {
-                LOGGER.warn("Could not find uniform named {} in the specified shader program.", new Object[]{string2});
+                LOGGER.warn("Could not find uniform named {} in the specified shader program.", string2);
             } else {
                 this.uniformLocations.add(l);
                 uniform.setLocation(l);

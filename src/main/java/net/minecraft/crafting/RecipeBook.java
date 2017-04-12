@@ -38,19 +38,20 @@ public class RecipeBook {
         if (status == null) {
             this.recipes.put(identifier, new RecipeBook.Status(bl, bl2));
         } else {
-            if (bl && status.unlocked) {
+            if (bl && status.m_80629001()) {
                 return false;
             }
 
-            status.unlocked = bl;
-            status.exists = bl2;
+            status.m_55165776(bl);
+            status.m_32571139(bl2);
         }
 
-        return bl;
+        return true;
     }
 
     public boolean contains(Identifier identifier) {
-        return this.recipes.get(identifier).unlocked;
+        RecipeBook.Status status = this.recipes.get(identifier);
+        return status != null && status.unlocked;
     }
 
     public boolean exists(Identifier identifier) {
@@ -80,12 +81,28 @@ public class RecipeBook {
     }
 
     public static class Status {
-        public boolean unlocked;
-        public boolean exists;
+        private boolean unlocked;
+        private boolean exists;
 
         public Status(boolean bl, boolean bl2) {
             this.unlocked = bl;
             this.exists = bl2;
+        }
+
+        public boolean m_80629001() {
+            return this.unlocked;
+        }
+
+        public void m_55165776(boolean bl) {
+            this.unlocked = bl;
+        }
+
+        public boolean m_10177786() {
+            return this.exists;
+        }
+
+        public void m_32571139(boolean bl) {
+            this.exists = bl;
         }
     }
 }

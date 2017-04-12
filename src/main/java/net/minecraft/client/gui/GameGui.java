@@ -26,7 +26,6 @@ import net.minecraft.client.gui.overlay.PlayerTabOverlay;
 import net.minecraft.client.gui.overlay.SubtitleOverlay;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.gui.spectator.SpectatorGui;
-import net.minecraft.client.gui.toast.ToastGui;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
@@ -88,7 +87,6 @@ public class GameGui extends GuiElement {
     private final SpectatorGui spectatorGui;
     private final PlayerTabOverlay playerTabOverlay;
     private final BossEventOverlay bossEventOverlay;
-    private final ToastGui f_59643687;
     private int titleTime;
     private String title = "";
     private String subtitle = "";
@@ -110,15 +108,16 @@ public class GameGui extends GuiElement {
         this.playerTabOverlay = new PlayerTabOverlay(minecraft, this);
         this.bossEventOverlay = new BossEventOverlay(minecraft);
         this.subtitleOverlay = new SubtitleOverlay(minecraft);
-        this.f_59643687 = new ToastGui(minecraft);
 
         for (MessageType messageType : MessageType.values()) {
             this.chatListeners.put(messageType, Lists.newArrayList());
         }
 
+        ChatListener chatListener = NarratorChatListener.INSTANCE;
         this.chatListeners.get(MessageType.CHAT).add(new StandardChatListener(minecraft));
-        this.chatListeners.get(MessageType.CHAT).add(new NarratorChatListener());
+        this.chatListeners.get(MessageType.CHAT).add(chatListener);
         this.chatListeners.get(MessageType.SYSTEM).add(new StandardChatListener(minecraft));
+        this.chatListeners.get(MessageType.SYSTEM).add(chatListener);
         this.chatListeners.get(MessageType.GAME_INFO).add(new OverlayChatListener(minecraft));
         this.resetTitleTimes();
     }
@@ -258,7 +257,6 @@ public class GameGui extends GuiElement {
         }
 
         this.subtitleOverlay.render(window);
-        this.f_59643687.render(window);
         if (this.titleTime > 0) {
             this.minecraft.profiler.push("titleAndSubtitle");
             float q = this.titleTime - f;
@@ -1000,7 +998,7 @@ public class GameGui extends GuiElement {
                 GlStateManager.translatef(-(i + 8), -(j + 12), 0.0F);
             }
 
-            this.itemRenderer.m_70263149(playerEntity, itemStack, i, j);
+            this.itemRenderer.renderGuiItem(playerEntity, itemStack, i, j);
             if (g > 0.0F) {
                 GlStateManager.popMatrix();
             }
@@ -1114,15 +1112,11 @@ public class GameGui extends GuiElement {
     public void resetPlayerTabOverlay() {
         this.playerTabOverlay.reset();
         this.bossEventOverlay.reset();
-        this.f_59643687.clear();
+        this.minecraft.getToasts().clear();
     }
 
     public BossEventOverlay getBossEventOverlay() {
         return this.bossEventOverlay;
-    }
-
-    public ToastGui m_12417706() {
-        return this.f_59643687;
     }
 }
 

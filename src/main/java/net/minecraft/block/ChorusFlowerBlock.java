@@ -19,6 +19,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class ChorusFlowerBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 5);
@@ -256,6 +257,11 @@ public class ChorusFlowerBlock extends Block {
         if (!bl) {
             world.setBlockState(blockPos.up(k), Blocks.CHORUS_FLOWER.defaultState().set(AGE, 5), 2);
         }
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 }
 

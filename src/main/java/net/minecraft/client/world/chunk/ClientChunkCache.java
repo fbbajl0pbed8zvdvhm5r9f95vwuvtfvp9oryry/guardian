@@ -69,7 +69,7 @@ public class ClientChunkCache implements ChunkSource {
         }
 
         if (System.currentTimeMillis() - l > 100L) {
-            LOGGER.info("Warning: Clientside chunk ticking took {} ms", new Object[]{System.currentTimeMillis() - l});
+            LOGGER.info("Warning: Clientside chunk ticking took {} ms", System.currentTimeMillis() - l);
         }
 
         return false;

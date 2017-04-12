@@ -285,13 +285,12 @@ public class BufferBuilder {
         this.intBuffer.put(j, k);
     }
 
-    private void setColor(int i, int j, float f) {
+    private void setColor(int i, int j) {
         int k = this.getColorIndex(j);
         int l = i >> 16 & 0xFF;
         int m = i >> 8 & 0xFF;
         int n = i & 0xFF;
-        int o = (int)((i >> 24 & 0xFF) * f);
-        this.setColor(k, l, m, n, o);
+        this.setColor(k, l, m, n);
     }
 
     public void setColor(float f, float g, float h, int i) {
@@ -299,14 +298,14 @@ public class BufferBuilder {
         int k = MathHelper.clamp((int)(f * 255.0F), 0, 255);
         int l = MathHelper.clamp((int)(g * 255.0F), 0, 255);
         int m = MathHelper.clamp((int)(h * 255.0F), 0, 255);
-        this.setColor(j, k, l, m, 255);
+        this.setColor(j, k, l, m);
     }
 
-    private void setColor(int i, int j, int k, int l, int m) {
+    private void setColor(int i, int j, int k, int l) {
         if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN) {
-            this.intBuffer.put(i, m << 24 | l << 16 | k << 8 | j);
+            this.intBuffer.put(i, 0xFF000000 | l << 16 | k << 8 | j);
         } else {
-            this.intBuffer.put(i, j << 24 | k << 16 | l << 8 | m);
+            this.intBuffer.put(i, j << 24 | k << 16 | l << 8 | 0xFF);
         }
     }
 
@@ -493,12 +492,8 @@ public class BufferBuilder {
     }
 
     public void setQuadColor(int i) {
-        this.m_46503656(i, 1.0F);
-    }
-
-    public void m_46503656(int i, float f) {
         for (int j = 0; j < 4; j++) {
-            this.setColor(i, j + 1, f);
+            this.setColor(i, j + 1);
         }
     }
 

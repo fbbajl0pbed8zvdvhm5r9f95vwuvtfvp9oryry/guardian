@@ -109,10 +109,10 @@ public class PaneBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(NORTH, this.shouldConnectTo(worldView.getBlockState(blockPos.north()).getBlock()))
-            .set(SOUTH, this.shouldConnectTo(worldView.getBlockState(blockPos.south()).getBlock()))
-            .set(WEST, this.shouldConnectTo(worldView.getBlockState(blockPos.west()).getBlock()))
-            .set(EAST, this.shouldConnectTo(worldView.getBlockState(blockPos.east()).getBlock()));
+        return blockState.set(NORTH, this.shouldConnectTo(worldView, worldView.getBlockState(blockPos.north()), blockPos.north(), Direction.SOUTH))
+            .set(SOUTH, this.shouldConnectTo(worldView, worldView.getBlockState(blockPos.south()), blockPos.south(), Direction.NORTH))
+            .set(WEST, this.shouldConnectTo(worldView, worldView.getBlockState(blockPos.west()), blockPos.west(), Direction.EAST))
+            .set(EAST, this.shouldConnectTo(worldView, worldView.getBlockState(blockPos.east()), blockPos.east(), Direction.WEST));
     }
 
     @Override
@@ -138,13 +138,23 @@ public class PaneBlock extends Block {
             : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 
-    public final boolean shouldConnectTo(Block block) {
-        return block.defaultState().isCube()
-            || block == this
-            || block == Blocks.GLASS
-            || block == Blocks.STAINED_GLASS
-            || block == Blocks.STAINED_GLASS_PANE
-            || block instanceof PaneBlock;
+    public final boolean shouldConnectTo(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        Block block = blockState.getBlock();
+        FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
+        return !this.shouldConnectTo(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE_THIN;
+    }
+
+    private boolean shouldConnectTo(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.BARRIER
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.END_GATEWAY
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.PISTON
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.TNT;
     }
 
     @Override
@@ -152,15 +162,15 @@ public class PaneBlock extends Block {
         return true;
     }
 
+    @Override
+    public int getMetadataFromState(BlockState blockState) {
+        return 0;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return 0;
     }
 
     @Override
@@ -201,6 +211,11 @@ public class PaneBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THIN : FaceShape.CENTER_SMALL;
     }
 }
 

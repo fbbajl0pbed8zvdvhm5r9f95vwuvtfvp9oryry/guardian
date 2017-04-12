@@ -4,32 +4,23 @@ import com.google.common.collect.Sets;
 import java.util.EnumSet;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FenceBlock;
-import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.WallBlock;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
-public class FlyNodeEvaluator extends NodeEvaluator {
-    private float f_97968261;
-
+public class FlyNodeEvaluator extends WalkNodeEvaluator {
     @Override
     public void prepare(WorldView worldView, MobEntity mobEntity) {
         super.prepare(worldView, mobEntity);
-        this.f_97968261 = mobEntity.getPathfindingPenalty(PathBlockingType.WATER);
+        this.oldWaterWeight = mobEntity.getPathfindingPenalty(PathBlockingType.WATER);
     }
 
     @Override
     public void done() {
-        this.mob.setPathfindingPenalty(PathBlockingType.WATER, this.f_97968261);
+        this.mob.setPathfindingPenalty(PathBlockingType.WATER, this.oldWaterWeight);
         super.done();
     }
 
@@ -224,56 +215,26 @@ public class FlyNodeEvaluator extends NodeEvaluator {
         EnumSet<PathBlockingType> enumSet = EnumSet.noneOf(PathBlockingType.class);
         PathBlockingType pathBlockingType = PathBlockingType.BLOCKED;
         BlockPos blockPos = new BlockPos(mobEntity);
-
-        for (int o = 0; o < l; o++) {
-            for (int p = 0; p < m; p++) {
-                for (int q = 0; q < n; q++) {
-                    int r = o + i;
-                    int s = p + j;
-                    int t = q + k;
-                    PathBlockingType pathBlockingType2 = this.getBlockingType(worldView, r, s, t);
-                    if (pathBlockingType2 == PathBlockingType.DOOR_WOOD_CLOSED && bl && bl2) {
-                        pathBlockingType2 = PathBlockingType.WALKABLE;
-                    }
-
-                    if (pathBlockingType2 == PathBlockingType.DOOR_OPEN && !bl2) {
-                        pathBlockingType2 = PathBlockingType.BLOCKED;
-                    }
-
-                    if (pathBlockingType2 == PathBlockingType.RAIL
-                        && !(worldView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
-                        && !(worldView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
-                        pathBlockingType2 = PathBlockingType.FENCE;
-                    }
-
-                    if (o == 0 && p == 0 && q == 0) {
-                        pathBlockingType = pathBlockingType2;
-                    }
-
-                    enumSet.add(pathBlockingType2);
-                }
-            }
-        }
-
+        pathBlockingType = this.getBlockingType(worldView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
         if (enumSet.contains(PathBlockingType.FENCE)) {
             return PathBlockingType.FENCE;
         }
 
-        PathBlockingType pathBlockingType3 = PathBlockingType.BLOCKED;
+        PathBlockingType pathBlockingType2 = PathBlockingType.BLOCKED;
 
-        for (PathBlockingType pathBlockingType4 : enumSet) {
-            if (mobEntity.getPathfindingPenalty(pathBlockingType4) < 0.0F) {
-                return pathBlockingType4;
+        for (PathBlockingType pathBlockingType3 : enumSet) {
+            if (mobEntity.getPathfindingPenalty(pathBlockingType3) < 0.0F) {
+                return pathBlockingType3;
             }
 
-            if (mobEntity.getPathfindingPenalty(pathBlockingType4) >= mobEntity.getPathfindingPenalty(pathBlockingType3)) {
-                pathBlockingType3 = pathBlockingType4;
+            if (mobEntity.getPathfindingPenalty(pathBlockingType3) >= mobEntity.getPathfindingPenalty(pathBlockingType2)) {
+                pathBlockingType2 = pathBlockingType3;
             }
         }
 
-        return pathBlockingType == PathBlockingType.OPEN && mobEntity.getPathfindingPenalty(pathBlockingType3) == 0.0F
+        return pathBlockingType == PathBlockingType.OPEN && mobEntity.getPathfindingPenalty(pathBlockingType2) == 0.0F
             ? PathBlockingType.OPEN
-            : pathBlockingType3;
+            : pathBlockingType2;
     }
 
     private PathBlockingType getBlockingType(MobEntity mobEntity, BlockPos blockPos) {
@@ -284,97 +245,6 @@ public class FlyNodeEvaluator extends NodeEvaluator {
         return this.getBlockingType(
             this.world, i, j, k, mobEntity, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassThroughDoors()
         );
-    }
-
-    @Override
-    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
-        PathBlockingType pathBlockingType = this.m_66929526(worldView, i, j, k);
-        if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
-            Block block = worldView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
-            PathBlockingType pathBlockingType2 = this.m_66929526(worldView, i, j - 1, k);
-            pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
-                    && pathBlockingType2 != PathBlockingType.OPEN
-                    && pathBlockingType2 != PathBlockingType.WATER
-                    && pathBlockingType2 != PathBlockingType.LAVA
-                ? PathBlockingType.WALKABLE
-                : PathBlockingType.OPEN;
-            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA) {
-                pathBlockingType = PathBlockingType.DAMAGE_FIRE;
-            }
-
-            if (pathBlockingType2 == PathBlockingType.DAMAGE_CACTUS) {
-                pathBlockingType = PathBlockingType.DAMAGE_CACTUS;
-            }
-        }
-
-        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
-        if (pathBlockingType == PathBlockingType.WALKABLE) {
-            for (int l = -1; l <= 1; l++) {
-                for (int m = -1; m <= 1; m++) {
-                    if (l != 0 || m != 0) {
-                        Block block2 = worldView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
-                        if (block2 == Blocks.CACTUS) {
-                            pathBlockingType = PathBlockingType.DANGER_CACTUS;
-                        } else if (block2 == Blocks.FIRE) {
-                            pathBlockingType = PathBlockingType.DANGER_FIRE;
-                        }
-                    }
-                }
-            }
-        }
-
-        pooledMutable.release();
-        return pathBlockingType;
-    }
-
-    private PathBlockingType m_66929526(WorldView worldView, int i, int j, int k) {
-        BlockPos blockPos = new BlockPos(i, j, k);
-        BlockState blockState = worldView.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        Material material = blockState.getMaterial();
-        if (material == Material.AIR) {
-            return PathBlockingType.OPEN;
-        }
-
-        if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR || block == Blocks.LILY_PAD) {
-            return PathBlockingType.TRAPDOOR;
-        }
-
-        if (block == Blocks.FIRE) {
-            return PathBlockingType.DAMAGE_FIRE;
-        }
-
-        if (block == Blocks.CACTUS) {
-            return PathBlockingType.DAMAGE_CACTUS;
-        }
-
-        if (block instanceof DoorBlock && material == Material.WOOD && !blockState.get(DoorBlock.OPEN)) {
-            return PathBlockingType.DOOR_WOOD_CLOSED;
-        }
-
-        if (block instanceof DoorBlock && material == Material.IRON && !blockState.get(DoorBlock.OPEN)) {
-            return PathBlockingType.DOOR_IRON_CLOSED;
-        }
-
-        if (block instanceof DoorBlock && blockState.get(DoorBlock.OPEN)) {
-            return PathBlockingType.DOOR_OPEN;
-        }
-
-        if (block instanceof AbstractRailBlock) {
-            return PathBlockingType.RAIL;
-        }
-
-        if (!(block instanceof FenceBlock) && !(block instanceof WallBlock) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-            if (material == Material.WATER) {
-                return PathBlockingType.WATER;
-            } else if (material == Material.LAVA) {
-                return PathBlockingType.LAVA;
-            } else {
-                return block.canWalkThrough(worldView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;
-            }
-        } else {
-            return PathBlockingType.FENCE;
-        }
     }
 }
 

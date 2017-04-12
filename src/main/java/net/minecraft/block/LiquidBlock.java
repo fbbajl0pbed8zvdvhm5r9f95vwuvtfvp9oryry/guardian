@@ -81,16 +81,36 @@ public abstract class LiquidBlock extends Block {
         return bl && blockState.get(LEVEL) == 0;
     }
 
-    @Override
-    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
-        Material material = worldView.getBlockState(blockPos).getMaterial();
+    private boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        Material material = blockState.getMaterial();
         if (material == this.material) {
             return false;
-        } else if (direction == Direction.UP) {
-            return true;
-        } else {
-            return material == Material.ICE ? false : super.isFaceSolid(worldView, blockPos, direction);
         }
+
+        if (direction == Direction.UP) {
+            return true;
+        }
+
+        if (material == Material.ICE) {
+            return false;
+        }
+
+        boolean bl = block == Blocks.GLASS
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.SEA_LANTERN
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.CAULDRON
+            || block == Blocks.BARRIER
+            || block == Blocks.BEACON
+            || block == Blocks.END_GATEWAY
+            || block == Blocks.PISTON
+            || block instanceof ShulkerBoxBlock
+            || block == Blocks.TNT
+            || block instanceof StairsBlock;
+        return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -371,6 +391,11 @@ public abstract class LiquidBlock extends Block {
 
     public static float getHeightY(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockPos.getY() + getHeight(blockState, worldView, blockPos);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 }
 

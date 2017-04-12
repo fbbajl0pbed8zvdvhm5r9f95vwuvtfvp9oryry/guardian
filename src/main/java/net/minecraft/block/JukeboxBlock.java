@@ -8,7 +8,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -19,7 +18,6 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -53,16 +51,9 @@ public class JukeboxBlock extends BlockWithBlockEntity {
             this.removeRecord(world, blockPos, blockState);
             blockState = blockState.set(HAS_RECORD, false);
             world.setBlockState(blockPos, blockState, 2);
-            this.m_24344740(world, blockPos, false);
             return true;
         } else {
             return false;
-        }
-    }
-
-    public void m_24344740(World world, BlockPos blockPos, boolean bl) {
-        for (LivingEntity livingEntity : world.getEntitiesOfType(LivingEntity.class, new Box(blockPos).expand(3.0))) {
-            livingEntity.setRecordPlayingNearby(blockPos, bl);
         }
     }
 

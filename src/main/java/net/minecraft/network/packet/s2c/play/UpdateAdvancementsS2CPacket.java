@@ -46,6 +46,7 @@ public class UpdateAdvancementsS2CPacket implements Packet<ClientPlayPacketHandl
         this.reset = packetByteBuf.readBoolean();
         this.added = Maps.newHashMap();
         this.removed = Sets.newLinkedHashSet();
+        this.progress = Maps.newHashMap();
         int i = packetByteBuf.readVarInt();
 
         for (int j = 0; j < i; j++) {

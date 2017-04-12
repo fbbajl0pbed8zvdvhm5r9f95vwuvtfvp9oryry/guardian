@@ -12,27 +12,12 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.world.GameMode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ServerRecipeBook extends RecipeBook {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Set<Identifier> f_03453830 = Sets.newHashSet();
-
-    public void m_04948169(ServerPlayerEntity serverPlayerEntity) {
-        if (serverPlayerEntity.interactionManager.getGameMode() == GameMode.ADVENTURE) {
-            for (Entry<Identifier, RecipeBook.Status> entry : this.recipes.entrySet()) {
-                if (entry.getValue().unlocked) {
-                    entry.getValue().unlocked = false;
-                    entry.getValue().exists = false;
-                    this.f_03453830.add(entry.getKey());
-                }
-            }
-        }
-
-        this.removeRecipes(serverPlayerEntity);
-    }
 
     @Override
     public boolean add(Identifier identifier, boolean bl, boolean bl2) {
@@ -56,7 +41,7 @@ public class ServerRecipeBook extends RecipeBook {
         for (Identifier identifier : this.m_50945586()) {
             RecipeBook.Status status = this.recipes.get(identifier);
             map.put(identifier, status);
-            if (status.unlocked) {
+            if (status.m_80629001()) {
                 CriterionTriggers.RECIPE_UNLOCKED.run(serverPlayerEntity, identifier);
             }
         }
@@ -74,10 +59,10 @@ public class ServerRecipeBook extends RecipeBook {
 
         for (Entry<Identifier, RecipeBook.Status> entry : this.recipes.entrySet()) {
             RecipeBook.Status status = entry.getValue();
-            if (status.unlocked) {
+            if (status.m_80629001()) {
                 NbtCompound nbtCompound3 = new NbtCompound();
-                nbtCompound3.putBoolean("unlocked", status.unlocked);
-                nbtCompound3.putBoolean("displayed", status.exists);
+                nbtCompound3.putBoolean("unlocked", status.m_80629001());
+                nbtCompound3.putBoolean("displayed", status.m_10177786());
                 nbtCompound2.put(entry.getKey().toString(), nbtCompound3);
             }
         }

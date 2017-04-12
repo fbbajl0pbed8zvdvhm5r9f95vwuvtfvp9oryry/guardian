@@ -183,5 +183,10 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, AGE);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

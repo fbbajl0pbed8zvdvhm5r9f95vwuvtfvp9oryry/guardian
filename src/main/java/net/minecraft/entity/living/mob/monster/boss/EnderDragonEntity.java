@@ -48,7 +48,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EnderDragonEntity extends MobEntity implements Monster, EnderDragon {
+public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final DataAttribute<Integer> PHASE_TYPE = SyncedData.registerSerializer(EnderDragonEntity.class, DataSerializers.INTEGER);
     public double[][] circularSegmentBuffer = new double[64][3];

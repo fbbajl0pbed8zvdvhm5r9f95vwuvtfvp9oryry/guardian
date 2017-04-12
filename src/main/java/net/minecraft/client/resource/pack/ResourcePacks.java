@@ -88,7 +88,7 @@ public class ResourcePacks {
                     }
 
                     iterator.remove();
-                    LOGGER.warn("Removed selected resource pack {} because it's no longer compatible", new Object[]{entry.getName()});
+                    LOGGER.warn("Removed selected resource pack {} because it's no longer compatible", entry.getName());
                 }
             }
         }
@@ -98,17 +98,17 @@ public class ResourcePacks {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "17w14a");
+        map.put("X-Minecraft-Version", "17w15a");
         return map;
     }
 
     private void mkdirs() {
         if (this.dir.exists()) {
             if (!this.dir.isDirectory() && (!this.dir.delete() || !this.dir.mkdirs())) {
-                LOGGER.warn("Unable to recreate resourcepack folder, it exists but is not a directory: {}", new Object[]{this.dir});
+                LOGGER.warn("Unable to recreate resourcepack folder, it exists but is not a directory: {}", this.dir);
             }
         } else if (!this.dir.mkdirs()) {
-            LOGGER.warn("Unable to create resourcepack folder: {}", new Object[]{this.dir});
+            LOGGER.warn("Unable to create resourcepack folder: {}", this.dir);
         }
     }
 
@@ -209,7 +209,7 @@ public class ResourcePacks {
                     return this.applyServerPack(file);
                 }
 
-                LOGGER.warn("Deleting file {}", new Object[]{file});
+                LOGGER.warn("Deleting file {}", file);
                 FileUtils.deleteQuietly(file);
             }
 
@@ -232,7 +232,7 @@ public class ResourcePacks {
                         ResourcePacks.this.applyServerPack(file);
                         settableFuture.set(null);
                     } else {
-                        ResourcePacks.LOGGER.warn("Deleting file {}", new Object[]{file});
+                        ResourcePacks.LOGGER.warn("Deleting file {}", file);
                         FileUtils.deleteQuietly(file);
                     }
                 }
@@ -253,7 +253,7 @@ public class ResourcePacks {
         try {
             String string2 = DigestUtils.sha1Hex(new FileInputStream(file));
             if (string.isEmpty()) {
-                LOGGER.info("Found file {} without verification hash", new Object[]{file});
+                LOGGER.info("Found file {} without verification hash", file);
                 return true;
             }
 
@@ -290,12 +290,12 @@ public class ResourcePacks {
 
             for (File file : list) {
                 if (i++ >= 10) {
-                    LOGGER.info("Deleting old server resource pack {}", new Object[]{file.getName()});
+                    LOGGER.info("Deleting old server resource pack {}", file.getName());
                     FileUtils.deleteQuietly(file);
                 }
             }
         } catch (IllegalArgumentException illegalArgumentException) {
-            LOGGER.error("Error while deleting old server resource pack : {}", new Object[]{illegalArgumentException.getMessage()});
+            LOGGER.error("Error while deleting old server resource pack : {}", illegalArgumentException.getMessage());
         }
     }
 

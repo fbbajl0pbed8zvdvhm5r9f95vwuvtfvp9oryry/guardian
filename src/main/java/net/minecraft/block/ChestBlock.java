@@ -481,6 +481,11 @@ public class ChestBlock extends BlockWithBlockEntity {
         return new StateDefinition(this, FACING);
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     public enum Type {
         BASIC,
         TRAP;

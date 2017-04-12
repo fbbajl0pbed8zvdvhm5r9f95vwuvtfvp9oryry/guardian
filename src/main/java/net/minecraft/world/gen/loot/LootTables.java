@@ -35,7 +35,7 @@ public class LootTables {
     private final LoadingCache<Identifier, LootTable> lootTables = CacheBuilder.newBuilder().build(new LootTables.CacheLoader());
     private final File dir;
 
-    public LootTables(File file) {
+    public LootTables(@Nullable File file) {
         this.dir = file;
         this.reload();
     }
@@ -58,7 +58,7 @@ public class LootTables {
 
         public LootTable load(Identifier identifier) throws Exception {
             if (identifier.getPath().contains(".")) {
-                LootTables.LOGGER.debug("Invalid loot table name '{}' (can't contain periods)", new Object[]{identifier});
+                LootTables.LOGGER.debug("Invalid loot table name '{}' (can't contain periods)", identifier);
                 return LootTable.EMPTY;
             }
 
@@ -69,7 +69,7 @@ public class LootTables {
 
             if (lootTable == null) {
                 lootTable = LootTable.EMPTY;
-                LootTables.LOGGER.warn("Couldn't find resource table {}", new Object[]{identifier});
+                LootTables.LOGGER.warn("Couldn't find resource table {}", identifier);
             }
 
             return lootTable;
@@ -77,6 +77,10 @@ public class LootTables {
 
         @Nullable
         private LootTable loadFromDir(Identifier identifier) {
+            if (LootTables.this.dir == null) {
+                return null;
+            }
+
             File file = new File(new File(LootTables.this.dir, identifier.getNamespace()), identifier.getPath() + ".json");
             if (file.exists()) {
                 if (file.isFile()) {

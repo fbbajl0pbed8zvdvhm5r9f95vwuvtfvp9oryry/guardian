@@ -235,7 +235,7 @@ public class BoatEntity extends Entity {
         super.tick();
         this.updatePositionAndRotation();
         if (this.isLogicalSideForUpdatingMovement()) {
-            if (this.getPassengers().size() == 0 || !(this.getPassengers().get(0) instanceof PlayerEntity)) {
+            if (this.getPassengers().isEmpty() || !(this.getPassengers().get(0) instanceof PlayerEntity)) {
                 this.setPaddleMovings(false, false);
             }
 

@@ -67,7 +67,7 @@ enum TabType {
                 m += 5;
         }
 
-        itemRenderer.m_70263149(null, itemStack, l, m);
+        itemRenderer.renderGuiItem(null, itemStack, l, m);
     }
 
     public int getX(int i) {

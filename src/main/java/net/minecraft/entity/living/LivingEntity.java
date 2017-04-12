@@ -2244,6 +2244,7 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 }

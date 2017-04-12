@@ -1,6 +1,5 @@
 package net.minecraft.client.sound.instance;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.Sound;
@@ -13,10 +12,8 @@ import net.minecraft.sound.SoundEvent;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
     protected Sound sound;
-    @Nullable
-    private SoundPool pool;
     protected SoundCategory category;
-    protected Identifier location;
+    protected SoundEvent event;
     protected float volume = 1.0F;
     protected float pitch = 1.0F;
     protected float x;
@@ -27,29 +24,25 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
 
     protected AbstractSoundInstance(SoundEvent soundEvent, SoundCategory soundCategory) {
-        this(soundEvent.getLocation(), soundCategory);
-    }
-
-    protected AbstractSoundInstance(Identifier identifier, SoundCategory soundCategory) {
-        this.location = identifier;
+        this.event = soundEvent;
         this.category = soundCategory;
     }
 
     @Override
     public Identifier getLocation() {
-        return this.location;
+        return this.event.getLocation();
     }
 
     @Override
     public SoundPool resolve(SoundManager soundManager) {
-        this.pool = soundManager.get(this.location);
-        if (this.pool == null) {
+        SoundPool soundPool = soundManager.get(this.event.getLocation());
+        if (soundPool == null) {
             this.sound = SoundManager.MISSING_SOUND;
         } else {
-            this.sound = this.pool.get();
+            this.sound = soundPool.get();
         }
 
-        return this.pool;
+        return soundPool;
     }
 
     @Override
@@ -100,6 +93,10 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     @Override
     public SoundInstance.Attenuation getAttenuationType() {
         return this.attenuation;
+    }
+
+    public SoundEvent getEvent() {
+        return this.event;
     }
 }
 

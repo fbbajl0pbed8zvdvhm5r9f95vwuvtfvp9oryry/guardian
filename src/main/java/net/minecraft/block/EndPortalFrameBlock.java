@@ -144,5 +144,10 @@ public class EndPortalFrameBlock extends Block {
 
         return PORTAL_PATTERN;
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
 }
 

@@ -256,5 +256,14 @@ public class CauldronBlock extends Block {
     public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return true;
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        if (direction == Direction.UP) {
+            return FaceShape.BOWL;
+        } else {
+            return direction == Direction.DOWN ? FaceShape.UNDEFINED : FaceShape.SOLID;
+        }
+    }
 }
 

@@ -481,7 +481,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.playShoulderAmbientSound(this.getLeftShoulderData());
         this.playShoulderAmbientSound(this.getRightShoulderData());
-        if (this.velocityY > 0.0) {
+        if (this.velocityY > 0.0 || this.isInWater()) {
             this.dropShoulderEntities();
         }
     }
@@ -738,7 +738,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1124);
+        nbtCompound.putInt("DataVersion", 1125);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -786,6 +786,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.wakeUp(true, true, false);
         }
 
+        this.dropShoulderEntities();
         if (damageSource.isScaledWithDifficulty()) {
             if (this.world.getDifficulty() == Difficulty.PEACEFUL) {
                 f = 0.0F;

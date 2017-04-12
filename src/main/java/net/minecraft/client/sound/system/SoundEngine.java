@@ -82,7 +82,7 @@ public class SoundEngine {
         for (SoundEvent soundEvent : SoundEvent.REGISTRY) {
             Identifier identifier = soundEvent.getLocation();
             if (this.manager.get(identifier) == null) {
-                LOGGER.warn("Missing sound for event: {}", new Object[]{SoundEvent.REGISTRY.getKey(soundEvent)});
+                LOGGER.warn("Missing sound for event: {}", SoundEvent.REGISTRY.getKey(soundEvent));
                 UNKNOWN_EVENTS.add(identifier);
             }
         }
@@ -115,7 +115,7 @@ public class SoundEngine {
                             @Override
                             public void errorMessage(String string, String string2, int i) {
                                 if (!string2.isEmpty()) {
-                                    SoundEngine.LOGGER.error("Error in class '{}'", new Object[]{string});
+                                    SoundEngine.LOGGER.error("Error in class '{}'", string);
                                     SoundEngine.LOGGER.error(string2);
                                 }
                             }

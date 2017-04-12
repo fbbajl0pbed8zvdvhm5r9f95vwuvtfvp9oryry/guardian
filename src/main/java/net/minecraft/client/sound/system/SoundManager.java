@@ -101,7 +101,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
         for (Identifier identifier2 : this.registry.keySet()) {
             if (SoundEvent.REGISTRY.get(identifier2) == null) {
-                LOGGER.debug("Not having sound event for: {}", new Object[]{identifier2});
+                LOGGER.debug("Not having sound event for: {}", identifier2);
             }
         }
 
@@ -121,7 +121,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         boolean bl = soundPool == null;
         if (bl || fileSoundContainer.isReplacable()) {
             if (!bl) {
-                LOGGER.debug("Replaced sound event location {}", new Object[]{identifier});
+                LOGGER.debug("Replaced sound event location {}", identifier);
             }
 
             soundPool = new SoundPool(identifier, fileSoundContainer.getSubtitle());

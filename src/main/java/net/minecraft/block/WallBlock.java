@@ -4,7 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -147,16 +146,26 @@ public class WallBlock extends Block {
         return false;
     }
 
-    private boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
+    private boolean shouldConnectTo(WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block == Blocks.BARRIER) {
-            return false;
-        } else if (block == this || block instanceof FenceGateBlock) {
-            return true;
-        } else {
-            return block.material.isSolidBlocking() && blockState.isCube() ? block.material != Material.PUMPKIN : false;
-        }
+        FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
+        return !this.m_35648487(block) && faceShape == FaceShape.SOLID || block instanceof FenceGateBlock || faceShape == FaceShape.MIDDLE_POLE_THICK;
+    }
+
+    private boolean m_35648487(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.BARRIER
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.END_GATEWAY
+            || block == Blocks.GLASS
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.PISTON
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.TNT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -190,10 +199,10 @@ public class WallBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        boolean bl = this.shouldConnectTo(worldView, blockPos.north());
-        boolean bl2 = this.shouldConnectTo(worldView, blockPos.east());
-        boolean bl3 = this.shouldConnectTo(worldView, blockPos.south());
-        boolean bl4 = this.shouldConnectTo(worldView, blockPos.west());
+        boolean bl = this.shouldConnectTo(worldView, blockPos.north(), Direction.SOUTH);
+        boolean bl2 = this.shouldConnectTo(worldView, blockPos.east(), Direction.WEST);
+        boolean bl3 = this.shouldConnectTo(worldView, blockPos.south(), Direction.NORTH);
+        boolean bl4 = this.shouldConnectTo(worldView, blockPos.west(), Direction.EAST);
         boolean bl5 = bl && !bl2 && bl3 && !bl4 || !bl && bl2 && !bl3 && bl4;
         return blockState.set(UP, !bl5 || !worldView.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);
     }
@@ -201,6 +210,11 @@ public class WallBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THICK : FaceShape.CENTER_BIG;
     }
 
     public enum Variant implements StringSerializable {

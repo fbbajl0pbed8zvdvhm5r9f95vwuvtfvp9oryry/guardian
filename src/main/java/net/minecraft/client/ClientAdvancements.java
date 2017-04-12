@@ -39,13 +39,14 @@ public class ClientAdvancements {
             Advancement advancement = this.advancements.get(entry.getKey());
             if (advancement != null) {
                 AdvancementProgress advancementProgress = entry.getValue();
+                advancementProgress.set(advancement.getCriteria(), advancement.getRequirements());
                 this.progress.put(advancement, advancementProgress);
                 if (this.listener != null) {
                     this.listener.onUpdateAdvancementProgress(advancement, advancementProgress);
                 }
 
                 if (!updateAdvancementsS2CPacket.shouldReset() && advancementProgress.isComplete()) {
-                    this.minecraft.gui.m_12417706().addAdvancement(advancement);
+                    this.minecraft.getToasts().addAdvancement(advancement);
                 }
             } else {
                 LOGGER.warn("Server informed client about progress for unknown advancement " + entry.getKey());

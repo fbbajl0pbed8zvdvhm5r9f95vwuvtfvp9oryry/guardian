@@ -83,9 +83,9 @@ public class SnbtParser {
             string2 = string2.substring(1, string2.length() - 1);
             SnbtParser.CompoundEntry compoundEntry = new SnbtParser.CompoundEntry(string);
 
-            while (string2.length() > 0) {
+            while (!string2.isEmpty()) {
                 String string3 = getNextEntry(string2, true);
-                if (string3.length() > 0) {
+                if (!string3.isEmpty()) {
                     boolean bl = false;
                     compoundEntry.entries.add(parseNbtEntry(string3, false));
                 }
@@ -107,9 +107,9 @@ public class SnbtParser {
             string2 = string2.substring(1, string2.length() - 1);
             SnbtParser.ListEntry listEntry = new SnbtParser.ListEntry(string);
 
-            while (string2.length() > 0) {
+            while (!string2.isEmpty()) {
                 String string4 = getNextEntry(string2, false);
-                if (string4.length() > 0) {
+                if (!string4.isEmpty()) {
                     boolean bl2 = true;
                     listEntry.entries.add(parseNbtEntry(string4, true));
                 }

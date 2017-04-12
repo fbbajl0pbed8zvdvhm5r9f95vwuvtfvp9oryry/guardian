@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.widget;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nonnull;
 import net.fabricmc.api.EnvType;
@@ -33,7 +34,7 @@ public class RecipeButton extends ButtonWidget {
         this.recipes = recipeCollection;
         this.f_11671125 = bl;
         this.f_54862280 = recipeCollection.m_64858846();
-        if (recipeCollection.m_28401639().size() > 0) {
+        if (!recipeCollection.m_28401639().isEmpty()) {
             this.time = 15.0F;
         }
     }
@@ -81,7 +82,7 @@ public class RecipeButton extends ButtonWidget {
                 k += 25;
             }
 
-            if (this.recipes.m_25069341().size() > 1) {
+            if (this.recipes.m_20601995() > 1) {
                 l += 25;
             }
 
@@ -95,7 +96,7 @@ public class RecipeButton extends ButtonWidget {
             this.animationTime += f;
             GlStateManager.enableDepthTest();
             int m = 4;
-            if (this.recipes.m_25069341().size() > 1 && this.recipes.m_49283097().size() == 1) {
+            if (this.recipes.m_20601995() > 1 && this.recipes.m_49283097().size() == 1) {
                 GlStateManager.disableLighting();
                 minecraft.getItemRenderer().renderGuiItem(this.f_54862280, this.x + m + 1, this.y + m + 1);
                 m--;
@@ -111,8 +112,12 @@ public class RecipeButton extends ButtonWidget {
     }
 
     public List<String> getTooltip(Minecraft minecraft) {
+        if (minecraft.screen == null) {
+            return Collections.emptyList();
+        }
+
         List<String> list = minecraft.screen.getTooltip(this.f_54862280);
-        if (this.recipes.m_25069341().size() > 1) {
+        if (this.recipes.m_20601995() > 1) {
             list.add(I18n.translate("gui.hold.moreRecipes"));
         }
 

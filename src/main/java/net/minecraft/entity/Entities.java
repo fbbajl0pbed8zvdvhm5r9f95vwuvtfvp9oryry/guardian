@@ -168,7 +168,7 @@ public class Entities {
         Identifier identifier = new Identifier(nbtCompound.getString("id"));
         Entity entity = create(identifier, world);
         if (entity == null) {
-            LOGGER.warn("Skipping Entity with id {}", new Object[]{identifier});
+            LOGGER.warn("Skipping Entity with id {}", identifier);
         } else {
             entity.readNbt(nbtCompound);
         }

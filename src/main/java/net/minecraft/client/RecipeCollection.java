@@ -26,6 +26,10 @@ public class RecipeCollection {
         return this.f_66953468;
     }
 
+    public int m_20601995() {
+        return this.f_82576463.size();
+    }
+
     public Map<Recipe, Boolean> m_25069341() {
         return this.f_82576463;
     }
@@ -55,15 +59,15 @@ public class RecipeCollection {
         }
     }
 
-    public void m_44543870(Recipe recipe, boolean bl, boolean bl2) {
-        this.f_82576463.put(recipe, bl);
-        if (!bl2) {
+    public void m_44543870(Recipe recipe, boolean bl) {
+        this.f_82576463.put(recipe, false);
+        if (!bl) {
             this.f_59170646.add(recipe.getLocation());
         }
 
-        if (this.f_66953468.size() == 0
+        if (this.f_66953468.isEmpty()
             || !this.f_66953468.contains(recipe.getResult())
-                && this.f_66953468.size() > 0
+                && !this.f_66953468.isEmpty()
                 && !CraftingManager.m_79338785(this.f_66953468.get(0), recipe.getResult())) {
             this.f_66953468.add(recipe.getResult());
         }

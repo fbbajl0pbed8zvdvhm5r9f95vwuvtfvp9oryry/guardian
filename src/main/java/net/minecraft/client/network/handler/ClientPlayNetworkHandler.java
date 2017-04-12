@@ -25,6 +25,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
@@ -56,6 +57,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
@@ -70,7 +72,9 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -870,7 +874,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 livingEntity.getSyncedData().update(list);
             }
         } else {
-            LOGGER.warn("Skipping Entity with id {}", new Object[]{addMobS2CPacket.getType()});
+            LOGGER.warn("Skipping Entity with id {}", addMobS2CPacket.getType());
         }
     }
 
@@ -1122,7 +1126,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 7 && blockEntity instanceof StructureBlockEntity
                 || i == 8 && blockEntity instanceof EndGatewayBlockEntity
                 || i == 9 && blockEntity instanceof SignBlockEntity
-                || i == 10 && blockEntity instanceof ShulkerBoxBlockEntity) {
+                || i == 10 && blockEntity instanceof ShulkerBoxBlockEntity
+                || i == 11 && blockEntity instanceof BedBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
 
@@ -1299,6 +1304,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         this.hasAchievements = true;
+        if (this.minecraft.screen instanceof StatsListener) {
+            ((StatsListener)this.minecraft.screen).createGui();
+        }
     }
 
     @Override
@@ -1311,15 +1319,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
         for (Entry<Identifier, RecipeBook.Status> entry : recipeS2CPacket.m_65017713().entrySet()) {
             Identifier identifier = entry.getKey();
-            boolean bl2 = entry.getValue().unlocked;
-            boolean bl3 = entry.getValue().exists;
+            boolean bl2 = entry.getValue().m_80629001();
+            boolean bl3 = entry.getValue().m_10177786();
             if (this.minecraft.player.getRecipeBook().add(identifier, bl2, bl3) && bl2) {
                 bl = true;
+                if (!recipeS2CPacket.getState()) {
+                    Recipe recipe = CraftingManager.getInstance().getRecipe(identifier);
+                    if (recipe != null) {
+                        this.minecraft.getToasts().addRecipe(recipe);
+                    }
+                }
             }
-        }
-
-        if (bl && recipeS2CPacket.getState()) {
-            this.minecraft.gui.m_12417706().m_73419595();
         }
 
         if (bl && this.minecraft.screen instanceof RecipeUpdateListener) {
@@ -1824,7 +1834,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         particleS2CPacket.getParameters()
                     );
             } catch (Throwable throwable) {
-                LOGGER.warn("Could not spawn particle effect {}", new Object[]{particleS2CPacket.getType()});
+                LOGGER.warn("Could not spawn particle effect {}", particleS2CPacket.getType());
             }
         } else {
             for (int i = 0; i < particleS2CPacket.getCount(); i++) {
@@ -1849,7 +1859,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                             particleS2CPacket.getParameters()
                         );
                 } catch (Throwable throwable2) {
-                    LOGGER.warn("Could not spawn particle effect {}", new Object[]{particleS2CPacket.getType()});
+                    LOGGER.warn("Could not spawn particle effect {}", particleS2CPacket.getType());
                     return;
                 }
             }

@@ -57,7 +57,7 @@ public class ChunkRenderWorker implements Runnable {
         try {
             if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.PENDING) {
                 if (!chunkCompileTask.isCancelled()) {
-                    LOGGER.warn("Chunk render task was {} when I expected it to be pending; ignoring task", new Object[]{chunkCompileTask.getStatus()});
+                    LOGGER.warn("Chunk render task was {} when I expected it to be pending; ignoring task", chunkCompileTask.getStatus());
                 }
 
                 return;
@@ -104,7 +104,7 @@ public class ChunkRenderWorker implements Runnable {
             try {
                 if (chunkCompileTask.getStatus() != ChunkCompileTask.Status.COMPILING) {
                     if (!chunkCompileTask.isCancelled()) {
-                        LOGGER.warn("Chunk render task was {} when I expected it to be compiling; aborting task", new Object[]{chunkCompileTask.getStatus()});
+                        LOGGER.warn("Chunk render task was {} when I expected it to be compiling; aborting task", chunkCompileTask.getStatus());
                     }
 
                     this.releaseBuffer(chunkCompileTask);
@@ -169,10 +169,7 @@ public class ChunkRenderWorker implements Runnable {
 
                                 if (!chunkCompileTask.isCancelled()) {
                                     ChunkRenderWorker.LOGGER
-                                        .warn(
-                                            "Chunk render task was {} when I expected it to be uploading; aborting task",
-                                            new Object[]{chunkCompileTask.getStatus()}
-                                        );
+                                        .warn("Chunk render task was {} when I expected it to be uploading; aborting task", chunkCompileTask.getStatus());
                                 }
                             } finally {
                                 chunkCompileTask.getLock().unlock();

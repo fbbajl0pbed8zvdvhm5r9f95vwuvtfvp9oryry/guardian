@@ -151,5 +151,10 @@ public class CakeBlock extends Block {
     public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

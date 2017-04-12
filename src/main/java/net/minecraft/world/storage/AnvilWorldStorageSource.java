@@ -120,7 +120,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
 
         int i = list.size() + list2.size() + list3.size();
-        LOGGER.info("Total conversion count is {}", new Object[]{i});
+        LOGGER.info("Total conversion count is {}", i);
         WorldData worldData = this.getData(string);
         BiomeSource biomeSource;
         if (worldData != null && worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
