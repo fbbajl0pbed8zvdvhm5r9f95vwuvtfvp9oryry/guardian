@@ -58,6 +58,11 @@ public class SnowLayerBlock extends Block {
         return blockState.get(LAYERS) == 8;
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
+
     @Nullable
     @Override
     public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
@@ -85,7 +90,7 @@ public class SnowLayerBlock extends Block {
             if (blockState.getMaterial() == Material.LEAVES) {
                 return true;
             } else {
-                return block == this && blockState.get(LAYERS) == 8 ? true : blockState.isSolidRender() && blockState.getMaterial().blocksMovement();
+                return block == this && blockState.get(LAYERS) == 8 ? true : blockState.getFaceShape(world, blockPos.down(), Direction.UP) == FaceShape.SOLID;
             }
         } else {
             return false;

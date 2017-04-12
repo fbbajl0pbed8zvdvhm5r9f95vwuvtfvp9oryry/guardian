@@ -142,9 +142,11 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)world.getBlockEntity(blockPos);
-        shulkerBoxBlockEntity.setBrokenInCreativeMode(playerEntity.abilities.creativeMode);
-        shulkerBoxBlockEntity.unpackLoot(playerEntity);
+        if (world.getBlockEntity(blockPos) instanceof ShulkerBoxBlockEntity) {
+            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)world.getBlockEntity(blockPos);
+            shulkerBoxBlockEntity.setBrokenInCreativeMode(playerEntity.abilities.creativeMode);
+            shulkerBoxBlockEntity.unpackLoot(playerEntity);
+        }
     }
 
     @Override
@@ -318,6 +320,17 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+        Direction direction2 = blockState.get(FACING);
+        ShulkerBoxBlockEntity.AnimationStage animationStage = ((ShulkerBoxBlockEntity)worldView.getBlockEntity(blockPos)).getAnimationStage();
+        return animationStage != ShulkerBoxBlockEntity.AnimationStage.CLOSED
+                && (animationStage != ShulkerBoxBlockEntity.AnimationStage.OPENED || direction2 != direction.getOpposite() && direction2 != direction)
+            ? FaceShape.UNDEFINED
+            : FaceShape.SOLID;
     }
 }
 

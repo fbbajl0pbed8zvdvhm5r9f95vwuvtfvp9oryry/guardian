@@ -35,19 +35,20 @@ public class FlyingWaterAvoidingWanderAroundGoal extends WaterAvoidingWanderArou
     private Vec3d getTreeTarget() {
         BlockPos blockPos = new BlockPos(this.entity);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
+        BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
         for (BlockPos blockPos2 : BlockPos.Mutable.iterateRegionMutable(
             MathHelper.floor(this.entity.x - 3.0),
-            MathHelper.floor(this.entity.y - 5.0),
+            MathHelper.floor(this.entity.y - 6.0),
             MathHelper.floor(this.entity.z - 3.0),
             MathHelper.floor(this.entity.x + 3.0),
-            MathHelper.floor(this.entity.y + 5.0),
+            MathHelper.floor(this.entity.y + 6.0),
             MathHelper.floor(this.entity.z + 3.0)
         )) {
             if (!blockPos.equals(blockPos2)) {
-                Block block = this.entity.world.getBlockState(blockPos2).getBlock();
+                Block block = this.entity.world.getBlockState(mutable2.set(blockPos2).move(Direction.DOWN)).getBlock();
                 boolean bl = block instanceof AbstractLeavesBlock || block == Blocks.LOG || block == Blocks.LOG2;
-                if (bl && this.entity.world.isAir(mutable.set(blockPos2).move(Direction.UP))) {
+                if (bl && this.entity.world.isAir(blockPos2) && this.entity.world.isAir(mutable.set(blockPos2).move(Direction.UP))) {
                     return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                 }
             }

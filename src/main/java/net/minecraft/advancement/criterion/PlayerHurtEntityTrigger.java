@@ -57,7 +57,6 @@ public class PlayerHurtEntityTrigger implements CriterionTrigger<PlayerHurtEntit
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource, float f, float g, boolean bl) {
-        System.out.println(ID);
         PlayerHurtEntityTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
             playerListeners.run(serverPlayerEntity, entity, damageSource, f, g, bl);

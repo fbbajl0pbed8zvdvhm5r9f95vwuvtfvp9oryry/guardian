@@ -9,9 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundPool;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
+import net.minecraft.entity.Entities;
+import net.minecraft.unmapped.C_1176553;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -110,6 +114,14 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
     public void onPlaySound(SoundInstance soundInstance, SoundPool soundPool) {
         if (soundPool.getSubtitle() != null) {
             String string = soundPool.getSubtitle().getFormattedString();
+            if (soundInstance instanceof SimpleSoundInstance) {
+                SimpleSoundInstance simpleSoundInstance = (SimpleSoundInstance)soundInstance;
+                if (simpleSoundInstance.getEvent() instanceof C_1176553) {
+                    C_1176553 c_1176553 = (C_1176553)simpleSoundInstance.getEvent();
+                    string = I18n.translate("subtitles.entity.imitates", Entities.getName(c_1176553.m_5541368()), string);
+                }
+            }
+
             if (!this.subtitles.isEmpty()) {
                 for (SubtitleOverlay.Subtitle subtitle : this.subtitles) {
                     if (subtitle.getText().equals(string)) {

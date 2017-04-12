@@ -2,6 +2,7 @@ package net.minecraft.client.gui.recipebook;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
@@ -29,6 +30,7 @@ public class GhostRecipe {
         return this.ingredients.size();
     }
 
+    @Nullable
     public Recipe getRecipe() {
         return this.recipe;
     }
@@ -39,9 +41,9 @@ public class GhostRecipe {
 
     @Environment(EnvType.CLIENT)
     public static class GhostIngredient {
-        public ItemStack stack;
-        public int x;
-        public int y;
+        private ItemStack stack;
+        private int x;
+        private int y;
         private boolean f_5435281;
 
         public GhostIngredient(ItemStack itemStack, int i, int j, boolean bl) {
@@ -49,6 +51,18 @@ public class GhostRecipe {
             this.x = i;
             this.y = j;
             this.f_5435281 = bl;
+        }
+
+        public int getX() {
+            return this.x;
+        }
+
+        public int getY() {
+            return this.y;
+        }
+
+        public ItemStack getItem() {
+            return this.stack;
         }
     }
 }

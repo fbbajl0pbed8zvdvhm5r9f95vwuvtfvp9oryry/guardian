@@ -23,6 +23,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.block.FaceShape;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -425,6 +426,11 @@ public class StateDefinition {
         @Override
         public boolean isViewBlocking() {
             return this.block.isViewBlocking(this);
+        }
+
+        @Override
+        public FaceShape getFaceShape(WorldView worldView, BlockPos blockPos, Direction direction) {
+            return this.block.getFaceShape(worldView, this, blockPos, direction);
         }
     }
 }

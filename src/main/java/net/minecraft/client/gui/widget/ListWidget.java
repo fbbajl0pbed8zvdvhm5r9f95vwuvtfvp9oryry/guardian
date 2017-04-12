@@ -57,6 +57,10 @@ public abstract class ListWidget {
         this.maxX = i;
     }
 
+    public void setRenderSelectionHighlight(boolean bl) {
+        this.renderSelectionHighlight = bl;
+    }
+
     protected void setHeader(boolean bl, int i) {
         this.renderHeader = bl;
         this.headerHeight = i;

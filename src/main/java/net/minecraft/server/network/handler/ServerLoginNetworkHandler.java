@@ -175,7 +175,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                             ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
                         } else {
                             ServerLoginNetworkHandler.this.disconnect("Failed to verify username!");
-                            ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", new Object[]{gameProfile.getName()});
+                            ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", gameProfile.getName());
                         }
                     } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                         if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {

@@ -10,6 +10,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +25,7 @@ import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.JsonUtils;
 
-public class AdvancementProgress {
+public class AdvancementProgress implements Comparable<AdvancementProgress> {
     private final Map<String, CriterionProgress> criteria = Maps.newHashMap();
     private String[][] requirements = new String[0][];
 
@@ -99,7 +101,7 @@ public class AdvancementProgress {
 
     @Override
     public String toString() {
-        return "AdvancementProgress{criteria=" + this.criteria + ", requirements=" + this.requirements + '}';
+        return "AdvancementProgress{criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + '}';
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {
@@ -176,6 +178,31 @@ public class AdvancementProgress {
         }
 
         return list;
+    }
+
+    @Nullable
+    public Date getDateOfFirstProgress() {
+        Date date = null;
+
+        for (CriterionProgress criterionProgress : this.criteria.values()) {
+            if (criterionProgress.isComplete() && (date == null || criterionProgress.getDateObtained().before(date))) {
+                date = criterionProgress.getDateObtained();
+            }
+        }
+
+        return date;
+    }
+
+    public int compareTo(AdvancementProgress advancementProgress) {
+        Date date = this.getDateOfFirstProgress();
+        Date date2 = advancementProgress.getDateOfFirstProgress();
+        if (date == null && date2 != null) {
+            return 1;
+        } else if (date != null && date2 == null) {
+            return -1;
+        } else {
+            return date == null && date2 == null ? 0 : date.compareTo(date2);
+        }
     }
 
     public static class Serializer implements JsonDeserializer<AdvancementProgress>, JsonSerializer<AdvancementProgress> {

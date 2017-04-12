@@ -362,5 +362,11 @@ public class PistonBaseBlock extends FacingBlock {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, EXTENDED);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+        return blockState.get(FACING) != direction.getOpposite() && blockState.get(EXTENDED) ? FaceShape.UNDEFINED : FaceShape.SOLID;
+    }
 }
 

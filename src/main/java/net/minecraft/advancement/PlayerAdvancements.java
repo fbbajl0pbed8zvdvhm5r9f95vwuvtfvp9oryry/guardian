@@ -11,10 +11,15 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import java.io.File;
 import java.io.IOException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.advancement.criterion.CriterionTrigger;
@@ -37,10 +42,10 @@ public class PlayerAdvancements {
     private static final TypeToken<Map<Identifier, AdvancementProgress>> TYPE_TOKEN = new TypeToken<Map<Identifier, AdvancementProgress>>() {};
     private final MinecraftServer server;
     private final File file;
-    private final Map<Advancement, AdvancementProgress> advancements = Maps.newHashMap();
-    private final Set<Advancement> visible = Sets.newHashSet();
-    private final Set<Advancement> visibilityChanged = Sets.newHashSet();
-    private final Set<Advancement> progressChanged = Sets.newHashSet();
+    private final Map<Advancement, AdvancementProgress> advancements = Maps.newLinkedHashMap();
+    private final Set<Advancement> visible = Sets.newLinkedHashSet();
+    private final Set<Advancement> visibilityChanged = Sets.newLinkedHashSet();
+    private final Set<Advancement> progressChanged = Sets.newLinkedHashSet();
     private ServerPlayerEntity player;
     private boolean dirty = true;
 
@@ -49,9 +54,6 @@ public class PlayerAdvancements {
         this.file = file;
         this.player = serverPlayerEntity;
         this.load();
-        this.grantFreeAdvancements();
-        this.ensureVisibility();
-        this.startListening();
     }
 
     public void setPlayer(ServerPlayerEntity serverPlayerEntity) {
@@ -64,27 +66,20 @@ public class PlayerAdvancements {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void reload() {
+        this.stopListening();
+        this.advancements.clear();
+        this.visible.clear();
+        this.visibilityChanged.clear();
+        this.progressChanged.clear();
+        this.dirty = true;
+        this.load();
+    }
+
     private void startListening() {
         for (Advancement advancement : this.server.getAdvancements().getAll()) {
-            AdvancementProgress advancementProgress = this.advancements.get(advancement);
-
-            for (Entry<String, Criterion> entry : advancement.getCriteria().entrySet()) {
-                if (advancementProgress != null) {
-                    CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
-                    if (criterionProgress != null && criterionProgress.isComplete()) {
-                        continue;
-                    }
-                }
-
-                CriterionTriggerInstance criterionTriggerInstance = entry.getValue().getTrigger();
-                if (criterionTriggerInstance != null) {
-                    Identifier identifier = criterionTriggerInstance.getId();
-                    CriterionTrigger criterionTrigger = CriterionTriggers.get(identifier);
-                    if (criterionTrigger != null) {
-                        criterionTrigger.addListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, entry.getKey()));
-                    }
-                }
-            }
+            this.startListening(advancement);
         }
     }
 
@@ -117,8 +112,9 @@ public class PlayerAdvancements {
             try {
                 String string = Files.toString(this.file, Charsets.UTF_8);
                 Map<Identifier, AdvancementProgress> map = GSON.fromJson(string, TYPE_TOKEN.getType());
+                Stream<Entry<Identifier, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
 
-                for (Entry<Identifier, AdvancementProgress> entry : map.entrySet()) {
+                for (Entry<Identifier, AdvancementProgress> entry : stream.collect(Collectors.toList())) {
                     Advancement advancement = this.server.getAdvancements().get(entry.getKey());
                     if (advancement == null) {
                         LOGGER.warn("Ignored advancement '" + entry.getKey() + "' in progress file " + this.file + " - it doesn't exist anymore?");
@@ -132,6 +128,10 @@ public class PlayerAdvancements {
                 LOGGER.error("Couldn't access player advancements in " + this.file, iOException);
             }
         }
+
+        this.grantFreeAdvancements();
+        this.ensureVisibility();
+        this.startListening();
     }
 
     public void save() {
@@ -159,15 +159,7 @@ public class PlayerAdvancements {
         boolean bl = false;
         AdvancementProgress advancementProgress = this.getProgress(advancement);
         if (advancementProgress.add(string)) {
-            Criterion criterion = advancement.getCriteria().get(string);
-            CriterionTriggerInstance criterionTriggerInstance = criterion.getTrigger();
-            if (criterionTriggerInstance != null) {
-                CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
-                if (criterionTrigger != null) {
-                    criterionTrigger.removeListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, string));
-                }
-            }
-
+            this.stopListening(advancement);
             this.progressChanged.add(advancement);
             bl = true;
             if (advancementProgress.isComplete()) {
@@ -186,15 +178,7 @@ public class PlayerAdvancements {
         boolean bl = false;
         AdvancementProgress advancementProgress = this.getProgress(advancement);
         if (advancementProgress.remove(string)) {
-            Criterion criterion = advancement.getCriteria().get(string);
-            CriterionTriggerInstance criterionTriggerInstance = criterion.getTrigger();
-            if (criterionTriggerInstance != null) {
-                CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
-                if (criterionTrigger != null) {
-                    criterionTrigger.addListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, string));
-                }
-            }
-
+            this.startListening(advancement);
             this.progressChanged.add(advancement);
             bl = true;
         }
@@ -206,6 +190,41 @@ public class PlayerAdvancements {
         return bl;
     }
 
+    private void startListening(Advancement advancement) {
+        AdvancementProgress advancementProgress = this.getProgress(advancement);
+        if (!advancementProgress.isComplete()) {
+            for (Entry<String, Criterion> entry : advancement.getCriteria().entrySet()) {
+                CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
+                if (criterionProgress != null && !criterionProgress.isComplete()) {
+                    CriterionTriggerInstance criterionTriggerInstance = entry.getValue().getTrigger();
+                    if (criterionTriggerInstance != null) {
+                        CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
+                        if (criterionTrigger != null) {
+                            criterionTrigger.addListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, entry.getKey()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void stopListening(Advancement advancement) {
+        AdvancementProgress advancementProgress = this.getProgress(advancement);
+
+        for (Entry<String, Criterion> entry : advancement.getCriteria().entrySet()) {
+            CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
+            if (criterionProgress != null && (criterionProgress.isComplete() || advancementProgress.isComplete())) {
+                CriterionTriggerInstance criterionTriggerInstance = entry.getValue().getTrigger();
+                if (criterionTriggerInstance != null) {
+                    CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
+                    if (criterionTrigger != null) {
+                        criterionTrigger.removeListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, entry.getKey()));
+                    }
+                }
+            }
+        }
+    }
+
     public void tick(ServerPlayerEntity serverPlayerEntity) {
         if (!this.visibilityChanged.isEmpty() || !this.progressChanged.isEmpty()) {
             Map<Identifier, AdvancementProgress> map = Maps.newHashMap();
@@ -213,7 +232,9 @@ public class PlayerAdvancements {
             Set<Identifier> set2 = Sets.newLinkedHashSet();
 
             for (Advancement advancement : this.progressChanged) {
-                map.put(advancement.getId(), this.advancements.get(advancement));
+                if (this.visible.contains(advancement)) {
+                    map.put(advancement.getId(), this.advancements.get(advancement));
+                }
             }
 
             for (Advancement advancement2 : this.visibilityChanged) {
@@ -252,6 +273,9 @@ public class PlayerAdvancements {
         if (bl && !bl2) {
             this.visible.add(advancement);
             this.visibilityChanged.add(advancement);
+            if (this.advancements.containsKey(advancement)) {
+                this.progressChanged.add(advancement);
+            }
         } else if (!bl && bl2) {
             this.visible.remove(advancement);
             this.visibilityChanged.add(advancement);

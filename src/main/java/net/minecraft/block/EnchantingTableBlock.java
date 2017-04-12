@@ -124,5 +124,10 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
             }
         }
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
 }
 

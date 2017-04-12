@@ -260,7 +260,7 @@ public class ChunkRenderDispatcher {
     }
 
     public boolean areThereNoAvailableBuffers() {
-        return this.availableBuffers.size() == 0;
+        return this.availableBuffers.isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

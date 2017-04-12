@@ -70,7 +70,7 @@ public class EntityAttributes {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             EntityAttributeInstance entityAttributeInstance = abstractEntityAttributeContainer.get(nbtCompound.getString("Name"));
             if (entityAttributeInstance == null) {
-                LOGGER.warn("Ignoring unknown attribute '{}'", new Object[]{nbtCompound.getString("Name")});
+                LOGGER.warn("Ignoring unknown attribute '{}'", nbtCompound.getString("Name"));
             } else {
                 readNbt(entityAttributeInstance, nbtCompound);
             }
@@ -103,7 +103,7 @@ public class EntityAttributes {
         try {
             return new AttributeModifier(uUID, nbtCompound.getString("Name"), nbtCompound.getDouble("Amount"), nbtCompound.getInt("Operation"));
         } catch (Exception exception) {
-            LOGGER.warn("Unable to create attribute: {}", new Object[]{exception.getMessage()});
+            LOGGER.warn("Unable to create attribute: {}", exception.getMessage());
             return null;
         }
     }

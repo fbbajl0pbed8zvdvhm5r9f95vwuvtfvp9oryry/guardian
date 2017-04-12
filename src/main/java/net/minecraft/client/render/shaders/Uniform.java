@@ -214,7 +214,7 @@ public class Uniform {
             this.uploadAsFloat();
         } else {
             if (this.type > 10) {
-                LOGGER.warn("Uniform.upload called, but type value ({}) is not a valid type. Ignoring.", new Object[]{this.type});
+                LOGGER.warn("Uniform.upload called, but type value ({}) is not a valid type. Ignoring.", this.type);
                 return;
             }
 
@@ -237,7 +237,7 @@ public class Uniform {
                 GLX.uniform4(this.location, this.intValues);
                 break;
             default:
-                LOGGER.warn("Uniform.upload called, but count value ({}) is  not in the range of 1 to 4. Ignoring.", new Object[]{this.count});
+                LOGGER.warn("Uniform.upload called, but count value ({}) is  not in the range of 1 to 4. Ignoring.", this.count);
         }
     }
 
@@ -256,7 +256,7 @@ public class Uniform {
                 GLX.uniform4(this.location, this.floatValues);
                 break;
             default:
-                LOGGER.warn("Uniform.upload called, but count value ({}) is not in the range of 1 to 4. Ignoring.", new Object[]{this.count});
+                LOGGER.warn("Uniform.upload called, but count value ({}) is not in the range of 1 to 4. Ignoring.", this.count);
         }
     }
 

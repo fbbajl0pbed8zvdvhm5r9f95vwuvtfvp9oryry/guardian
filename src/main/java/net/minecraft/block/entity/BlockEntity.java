@@ -95,7 +95,7 @@ public abstract class BlockEntity {
                 blockEntity = null;
             }
         } else {
-            LOGGER.warn("Skipping BlockEntity with id {}", new Object[]{string});
+            LOGGER.warn("Skipping BlockEntity with id {}", string);
         }
 
         return blockEntity;
@@ -262,6 +262,7 @@ public abstract class BlockEntity {
         register("end_gateway", EndGatewayBlockEntity.class);
         register("command_block", CommandBlockBlockEntity.class);
         register("shulker_box", ShulkerBoxBlockEntity.class);
+        register("bed", BedBlockEntity.class);
     }
 }
 

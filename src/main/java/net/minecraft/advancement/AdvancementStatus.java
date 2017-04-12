@@ -5,9 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum AdvancementStatus {
-    f_1869098(0),
-    OBTAINED(1),
-    UNOBTAINED(2);
+    OBTAINED(0),
+    UNOBTAINED(1);
 
     private final int id;
 

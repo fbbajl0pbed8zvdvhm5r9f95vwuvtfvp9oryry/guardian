@@ -23,7 +23,6 @@ import net.minecraft.entity.ai.goal.FlyingFollowOwnerGoal;
 import net.minecraft.entity.ai.goal.FlyingWaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.FollowMobGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.PerchOnShoulderGoal;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -47,6 +46,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_1176553;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -74,7 +74,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     public ParrotEntity(World world) {
         super(world);
-        this.setSize(0.5F, 1.0F);
+        this.setSize(0.5F, 0.9F);
         this.movementControl = new FlyingMovementControl(this);
     }
 
@@ -96,14 +96,13 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         this.goalSelector.addGoal(2, new FlyingWaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new PerchOnShoulderGoal(this));
         this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0, 3.0F, 20.0F));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, true));
     }
 
     @Override
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(6.0);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.35F);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.4F);
     }
 
     @Override
@@ -134,6 +133,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         this.tickFlapping();
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
         this.nearbyRecordPos = blockPos;
@@ -167,7 +167,8 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
             List<MobEntity> list = world.getEntitiesOfType(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
             if (!list.isEmpty()) {
                 SoundEvent soundEvent = getImitationSound(
-                    Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass())
+                    Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass()),
+                    Entities.getId(ParrotEntity.class)
                 );
                 world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), 0.7F, getPitch(world.random));
                 return true;
@@ -249,7 +250,9 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     public static void playAmbientSound(World world, Entity entity) {
         if (!entity.isSilent() && !shouldImitateNearbyMob(world, entity) && world.random.nextInt(200) == 0) {
-            world.playSound(null, entity.x, entity.y, entity.z, pickAmbientSound(world.random), entity.getSoundCategory(), 1.0F, getPitch(world.random));
+            SoundEvent soundEvent = pickAmbientSound(world.random, Entities.getId(ParrotEntity.class));
+            float f = SOUND_EVENTS.containsValue(soundEvent) ? 0.7F : 1.0F;
+            world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), f, getPitch(world.random));
         }
     }
 
@@ -261,20 +264,25 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Nullable
     @Override
     public SoundEvent getAmbientSound() {
-        return pickAmbientSound(this.random);
+        return pickAmbientSound(this.random, Entities.getKey(this));
     }
 
-    private static SoundEvent pickAmbientSound(Random random) {
+    private static SoundEvent pickAmbientSound(Random random, Identifier identifier) {
         if (random.nextInt(1000) == 0) {
             List<Integer> list = new ArrayList<>(SOUND_EVENTS.keySet());
-            return getImitationSound(list.get(random.nextInt(list.size())));
+            return getImitationSound(list.get(random.nextInt(list.size())), identifier);
         } else {
             return SoundEvents.ENTITY_PARROT_AMBIENT;
         }
     }
 
-    public static SoundEvent getImitationSound(int i) {
-        return SOUND_EVENTS.containsKey(i) ? SOUND_EVENTS.get(i) : SoundEvents.ENTITY_PARROT_AMBIENT;
+    public static SoundEvent getImitationSound(int i, Identifier identifier) {
+        if (SOUND_EVENTS.containsKey(i)) {
+            SoundEvent soundEvent = SOUND_EVENTS.get(i);
+            return new C_1176553(soundEvent.getLocation(), identifier, SoundEvent.REGISTRY.getId(soundEvent));
+        } else {
+            return SoundEvents.ENTITY_PARROT_AMBIENT;
+        }
     }
 
     @Override
@@ -404,7 +412,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         SOUND_EVENTS.put(64, SoundEvents.ENTITY_WITHER_AMBIENT);
         SOUND_EVENTS.put(66, SoundEvents.ENTITY_WITCH_AMBIENT);
         SOUND_EVENTS.put(67, SoundEvents.ENTITY_ENDERMITE_AMBIENT);
-        SOUND_EVENTS.put(68, SoundEvents.ENTITY_GUARDIAN_AMBIENT);
+        SOUND_EVENTS.put(68, SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND);
         SOUND_EVENTS.put(69, SoundEvents.ENTITY_SHULKER_AMBIENT);
         SOUND_EVENTS.put(95, SoundEvents.ENTITY_WOLF_AMBIENT);
         SOUND_EVENTS.put(102, SoundEvents.ENTITY_POLAR_BEAR_AMBIENT);

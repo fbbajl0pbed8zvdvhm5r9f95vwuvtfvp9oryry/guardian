@@ -113,7 +113,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
-                this.itemRenderer.m_8241664(itemStack, bakedModel);
+                this.itemRenderer.renderItem(itemStack, bakedModel);
                 GlStateManager.popMatrix();
             } else {
                 GlStateManager.pushMatrix();
@@ -124,7 +124,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
-                this.itemRenderer.m_8241664(itemStack, bakedModel);
+                this.itemRenderer.renderItem(itemStack, bakedModel);
                 GlStateManager.popMatrix();
                 GlStateManager.translatef(0.0F * k, 0.0F * l, 0.09375F * m);
             }

@@ -342,6 +342,7 @@ public abstract class PlayerManager {
         if (serverPlayerEntity2 == serverPlayerEntity) {
             this.playersByUuid.remove(uUID);
             this.stats.remove(uUID);
+            this.advancements.remove(uUID);
         }
 
         this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.REMOVE_PLAYER, serverPlayerEntity));
@@ -920,6 +921,13 @@ public abstract class PlayerManager {
 
     public boolean canBypassPlayerLimit(GameProfile gameProfile) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void reloadResources() {
+        for (PlayerAdvancements playerAdvancements : this.advancements.values()) {
+            playerAdvancements.reload();
+        }
     }
 }
 

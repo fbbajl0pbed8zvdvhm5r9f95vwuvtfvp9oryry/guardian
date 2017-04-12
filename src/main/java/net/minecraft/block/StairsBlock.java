@@ -139,6 +139,31 @@ public class StairsBlock extends Block {
     }
 
     @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+        if (direction.getAxis() == Direction.Axis.Y) {
+            return direction == Direction.UP == (blockState.get(HALF) == StairsBlock.Half.TOP) ? FaceShape.SOLID : FaceShape.UNDEFINED;
+        }
+
+        StairsBlock.Shape shape = blockState.get(SHAPE);
+        if (shape != StairsBlock.Shape.OUTER_LEFT && shape != StairsBlock.Shape.OUTER_RIGHT) {
+            Direction direction2 = blockState.get(FACING);
+            switch (shape) {
+                case INNER_RIGHT:
+                    return direction2 != direction && direction2 != direction.counterClockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
+                case INNER_LEFT:
+                    return direction2 != direction && direction2 != direction.clockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
+                case STRAIGHT:
+                    return direction2 == direction ? FaceShape.SOLID : FaceShape.UNDEFINED;
+                default:
+                    return FaceShape.UNDEFINED;
+            }
+        } else {
+            return FaceShape.UNDEFINED;
+        }
+    }
+
+    @Override
     public boolean isSolidRender(BlockState blockState) {
         return false;
     }

@@ -161,26 +161,26 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         Vec3d vec3d2 = vec3d.scale(1024.0);
 
         for (int i = 16; getChunk(this.world, vec3d2).getHighestSectionOffset() > 0 && i-- > 0; vec3d2 = vec3d2.add(vec3d.scale(-16.0))) {
-            LOGGER.debug("Skipping backwards past nonempty chunk at {}", new Object[]{vec3d2});
+            LOGGER.debug("Skipping backwards past nonempty chunk at {}", vec3d2);
         }
 
         for (int var5 = 16; getChunk(this.world, vec3d2).getHighestSectionOffset() == 0 && var5-- > 0; vec3d2 = vec3d2.add(vec3d.scale(16.0))) {
-            LOGGER.debug("Skipping forward past empty chunk at {}", new Object[]{vec3d2});
+            LOGGER.debug("Skipping forward past empty chunk at {}", vec3d2);
         }
 
-        LOGGER.debug("Found chunk at {}", new Object[]{vec3d2});
+        LOGGER.debug("Found chunk at {}", vec3d2);
         WorldChunk worldChunk = getChunk(this.world, vec3d2);
         this.exitPos = findValidExitPos(worldChunk);
         if (this.exitPos == null) {
             this.exitPos = new BlockPos(vec3d2.x + 0.5, 75.0, vec3d2.z + 0.5);
-            LOGGER.debug("Failed to find suitable block, settling on {}", new Object[]{this.exitPos});
+            LOGGER.debug("Failed to find suitable block, settling on {}", this.exitPos);
             new EndIslandFeature().place(this.world, new Random(this.exitPos.toLong()), this.exitPos);
         } else {
-            LOGGER.debug("Found block at {}", new Object[]{this.exitPos});
+            LOGGER.debug("Found block at {}", this.exitPos);
         }
 
         this.exitPos = findExitPos(this.world, this.exitPos, 16, true);
-        LOGGER.debug("Creating portal at {}", new Object[]{this.exitPos});
+        LOGGER.debug("Creating portal at {}", this.exitPos);
         this.exitPos = this.exitPos.up(10);
         this.placeExitPortal(this.exitPos);
         this.markDirty();
@@ -243,7 +243,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
             endGatewayBlockEntity.exitPos = new BlockPos(this.getPos());
             endGatewayBlockEntity.markDirty();
         } else {
-            LOGGER.warn("Couldn't save exit portal at {}", new Object[]{blockPos});
+            LOGGER.warn("Couldn't save exit portal at {}", blockPos);
         }
     }
 

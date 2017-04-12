@@ -160,5 +160,10 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
             super.addToCreativeMenu(item, creativeModeTab, defaultedList);
         }
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
 }
 

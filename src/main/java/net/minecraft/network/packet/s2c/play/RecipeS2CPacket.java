@@ -27,7 +27,7 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
 
         for (Entry<Identifier, RecipeBook.Status> entry : map.entrySet()) {
             RecipeBook.Status status = entry.getValue();
-            this.f_2430181.put(entry.getKey(), new RecipeBook.Status(status.unlocked, status.exists));
+            this.f_2430181.put(entry.getKey(), new RecipeBook.Status(status.m_4656840(), status.m_6861059()));
         }
 
         this.guiOpen = bl2;
@@ -63,8 +63,8 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
 
         for (Entry<Identifier, RecipeBook.Status> entry : this.f_2430181.entrySet()) {
             packetByteBuf.writeIdentifier(entry.getKey());
-            packetByteBuf.writeBoolean(entry.getValue().unlocked);
-            packetByteBuf.writeBoolean(entry.getValue().exists);
+            packetByteBuf.writeBoolean(entry.getValue().m_4656840());
+            packetByteBuf.writeBoolean(entry.getValue().m_6861059());
         }
     }
 

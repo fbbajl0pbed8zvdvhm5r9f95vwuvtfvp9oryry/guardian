@@ -36,7 +36,7 @@ public class ServerProperties {
                 }
             }
         } else {
-            LOGGER.warn("{} does not exist", new Object[]{file});
+            LOGGER.warn("{} does not exist", file);
             this.generate();
         }
     }

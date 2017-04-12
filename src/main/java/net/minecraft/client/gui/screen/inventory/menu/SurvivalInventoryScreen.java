@@ -78,7 +78,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         } else {
             this.recipeBookGui.m_6953635(i, j, f);
             super.render(i, j, f);
-            this.recipeBookGui.m_7658098(i, j, this.x, this.y, false, this.slim);
+            this.recipeBookGui.m_7658098(this.x, this.y, false, this.slim);
         }
 
         this.renderTooltip(i, j);
@@ -152,7 +152,9 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     @Override
     protected void mouseReleased(int i, int j, int k) {
         this.recipeBookGui.m_8639670(i, j, k);
-        super.mouseReleased(i, j, k);
+        if (!C_4359457.m_5767384(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBookGui.m_6232308(), this.minecraft)) {
+            super.mouseReleased(i, j, k);
+        }
     }
 
     @Override

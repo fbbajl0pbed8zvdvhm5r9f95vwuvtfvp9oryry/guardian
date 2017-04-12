@@ -31,6 +31,10 @@ public class CriterionProgress {
         this.obtained = null;
     }
 
+    public Date getDateObtained() {
+        return this.obtained;
+    }
+
     @Override
     public String toString() {
         return "CriterionProgress{obtained=" + (this.obtained == null ? "false" : this.obtained) + '}';

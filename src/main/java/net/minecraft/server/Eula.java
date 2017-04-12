@@ -31,7 +31,7 @@ public class Eula {
             properties.load(fileInputStream);
             bl = Boolean.parseBoolean(properties.getProperty("eula", "false"));
         } catch (Exception exception) {
-            LOGGER.warn("Failed to load {}", new Object[]{file});
+            LOGGER.warn("Failed to load {}", file);
             this.write();
         } finally {
             IOUtils.closeQuietly(fileInputStream);

@@ -280,5 +280,10 @@ public class SkullBlock extends BlockWithBlockEntity {
 
         return this.pattern;
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

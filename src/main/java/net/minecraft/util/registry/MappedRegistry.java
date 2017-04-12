@@ -33,7 +33,7 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
         Validate.notNull(object2);
         this.randomCache = null;
         if (this.entries.containsKey(object)) {
-            LOGGER.debug("Adding duplicate key '{}' to registry", new Object[]{object});
+            LOGGER.debug("Adding duplicate key '{}' to registry", object);
         }
 
         this.entries.put(object, object2);

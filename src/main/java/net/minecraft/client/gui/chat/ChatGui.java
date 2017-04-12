@@ -117,7 +117,7 @@ public class ChatGui extends GuiElement {
 
     public void addMessage(Text text, int i) {
         this.addMessage(text, i, this.minecraft.gui.getTicks(), false);
-        LOGGER.info("[CHAT] {}", new Object[]{text.getString().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n")});
+        LOGGER.info("[CHAT] {}", text.getString().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n"));
     }
 
     private void addMessage(Text text, int i, int j, boolean bl) {

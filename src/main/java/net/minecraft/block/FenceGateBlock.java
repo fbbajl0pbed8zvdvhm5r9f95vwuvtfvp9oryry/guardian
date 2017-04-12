@@ -181,5 +181,10 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, OPEN, POWERED, IN_WALL);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

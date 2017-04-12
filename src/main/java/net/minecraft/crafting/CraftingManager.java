@@ -54,6 +54,7 @@ public class CraftingManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final CraftingManager INSTANCE = new CraftingManager();
     private final Map<Identifier, Recipe> recipes = Maps.newLinkedHashMap();
+    private boolean error = false;
     private final Gson f_1941403 = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public static CraftingManager getInstance() {
@@ -104,6 +105,7 @@ public class CraftingManager {
             URL uRL = CraftingManager.class.getResource("/assets/.mcassetsroot");
             if (uRL == null) {
                 LOGGER.error("Couldn't find .mcassetsroot");
+                this.error = true;
             } else {
                 URI uRI = uRL.toURI();
                 Path path;
@@ -112,6 +114,7 @@ public class CraftingManager {
                 } else {
                     if (!uRI.getScheme().equals("jar")) {
                         LOGGER.error("Unsupported scheme " + uRI + " trying to list all recipes");
+                        this.error = true;
                         return;
                     }
 
@@ -135,8 +138,10 @@ public class CraftingManager {
                             this.register(recipe);
                         } catch (JsonParseException jsonParseException) {
                             LOGGER.error("Parsing error loading recipe " + identifier, jsonParseException);
+                            this.error = true;
                         } catch (IOException iOException) {
                             LOGGER.error("Couldn't read recipe " + identifier + " from " + path4, iOException);
+                            this.error = true;
                         } finally {
                             IOUtils.closeQuietly(bufferedReader);
                         }
@@ -145,6 +150,7 @@ public class CraftingManager {
             }
         } catch (URISyntaxException | IOException exception) {
             LOGGER.error("Couldn't get a list of all recipe files", exception);
+            this.error = true;
         } finally {
             IOUtils.closeQuietly(fileSystem);
         }
@@ -164,6 +170,7 @@ public class CraftingManager {
     public void register(Recipe recipe) {
         if (this.recipes.containsKey(recipe.getLocation())) {
             LOGGER.error("Duplicate recipe ignored with ID " + recipe.getLocation());
+            this.error = true;
         } else {
             this.recipes.put(recipe.getLocation(), recipe);
         }
@@ -226,6 +233,10 @@ public class CraftingManager {
     @Nullable
     public Recipe getRecipe(Identifier identifier) {
         return this.recipes.get(identifier);
+    }
+
+    public boolean m_7243798() {
+        return this.error;
     }
 
     @Environment(EnvType.CLIENT)

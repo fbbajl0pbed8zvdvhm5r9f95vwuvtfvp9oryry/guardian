@@ -258,7 +258,7 @@ public class Advancement {
         }
 
         public static Advancement.Builder deserialize(PacketByteBuf packetByteBuf) {
-            Identifier identifier = packetByteBuf.readIdentifier();
+            Identifier identifier = packetByteBuf.readBoolean() ? packetByteBuf.readIdentifier() : null;
             AdvancementInfo advancementInfo = packetByteBuf.readBoolean() ? AdvancementInfo.deserialize(packetByteBuf) : null;
             Map<String, Criterion> map = Criterion.deserializeCriteria(packetByteBuf);
             String[][] strings = new String[packetByteBuf.readVarInt()][];

@@ -665,9 +665,9 @@ public class ModelBakery {
         for (Variant variant : multiVariant.getVariants()) {
             BlockModel blockModel = this.blockModels.get(variant.getLocation());
             if (blockModel == null || !blockModel.isComplete()) {
-                LOGGER.warn("Missing model for: {}", new Object[]{string});
+                LOGGER.warn("Missing model for: {}", string);
             } else if (blockModel.getElements().isEmpty()) {
-                LOGGER.warn("Missing elements for: {}", new Object[]{string});
+                LOGGER.warn("Missing elements for: {}", string);
             } else {
                 BakedModel bakedModel = this.bake(blockModel, variant.getRotation(), variant.isUvLocked());
                 if (bakedModel != null) {
@@ -679,7 +679,7 @@ public class ModelBakery {
 
         BakedModel bakedModel2 = null;
         if (i == 0) {
-            LOGGER.warn("No weighted models for: {}", new Object[]{string});
+            LOGGER.warn("No weighted models for: {}", string);
         } else if (i == 1) {
             bakedModel2 = builder.first();
         } else {
@@ -695,9 +695,9 @@ public class ModelBakery {
             ModelIdentifier modelIdentifier = new ModelIdentifier(entry.getKey(), "inventory");
             BlockModel blockModel = this.blockModels.get(identifier);
             if (blockModel == null || !blockModel.isComplete()) {
-                LOGGER.warn("Missing model for: {}", new Object[]{identifier});
+                LOGGER.warn("Missing model for: {}", identifier);
             } else if (blockModel.getElements().isEmpty()) {
-                LOGGER.warn("Missing elements for: {}", new Object[]{identifier});
+                LOGGER.warn("Missing elements for: {}", identifier);
             } else if (this.isBlockEntity(blockModel)) {
                 this.bakedRegistry.put(modelIdentifier, new BuiltInModel(blockModel.getTransformations(), blockModel.getItemOverrides()));
             } else {
@@ -724,7 +724,7 @@ public class ModelBakery {
             for (Variant variant : multiVariant.getVariants()) {
                 BlockModel blockModel = this.blockModels.get(variant.getLocation());
                 if (blockModel == null) {
-                    LOGGER.warn("Missing model for: {}", new Object[]{modelIdentifier});
+                    LOGGER.warn("Missing model for: {}", modelIdentifier);
                 } else {
                     set.addAll(this.getTextures(blockModel));
                 }
@@ -736,9 +736,7 @@ public class ModelBakery {
                 for (Variant variant2 : multiVariant2.getVariants()) {
                     BlockModel blockModel2 = this.blockModels.get(variant2.getLocation());
                     if (blockModel2 == null) {
-                        LOGGER.warn(
-                            "Missing model for: {}", new Object[]{Block.REGISTRY.getKey(blockModelDefinition.getMultiPart().getDefinition().getBlock())}
-                        );
+                        LOGGER.warn("Missing model for: {}", Block.REGISTRY.getKey(blockModelDefinition.getMultiPart().getDefinition().getBlock()));
                     } else {
                         set.addAll(this.getTextures(blockModel2));
                     }

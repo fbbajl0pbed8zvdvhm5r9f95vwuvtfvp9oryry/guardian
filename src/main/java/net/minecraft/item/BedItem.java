@@ -1,12 +1,17 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BedBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -17,6 +22,8 @@ import net.minecraft.world.World;
 public class BedItem extends Item {
     public BedItem() {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+        this.setMaxDamage(0);
+        this.setHasCustomData(true);
     }
 
     @Override
@@ -55,12 +62,22 @@ public class BedItem extends Item {
                     .set(BedBlock.PART, BedBlock.Part.FOOT);
                 world.setBlockState(blockPos, blockState3, 10);
                 world.setBlockState(blockPos2, blockState3.set(BedBlock.PART, BedBlock.Part.HEAD), 10);
-                world.onBlockChanged(blockPos, block, false);
-                world.onBlockChanged(blockPos2, blockState2.getBlock(), false);
                 BlockSounds blockSounds = blockState3.getBlock().getSounds();
                 world.playSound(
                     null, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
                 );
+                BlockEntity blockEntity = world.getBlockEntity(blockPos2);
+                if (blockEntity instanceof BedBlockEntity) {
+                    ((BedBlockEntity)blockEntity).setColor(itemStack);
+                }
+
+                BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
+                if (blockEntity2 instanceof BedBlockEntity) {
+                    ((BedBlockEntity)blockEntity2).setColor(itemStack);
+                }
+
+                world.onBlockChanged(blockPos, block, false);
+                world.onBlockChanged(blockPos2, blockState2.getBlock(), false);
                 itemStack.decrease(1);
                 return InteractionResult.SUCCESS;
             } else {
@@ -68,6 +85,19 @@ public class BedItem extends Item {
             }
         } else {
             return InteractionResult.FAIL;
+        }
+    }
+
+    @Override
+    public String getTranslationKey(ItemStack itemStack) {
+        return super.getTranslationKey() + "." + DyeColor.byId(itemStack.getMetadata()).getName();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        for (int i = 0; i < 16; i++) {
+            defaultedList.add(new ItemStack(item, 1, i));
         }
     }
 }

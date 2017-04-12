@@ -524,7 +524,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.world.removeEntity(this);
             if (!this.leavingTheEnd) {
                 this.leavingTheEnd = true;
-                this.networkHandler.sendPacket(new GameEventS2CPacket(4, this.seenCredits ? 1.0F : 0.0F));
+                this.networkHandler.sendPacket(new GameEventS2CPacket(4, this.seenCredits ? 0.0F : 1.0F));
                 this.seenCredits = true;
             }
 

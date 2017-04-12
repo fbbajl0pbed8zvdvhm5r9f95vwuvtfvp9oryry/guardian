@@ -16,12 +16,14 @@ public class DebugRenderer {
     public final DebugRenderer.SimpleDebugRenderer heightMapRenderer;
     public final DebugRenderer.SimpleDebugRenderer collisionRenderer;
     public final DebugRenderer.SimpleDebugRenderer blockUpdateRenderer;
+    public final DebugRenderer.SimpleDebugRenderer solidFaceRenderer;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
     private boolean renderWater;
     private boolean renderHeightMap;
     private boolean renderCollisions;
     private boolean renderBlockUpdates;
+    private boolean renderSolidFaces;
 
     public DebugRenderer(Minecraft minecraft) {
         this.pathfindingRenderer = new PathfindingRenderer(minecraft);
@@ -30,6 +32,7 @@ public class DebugRenderer {
         this.heightMapRenderer = new HeightMapRenderer(minecraft);
         this.collisionRenderer = new CollisionRenderer(minecraft);
         this.blockUpdateRenderer = new BlockUpdateRenderer(minecraft);
+        this.solidFaceRenderer = new SolidFaceRenderer(minecraft);
     }
 
     public boolean shouldRender() {
@@ -38,7 +41,8 @@ public class DebugRenderer {
             || this.renderWater
             || this.renderHeightMap
             || this.renderCollisions
-            || this.renderBlockUpdates;
+            || this.renderBlockUpdates
+            || this.renderSolidFaces;
     }
 
     public boolean toggleRenderChunkBorders() {
@@ -69,6 +73,10 @@ public class DebugRenderer {
 
         if (this.renderBlockUpdates) {
             this.blockUpdateRenderer.render(f, l);
+        }
+
+        if (this.renderSolidFaces) {
+            this.solidFaceRenderer.render(f, l);
         }
     }
 

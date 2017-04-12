@@ -106,5 +106,17 @@ public class BuiltInLootTables {
     public static Set<Identifier> all() {
         return ALL_UNMODIFIABLE;
     }
+
+    public static boolean validate() {
+        LootTables lootTables = new LootTables(null);
+
+        for (Identifier identifier : ALL_UNMODIFIABLE) {
+            if (lootTables.get(identifier) == LootTable.EMPTY) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
 

@@ -62,6 +62,7 @@ import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
+import net.minecraft.client.gui.toast.ToastGui;
 import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -287,6 +288,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final Thread thread = Thread.currentThread();
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
+    private final ToastGui toasts;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     public boolean smartCull = true;
@@ -309,8 +311,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.proxy = runArgs.user.proxy == null ? Proxy.NO_PROXY : runArgs.user.proxy;
         this.sessionService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
         this.session = runArgs.user.session;
-        LOGGER.info("Setting user: {}", new Object[]{this.session.getUsername()});
-        LOGGER.debug("(Session ID is {})", new Object[]{this.session.getSessionId()});
+        LOGGER.info("Setting user: {}", this.session.getUsername());
+        LOGGER.debug("(Session ID is {})", this.session.getSessionId());
         this.demo = runArgs.game.demo;
         this.width = runArgs.display.width > 0 ? runArgs.display.width : 1;
         this.height = runArgs.display.height > 0 ? runArgs.display.height : 1;
@@ -328,6 +330,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Locale.setDefault(Locale.ROOT);
         Bootstrap.init();
         this.dfu = DataFixes.createDataFixerUpper();
+        this.toasts = new ToastGui(this);
     }
 
     public void run() {
@@ -387,7 +390,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.height = this.options.overrideHeight;
         }
 
-        LOGGER.info("LWJGL Version: {}", new Object[]{Sys.getVersion()});
+        LOGGER.info("LWJGL Version: {}", Sys.getVersion());
         this.initIcon();
         this.initDisplayMode();
         this.initDisplay();
@@ -496,7 +499,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 17w14a");
+        Display.setTitle("Minecraft 17w15a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -802,7 +805,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (i != 0) {
             String string2 = GLU.gluErrorString(i);
             LOGGER.error("########## GL ERROR ##########");
-            LOGGER.error("@ {}", new Object[]{string});
+            LOGGER.error("@ {}", string);
             LOGGER.error("{}: {}", i, string2);
         }
     }
@@ -873,6 +876,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (!this.skipGameRender) {
             this.profiler.swap("gameRenderer");
             this.gameRenderer.render(this.timer.partialTick, l);
+            this.profiler.pop();
+            this.profiler.swap("toasts");
+            this.toasts.render(new Window(this));
             this.profiler.pop();
         }
 
@@ -1815,7 +1821,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(320, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(321, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2465,8 +2471,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         this.toggleFullscreen();
                     } else if (i == this.options.screenshotKey.getKeyCode()) {
                         this.gui.getChat().addMessage(Screenshot.take(this.gameDir, this.width, this.height, this.renderTarget));
-                    } else if (i == 48 && Keyboard.isKeyDown(29)) {
-                        NarratorChatListener.m_5380672();
+                    } else if (i == 48 && Screen.isControlDown()) {
+                        NarratorChatListener.INSTANCE.m_6091363();
                     }
                 }
             }
@@ -2565,6 +2571,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public boolean hasReducedDebugInfo() {
         return this.player != null && this.player.hasReducedDebugInfo() || this.options.reducedDebugInfo;
+    }
+
+    public ToastGui getToasts() {
+        return this.toasts;
     }
 }
 

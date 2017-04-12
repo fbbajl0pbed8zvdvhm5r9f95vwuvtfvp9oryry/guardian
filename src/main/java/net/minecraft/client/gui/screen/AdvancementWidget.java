@@ -1,7 +1,10 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,6 +28,7 @@ public class AdvancementWidget extends GuiElement {
     private final AdvancementInfo info;
     private final String title;
     private final int width;
+    private final List<String> description;
     private final Minecraft minecraft;
     private AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
@@ -38,9 +42,44 @@ public class AdvancementWidget extends GuiElement {
         this.info = advancementInfo;
         this.minecraft = minecraft;
         this.title = minecraft.textRenderer.trim(advancementInfo.getTitle().getFormattedString(), 163);
-        this.width = 32 + minecraft.textRenderer.getWidth(this.title) + 5;
         this.x = advancementInfo.getX() * 28;
         this.y = advancementInfo.getY() * 27;
+        int i = 29 + minecraft.textRenderer.getWidth(this.title);
+        this.description = this.wrapDescription(advancementInfo.getDescription().getFormattedString(), i);
+
+        for (String string : this.description) {
+            i = Math.max(i, minecraft.textRenderer.getWidth(string));
+        }
+
+        this.width = i + 3 + 5;
+    }
+
+    private List<String> wrapDescription(String string, int i) {
+        if (string.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<String> list = this.minecraft.textRenderer.split(string, i);
+        if (list.size() < 2) {
+            return list;
+        }
+
+        String string2 = list.get(0);
+        String string3 = list.get(1);
+        int j = this.minecraft.textRenderer.getWidth(string2 + " " + string3.split(" ")[0]);
+        if (j - i <= 10) {
+            return this.minecraft.textRenderer.split(string, j);
+        }
+
+        Matcher matcher = Pattern.compile("^(.+) (\\S+)$").matcher(string2);
+        if (matcher.matches()) {
+            int k = this.minecraft.textRenderer.getWidth(matcher.group(1));
+            if (i - k <= 10) {
+                return this.minecraft.textRenderer.split(string, k);
+            }
+        }
+
+        return list;
     }
 
     @Nullable
@@ -83,7 +122,7 @@ public class AdvancementWidget extends GuiElement {
         GlStateManager.enableBlend();
         this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
         Lighting.turnOnGui();
-        this.minecraft.getItemRenderer().m_6867683(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
+        this.minecraft.getItemRenderer().renderGuiItem(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
 
         for (AdvancementWidget advancementWidget : this.children) {
             advancementWidget.render(i, j);
@@ -100,6 +139,7 @@ public class AdvancementWidget extends GuiElement {
 
     public void renderHovered(int i, int j, float f) {
         boolean bl = i + this.x > this.width - 26;
+        boolean bl2 = 113 - j - this.y - 26 <= 6 + this.description.size() * this.minecraft.textRenderer.fontHeight;
         float g = this.progress == null ? 0.0F : this.progress.getProgress();
         int k = MathHelper.floor(g * this.width);
         AdvancementStatus advancementStatus;
@@ -130,23 +170,77 @@ public class AdvancementWidget extends GuiElement {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
+        int m = j + this.y;
+        int n;
         if (bl) {
-            this.drawTexture(i + this.x - this.width + 26 + 8, j + this.y, 0, advancementStatus.getId() * 26, k, 26);
-            this.drawTexture(i + this.x - this.width + 26 + 8 + k, j + this.y, 200 - l, advancementStatus2.getId() * 26, l, 26);
+            n = i + this.x - this.width + 26 + 6;
         } else {
-            this.drawTexture(i + this.x, j + this.y, 0, advancementStatus.getId() * 26, k, 26);
-            this.drawTexture(i + this.x + k, j + this.y, 200 - l, advancementStatus2.getId() * 26, l, 26);
+            n = i + this.x;
         }
 
+        int p = 32 + this.description.size() * this.minecraft.textRenderer.fontHeight;
+        if (!this.description.isEmpty()) {
+            if (bl2) {
+                this.drawBackground(n, m + 26 - p, this.width, p, 10, 200, 26, 0, 52);
+            } else {
+                this.drawBackground(n, m, this.width, p, 10, 200, 26, 0, 52);
+            }
+        }
+
+        this.drawTexture(n, m, 0, advancementStatus.getId() * 26, k, 26);
+        this.drawTexture(n + k, m, 200 - l, advancementStatus2.getId() * 26, l, 26);
         this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus3.getId() * 26, 26, 26);
         if (bl) {
-            this.minecraft.textRenderer.draw(this.title, i + this.x - this.width + 26 + 8 + 5, j + this.y + 9, -1, true);
+            this.minecraft.textRenderer.draw(this.title, n + 5, j + this.y + 9, -1, true);
         } else {
             this.minecraft.textRenderer.draw(this.title, i + this.x + 32, j + this.y + 9, -1, true);
         }
 
+        if (bl2) {
+            for (int q = 0; q < this.description.size(); q++) {
+                this.minecraft.textRenderer.draw(this.description.get(q), n + 5, m + 26 - p + 7 + q * this.minecraft.textRenderer.fontHeight, -5592406, false);
+            }
+        } else {
+            for (int r = 0; r < this.description.size(); r++) {
+                this.minecraft
+                    .textRenderer
+                    .draw(this.description.get(r), n + 5, j + this.y + 9 + 17 + r * this.minecraft.textRenderer.fontHeight, -5592406, false);
+            }
+        }
+
         Lighting.turnOnGui();
-        this.minecraft.getItemRenderer().m_6867683(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
+        this.minecraft.getItemRenderer().renderGuiItem(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
+    }
+
+    protected void drawBackground(int i, int j, int k, int l, int m, int n, int o, int p, int q) {
+        this.drawTexture(i, j, p, q, m, m);
+        this.m_0283859(i + m, j, k - m - m, m, p + m, q, n - m - m, o);
+        this.drawTexture(i + k - m, j, p + n - m, q, m, m);
+        this.drawTexture(i, j + l - m, p, q + o - m, m, m);
+        this.m_0283859(i + m, j + l - m, k - m - m, m, p + m, q + o - m, n - m - m, o);
+        this.drawTexture(i + k - m, j + l - m, p + n - m, q + o - m, m, m);
+        this.m_0283859(i, j + m, m, l - m - m, p, q + m, n, o - m - m);
+        this.m_0283859(i + m, j + m, k - m - m, l - m - m, p + m, q + m, n - m - m, o - m - m);
+        this.m_0283859(i + k - m, j + m, m, l - m - m, p + n - m, q + m, n, o - m - m);
+    }
+
+    protected void m_0283859(int i, int j, int k, int l, int m, int n, int o, int p) {
+        int q = 0;
+
+        while (q < k) {
+            int r = i + q;
+            int s = Math.min(o, k - q);
+            int t = 0;
+
+            while (t < l) {
+                int u = j + t;
+                int v = Math.min(p, l - t);
+                this.drawTexture(r, u, m, n, s, v);
+                t += p;
+            }
+
+            q += o;
+        }
     }
 
     public boolean isHovered(int i, int j, int k, int l) {

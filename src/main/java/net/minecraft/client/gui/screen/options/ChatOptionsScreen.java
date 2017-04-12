@@ -21,7 +21,8 @@ public class ChatOptionsScreen extends Screen {
         GameOptions.Option.CHAT_HEIGHT_FOCUSED,
         GameOptions.Option.CHAT_HEIGHT_UNFOCUSED,
         GameOptions.Option.CHAT_WIDTH,
-        GameOptions.Option.REDUCED_DEBUG_INFO
+        GameOptions.Option.REDUCED_DEBUG_INFO,
+        GameOptions.Option.NARRATOR
     };
     private final Screen parent;
     private final GameOptions options;
@@ -52,7 +53,7 @@ public class ChatOptionsScreen extends Screen {
             i++;
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 120, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")));
     }
 
     @Override

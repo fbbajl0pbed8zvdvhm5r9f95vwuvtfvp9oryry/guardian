@@ -6,7 +6,6 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractLeavesBlock;
-import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CactusBlock;
@@ -80,7 +79,8 @@ public class BlockModelShaper {
                 || block == Blocks.CHEST
                 || block == Blocks.TRAPPED_CHEST
                 || block == Blocks.STANDING_BANNER
-                || block == Blocks.WALL_BANNER) {
+                || block == Blocks.WALL_BANNER
+                || block == Blocks.BED) {
                 return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/planks_oak");
             }
 
@@ -244,7 +244,8 @@ public class BlockModelShaper {
             Blocks.BROWN_SHULKER_BOX,
             Blocks.GREEN_SHULKER_BOX,
             Blocks.RED_SHULKER_BOX,
-            Blocks.BLACK_SHULKER_BOX
+            Blocks.BLACK_SHULKER_BOX,
+            Blocks.BED
         );
         this.register(Blocks.STONE, new VariantBlockModelProvider.Builder().setProperty(StoneBlock.VARIANT).build());
         this.register(Blocks.PRISMARINE, new VariantBlockModelProvider.Builder().setProperty(PrismarineBlock.VARIANT).build());
@@ -303,7 +304,6 @@ public class BlockModelShaper {
         this.register(Blocks.SANDSTONE, new VariantBlockModelProvider.Builder().setProperty(SandstoneBlock.TYPE).build());
         this.register(Blocks.RED_SANDSTONE, new VariantBlockModelProvider.Builder().setProperty(RedSandstoneBlock.TYPE).build());
         this.register(Blocks.TALLGRASS, new VariantBlockModelProvider.Builder().setProperty(TallPlantBlock.TYPE).build());
-        this.register(Blocks.BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
         this.register(Blocks.YELLOW_FLOWER, new VariantBlockModelProvider.Builder().setProperty(Blocks.YELLOW_FLOWER.getTypeProperty()).build());
         this.register(Blocks.RED_FLOWER, new VariantBlockModelProvider.Builder().setProperty(Blocks.RED_FLOWER.getTypeProperty()).build());
         this.register(Blocks.STONE_SLAB, new VariantBlockModelProvider.Builder().setProperty(StoneSlabBlock.VARIANT).setVariant("_slab").build());

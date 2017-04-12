@@ -21,7 +21,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 public class WalkNodeEvaluator extends NodeEvaluator {
-    private float oldWaterWeight;
+    protected float oldWaterWeight;
 
     @Override
     public void prepare(WorldView worldView, MobEntity mobEntity) {
@@ -242,7 +242,42 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         PathBlockingType pathBlockingType = PathBlockingType.BLOCKED;
         double d = mobEntity.width / 2.0;
         BlockPos blockPos = new BlockPos(mobEntity);
+        pathBlockingType = this.getBlockingType(worldView, i, j, k, l, m, n, bl, bl2, enumSet, pathBlockingType, blockPos);
+        if (enumSet.contains(PathBlockingType.FENCE)) {
+            return PathBlockingType.FENCE;
+        }
 
+        PathBlockingType pathBlockingType2 = PathBlockingType.BLOCKED;
+
+        for (PathBlockingType pathBlockingType3 : enumSet) {
+            if (mobEntity.getPathfindingPenalty(pathBlockingType3) < 0.0F) {
+                return pathBlockingType3;
+            }
+
+            if (mobEntity.getPathfindingPenalty(pathBlockingType3) >= mobEntity.getPathfindingPenalty(pathBlockingType2)) {
+                pathBlockingType2 = pathBlockingType3;
+            }
+        }
+
+        return pathBlockingType == PathBlockingType.OPEN && mobEntity.getPathfindingPenalty(pathBlockingType2) == 0.0F
+            ? PathBlockingType.OPEN
+            : pathBlockingType2;
+    }
+
+    public PathBlockingType getBlockingType(
+        WorldView worldView,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        boolean bl,
+        boolean bl2,
+        EnumSet<PathBlockingType> enumSet,
+        PathBlockingType pathBlockingType,
+        BlockPos blockPos
+    ) {
         for (int o = 0; o < l; o++) {
             for (int p = 0; p < m; p++) {
                 for (int q = 0; q < n; q++) {
@@ -273,25 +308,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        if (enumSet.contains(PathBlockingType.FENCE)) {
-            return PathBlockingType.FENCE;
-        }
-
-        PathBlockingType pathBlockingType3 = PathBlockingType.BLOCKED;
-
-        for (PathBlockingType pathBlockingType4 : enumSet) {
-            if (mobEntity.getPathfindingPenalty(pathBlockingType4) < 0.0F) {
-                return pathBlockingType4;
-            }
-
-            if (mobEntity.getPathfindingPenalty(pathBlockingType4) >= mobEntity.getPathfindingPenalty(pathBlockingType3)) {
-                pathBlockingType3 = pathBlockingType4;
-            }
-        }
-
-        return pathBlockingType == PathBlockingType.OPEN && mobEntity.getPathfindingPenalty(pathBlockingType3) == 0.0F
-            ? PathBlockingType.OPEN
-            : pathBlockingType3;
+        return pathBlockingType;
     }
 
     private PathBlockingType getBlockingType(MobEntity mobEntity, BlockPos blockPos) {

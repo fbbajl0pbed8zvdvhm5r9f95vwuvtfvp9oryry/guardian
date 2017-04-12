@@ -61,7 +61,6 @@ public class KilledTrigger implements CriterionTrigger<KilledTrigger.Instance> {
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource) {
-        System.out.println(this.id);
         KilledTrigger.PlayerListener playerListener = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListener != null) {
             playerListener.run(serverPlayerEntity, entity, damageSource);

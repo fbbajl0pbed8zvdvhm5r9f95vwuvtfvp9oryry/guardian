@@ -48,6 +48,11 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
+    @Override
     public boolean isSolidRender(BlockState blockState) {
         return false;
     }

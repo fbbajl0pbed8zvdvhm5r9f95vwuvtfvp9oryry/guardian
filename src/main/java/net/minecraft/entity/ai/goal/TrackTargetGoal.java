@@ -116,7 +116,7 @@ public abstract class TrackTargetGoal extends Goal {
         }
 
         if (mobEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid() != null) {
-            if (livingEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid().equals(livingEntity.getUuid())) {
+            if (livingEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid().equals(((Tameable)livingEntity).getOwnerUuid())) {
                 return false;
             }
 

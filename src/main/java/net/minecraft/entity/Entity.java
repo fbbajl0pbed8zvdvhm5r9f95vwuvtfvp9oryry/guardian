@@ -1381,7 +1381,7 @@ public abstract class Entity implements CommandSource {
                 nbtCompound.putBoolean("Glowing", this.isGlowing);
             }
 
-            if (this.commandTags.size() > 0) {
+            if (!this.commandTags.isEmpty()) {
                 NbtList nbtList = new NbtList();
 
                 for (String string : this.commandTags) {

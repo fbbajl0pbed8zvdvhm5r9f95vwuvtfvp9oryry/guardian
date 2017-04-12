@@ -103,7 +103,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w14a");
+        LOGGER.info("Starting minecraft server version 17w15a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -142,7 +142,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.generateStructures = this.properties.getBoolean("generate-structures", true);
         int i = this.properties.getInt("gamemode", GameMode.SURVIVAL.getId());
         this.defaultGameMode = WorldSettings.getGameMode(i);
-        LOGGER.info("Default game type: {}", new Object[]{this.defaultGameMode});
+        LOGGER.info("Default game type: {}", this.defaultGameMode);
         InetAddress inetAddress = null;
         if (!this.getServerIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getServerIp());
@@ -160,7 +160,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             this.getConnection().bind(inetAddress, this.getServerPort());
         } catch (IOException iOException) {
             LOGGER.warn("**** FAILED TO BIND TO PORT!");
-            LOGGER.warn("The exception was: {}", new Object[]{iOException.toString()});
+            LOGGER.warn("The exception was: {}", iOException.toString());
             LOGGER.warn("Perhaps a server is already running on that port?");
             return false;
         }
@@ -220,11 +220,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         SkullBlockEntity.setPlayerCache(this.getGameProfileCache());
         SkullBlockEntity.setSessionService(this.getSessionService());
         GameProfileCache.setOnlineMode(this.isOnlineMode());
-        LOGGER.info("Preparing level \"{}\"", new Object[]{this.getWorldSaveName()});
+        LOGGER.info("Preparing level \"{}\"", this.getWorldSaveName());
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, string3);
         long o = System.nanoTime() - l;
         String string4 = String.format("%.3fs", o / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", new Object[]{string4});
+        LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);
         if (this.properties.getBoolean("enable-query", false)) {
             LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);

@@ -350,6 +350,11 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         return BlockLayer.CUTOUT;
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     public enum Contents implements StringSerializable {
         EMPTY("empty"),
         POPPY("rose"),

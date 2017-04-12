@@ -81,5 +81,10 @@ public class GrassPathBlock extends Block {
         super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         this.setDirtIfBlockAbove(world, blockPos);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
+    }
 }
 

@@ -39,7 +39,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     @Override
     public void render(float f, long l) {
-        if (this.paths.size() != 0) {
+        if (!this.paths.isEmpty()) {
             long m = System.currentTimeMillis();
             this.player = this.minecraft.player;
             this.x = this.player.prevX + (this.player.x - this.player.prevX) * f;

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.block.FaceShape;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -99,5 +100,7 @@ public interface BlockProperties {
     Vec3d getOffset(WorldView worldView, BlockPos blockPos);
 
     boolean isViewBlocking();
+
+    FaceShape getFaceShape(WorldView worldView, BlockPos blockPos, Direction direction);
 }
 

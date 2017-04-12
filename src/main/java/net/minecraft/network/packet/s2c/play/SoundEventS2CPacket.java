@@ -6,8 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.unmapped.C_1176553;
 import org.apache.commons.lang3.Validate;
 
 public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -35,8 +37,10 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.sound = SoundEvent.REGISTRY.get(packetByteBuf.readVarInt());
         this.category = packetByteBuf.readEnum(SoundCategory.class);
+        int i = packetByteBuf.readVarInt();
+        String string = packetByteBuf.readString(256);
+        this.sound = string.isEmpty() ? SoundEvent.REGISTRY.get(i) : new C_1176553(this.sound.getLocation(), new Identifier(string), i);
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
         this.z = packetByteBuf.readInt();
@@ -46,8 +50,16 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeVarInt(SoundEvent.REGISTRY.getId(this.sound));
         packetByteBuf.writeEnum(this.category);
+        if (this.sound instanceof C_1176553) {
+            C_1176553 c_1176553 = (C_1176553)this.sound;
+            packetByteBuf.writeVarInt(c_1176553.m_4775904());
+            packetByteBuf.writeString(c_1176553.m_5541368().toString());
+        } else {
+            packetByteBuf.writeVarInt(SoundEvent.REGISTRY.getId(this.sound));
+            packetByteBuf.writeString("");
+        }
+
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
         packetByteBuf.writeInt(this.z);

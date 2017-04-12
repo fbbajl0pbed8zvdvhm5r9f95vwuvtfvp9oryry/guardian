@@ -136,10 +136,10 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             return true;
         }
 
-        LOGGER.info("Deleting level {}", new Object[]{string});
+        LOGGER.info("Deleting level {}", string);
 
         for (int i = 1; i <= 5; i++) {
-            LOGGER.info("Attempt {}...", new Object[]{i});
+            LOGGER.info("Attempt {}...", i);
             if (deleteFilesAndDirs(file.listFiles())) {
                 break;
             }
@@ -159,14 +159,14 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     @Environment(EnvType.CLIENT)
     protected static boolean deleteFilesAndDirs(File[] files) {
         for (File file : files) {
-            LOGGER.debug("Deleting {}", new Object[]{file});
+            LOGGER.debug("Deleting {}", file);
             if (file.isDirectory() && !deleteFilesAndDirs(file.listFiles())) {
-                LOGGER.warn("Couldn't delete directory {}", new Object[]{file});
+                LOGGER.warn("Couldn't delete directory {}", file);
                 return false;
             }
 
             if (!file.delete()) {
-                LOGGER.warn("Couldn't delete file {}", new Object[]{file});
+                LOGGER.warn("Couldn't delete file {}", file);
                 return false;
             }
         }

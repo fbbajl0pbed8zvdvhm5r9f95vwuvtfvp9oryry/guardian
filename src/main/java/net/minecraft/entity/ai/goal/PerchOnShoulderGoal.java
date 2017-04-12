@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.PerchableTameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
@@ -14,7 +15,12 @@ public class PerchOnShoulderGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return !this.pet.isSitting() && this.pet.getOwner() != null && this.pet.canPerch();
+        LivingEntity livingEntity = this.pet.getOwner();
+        boolean bl = livingEntity != null
+            && !((PlayerEntity)livingEntity).isSpectator()
+            && !((PlayerEntity)livingEntity).abilities.flying
+            && !livingEntity.isInWater();
+        return !this.pet.isSitting() && bl && this.pet.canPerch();
     }
 
     @Override

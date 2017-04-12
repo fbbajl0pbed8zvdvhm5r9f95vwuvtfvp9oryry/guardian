@@ -22,6 +22,13 @@ public class FurnaceScreen extends InventoryMenuScreen {
     }
 
     @Override
+    public void render(int i, int j, float f) {
+        this.renderBackground();
+        super.render(i, j, f);
+        this.renderTooltip(i, j);
+    }
+
+    @Override
     protected void renderLabels(int i, int j) {
         String string = this.inventory.getDisplayName().getString();
         this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getWidth(string) / 2, 6, 4210752);

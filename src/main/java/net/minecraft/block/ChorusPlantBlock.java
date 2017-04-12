@@ -187,5 +187,10 @@ public class ChorusPlantBlock extends Block {
     public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return false;
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

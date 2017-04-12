@@ -127,7 +127,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 17w14a");
+        LOGGER.info("Starting integrated minecraft server version 17w15a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -172,7 +172,7 @@ public class IntegratedServer extends MinecraftServer {
                     LOGGER.info("Changing difficulty to {}, from {}", worldData2.getDifficulty(), worldData.getDifficulty());
                     this.setDifficulty(worldData2.getDifficulty());
                 } else if (worldData2.isDifficultyLocked() && !worldData.isDifficultyLocked()) {
-                    LOGGER.info("Locking difficulty to {}", new Object[]{worldData2.getDifficulty()});
+                    LOGGER.info("Locking difficulty to {}", worldData2.getDifficulty());
 
                     for (ServerWorld serverWorld : this.worlds) {
                         if (serverWorld != null) {
@@ -305,7 +305,7 @@ public class IntegratedServer extends MinecraftServer {
             }
 
             this.getConnection().bind(null, i);
-            LOGGER.info("Started on {}", new Object[]{i});
+            LOGGER.info("Started on {}", i);
             this.published = true;
             this.pinger = new LanServerPinger(this.getServerMotd(), i + "");
             this.pinger.start();
@@ -369,6 +369,8 @@ public class IntegratedServer extends MinecraftServer {
     public void reloadResources() {
         if (this.isOnSameThread()) {
             this.worlds[0].getLootTables().reload();
+            this.getAdvancements().reload();
+            this.getPlayerManager().reloadResources();
         } else {
             this.execute(new Runnable() {
                 @Override

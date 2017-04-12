@@ -285,7 +285,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 this.sendChatMessage(clickEvent.getValue(), false);
             } else {
-                LOGGER.error("Don't know how to handle {}", new Object[]{clickEvent});
+                LOGGER.error("Don't know how to handle {}", clickEvent);
             }
 
             return true;
@@ -455,7 +455,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             class_.getMethod("browse", URI.class).invoke(object, uRI);
         } catch (Throwable throwable) {
             Throwable throwable2 = throwable.getCause();
-            LOGGER.error("Couldn't open link: {}", new Object[]{throwable2 == null ? "<UNKNOWN>" : throwable2.getMessage()});
+            LOGGER.error("Couldn't open link: {}", throwable2 == null ? "<UNKNOWN>" : throwable2.getMessage());
         }
     }
 

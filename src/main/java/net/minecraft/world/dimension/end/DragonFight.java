@@ -163,7 +163,7 @@ public class DragonFight {
                 } else {
                     EnderDragonEntity enderDragonEntity = list.get(0);
                     this.dragonId = enderDragonEntity.getUuid();
-                    LOGGER.info("Found that there's a dragon still alive ({})", new Object[]{enderDragonEntity});
+                    LOGGER.info("Found that there's a dragon still alive ({})", enderDragonEntity);
                     this.dragonKilled = false;
                     if (!bl) {
                         LOGGER.info("But we didn't have a portal, let's remove it.");
@@ -315,7 +315,7 @@ public class DragonFight {
             this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntitiesOfType(EnderCrystalEntity.class, instance.getCrystalBox()).size();
         }
 
-        LOGGER.debug("Found {} end crystals still alive", new Object[]{this.aliveCrystalCount});
+        LOGGER.debug("Found {} end crystals still alive", this.aliveCrystalCount);
     }
 
     public void onDragonKilled(EnderDragonEntity enderDragonEntity) {

@@ -119,7 +119,7 @@ public class UserConverter {
                         minecraftServer.getGameProfileCache().add(gameProfile);
                         String[] strings = map.get(gameProfile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
-                            UserConverter.LOGGER.warn("Could not convert user banlist entry for {}", new Object[]{gameProfile.getName()});
+                            UserConverter.LOGGER.warn("Could not convert user banlist entry for {}", gameProfile.getName());
                             throw new UserConverter.ConversionException("Profile not in the conversionlist");
                         }
 
@@ -410,19 +410,19 @@ public class UserConverter {
         LOGGER.warn("**** FAILED TO START THE SERVER AFTER ACCOUNT CONVERSION!");
         LOGGER.warn("** please remove the following files and restart the server:");
         if (bl) {
-            LOGGER.warn("* {}", new Object[]{PLAYER_BANS_FILE.getName()});
+            LOGGER.warn("* {}", PLAYER_BANS_FILE.getName());
         }
 
         if (bl2) {
-            LOGGER.warn("* {}", new Object[]{IP_BANS_FILE.getName()});
+            LOGGER.warn("* {}", IP_BANS_FILE.getName());
         }
 
         if (bl3) {
-            LOGGER.warn("* {}", new Object[]{OPS_FILE.getName()});
+            LOGGER.warn("* {}", OPS_FILE.getName());
         }
 
         if (bl4) {
-            LOGGER.warn("* {}", new Object[]{WHITELIST_FILE.getName()});
+            LOGGER.warn("* {}", WHITELIST_FILE.getName());
         }
 
         return false;
@@ -437,7 +437,7 @@ public class UserConverter {
 
         LOGGER.warn("**** DETECTED OLD PLAYER DIRECTORY IN THE WORLD SAVE");
         LOGGER.warn("**** THIS USUALLY HAPPENS WHEN THE AUTOMATIC CONVERSION FAILED IN SOME WAY");
-        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", new Object[]{file.getPath()});
+        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", file.getPath());
         return false;
     }
 

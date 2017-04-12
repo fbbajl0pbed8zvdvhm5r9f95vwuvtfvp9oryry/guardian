@@ -29,7 +29,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;
         this.z = this.player.prevZ + (this.player.z - this.player.prevZ) * f;
         World world = this.minecraft.player.world;
-        List<Box> list = world.getCollisions(this.player, this.player.getShape().grown(4.0, 4.0, 4.0));
+        List<Box> list = world.getCollisions(this.player, this.player.getShape().expand(6.0));
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,

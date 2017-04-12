@@ -123,16 +123,26 @@ public class FenceBlock extends Block {
         return false;
     }
 
-    public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
+    public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockState blockState = worldView.getBlockState(blockPos);
+        FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
         Block block = blockState.getBlock();
-        if (block == Blocks.BARRIER) {
-            return false;
-        } else if ((!(block instanceof FenceBlock) || block.material != this.material) && !(block instanceof FenceGateBlock)) {
-            return block.material.isSolidBlocking() && blockState.isCube() ? block.material != Material.PUMPKIN : false;
-        } else {
-            return true;
-        }
+        return !this.m_6501807(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE || block instanceof FenceGateBlock;
+    }
+
+    private boolean m_6501807(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.BARRIER
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.END_GATEWAY
+            || block == Blocks.GLASS
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.ICE
+            || block == Blocks.PISTON
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.STAINED_GLASS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -168,10 +178,10 @@ public class FenceBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(NORTH, this.shouldConnectTo(worldView, blockPos.north()))
-            .set(EAST, this.shouldConnectTo(worldView, blockPos.east()))
-            .set(SOUTH, this.shouldConnectTo(worldView, blockPos.south()))
-            .set(WEST, this.shouldConnectTo(worldView, blockPos.west()));
+        return blockState.set(NORTH, this.shouldConnectTo(worldView, blockPos.north(), Direction.SOUTH))
+            .set(EAST, this.shouldConnectTo(worldView, blockPos.east(), Direction.WEST))
+            .set(SOUTH, this.shouldConnectTo(worldView, blockPos.south(), Direction.NORTH))
+            .set(WEST, this.shouldConnectTo(worldView, blockPos.west(), Direction.EAST));
     }
 
     @Override
@@ -212,6 +222,11 @@ public class FenceBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE : FaceShape.CENTER;
     }
 }
 

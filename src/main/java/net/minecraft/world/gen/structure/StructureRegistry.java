@@ -43,14 +43,14 @@ public class StructureRegistry {
                 structureStart = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Start with id {}", new Object[]{nbtCompound.getString("id")});
+            LOGGER.warn("Failed Start with id {}", nbtCompound.getString("id"));
             exception.printStackTrace();
         }
 
         if (structureStart != null) {
             structureStart.readNbt(world, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Structure with id {}", new Object[]{nbtCompound.getString("id")});
+            LOGGER.warn("Skipping Structure with id {}", nbtCompound.getString("id"));
         }
 
         return structureStart;
@@ -65,14 +65,14 @@ public class StructureRegistry {
                 structurePiece = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Piece with id {}", new Object[]{nbtCompound.getString("id")});
+            LOGGER.warn("Failed Piece with id {}", nbtCompound.getString("id"));
             exception.printStackTrace();
         }
 
         if (structurePiece != null) {
             structurePiece.readNbt(world, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Piece with id {}", new Object[]{nbtCompound.getString("id")});
+            LOGGER.warn("Skipping Piece with id {}", nbtCompound.getString("id"));
         }
 
         return structurePiece;

@@ -60,13 +60,15 @@ public class AdvancementManager {
         .create();
     private static final Advancements ADVANCEMENTS = new Advancements();
     private final File dir;
+    private boolean error = false;
 
-    public AdvancementManager(File file) {
+    public AdvancementManager(@Nullable File file) {
         this.dir = file;
         this.reload();
     }
 
     public void reload() {
+        this.error = false;
         ADVANCEMENTS.clear();
         Map<Identifier, Advancement.Builder> map = this.loadCustom();
         this.loadBuiltIn(map);
@@ -79,21 +81,34 @@ public class AdvancementManager {
         }
     }
 
+    public boolean hasError() {
+        return this.error;
+    }
+
     private Map<Identifier, Advancement.Builder> loadCustom() {
+        if (this.dir == null) {
+            return Maps.newHashMap();
+        }
+
         Map<Identifier, Advancement.Builder> map = Maps.newHashMap();
         this.dir.mkdirs();
 
         for (File file : FileUtils.listFiles(this.dir, new String[]{"json"}, true)) {
             String string = FilenameUtils.removeExtension(this.dir.toURI().relativize(file.toURI()).toString());
-            Identifier identifier = new Identifier("minecraft", string);
+            String[] strings = string.split("/", 2);
+            if (strings.length == 2) {
+                Identifier identifier = new Identifier(strings[0], strings[1]);
 
-            try {
-                Advancement.Builder builder = GSON.fromJson(FileUtils.readFileToString(file, Charsets.UTF_8), Advancement.Builder.class);
-                map.put(identifier, builder);
-            } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Parsing error loading custom advancement " + identifier, jsonParseException);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't read custom advancement " + identifier + " from " + file, iOException);
+                try {
+                    Advancement.Builder builder = GSON.fromJson(FileUtils.readFileToString(file, Charsets.UTF_8), Advancement.Builder.class);
+                    map.put(identifier, builder);
+                } catch (JsonParseException jsonParseException) {
+                    LOGGER.error("Parsing error loading custom advancement " + identifier, jsonParseException);
+                    this.error = true;
+                } catch (IOException iOException) {
+                    LOGGER.error("Couldn't read custom advancement " + identifier + " from " + file, iOException);
+                    this.error = true;
+                }
             }
         }
 
@@ -107,6 +122,7 @@ public class AdvancementManager {
             URL uRL = AdvancementManager.class.getResource("/assets/.mcassetsroot");
             if (uRL == null) {
                 LOGGER.error("Couldn't find .mcassetsroot");
+                this.error = true;
             } else {
                 URI uRI = uRL.toURI();
                 Path path;
@@ -115,6 +131,7 @@ public class AdvancementManager {
                 } else {
                     if (!uRI.getScheme().equals("jar")) {
                         LOGGER.error("Unsupported scheme " + uRI + " trying to list all built-in advancements (NYI?)");
+                        this.error = true;
                         return;
                     }
 
@@ -139,8 +156,10 @@ public class AdvancementManager {
                                 map.put(identifier, builder);
                             } catch (JsonParseException jsonParseException) {
                                 LOGGER.error("Parsing error loading built-in advancement " + identifier, jsonParseException);
+                                this.error = true;
                             } catch (IOException iOException) {
                                 LOGGER.error("Couldn't read advancement " + identifier + " from " + path4, iOException);
+                                this.error = true;
                             } finally {
                                 IOUtils.closeQuietly(bufferedReader);
                             }
@@ -150,6 +169,7 @@ public class AdvancementManager {
             }
         } catch (URISyntaxException | IOException exception) {
             LOGGER.error("Couldn't get a list of all built-in advancement files", exception);
+            this.error = true;
         } finally {
             IOUtils.closeQuietly(fileSystem);
         }

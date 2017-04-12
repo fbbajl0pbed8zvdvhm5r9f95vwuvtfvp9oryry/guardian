@@ -570,24 +570,19 @@ public abstract class InventoryMenu {
     protected void updateCraftingMenuSlot(World world, PlayerEntity playerEntity, CraftingInventory craftingInventory, ResultInventory resultInventory) {
         if (!world.isClient) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
-            if (serverPlayerEntity.interactionManager != null) {
-                ItemStack itemStack = ItemStack.EMPTY;
-                if (world.getGameRules().getBoolean("doLimitedCrafting")) {
-                    Recipe recipe = CraftingManager.getInstance().findRecipe(craftingInventory, world);
-                    if (recipe != null && serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
-                        itemStack = recipe.getResult(craftingInventory);
-                    }
-                } else {
-                    Recipe recipe2 = CraftingManager.getInstance().findRecipe(craftingInventory, world);
-                    if (recipe2 != null) {
-                        resultInventory.setRecipe(recipe2.getLocation());
-                        itemStack = recipe2.getResult(craftingInventory);
-                    }
+            ItemStack itemStack = ItemStack.EMPTY;
+            Recipe recipe = CraftingManager.getInstance().findRecipe(craftingInventory, world);
+            if (recipe != null && !recipe.isSpecial() && world.getGameRules().getBoolean("doLimitedCrafting")) {
+                if (serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
+                    itemStack = recipe.getResult(craftingInventory);
                 }
-
-                resultInventory.setItem(0, itemStack);
-                serverPlayerEntity.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(this.networkId, 0, itemStack));
+            } else if (recipe != null) {
+                resultInventory.setRecipe(recipe.getLocation());
+                itemStack = recipe.getResult(craftingInventory);
             }
+
+            resultInventory.setItem(0, itemStack);
+            serverPlayerEntity.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(this.networkId, 0, itemStack));
         }
     }
 }
