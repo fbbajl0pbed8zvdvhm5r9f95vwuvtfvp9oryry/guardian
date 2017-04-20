@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -65,7 +66,7 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_SQUID_HURT;
     }
 

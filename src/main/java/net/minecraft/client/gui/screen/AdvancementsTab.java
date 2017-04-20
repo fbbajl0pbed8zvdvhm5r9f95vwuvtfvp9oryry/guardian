@@ -30,7 +30,7 @@ public class AdvancementsTab extends GuiElement {
     private int scrollY;
     private int maxX;
     private int maxY;
-    private float fade = 0.0F;
+    private float fade;
 
     public AdvancementsTab(Minecraft minecraft, TabType tabType, int i, Advancement advancement, AdvancementInfo advancementInfo) {
         this.minecraft = minecraft;
@@ -77,10 +77,10 @@ public class AdvancementsTab extends GuiElement {
 
         this.root.renderConnectivity(this.scrollX, this.scrollY);
         this.root.render(this.scrollX, this.scrollY);
-        boolean bl = false;
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, 0.0F, 200.0F);
         fill(0, 0, 234, 113, MathHelper.floor(this.fade * 255.0F) << 24);
+        boolean bl = false;
         if (i > 0 && i < 234 && j > 0 && j < 113) {
             for (AdvancementWidget advancementWidget : this.widgets.values()) {
                 if (advancementWidget.isHovered(this.scrollX, this.scrollY, i, j)) {

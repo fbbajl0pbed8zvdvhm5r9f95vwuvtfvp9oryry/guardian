@@ -1028,7 +1028,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         if (itemStack.isEmpty()) {
                             this.player.inventory.setItem(c_29068163.f_00841849, c_29068163.f_55916840);
                         } else {
-                            itemStack.setSize(itemStack.getSize() + 1);
+                            itemStack.increase(1);
                         }
                     }
 
@@ -1036,7 +1036,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     if (itemStack2.getSize() == 1) {
                         this.player.menu.setItem(c_29068163.f_34911092, ItemStack.EMPTY);
                     } else {
-                        itemStack2.setSize(itemStack2.getSize() - 1);
+                        itemStack2.decrease(1);
                     }
                 }
             }
@@ -1047,7 +1047,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     if (itemStack3.getSize() == 1) {
                         this.player.inventory.removeItemQuietly(c_290681632.f_00841849);
                     } else {
-                        itemStack3.setSize(itemStack3.getSize() - 1);
+                        itemStack3.decrease(1);
                     }
 
                     this.player.menu.m_68760478(c_290681632.f_34911092, c_290681632.f_55916840);

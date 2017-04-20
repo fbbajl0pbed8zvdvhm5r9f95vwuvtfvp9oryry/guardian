@@ -168,7 +168,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
 
     @Nullable
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_SNOWMAN_HURT;
     }
 
@@ -176,6 +176,10 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SNOWMAN_DEATH;
+    }
+
+    @Override
+    public void setAggressive(boolean bl) {
     }
 }
 

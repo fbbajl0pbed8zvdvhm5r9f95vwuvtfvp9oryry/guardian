@@ -264,7 +264,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItemModel(ItemStack itemStack, int i, int j) {
-        this.renderGuiItemModel(itemStack, i, j);
+        this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, null));
     }
 
     protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel) {

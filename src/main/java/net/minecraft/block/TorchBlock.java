@@ -98,7 +98,7 @@ public class TorchBlock extends Block {
         if (direction.equals(Direction.UP) && this.canSitOnTop(world, blockPos2)) {
             return true;
         } else {
-            return direction == Direction.UP ? false : !this.m_09406388(block) && faceShape == FaceShape.SOLID;
+            return direction != Direction.UP && direction != Direction.DOWN ? !this.m_09406388(block) && faceShape == FaceShape.SOLID : false;
         }
     }
 

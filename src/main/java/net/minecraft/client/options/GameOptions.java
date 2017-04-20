@@ -24,6 +24,7 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -115,6 +116,7 @@ public class GameOptions {
     public boolean showSubtitles;
     public boolean realmsNotifications = true;
     public boolean autoJump = true;
+    public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -147,6 +149,8 @@ public class GameOptions {
         new KeyBinding("key.hotbar.8", 9, "key.categories.inventory"),
         new KeyBinding("key.hotbar.9", 10, "key.categories.inventory")
     };
+    public KeyBinding saveToolbarKey = new KeyBinding("key.saveToolbarActivator", 46, "key.categories.creative");
+    public KeyBinding loadToolbarKey = new KeyBinding("key.loadToolbarActivator", 45, "key.categories.creative");
     public KeyBinding[] keyBindings = ArrayUtils.addAll(
         new KeyBinding[]{
             this.attackKey,
@@ -169,7 +173,9 @@ public class GameOptions {
             this.smoothCameraKey,
             this.fullscreenKey,
             this.spectatorOutlinesKey,
-            this.swapHandsKey
+            this.swapHandsKey,
+            this.saveToolbarKey,
+            this.loadToolbarKey
         },
         this.hotbarKeyBindings
     );
@@ -211,7 +217,16 @@ public class GameOptions {
 
     public static String getKeyName(int i) {
         if (i < 0) {
-            return I18n.translate("key.mouseButton", i + 101);
+            switch (i) {
+                case -100:
+                    return I18n.translate("key.mouse.left");
+                case -99:
+                    return I18n.translate("key.mouse.right");
+                case -98:
+                    return I18n.translate("key.mouse.middle");
+                default:
+                    return I18n.translate("key.mouseButton", i + 101);
+            }
         } else {
             return i < 256 ? Keyboard.getKeyName(i) : String.format("%c", (char)(i - 256)).toUpperCase();
         }
@@ -409,7 +424,12 @@ public class GameOptions {
         }
 
         if (option == GameOptions.Option.NARRATOR) {
-            this.narrator = (this.narrator + i) % NARRATOR_SETTINGS.length;
+            if (NarratorChatListener.INSTANCE.isActive()) {
+                this.narrator = (this.narrator + i) % NARRATOR_SETTINGS.length;
+            } else {
+                this.narrator = 0;
+            }
+
             NarratorChatListener.INSTANCE.updateStatus(this.narrator);
         }
 
@@ -586,8 +606,12 @@ public class GameOptions {
                 return string + I18n.translate("options.graphics.fast");
             } else if (option == GameOptions.Option.ATTACK_INDICATOR) {
                 return string + translateIntegerValue(ATTACK_INDICATOR_SETTINGS, this.attackIndicator);
+            } else if (option == GameOptions.Option.NARRATOR) {
+                return NarratorChatListener.INSTANCE.isActive()
+                    ? string + translateIntegerValue(NARRATOR_SETTINGS, this.narrator)
+                    : string + I18n.translate("options.narrator.notavailable");
             } else {
-                return option == GameOptions.Option.NARRATOR ? string + translateIntegerValue(NARRATOR_SETTINGS, this.narrator) : string;
+                return string;
             }
         }
     }
@@ -671,6 +695,10 @@ public class GameOptions {
 
                     if ("fancyGraphics".equals(string2)) {
                         this.fancyGraphics = "true".equals(string3);
+                    }
+
+                    if ("tutorialStep".equals(string2)) {
+                        this.tutorialStep = TutorialSteps.byId(string3);
                     }
 
                     if ("ao".equals(string2)) {
@@ -901,7 +929,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:1125");
+            printWriter.println("version:1126");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);
@@ -964,6 +992,7 @@ public class GameOptions {
             printWriter.println("enableWeakAttacks:" + this.enableWeakAttacks);
             printWriter.println("autoJump:" + this.autoJump);
             printWriter.println("narrator:" + this.narrator);
+            printWriter.println("tutorialStep:" + this.tutorialStep.getId());
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());

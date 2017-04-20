@@ -43,6 +43,8 @@ public class SoundEvent {
         register("block.dispenser.launch");
         register("block.enchantment_table.use");
         register("block.end_gateway.spawn");
+        register("block.end_portal.spawn");
+        register("block.end_portal_frame.fill");
         register("block.enderchest.close");
         register("block.enderchest.open");
         register("block.fence_gate.close");
@@ -87,10 +89,15 @@ public class SoundEvent {
         register("block.metal_pressureplate.click_on");
         register("block.note.basedrum");
         register("block.note.bass");
+        register("block.note.bell");
+        register("block.note.chime");
+        register("block.note.flute");
+        register("block.note.guitar");
         register("block.note.harp");
         register("block.note.hat");
         register("block.note.pling");
         register("block.note.snare");
+        register("block.note.xylophone");
         register("block.piston.contract");
         register("block.piston.extend");
         register("block.portal.ambient");
@@ -160,6 +167,9 @@ public class SoundEvent {
         register("entity.blaze.death");
         register("entity.blaze.hurt");
         register("entity.blaze.shoot");
+        register("entity.boat.paddle_land");
+        register("entity.boat.paddle_water");
+        register("entity.bobber.retrieve");
         register("entity.bobber.splash");
         register("entity.bobber.throw");
         register("entity.cat.ambient");
@@ -192,8 +202,8 @@ public class SoundEvent {
         register("entity.elder_guardian.curse");
         register("entity.elder_guardian.death");
         register("entity.elder_guardian.death_land");
-        register("entity.elder_guardian.hurt");
         register("entity.elder_guardian.flop");
+        register("entity.elder_guardian.hurt");
         register("entity.elder_guardian.hurt_land");
         register("entity.enderdragon.ambient");
         register("entity.enderdragon.death");
@@ -202,6 +212,7 @@ public class SoundEvent {
         register("entity.enderdragon.hurt");
         register("entity.enderdragon.shoot");
         register("entity.enderdragon_fireball.explode");
+        register("entity.endereye.death");
         register("entity.endereye.launch");
         register("entity.endermen.ambient");
         register("entity.endermen.death");
@@ -280,6 +291,9 @@ public class SoundEvent {
         register("entity.husk.death");
         register("entity.husk.hurt");
         register("entity.husk.step");
+        register("entity.illusion_illager.ambient");
+        register("entity.illusion_illager.death");
+        register("entity.illusion_illager.hurt");
         register("entity.irongolem.attack");
         register("entity.irongolem.death");
         register("entity.irongolem.hurt");
@@ -320,10 +334,10 @@ public class SoundEvent {
         register("entity.painting.place");
         register("entity.parrot.ambient");
         register("entity.parrot.death");
+        register("entity.parrot.eat");
+        register("entity.parrot.fly");
         register("entity.parrot.hurt");
         register("entity.parrot.step");
-        register("entity.parrot.fly");
-        register("entity.parrot.eat");
         register("entity.pig.ambient");
         register("entity.pig.death");
         register("entity.pig.hurt");
@@ -340,6 +354,8 @@ public class SoundEvent {
         register("entity.player.burp");
         register("entity.player.death");
         register("entity.player.hurt");
+        register("entity.player.hurt_drown");
+        register("entity.player.hurt_on_fire");
         register("entity.player.levelup");
         register("entity.player.small_fall");
         register("entity.player.splash");

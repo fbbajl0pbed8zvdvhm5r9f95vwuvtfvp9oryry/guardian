@@ -8,23 +8,18 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
-import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.data.DataAttribute;
-import net.minecraft.entity.data.DataSerializers;
-import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -37,10 +32,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class EvokerEntity extends MonsterEntity {
-    protected static final DataAttribute<Byte> f_91611323 = SyncedData.registerSerializer(EvokerEntity.class, DataSerializers.BYTE);
-    private int spellTicks;
-    private int currentSpell;
+public class EvokerEntity extends IllagerSpellcaster {
     private SheepEntity targetSheep;
 
     public EvokerEntity(World world) {
@@ -53,7 +45,7 @@ public class EvokerEntity extends MonsterEntity {
     protected void initGoals() {
         super.initGoals();
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(1, new EvokerEntity.LookAtTargetGoal());
+        this.goalSelector.addGoal(1, new EvokerEntity.LookAtSpellTargetGoal());
         this.goalSelector.addGoal(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8.0F, 0.6, 1.0));
         this.goalSelector.addGoal(4, new EvokerEntity.SpawnVexesSpellGoal());
         this.goalSelector.addGoal(5, new EvokerEntity.FangsSpellGoal());
@@ -78,7 +70,6 @@ public class EvokerEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(f_91611323, (byte)0);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -88,18 +79,11 @@ public class EvokerEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.spellTicks = nbtCompound.getInt("SpellTicks");
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("SpellTicks", this.spellTicks);
-    }
-
-    @Override
-    public MobType getMobType() {
-        return MobType.ILLAGER;
     }
 
     @Override
@@ -107,50 +91,14 @@ public class EvokerEntity extends MonsterEntity {
         return BuiltInLootTables.EVOCATION_ILLAGER;
     }
 
-    public boolean isCastingSpell() {
-        return this.world.isClient ? this.syncedData.get(f_91611323) > 0 : this.spellTicks > 0;
-    }
-
-    public void setCurrentSpell(int i) {
-        this.syncedData.set(f_91611323, (byte)i);
-    }
-
-    private int getSpellTicks() {
-        return this.spellTicks;
-    }
-
     @Override
     protected void mobAiTick() {
         super.mobAiTick();
-        if (this.spellTicks > 0) {
-            this.spellTicks--;
-        }
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.world.isClient && this.isCastingSpell()) {
-            int i = this.syncedData.get(f_91611323);
-            double d = 0.7;
-            double e = 0.5;
-            double f = 0.2;
-            if (i == 2) {
-                d = 0.4;
-                e = 0.3;
-                f = 0.35;
-            } else if (i == 1) {
-                d = 0.7;
-                e = 0.7;
-                f = 0.8;
-            }
-
-            float g = this.bodyYaw * (float) (Math.PI / 180.0) + MathHelper.cos(this.ticks * 0.6662F) * 0.25F;
-            float h = MathHelper.cos(g);
-            float j = MathHelper.sin(g);
-            this.world.addParticle(ParticleType.SPELL_MOB, this.x + h * 0.6, this.y + 1.8, this.z + j * 0.6, d, e, f);
-            this.world.addParticle(ParticleType.SPELL_MOB, this.x - h * 0.6, this.y + 1.8, this.z - j * 0.6, d, e, f);
-        }
     }
 
     @Override
@@ -181,7 +129,7 @@ public class EvokerEntity extends MonsterEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_EVOCATION_ILLAGER_HURT;
     }
 
@@ -194,7 +142,7 @@ public class EvokerEntity extends MonsterEntity {
         return this.targetSheep;
     }
 
-    class FangsSpellGoal extends EvokerEntity.SpellGoal {
+    class FangsSpellGoal extends IllagerSpellcaster.SpellGoal {
         private FangsSpellGoal() {
         }
 
@@ -267,32 +215,13 @@ public class EvokerEntity extends MonsterEntity {
         }
 
         @Override
-        protected int getSpell() {
-            return 2;
+        protected IllagerSpellcaster.Spell getSpell() {
+            return IllagerSpellcaster.Spell.FANGS;
         }
     }
 
-    class LookAtTargetGoal extends Goal {
-        public LookAtTargetGoal() {
-            this.setControls(3);
-        }
-
-        @Override
-        public boolean canStart() {
-            return EvokerEntity.this.getSpellTicks() > 0;
-        }
-
-        @Override
-        public void start() {
-            super.start();
-            EvokerEntity.this.setCurrentSpell(EvokerEntity.this.currentSpell);
-            EvokerEntity.this.entityNavigation.stop();
-        }
-
-        @Override
-        public void stop() {
-            super.stop();
-            EvokerEntity.this.setCurrentSpell(0);
+    class LookAtSpellTargetGoal extends IllagerSpellcaster.LookAtTargetGoal {
+        private LookAtSpellTargetGoal() {
         }
 
         @Override
@@ -307,7 +236,7 @@ public class EvokerEntity extends MonsterEntity {
         }
     }
 
-    class SpawnVexesSpellGoal extends EvokerEntity.SpellGoal {
+    class SpawnVexesSpellGoal extends IllagerSpellcaster.SpellGoal {
         private SpawnVexesSpellGoal() {
         }
 
@@ -351,66 +280,12 @@ public class EvokerEntity extends MonsterEntity {
         }
 
         @Override
-        protected int getSpell() {
-            return 1;
+        protected IllagerSpellcaster.Spell getSpell() {
+            return IllagerSpellcaster.Spell.SUMMON_VEX;
         }
     }
 
-    abstract class SpellGoal extends Goal {
-        protected int spellTimer;
-        protected int startTime;
-
-        private SpellGoal() {
-        }
-
-        @Override
-        public boolean canStart() {
-            if (EvokerEntity.this.getAttackTarget() == null) {
-                return false;
-            } else {
-                return EvokerEntity.this.isCastingSpell() ? false : EvokerEntity.this.ticks >= this.startTime;
-            }
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            return EvokerEntity.this.getAttackTarget() != null && this.spellTimer > 0;
-        }
-
-        @Override
-        public void start() {
-            this.spellTimer = this.getInitialCooldown();
-            EvokerEntity.this.spellTicks = this.getSpellTicks();
-            this.startTime = EvokerEntity.this.ticks + this.startTimeDelay();
-            EvokerEntity.this.playSound(this.getSoundPrepare(), 1.0F, 1.0F);
-            EvokerEntity.this.currentSpell = this.getSpell();
-        }
-
-        @Override
-        public void tick() {
-            this.spellTimer--;
-            if (this.spellTimer == 0) {
-                this.useSpell();
-                EvokerEntity.this.playSound(SoundEvents.ENTITY_EVOCATION_ILLAGER_CAST_SPELL, 1.0F, 1.0F);
-            }
-        }
-
-        protected abstract void useSpell();
-
-        protected int getInitialCooldown() {
-            return 20;
-        }
-
-        protected abstract int getSpellTicks();
-
-        protected abstract int startTimeDelay();
-
-        protected abstract SoundEvent getSoundPrepare();
-
-        protected abstract int getSpell();
-    }
-
-    public class WololoSpellGoal extends EvokerEntity.SpellGoal {
+    public class WololoSpellGoal extends IllagerSpellcaster.SpellGoal {
         final Predicate<SheepEntity> isValidTargetSheep = new Predicate<SheepEntity>() {
             public boolean apply(SheepEntity sheepEntity) {
                 return sheepEntity.getColor() == DyeColor.BLUE;
@@ -485,8 +360,8 @@ public class EvokerEntity extends MonsterEntity {
         }
 
         @Override
-        protected int getSpell() {
-            return 3;
+        protected IllagerSpellcaster.Spell getSpell() {
+            return IllagerSpellcaster.Spell.WOLOLO;
         }
     }
 }

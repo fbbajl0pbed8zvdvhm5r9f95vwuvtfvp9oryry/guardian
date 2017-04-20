@@ -15,6 +15,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -98,7 +99,7 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_SPIDER_HURT;
     }
 

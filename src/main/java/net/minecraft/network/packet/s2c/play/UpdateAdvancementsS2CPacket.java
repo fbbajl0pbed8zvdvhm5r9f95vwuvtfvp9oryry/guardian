@@ -17,7 +17,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.resource.Identifier;
 
 public class UpdateAdvancementsS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private boolean reset = false;
+    private boolean reset;
     private Map<Identifier, Advancement.Builder> added;
     private Set<Identifier> removed;
     private Map<Identifier, AdvancementProgress> progress;

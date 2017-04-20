@@ -89,11 +89,10 @@ public class BoatModel extends Model implements WaterEffect {
     }
 
     protected void animatePaddle(BoatEntity boatEntity, int i, float f, float g) {
-        float h = 40.0F;
-        float j = boatEntity.interpolatePaddlePhase(i, g) * 40.0F;
+        float h = boatEntity.interpolatePaddlePhase(i, g);
         ModelPart modelPart = this.paddles[i];
-        modelPart.rotationX = (float)MathHelper.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (MathHelper.sin(-j) + 1.0F) / 2.0F);
-        modelPart.rotationY = (float)MathHelper.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (MathHelper.sin(-j + 1.0F) + 1.0F) / 2.0F);
+        modelPart.rotationX = (float)MathHelper.clampedLerp((float) (-Math.PI / 3), (float) (-Math.PI / 12), (MathHelper.sin(-h) + 1.0F) / 2.0F);
+        modelPart.rotationY = (float)MathHelper.clampedLerp((float) (-Math.PI / 4), (float) (Math.PI / 4), (MathHelper.sin(-h + 1.0F) + 1.0F) / 2.0F);
         if (i == 1) {
             modelPart.rotationY = (float) Math.PI - modelPart.rotationY;
         }

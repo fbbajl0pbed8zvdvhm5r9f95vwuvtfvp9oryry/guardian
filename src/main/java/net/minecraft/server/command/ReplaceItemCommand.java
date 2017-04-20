@@ -93,7 +93,7 @@ public class ReplaceItemCommand extends AbstractCommand {
         int m = strings.length > i ? parseInt(strings[i++]) : 0;
         ItemStack itemStack = new ItemStack(item, l, m);
         if (strings.length > i) {
-            String string2 = parseText(commandSource, strings, i).getString();
+            String string2 = parseString(strings, i);
 
             try {
                 itemStack.setNbt(SnbtParser.parse(string2));

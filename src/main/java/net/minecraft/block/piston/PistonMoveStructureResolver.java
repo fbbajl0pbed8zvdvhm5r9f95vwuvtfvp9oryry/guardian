@@ -35,7 +35,7 @@ public class PistonMoveStructureResolver {
         this.toMove.clear();
         this.toBreak.clear();
         BlockState blockState = this.world.getBlockState(this.startPos);
-        if (!PistonBaseBlock.canMoveBlock(blockState, this.world, this.startPos, this.moveDir, false)) {
+        if (!PistonBaseBlock.canMoveBlock(blockState, this.world, this.startPos, this.moveDir, false, this.moveDir)) {
             if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
                 this.toBreak.add(this.startPos);
                 return true;
@@ -43,7 +43,7 @@ public class PistonMoveStructureResolver {
                 return false;
             }
         } else {
-            if (!this.addColumn(this.startPos)) {
+            if (!this.addColumn(this.startPos, this.moveDir)) {
                 return false;
             }
 
@@ -58,14 +58,14 @@ public class PistonMoveStructureResolver {
         }
     }
 
-    private boolean addColumn(BlockPos blockPos) {
+    private boolean addColumn(BlockPos blockPos, Direction direction) {
         BlockState blockState = this.world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (blockState.getMaterial() == Material.AIR) {
             return true;
         }
 
-        if (!PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos, this.moveDir, false)) {
+        if (!PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos, this.moveDir, false, direction)) {
             return true;
         }
 
@@ -87,7 +87,7 @@ public class PistonMoveStructureResolver {
             blockState = this.world.getBlockState(blockPos2);
             block = blockState.getBlock();
             if (blockState.getMaterial() == Material.AIR
-                || !PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos2, this.moveDir, false)
+                || !PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos2, this.moveDir, false, direction)
                 || blockPos2.equals(this.pistonPos)) {
                 break;
             }
@@ -127,7 +127,7 @@ public class PistonMoveStructureResolver {
                 return true;
             }
 
-            if (!PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos3, this.moveDir, true) || blockPos3.equals(this.pistonPos)) {
+            if (!PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos3, this.moveDir, true, direction) || blockPos3.equals(this.pistonPos)) {
                 return false;
             }
 
@@ -161,7 +161,7 @@ public class PistonMoveStructureResolver {
 
     private boolean addNeighborColumns(BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            if (direction.getAxis() != this.moveDir.getAxis() && !this.addColumn(blockPos.offset(direction))) {
+            if (direction.getAxis() != this.moveDir.getAxis() && !this.addColumn(blockPos.offset(direction), direction)) {
                 return false;
             }
         }

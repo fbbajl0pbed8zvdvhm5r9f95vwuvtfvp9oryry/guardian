@@ -1,13 +1,14 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
+import net.minecraft.entity.living.mob.monster.MonsterEntity;
+import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Items;
 import net.minecraft.world.InteractionHand;
 
-public class BowAttackGoal extends Goal {
-    private final AbstractSkeletonEntity mobEntity;
+public class BowAttackGoal<T extends MonsterEntity & RangedAttackMob> extends Goal {
+    private final T mobEntity;
     private final double speed;
     private int attackInterval;
     private final float maxDistance;
@@ -17,8 +18,8 @@ public class BowAttackGoal extends Goal {
     private boolean f_97732499;
     private int f_88048660 = -1;
 
-    public BowAttackGoal(AbstractSkeletonEntity abstractSkeletonEntity, double d, int i, float f) {
-        this.mobEntity = abstractSkeletonEntity;
+    public BowAttackGoal(T monsterEntity, double d, int i, float f) {
+        this.mobEntity = monsterEntity;
         this.speed = d;
         this.attackInterval = i;
         this.maxDistance = f * f;

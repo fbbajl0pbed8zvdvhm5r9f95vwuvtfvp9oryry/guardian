@@ -6,6 +6,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -163,6 +164,7 @@ public class EnderEyeEntity extends Entity {
             this.setPosition(this.x, this.y, this.z);
             this.lifespan++;
             if (this.lifespan > 80 && !this.world.isClient) {
+                this.playSound(SoundEvents.ENTITY_ENDEREYE_DEATH, 1.0F, 1.0F);
                 this.remove();
                 if (this.dropsItem) {
                     this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.ENDER_EYE)));

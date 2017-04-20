@@ -53,7 +53,7 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_BAT_HURT;
     }
 

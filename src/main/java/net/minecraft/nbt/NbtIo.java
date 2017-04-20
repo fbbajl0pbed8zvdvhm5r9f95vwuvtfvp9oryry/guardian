@@ -128,7 +128,6 @@ public class NbtIo {
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.of(iOException, "Loading NBT data");
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
-            crashReportCategory.add("Tag name", "[UNNAMED TAG]");
             crashReportCategory.add("Tag type", b);
             throw new CrashException(crashReport);
         }

@@ -4,6 +4,7 @@ public enum PistonMoveBehavior {
     NORMAL,
     DESTROY,
     BLOCK,
-    IGNORE;
+    IGNORE,
+    PUSH_ONLY;
 }
 

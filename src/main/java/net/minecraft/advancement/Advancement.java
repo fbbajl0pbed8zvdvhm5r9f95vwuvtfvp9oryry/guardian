@@ -121,7 +121,7 @@ public class Advancement {
 
     public static class Builder {
         private final Identifier parentId;
-        private Advancement parent = null;
+        private Advancement parent;
         private final AdvancementInfo info;
         private final AdvancementRewards rewards;
         private final Map<String, Criterion> criteria;

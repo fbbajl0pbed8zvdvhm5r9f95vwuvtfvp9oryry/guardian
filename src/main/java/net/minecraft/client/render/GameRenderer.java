@@ -844,6 +844,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         if (this.minecraft.focused && bl) {
             this.minecraft.mouse.tick();
+            this.minecraft.getTutorial().onMouseInput(this.minecraft.mouse);
             float g = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
             float h = g * g * g * 8.0F;
             float i = this.minecraft.mouse.x * h;

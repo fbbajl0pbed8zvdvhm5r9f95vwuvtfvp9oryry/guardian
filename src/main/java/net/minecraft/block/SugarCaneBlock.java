@@ -144,5 +144,10 @@ public class SugarCaneBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AGE);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

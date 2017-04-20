@@ -85,7 +85,7 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_POLAR_BEAR_HURT;
     }
 

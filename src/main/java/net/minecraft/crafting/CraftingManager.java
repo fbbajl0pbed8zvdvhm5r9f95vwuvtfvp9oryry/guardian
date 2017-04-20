@@ -54,7 +54,7 @@ public class CraftingManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final CraftingManager INSTANCE = new CraftingManager();
     private final Map<Identifier, Recipe> recipes = Maps.newLinkedHashMap();
-    private boolean error = false;
+    private boolean error;
     private final Gson f_31460354 = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public static CraftingManager getInstance() {
@@ -217,19 +217,6 @@ public class CraftingManager {
         return this.recipes;
     }
 
-    @Environment(EnvType.CLIENT)
-    public List<Recipe> m_10664309(ItemStack itemStack) {
-        List<Recipe> list = Lists.newArrayList();
-
-        for (Recipe recipe : this.recipes.values()) {
-            if (m_79338785(recipe.getResult(), itemStack)) {
-                list.add(recipe);
-            }
-        }
-
-        return list;
-    }
-
     @Nullable
     public Recipe getRecipe(Identifier identifier) {
         return this.recipes.get(identifier);
@@ -285,7 +272,7 @@ public class CraftingManager {
 
             for (ItemStack itemStack3 : list) {
                 if (m_79338785(itemStack3, itemStack2)) {
-                    itemStack3.setSize(itemStack3.getSize() + 1);
+                    itemStack3.increase(1);
                     bl = true;
                 }
             }

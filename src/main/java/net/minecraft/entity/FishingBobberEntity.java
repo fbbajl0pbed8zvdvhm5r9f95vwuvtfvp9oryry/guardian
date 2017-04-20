@@ -32,7 +32,7 @@ import net.minecraft.world.gen.loot.LootContext;
 public class FishingBobberEntity extends Entity {
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
     private boolean inGround;
-    private int life = 0;
+    private int life;
     private PlayerEntity owner;
     private int inAirTicks;
     private int selfHitTimer;

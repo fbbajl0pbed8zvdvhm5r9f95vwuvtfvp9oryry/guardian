@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -27,6 +28,7 @@ public class ChatOptionsScreen extends Screen {
     private final Screen parent;
     private final GameOptions options;
     private String chatOptionsTitle;
+    private OptionButtonWidget narratorToggleButton;
 
     public ChatOptionsScreen(Screen screen, GameOptions gameOptions) {
         this.parent = screen;
@@ -42,12 +44,14 @@ public class ChatOptionsScreen extends Screen {
             if (option.isFloat()) {
                 this.buttons.add(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option));
             } else {
-                this.buttons
-                    .add(
-                        new OptionButtonWidget(
-                            option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option, this.options.getAsString(option)
-                        )
-                    );
+                OptionButtonWidget optionButtonWidget = new OptionButtonWidget(
+                    option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option, this.options.getAsString(option)
+                );
+                this.buttons.add(optionButtonWidget);
+                if (option == GameOptions.Option.NARRATOR) {
+                    this.narratorToggleButton = optionButtonWidget;
+                    optionButtonWidget.active = NarratorChatListener.INSTANCE.isActive();
+                }
             }
 
             i++;
@@ -85,6 +89,10 @@ public class ChatOptionsScreen extends Screen {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.chatOptionsTitle, this.width / 2, 20, 16777215);
         super.render(i, j, f);
+    }
+
+    public void updateNarratorButtonText() {
+        this.narratorToggleButton.message = this.options.getAsString(GameOptions.Option.byId(this.narratorToggleButton.id));
     }
 }
 

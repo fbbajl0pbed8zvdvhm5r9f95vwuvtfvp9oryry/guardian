@@ -54,10 +54,6 @@ public class RecipeBook {
         return status != null && status.unlocked;
     }
 
-    public boolean exists(Identifier identifier) {
-        return this.recipes.containsKey(identifier);
-    }
-
     public void grant(Identifier identifier) {
         this.recipes.get(identifier).exists = true;
     }

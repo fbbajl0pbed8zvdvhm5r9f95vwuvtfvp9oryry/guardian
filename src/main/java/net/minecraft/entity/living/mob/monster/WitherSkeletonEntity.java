@@ -44,7 +44,7 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_WITHER_SKELETON_HURT;
     }
 

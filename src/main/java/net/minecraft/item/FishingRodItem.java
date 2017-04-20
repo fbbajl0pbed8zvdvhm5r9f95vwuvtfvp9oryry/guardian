@@ -59,6 +59,16 @@ public class FishingRodItem extends Item {
             int i = playerEntity.fishingBobber.retrieve();
             itemStack.takeDamageAndBreak(i, playerEntity);
             playerEntity.swingArm(interactionHand);
+            world.playSound(
+                null,
+                playerEntity.x,
+                playerEntity.y,
+                playerEntity.z,
+                SoundEvents.ENTITY_BOBBER_RETRIEVE,
+                SoundCategory.ANIMALS,
+                1.0F,
+                0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            );
         } else {
             world.playSound(
                 null,

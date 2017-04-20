@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -54,6 +55,11 @@ public class GlazedTerracottaBlock extends HorizontalFacingBlock {
     @Override
     public BlockState getStateFromMetadata(int i) {
         return this.defaultState().set(FACING, Direction.byIdHorizontal(i));
+    }
+
+    @Override
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.PUSH_ONLY;
     }
 }
 

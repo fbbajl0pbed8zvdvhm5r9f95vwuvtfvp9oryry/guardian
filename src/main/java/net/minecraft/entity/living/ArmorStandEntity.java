@@ -775,7 +775,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Nullable
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_ARMORSTAND_HIT;
     }
 

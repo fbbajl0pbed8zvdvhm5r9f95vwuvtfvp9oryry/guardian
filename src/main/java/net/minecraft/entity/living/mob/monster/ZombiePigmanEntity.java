@@ -165,7 +165,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_ZOMBIE_PIG_HURT;
     }
 

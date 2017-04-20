@@ -59,7 +59,7 @@ public class SetBlockCommand extends AbstractCommand {
         NbtCompound nbtCompound = new NbtCompound();
         boolean bl = false;
         if (strings.length >= 7 && block.hasBlockEntity()) {
-            String string = parseText(commandSource, strings, 6).getString();
+            String string = parseString(strings, 6);
 
             try {
                 nbtCompound = SnbtParser.parse(string);

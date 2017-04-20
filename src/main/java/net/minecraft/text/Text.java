@@ -50,18 +50,18 @@ public interface Text extends Iterable<Text> {
             if (!jsonElement.isJsonObject()) {
                 if (jsonElement.isJsonArray()) {
                     JsonArray jsonArray3 = jsonElement.getAsJsonArray();
-                    Text text8 = null;
+                    Text text9 = null;
 
                     for (JsonElement jsonElement2 : jsonArray3) {
-                        Text text9 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
-                        if (text8 == null) {
-                            text8 = text9;
+                        Text text10 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (text9 == null) {
+                            text9 = text10;
                         } else {
-                            text8.append(text9);
+                            text9.append(text10);
                         }
                     }
 
-                    return text8;
+                    return text9;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                 }
@@ -100,12 +100,14 @@ public interface Text extends Iterable<Text> {
                     if (jsonObject2.has("value")) {
                         ((ScoreText)text).setValue(JsonUtils.getString(jsonObject2, "value"));
                     }
+                } else if (jsonObject.has("selector")) {
+                    text = new SelectorText(JsonUtils.getString(jsonObject, "selector"));
                 } else {
-                    if (!jsonObject.has("selector")) {
+                    if (!jsonObject.has("keybind")) {
                         throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                     }
 
-                    text = new SelectorText(JsonUtils.getString(jsonObject, "selector"));
+                    text = new KeyBindingText(JsonUtils.getString(jsonObject, "keybind"));
                 }
 
                 if (jsonObject.has("extra")) {
@@ -176,13 +178,16 @@ public interface Text extends Iterable<Text> {
                 jsonObject2.addProperty("objective", scoreText.getObjective());
                 jsonObject2.addProperty("value", scoreText.getContent());
                 jsonObject.add("score", jsonObject2);
+            } else if (text instanceof SelectorText) {
+                SelectorText selectorText = (SelectorText)text;
+                jsonObject.addProperty("selector", selectorText.getPattern());
             } else {
-                if (!(text instanceof SelectorText)) {
+                if (!(text instanceof KeyBindingText)) {
                     throw new IllegalArgumentException("Don't know how to serialize " + text + " as a Component");
                 }
 
-                SelectorText selectorText = (SelectorText)text;
-                jsonObject.addProperty("selector", selectorText.getPattern());
+                KeyBindingText keyBindingText = (KeyBindingText)text;
+                jsonObject.addProperty("keybind", keyBindingText.getName());
             }
 
             return jsonObject;

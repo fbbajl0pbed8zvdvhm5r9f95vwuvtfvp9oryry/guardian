@@ -196,5 +196,10 @@ public class MovingBlock extends BlockWithBlockEntity {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, TYPE);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

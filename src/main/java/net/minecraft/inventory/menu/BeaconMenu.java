@@ -50,7 +50,7 @@ public class BeaconMenu extends InventoryMenu {
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
-        if (playerEntity != null && !playerEntity.world.isClient) {
+        if (!playerEntity.world.isClient) {
             ItemStack itemStack = this.paymentSlot.removeItem(this.paymentSlot.getMaxStackSize());
             if (!itemStack.isEmpty()) {
                 playerEntity.dropItem(itemStack, false);

@@ -271,7 +271,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_RABBIT_HURT;
     }
 

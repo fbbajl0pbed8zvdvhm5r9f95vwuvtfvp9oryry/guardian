@@ -481,7 +481,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.playShoulderAmbientSound(this.getLeftShoulderData());
         this.playShoulderAmbientSound(this.getRightShoulderData());
-        if (this.velocityY > 0.0 || this.isInWater()) {
+        if (!this.world.isClient && (!this.onGround || this.isInWater())) {
             this.dropShoulderEntities();
         }
     }
@@ -551,8 +551,12 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
-        return SoundEvents.ENTITY_PLAYER_HURT;
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        if (damageSource == DamageSource.ON_FIRE) {
+            return SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE;
+        } else {
+            return damageSource == DamageSource.DROWN ? SoundEvents.ENTITY_PLAYER_HURT_DROWN : SoundEvents.ENTITY_PLAYER_HURT;
+        }
     }
 
     @Override
@@ -738,7 +742,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1125);
+        nbtCompound.putInt("DataVersion", 1126);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1918,21 +1922,19 @@ public abstract class PlayerEntity extends LivingEntity {
         this.syncedData.set(MAIN_ARM, (byte)(arm == Arm.LEFT ? 0 : 1));
     }
 
-    @Nullable
     public NbtCompound getLeftShoulderData() {
         return this.syncedData.get(LEFT_SHOULDER_DATA);
     }
 
-    protected void setLeftShoulderData(@Nullable NbtCompound nbtCompound) {
+    protected void setLeftShoulderData(NbtCompound nbtCompound) {
         this.syncedData.set(LEFT_SHOULDER_DATA, nbtCompound);
     }
 
-    @Nullable
     public NbtCompound getRightShoulderData() {
         return this.syncedData.get(RIGHT_SHOULDER_DATA);
     }
 
-    protected void setRightShoulderData(@Nullable NbtCompound nbtCompound) {
+    protected void setRightShoulderData(NbtCompound nbtCompound) {
         this.syncedData.set(RIGHT_SHOULDER_DATA, nbtCompound);
     }
 

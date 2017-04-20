@@ -13,7 +13,7 @@ import net.minecraft.network.PacketByteBuf;
 public class CriterionProgress {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
     private final AdvancementProgress advancement;
-    private Date obtained = null;
+    private Date obtained;
 
     public CriterionProgress(AdvancementProgress advancementProgress) {
         this.advancement = advancementProgress;

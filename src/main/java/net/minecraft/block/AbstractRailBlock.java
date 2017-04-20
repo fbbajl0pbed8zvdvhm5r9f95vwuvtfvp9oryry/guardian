@@ -56,6 +56,11 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
+    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }

@@ -66,6 +66,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -177,6 +178,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(EvokerEntity.class, new EvokerRenderer(this));
         this.renderers.put(VindicatorEntity.class, new VindicatorRenderer(this));
         this.renderers.put(VexEntity.class, new VexRenderer(this));
+        this.renderers.put(IllusionerEntity.class, new IllusionerRenderer(this));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));

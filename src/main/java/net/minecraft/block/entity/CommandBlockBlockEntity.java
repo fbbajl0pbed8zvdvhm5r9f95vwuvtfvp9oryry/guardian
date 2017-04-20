@@ -141,12 +141,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
             Block block = this.getBlock();
             if (block instanceof CommandBlock) {
                 BlockPos blockPos = this.getPos();
-                CommandBlock commandBlock = (CommandBlock)block;
-                this.conditionMet = !this.isConditional() || commandBlock.isConditionMet(this.world, blockPos, this.world.getBlockState(blockPos));
+                this.conditionMet = !this.isConditional() || CommandBlock.isConditionMet(this.world, blockPos, this.world.getBlockState(blockPos));
                 this.world.scheduleTick(blockPos, block, block.getTickRate(this.world));
-                if (this.conditionMet) {
-                    commandBlock.runChain(this.world, blockPos);
-                }
             }
         }
     }

@@ -27,13 +27,14 @@ public class ClientTrader implements Trader {
         this.traderInventory = new TraderInventory(playerEntity, this);
     }
 
+    @Nullable
     @Override
     public PlayerEntity getCustomer() {
         return this.player;
     }
 
     @Override
-    public void setCustomer(PlayerEntity playerEntity) {
+    public void setCustomer(@Nullable PlayerEntity playerEntity) {
     }
 
     @Nullable

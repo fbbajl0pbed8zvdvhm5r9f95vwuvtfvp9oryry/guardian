@@ -21,7 +21,16 @@ import net.minecraft.world.World;
 
 public class NoteBlock extends BlockWithBlockEntity {
     private static final List<SoundEvent> INSTRUMENTS = Lists.newArrayList(
-        SoundEvents.BLOCK_NOTE_HARP, SoundEvents.BLOCK_NOTE_BASEDRUM, SoundEvents.BLOCK_NOTE_SNARE, SoundEvents.BLOCK_NOTE_HAT, SoundEvents.BLOCK_NOTE_BASS
+        SoundEvents.BLOCK_NOTE_HARP,
+        SoundEvents.BLOCK_NOTE_BASEDRUM,
+        SoundEvents.BLOCK_NOTE_SNARE,
+        SoundEvents.BLOCK_NOTE_HAT,
+        SoundEvents.BLOCK_NOTE_BASS,
+        SoundEvents.BLOCK_NOTE_FLUTE,
+        SoundEvents.BLOCK_NOTE_BELL,
+        SoundEvents.BLOCK_NOTE_GUITAR,
+        SoundEvents.BLOCK_NOTE_CHIME,
+        SoundEvents.BLOCK_NOTE_XYLOPHONE
     );
 
     public NoteBlock() {

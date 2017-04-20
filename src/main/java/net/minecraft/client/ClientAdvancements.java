@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.Advancements;
+import net.minecraft.client.gui.toast.AdvancementToast;
 import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
@@ -45,8 +46,8 @@ public class ClientAdvancements {
                     this.listener.onUpdateAdvancementProgress(advancement, advancementProgress);
                 }
 
-                if (!updateAdvancementsS2CPacket.shouldReset() && advancementProgress.isComplete()) {
-                    this.minecraft.getToasts().addAdvancement(advancement);
+                if (!updateAdvancementsS2CPacket.shouldReset() && advancementProgress.isComplete() && advancement.getInfo() != null) {
+                    this.minecraft.getToasts().add(new AdvancementToast(advancement));
                 }
             } else {
                 LOGGER.warn("Server informed client about progress for unknown advancement " + entry.getKey());

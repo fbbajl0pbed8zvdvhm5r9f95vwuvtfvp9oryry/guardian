@@ -38,6 +38,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
@@ -172,6 +173,7 @@ public class ClientPlayerInteractionManager {
         }
 
         if (this.gameMode.isCreative()) {
+            this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, this.minecraft.world.getBlockState(blockPos), 1.0F);
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
             instaMineBlock(this.minecraft, this, blockPos, direction);
             this.miningCooldown = 5;
@@ -180,8 +182,9 @@ public class ClientPlayerInteractionManager {
                 this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.target, direction));
             }
 
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
+            this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, blockState, 0.0F);
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
             boolean bl = blockState.getMaterial() != Material.AIR;
             if (bl && this.miningProgress == 0.0F) {
                 blockState.getBlock().startMining(this.minecraft.world, blockPos, this.minecraft.player);
@@ -204,6 +207,7 @@ public class ClientPlayerInteractionManager {
 
     public void stopMiningBlock() {
         if (this.isMiningBlock) {
+            this.minecraft.getTutorial().onMineBlock(this.minecraft.world, this.target, this.minecraft.world.getBlockState(this.target), -1.0F);
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.target, Direction.DOWN));
             this.isMiningBlock = false;
             this.miningProgress = 0.0F;
@@ -221,6 +225,7 @@ public class ClientPlayerInteractionManager {
 
         if (this.gameMode.isCreative() && this.minecraft.world.getWorldBorder().contains(blockPos)) {
             this.miningCooldown = 5;
+            this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, this.minecraft.world.getBlockState(blockPos), 1.0F);
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
             instaMineBlock(this.minecraft, this, blockPos, direction);
             return true;
@@ -247,6 +252,7 @@ public class ClientPlayerInteractionManager {
             }
 
             this.miningSoundTimer++;
+            this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, blockState, MathHelper.clamp(this.miningProgress, 0.0F, 1.0F));
             if (this.miningProgress >= 1.0F) {
                 this.isMiningBlock = false;
                 this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.STOP_DESTROY_BLOCK, blockPos, direction));

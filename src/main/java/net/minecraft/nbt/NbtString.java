@@ -3,19 +3,18 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Objects;
 
 public class NbtString extends NbtElement {
     private String value;
 
     public NbtString() {
-        this.value = "";
+        this("");
     }
 
     public NbtString(String string) {
+        Objects.requireNonNull(string, "Null string not allowed");
         this.value = string;
-        if (string == null) {
-            throw new IllegalArgumentException("Empty string not allowed");
-        }
     }
 
     @Override
@@ -37,7 +36,7 @@ public class NbtString extends NbtElement {
 
     @Override
     public String toString() {
-        return "\"" + this.value.replace("\"", "\\\"") + "\"";
+        return '"' + this.value + '"';
     }
 
     public NbtString copy() {
@@ -56,7 +55,7 @@ public class NbtString extends NbtElement {
         }
 
         NbtString nbtString = (NbtString)object;
-        return this.value == null && nbtString.value == null || this.value != null && this.value.equals(nbtString.value);
+        return this.value == null && nbtString.value == null || Objects.equals(this.value, nbtString.value);
     }
 
     @Override

@@ -10,8 +10,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public interface Trader {
-    void setCustomer(PlayerEntity playerEntity);
+    void setCustomer(@Nullable PlayerEntity playerEntity);
 
+    @Nullable
     PlayerEntity getCustomer();
 
     @Nullable

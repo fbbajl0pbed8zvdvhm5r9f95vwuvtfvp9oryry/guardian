@@ -80,7 +80,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_WITCH_HURT;
     }
 
@@ -232,6 +232,10 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public float getEyeHeight() {
         return 1.62F;
+    }
+
+    @Override
+    public void setAggressive(boolean bl) {
     }
 }
 

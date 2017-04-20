@@ -56,7 +56,7 @@ public class BlockDataCommand extends AbstractCommand {
 
         NbtCompound nbtCompound3;
         try {
-            nbtCompound3 = SnbtParser.parse(parseText(commandSource, strings, 3).getString());
+            nbtCompound3 = SnbtParser.parse(parseString(strings, 3));
         } catch (NbtException nbtException) {
             throw new CommandException("commands.blockdata.tagError", nbtException.getMessage());
         }

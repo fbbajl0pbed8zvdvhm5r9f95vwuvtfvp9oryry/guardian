@@ -45,12 +45,6 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class C_04160649 extends GuiElement implements RecipeShownListener, C_81894418 {
     private static final Identifier f_75070487 = new Identifier("textures/gui/recipe_book.png");
-    private static final List<String> f_87724641 = Lists.newArrayList();
-    private static final List<String> f_12846243 = Lists.newArrayList();
-    private static final List<String> f_39254427 = Lists.newArrayList();
-    private static final List<String> f_35464049 = Lists.newArrayList();
-    private static final List<String> f_70263781 = Lists.newArrayList();
-    private static final List<String> f_65487566 = Lists.newArrayList();
     private final int f_70036626 = 147;
     private final int f_46385367 = 166;
     private int f_73950306;
@@ -139,7 +133,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         }
 
         for (Entry<CreativeModeTab, List<RecipeCollection>> entry2 : this.f_53364476.entrySet()) {
-            Collections.sort(entry2.getValue(), new C_42905442());
+            Collections.sort(entry2.getValue());
         }
     }
 
@@ -159,9 +153,8 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         RecipeCollection recipeCollection = null;
 
         for (RecipeCollection recipeCollection2 : list) {
-            boolean bl2 = this.m_88076495(recipeCollection2.m_64858846(), recipe.getResult())
-                || CraftingManager.m_79338785(recipeCollection2.m_64858846(), recipe.getResult());
-            if (this.m_87944892(recipeCollection2.m_25069341().keySet().iterator().next(), recipe) && bl2) {
+            Recipe recipe2 = recipeCollection2.m_25069341().keySet().iterator().next();
+            if (!recipe2.getGroup().equals("") && recipe2.getGroup().equals(recipe.getGroup())) {
                 recipeCollection = recipeCollection2;
                 break;
             }
@@ -173,42 +166,6 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         }
 
         recipeCollection.m_44543870(recipe, bl);
-    }
-
-    private boolean m_88076495(ItemStack itemStack, ItemStack itemStack2) {
-        if (!itemStack.getTranslationKey().contains("banner")
-            && !itemStack2.getTranslationKey().contains("banner")
-            && itemStack.getTranslationKey().equals(itemStack2.getTranslationKey())) {
-            return false;
-        }
-
-        String[] strings = itemStack.getTranslationKey().split("\\.");
-        String[] strings2 = itemStack2.getTranslationKey().split("\\.");
-        boolean bl = f_87724641.contains(strings[strings.length - 1]) && f_87724641.contains(strings2[strings2.length - 1]);
-        boolean bl2 = f_12846243.contains(strings[strings.length - 1]) && f_12846243.contains(strings2[strings2.length - 1]);
-        boolean bl3 = strings[strings.length - 1].contains("banner") && strings2[strings2.length - 1].contains("banner");
-        boolean bl4 = f_39254427.contains(strings[strings.length - 1]) && f_39254427.contains(strings2[strings2.length - 1]);
-        boolean bl5 = f_35464049.contains(strings[strings.length - 1]) && f_35464049.contains(strings2[strings2.length - 1]);
-        boolean bl6 = f_70263781.contains(strings[strings.length - 1]) && f_70263781.contains(strings2[strings2.length - 1]);
-        boolean bl7 = f_65487566.contains(strings[strings.length - 1]) && f_65487566.contains(strings2[strings2.length - 1]);
-        if (strings.length == strings2.length && !strings[strings.length - 2].equals("dyePowder") && (bl || bl2 || bl3 || bl4 || bl5 || bl6 || bl7)) {
-            for (int i = 0; i < strings.length - 1; i++) {
-                String string = strings[i];
-                if (!string.equals(strings2[i])) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private boolean m_87944892(Recipe recipe, Recipe recipe2) {
-        return !recipe.getLocation().toString().contains("bed")
-            || !recipe2.getLocation().toString().contains("bed")
-            || recipe.getIngredients().size() == recipe2.getIngredients().size();
     }
 
     private CreativeModeTab m_88307575(@Nullable CreativeModeTab creativeModeTab) {
@@ -238,10 +195,10 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     private void m_91703882() {
-        Iterator iterator = this.f_17241045.iterator();
+        Iterator<ButtonWidget> iterator = this.f_17241045.iterator();
 
         while (iterator.hasNext()) {
-            if (((ButtonWidget)iterator.next()).id == 5) {
+            if (iterator.next().id == 5) {
                 iterator.remove();
             }
         }
@@ -261,7 +218,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
                     list.addAll(entry.getValue());
                 }
 
-                Collections.sort(list, new C_42905442());
+                Collections.sort(list);
             } else {
                 list = this.f_53364476.get(this.f_86399980);
             }
@@ -338,7 +295,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     private void m_50048118(String string) {
-        if (string.equals("excited")) {
+        if ("excited".equals(string)) {
             LanguageManager languageManager = this.f_34618802.getLanguageManager();
             Language language = languageManager.getLanguage("en_pt");
             languageManager.setLanguage(language);
@@ -607,57 +564,6 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
 
     public int m_48434849() {
         return 147;
-    }
-
-    static {
-        f_87724641.add("white");
-        f_87724641.add("orange");
-        f_87724641.add("magenta");
-        f_87724641.add("lightBlue");
-        f_87724641.add("yellow");
-        f_87724641.add("lime");
-        f_87724641.add("pink");
-        f_87724641.add("gray");
-        f_87724641.add("silver");
-        f_87724641.add("cyan");
-        f_87724641.add("purple");
-        f_87724641.add("blue");
-        f_87724641.add("brown");
-        f_87724641.add("green");
-        f_87724641.add("red");
-        f_87724641.add("black");
-        f_12846243.add("oak");
-        f_12846243.add("darkOak");
-        f_12846243.add("dark_oak");
-        f_12846243.add("big_oak");
-        f_12846243.add("jungle");
-        f_12846243.add("acacia");
-        f_12846243.add("birch");
-        f_12846243.add("spruce");
-        f_39254427.add("doorOak");
-        f_39254427.add("doorSpruce");
-        f_39254427.add("doorBirch");
-        f_39254427.add("doorJungle");
-        f_39254427.add("doorAcacia");
-        f_39254427.add("doorDarkOak");
-        f_35464049.add("fence");
-        f_35464049.add("birchFence");
-        f_35464049.add("spruceFence");
-        f_35464049.add("jungleFence");
-        f_35464049.add("acaciaFence");
-        f_35464049.add("darkOakFence");
-        f_70263781.add("fenceGate");
-        f_70263781.add("birchFenceGate");
-        f_70263781.add("spruceFenceGate");
-        f_70263781.add("jungleFenceGate");
-        f_70263781.add("acaciaFenceGate");
-        f_70263781.add("darkOakFenceGate");
-        f_65487566.add("stairsWood");
-        f_65487566.add("stairsWoodBirch");
-        f_65487566.add("stairsWoodSpruce");
-        f_65487566.add("stairsWoodJungle");
-        f_65487566.add("stairsWoodAcacia");
-        f_65487566.add("stairsWoodDarkOak");
     }
 }
 

@@ -56,6 +56,7 @@ public class EnderEyeItem extends Item {
             world.addParticle(ParticleType.SMOKE_NORMAL, d, e, j, 0.0, 0.0, 0.0);
         }
 
+        world.playSound(null, blockPos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
         BlockPattern.Match match = EndPortalFrameBlock.getPortalPattern().find(world, blockPos);
         if (match != null) {
             BlockPos blockPos2 = match.getTopLeftFront().add(-3, 0, -3);
@@ -65,6 +66,8 @@ public class EnderEyeItem extends Item {
                     world.setBlockState(blockPos2.add(n, 0, o), Blocks.END_PORTAL.defaultState(), 2);
                 }
             }
+
+            world.doGlobalEvent(1038, blockPos2.add(1, 0, 1), 0);
         }
 
         return InteractionResult.SUCCESS;

@@ -52,15 +52,21 @@ public class RecipeButton extends ButtonWidget {
             return this.recipes.m_25069341().entrySet().iterator().next().getKey();
         }
 
-        for (ItemStack itemStack : this.recipes.m_49283097()) {
-            for (Recipe recipe : CraftingManager.getInstance().m_10664309(itemStack)) {
+        if (this.recipes.m_10611987()) {
+            for (Recipe recipe : this.recipes.m_25069341().keySet()) {
                 if (CraftingManager.m_89958009(playerInventory, craftingInventory, recipe)) {
                     return recipe;
                 }
             }
+        } else {
+            for (Recipe recipe2 : this.recipes.m_25069341().keySet()) {
+                if (CraftingManager.m_79338785(this.f_54862280, recipe2.getResult())) {
+                    return recipe2;
+                }
+            }
         }
 
-        return CraftingManager.getInstance().m_10664309(this.f_54862280).get(0);
+        return this.recipes.m_25069341().keySet().iterator().next();
     }
 
     public void setPosition(int i, int j) {
@@ -75,7 +81,6 @@ public class RecipeButton extends ButtonWidget {
             Lighting.turnOnGui();
             minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
             GlStateManager.disableLighting();
-            GlStateManager.disableDepthTest();
             int k = 29;
             int l = 206;
             if (!this.f_11671125) {
@@ -94,16 +99,12 @@ public class RecipeButton extends ButtonWidget {
             }
 
             this.animationTime += f;
-            GlStateManager.enableDepthTest();
             int m = 4;
             if (this.recipes.m_20601995() > 1 && this.recipes.m_49283097().size() == 1) {
-                GlStateManager.disableLighting();
                 minecraft.getItemRenderer().renderGuiItem(this.f_54862280, this.x + m + 1, this.y + m + 1);
                 m--;
-                GlStateManager.enableLighting();
             }
 
-            GlStateManager.disableLighting();
             minecraft.getItemRenderer().renderGuiItem(this.f_54862280, this.x + m, this.y + m);
             this.m_94136392(f);
             GlStateManager.enableLighting();

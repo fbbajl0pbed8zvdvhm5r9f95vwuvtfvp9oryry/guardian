@@ -1,9 +1,10 @@
 package net.minecraft.client.options;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.I18n;
@@ -12,9 +13,10 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
-    private static final List<KeyBinding> ALL = Lists.newArrayList();
+    private static final Map<String, KeyBinding> ALL = Maps.newHashMap();
     private static final Int2ObjectHashMap<KeyBinding> BY_KEY_CODE = new Int2ObjectHashMap<>();
     private static final Set<String> CATEGORIES = Sets.newHashSet();
+    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Maps.newHashMap();
     private final String name;
     private final int defaultKeyCode;
     private final String category;
@@ -41,7 +43,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public static void setAll() {
-        for (KeyBinding keyBinding : ALL) {
+        for (KeyBinding keyBinding : ALL.values()) {
             try {
                 set(keyBinding.keyCode, keyBinding.keyCode < 256 && Keyboard.isKeyDown(keyBinding.keyCode));
             } catch (IndexOutOfBoundsException var3) {
@@ -50,7 +52,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public static void releaseAll() {
-        for (KeyBinding keyBinding : ALL) {
+        for (KeyBinding keyBinding : ALL.values()) {
             keyBinding.release();
         }
     }
@@ -58,7 +60,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     public static void resetMapping() {
         BY_KEY_CODE.clear();
 
-        for (KeyBinding keyBinding : ALL) {
+        for (KeyBinding keyBinding : ALL.values()) {
             BY_KEY_CODE.put(keyBinding.keyCode, keyBinding);
         }
     }
@@ -72,7 +74,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         this.keyCode = i;
         this.defaultKeyCode = i;
         this.category = string2;
-        ALL.add(this);
+        ALL.put(string, this);
         BY_KEY_CODE.put(i, this);
         CATEGORIES.add(string2);
     }
@@ -116,12 +118,24 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public int compareTo(KeyBinding keyBinding) {
-        int i = I18n.translate(this.category).compareTo(I18n.translate(keyBinding.category));
-        if (i == 0) {
-            i = I18n.translate(this.name).compareTo(I18n.translate(keyBinding.name));
-        }
+        return this.category.equals(keyBinding.category)
+            ? I18n.translate(this.name).compareTo(I18n.translate(keyBinding.name))
+            : CATEGORY_SORT_ORDER.get(this.category).compareTo(CATEGORY_SORT_ORDER.get(keyBinding.category));
+    }
 
-        return i;
+    public static Supplier<String> createNameSupplier(String string) {
+        KeyBinding keyBinding = ALL.get(string);
+        return keyBinding == null ? () -> string : () -> GameOptions.getKeyName(keyBinding.getKeyCode());
+    }
+
+    static {
+        CATEGORY_SORT_ORDER.put("key.categories.movement", 1);
+        CATEGORY_SORT_ORDER.put("key.categories.gameplay", 2);
+        CATEGORY_SORT_ORDER.put("key.categories.inventory", 3);
+        CATEGORY_SORT_ORDER.put("key.categories.creative", 4);
+        CATEGORY_SORT_ORDER.put("key.categories.multiplayer", 5);
+        CATEGORY_SORT_ORDER.put("key.categories.ui", 6);
+        CATEGORY_SORT_ORDER.put("key.categories.misc", 7);
     }
 }
 

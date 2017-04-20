@@ -22,7 +22,7 @@ import net.minecraft.unmapped.C_70266325;
 
 @Environment(EnvType.CLIENT)
 public class SurvivalInventoryScreen extends PlayerInventoryScreen implements RecipeUpdateListener {
-    private static int f_54752544 = 0;
+    private static int f_54752544;
     private float mouseX;
     private float mouseY;
     private TexturedButtonWidget recipeBookButton;
@@ -152,7 +152,8 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     @Override
     protected void mouseReleased(int i, int j, int k) {
         this.recipeBookGui.m_25849253(i, j, k);
-        if (!C_70266325.m_18109438(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBookGui.m_48434849(), this.minecraft)) {
+        if (!this.recipeBookGui.m_24986368()
+            || !C_70266325.m_18109438(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBookGui.m_48434849(), this.minecraft)) {
             super.mouseReleased(i, j, k);
         }
     }
