@@ -292,5 +292,10 @@ public class TripwireHookBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, POWERED, ATTACHED);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

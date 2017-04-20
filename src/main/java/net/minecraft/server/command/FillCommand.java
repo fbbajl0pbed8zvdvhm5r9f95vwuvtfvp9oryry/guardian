@@ -78,7 +78,7 @@ public class FillCommand extends AbstractCommand {
             NbtCompound nbtCompound = new NbtCompound();
             boolean bl = false;
             if (strings.length >= 10 && block.hasBlockEntity()) {
-                String string = parseText(commandSource, strings, 9).getString();
+                String string = parseString(strings, 9);
 
                 try {
                     nbtCompound = SnbtParser.parse(string);

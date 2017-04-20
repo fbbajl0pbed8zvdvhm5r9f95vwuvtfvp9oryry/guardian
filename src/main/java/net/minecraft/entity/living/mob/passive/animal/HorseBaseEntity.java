@@ -334,7 +334,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Nullable
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         this.setEating();
         if (this.random.nextInt(3) == 0) {
             this.updateAnger();

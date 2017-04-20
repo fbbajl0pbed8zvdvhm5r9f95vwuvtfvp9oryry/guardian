@@ -127,7 +127,7 @@ public class FenceBlock extends Block {
         BlockState blockState = worldView.getBlockState(blockPos);
         FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
         Block block = blockState.getBlock();
-        return !this.m_6501807(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE || block instanceof FenceGateBlock;
+        return !this.m_6501807(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE;
     }
 
     private boolean m_6501807(Block block) {

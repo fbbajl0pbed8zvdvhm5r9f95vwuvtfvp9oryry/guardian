@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -93,7 +94,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_GHAST_HURT;
     }
 

@@ -12,7 +12,6 @@ import net.minecraft.client.Hotbar;
 import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -375,7 +374,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                             ItemStack itemStack = new ItemStack(Items.PAPER);
                             itemStack.getOrCreateNbt("CustomCreativeLock");
                             String string = GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[j].getKeyCode());
-                            itemStack.setHoverName(new TranslatableText("inventory.hotbarInfo", string).getString());
+                            String string2 = GameOptions.getKeyName(this.minecraft.options.saveToolbarKey.getKeyCode());
+                            itemStack.setHoverName(new TranslatableText("inventory.hotbarInfo", string2, string).getString());
                             creativePlayerMenu.items.add(itemStack);
                         } else {
                             creativePlayerMenu.items.add(ItemStack.EMPTY);
@@ -674,11 +674,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         return selectedTab;
     }
 
-    public static void saveOrLoadToolbar(Minecraft minecraft, int i) {
+    public static void saveOrLoadToolbar(Minecraft minecraft, int i, boolean bl, boolean bl2) {
         LocalClientPlayerEntity localClientPlayerEntity = minecraft.player;
         HotbarManager hotbarManager = minecraft.hotbarManager;
         Hotbar hotbar = hotbarManager.get(i);
-        if (Screen.isShiftDown()) {
+        if (bl) {
             for (int j = 0; j < PlayerInventory.getHotbarSize(); j++) {
                 ItemStack itemStack = hotbar.get(j).copy();
                 localClientPlayerEntity.inventory.setItem(j, itemStack);
@@ -686,15 +686,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             localClientPlayerEntity.playerMenu.updateListeners();
-        }
-
-        if (Screen.isControlDown()) {
+        } else if (bl2) {
             for (int k = 0; k < PlayerInventory.getHotbarSize(); k++) {
                 hotbar.set(k, localClientPlayerEntity.inventory.getItem(k).copy());
             }
 
             String string = GameOptions.getKeyName(minecraft.options.hotbarKeyBindings[i].getKeyCode());
-            minecraft.gui.setOverlayMessage(new TranslatableText("inventory.hotbarSaved", string), false);
+            String string2 = GameOptions.getKeyName(minecraft.options.loadToolbarKey.getKeyCode());
+            minecraft.gui.setOverlayMessage(new TranslatableText("inventory.hotbarSaved", string2, string), false);
             hotbarManager.save();
         }
     }

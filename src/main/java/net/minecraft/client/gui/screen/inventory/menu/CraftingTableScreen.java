@@ -92,7 +92,8 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void mouseReleased(int i, int j, int k) {
         this.recipeBook.m_8639670(i, j, k);
-        if (!C_4359457.m_5767384(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBook.m_6232308(), this.minecraft)) {
+        if (!this.recipeBook.m_4030012()
+            || !C_4359457.m_5767384(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBook.m_6232308(), this.minecraft)) {
             super.mouseReleased(i, j, k);
         }
     }

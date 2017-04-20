@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 public class C_4359457 extends GuiElement {
     public static boolean m_0846445(int i, int j, int k) {
         float f = (float)i / j;
-        return k > 1 && 1.3F < f && f < 1.4 || i < 382;
+        return k > 1 && 1.3F < f && f < 1.35 || i < 382;
     }
 
     public static int m_7812377(C_5487241 c_5487241, boolean bl, int i, int j) {
@@ -45,7 +46,7 @@ public class C_4359457 extends GuiElement {
 
     public static boolean m_5767384(int i, int j, int k, int l, int m, int n, int o, Minecraft minecraft) {
         boolean bl = k < i || l < j || k >= i + m || l >= j + n;
-        boolean bl2 = k < i + o || l < j || k >= i + m || l >= j + n;
+        boolean bl2 = i - o < k && k < i && j < l && l < j + n;
         return bl && bl2 && !minecraft.player.inventory.getCursorItem().isEmpty();
     }
 
@@ -160,10 +161,10 @@ public class C_4359457 extends GuiElement {
 
     private static List<ItemStack> m_6858395(List<ItemStack> list, CraftingInventory craftingInventory) {
         int i = 0;
-        Iterator iterator = list.iterator();
+        Iterator<ItemStack> iterator = list.iterator();
 
         while (iterator.hasNext()) {
-            ItemStack itemStack = (ItemStack)iterator.next();
+            ItemStack itemStack = iterator.next();
             if (i + 1 > craftingInventory.getWidth() && itemStack.isEmpty()) {
                 iterator.remove();
             }
@@ -185,17 +186,24 @@ public class C_4359457 extends GuiElement {
 
             for (ItemStack itemStack : list3) {
                 InventorySlot inventorySlot = list2.get(i);
-                if (itemStack.isEmpty()) {
-                    inventorySlot.setItem(ItemStack.EMPTY);
-                } else {
-                    list.add(m_9552063(inventorySlot, itemStack, playerInventory));
-                }
-
-                if (inventorySlot.getItem().getSize() == inventorySlot.getItem().getMaxSize()) {
-                    bl2 = true;
-                }
-
                 i++;
+                if (inventorySlot.getItem().getSize() != inventorySlot.getItem().getMaxSize()) {
+                    if (itemStack.isEmpty()) {
+                        inventorySlot.setItem(ItemStack.EMPTY);
+                    } else {
+                        PlaceRecipeC2SPacket.C_2959218 c_2959218 = m_9552063(inventorySlot, itemStack, playerInventory);
+                        if (c_2959218 == null) {
+                            bl2 = true;
+                            break;
+                        }
+
+                        list.add(c_2959218);
+                    }
+
+                    if (inventorySlot.getItem().getSize() == inventorySlot.getItem().getMaxSize()) {
+                        bl2 = true;
+                    }
+                }
             }
 
             if (!bl || bl2) {
@@ -206,24 +214,28 @@ public class C_4359457 extends GuiElement {
         return list;
     }
 
+    @Nullable
     private static PlaceRecipeC2SPacket.C_2959218 m_9552063(InventorySlot inventorySlot, ItemStack itemStack, PlayerInventory playerInventory) {
-        int i = playerInventory.m_7163192(itemStack);
-        ItemStack itemStack2 = playerInventory.getItem(i);
-        ItemStack itemStack3 = itemStack2.copy();
-        if (itemStack2.getSize() > 1) {
-            itemStack2.setSize(itemStack2.getSize() - 1);
-        } else {
-            playerInventory.removeItemQuietly(i);
-        }
+        int i = playerInventory.m_7163192(itemStack, inventorySlot.getItem().isEmpty() ? 32767 : inventorySlot.getItem().getMetadata());
+        ItemStack itemStack2 = i == -1 ? ItemStack.EMPTY : playerInventory.getItem(i).copy();
+        if (!itemStack2.isEmpty() && (inventorySlot.getItem().isEmpty() || inventorySlot.getItem().getMetadata() == itemStack2.getMetadata())) {
+            if (itemStack2.getSize() > 1) {
+                playerInventory.removeItem(i, 1);
+            } else {
+                playerInventory.removeItemQuietly(i);
+            }
 
-        itemStack3.setSize(1);
-        if (inventorySlot.getItem().isEmpty()) {
-            inventorySlot.setItem(itemStack3);
-        } else {
-            inventorySlot.getItem().setSize(inventorySlot.getItem().getSize() + 1);
-        }
+            itemStack2.setSize(1);
+            if (inventorySlot.getItem().isEmpty()) {
+                inventorySlot.setItem(itemStack2);
+            } else {
+                inventorySlot.getItem().increase(1);
+            }
 
-        return new PlaceRecipeC2SPacket.C_2959218(itemStack3.copy(), inventorySlot.index, i);
+            return new PlaceRecipeC2SPacket.C_2959218(itemStack2.copy(), inventorySlot.index, i);
+        } else {
+            return null;
+        }
     }
 
     private static List<PlaceRecipeC2SPacket.C_2959218> m_3541966(
@@ -246,11 +258,10 @@ public class C_4359457 extends GuiElement {
                             playerInventory.setItem(j, itemStack2);
                         }
                     } else {
-                        ItemStack itemStack3 = playerInventory.getItem(j);
-                        itemStack3.setSize(itemStack3.getSize() + 1);
+                        playerInventory.getItem(j).increase(1);
                     }
 
-                    itemStack.setSize(itemStack.getSize() - 1);
+                    craftingInventory.removeItem(i, 1);
                     int k = i + 1;
                     list.add(new PlaceRecipeC2SPacket.C_2959218(itemStack2.copy(), k, j));
                 }

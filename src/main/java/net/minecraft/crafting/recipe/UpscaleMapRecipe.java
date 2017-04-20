@@ -13,6 +13,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
     public UpscaleMapRecipe() {
         super(
             new Identifier("mapextending"),
+            "",
             3,
             3,
             new ItemStack[]{

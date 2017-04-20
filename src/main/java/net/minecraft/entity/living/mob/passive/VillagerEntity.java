@@ -97,6 +97,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private boolean mating;
     private boolean inCaravan;
     Village village;
+    @Nullable
     private PlayerEntity customer;
     @Nullable
     private TradeOffers traderOffers;
@@ -560,7 +561,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_VILLAGER_HURT;
     }
 
@@ -640,10 +641,11 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     @Override
-    public void setCustomer(PlayerEntity playerEntity) {
+    public void setCustomer(@Nullable PlayerEntity playerEntity) {
         this.customer = playerEntity;
     }
 
+    @Nullable
     @Override
     public PlayerEntity getCustomer() {
         return this.customer;

@@ -102,5 +102,10 @@ public class SignBlock extends BlockWithBlockEntity {
     public boolean canBePlaced(World world, BlockPos blockPos) {
         return !this.isNeighboringCactus(world, blockPos) && super.canBePlaced(world, blockPos);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

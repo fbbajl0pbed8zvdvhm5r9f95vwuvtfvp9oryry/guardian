@@ -59,6 +59,7 @@ import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.toast.RecipeToast;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerList;
@@ -1043,6 +1044,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PlayerEntity playerEntity = this.minecraft.player;
         ItemStack itemStack = inventoryMenuSlotContentS2CPacket.getItem();
         int i = inventoryMenuSlotContentS2CPacket.getSlotId();
+        this.minecraft.getTutorial().onPickUpItem(itemStack);
         if (inventoryMenuSlotContentS2CPacket.getMenuId() == -1) {
             playerEntity.inventory.setCursorItem(itemStack);
         } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == -2) {
@@ -1326,7 +1328,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 if (!recipeS2CPacket.getState()) {
                     Recipe recipe = CraftingManager.getInstance().getRecipe(identifier);
                     if (recipe != null) {
-                        this.minecraft.getToasts().addRecipe(recipe);
+                        RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipe);
                     }
                 }
             }

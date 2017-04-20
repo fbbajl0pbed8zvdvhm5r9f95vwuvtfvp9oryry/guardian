@@ -38,6 +38,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
     public void render(PlayerEntity playerEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (playerEntity.getLeftShoulderData() != null || playerEntity.getRightShoulderData() != null) {
             GlStateManager.enableRescaleNormal();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             NbtCompound nbtCompound = playerEntity.getLeftShoulderData();
             if (!nbtCompound.isEmpty()) {
                 ParrotOnShoulderLayer.ShoulderEntity shoulderEntity = this.render(

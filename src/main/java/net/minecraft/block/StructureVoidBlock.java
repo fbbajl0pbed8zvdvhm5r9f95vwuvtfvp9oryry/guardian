@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -58,6 +59,11 @@ public class StructureVoidBlock extends Block {
     @Override
     public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
         return PistonMoveBehavior.DESTROY;
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 }
 

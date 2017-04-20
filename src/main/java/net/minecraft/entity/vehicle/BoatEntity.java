@@ -27,6 +27,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -254,7 +256,20 @@ public class BoatEntity extends Entity {
 
         for (int i = 0; i <= 1; i++) {
             if (this.getPaddleState(i)) {
-                this.paddlePhases[i] = (float)(this.paddlePhases[i] + 0.01);
+                if (!this.isSilent()
+                    && this.paddlePhases[i] % (float) (Math.PI * 2) <= (float) (Math.PI / 4)
+                    && (this.paddlePhases[i] + (float) (Math.PI / 8)) % (float) (Math.PI * 2) >= (float) (Math.PI / 4)) {
+                    SoundEvent soundEvent = this.getPaddleSoundEvent();
+                    if (soundEvent != null) {
+                        Vec3d vec3d = this.getRotationVec(1.0F);
+                        double d = i == 1 ? -vec3d.z : vec3d.z;
+                        double e = i == 1 ? vec3d.x : -vec3d.x;
+                        this.world
+                            .playSound(null, this.x + d, this.y, this.z + e, soundEvent, this.getSoundCategory(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+                    }
+                }
+
+                this.paddlePhases[i] = (float)(this.paddlePhases[i] + (float) (Math.PI / 8));
             } else {
                 this.paddlePhases[i] = 0.0F;
             }
@@ -284,6 +299,21 @@ public class BoatEntity extends Entity {
         }
     }
 
+    @Nullable
+    protected SoundEvent getPaddleSoundEvent() {
+        switch (this.checkLocation()) {
+            case IN_WATER:
+            case UNDER_WATER:
+            case UNDER_FLOWING_WATER:
+                return SoundEvents.ENTITY_BOAT_PADDLE_WATER;
+            case ON_LAND:
+                return SoundEvents.ENTITY_BOAT_PADDLE_LAND;
+            case IN_AIR:
+            default:
+                return null;
+        }
+    }
+
     private void updatePositionAndRotation() {
         if (this.lerpSteps > 0 && !this.isLogicalSideForUpdatingMovement()) {
             double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
@@ -303,6 +333,11 @@ public class BoatEntity extends Entity {
         this.syncedData.set(LEFT_PADDLE_MOVING[1], bl2);
     }
 
+    @Environment(EnvType.CLIENT)
+    public float interpolatePaddlePhase(int i, float f) {
+        return this.getPaddleState(i) ? (float)MathHelper.clampedLerp(this.paddlePhases[i] - (float) (Math.PI / 8), this.paddlePhases[i], f) : 0.0F;
+    }
+
     private BoatEntity.Status checkLocation() {
         BoatEntity.Status status = this.getUnderwaterLocation();
         if (status != null) {
@@ -319,11 +354,6 @@ public class BoatEntity extends Entity {
                 return BoatEntity.Status.IN_AIR;
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float interpolatePaddlePhase(int i, float f) {
-        return this.getPaddleState(i) ? (float)MathHelper.clampedLerp(this.paddlePhases[i] - 0.01, this.paddlePhases[i], f) : 0.0F;
     }
 
     public float getWaterHeightBelow() {
@@ -590,15 +620,15 @@ public class BoatEntity extends Entity {
         entity.setHeadYaw(entity.yaw);
     }
 
+    @Override
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putString("Type", this.getType().getKey());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerLookAround(Entity entity) {
         this.copyEntityData(entity);
-    }
-
-    @Override
-    protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putString("Type", this.getType().getKey());
     }
 
     @Override

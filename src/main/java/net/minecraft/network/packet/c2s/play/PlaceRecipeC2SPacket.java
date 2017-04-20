@@ -44,7 +44,7 @@ public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
     }
 
     private List<PlaceRecipeC2SPacket.C_2959218> m_3167626(PacketByteBuf packetByteBuf) {
-        int i = packetByteBuf.readByte();
+        int i = packetByteBuf.readShort();
         List<PlaceRecipeC2SPacket.C_2959218> list = Lists.newArrayListWithCapacity(i);
 
         for (int j = 0; j < i; j++) {
@@ -66,7 +66,7 @@ public class PlaceRecipeC2SPacket implements Packet<ServerPlayPacketHandler> {
     }
 
     private void m_7232143(PacketByteBuf packetByteBuf, List<PlaceRecipeC2SPacket.C_2959218> list) {
-        packetByteBuf.writeByte(list.size());
+        packetByteBuf.writeShort(list.size());
 
         for (PlaceRecipeC2SPacket.C_2959218 c_2959218 : list) {
             packetByteBuf.writeItem(c_2959218.f_1884527);

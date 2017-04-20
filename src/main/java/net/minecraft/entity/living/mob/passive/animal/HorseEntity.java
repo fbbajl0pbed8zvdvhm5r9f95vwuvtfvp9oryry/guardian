@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -207,8 +208,8 @@ public class HorseEntity extends HorseBaseEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
-        super.getHurtSound();
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        super.getHurtSound(damageSource);
         return SoundEvents.ENTITY_HORSE_HURT;
     }
 

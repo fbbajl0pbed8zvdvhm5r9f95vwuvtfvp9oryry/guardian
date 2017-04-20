@@ -1,0 +1,48 @@
+package net.minecraft.client.tutorial;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.gui.toast.TutorialToast;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+
+@Environment(EnvType.CLIENT)
+public class CraftPlanksTutorialStep implements TutorialStep {
+    private static final Text TITLE = new TranslatableText("tutorial.craft_planks.title");
+    private static final Text DESCRIPTION = new TranslatableText("tutorial.craft_planks.description");
+    private final Tutorial tutorial;
+    private TutorialToast toast;
+    private int ticks;
+
+    public CraftPlanksTutorialStep(Tutorial tutorial) {
+        this.tutorial = tutorial;
+    }
+
+    @Override
+    public void tick() {
+        this.ticks++;
+        if (this.ticks >= 100 && this.toast == null) {
+            this.toast = new TutorialToast(TutorialToast.Icon.WOODEN_PLANKS, TITLE, DESCRIPTION, false);
+            this.tutorial.getMinecraft().getToasts().add(this.toast);
+        }
+    }
+
+    @Override
+    public void clear() {
+        if (this.toast != null) {
+            this.toast.hide();
+            this.toast = null;
+        }
+    }
+
+    @Override
+    public void onPickUpItem(ItemStack itemStack) {
+        if (itemStack.getItem() == Item.byBlock(Blocks.PLANKS)) {
+            this.tutorial.setStep(TutorialSteps.NONE);
+        }
+    }
+}
+

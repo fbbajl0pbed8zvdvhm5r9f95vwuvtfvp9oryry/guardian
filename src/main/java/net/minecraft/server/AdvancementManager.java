@@ -60,7 +60,7 @@ public class AdvancementManager {
         .create();
     private static final Advancements ADVANCEMENTS = new Advancements();
     private final File dir;
-    private boolean error = false;
+    private boolean error;
 
     public AdvancementManager(@Nullable File file) {
         this.dir = file;

@@ -11,13 +11,25 @@ import net.minecraft.world.World;
 
 public abstract class Recipe {
     protected Identifier location;
+    protected String group;
 
     public Recipe(Identifier identifier) {
         this.location = identifier;
+        this.group = "";
+    }
+
+    public Recipe(Identifier identifier, String string) {
+        this.location = identifier;
+        this.group = string;
     }
 
     public Identifier getLocation() {
         return this.location;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getGroup() {
+        return this.group;
     }
 
     public abstract boolean matches(CraftingInventory craftingInventory, World world);
@@ -30,11 +42,11 @@ public abstract class Recipe {
 
     public abstract DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory);
 
-    @Environment(EnvType.CLIENT)
-    public abstract List<ItemStack> getIngredients();
-
     public boolean isSpecial() {
         return false;
     }
+
+    @Environment(EnvType.CLIENT)
+    public abstract List<ItemStack> getIngredients();
 }
 

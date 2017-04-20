@@ -154,7 +154,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_CREEPER_HURT;
     }
 

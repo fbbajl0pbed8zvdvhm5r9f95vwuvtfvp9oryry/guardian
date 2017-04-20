@@ -879,7 +879,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void playHurtSound(DamageSource damageSource) {
-        SoundEvent soundEvent = this.getHurtSound();
+        SoundEvent soundEvent = this.getHurtSound(damageSource);
         if (soundEvent != null) {
             this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
         }
@@ -974,7 +974,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Nullable
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_GENERIC_HURT;
     }
 
@@ -1165,7 +1165,9 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void doEvent(byte b) {
         boolean bl = b == 33;
-        if (b == 2 || bl) {
+        boolean bl2 = b == 36;
+        boolean bl3 = b == 37;
+        if (b == 2 || bl || bl2) {
             this.walkAnimationSpeed = 1.5F;
             this.invulnerableTimer = this.invulnerableTicks;
             this.damagedTime = 10;
@@ -1175,7 +1177,16 @@ public abstract class LivingEntity extends Entity {
                 this.playSound(SoundEvents.ENCHANT_THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
 
-            SoundEvent soundEvent = this.getHurtSound();
+            DamageSource damageSource;
+            if (bl3) {
+                damageSource = DamageSource.ON_FIRE;
+            } else if (bl2) {
+                damageSource = DamageSource.DROWN;
+            } else {
+                damageSource = DamageSource.GENERIC;
+            }
+
+            SoundEvent soundEvent = this.getHurtSound(damageSource);
             if (soundEvent != null) {
                 this.playSound(soundEvent, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
@@ -1939,11 +1950,6 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public Vec3d getLookVector() {
-        return this.getRotationVec(1.0F);
-    }
-
-    @Override
     public Vec3d getRotationVec(float f) {
         if (f == 1.0F) {
             return this.getRotationVector(this.pitch, this.headYaw);
@@ -1954,10 +1960,6 @@ public abstract class LivingEntity extends Entity {
         return this.getRotationVector(g, h);
     }
 
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1966,6 +1968,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
+    }
+
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
     }
 
     @Override
@@ -2173,11 +2179,6 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
-    }
-
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2234,6 +2235,11 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

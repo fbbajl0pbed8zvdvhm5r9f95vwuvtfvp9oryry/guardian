@@ -51,7 +51,7 @@ public class CraftingTableMenu extends InventoryMenu {
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         if (!this.world.isClient) {
-            for (int i = 0; i < 9; i++) {
+            for (int i = 0; i < this.inventory.getSize(); i++) {
                 playerEntity.inventory.offerItem(this.world, this.inventory.removeItemQuietly(i));
             }
         }
@@ -61,7 +61,7 @@ public class CraftingTableMenu extends InventoryMenu {
     public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockState(this.pos).getBlock() != Blocks.CRAFTING_TABLE
             ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }
 
     @Override

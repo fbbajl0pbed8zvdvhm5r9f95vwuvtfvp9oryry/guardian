@@ -867,13 +867,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void lockRecipes(List<Identifier> list) {
-        if (list != null) {
-            for (Identifier identifier : list) {
-                this.recipeBook.add(identifier, false, false);
-            }
-
-            this.recipeBook.removeRecipes(this);
+        for (Identifier identifier : list) {
+            this.recipeBook.add(identifier, false, false);
         }
+
+        this.recipeBook.removeRecipes(this);
     }
 
     public void onDisconnect() {

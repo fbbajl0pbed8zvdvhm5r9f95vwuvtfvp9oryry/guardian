@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -40,7 +41,7 @@ public class StrayEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_STRAY_HURT;
     }
 

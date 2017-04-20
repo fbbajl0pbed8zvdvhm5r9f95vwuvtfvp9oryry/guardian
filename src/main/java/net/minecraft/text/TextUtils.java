@@ -40,6 +40,8 @@ public class TextUtils {
             }
         } else if (text instanceof LiteralText) {
             text2 = new LiteralText(((LiteralText)text).getRawString());
+        } else if (text instanceof KeyBindingText) {
+            text2 = new KeyBindingText(((KeyBindingText)text).getName());
         } else {
             if (!(text instanceof TranslatableText)) {
                 return text;
@@ -62,8 +64,8 @@ public class TextUtils {
             text2.setStyle(style.deepCopy());
         }
 
-        for (Text text7 : text.getSiblings()) {
-            text2.append(updateForEntity(commandSource, text7, entity));
+        for (Text text8 : text.getSiblings()) {
+            text2.append(updateForEntity(commandSource, text8, entity));
         }
 
         return text2;

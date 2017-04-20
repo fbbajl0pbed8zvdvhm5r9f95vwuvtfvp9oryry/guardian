@@ -134,7 +134,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_WITHER_HURT;
     }
 
@@ -577,6 +577,10 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public boolean canUsePortals() {
         return false;
+    }
+
+    @Override
+    public void setAggressive(boolean bl) {
     }
 
     class DescendAtHalfHealthGoal extends Goal {

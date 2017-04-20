@@ -815,7 +815,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_ENDERDRAGON_HURT;
     }
 

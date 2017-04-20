@@ -65,7 +65,6 @@ public class JsonUtils {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getStringOrDefault(JsonObject jsonObject, String string, String string2) {
         return jsonObject.has(string) ? asString(jsonObject.get(string), string) : string2;
     }

@@ -483,6 +483,11 @@ public class RedstoneWireBlock extends Block {
         return new StateDefinition(this, NORTH, EAST, SOUTH, WEST, POWER);
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     enum ConnectionSide implements StringSerializable {
         UP("up"),
         SIDE("side"),

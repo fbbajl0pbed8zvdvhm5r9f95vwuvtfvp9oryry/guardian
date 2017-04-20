@@ -268,7 +268,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_LLAMA_HURT;
     }
 
@@ -485,6 +485,10 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         this.spit(livingEntity);
+    }
+
+    @Override
+    public void setAggressive(boolean bl) {
     }
 
     static class Data implements EntityData {

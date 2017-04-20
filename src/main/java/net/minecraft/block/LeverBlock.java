@@ -269,6 +269,11 @@ public class LeverBlock extends Block {
         return new StateDefinition(this, FACING, POWERED);
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     public enum Facing implements StringSerializable {
         DOWN_X(0, "down_x", Direction.DOWN),
         EAST(1, "east", Direction.EAST),

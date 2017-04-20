@@ -339,16 +339,35 @@ public class PlayerInventory implements Inventory {
 
     public void offerItem(World world, ItemStack itemStack) {
         if (!world.isClient) {
-            int i = this.getSlotWithSpace(itemStack);
-            if (i == -1) {
-                i = this.getEmptySlot();
-            }
-
-            if (i != -1 && this.addItem(i, itemStack)) {
-                ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-2, i, this.getItem(i)));
+            int i = this.m_7147243(itemStack);
+            if (this.getItem(i).getSize() + itemStack.getSize() > itemStack.getMaxSize()) {
+                ItemStack itemStack2 = itemStack.copy();
+                itemStack2.setSize(this.getItem(i).getSize() + itemStack.getSize() - itemStack.getMaxSize());
+                ItemStack itemStack3 = itemStack.copy();
+                itemStack3.setSize(itemStack.getSize() - itemStack2.getSize());
+                this.m_0133534(i, itemStack3);
+                int j = this.m_7147243(itemStack);
+                this.m_0133534(j, itemStack2);
             } else {
-                this.player.dropItem(itemStack, false);
+                this.m_0133534(i, itemStack);
             }
+        }
+    }
+
+    private int m_7147243(ItemStack itemStack) {
+        int i = this.getSlotWithSpace(itemStack);
+        if (i == -1) {
+            i = this.getEmptySlot();
+        }
+
+        return i;
+    }
+
+    private void m_0133534(int i, ItemStack itemStack) {
+        if (i != -1 && this.addItem(i, itemStack)) {
+            ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-2, i, this.getItem(i)));
+        } else {
+            this.player.dropItem(itemStack, false);
         }
     }
 
@@ -636,14 +655,20 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public int m_7163192(ItemStack itemStack) {
-        for (int i = 0; i < this.items.size(); i++) {
-            if (!this.items.get(i).isEmpty() && CraftingManager.m_9667013(itemStack, this.items.get(i))) {
-                return i;
+    public int m_7163192(ItemStack itemStack, int i) {
+        for (int j = 0; j < this.items.size(); j++) {
+            if (!this.items.get(j).isEmpty() && CraftingManager.m_9667013(itemStack, this.items.get(j)) && (i == 32767 || this.items.get(j).getMetadata() == i)
+                )
+             {
+                return j;
             }
         }
 
-        return !this.offhand.get(0).isEmpty() && CraftingManager.m_9667013(itemStack, this.offhand.get(0)) ? 40 : -1;
+        return this.offhand.get(0).isEmpty()
+                || !CraftingManager.m_9667013(itemStack, this.offhand.get(0))
+                || i != 32767 && this.offhand.get(0).getMetadata() != i
+            ? -1
+            : 40;
     }
 
     @Override

@@ -6,11 +6,14 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllagerEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class IllagerModel extends Model {
     public ModelPart head;
+    public ModelPart hat;
     public ModelPart body;
     public ModelPart arms;
     public ModelPart rightLeg;
@@ -23,6 +26,10 @@ public class IllagerModel extends Model {
         this.head = new ModelPart(this).setTextureSize(i, j);
         this.head.setPos(0.0F, 0.0F + g, 0.0F);
         this.head.setTextureCoords(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, f);
+        this.hat = new ModelPart(this, 32, 0).setTextureSize(i, j);
+        this.hat.addBox(-4.0F, -10.0F, -4.0F, 8, 12, 8, f + 0.45F);
+        this.head.addChild(this.hat);
+        this.hat.visible = false;
         this.nose = new ModelPart(this).setTextureSize(i, j);
         this.nose.setPos(0.0F, g - 2.0F, 0.0F);
         this.nose.setTextureCoords(24, 0).addBox(-1.0F, -1.0F, -6.0F, 2, 4, 2, f);
@@ -34,7 +41,10 @@ public class IllagerModel extends Model {
         this.arms = new ModelPart(this).setTextureSize(i, j);
         this.arms.setPos(0.0F, 0.0F + g + 2.0F, 0.0F);
         this.arms.setTextureCoords(44, 22).addBox(-8.0F, -2.0F, -2.0F, 4, 8, 4, f);
-        this.arms.setTextureCoords(44, 22).addBox(4.0F, -2.0F, -2.0F, 4, 8, 4, f);
+        ModelPart modelPart = new ModelPart(this, 44, 22).setTextureSize(i, j);
+        modelPart.flipped = true;
+        modelPart.addBox(4.0F, -2.0F, -2.0F, 4, 8, 4, f);
+        this.arms.addChild(modelPart);
         this.arms.setTextureCoords(40, 38).addBox(-4.0F, 2.0F, -2.0F, 8, 4, 4, f);
         this.rightLeg = new ModelPart(this, 0, 22).setTextureSize(i, j);
         this.rightLeg.setPos(-2.0F, 12.0F + g, 0.0F);
@@ -59,6 +69,13 @@ public class IllagerModel extends Model {
         this.body.render(k);
         this.rightLeg.render(k);
         this.leftLeg.render(k);
+        IllagerEntity illagerEntity = (IllagerEntity)entity;
+        if (illagerEntity.getArmPosition() == IllagerEntity.ArmPosition.CROSSED) {
+            this.arms.render(k);
+        } else {
+            this.rightArm.render(k);
+            this.leftArm.render(k);
+        }
     }
 
     @Override
@@ -72,6 +89,48 @@ public class IllagerModel extends Model {
         this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g * 0.5F;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
+        IllagerEntity.ArmPosition armPosition = ((IllagerEntity)entity).getArmPosition();
+        if (armPosition == IllagerEntity.ArmPosition.ATTACKING) {
+            float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
+            float m = MathHelper.sin((1.0F - (1.0F - this.attackAnimationProgress) * (1.0F - this.attackAnimationProgress)) * (float) Math.PI);
+            this.rightArm.rotationZ = 0.0F;
+            this.leftArm.rotationZ = 0.0F;
+            this.rightArm.rotationY = (float) (Math.PI / 20);
+            this.leftArm.rotationY = (float) (-Math.PI / 20);
+            if (((LivingEntity)entity).getMainArm() == Arm.RIGHT) {
+                this.rightArm.rotationX = -1.8849558F + MathHelper.cos(h * 0.09F) * 0.15F;
+                this.leftArm.rotationX = -0.0F + MathHelper.cos(h * 0.19F) * 0.5F;
+                this.rightArm.rotationX += l * 2.2F - m * 0.4F;
+                this.leftArm.rotationX += l * 1.2F - m * 0.4F;
+            } else {
+                this.rightArm.rotationX = -0.0F + MathHelper.cos(h * 0.19F) * 0.5F;
+                this.leftArm.rotationX = -1.8849558F + MathHelper.cos(h * 0.09F) * 0.15F;
+                this.rightArm.rotationX += l * 1.2F - m * 0.4F;
+                this.leftArm.rotationX += l * 2.2F - m * 0.4F;
+            }
+
+            this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+            this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+            this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;
+            this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
+        } else if (armPosition == IllagerEntity.ArmPosition.SPELLCASTING) {
+            this.rightArm.z = 0.0F;
+            this.rightArm.x = -5.0F;
+            this.leftArm.z = 0.0F;
+            this.leftArm.x = 5.0F;
+            this.rightArm.rotationX = MathHelper.cos(h * 0.6662F) * 0.25F;
+            this.leftArm.rotationX = MathHelper.cos(h * 0.6662F) * 0.25F;
+            this.rightArm.rotationZ = (float) (Math.PI * 3.0 / 4.0);
+            this.leftArm.rotationZ = (float) (-Math.PI * 3.0 / 4.0);
+            this.rightArm.rotationY = 0.0F;
+            this.leftArm.rotationY = 0.0F;
+        } else if (armPosition == IllagerEntity.ArmPosition.BOW_AND_ARROW) {
+            this.rightArm.rotationY = -0.1F + this.head.rotationY;
+            this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
+            this.leftArm.rotationX = -0.9424779F + this.head.rotationX;
+            this.leftArm.rotationY = this.head.rotationY - 0.4F;
+            this.leftArm.rotationZ = (float) (Math.PI / 2);
+        }
     }
 
     public ModelPart getArmModel(Arm arm) {

@@ -23,6 +23,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget extends GuiElement {
     private static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/advancements/widgets.png");
+    private static final Pattern LAST_WORD = Pattern.compile("(.+) \\S+");
     private final AdvancementsTab tab;
     private final Advancement advancement;
     private final AdvancementInfo info;
@@ -66,12 +67,12 @@ public class AdvancementWidget extends GuiElement {
 
         String string2 = list.get(0);
         String string3 = list.get(1);
-        int j = this.minecraft.textRenderer.getWidth(string2 + " " + string3.split(" ")[0]);
+        int j = this.minecraft.textRenderer.getWidth(string2 + ' ' + string3.split(" ")[0]);
         if (j - i <= 10) {
             return this.minecraft.textRenderer.split(string, j);
         }
 
-        Matcher matcher = Pattern.compile("^(.+) (\\S+)$").matcher(string2);
+        Matcher matcher = LAST_WORD.matcher(string2);
         if (matcher.matches()) {
             int k = this.minecraft.textRenderer.getWidth(matcher.group(1));
             if (i - k <= 10) {
@@ -138,7 +139,7 @@ public class AdvancementWidget extends GuiElement {
     }
 
     public void renderHovered(int i, int j, float f) {
-        boolean bl = i + this.x > this.width - 26;
+        boolean bl = i + this.x >= this.width - 26 - 5 - 3;
         boolean bl2 = 113 - j - this.y - 26 <= 6 + this.description.size() * this.minecraft.textRenderer.fontHeight;
         float g = this.progress == null ? 0.0F : this.progress.getProgress();
         int k = MathHelper.floor(g * this.width);

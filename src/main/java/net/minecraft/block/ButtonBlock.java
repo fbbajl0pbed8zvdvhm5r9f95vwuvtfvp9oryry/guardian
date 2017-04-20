@@ -318,5 +318,10 @@ public abstract class ButtonBlock extends FacingBlock {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, POWERED);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

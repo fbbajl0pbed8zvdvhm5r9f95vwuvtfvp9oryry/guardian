@@ -15,7 +15,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_7460620;
 
 @Environment(EnvType.CLIENT)
-public class RecipeCollection {
+public class RecipeCollection implements Comparable<RecipeCollection> {
     private List<ItemStack> f_9522726 = Lists.newArrayList();
     private Map<Recipe, Boolean> f_2715407 = Maps.newHashMap();
     private boolean f_4836173;
@@ -102,6 +102,10 @@ public class RecipeCollection {
         recipeCollection.f_4836173 = this.f_4836173;
         recipeCollection.f_9522726 = Lists.newArrayList(this.f_9522726);
         return recipeCollection;
+    }
+
+    public int compareTo(RecipeCollection recipeCollection) {
+        return this.f_9522726.get(0).getItem().getTranslationKey().compareTo(recipeCollection.m_3119197().get(0).getItem().getTranslationKey());
     }
 }
 

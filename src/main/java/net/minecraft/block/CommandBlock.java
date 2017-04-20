@@ -45,19 +45,15 @@ public class CommandBlock extends BlockWithBlockEntity {
                 CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
                 boolean bl = world.hasNeighborSignal(blockPos);
                 boolean bl2 = commandBlockBlockEntity.isPowered();
-                boolean bl3 = commandBlockBlockEntity.isAuto();
-                if (bl && !bl2) {
-                    commandBlockBlockEntity.setPowered(true);
-                    if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE && !bl3) {
-                        boolean bl4 = !commandBlockBlockEntity.isConditional() || this.isConditionMet(world, blockPos, blockState);
-                        commandBlockBlockEntity.markConditionMet(bl4);
-                        world.scheduleTick(blockPos, this, this.getTickRate(world));
-                        if (bl4) {
-                            this.runChain(world, blockPos);
+                commandBlockBlockEntity.setPowered(bl);
+                if (!bl2 && !commandBlockBlockEntity.isAuto() && commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
+                    if (bl) {
+                        if (commandBlockBlockEntity.getMode() == CommandBlockBlockEntity.Mode.AUTO) {
+                            commandBlockBlockEntity.markConditionMet(!commandBlockBlockEntity.isConditional() || isConditionMet(world, blockPos, blockState));
                         }
+
+                        world.scheduleTick(blockPos, this, this.getTickRate(world));
                     }
-                } else if (!bl && bl2) {
-                    commandBlockBlockEntity.setPowered(false);
                 }
             }
         }
@@ -72,39 +68,38 @@ public class CommandBlock extends BlockWithBlockEntity {
                 CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
                 boolean bl = !StringUtils.isStringEmpty(commandExecutor.getCommand());
                 CommandBlockBlockEntity.Mode mode = commandBlockBlockEntity.getMode();
-                boolean bl2 = !commandBlockBlockEntity.isConditional() || this.isConditionMet(world, blockPos, blockState);
-                boolean bl3 = commandBlockBlockEntity.wasConditionMet();
-                boolean bl4 = false;
-                if (mode != CommandBlockBlockEntity.Mode.SEQUENCE && bl3 && bl) {
-                    commandExecutor.run(world);
-                    bl4 = true;
-                }
-
-                if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
-                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl2 && bl) {
-                        commandExecutor.run(world);
-                        bl4 = true;
+                if (mode != CommandBlockBlockEntity.Mode.AUTO) {
+                    if (mode == CommandBlockBlockEntity.Mode.REDSTONE) {
+                        this.run(blockState, world, blockPos, commandExecutor, bl);
+                    }
+                } else {
+                    boolean bl2 = commandBlockBlockEntity.wasConditionMet();
+                    commandBlockBlockEntity.markConditionMet(!commandBlockBlockEntity.isConditional() || isConditionMet(world, blockPos, blockState));
+                    if (bl2) {
+                        this.run(blockState, world, blockPos, commandExecutor, bl);
                     }
 
-                    if (mode == CommandBlockBlockEntity.Mode.AUTO) {
+                    if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
-                        if (bl2) {
-                            this.runChain(world, blockPos);
-                        }
                     }
                 }
 
-                if (!bl4) {
-                    commandExecutor.setSuccessCount(0);
-                }
-
-                commandBlockBlockEntity.markConditionMet(bl2);
                 world.updateNeighborComparators(blockPos, this);
             }
         }
     }
 
-    public boolean isConditionMet(World world, BlockPos blockPos, BlockState blockState) {
+    private void run(BlockState blockState, World world, BlockPos blockPos, CommandExecutor commandExecutor, boolean bl) {
+        if (bl) {
+            commandExecutor.run(world);
+        } else {
+            commandExecutor.setSuccessCount(0);
+        }
+
+        runChain(world, blockPos, blockState.get(FACING));
+    }
+
+    public static boolean isConditionMet(World world, BlockPos blockPos, BlockState blockState) {
         Direction direction = blockState.get(FACING);
         BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction.getOpposite()));
         return blockEntity instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().getSuccessCount() > 0;
@@ -212,30 +207,29 @@ public class CommandBlock extends BlockWithBlockEntity {
         return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity)).set(CONDITIONAL, false);
     }
 
-    public void runChain(World world, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() == Blocks.COMMAND_BLOCK || blockState.getBlock() == Blocks.REPEATING_COMMAND_BLOCK) {
-            BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
-            mutable.move(blockState.get(FACING));
+    private static void runChain(World world, BlockPos blockPos, Direction direction) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
 
-            for (BlockEntity blockEntity = world.getBlockEntity(mutable);
-                blockEntity instanceof CommandBlockBlockEntity;
-                blockEntity = world.getBlockEntity(mutable)
-            ) {
-                CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
-                if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
-                    break;
-                }
-
-                BlockState blockState2 = world.getBlockState(mutable);
-                Block block = blockState2.getBlock();
-                if (block != Blocks.CHAIN_COMMAND_BLOCK || world.hasScheduledTick(mutable, block)) {
-                    break;
-                }
-
-                world.scheduleTick(new BlockPos(mutable), block, this.getTickRate(world));
-                mutable.move(blockState2.get(FACING));
+        while (true) {
+            mutable.move(direction);
+            BlockState blockState = world.getBlockState(mutable);
+            Block block = blockState.getBlock();
+            if (block != Blocks.CHAIN_COMMAND_BLOCK) {
+                break;
             }
+
+            BlockEntity blockEntity = world.getBlockEntity(mutable);
+            if (!(blockEntity instanceof CommandBlockBlockEntity)) {
+                break;
+            }
+
+            CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
+            if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE || !commandBlockBlockEntity.getCommandExecutor().run(world)) {
+                break;
+            }
+
+            world.updateNeighborComparators(mutable, block);
+            direction = blockState.get(FACING);
         }
     }
 }

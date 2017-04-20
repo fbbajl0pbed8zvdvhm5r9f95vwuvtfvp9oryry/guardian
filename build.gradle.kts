@@ -61,7 +61,7 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-api:2.8.1")
     implementation("org.apache.logging.log4j:log4j-core:2.8.1")
     implementation("net.java.jinput:jinput-platform:2.0.5")
-    implementation("com.mojang:text2speech:1.6")
+    implementation("com.mojang:text2speech:1.7")
 
     if (os_name != "osx") {
         implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")

@@ -4,5 +4,7 @@ import net.minecraft.entity.living.LivingEntity;
 
 public interface RangedAttackMob {
     void doRangedAttack(LivingEntity livingEntity, float f);
+
+    void setAggressive(boolean bl);
 }
 

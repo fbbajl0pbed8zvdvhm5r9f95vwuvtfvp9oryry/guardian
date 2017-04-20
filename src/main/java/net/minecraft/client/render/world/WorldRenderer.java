@@ -2019,6 +2019,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         switch (i) {
             case 1023:
             case 1028:
+            case 1038:
                 Entity entity = this.minecraft.getCamera();
                 if (entity != null) {
                     double d = blockPos.getX() - entity.x;
@@ -2036,6 +2037,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                     if (i == 1023) {
                         this.world.playSound(h, k, l, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.MOBS, 1.0F, 1.0F, false);
+                    } else if (i == 1038) {
+                        this.world.playSound(h, k, l, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.MOBS, 1.0F, 1.0F, false);
                     } else {
                         this.world.playSound(h, k, l, SoundEvents.ENTITY_ENDERDRAGON_DEATH, SoundCategory.MOBS, 5.0F, 1.0F, false);
                     }

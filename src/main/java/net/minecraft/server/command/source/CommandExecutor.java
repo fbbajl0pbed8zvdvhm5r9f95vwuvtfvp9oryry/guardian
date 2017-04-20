@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
@@ -20,6 +19,7 @@ import net.minecraft.world.World;
 
 public abstract class CommandExecutor implements CommandSource {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
+    private long lastExecution = -1L;
     private int successCount;
     private boolean trackOutput = true;
     private Text lastOutput;
@@ -90,39 +90,43 @@ public abstract class CommandExecutor implements CommandSource {
         return this.command;
     }
 
-    public void run(World world) {
-        if (world.isClient) {
-            this.successCount = 0;
-        } else if ("Searge".equalsIgnoreCase(this.command)) {
+    public boolean run(World world) {
+        if (world.isClient || world.getTime() == this.lastExecution) {
+            return false;
+        }
+
+        if ("Searge".equalsIgnoreCase(this.command)) {
             this.lastOutput = new LiteralText("#itzlipofutzli");
             this.successCount = 1;
-        } else {
-            MinecraftServer minecraftServer = this.getServer();
-            if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
-                CommandHandler commandHandler = minecraftServer.getCommandHandler();
-
-                try {
-                    this.lastOutput = null;
-                    this.successCount = commandHandler.run(this, this.command);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
-                    crashReportCategory.add("Command", new CrashReportDetail<String>() {
-                        public String call() throws Exception {
-                            return CommandExecutor.this.getCommand();
-                        }
-                    });
-                    crashReportCategory.add("Name", new CrashReportDetail<String>() {
-                        public String call() throws Exception {
-                            return CommandExecutor.this.getName();
-                        }
-                    });
-                    throw new CrashException(crashReport);
-                }
-            } else {
-                this.successCount = 0;
-            }
+            return true;
         }
+
+        MinecraftServer minecraftServer = this.getServer();
+        if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
+            try {
+                this.lastOutput = null;
+                this.successCount = minecraftServer.getCommandHandler().run(this, this.command);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
+                crashReportCategory.add("Command", new CrashReportDetail<String>() {
+                    public String call() throws Exception {
+                        return CommandExecutor.this.getCommand();
+                    }
+                });
+                crashReportCategory.add("Name", new CrashReportDetail<String>() {
+                    public String call() throws Exception {
+                        return CommandExecutor.this.getName();
+                    }
+                });
+                throw new CrashException(crashReport);
+            }
+        } else {
+            this.successCount = 0;
+        }
+
+        this.lastExecution = world.getTime();
+        return true;
     }
 
     @Override

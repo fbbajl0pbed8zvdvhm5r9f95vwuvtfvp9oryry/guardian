@@ -17,8 +17,8 @@ public class ShapelessRecipe extends Recipe {
     private final ItemStack result;
     private final List<ItemStack> ingredients;
 
-    public ShapelessRecipe(Identifier identifier, ItemStack itemStack, List<ItemStack> list) {
-        super(identifier);
+    public ShapelessRecipe(Identifier identifier, String string, ItemStack itemStack, List<ItemStack> list) {
+        super(identifier, string);
         this.result = itemStack;
         this.ingredients = list;
     }
@@ -88,9 +88,10 @@ public class ShapelessRecipe extends Recipe {
     }
 
     public static ShapelessRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
         List<ItemStack> list = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
         ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapelessRecipe(identifier, itemStack, list);
+        return new ShapelessRecipe(identifier, string, itemStack, list);
     }
 
     private static List<ItemStack> ingredientsFromJson(JsonArray jsonArray) {

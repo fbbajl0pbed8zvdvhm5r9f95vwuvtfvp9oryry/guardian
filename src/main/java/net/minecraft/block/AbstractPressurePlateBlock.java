@@ -172,5 +172,10 @@ public abstract class AbstractPressurePlateBlock extends Block {
     protected abstract int getOutputSignal(BlockState blockState);
 
     protected abstract BlockState setOutputSignal(BlockState blockState, int i);
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

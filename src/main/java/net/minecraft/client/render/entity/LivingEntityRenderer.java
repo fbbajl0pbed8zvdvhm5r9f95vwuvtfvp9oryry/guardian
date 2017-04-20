@@ -183,7 +183,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     protected void renderModel(T livingEntity, float f, float g, float h, float i, float j, float k) {
-        boolean bl = !livingEntity.isInvisible() || this.solidRender;
+        boolean bl = this.shouldRender(livingEntity);
         boolean bl2 = !bl && !livingEntity.isInvisibleTo(Minecraft.getInstance().player);
         if (bl || bl2) {
             if (!this.bindTexture(livingEntity)) {
@@ -199,6 +199,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 GlStateManager.unsetProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
         }
+    }
+
+    protected boolean shouldRender(T livingEntity) {
+        return !livingEntity.isInvisible() || this.solidRender;
     }
 
     protected boolean setupOverlayColor(T livingEntity, float f) {

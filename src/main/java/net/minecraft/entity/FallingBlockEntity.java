@@ -60,6 +60,11 @@ public class FallingBlockEntity extends Entity {
         this.setStartPos(new BlockPos(this));
     }
 
+    @Override
+    public boolean canBePunched() {
+        return false;
+    }
+
     public void setStartPos(BlockPos blockPos) {
         this.syncedData.set(START_POS, blockPos);
     }

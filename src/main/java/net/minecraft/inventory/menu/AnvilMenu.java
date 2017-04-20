@@ -73,7 +73,7 @@ public class AnvilMenu extends InventoryMenu {
 
                     ItemStack itemStack2 = AnvilMenu.this.repairInventory.getItem(0);
                     if (itemStack2.getSize() != 1 && !playerEntity.abilities.creativeMode && !(itemStack2.getItem() instanceof NameTagItem)) {
-                        itemStack2.setSize(itemStack2.getSize() - 1);
+                        itemStack2.decrease(1);
                     } else {
                         AnvilMenu.this.repairInventory.setItem(0, ItemStack.EMPTY);
                     }
@@ -327,7 +327,7 @@ public class AnvilMenu extends InventoryMenu {
     public boolean isValid(PlayerEntity playerEntity) {
         return this.world.getBlockState(this.pos).getBlock() != Blocks.ANVIL
             ? false
-            : !(playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }
 
     @Override

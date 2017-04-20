@@ -43,6 +43,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -243,6 +244,7 @@ public class Entities {
         register(34, "evocation_illager", EvokerEntity.class, "EvocationIllager");
         register(35, "vex", VexEntity.class, "Vex");
         register(36, "vindication_illager", VindicatorEntity.class, "VindicationIllager");
+        register(37, "illusion_illager", IllusionerEntity.class, "IllusionIllager");
         register(40, "commandblock_minecart", CommandBlockMinecartEntity.class, MinecartEntity.Type.COMMAND_BLOCK.getName());
         register(41, "boat", BoatEntity.class, "Boat");
         register(42, "minecart", RideableMinecartEntity.class, MinecartEntity.Type.RIDEABLE.getName());

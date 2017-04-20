@@ -1,0 +1,56 @@
+package net.minecraft.client.tutorial;
+
+import com.google.common.collect.Sets;
+import java.util.Set;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.client.gui.toast.TutorialToast;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.world.HitResult;
+
+@Environment(EnvType.CLIENT)
+public class FindTreeTutorialStep implements TutorialStep {
+    private static final Set<Block> TREE_BLOCKS = Sets.newHashSet(Blocks.LOG, Blocks.LOG2, Blocks.LEAVES, Blocks.LEAVES2);
+    private static final Text TITLE = new TranslatableText("tutorial.find_tree.title");
+    private static final Text DESCRIPTION = new TranslatableText("tutorial.find_tree.description");
+    private final Tutorial tutorial;
+    private TutorialToast toast;
+    private int ticks;
+
+    public FindTreeTutorialStep(Tutorial tutorial) {
+        this.tutorial = tutorial;
+    }
+
+    @Override
+    public void tick() {
+        this.ticks++;
+        if (this.ticks >= 600 && this.toast == null) {
+            this.toast = new TutorialToast(TutorialToast.Icon.TREE, TITLE, DESCRIPTION, false);
+            this.tutorial.getMinecraft().getToasts().add(this.toast);
+        }
+    }
+
+    @Override
+    public void clear() {
+        if (this.toast != null) {
+            this.toast.hide();
+            this.toast = null;
+        }
+    }
+
+    @Override
+    public void onLookAt(ClientWorld clientWorld, HitResult hitResult) {
+        if (hitResult.type == HitResult.Type.BLOCK) {
+            BlockState blockState = clientWorld.getBlockState(hitResult.getPos());
+            if (TREE_BLOCKS.contains(blockState.getBlock())) {
+                this.tutorial.setStep(TutorialSteps.PUNCH_TREE);
+            }
+        }
+    }
+}
+

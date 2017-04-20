@@ -8,6 +8,7 @@ import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -221,7 +222,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     }
 
     @Override
-    public SoundEvent getHurtSound() {
+    public SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_ZOMBIE_VILLAGER_HURT;
     }
 

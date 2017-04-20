@@ -10,8 +10,8 @@ public class AdvancementNode {
     private final AdvancementNode previousSibling;
     private final int index;
     private final List<AdvancementNode> children = Lists.newArrayList();
-    private AdvancementNode ancestor = null;
-    private AdvancementNode priorityChild = null;
+    private AdvancementNode ancestor;
+    private AdvancementNode priorityChild;
     private int depth;
     private int row;
     private int mod;

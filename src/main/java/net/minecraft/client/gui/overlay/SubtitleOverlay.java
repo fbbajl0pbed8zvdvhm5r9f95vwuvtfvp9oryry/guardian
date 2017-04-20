@@ -118,7 +118,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 SimpleSoundInstance simpleSoundInstance = (SimpleSoundInstance)soundInstance;
                 if (simpleSoundInstance.getEvent() instanceof C_1176553) {
                     C_1176553 c_1176553 = (C_1176553)simpleSoundInstance.getEvent();
-                    string = I18n.translate("subtitles.entity.imitates", Entities.getName(c_1176553.m_5541368()), string);
+                    string = I18n.translate("subtitles.entity.imitates", I18n.translate("entity." + Entities.getName(c_1176553.m_5541368()) + ".name"), string);
                 }
             }
 

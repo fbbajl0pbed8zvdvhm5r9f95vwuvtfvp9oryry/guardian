@@ -109,6 +109,11 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     public static class Standing extends BannerBlock {
         public Standing() {
             this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));

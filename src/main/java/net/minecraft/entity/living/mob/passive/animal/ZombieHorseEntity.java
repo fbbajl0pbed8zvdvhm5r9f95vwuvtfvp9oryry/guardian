@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.MobType;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -49,8 +50,8 @@ public class ZombieHorseEntity extends HorseBaseEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
-        super.getHurtSound();
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        super.getHurtSound(damageSource);
         return SoundEvents.ENTITY_ZOMBIE_HORSE_HURT;
     }
 

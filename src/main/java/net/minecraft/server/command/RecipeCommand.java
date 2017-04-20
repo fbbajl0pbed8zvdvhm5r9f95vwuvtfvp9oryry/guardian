@@ -3,7 +3,6 @@ package net.minecraft.server.command;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
@@ -45,50 +44,38 @@ public class RecipeCommand extends AbstractCommand {
 
         ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[1]);
         Recipe recipe = CraftingManager.getInstance().getRecipe(new Identifier(strings[2]));
-        if (recipe == null && !"*".equals(strings[2])) {
-            throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
-        }
-
         if (recipe == null) {
-            if (bl) {
-                serverPlayerEntity.unlockRecipes(this.getAllRecipes());
-                sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
-            } else if (bl2) {
-                serverPlayerEntity.lockRecipes(this.getAllRecipes());
-                sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
+            if ("*".equals(strings[2])) {
+                if (bl) {
+                    serverPlayerEntity.unlockRecipes(this.getAllRecipes());
+                    sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
+                } else {
+                    serverPlayerEntity.lockRecipes(this.getAllRecipes());
+                    sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
+                }
+            } else {
+                throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
             }
         } else {
-            if (recipe != null) {
-                if (bl) {
-                    if (serverPlayerEntity.getRecipeBook().exists(recipe.getLocation()) && serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
-                        throw new CommandException("commands.recipe.alreadyHave", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
-                    }
-
-                    serverPlayerEntity.unlockRecipes(Lists.newArrayList(recipe.getLocation()));
-                } else if (bl2) {
-                    if (serverPlayerEntity.getRecipeBook().exists(recipe.getLocation()) && !serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
-                        throw new CommandException("commands.recipe.dontHave", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
-                    }
-
-                    serverPlayerEntity.lockRecipes(Lists.newArrayList(recipe.getLocation()));
-                }
+            Identifier identifier = recipe.getLocation();
+            List<Identifier> list = Lists.newArrayList(identifier);
+            if (bl == serverPlayerEntity.getRecipeBook().contains(identifier)) {
+                String string = bl ? "commands.recipe.alreadyHave" : "commands.recipe.dontHave";
+                throw new CommandException(string, serverPlayerEntity.getName(), recipe.getResult().getHoverName());
             }
 
             if (bl) {
-                serverPlayerEntity.unlockRecipes(Lists.newArrayList(recipe.getLocation()));
+                serverPlayerEntity.unlockRecipes(list);
                 sendSuccess(commandSource, this, "commands.recipe.give.success.one", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
-            } else if (bl2) {
-                serverPlayerEntity.lockRecipes(Lists.newArrayList(recipe.getLocation()));
+            } else {
+                serverPlayerEntity.lockRecipes(list);
                 sendSuccess(commandSource, this, "commands.recipe.take.success.one", recipe.getResult().getHoverName(), serverPlayerEntity.getName());
             }
         }
     }
 
-    @Nonnull
     private List<Identifier> getAllRecipes() {
-        List<Identifier> list = Lists.newArrayList();
-        list.addAll(CraftingManager.getInstance().getRecipes().keySet());
-        return list;
+        return Lists.newArrayList(CraftingManager.getInstance().getRecipes().keySet());
     }
 
     @Override

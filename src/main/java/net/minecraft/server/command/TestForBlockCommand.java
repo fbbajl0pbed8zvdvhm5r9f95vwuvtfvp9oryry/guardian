@@ -56,7 +56,7 @@ public class TestForBlockCommand extends AbstractCommand {
         NbtCompound nbtCompound = new NbtCompound();
         boolean bl = false;
         if (strings.length >= 6 && block.hasBlockEntity()) {
-            String string = parseText(commandSource, strings, 5).getString();
+            String string = parseString(strings, 5);
 
             try {
                 nbtCompound = SnbtParser.parse(string);

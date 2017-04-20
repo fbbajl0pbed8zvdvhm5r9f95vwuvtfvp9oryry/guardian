@@ -9,8 +9,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -21,6 +23,7 @@ import org.apache.logging.log4j.Logger;
 
 public class NbtCompound extends NbtElement {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Pattern SIMPLE_VALUE_PATTERN = Pattern.compile("[A-Za-z0-9._+-]+");
     private final Map<String, NbtElement> elements = Maps.newHashMap();
 
     @Override
@@ -299,7 +302,7 @@ public class NbtCompound extends NbtElement {
                 stringBuilder.append(',');
             }
 
-            stringBuilder.append(string).append(':').append(this.elements.get(string));
+            stringBuilder.append(handleQuotesAndEscapes(string)).append(':').append(this.elements.get(string));
         }
 
         return stringBuilder.append('}').toString();
@@ -339,12 +342,7 @@ public class NbtCompound extends NbtElement {
 
     @Override
     public boolean equals(Object object) {
-        if (super.equals(object)) {
-            NbtCompound nbtCompound = (NbtCompound)object;
-            return this.elements.entrySet().equals(nbtCompound.elements.entrySet());
-        } else {
-            return false;
-        }
+        return super.equals(object) && Objects.equals(this.elements.entrySet(), ((NbtCompound)object).elements.entrySet());
     }
 
     @Override
@@ -397,6 +395,25 @@ public class NbtCompound extends NbtElement {
                 this.put(string, nbtElement.copy());
             }
         }
+    }
+
+    protected static String handleQuotesAndEscapes(String string) {
+        if (SIMPLE_VALUE_PATTERN.matcher(string).matches()) {
+            return string;
+        }
+
+        StringBuilder stringBuilder = new StringBuilder("\"");
+
+        for (int i = 0; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (c == '\\' || c == '"') {
+                stringBuilder.append('\\');
+            }
+
+            stringBuilder.append(c);
+        }
+
+        return stringBuilder.append('"').toString();
     }
 }
 

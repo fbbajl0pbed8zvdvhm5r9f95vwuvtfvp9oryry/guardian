@@ -28,8 +28,8 @@ public class ShapedRecipe extends Recipe {
     private final ItemStack result;
     private boolean copyNbt;
 
-    public ShapedRecipe(Identifier identifier, int i, int j, ItemStack[] itemStacks, ItemStack itemStack) {
-        super(identifier);
+    public ShapedRecipe(Identifier identifier, String string, int i, int j, ItemStack[] itemStacks, ItemStack itemStack) {
+        super(identifier, string);
         this.width = i;
         this.height = j;
         this.ingredients = itemStacks;
@@ -168,12 +168,13 @@ public class ShapedRecipe extends Recipe {
 
     public static ShapedRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
         Map<String, ItemStack> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
+        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
         String[] strings = patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern"));
         int i = strings[0].length();
         int j = strings.length;
         ItemStack[] itemStacks = parsePattern(strings, map, i, j);
         ItemStack itemStack = stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapedRecipe(identifier, i, j, itemStacks, itemStack);
+        return new ShapedRecipe(identifier, string, i, j, itemStacks, itemStack);
     }
 
     private static ItemStack[] parsePattern(String[] strings, Map<String, ItemStack> map, int i, int j) {

@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -36,8 +37,8 @@ public class MuleEntity extends ChestedHorseEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
-        super.getHurtSound();
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        super.getHurtSound(damageSource);
         return SoundEvents.ENTITY_MULE_HURT;
     }
 

@@ -94,5 +94,10 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     public MapColor getMapColor(BlockState blockState) {
         return MapColor.BLACK;
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

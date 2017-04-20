@@ -40,7 +40,11 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.category = packetByteBuf.readEnum(SoundCategory.class);
         int i = packetByteBuf.readVarInt();
         String string = packetByteBuf.readString(256);
-        this.sound = string.isEmpty() ? SoundEvent.REGISTRY.get(i) : new C_1176553(this.sound.getLocation(), new Identifier(string), i);
+        this.sound = SoundEvent.REGISTRY.get(i);
+        if (this.sound != null && !string.isEmpty()) {
+            this.sound = new C_1176553(this.sound.getLocation(), new Identifier(string), i);
+        }
+
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
         this.z = packetByteBuf.readInt();
@@ -49,17 +53,25 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Override
-    public void write(PacketByteBuf packetByteBuf) throws IOException {
+    public void write(PacketByteBuf packetByteBuf) throws IOException, NullPointerException {
         packetByteBuf.writeEnum(this.category);
+        int i;
+        String string;
         if (this.sound instanceof C_1176553) {
             C_1176553 c_1176553 = (C_1176553)this.sound;
-            packetByteBuf.writeVarInt(c_1176553.m_4775904());
-            packetByteBuf.writeString(c_1176553.m_5541368().toString());
+            i = c_1176553.m_4775904();
+            string = c_1176553.m_5541368().toString();
         } else {
-            packetByteBuf.writeVarInt(SoundEvent.REGISTRY.getId(this.sound));
-            packetByteBuf.writeString("");
+            i = SoundEvent.REGISTRY.getId(this.sound);
+            string = "";
         }
 
+        if (i == -1) {
+            throw new NullPointerException();
+        }
+
+        packetByteBuf.writeVarInt(i);
+        packetByteBuf.writeString(string);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
         packetByteBuf.writeInt(this.z);

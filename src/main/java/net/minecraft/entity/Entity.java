@@ -1703,7 +1703,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public Vec3d getLookVector() {
-        return null;
+        return this.getRotationVector(this.pitch, this.yaw);
     }
 
     public void onPortalCollision(BlockPos blockPos) {

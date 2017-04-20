@@ -45,7 +45,7 @@ import net.minecraft.world.World;
 
 public abstract class AbstractSkeletonEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(AbstractSkeletonEntity.class, DataSerializers.BOOLEAN);
-    private final BowAttackGoal rangeAttackGoal = new BowAttackGoal(this, 1.0, 20, 15.0F);
+    private final BowAttackGoal<AbstractSkeletonEntity> rangeAttackGoal = new BowAttackGoal<>(this, 1.0, 20, 15.0F);
     private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, 1.2, false) {
         @Override
         public void stop() {
@@ -235,6 +235,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         return this.syncedData.get(AGGRESSIVE);
     }
 
+    @Override
     public void setAggressive(boolean bl) {
         this.syncedData.set(AGGRESSIVE, bl);
     }

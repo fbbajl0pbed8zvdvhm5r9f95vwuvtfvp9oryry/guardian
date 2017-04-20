@@ -402,5 +402,10 @@ public class FireBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UP);
     }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
 }
 

@@ -15,7 +15,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -68,10 +67,10 @@ public class SummonCommand extends AbstractCommand {
             NbtCompound nbtCompound = new NbtCompound();
             boolean bl = false;
             if (strings.length >= 5) {
-                Text text = parseText(commandSource, strings, 4);
+                String string2 = parseString(strings, 4);
 
                 try {
-                    nbtCompound = SnbtParser.parse(text.getString());
+                    nbtCompound = SnbtParser.parse(string2);
                     bl = true;
                 } catch (NbtException nbtException) {
                     throw new CommandException("commands.summon.tagError", nbtException.getMessage());

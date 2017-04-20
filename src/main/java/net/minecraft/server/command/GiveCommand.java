@@ -46,7 +46,7 @@ public class GiveCommand extends AbstractCommand {
         int j = strings.length >= 4 ? parseInt(strings[3]) : 0;
         ItemStack itemStack = new ItemStack(item, i, j);
         if (strings.length >= 5) {
-            String string = parseText(commandSource, strings, 4).getString();
+            String string = parseString(strings, 4);
 
             try {
                 itemStack.setNbt(SnbtParser.parse(string));

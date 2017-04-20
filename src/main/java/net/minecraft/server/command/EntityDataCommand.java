@@ -43,7 +43,7 @@ public class EntityDataCommand extends AbstractCommand {
 
         NbtCompound nbtCompound3;
         try {
-            nbtCompound3 = SnbtParser.parse(parseText(commandSource, strings, 1).getString());
+            nbtCompound3 = SnbtParser.parse(parseString(strings, 1));
         } catch (NbtException nbtException) {
             throw new CommandException("commands.entitydata.tagError", nbtException.getMessage());
         }

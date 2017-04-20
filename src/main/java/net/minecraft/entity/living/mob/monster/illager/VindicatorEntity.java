@@ -14,14 +14,11 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.data.DataAttribute;
-import net.minecraft.entity.data.DataSerializers;
-import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -35,8 +32,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class VindicatorEntity extends MonsterEntity {
-    protected static final DataAttribute<Byte> f_2518607 = SyncedData.registerSerializer(VindicatorEntity.class, DataSerializers.BYTE);
+public class VindicatorEntity extends IllagerEntity {
     private boolean isJohnny;
     private static final Predicate<Entity> JOHNNY_SELECTOR = new Predicate<Entity>() {
         public boolean apply(@Nullable Entity entity) {
@@ -80,12 +76,6 @@ public class VindicatorEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(f_2518607, (byte)0);
-    }
-
-    @Override
-    public MobType getMobType() {
-        return MobType.ILLAGER;
     }
 
     @Override
@@ -94,32 +84,15 @@ public class VindicatorEntity extends MonsterEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    private boolean m_0183697(int i) {
-        int j = this.syncedData.get(f_2518607);
-        return (j & i) != 0;
-    }
-
-    private void m_0928870(int i, boolean bl) {
-        int j = this.syncedData.get(f_2518607);
-        if (bl) {
-            j |= i;
-        } else {
-            j &= ~i;
-        }
-
-        this.syncedData.set(f_2518607, (byte)(j & 0xFF));
+    public boolean isAggressive() {
+        return this.isAggressive(1);
     }
 
     public void setAggressive(boolean bl) {
-        this.m_0928870(1, bl);
+        this.setAggressive(1, bl);
         if (this.getEquipment(EquipmentSlot.MAIN_HAND) == ItemStack.EMPTY) {
             this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isAggressive() {
-        return this.m_0183697(1);
     }
 
     @Override
@@ -128,6 +101,12 @@ public class VindicatorEntity extends MonsterEntity {
         if (this.isJohnny) {
             nbtCompound.putBoolean("Johnny", true);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public IllagerEntity.ArmPosition getArmPosition() {
+        return this.isAggressive() ? IllagerEntity.ArmPosition.ATTACKING : IllagerEntity.ArmPosition.CROSSED;
     }
 
     @Override
@@ -188,7 +167,7 @@ public class VindicatorEntity extends MonsterEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound() {
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.ENTITY_VINDICATION_ILLAGER_HURT;
     }
 

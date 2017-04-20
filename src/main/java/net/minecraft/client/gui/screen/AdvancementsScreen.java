@@ -12,18 +12,15 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
-    private static final Logger f_5757454 = LogManager.getLogger();
     private static final Identifier WINDOW_TEXTURE = new Identifier("textures/gui/advancements/window.png");
     private static final Identifier TABS_TEXTURE = new Identifier("textures/gui/advancements/tabs.png");
     private final ClientAdvancements advancements;
     private final Map<Advancement, AdvancementsTab> tabs = Maps.newLinkedHashMap();
-    private AdvancementsTab currentTab = null;
+    private AdvancementsTab currentTab;
     private int offsetX;
     private int offsetY;
     private boolean dragging;

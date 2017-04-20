@@ -202,7 +202,7 @@ public class PistonBaseBlock extends FacingBlock {
 
                 if (!bl2
                     && blockState2.getMaterial() != Material.AIR
-                    && canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false)
+                    && canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
                     && (blockState2.getPistonMoveBehavior() == PistonMoveBehavior.NORMAL || block == Blocks.PISTON || block == Blocks.STICKY_PISTON)) {
                     this.move(world, blockPos, direction, false);
                 }
@@ -227,7 +227,7 @@ public class PistonBaseBlock extends FacingBlock {
         return j > 5 ? null : Direction.byId(j);
     }
 
-    public static boolean canMoveBlock(BlockState blockState, World world, BlockPos blockPos, Direction direction, boolean bl) {
+    public static boolean canMoveBlock(BlockState blockState, World world, BlockPos blockPos, Direction direction, boolean bl, Direction direction2) {
         Block block = blockState.getBlock();
         if (block == Blocks.OBSIDIAN) {
             return false;
@@ -244,12 +244,13 @@ public class PistonBaseBlock extends FacingBlock {
                         return false;
                     }
 
-                    if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.BLOCK) {
-                        return false;
-                    }
-
-                    if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
-                        return bl;
+                    switch (blockState.getPistonMoveBehavior()) {
+                        case BLOCK:
+                            return false;
+                        case DESTROY:
+                            return bl;
+                        case PUSH_ONLY:
+                            return direction == direction2;
                     }
                 } else if (blockState.get(EXTENDED)) {
                     return false;
