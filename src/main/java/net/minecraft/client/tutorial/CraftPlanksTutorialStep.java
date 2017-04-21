@@ -24,7 +24,7 @@ public class CraftPlanksTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
-        if (this.ticks >= 100 && this.toast == null) {
+        if (this.ticks >= 1200 && this.toast == null) {
             this.toast = new TutorialToast(TutorialToast.Icon.WOODEN_PLANKS, TITLE, DESCRIPTION, false);
             this.tutorial.getMinecraft().getToasts().add(this.toast);
         }

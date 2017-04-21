@@ -90,9 +90,6 @@ public class VindicatorEntity extends IllagerEntity {
 
     public void setAggressive(boolean bl) {
         this.setAggressive(1, bl);
-        if (this.getEquipment(EquipmentSlot.MAIN_HAND) == ItemStack.EMPTY) {
-            this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_AXE));
-        }
     }
 
     @Override

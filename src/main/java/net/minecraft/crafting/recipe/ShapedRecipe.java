@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
@@ -240,11 +241,38 @@ public class ShapedRecipe extends Recipe {
                 throw new JsonSyntaxException("Invalid key entry: ' ' is a reserved symbol.");
             }
 
-            map.put(entry.getKey(), stackFromJson(JsonUtils.asJsonObject(entry.getValue(), "key." + entry.getKey()), false));
+            map.put(entry.getKey(), ingredientFromJson(entry.getValue())[0]);
         }
 
         map.put(" ", ItemStack.EMPTY);
         return map;
+    }
+
+    public static ItemStack[] ingredientFromJson(@Nullable JsonElement jsonElement) {
+        if (jsonElement == null || jsonElement.isJsonNull()) {
+            throw new JsonSyntaxException("Item cannot be null");
+        }
+
+        if (jsonElement.isJsonObject()) {
+            return new ItemStack[]{stackFromJson(jsonElement.getAsJsonObject(), false)};
+        }
+
+        if (!jsonElement.isJsonArray()) {
+            throw new JsonSyntaxException("Expected item to be object or array of objects");
+        }
+
+        JsonArray jsonArray = jsonElement.getAsJsonArray();
+        if (jsonArray.size() == 0) {
+            throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
+        }
+
+        ItemStack[] itemStacks = new ItemStack[jsonArray.size()];
+
+        for (int i = 0; i < jsonArray.size(); i++) {
+            itemStacks[i] = stackFromJson(JsonUtils.asJsonObject(jsonArray.get(i), "item"), false);
+        }
+
+        return itemStacks;
     }
 
     public static ItemStack stackFromJson(JsonObject jsonObject, boolean bl) {

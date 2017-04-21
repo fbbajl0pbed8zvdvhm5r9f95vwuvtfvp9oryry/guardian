@@ -21,7 +21,7 @@ public class OpenInventoryTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
-        if (this.ticks >= 100 && this.toast == null) {
+        if (this.ticks >= 600 && this.toast == null) {
             this.toast = new TutorialToast(TutorialToast.Icon.RECIPE_BOOK, TITLE, DESCRIPTION, false);
             this.tutorial.getMinecraft().getToasts().add(this.toast);
         }

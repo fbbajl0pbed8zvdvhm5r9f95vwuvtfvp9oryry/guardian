@@ -98,7 +98,7 @@ public class ShapelessRecipe extends Recipe {
         List<ItemStack> list = Lists.newArrayList();
 
         for (int i = 0; i < jsonArray.size(); i++) {
-            list.add(ShapedRecipe.stackFromJson(JsonUtils.asJsonObject(jsonArray.get(i), "ingredients[" + i + "]"), false));
+            list.add(ShapedRecipe.ingredientFromJson(jsonArray.get(i))[0]);
         }
 
         return list;

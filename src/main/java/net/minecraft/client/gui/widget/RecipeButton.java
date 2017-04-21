@@ -143,9 +143,7 @@ public class RecipeButton extends ButtonWidget {
             GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
 
             for (RecipeShownListener recipeShownListener : this.f_76172479) {
-                for (Identifier identifier : this.recipes.m_28401639()) {
-                    recipeShownListener.recipesShown(identifier);
-                }
+                recipeShownListener.recipesShown(this.recipes.m_28401639());
             }
         }
     }

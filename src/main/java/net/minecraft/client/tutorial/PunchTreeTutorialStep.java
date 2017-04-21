@@ -21,6 +21,7 @@ public class PunchTreeTutorialStep implements TutorialStep {
     private final Tutorial tutorial;
     private TutorialToast toast;
     private int ticks;
+    private int resets;
 
     public PunchTreeTutorialStep(Tutorial tutorial) {
         this.tutorial = tutorial;
@@ -29,7 +30,7 @@ public class PunchTreeTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
-        if (this.ticks >= 100 && this.toast == null) {
+        if ((this.ticks >= 600 || this.resets > 3) && this.toast == null) {
             this.toast = new TutorialToast(TutorialToast.Icon.TREE, TITLE, DESCRIPTION, true);
             this.tutorial.getMinecraft().getToasts().add(this.toast);
         }
@@ -45,7 +46,8 @@ public class PunchTreeTutorialStep implements TutorialStep {
 
     @Override
     public void onMineBlock(ClientWorld clientWorld, BlockPos blockPos, BlockState blockState, float f) {
-        if (TREE_TRUNK_BLOCKS.contains(blockState.getBlock()) && f > 0.0F) {
+        boolean bl = TREE_TRUNK_BLOCKS.contains(blockState.getBlock());
+        if (bl && f > 0.0F) {
             if (this.toast != null) {
                 this.toast.setProgress(f);
             }
@@ -55,6 +57,8 @@ public class PunchTreeTutorialStep implements TutorialStep {
             }
         } else if (this.toast != null) {
             this.toast.setProgress(0.0F);
+        } else if (bl) {
+            this.resets++;
         }
     }
 }

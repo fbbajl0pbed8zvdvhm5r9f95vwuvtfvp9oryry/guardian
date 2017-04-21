@@ -43,20 +43,20 @@ public class RecipeCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[1]);
-        Recipe recipe = CraftingManager.getInstance().getRecipe(new Identifier(strings[2]));
-        if (recipe == null) {
-            if ("*".equals(strings[2])) {
-                if (bl) {
-                    serverPlayerEntity.unlockRecipes(this.getAllRecipes());
-                    sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
-                } else {
-                    serverPlayerEntity.lockRecipes(this.getAllRecipes());
-                    sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
-                }
+        if ("*".equals(strings[2])) {
+            if (bl) {
+                serverPlayerEntity.unlockRecipes(this.getAllRecipes());
+                sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
             } else {
-                throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
+                serverPlayerEntity.lockRecipes(this.getAllRecipes());
+                sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
             }
         } else {
+            Recipe recipe = CraftingManager.getInstance().getRecipe(new Identifier(strings[2]));
+            if (recipe == null) {
+                throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
+            }
+
             Identifier identifier = recipe.getLocation();
             List<Identifier> list = Lists.newArrayList(identifier);
             if (bl == serverPlayerEntity.getRecipeBook().contains(identifier)) {

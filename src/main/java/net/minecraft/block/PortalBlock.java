@@ -308,6 +308,11 @@ public class PortalBlock extends TransparentBlock {
         );
     }
 
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
     public static class PortalBuilder {
         private final World world;
         private final Direction.Axis axis;

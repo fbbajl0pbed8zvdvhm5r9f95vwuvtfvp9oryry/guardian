@@ -195,7 +195,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     int m = 45 + j;
                     if (actionType == ActionType.SWAP) {
                         this.minecraft.interactionManager.addItemToCreativeMenu(itemStack8, m - this.menu.slots.size() + 9 + 36);
-                    } else if (actionType == ActionType.THROW && itemStack8 != ItemStack.EMPTY) {
+                    } else if (actionType == ActionType.THROW && !itemStack8.isEmpty()) {
                         ItemStack itemStack10 = itemStack8.copy();
                         itemStack10.setSize(j == 0 ? 1 : itemStack10.getMaxSize());
                         this.minecraft.player.dropItem(itemStack10, true);

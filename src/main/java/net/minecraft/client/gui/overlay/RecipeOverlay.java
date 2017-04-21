@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.overlay;
 
 import com.google.common.collect.Lists;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nonnull;
 import net.fabricmc.api.EnvType;
@@ -55,7 +57,7 @@ public class RecipeOverlay extends GuiElement {
         int o = 6;
         int p = 0;
 
-        for (Entry<Recipe, Boolean> entry : recipeCollection.m_25069341().entrySet()) {
+        for (Entry<Recipe, Boolean> entry : this.m_21805919(recipeCollection.m_25069341())) {
             this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 5 + p * 27, this.y + o, entry.getKey(), entry.getValue()));
             if (++p == 4) {
                 o += 27;
@@ -66,6 +68,17 @@ public class RecipeOverlay extends GuiElement {
         if (!this.buttons.isEmpty()) {
             this.lastClickedRecipe = this.buttons.get(0);
         }
+    }
+
+    @Nonnull
+    public List<Entry<Recipe, Boolean>> m_21805919(Map<Recipe, Boolean> map) {
+        List<Entry<Recipe, Boolean>> list = Lists.newArrayList(map.entrySet());
+        list.sort(new Comparator<Entry<Recipe, Boolean>>() {
+            public int compare(Entry<Recipe, Boolean> entry, Entry<Recipe, Boolean> entry2) {
+                return -entry.getValue().compareTo(entry2.getValue());
+            }
+        });
+        return list;
     }
 
     public void m_79749286(C_81894418 c_81894418) {

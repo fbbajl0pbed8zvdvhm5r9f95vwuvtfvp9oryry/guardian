@@ -38,8 +38,8 @@ public class Tutorial {
         }
     }
 
-    public void onLookAt(ClientWorld clientWorld, HitResult hitResult) {
-        if (this.currentStep != null) {
+    public void onLookAt(ClientWorld clientWorld, @Nullable HitResult hitResult) {
+        if (this.currentStep != null && hitResult != null) {
             this.currentStep.onLookAt(clientWorld, hitResult);
         }
     }

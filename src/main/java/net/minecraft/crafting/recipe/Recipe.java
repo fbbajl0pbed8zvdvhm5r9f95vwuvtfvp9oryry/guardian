@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public abstract class Recipe {
+public abstract class Recipe implements Comparable<Recipe> {
     protected Identifier location;
     protected String group;
 
@@ -48,5 +48,9 @@ public abstract class Recipe {
 
     @Environment(EnvType.CLIENT)
     public abstract List<ItemStack> getIngredients();
+
+    public int compareTo(Recipe recipe) {
+        return this.getLocation().compareTo(recipe.getLocation());
+    }
 }
 

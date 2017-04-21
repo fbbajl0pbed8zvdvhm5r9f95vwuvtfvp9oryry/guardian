@@ -90,7 +90,7 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
 
             for (int l = 0; l < playerInventory.getSize(); l++) {
                 ItemStack itemStack = playerInventory.getItem(l);
-                if (itemStack == ItemStack.EMPTY) {
+                if (itemStack.isEmpty()) {
                     j++;
                 } else {
                     k++;
