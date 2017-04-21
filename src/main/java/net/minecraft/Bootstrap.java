@@ -296,7 +296,7 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 if (world.isAir(blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
-                    if (itemStack.takeDamage(1, world.random)) {
+                    if (itemStack.takeDamage(1, world.random, null)) {
                         itemStack.setSize(0);
                     }
                 } else if (world.getBlockState(blockPos).getBlock() == Blocks.TNT) {

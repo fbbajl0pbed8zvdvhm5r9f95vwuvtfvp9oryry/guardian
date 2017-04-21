@@ -239,7 +239,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void applyEnchantmentCosts(ItemStack itemStack, int i) {
         super.applyEnchantmentCosts(itemStack, i);
         this.lastSentXp = -1;
-        CriterionTriggers.ENCHANTED_ITEM.run(this, itemStack, i);
     }
 
     public void initMenu() {

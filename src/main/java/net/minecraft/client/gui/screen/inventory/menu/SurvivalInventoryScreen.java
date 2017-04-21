@@ -188,7 +188,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     public void removed() {
-        this.recipeBookGui.m_1354677();
+        this.recipeBookGui.m_4814671();
         super.removed();
     }
 }

@@ -92,8 +92,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
-        this.setPowered(nbtCompound.getBoolean("powered"));
-        this.markConditionMet(nbtCompound.getBoolean("conditionMet"));
+        this.powered = nbtCompound.getBoolean("powered");
+        this.conditionMet = nbtCompound.getBoolean("conditionMet");
         this.setAuto(nbtCompound.getBoolean("auto"));
     }
 
@@ -140,9 +140,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
         if (!bl2 && bl && !this.powered && this.world != null && this.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
             Block block = this.getBlock();
             if (block instanceof CommandBlock) {
-                BlockPos blockPos = this.getPos();
-                this.conditionMet = !this.isConditional() || CommandBlock.isConditionMet(this.world, blockPos, this.world.getBlockState(blockPos));
-                this.world.scheduleTick(blockPos, block, block.getTickRate(this.world));
+                this.markConditionMet();
+                this.world.scheduleTick(this.pos, block, block.getTickRate(this.world));
             }
         }
     }
@@ -151,8 +150,20 @@ public class CommandBlockBlockEntity extends BlockEntity {
         return this.conditionMet;
     }
 
-    public void markConditionMet(boolean bl) {
-        this.conditionMet = bl;
+    public boolean markConditionMet() {
+        this.conditionMet = true;
+        if (this.isConditional()) {
+            BlockPos blockPos = this.pos.offset(this.world.getBlockState(this.pos).get(CommandBlock.FACING).getOpposite());
+            if (this.world.getBlockState(blockPos).getBlock() instanceof CommandBlock) {
+                BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+                this.conditionMet = blockEntity instanceof CommandBlockBlockEntity
+                    && ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().getSuccessCount() > 0;
+            } else {
+                this.conditionMet = false;
+            }
+        }
+
+        return this.conditionMet;
     }
 
     public boolean isSynced() {

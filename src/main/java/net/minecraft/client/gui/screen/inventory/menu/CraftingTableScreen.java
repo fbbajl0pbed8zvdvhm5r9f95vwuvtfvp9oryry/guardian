@@ -128,7 +128,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     public void removed() {
-        this.recipeBook.m_1354677();
+        this.recipeBook.m_4814671();
         super.removed();
     }
 }

@@ -18,6 +18,7 @@ import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -48,10 +49,7 @@ public class CommandBlock extends BlockWithBlockEntity {
                 commandBlockBlockEntity.setPowered(bl);
                 if (!bl2 && !commandBlockBlockEntity.isAuto() && commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
                     if (bl) {
-                        if (commandBlockBlockEntity.getMode() == CommandBlockBlockEntity.Mode.AUTO) {
-                            commandBlockBlockEntity.markConditionMet(!commandBlockBlockEntity.isConditional() || isConditionMet(world, blockPos, blockState));
-                        }
-
+                        commandBlockBlockEntity.markConditionMet();
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
                     }
                 }
@@ -68,13 +66,9 @@ public class CommandBlock extends BlockWithBlockEntity {
                 CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
                 boolean bl = !StringUtils.isStringEmpty(commandExecutor.getCommand());
                 CommandBlockBlockEntity.Mode mode = commandBlockBlockEntity.getMode();
-                if (mode != CommandBlockBlockEntity.Mode.AUTO) {
-                    if (mode == CommandBlockBlockEntity.Mode.REDSTONE) {
-                        this.run(blockState, world, blockPos, commandExecutor, bl);
-                    }
-                } else {
-                    boolean bl2 = commandBlockBlockEntity.wasConditionMet();
-                    commandBlockBlockEntity.markConditionMet(!commandBlockBlockEntity.isConditional() || isConditionMet(world, blockPos, blockState));
+                boolean bl2 = commandBlockBlockEntity.wasConditionMet();
+                if (mode == CommandBlockBlockEntity.Mode.AUTO) {
+                    commandBlockBlockEntity.markConditionMet();
                     if (bl2) {
                         this.run(blockState, world, blockPos, commandExecutor, bl);
                     }
@@ -82,6 +76,8 @@ public class CommandBlock extends BlockWithBlockEntity {
                     if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
                     }
+                } else if (mode == CommandBlockBlockEntity.Mode.REDSTONE && bl2) {
+                    this.run(blockState, world, blockPos, commandExecutor, bl);
                 }
 
                 world.updateNeighborComparators(blockPos, this);
@@ -97,12 +93,6 @@ public class CommandBlock extends BlockWithBlockEntity {
         }
 
         runChain(world, blockPos, blockState.get(FACING));
-    }
-
-    public static boolean isConditionMet(World world, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.get(FACING);
-        BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction.getOpposite()));
-        return blockEntity instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().getSuccessCount() > 0;
     }
 
     @Override
@@ -209,8 +199,10 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     private static void runChain(World world, BlockPos blockPos, Direction direction) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
+        GameRules gameRules = world.getGameRules();
+        int i = gameRules.getInt("maxCommandChainLength");
 
-        while (true) {
+        while (i-- > 0) {
             mutable.move(direction);
             BlockState blockState = world.getBlockState(mutable);
             Block block = blockState.getBlock();
@@ -224,11 +216,18 @@ public class CommandBlock extends BlockWithBlockEntity {
             }
 
             CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
-            if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE || !commandBlockBlockEntity.getCommandExecutor().run(world)) {
+            if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
                 break;
             }
 
-            world.updateNeighborComparators(mutable, block);
+            if ((commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) && commandBlockBlockEntity.markConditionMet()) {
+                if (!commandBlockBlockEntity.getCommandExecutor().run(world)) {
+                    break;
+                }
+
+                world.updateNeighborComparators(mutable, block);
+            }
+
             direction = blockState.get(FACING);
         }
     }

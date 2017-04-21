@@ -10,6 +10,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -30,6 +31,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
@@ -215,7 +217,7 @@ public final class ItemStack {
         return this.getItem().getMaxDamage();
     }
 
-    public boolean takeDamage(int i, Random random) {
+    public boolean takeDamage(int i, Random random, @Nullable ServerPlayerEntity serverPlayerEntity) {
         if (!this.isDamageable()) {
             return false;
         }
@@ -236,6 +238,10 @@ public final class ItemStack {
             }
         }
 
+        if (serverPlayerEntity != null) {
+            CriterionTriggers.ITEM_DURABILITY_CHANGED.run(serverPlayerEntity, this, this.metadata + i);
+        }
+
         this.metadata += i;
         return this.metadata > this.getMaxDamage();
     }
@@ -243,7 +249,7 @@ public final class ItemStack {
     public void takeDamageAndBreak(int i, LivingEntity livingEntity) {
         if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.creativeMode) {
             if (this.isDamageable()) {
-                if (this.takeDamage(i, livingEntity.getRandom())) {
+                if (this.takeDamage(i, livingEntity.getRandom(), livingEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)livingEntity : null)) {
                     livingEntity.onBrokenItem(this);
                     this.decrease(1);
                     if (livingEntity instanceof PlayerEntity) {

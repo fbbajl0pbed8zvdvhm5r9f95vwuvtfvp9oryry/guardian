@@ -41,7 +41,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 
 public class TargetSelector {
-    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([^ ]*)\\])?$");
+    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pares])(?:\\[([^ ]*)\\])?$");
     private static final Splitter ARG_SPLITTER = Splitter.on(',').omitEmptyStrings();
     private static final Splitter ARG_VALUE_SPLITTER = Splitter.on('=').limit(2);
     private static final Set<String> ARGS = Sets.newHashSet();
@@ -130,6 +130,21 @@ public class TargetSelector {
                     list3.addAll(getNbtPredicates(map));
                     list3.addAll(getDistancePredicates(map, vec3d));
                     list3.addAll(getRotationPredicates(map));
+                    if ("s".equalsIgnoreCase(string2)) {
+                        Entity entity = commandSource.asEntity();
+                        if (entity != null && class_.isAssignableFrom(entity.getClass())) {
+                            for (Predicate<Entity> predicate : list3) {
+                                if (!predicate.apply(entity)) {
+                                    return Collections.emptyList();
+                                }
+                            }
+
+                            return Lists.newArrayList((T[])(new Entity[]{entity}));
+                        }
+
+                        return Collections.emptyList();
+                    }
+
                     list2.addAll(select(map, class_, list3, string2, world, blockPos));
                 }
             }
@@ -170,8 +185,8 @@ public class TargetSelector {
 
     private static List<Predicate<Entity>> getTypePredicates(Map<String, String> map, String string) {
         String string2 = getArg(map, TYPE);
-        if (string2 == null || !string.equals("e") && !string.equals("r")) {
-            return !string.equals("e") ? Collections.singletonList(new Predicate<Entity>() {
+        if (string2 == null || !string.equals("e") && !string.equals("r") && !string.equals("s")) {
+            return !string.equals("e") && !string.equals("s") ? Collections.singletonList(new Predicate<Entity>() {
                 public boolean apply(@Nullable Entity entity) {
                     return entity instanceof PlayerEntity;
                 }

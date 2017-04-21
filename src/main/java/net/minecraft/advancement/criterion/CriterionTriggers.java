@@ -25,6 +25,7 @@ public class CriterionTriggers {
     public static final LocationTrigger SLEPT_IN_BED = register(new LocationTrigger(new Identifier("slept_in_bed")));
     public static final CuredZombieVillagerTrigger CURED_ZOMBIE_VILLAGER = register(new CuredZombieVillagerTrigger());
     public static final VillagerTradeTrigger VILLAGER_TRADE = register(new VillagerTradeTrigger());
+    public static final ItemDurabilityChangedTrigger ITEM_DURABILITY_CHANGED = register(new ItemDurabilityChangedTrigger());
 
     private static <T extends CriterionTrigger> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

@@ -29,7 +29,7 @@ public class FindTreeTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
-        if (this.ticks >= 600 && this.toast == null) {
+        if (this.ticks >= 6000 && this.toast == null) {
             this.toast = new TutorialToast(TutorialToast.Icon.TREE, TITLE, DESCRIPTION, false);
             this.tutorial.getMinecraft().getToasts().add(this.toast);
         }
@@ -45,7 +45,7 @@ public class FindTreeTutorialStep implements TutorialStep {
 
     @Override
     public void onLookAt(ClientWorld clientWorld, HitResult hitResult) {
-        if (hitResult.type == HitResult.Type.BLOCK) {
+        if (hitResult.type == HitResult.Type.BLOCK && hitResult.getPos() != null) {
             BlockState blockState = clientWorld.getBlockState(hitResult.getPos());
             if (TREE_BLOCKS.contains(blockState.getBlock())) {
                 this.tutorial.setStep(TutorialSteps.PUNCH_TREE);

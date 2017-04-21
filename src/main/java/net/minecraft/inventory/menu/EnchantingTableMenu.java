@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
@@ -16,6 +17,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -239,6 +241,10 @@ public class EnchantingTableMenu extends InventoryMenu {
                     }
 
                     playerEntity.incrementStat(Stats.ITEMS_ENCHANTED);
+                    if (playerEntity instanceof ServerPlayerEntity) {
+                        CriterionTriggers.ENCHANTED_ITEM.run((ServerPlayerEntity)playerEntity, itemStack, j);
+                    }
+
                     this.inventory.markDirty();
                     this.seed = playerEntity.getEnchantingSeed();
                     this.onContentsChanged(this.inventory);

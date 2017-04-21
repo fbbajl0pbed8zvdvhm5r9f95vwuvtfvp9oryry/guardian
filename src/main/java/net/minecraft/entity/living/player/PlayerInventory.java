@@ -339,35 +339,22 @@ public class PlayerInventory implements Inventory {
 
     public void offerItem(World world, ItemStack itemStack) {
         if (!world.isClient) {
-            int i = this.m_7147243(itemStack);
-            if (this.getItem(i).getSize() + itemStack.getSize() > itemStack.getMaxSize()) {
-                ItemStack itemStack2 = itemStack.copy();
-                itemStack2.setSize(this.getItem(i).getSize() + itemStack.getSize() - itemStack.getMaxSize());
-                ItemStack itemStack3 = itemStack.copy();
-                itemStack3.setSize(itemStack.getSize() - itemStack2.getSize());
-                this.m_0133534(i, itemStack3);
-                int j = this.m_7147243(itemStack);
-                this.m_0133534(j, itemStack2);
-            } else {
-                this.m_0133534(i, itemStack);
+            while (!itemStack.isEmpty()) {
+                int i = this.getSlotWithSpace(itemStack);
+                if (i == -1) {
+                    i = this.getEmptySlot();
+                }
+
+                if (i == -1) {
+                    this.player.dropItem(itemStack, false);
+                    break;
+                }
+
+                int j = itemStack.getMaxSize() - this.getItem(i).getSize();
+                if (this.addItem(i, itemStack.split(j))) {
+                    ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-2, i, this.getItem(i)));
+                }
             }
-        }
-    }
-
-    private int m_7147243(ItemStack itemStack) {
-        int i = this.getSlotWithSpace(itemStack);
-        if (i == -1) {
-            i = this.getEmptySlot();
-        }
-
-        return i;
-    }
-
-    private void m_0133534(int i, ItemStack itemStack) {
-        if (i != -1 && this.addItem(i, itemStack)) {
-            ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-2, i, this.getItem(i)));
-        } else {
-            this.player.dropItem(itemStack, false);
         }
     }
 

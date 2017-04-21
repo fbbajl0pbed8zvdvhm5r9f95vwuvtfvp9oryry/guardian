@@ -250,7 +250,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         return i == 4
             ? item == Items.BLAZE_POWDER
             : (item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE)
-                && this.getItem(i) == ItemStack.EMPTY;
+                && this.getItem(i).isEmpty();
     }
 
     @Override
