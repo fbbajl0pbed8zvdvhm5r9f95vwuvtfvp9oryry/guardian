@@ -21,8 +21,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class CommandBlock extends BlockWithBlockEntity {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty CONDITIONAL = BooleanProperty.of("conditional");
 
@@ -71,13 +74,19 @@ public class CommandBlock extends BlockWithBlockEntity {
                     commandBlockBlockEntity.markConditionMet();
                     if (bl2) {
                         this.run(blockState, world, blockPos, commandExecutor, bl);
+                    } else if (commandBlockBlockEntity.isConditional()) {
+                        commandExecutor.setSuccessCount(0);
                     }
 
                     if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
                     }
-                } else if (mode == CommandBlockBlockEntity.Mode.REDSTONE && bl2) {
-                    this.run(blockState, world, blockPos, commandExecutor, bl);
+                } else if (mode == CommandBlockBlockEntity.Mode.REDSTONE) {
+                    if (bl2) {
+                        this.run(blockState, world, blockPos, commandExecutor, bl);
+                    } else if (commandBlockBlockEntity.isConditional()) {
+                        commandExecutor.setSuccessCount(0);
+                    }
                 }
 
                 world.updateNeighborComparators(blockPos, this);
@@ -220,15 +229,25 @@ public class CommandBlock extends BlockWithBlockEntity {
                 break;
             }
 
-            if ((commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) && commandBlockBlockEntity.markConditionMet()) {
-                if (!commandBlockBlockEntity.getCommandExecutor().run(world)) {
-                    break;
-                }
+            if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
+                CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
+                if (commandBlockBlockEntity.markConditionMet()) {
+                    if (!commandExecutor.run(world)) {
+                        break;
+                    }
 
-                world.updateNeighborComparators(mutable, block);
+                    world.updateNeighborComparators(mutable, block);
+                } else if (commandBlockBlockEntity.isConditional()) {
+                    commandExecutor.setSuccessCount(0);
+                }
             }
 
             direction = blockState.get(FACING);
+        }
+
+        if (i <= 0) {
+            int j = Math.max(gameRules.getInt("maxCommandChainLength"), 0);
+            LOGGER.warn("Commandblock chain tried to execure more than " + j + " steps!");
         }
     }
 }

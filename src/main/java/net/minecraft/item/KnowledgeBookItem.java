@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
-import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -25,17 +24,17 @@ public class KnowledgeBookItem extends Item {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && this.m_48071571(nbtCompound)) {
-            List<Identifier> list = Lists.newArrayList();
             NbtList nbtList = nbtCompound.getList(f_65903537, 8);
+            Identifier[] identifiers = new Identifier[nbtList.size()];
 
             for (int i = 0; i < nbtList.size(); i++) {
                 Identifier identifier = new Identifier(nbtList.getString(i));
                 if (this.m_00157395(identifier)) {
-                    list.add(identifier);
+                    identifiers[i] = identifier;
                 }
             }
 
-            playerEntity.unlockRecipes(list);
+            playerEntity.unlockRecipes(identifiers);
             playerEntity.incrementStat(Stats.itemUsed(this));
             playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
@@ -44,12 +43,12 @@ public class KnowledgeBookItem extends Item {
         }
     }
 
-    private boolean m_48071571(NbtCompound nbtCompound) {
-        return nbtCompound == null ? false : nbtCompound.contains(f_65903537);
+    private boolean m_48071571(@Nullable NbtCompound nbtCompound) {
+        return nbtCompound != null && nbtCompound.contains(f_65903537);
     }
 
-    private boolean m_00157395(Identifier identifier) {
-        return identifier == null ? false : CraftingManager.getInstance().getRecipe(identifier) != null;
+    private boolean m_00157395(@Nullable Identifier identifier) {
+        return identifier != null && CraftingManager.getRecipe(identifier) != null;
     }
 }
 

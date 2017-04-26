@@ -214,6 +214,10 @@ public class ServerChunkCache implements ChunkSource {
         return this.generator.findNearestStructure(world, string, blockPos, bl);
     }
 
+    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
+        return this.generator.isInsideStructure(world, string, blockPos);
+    }
+
     public int size() {
         return this.chunks.size();
     }

@@ -386,7 +386,7 @@ public abstract class InventoryMenu {
         if (itemStack2.isEmpty()) {
             this.setItem(i, itemStack);
         } else if (itemStack2.getTranslationKey().equals(itemStack.getTranslationKey()) && itemStack2.getSize() < itemStack2.getMaxSize()) {
-            itemStack2.setSize(itemStack2.getSize() + itemStack.getSize());
+            itemStack2.increase(itemStack.getSize());
         }
     }
 
@@ -571,13 +571,12 @@ public abstract class InventoryMenu {
         if (!world.isClient) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
             ItemStack itemStack = ItemStack.EMPTY;
-            Recipe recipe = CraftingManager.getInstance().findRecipe(craftingInventory, world);
-            if (recipe != null && !recipe.isSpecial() && world.getGameRules().getBoolean("doLimitedCrafting")) {
-                if (serverPlayerEntity.getRecipeBook().contains(recipe.getLocation())) {
-                    itemStack = recipe.getResult(craftingInventory);
+            Recipe recipe = CraftingManager.findRecipe(craftingInventory, world);
+            if (recipe != null) {
+                if (recipe.isSpecial() || !world.getGameRules().getBoolean("doLimitedCrafting") || !serverPlayerEntity.getRecipeBook().contains(recipe)) {
+                    resultInventory.setRecipe(recipe);
                 }
-            } else if (recipe != null) {
-                resultInventory.setRecipe(recipe.getLocation());
+
                 itemStack = recipe.getResult(craftingInventory);
             }
 

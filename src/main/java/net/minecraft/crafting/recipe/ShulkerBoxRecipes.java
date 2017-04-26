@@ -16,8 +16,8 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShulkerBoxRecipes {
-    void register(CraftingManager craftingManager) {
-        craftingManager.register(new ShulkerBoxRecipes.Coloring());
+    public void register() {
+        CraftingManager.register(new ShulkerBoxRecipes.Coloring());
     }
 
     static class Coloring extends Recipe {
@@ -74,11 +74,6 @@ public class ShulkerBoxRecipes {
             }
 
             return itemStack4;
-        }
-
-        @Override
-        public int size() {
-            return 10;
         }
 
         @Override

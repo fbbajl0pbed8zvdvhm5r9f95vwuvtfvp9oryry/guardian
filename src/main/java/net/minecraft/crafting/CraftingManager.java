@@ -1,7 +1,6 @@
 package net.minecraft.crafting;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -18,10 +17,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -44,6 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.World;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -52,60 +50,19 @@ import org.apache.logging.log4j.Logger;
 
 public class CraftingManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final CraftingManager INSTANCE = new CraftingManager();
-    private final Map<Identifier, Recipe> recipes = Maps.newLinkedHashMap();
-    private boolean error;
-    private final Gson f_31460354 = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    public static boolean error = false;
+    private static int nextId = 0;
+    public static final IdRegistry<Identifier, Recipe> REGISTRY = new IdRegistry<>();
 
-    public static CraftingManager getInstance() {
-        return INSTANCE;
-    }
-
-    private CraftingManager() {
-        this.register(new DyeArmorRecipe());
-        this.register(new CloneBookRecipe());
-        this.register(new CloneMapRecipe());
-        this.register(new UpscaleMapRecipe());
-        this.register(new FireworksRecipe());
-        this.register(new RepairRecipe());
-        this.register(new TippedArrowRecipe());
-        new BannerRecipes().register(this);
-        new ShieldRecipes().register(this);
-        new ShulkerBoxRecipes().register(this);
-        this.load();
-        List<Recipe> list = Lists.newArrayList(this.recipes.values());
-        Collections.sort(list, new Comparator<Recipe>() {
-            public int compare(Recipe recipe, Recipe recipe2) {
-                if (recipe instanceof ShapelessRecipe && recipe2 instanceof ShapedRecipe) {
-                    return 1;
-                } else if (recipe2 instanceof ShapelessRecipe && recipe instanceof ShapedRecipe) {
-                    return -1;
-                } else if (recipe2.size() < recipe.size()) {
-                    return -1;
-                } else {
-                    return recipe2.size() > recipe.size() ? 1 : 0;
-                }
-            }
-        });
-        this.recipes.clear();
-
-        for (Recipe recipe : list) {
-            if (this.recipes.containsKey(recipe.getLocation())) {
-                throw new IllegalStateException("Duplicate recipe ID detected for " + recipe.getLocation());
-            }
-
-            this.recipes.put(recipe.getLocation(), recipe);
-        }
-    }
-
-    private void load() {
+    private static void load() {
         FileSystem fileSystem = null;
+        Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
         try {
             URL uRL = CraftingManager.class.getResource("/assets/.mcassetsroot");
             if (uRL == null) {
                 LOGGER.error("Couldn't find .mcassetsroot");
-                this.error = true;
+                error = true;
             } else {
                 URI uRI = uRL.toURI();
                 Path path;
@@ -114,7 +71,7 @@ public class CraftingManager {
                 } else {
                     if (!uRI.getScheme().equals("jar")) {
                         LOGGER.error("Unsupported scheme " + uRI + " trying to list all recipes");
-                        this.error = true;
+                        error = true;
                         return;
                     }
 
@@ -134,14 +91,14 @@ public class CraftingManager {
 
                         try {
                             bufferedReader = Files.newBufferedReader(path4);
-                            Recipe recipe = this.parseRecipe(identifier, this.f_31460354.fromJson(bufferedReader, JsonObject.class));
-                            this.register(recipe);
+                            Recipe recipe = parseRecipe(identifier, gson.fromJson(bufferedReader, JsonObject.class));
+                            register(recipe);
                         } catch (JsonParseException jsonParseException) {
                             LOGGER.error("Parsing error loading recipe " + identifier, jsonParseException);
-                            this.error = true;
+                            error = true;
                         } catch (IOException iOException) {
                             LOGGER.error("Couldn't read recipe " + identifier + " from " + path4, iOException);
-                            this.error = true;
+                            error = true;
                         } finally {
                             IOUtils.closeQuietly(bufferedReader);
                         }
@@ -150,13 +107,13 @@ public class CraftingManager {
             }
         } catch (URISyntaxException | IOException exception) {
             LOGGER.error("Couldn't get a list of all recipe files", exception);
-            this.error = true;
+            error = true;
         } finally {
             IOUtils.closeQuietly(fileSystem);
         }
     }
 
-    private Recipe parseRecipe(Identifier identifier, JsonObject jsonObject) {
+    private static Recipe parseRecipe(Identifier identifier, JsonObject jsonObject) {
         String string = JsonUtils.getString(jsonObject, "type");
         if (string.equals("crafting_shaped")) {
             return ShapedRecipe.fromJson(identifier, jsonObject);
@@ -167,17 +124,17 @@ public class CraftingManager {
         }
     }
 
-    public void register(Recipe recipe) {
-        if (this.recipes.containsKey(recipe.getLocation())) {
+    public static void register(Recipe recipe) {
+        if (REGISTRY.containsKey(recipe.getLocation())) {
             LOGGER.error("Duplicate recipe ignored with ID " + recipe.getLocation());
-            this.error = true;
+            error = true;
         } else {
-            this.recipes.put(recipe.getLocation(), recipe);
+            REGISTRY.register(nextId++, recipe.getLocation(), recipe);
         }
     }
 
-    public ItemStack getResult(CraftingInventory craftingInventory, World world) {
-        for (Recipe recipe : this.recipes.values()) {
+    public static ItemStack getResult(CraftingInventory craftingInventory, World world) {
+        for (Recipe recipe : REGISTRY) {
             if (recipe.matches(craftingInventory, world)) {
                 return recipe.getResult(craftingInventory);
             }
@@ -187,8 +144,8 @@ public class CraftingManager {
     }
 
     @Nullable
-    public Recipe findRecipe(CraftingInventory craftingInventory, World world) {
-        for (Recipe recipe : this.recipes.values()) {
+    public static Recipe findRecipe(CraftingInventory craftingInventory, World world) {
+        for (Recipe recipe : REGISTRY) {
             if (recipe.matches(craftingInventory, world)) {
                 return recipe;
             }
@@ -197,8 +154,8 @@ public class CraftingManager {
         return null;
     }
 
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory, World world) {
-        for (Recipe recipe : this.recipes.values()) {
+    public static DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory, World world) {
+        for (Recipe recipe : REGISTRY) {
             if (recipe.matches(craftingInventory, world)) {
                 return recipe.getRemainder(craftingInventory);
             }
@@ -213,17 +170,18 @@ public class CraftingManager {
         return defaultedList;
     }
 
-    public Map<Identifier, Recipe> getRecipes() {
-        return this.recipes;
+    @Nullable
+    public static Recipe getRecipe(Identifier identifier) {
+        return REGISTRY.get(identifier);
+    }
+
+    public static int getId(Recipe recipe) {
+        return REGISTRY.getId(recipe);
     }
 
     @Nullable
-    public Recipe getRecipe(Identifier identifier) {
-        return this.recipes.get(identifier);
-    }
-
-    public boolean m_67420675() {
-        return this.error;
+    public static Recipe getRecipe(int i) {
+        return REGISTRY.get(i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -277,7 +235,7 @@ public class CraftingManager {
                 }
             }
 
-            if (!bl) {
+            if (!bl && !itemStack2.isEmpty()) {
                 itemStack2.setSize(1);
                 list.add(itemStack2);
             }
@@ -297,6 +255,20 @@ public class CraftingManager {
                 ? false
                 : itemStack.getMetadata() == 32767 || itemStack.getMetadata() == itemStack2.getMetadata();
         }
+    }
+
+    static {
+        register(new DyeArmorRecipe());
+        register(new CloneBookRecipe());
+        register(new CloneMapRecipe());
+        register(new UpscaleMapRecipe());
+        register(new FireworksRecipe());
+        register(new RepairRecipe());
+        register(new TippedArrowRecipe());
+        new BannerRecipes().register();
+        new ShieldRecipes().register();
+        new ShulkerBoxRecipes().register();
+        load();
     }
 }
 

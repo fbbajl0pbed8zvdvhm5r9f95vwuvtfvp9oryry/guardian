@@ -343,6 +343,11 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     }
 
     @Override
+    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
+        return "EndCity".equals(string) && this.endCity != null ? this.endCity.isInside(blockPos) : false;
+    }
+
+    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
     }
 }

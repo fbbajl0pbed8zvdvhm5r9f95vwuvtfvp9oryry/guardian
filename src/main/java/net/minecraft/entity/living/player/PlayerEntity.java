@@ -19,6 +19,7 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -742,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1127);
+        nbtCompound.putInt("DataVersion", 1128);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1377,10 +1378,13 @@ public abstract class PlayerEntity extends LivingEntity {
     public void clearStat(Stat stat) {
     }
 
-    public void unlockRecipes(List<Identifier> list) {
+    public void unlockRecipes(List<Recipe> list) {
     }
 
-    public void lockRecipes(List<Identifier> list) {
+    public void unlockRecipes(Identifier[] identifiers) {
+    }
+
+    public void lockRecipes(List<Recipe> list) {
     }
 
     @Override
@@ -1625,6 +1629,12 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
+    }
+
     public void copyFrom(PlayerEntity playerEntity, boolean bl) {
         if (bl) {
             this.inventory.copy(playerEntity.inventory);
@@ -1648,12 +1658,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.enchantmentTableSeed = playerEntity.enchantmentTableSeed;
         this.enderchest = playerEntity.enderchest;
         this.getSyncedData().set(MODEL_PARTS, playerEntity.getSyncedData().get(MODEL_PARTS));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
     }
 
     @Override
@@ -1747,8 +1751,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    public abstract boolean isSpectator();
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1763,6 +1765,8 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    public abstract boolean isSpectator();
 
     public abstract boolean isCreative();
 
@@ -1839,14 +1843,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
         return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
     }
 
     @Override
@@ -1903,11 +1907,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1916,6 +1915,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

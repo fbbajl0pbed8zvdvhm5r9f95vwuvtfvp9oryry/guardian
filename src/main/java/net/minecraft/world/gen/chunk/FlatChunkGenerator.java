@@ -196,6 +196,12 @@ public class FlatChunkGenerator implements ChunkGenerator {
     }
 
     @Override
+    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
+        StructureFeature structureFeature = this.structures.get(string);
+        return structureFeature != null ? structureFeature.isInside(blockPos) : false;
+    }
+
+    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
         for (StructureFeature structureFeature : this.structures.values()) {
             structureFeature.place(this.world, i, j, null);

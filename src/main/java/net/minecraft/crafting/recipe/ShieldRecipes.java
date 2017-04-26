@@ -14,8 +14,8 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShieldRecipes {
-    public void register(CraftingManager craftingManager) {
-        craftingManager.register(new ShieldRecipes.Decoration());
+    public void register() {
+        CraftingManager.register(new ShieldRecipes.Decoration());
     }
 
     static class Decoration extends Recipe {
@@ -83,11 +83,6 @@ public class ShieldRecipes {
             nbtCompound2.putInt("Base", itemStack.getMetadata() & 15);
             itemStack2.addToNbt("BlockEntityTag", nbtCompound2);
             return itemStack2;
-        }
-
-        @Override
-        public int size() {
-            return 2;
         }
 
         @Override

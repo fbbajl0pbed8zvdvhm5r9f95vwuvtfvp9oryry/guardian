@@ -1,6 +1,8 @@
 {
     "display": {
-        "icon": "minecraft:flint_and_steel",
+        "icon": {
+            "item": "minecraft:flint_and_steel"
+        },
         "title": "We Need to Go Deeper",
         "description": "Build, light and enter a Nether Portal"
     },

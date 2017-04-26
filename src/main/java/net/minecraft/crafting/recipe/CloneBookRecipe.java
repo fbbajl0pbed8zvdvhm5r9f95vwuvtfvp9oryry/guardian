@@ -83,11 +83,6 @@ public class CloneBookRecipe extends Recipe {
     }
 
     @Override
-    public int size() {
-        return 9;
-    }
-
-    @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
     }

@@ -143,7 +143,6 @@ public abstract class PlayerManager {
         serverPlayNetworkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
         this.updatePermissions(serverPlayerEntity);
         serverPlayerEntity.getStats().markAllDirty();
-        serverPlayerEntity.getRecipeBook().m_52200385();
         serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
         this.updateScoreboard((ServerScoreboard)serverWorld.getScoreboard(), serverPlayerEntity);
         this.server.forcePlayerSampleUpdate();

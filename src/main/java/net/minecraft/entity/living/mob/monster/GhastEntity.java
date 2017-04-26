@@ -14,6 +14,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -67,6 +68,18 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         super.tick();
         if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
             this.remove();
+        }
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (this.isInvulnerable(damageSource)) {
+            return false;
+        } else if (damageSource.getSource() instanceof FireballEntity && damageSource.getAttacker() instanceof PlayerEntity) {
+            super.takeDamage(damageSource, 1000.0F);
+            return true;
+        } else {
+            return super.takeDamage(damageSource, f);
         }
     }
 

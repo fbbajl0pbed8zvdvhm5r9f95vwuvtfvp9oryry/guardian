@@ -1,6 +1,8 @@
 {
     "display": {
-        "icon": "minecraft:end_stone",
+        "icon": {
+            "item": "minecraft:end_stone"
+        },
         "title": "The End?",
         "description": "Enter the End Portal"
     },

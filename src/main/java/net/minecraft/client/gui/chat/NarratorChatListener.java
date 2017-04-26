@@ -21,14 +21,14 @@ public class NarratorChatListener implements ChatListener {
         int i = Minecraft.getInstance().options.narrator;
         if (i != 0 && this.narrator.active()) {
             if (i == 1 || i == 2 && messageType == MessageType.CHAT || i == 3 && messageType == MessageType.SYSTEM) {
-                this.narrator.say(text.getContent());
+                this.narrator.say(text.getString());
             }
         }
     }
 
     public void updateStatus(int i) {
         this.narrator.clear();
-        this.narrator.say(new TranslatableText("options.narrator").getContent() + " : " + new TranslatableText(GameOptions.NARRATOR_SETTINGS[i]).getString());
+        this.narrator.say(new TranslatableText("options.narrator").getString() + " : " + new TranslatableText(GameOptions.NARRATOR_SETTINGS[i]).getString());
         ToastGui toastGui = Minecraft.getInstance().getToasts();
         if (this.narrator.active()) {
             if (i == 0) {

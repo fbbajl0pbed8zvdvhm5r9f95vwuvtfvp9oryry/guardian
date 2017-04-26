@@ -155,7 +155,7 @@ public class Stats {
     private static void initItemsCraftedStats() {
         Set<Item> set = Sets.newHashSet();
 
-        for (Recipe recipe : CraftingManager.getInstance().getRecipes().values()) {
+        for (Recipe recipe : CraftingManager.REGISTRY) {
             ItemStack itemStack = recipe.getResult();
             if (!itemStack.isEmpty()) {
                 set.add(recipe.getResult().getItem());

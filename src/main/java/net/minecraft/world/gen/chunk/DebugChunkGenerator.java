@@ -94,6 +94,11 @@ public class DebugChunkGenerator implements ChunkGenerator {
     }
 
     @Override
+    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
     }
 

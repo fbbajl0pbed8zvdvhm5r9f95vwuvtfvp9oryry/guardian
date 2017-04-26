@@ -36,18 +36,16 @@ public abstract class Recipe implements Comparable<Recipe> {
 
     public abstract ItemStack getResult(CraftingInventory craftingInventory);
 
-    public abstract int size();
-
     public abstract ItemStack getResult();
 
     public abstract DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory);
 
+    @Environment(EnvType.CLIENT)
+    public abstract List<ItemStack> getIngredients();
+
     public boolean isSpecial() {
         return false;
     }
-
-    @Environment(EnvType.CLIENT)
-    public abstract List<ItemStack> getIngredients();
 
     public int compareTo(Recipe recipe) {
         return this.getLocation().compareTo(recipe.getLocation());

@@ -215,8 +215,12 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_HUSK_HURT;
     public static final SoundEvent ENTITY_HUSK_STEP;
     public static final SoundEvent ENTITY_ILLUSION_ILLAGER_AMBIENT;
+    public static final SoundEvent ENTITY_ILLUSION_ILLAGER_CAST_SPELL;
     public static final SoundEvent ENTITY_ILLUSION_ILLAGER_DEATH;
     public static final SoundEvent ENTITY_ILLUSION_ILLAGER_HURT;
+    public static final SoundEvent ENTITY_ILLUSION_ILLAGER_MIRROR_MOVE;
+    public static final SoundEvent ENTITY_ILLUSION_ILLAGER_PREPARE_BLINDNESS;
+    public static final SoundEvent ENTITY_ILLUSION_ILLAGER_PREPARE_MIRROR;
     public static final SoundEvent ENTITY_IRONGOLEM_ATTACK;
     public static final SoundEvent ENTITY_IRONGOLEM_DEATH;
     public static final SoundEvent ENTITY_IRONGOLEM_HURT;
@@ -745,8 +749,12 @@ public class SoundEvents {
         ENTITY_HUSK_HURT = getOrThrow("entity.husk.hurt");
         ENTITY_HUSK_STEP = getOrThrow("entity.husk.step");
         ENTITY_ILLUSION_ILLAGER_AMBIENT = getOrThrow("entity.illusion_illager.ambient");
+        ENTITY_ILLUSION_ILLAGER_CAST_SPELL = getOrThrow("entity.illusion_illager.cast_spell");
         ENTITY_ILLUSION_ILLAGER_DEATH = getOrThrow("entity.illusion_illager.death");
         ENTITY_ILLUSION_ILLAGER_HURT = getOrThrow("entity.illusion_illager.hurt");
+        ENTITY_ILLUSION_ILLAGER_MIRROR_MOVE = getOrThrow("entity.illusion_illager.mirror_move");
+        ENTITY_ILLUSION_ILLAGER_PREPARE_BLINDNESS = getOrThrow("entity.illusion_illager.prepare_blindness");
+        ENTITY_ILLUSION_ILLAGER_PREPARE_MIRROR = getOrThrow("entity.illusion_illager.prepare_mirror");
         ENTITY_IRONGOLEM_ATTACK = getOrThrow("entity.irongolem.attack");
         ENTITY_IRONGOLEM_DEATH = getOrThrow("entity.irongolem.death");
         ENTITY_IRONGOLEM_HURT = getOrThrow("entity.irongolem.hurt");

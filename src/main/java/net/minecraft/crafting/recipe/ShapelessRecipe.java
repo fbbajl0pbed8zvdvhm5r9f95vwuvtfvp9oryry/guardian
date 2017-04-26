@@ -82,8 +82,8 @@ public class ShapelessRecipe extends Recipe {
         return this.result.copy();
     }
 
-    @Override
-    public int size() {
+    @Environment(EnvType.CLIENT)
+    public int m_36691583() {
         return this.ingredients.size();
     }
 

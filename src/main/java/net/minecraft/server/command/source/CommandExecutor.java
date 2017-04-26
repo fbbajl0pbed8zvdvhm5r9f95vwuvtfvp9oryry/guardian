@@ -20,6 +20,7 @@ import net.minecraft.world.World;
 public abstract class CommandExecutor implements CommandSource {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private long lastExecution = -1L;
+    private boolean updateLastExecution = true;
     private int successCount;
     private boolean trackOutput = true;
     private Text lastOutput;
@@ -48,6 +49,11 @@ public abstract class CommandExecutor implements CommandSource {
             nbtCompound.putString("LastOutput", Text.Serializer.toJson(this.lastOutput));
         }
 
+        nbtCompound.putBoolean("UpdateLastExecution", this.updateLastExecution);
+        if (this.updateLastExecution && this.lastExecution > 0L) {
+            nbtCompound.putLong("LastExecution", this.lastExecution);
+        }
+
         this.results.writeNbt(nbtCompound);
         return nbtCompound;
     }
@@ -71,6 +77,16 @@ public abstract class CommandExecutor implements CommandSource {
             }
         } else {
             this.lastOutput = null;
+        }
+
+        if (nbtCompound.contains("UpdateLastExecution")) {
+            this.updateLastExecution = nbtCompound.getBoolean("UpdateLastExecution");
+        }
+
+        if (this.updateLastExecution && nbtCompound.contains("LastExecution")) {
+            this.lastExecution = nbtCompound.getLong("LastExecution");
+        } else {
+            this.lastExecution = -1L;
         }
 
         this.results.readNbt(nbtCompound);
@@ -125,7 +141,12 @@ public abstract class CommandExecutor implements CommandSource {
             this.successCount = 0;
         }
 
-        this.lastExecution = world.getTime();
+        if (this.updateLastExecution) {
+            this.lastExecution = world.getTime();
+        } else {
+            this.lastExecution = -1L;
+        }
+
         return true;
     }
 

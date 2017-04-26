@@ -20,9 +20,9 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class BannerRecipes {
-    void register(CraftingManager craftingManager) {
-        craftingManager.register(new BannerRecipes.DuplicatePattern());
-        craftingManager.register(new BannerRecipes.AddPattern());
+    public void register() {
+        CraftingManager.register(new BannerRecipes.DuplicatePattern());
+        CraftingManager.register(new BannerRecipes.AddPattern());
     }
 
     static class AddPattern extends Recipe {
@@ -93,11 +93,6 @@ public class BannerRecipes {
             }
 
             return itemStack;
-        }
-
-        @Override
-        public int size() {
-            return 10;
         }
 
         @Override
@@ -272,11 +267,6 @@ public class BannerRecipes {
             }
 
             return ItemStack.EMPTY;
-        }
-
-        @Override
-        public int size() {
-            return 2;
         }
 
         @Override

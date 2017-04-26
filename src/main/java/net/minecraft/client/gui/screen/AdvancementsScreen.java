@@ -103,7 +103,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             GlStateManager.pushMatrix();
             GlStateManager.translatef(k + 9, l + 18, -400.0F);
             GlStateManager.enableDepthTest();
-            advancementsTab.renderTooltips(i - k - 9, j - l - 18);
+            advancementsTab.renderContents();
             GlStateManager.popMatrix();
             GlStateManager.depthFunc(515);
             GlStateManager.disableDepthTest();
@@ -144,6 +144,15 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
     private void renderTooltips(int i, int j, int k, int l) {
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        if (this.currentTab != null) {
+            GlStateManager.pushMatrix();
+            GlStateManager.enableDepthTest();
+            GlStateManager.translatef(k + 9, l + 18, 400.0F);
+            this.currentTab.renderTooltips(i - k - 9, j - l - 18);
+            GlStateManager.disableDepthTest();
+            GlStateManager.popMatrix();
+        }
+
         if (this.tabs.size() > 1) {
             for (AdvancementsTab advancementsTab : this.tabs.values()) {
                 if (advancementsTab.isHovered(k, l, i, j)) {

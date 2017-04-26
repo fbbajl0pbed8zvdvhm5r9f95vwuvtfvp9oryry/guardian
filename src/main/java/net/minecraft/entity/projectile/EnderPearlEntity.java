@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -53,6 +54,10 @@ public class EnderPearlEntity extends ThrownEntity {
             if (blockEntity instanceof EndGatewayBlockEntity) {
                 EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
                 if (livingEntity != null) {
+                    if (livingEntity instanceof ServerPlayerEntity) {
+                        CriterionTriggers.ENTER_BLOCK.run((ServerPlayerEntity)livingEntity, this.world.getBlockState(blockPos));
+                    }
+
                     endGatewayBlockEntity.teleport(livingEntity);
                     this.remove();
                     return;

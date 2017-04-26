@@ -17,6 +17,10 @@ public class LocalDifficulty {
         return this.difficulty;
     }
 
+    public boolean m_27005116() {
+        return this.difficulty >= Difficulty.HARD.ordinal();
+    }
+
     public float getMultiplier() {
         if (this.difficulty < 2.0F) {
             return 0.0F;

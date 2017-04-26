@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -18,6 +19,8 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -25,6 +28,7 @@ import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.ItemCooldownManager;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -140,6 +144,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean inTeleportationState;
     private boolean seenCredits;
     private ServerRecipeBook recipeBook = new ServerRecipeBook();
+    private BlockPos levitationStartPos;
+    private int levitationStartTime;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -309,6 +315,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.advancements.tick(this);
+        if (this.levitationStartPos != null) {
+            CriterionTriggers.LEVITATION.run(this, this.levitationStartPos, this.ticks - this.levitationStartTime);
+        }
     }
 
     public void tickPlayer() {
@@ -854,23 +863,24 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void unlockRecipes(List<Identifier> list) {
-        if (list != null) {
-            for (Identifier identifier : list) {
-                this.recipeBook.add(identifier);
-            }
-
-            this.recipeBook.removeRecipes(this);
-        }
+    public void unlockRecipes(@Nonnull List<Recipe> list) {
+        this.recipeBook.addRecipes(list, this);
     }
 
     @Override
-    public void lockRecipes(List<Identifier> list) {
-        for (Identifier identifier : list) {
-            this.recipeBook.add(identifier, false, false);
+    public void unlockRecipes(@Nonnull Identifier[] identifiers) {
+        List<Recipe> list = Lists.newArrayList();
+
+        for (Identifier identifier : identifiers) {
+            list.add(CraftingManager.getRecipe(identifier));
         }
 
-        this.recipeBook.removeRecipes(this);
+        this.unlockRecipes(list);
+    }
+
+    @Override
+    public void lockRecipes(List<Recipe> list) {
+        this.recipeBook.removeRecipes(list, this);
     }
 
     public void onDisconnect() {
@@ -903,8 +913,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
-        this.recipeBook.getRecipes().clear();
-        this.recipeBook.getRecipes().putAll(((ServerPlayerEntity)playerEntity).recipeBook.getRecipes());
+        this.recipeBook.copyFrom(((ServerPlayerEntity)playerEntity).recipeBook);
         this.removedEntities.addAll(((ServerPlayerEntity)playerEntity).removedEntities);
         this.seenCredits = ((ServerPlayerEntity)playerEntity).seenCredits;
         this.setLeftShoulderData(playerEntity.getLeftShoulderData());
@@ -915,6 +924,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     protected void onStatusEffectApplied(StatusEffectInstance statusEffectInstance) {
         super.onStatusEffectApplied(statusEffectInstance);
         this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
+        if (statusEffectInstance.getEffect() == StatusEffects.LEVITATION) {
+            this.levitationStartTime = this.ticks;
+            this.levitationStartPos = new BlockPos(this);
+        }
     }
 
     @Override
@@ -927,6 +940,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
         super.onStatusEffectRemoved(statusEffectInstance);
         this.networkHandler.sendPacket(new EntityRemoveStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance.getEffect()));
+        if (statusEffectInstance.getEffect() == StatusEffects.LEVITATION) {
+            this.levitationStartPos = null;
+        }
     }
 
     @Override

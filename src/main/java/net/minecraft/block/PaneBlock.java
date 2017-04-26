@@ -153,6 +153,8 @@ public class PaneBlock extends Block {
             || block == Blocks.END_GATEWAY
             || block == Blocks.GLOWSTONE
             || block == Blocks.PISTON
+            || block == Blocks.STICKY_PISTON
+            || block == Blocks.PISTON_HEAD
             || block == Blocks.SEA_LANTERN
             || block == Blocks.TNT;
     }

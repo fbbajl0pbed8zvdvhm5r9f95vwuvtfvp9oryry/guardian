@@ -31,6 +31,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -110,16 +111,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
                 this.mirrorSpellTimer = 0;
             }
 
-            if (this.damagedTimer != 1 && this.ticks % 1200 != 0) {
-                if (this.damagedTimer == this.damagedTime - 1) {
-                    this.mirrorSpellTimer = 3;
-
-                    for (int l = 0; l < 4; l++) {
-                        this.mirrorCopyOffsets[0][l] = this.mirrorCopyOffsets[1][l];
-                        this.mirrorCopyOffsets[1][l] = new Vec3d(0.0, 0.0, 0.0);
-                    }
-                }
-            } else {
+            if (this.damagedTimer == 1 || this.ticks % 1200 == 0) {
                 this.mirrorSpellTimer = 3;
                 float f = -6.0F;
                 int i = 13;
@@ -142,6 +134,15 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
                             0.0,
                             0.0
                         );
+                }
+
+                this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ILLUSION_ILLAGER_MIRROR_MOVE, this.getSoundCategory(), 1.0F, 1.0F, false);
+            } else if (this.damagedTimer == this.damagedTime - 1) {
+                this.mirrorSpellTimer = 3;
+
+                for (int l = 0; l < 4; l++) {
+                    this.mirrorCopyOffsets[0][l] = this.mirrorCopyOffsets[1][l];
+                    this.mirrorCopyOffsets[1][l] = new Vec3d(0.0, 0.0, 0.0);
                 }
             }
         }
@@ -191,6 +192,11 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     }
 
     @Override
+    protected SoundEvent getCastSpellSound() {
+        return SoundEvents.ENTITY_ILLUSION_ILLAGER_CAST_SPELL;
+    }
+
+    @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         AbstractArrowEntity abstractArrowEntity = this.createArrowProjectile(f);
         double d = livingEntity.x - this.x;
@@ -208,14 +214,14 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         return arrowEntity;
     }
 
-    @Override
-    public void setAggressive(boolean bl) {
-        this.setAggressive(1, bl);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isAggressive() {
         return this.isAggressive(1);
+    }
+
+    @Override
+    public void setAggressive(boolean bl) {
+        this.setAggressive(1, bl);
     }
 
     @Environment(EnvType.CLIENT)
@@ -238,8 +244,12 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         public boolean canStart() {
             if (!super.canStart()) {
                 return false;
+            } else if (IllusionerEntity.this.getAttackTarget() == null) {
+                return false;
             } else {
-                return IllusionerEntity.this.getAttackTarget() == null ? false : IllusionerEntity.this.getAttackTarget().getNetworkId() != this.targetId;
+                return IllusionerEntity.this.getAttackTarget().getNetworkId() == this.targetId
+                    ? false
+                    : IllusionerEntity.this.world.getLocalDifficulty(new BlockPos(IllusionerEntity.this)).m_27005116();
             }
         }
 
@@ -266,7 +276,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
 
         @Override
         protected SoundEvent getSoundPrepare() {
-            return SoundEvents.ENTITY_EVOCATION_ILLAGER_PREPARE_SUMMON;
+            return SoundEvents.ENTITY_ILLUSION_ILLAGER_PREPARE_BLINDNESS;
         }
 
         @Override
@@ -302,7 +312,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
         @Nullable
         @Override
         protected SoundEvent getSoundPrepare() {
-            return null;
+            return SoundEvents.ENTITY_ILLUSION_ILLAGER_PREPARE_MIRROR;
         }
 
         @Override

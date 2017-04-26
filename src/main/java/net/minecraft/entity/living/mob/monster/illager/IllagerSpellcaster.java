@@ -10,7 +10,6 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -87,6 +86,8 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
     protected int getSpellTicks() {
         return this.spellTicks;
     }
+
+    protected abstract SoundEvent getCastSpellSound();
 
     public class LookAtTargetGoal extends Goal {
         public LookAtTargetGoal() {
@@ -187,7 +188,7 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
             this.spellTimer--;
             if (this.spellTimer == 0) {
                 this.useSpell();
-                IllagerSpellcaster.this.playSound(SoundEvents.ENTITY_EVOCATION_ILLAGER_CAST_SPELL, 1.0F, 1.0F);
+                IllagerSpellcaster.this.playSound(IllagerSpellcaster.this.getCastSpellSound(), 1.0F, 1.0F);
             }
         }
 
