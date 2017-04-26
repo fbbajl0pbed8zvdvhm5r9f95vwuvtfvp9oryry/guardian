@@ -52,14 +52,13 @@ public class RecipeCommand extends AbstractCommand {
                 sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
             }
         } else {
-            Recipe recipe = CraftingManager.getInstance().getRecipe(new Identifier(strings[2]));
+            Recipe recipe = CraftingManager.getRecipe(new Identifier(strings[2]));
             if (recipe == null) {
                 throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
             }
 
-            Identifier identifier = recipe.getLocation();
-            List<Identifier> list = Lists.newArrayList(identifier);
-            if (bl == serverPlayerEntity.getRecipeBook().contains(identifier)) {
+            List<Recipe> list = Lists.newArrayList(recipe);
+            if (bl == serverPlayerEntity.getRecipeBook().contains(recipe)) {
                 String string = bl ? "commands.recipe.alreadyHave" : "commands.recipe.dontHave";
                 throw new CommandException(string, serverPlayerEntity.getName(), recipe.getResult().getHoverName());
             }
@@ -74,8 +73,8 @@ public class RecipeCommand extends AbstractCommand {
         }
     }
 
-    private List<Identifier> getAllRecipes() {
-        return Lists.newArrayList(CraftingManager.getInstance().getRecipes().keySet());
+    private List<Recipe> getAllRecipes() {
+        return Lists.newArrayList(CraftingManager.REGISTRY);
     }
 
     @Override

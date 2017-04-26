@@ -78,7 +78,7 @@ public class KilledTrigger implements CriterionTrigger<KilledTrigger.Instance> {
         }
 
         public boolean run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource) {
-            return !this.killingBlow.matches(damageSource) ? false : this.predicate.matches(serverPlayerEntity, entity);
+            return !this.killingBlow.matches(serverPlayerEntity, damageSource) ? false : this.predicate.matches(serverPlayerEntity, entity);
         }
     }
 

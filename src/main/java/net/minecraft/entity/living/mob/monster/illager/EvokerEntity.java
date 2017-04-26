@@ -142,6 +142,11 @@ public class EvokerEntity extends IllagerSpellcaster {
         return this.targetSheep;
     }
 
+    @Override
+    protected SoundEvent getCastSpellSound() {
+        return SoundEvents.ENTITY_EVOCATION_ILLAGER_CAST_SPELL;
+    }
+
     class FangsSpellGoal extends IllagerSpellcaster.SpellGoal {
         private FangsSpellGoal() {
         }

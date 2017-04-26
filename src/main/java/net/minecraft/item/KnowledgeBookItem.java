@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
-import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -25,17 +24,17 @@ public class KnowledgeBookItem extends Item {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && this.m_0855952(nbtCompound)) {
-            List<Identifier> list = Lists.newArrayList();
             NbtList nbtList = nbtCompound.getList(f_2470948, 8);
+            Identifier[] identifiers = new Identifier[nbtList.size()];
 
             for (int i = 0; i < nbtList.size(); i++) {
                 Identifier identifier = new Identifier(nbtList.getString(i));
                 if (this.m_7276510(identifier)) {
-                    list.add(identifier);
+                    identifiers[i] = identifier;
                 }
             }
 
-            playerEntity.unlockRecipes(list);
+            playerEntity.unlockRecipes(identifiers);
             playerEntity.incrementStat(Stats.itemUsed(this));
             playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
@@ -44,12 +43,12 @@ public class KnowledgeBookItem extends Item {
         }
     }
 
-    private boolean m_0855952(NbtCompound nbtCompound) {
-        return nbtCompound == null ? false : nbtCompound.contains(f_2470948);
+    private boolean m_0855952(@Nullable NbtCompound nbtCompound) {
+        return nbtCompound != null && nbtCompound.contains(f_2470948);
     }
 
-    private boolean m_7276510(Identifier identifier) {
-        return identifier == null ? false : CraftingManager.getInstance().getRecipe(identifier) != null;
+    private boolean m_7276510(@Nullable Identifier identifier) {
+        return identifier != null && CraftingManager.getRecipe(identifier) != null;
     }
 }
 

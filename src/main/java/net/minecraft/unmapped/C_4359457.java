@@ -252,13 +252,12 @@ public class C_4359457 extends GuiElement {
                     itemStack2.setSize(1);
                     if (j == -1) {
                         j = playerInventory.getEmptySlot();
-                        if (j == -1) {
-                            minecraft.player.dropItem(itemStack2, true);
-                        } else {
-                            playerInventory.setItem(j, itemStack2);
-                        }
+                    }
+
+                    if (playerInventory.addItem(j, itemStack2)) {
+                        itemStack2.increase(1);
                     } else {
-                        playerInventory.getItem(j).increase(1);
+                        minecraft.player.dropItem(itemStack2, true);
                     }
 
                     craftingInventory.removeItem(i, 1);

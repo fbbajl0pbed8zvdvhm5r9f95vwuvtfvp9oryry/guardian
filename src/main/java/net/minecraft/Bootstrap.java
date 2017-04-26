@@ -437,7 +437,7 @@ public class Bootstrap {
                     LOGGER.error("Errors with built-in advancements!");
                 }
 
-                if (CraftingManager.getInstance().m_7243798()) {
+                if (CraftingManager.error) {
                     LOGGER.error("Errors with built-in recipes!");
                 }
 

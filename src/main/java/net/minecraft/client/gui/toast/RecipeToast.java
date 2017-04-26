@@ -27,6 +27,10 @@ public class RecipeToast implements Toast {
             this.changed = false;
         }
 
+        if (this.icons.isEmpty()) {
+            return Toast.Visibility.HIDE;
+        }
+
         toastGui.getMinecraft().getTextureManager().bind(TOASTS_LOCATION);
         GlStateManager.color3f(1.0F, 1.0F, 1.0F);
         toastGui.drawTexture(0, 0, 0, 32, 160, 32);

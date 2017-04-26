@@ -127,15 +127,12 @@ public class C_5487241 extends GuiElement implements RecipeShownListener, C_2731
     private void m_8018745() {
         this.f_1440328.clear();
 
-        for (Entry<Identifier, RecipeBook.Status> entry : this.f_5494294.player.getRecipeBook().getRecipes().entrySet()) {
-            Recipe recipe = CraftingManager.getInstance().getRecipe(entry.getKey());
-            if (entry.getValue().m_4656840() && recipe != null && !recipe.isSpecial() && this.m_3016974(recipe)) {
-                this.m_9328363(this.m_3766861(recipe.getResult().getItem().getCreativeModeTab()), recipe, entry.getValue().m_6861059());
+        for (Recipe recipe : this.f_5494294.player.getRecipeBook().getRecipes()) {
+            if (recipe != null && !recipe.isSpecial() && this.m_3016974(recipe)) {
+                this.m_9328363(
+                    this.m_3766861(recipe.getResult().getItem().getCreativeModeTab()), recipe, this.f_5494294.player.getRecipeBook().willHighlight(recipe)
+                );
             }
-        }
-
-        for (Entry<CreativeModeTab, List<RecipeCollection>> entry2 : this.f_1440328.entrySet()) {
-            Collections.sort(entry2.getValue());
         }
     }
 
@@ -155,7 +152,7 @@ public class C_5487241 extends GuiElement implements RecipeShownListener, C_2731
         RecipeCollection recipeCollection = null;
 
         for (RecipeCollection recipeCollection2 : list) {
-            Recipe recipe2 = recipeCollection2.m_4532853().keySet().iterator().next();
+            Recipe recipe2 = recipeCollection2.m_9458892().iterator().next();
             if (!recipe2.getGroup().equals("") && recipe2.getGroup().equals(recipe.getGroup())) {
                 recipeCollection = recipeCollection2;
                 break;
@@ -278,7 +275,7 @@ public class C_5487241 extends GuiElement implements RecipeShownListener, C_2731
 
         for (RecipeCollection recipeCollection : list) {
             if (this.m_0898140(recipeCollection, string)) {
-                recipeCollection.m_8245161(this.m_2491077(recipeCollection));
+                this.m_2491077(recipeCollection);
                 if (!this.f_5494294.player.getRecipeBook().isFilteringCraftable() || recipeCollection.m_2841710()) {
                     k++;
                     if (j < i) {
@@ -324,18 +321,14 @@ public class C_5487241 extends GuiElement implements RecipeShownListener, C_2731
         return bl;
     }
 
-    private boolean m_2491077(RecipeCollection recipeCollection) {
-        boolean bl = false;
+    private void m_2491077(RecipeCollection recipeCollection) {
+        recipeCollection.m_9117256().clear();
 
-        for (Entry<Recipe, Boolean> entry : recipeCollection.m_4532853().entrySet()) {
-            boolean bl2 = CraftingManager.m_5595858(this.f_5494294.player.inventory, this.f_7845857, entry.getKey());
-            entry.setValue(bl2);
-            if (!recipeCollection.m_2841710() && bl2) {
-                bl = true;
+        for (Recipe recipe : recipeCollection.m_9458892()) {
+            if (CraftingManager.m_5595858(this.f_5494294.player.inventory, this.f_7845857, recipe)) {
+                recipeCollection.m_8245161(recipe);
             }
         }
-
-        return bl;
     }
 
     public void m_6953635(int i, int j, float f) {
@@ -547,9 +540,9 @@ public class C_5487241 extends GuiElement implements RecipeShownListener, C_2731
     }
 
     @Override
-    public void recipesShown(List<Identifier> list) {
-        for (Identifier identifier : list) {
-            this.f_5494294.player.onRecipeDisplayed(identifier);
+    public void recipesShown(List<Recipe> list) {
+        for (Recipe recipe : list) {
+            this.f_5494294.player.onRecipeDisplayed(recipe);
         }
 
         for (Entry<CreativeModeTab, List<RecipeCollection>> entry : this.f_1440328.entrySet()) {

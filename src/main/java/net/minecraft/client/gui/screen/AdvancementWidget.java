@@ -16,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -92,20 +91,31 @@ public class AdvancementWidget extends GuiElement {
         return advancement != null && advancement.getInfo() != null ? this.tab.getWidget(advancement) : null;
     }
 
-    public void renderConnectivity(int i, int j) {
+    public void renderConnectivity(int i, int j, boolean bl) {
         if (this.parent != null) {
             int k = i + this.parent.x + 13;
             int l = i + this.parent.x + 26 + 4;
             int m = j + this.parent.y + 13;
             int n = i + this.x + 13;
             int o = j + this.y + 13;
-            this.drawHorizontalLine(l, k, m, -1);
-            this.drawHorizontalLine(n, l, o, -1);
-            this.drawVerticalLine(l, o, m, -1);
+            int p = bl ? -16777216 : -1;
+            if (bl) {
+                this.drawHorizontalLine(l, k, m - 1, p);
+                this.drawHorizontalLine(l, k, m + 1, p);
+                this.drawHorizontalLine(n, l - 1, o - 1, p);
+                this.drawHorizontalLine(n, l - 1, o, p);
+                this.drawHorizontalLine(n, l - 1, o + 1, p);
+                this.drawVerticalLine(l - 1, o, m, p);
+                this.drawVerticalLine(l + 1, o, m, p);
+            } else {
+                this.drawHorizontalLine(l, k, m, p);
+                this.drawHorizontalLine(n, l, o, p);
+                this.drawVerticalLine(l, o, m, p);
+            }
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.renderConnectivity(i, j);
+            advancementWidget.renderConnectivity(i, j, bl);
         }
     }
 
@@ -123,7 +133,7 @@ public class AdvancementWidget extends GuiElement {
         GlStateManager.enableBlend();
         this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
         Lighting.turnOnGui();
-        this.minecraft.getItemRenderer().renderGuiItem(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
+        this.minecraft.getItemRenderer().renderGuiItem(null, this.info.getIcon(), i + this.x + 8, j + this.y + 5);
 
         for (AdvancementWidget advancementWidget : this.children) {
             advancementWidget.render(i, j);
@@ -210,7 +220,7 @@ public class AdvancementWidget extends GuiElement {
         }
 
         Lighting.turnOnGui();
-        this.minecraft.getItemRenderer().renderGuiItem(null, new ItemStack(this.info.getIcon()), i + this.x + 8, j + this.y + 5);
+        this.minecraft.getItemRenderer().renderGuiItem(null, this.info.getIcon(), i + this.x + 8, j + this.y + 5);
     }
 
     protected void drawBackground(int i, int j, int k, int l, int m, int n, int o, int p, int q) {

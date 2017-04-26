@@ -38,7 +38,7 @@ public class AdvancementsTab extends GuiElement {
         this.index = i;
         this.advancement = advancement;
         this.info = advancementInfo;
-        this.icon = new ItemStack(advancementInfo.getIcon());
+        this.icon = advancementInfo.getIcon();
         this.title = advancementInfo.getTitle().getFormattedString();
         this.root = new AdvancementWidget(this, minecraft, advancement, advancementInfo);
         this.widgets.put(advancement, this.root);
@@ -56,7 +56,7 @@ public class AdvancementsTab extends GuiElement {
         this.type.renderIcon(i, j, this.index, itemRenderer, this.icon);
     }
 
-    public void renderTooltips(int i, int j) {
+    public void renderContents() {
         GlStateManager.depthFunc(518);
         fill(0, 0, 234, 113, -16777216);
         GlStateManager.depthFunc(515);
@@ -66,17 +66,21 @@ public class AdvancementsTab extends GuiElement {
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int k = this.scrollX % 16;
-        int l = this.scrollY % 16;
+        int i = this.scrollX % 16;
+        int j = this.scrollY % 16;
 
-        for (int m = 0; m <= 15; m++) {
-            for (int n = 0; n <= 8; n++) {
-                drawTexture(k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
+        for (int k = 0; k <= 15; k++) {
+            for (int l = 0; l <= 8; l++) {
+                drawTexture(i + 16 * k, j + 16 * l, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
             }
         }
 
-        this.root.renderConnectivity(this.scrollX, this.scrollY);
+        this.root.renderConnectivity(this.scrollX, this.scrollY, true);
+        this.root.renderConnectivity(this.scrollX, this.scrollY, false);
         this.root.render(this.scrollX, this.scrollY);
+    }
+
+    public void renderTooltips(int i, int j) {
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, 0.0F, 200.0F);
         fill(0, 0, 234, 113, MathHelper.floor(this.fade * 255.0F) << 24);

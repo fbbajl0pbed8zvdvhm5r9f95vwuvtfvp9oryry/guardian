@@ -47,7 +47,7 @@ public class DamagePredicate {
         } else if (!this.entity.matches(serverPlayerEntity, damageSource.getAttacker())) {
             return false;
         } else {
-            return this.blocked != null && this.blocked != bl ? false : this.source.matches(damageSource);
+            return this.blocked != null && this.blocked != bl ? false : this.source.matches(serverPlayerEntity, damageSource);
         }
     }
 

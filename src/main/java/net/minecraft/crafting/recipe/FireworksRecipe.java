@@ -170,11 +170,6 @@ public class FireworksRecipe extends Recipe {
     }
 
     @Override
-    public int size() {
-        return 10;
-    }
-
-    @Override
     public ItemStack getResult() {
         return this.result;
     }

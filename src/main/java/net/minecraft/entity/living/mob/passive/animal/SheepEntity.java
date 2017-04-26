@@ -321,7 +321,7 @@ public class SheepEntity extends AnimalEntity {
         int j = ((SheepEntity)animalEntity2).getColor().getMetadata();
         this.inventory.getItem(0).setDamage(i);
         this.inventory.getItem(1).setDamage(j);
-        ItemStack itemStack = CraftingManager.getInstance().getResult(this.inventory, ((SheepEntity)animalEntity).world);
+        ItemStack itemStack = CraftingManager.getResult(this.inventory, ((SheepEntity)animalEntity).world);
         int k;
         if (itemStack.getItem() == Items.DYE) {
             k = itemStack.getMetadata();

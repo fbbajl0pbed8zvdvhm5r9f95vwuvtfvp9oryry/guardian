@@ -378,7 +378,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
         PacketUtils.ensureOnSameThread(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
         if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_2731751) {
-            this.player.getRecipeBook().grant(recipeBookUpdateC2SPacket.getRecipe());
+            this.player.getRecipeBook().removeHighlight(recipeBookUpdateC2SPacket.getRecipe());
         } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_1822391) {
             this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
@@ -1021,22 +1021,25 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.player.networkHandler.sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_4938355(), true));
             if (!placeRecipeC2SPacket.m_8427702().isEmpty()) {
                 for (PlaceRecipeC2SPacket.C_2959218 c_2959218 : placeRecipeC2SPacket.m_8427702()) {
-                    if (c_2959218.f_5999852 == -1) {
-                        this.player.dropItem(c_2959218.f_1884527, true);
-                    } else {
-                        ItemStack itemStack = this.player.inventory.getItem(c_2959218.f_5999852);
-                        if (itemStack.isEmpty()) {
-                            this.player.inventory.setItem(c_2959218.f_5999852, c_2959218.f_1884527);
+                    ItemStack itemStack = this.player.menu.getSlot(c_2959218.f_9789431).getItem();
+                    if (this.m_6109210(c_2959218.f_1884527, itemStack)) {
+                        int i = c_2959218.f_1884527.getSize();
+                        if (c_2959218.f_5999852 == -1) {
+                            this.player.dropItem(c_2959218.f_1884527, true);
                         } else {
-                            itemStack.increase(1);
+                            ItemStack itemStack2 = this.player.inventory.getItem(c_2959218.f_5999852);
+                            if (itemStack2.isEmpty()) {
+                                this.player.inventory.setItem(c_2959218.f_5999852, c_2959218.f_1884527);
+                            } else {
+                                itemStack2.increase(i);
+                            }
                         }
-                    }
 
-                    ItemStack itemStack2 = this.player.menu.getSlot(c_2959218.f_9789431).getItem();
-                    if (itemStack2.getSize() == 1) {
-                        this.player.menu.setItem(c_2959218.f_9789431, ItemStack.EMPTY);
-                    } else {
-                        itemStack2.decrease(1);
+                        if (itemStack.getSize() == i) {
+                            this.player.menu.setItem(c_2959218.f_9789431, ItemStack.EMPTY);
+                        } else {
+                            itemStack.decrease(i);
+                        }
                     }
                 }
             }
@@ -1044,18 +1047,31 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             if (!placeRecipeC2SPacket.m_2901807().isEmpty()) {
                 for (PlaceRecipeC2SPacket.C_2959218 c_29592182 : placeRecipeC2SPacket.m_2901807()) {
                     ItemStack itemStack3 = this.player.inventory.getItem(c_29592182.f_5999852);
-                    if (itemStack3.getSize() == 1) {
-                        this.player.inventory.removeItemQuietly(c_29592182.f_5999852);
-                    } else {
-                        itemStack3.decrease(1);
-                    }
+                    if (this.m_6109210(c_29592182.f_1884527, itemStack3)) {
+                        int j = c_29592182.f_1884527.getSize();
+                        if (itemStack3.getSize() == j) {
+                            this.player.inventory.removeItemQuietly(c_29592182.f_5999852);
+                        } else {
+                            itemStack3.decrease(j);
+                        }
 
-                    this.player.menu.m_4128167(c_29592182.f_9789431, c_29592182.f_1884527);
+                        this.player.menu.m_4128167(c_29592182.f_9789431, c_29592182.f_1884527);
+                    }
                 }
             }
 
             this.player.menu.updateListeners();
         }
+    }
+
+    private boolean m_6109210(ItemStack itemStack, ItemStack itemStack2) {
+        ItemStack itemStack3 = itemStack2.copy();
+        if (itemStack3.getSize() < itemStack.getSize()) {
+            return false;
+        }
+
+        itemStack3.setSize(itemStack.getSize());
+        return ItemStack.matches(itemStack, itemStack3);
     }
 
     @Override

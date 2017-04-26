@@ -17,7 +17,7 @@ public class C_8915635 extends C_5487241 {
             }
         } else if (recipe instanceof ShapelessRecipe) {
             ShapelessRecipe shapelessRecipe = (ShapelessRecipe)recipe;
-            if (shapelessRecipe.size() <= 4) {
+            if (shapelessRecipe.m_7285375() <= 4) {
                 return true;
             }
         }

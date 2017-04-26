@@ -41,6 +41,22 @@ public class MapColor {
     public static final MapColor EMERALD = new MapColor(33, 55610);
     public static final MapColor SPRUCE = new MapColor(34, 8476209);
     public static final MapColor NETHER = new MapColor(35, 7340544);
+    public static final MapColor WHITE_TERRACOTTA = new MapColor(36, 13742497);
+    public static final MapColor ORANGE_TERRACOTTA = new MapColor(37, 10441252);
+    public static final MapColor MAGENTA_TERRACOTTA = new MapColor(38, 9787244);
+    public static final MapColor LIGHT_BLUE_TERRACOTTA = new MapColor(39, 7367818);
+    public static final MapColor YELLOW_TERRACOTTA = new MapColor(40, 12223780);
+    public static final MapColor LIME_TERRACOTTA = new MapColor(41, 6780213);
+    public static final MapColor PINK_TERRACOTTA = new MapColor(42, 10505550);
+    public static final MapColor GRAY_TERRACOTTA = new MapColor(43, 3746083);
+    public static final MapColor LIGHT_GRAY_TERRACOTTA = new MapColor(44, 8874850);
+    public static final MapColor CYAN_TERRACOTTA = new MapColor(45, 5725276);
+    public static final MapColor PURPLE_TERRACOTTA = new MapColor(46, 8014168);
+    public static final MapColor BLUE_TERRACOTTA = new MapColor(47, 4996700);
+    public static final MapColor BROWN_TERRACOTTA = new MapColor(48, 4993571);
+    public static final MapColor GREEN_TERRACOTTA = new MapColor(49, 5001770);
+    public static final MapColor RED_TERRACOTTA = new MapColor(50, 9321518);
+    public static final MapColor BLACK_TERRACOTTA = new MapColor(51, 2430480);
     public final int color;
     public final int id;
 

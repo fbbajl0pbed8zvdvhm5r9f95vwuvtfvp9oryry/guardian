@@ -238,7 +238,7 @@ public final class ItemStack {
             }
         }
 
-        if (serverPlayerEntity != null) {
+        if (serverPlayerEntity != null && i != 0) {
             CriterionTriggers.ITEM_DURABILITY_CHANGED.run(serverPlayerEntity, this, this.metadata + i);
         }
 

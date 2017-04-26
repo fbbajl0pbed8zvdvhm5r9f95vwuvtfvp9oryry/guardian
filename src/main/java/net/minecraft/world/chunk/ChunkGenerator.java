@@ -20,5 +20,7 @@ public interface ChunkGenerator {
     BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl);
 
     void placeStructures(WorldChunk worldChunk, int i, int j);
+
+    boolean isInsideStructure(World world, String string, BlockPos blockPos);
 }
 

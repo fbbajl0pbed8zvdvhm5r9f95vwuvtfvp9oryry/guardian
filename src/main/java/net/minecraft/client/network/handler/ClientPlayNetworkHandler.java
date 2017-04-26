@@ -73,7 +73,6 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -1317,25 +1316,27 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         RecipeBook recipeBook = this.minecraft.player.getRecipeBook();
         recipeBook.setGuiOpen(recipeS2CPacket.isGuiOpen());
         recipeBook.setFilteringCraftable(recipeS2CPacket.isFilteringCraftable());
-        boolean bl = false;
+        if (recipeS2CPacket.getState() != 1 && recipeS2CPacket.getState() != 3) {
+            for (Recipe recipe3 : recipeS2CPacket.getRecipes()) {
+                this.minecraft.player.getRecipeBook().remove(recipe3);
+            }
+        } else {
+            boolean bl = false;
 
-        for (Entry<Identifier, RecipeBook.Status> entry : recipeS2CPacket.m_9754383().entrySet()) {
-            Identifier identifier = entry.getKey();
-            boolean bl2 = entry.getValue().m_4656840();
-            boolean bl3 = entry.getValue().m_6861059();
-            if (this.minecraft.player.getRecipeBook().add(identifier, bl2, bl3) && bl2) {
-                bl = true;
-                if (!recipeS2CPacket.getState()) {
-                    Recipe recipe = CraftingManager.getInstance().getRecipe(identifier);
-                    if (recipe != null) {
-                        RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipe);
-                    }
+            for (Recipe recipe : recipeS2CPacket.getRecipes()) {
+                bl = this.minecraft.player.getRecipeBook().add(recipe);
+                if (bl && recipeS2CPacket.getState() != 3) {
+                    RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipe);
                 }
             }
-        }
 
-        if (bl && this.minecraft.screen instanceof RecipeUpdateListener) {
-            ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
+            for (Recipe recipe2 : recipeS2CPacket.getHighlightedRecipes()) {
+                this.minecraft.player.getRecipeBook().addHighlight(recipe2);
+            }
+
+            if (bl && this.minecraft.screen instanceof RecipeUpdateListener) {
+                ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
+            }
         }
     }
 

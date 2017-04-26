@@ -8,7 +8,6 @@ import net.minecraft.advancement.FrameType;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
@@ -29,7 +28,7 @@ public class AdvancementToast implements Toast {
             toastGui.getMinecraft().textRenderer.draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30, 7, i);
             toastGui.getMinecraft().textRenderer.draw(advancementInfo.getTitle().getFormattedString(), 30, 18, -1);
             Lighting.turnOnGui();
-            toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, new ItemStack(advancementInfo.getIcon()), 8, 8);
+            toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, advancementInfo.getIcon(), 8, 8);
             return l >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         } else {
             return Toast.Visibility.HIDE;

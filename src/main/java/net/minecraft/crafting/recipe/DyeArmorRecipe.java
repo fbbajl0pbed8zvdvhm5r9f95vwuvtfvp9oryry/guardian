@@ -115,11 +115,6 @@ public class DyeArmorRecipe extends Recipe {
     }
 
     @Override
-    public int size() {
-        return 10;
-    }
-
-    @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
     }

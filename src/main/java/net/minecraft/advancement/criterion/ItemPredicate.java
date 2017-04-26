@@ -62,6 +62,10 @@ public class ItemPredicate {
             return false;
         }
 
+        if (this.durability != NumberPredicate.ANY && itemStack.isDamageable()) {
+            return false;
+        }
+
         if (!this.durability.matches(itemStack.getMaxDamage() - itemStack.getDamage())) {
             return false;
         }

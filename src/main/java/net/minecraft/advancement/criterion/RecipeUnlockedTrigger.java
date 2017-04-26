@@ -54,7 +54,7 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
 
     public RecipeUnlockedTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "recipe"));
-        Recipe recipe = CraftingManager.getInstance().getRecipe(identifier);
+        Recipe recipe = CraftingManager.getRecipe(identifier);
         if (recipe == null) {
             throw new JsonSyntaxException("Unknown recipe '" + identifier + "'");
         } else {

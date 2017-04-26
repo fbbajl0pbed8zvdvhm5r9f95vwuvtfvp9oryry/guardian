@@ -382,6 +382,11 @@ public class NetherChunkGenerator implements ChunkGenerator {
     }
 
     @Override
+    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
+        return "Fortress".equals(string) && this.fortress != null ? this.fortress.isInside(blockPos) : false;
+    }
+
+    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
         this.fortress.place(this.world, i, j, null);
     }

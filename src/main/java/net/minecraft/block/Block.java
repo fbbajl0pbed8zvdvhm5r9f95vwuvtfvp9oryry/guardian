@@ -1127,7 +1127,7 @@ public class Block {
         register(
             159,
             "stained_hardened_clay",
-            new ColoredBlock(Material.STONE).setStrength(1.25F).setBlastResistance(7.0F).setSounds(BlockSounds.STONE).setKey("clayHardenedStained")
+            new StainedHardenedClayBlock().setStrength(1.25F).setBlastResistance(7.0F).setSounds(BlockSounds.STONE).setKey("clayHardenedStained")
         );
         register(160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(BlockSounds.GLASS).setKey("thinStainedGlass"));
         register(161, "leaves2", new Leaves2Block().setKey("leaves"));

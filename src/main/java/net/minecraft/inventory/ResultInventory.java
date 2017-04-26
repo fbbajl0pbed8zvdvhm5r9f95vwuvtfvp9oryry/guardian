@@ -1,9 +1,9 @@
 package net.minecraft.inventory;
 
 import javax.annotation.Nullable;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -11,7 +11,7 @@ import net.minecraft.util.DefaultedList;
 
 public class ResultInventory implements Inventory {
     private final DefaultedList<ItemStack> items = DefaultedList.of(1, ItemStack.EMPTY);
-    private Identifier recipe;
+    private Recipe recipe;
 
     @Override
     public int getSize() {
@@ -110,12 +110,12 @@ public class ResultInventory implements Inventory {
         this.items.clear();
     }
 
-    public void setRecipe(Identifier identifier) {
-        this.recipe = identifier;
+    public void setRecipe(@Nullable Recipe recipe) {
+        this.recipe = recipe;
     }
 
     @Nullable
-    public Identifier getRecipe() {
+    public Recipe getRecipe() {
         return this.recipe;
     }
 }

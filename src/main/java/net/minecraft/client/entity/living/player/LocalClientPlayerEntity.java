@@ -31,6 +31,7 @@ import net.minecraft.client.sound.instance.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.crafting.RecipeBook;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
@@ -62,7 +63,6 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -363,9 +363,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return this.recipeBook;
     }
 
-    public void onRecipeDisplayed(Identifier identifier) {
-        this.recipeBook.grant(identifier);
-        this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(identifier));
+    public void onRecipeDisplayed(Recipe recipe) {
+        this.recipeBook.removeHighlight(recipe);
+        this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(recipe));
     }
 
     public int getPermissions() {

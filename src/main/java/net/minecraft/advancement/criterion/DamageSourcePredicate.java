@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class DamageSourcePredicate {
@@ -15,6 +16,8 @@ public class DamageSourcePredicate {
     private final Boolean bypassesMagic;
     private final Boolean fire;
     private final Boolean magic;
+    private final EntityPredicate direct;
+    private final EntityPredicate source;
 
     public DamageSourcePredicate() {
         this.projectile = null;
@@ -24,6 +27,8 @@ public class DamageSourcePredicate {
         this.bypassesMagic = null;
         this.fire = null;
         this.magic = null;
+        this.direct = EntityPredicate.ANY;
+        this.source = EntityPredicate.ANY;
     }
 
     public DamageSourcePredicate(
@@ -33,7 +38,9 @@ public class DamageSourcePredicate {
         @Nullable Boolean boolean_4,
         @Nullable Boolean boolean_5,
         @Nullable Boolean boolean_6,
-        @Nullable Boolean boolean_7
+        @Nullable Boolean boolean_7,
+        EntityPredicate entityPredicate,
+        EntityPredicate entityPredicate2
     ) {
         this.projectile = boolean_;
         this.explosion = boolean_2;
@@ -42,9 +49,11 @@ public class DamageSourcePredicate {
         this.bypassesMagic = boolean_5;
         this.fire = boolean_6;
         this.magic = boolean_7;
+        this.direct = entityPredicate;
+        this.source = entityPredicate2;
     }
 
-    public boolean matches(DamageSource damageSource) {
+    public boolean matches(ServerPlayerEntity serverPlayerEntity, DamageSource damageSource) {
         if (this == ANY) {
             return true;
         } else if (this.projectile != null && this.projectile != damageSource.isProjectile()) {
@@ -57,8 +66,14 @@ public class DamageSourcePredicate {
             return false;
         } else if (this.bypassesMagic != null && this.bypassesMagic != damageSource.isUnblockable()) {
             return false;
+        } else if (this.fire != null && this.fire != damageSource.isFire()) {
+            return false;
+        } else if (this.magic != null && this.magic != damageSource.getMagic()) {
+            return false;
         } else {
-            return this.fire != null && this.fire != damageSource.isFire() ? false : this.magic == null || this.magic == damageSource.getMagic();
+            return !this.direct.matches(serverPlayerEntity, damageSource.getSource())
+                ? false
+                : this.source.matches(serverPlayerEntity, damageSource.getAttacker());
         }
     }
 
@@ -72,7 +87,9 @@ public class DamageSourcePredicate {
             Boolean boolean_5 = parseOption(jsonObject, "bypasses_magic");
             Boolean boolean_6 = parseOption(jsonObject, "is_fire");
             Boolean boolean_7 = parseOption(jsonObject, "is_magic");
-            return new DamageSourcePredicate(boolean_, boolean_2, boolean_3, boolean_4, boolean_5, boolean_6, boolean_7);
+            EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("direct_entity"));
+            EntityPredicate entityPredicate2 = EntityPredicate.fromJson(jsonObject.get("source_entity"));
+            return new DamageSourcePredicate(boolean_, boolean_2, boolean_3, boolean_4, boolean_5, boolean_6, boolean_7, entityPredicate, entityPredicate2);
         } else {
             return ANY;
         }

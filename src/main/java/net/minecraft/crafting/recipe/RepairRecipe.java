@@ -80,11 +80,6 @@ public class RepairRecipe extends Recipe {
     }
 
     @Override
-    public int size() {
-        return 4;
-    }
-
-    @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
     }

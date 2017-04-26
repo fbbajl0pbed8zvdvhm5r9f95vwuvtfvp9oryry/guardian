@@ -292,8 +292,12 @@ public class SoundEvent {
         register("entity.husk.hurt");
         register("entity.husk.step");
         register("entity.illusion_illager.ambient");
+        register("entity.illusion_illager.cast_spell");
         register("entity.illusion_illager.death");
         register("entity.illusion_illager.hurt");
+        register("entity.illusion_illager.mirror_move");
+        register("entity.illusion_illager.prepare_blindness");
+        register("entity.illusion_illager.prepare_mirror");
         register("entity.irongolem.attack");
         register("entity.irongolem.death");
         register("entity.irongolem.hurt");

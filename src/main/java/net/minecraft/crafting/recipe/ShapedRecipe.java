@@ -152,9 +152,15 @@ public class ShapedRecipe extends Recipe {
         return itemStack;
     }
 
-    @Override
-    public int size() {
-        return this.width * this.height;
+    public static ShapedRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+        Map<String, ItemStack> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
+        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
+        String[] strings = patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern"));
+        int i = strings[0].length();
+        int j = strings.length;
+        ItemStack[] itemStacks = parsePattern(strings, map, i, j);
+        ItemStack itemStack = stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
+        return new ShapedRecipe(identifier, string, i, j, itemStacks, itemStack);
     }
 
     @Environment(EnvType.CLIENT)
@@ -165,17 +171,6 @@ public class ShapedRecipe extends Recipe {
     @Environment(EnvType.CLIENT)
     public int getHeight() {
         return this.height;
-    }
-
-    public static ShapedRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
-        Map<String, ItemStack> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
-        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
-        String[] strings = patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern"));
-        int i = strings[0].length();
-        int j = strings.length;
-        ItemStack[] itemStacks = parsePattern(strings, map, i, j);
-        ItemStack itemStack = stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapedRecipe(identifier, string, i, j, itemStacks, itemStack);
     }
 
     private static ItemStack[] parsePattern(String[] strings, Map<String, ItemStack> map, int i, int j) {

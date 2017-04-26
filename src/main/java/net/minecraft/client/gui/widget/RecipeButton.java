@@ -48,25 +48,26 @@ public class RecipeButton extends ButtonWidget {
     }
 
     public Recipe getRecipe(PlayerInventory playerInventory, CraftingInventory craftingInventory) {
+        List<Recipe> list = this.recipes.m_9458892();
         if (this.recipes.m_3119197().size() == 1) {
-            return this.recipes.m_4532853().entrySet().iterator().next().getKey();
+            return list.iterator().next();
         }
 
         if (this.recipes.m_2841710()) {
-            for (Recipe recipe : this.recipes.m_4532853().keySet()) {
+            for (Recipe recipe : list) {
                 if (CraftingManager.m_5595858(playerInventory, craftingInventory, recipe)) {
                     return recipe;
                 }
             }
         } else {
-            for (Recipe recipe2 : this.recipes.m_4532853().keySet()) {
+            for (Recipe recipe2 : list) {
                 if (CraftingManager.m_9667013(this.f_0850832, recipe2.getResult())) {
                     return recipe2;
                 }
             }
         }
 
-        return this.recipes.m_4532853().keySet().iterator().next();
+        return list.iterator().next();
     }
 
     public void setPosition(int i, int j) {

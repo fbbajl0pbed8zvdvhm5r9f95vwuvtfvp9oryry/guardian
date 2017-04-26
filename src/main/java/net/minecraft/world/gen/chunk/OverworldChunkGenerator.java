@@ -430,6 +430,25 @@ public class OverworldChunkGenerator implements ChunkGenerator {
         return biome.getSpawnEntries(mobCategory);
     }
 
+    @Override
+    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
+        if (!this.placeStructures) {
+            return false;
+        } else if ("Stronghold".equals(string) && this.stronghold != null) {
+            return this.stronghold.isInside(blockPos);
+        } else if ("Mansion".equals(string) && this.mansion != null) {
+            return this.mansion.isInside(blockPos);
+        } else if ("Monument".equals(string) && this.oceanMonument != null) {
+            return this.oceanMonument.isInside(blockPos);
+        } else if ("Village".equals(string) && this.village != null) {
+            return this.village.isInside(blockPos);
+        } else if ("Mineshaft".equals(string) && this.mineshaft != null) {
+            return this.mineshaft.isInside(blockPos);
+        } else {
+            return "Temple".equals(string) && this.witchHut != null ? this.witchHut.isInside(blockPos) : false;
+        }
+    }
+
     @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {

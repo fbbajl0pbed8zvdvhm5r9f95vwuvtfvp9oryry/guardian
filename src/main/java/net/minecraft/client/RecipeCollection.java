@@ -1,22 +1,19 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import java.util.List;
-import java.util.TreeMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection implements Comparable<RecipeCollection> {
     private List<ItemStack> f_9522726 = Lists.newArrayList();
-    private TreeMap<Recipe, Boolean> f_2715407 = Maps.newTreeMap();
-    private boolean f_4836173;
-    private List<Identifier> f_7605822 = Lists.newArrayList();
+    private List<Recipe> f_0813324 = Lists.newArrayList();
+    private List<Recipe> f_6943281 = Lists.newArrayList();
+    private List<Recipe> f_7605822 = Lists.newArrayList();
     private int f_2683559;
 
     public List<ItemStack> m_3119197() {
@@ -24,22 +21,26 @@ public class RecipeCollection implements Comparable<RecipeCollection> {
     }
 
     public int m_4537944() {
-        return this.f_2715407.size();
+        return this.f_6943281.size();
     }
 
-    public TreeMap<Recipe, Boolean> m_4532853() {
-        return this.f_2715407;
+    public void m_8245161(Recipe recipe) {
+        this.f_0813324.add(recipe);
+    }
+
+    public List<Recipe> m_9117256() {
+        return this.f_0813324;
+    }
+
+    public List<Recipe> m_9458892() {
+        return this.f_6943281;
     }
 
     public boolean m_2841710() {
-        return this.f_4836173;
+        return !this.f_0813324.isEmpty();
     }
 
-    public void m_8245161(boolean bl) {
-        this.f_4836173 = bl;
-    }
-
-    public List<Identifier> m_5219683() {
+    public List<Recipe> m_5219683() {
         return this.f_7605822;
     }
 
@@ -57,9 +58,9 @@ public class RecipeCollection implements Comparable<RecipeCollection> {
     }
 
     public void m_0853721(Recipe recipe, boolean bl) {
-        this.f_2715407.put(recipe, false);
-        if (!bl) {
-            this.f_7605822.add(recipe.getLocation());
+        this.f_6943281.add(recipe);
+        if (bl) {
+            this.f_7605822.add(recipe);
         }
 
         if (this.f_9522726.isEmpty()

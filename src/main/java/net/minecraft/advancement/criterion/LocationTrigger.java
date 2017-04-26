@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
@@ -62,6 +63,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
         NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject2.get("x"));
         NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject2.get("y"));
         NumberPredicate numberPredicate3 = NumberPredicate.fromJson(jsonObject2.get("z"));
+        String string = jsonObject.has("feature") ? JsonUtils.getString(jsonObject, "feature") : null;
         Biome biome = null;
         if (jsonObject.has("biome")) {
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "biome"));
@@ -71,7 +73,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             }
         }
 
-        return new LocationTrigger.Instance(this.id, numberPredicate, numberPredicate2, numberPredicate3, biome);
+        return new LocationTrigger.Instance(this.id, numberPredicate, numberPredicate2, numberPredicate3, biome, string);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity) {
@@ -79,7 +81,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
         if (playerListeners != null) {
             BlockPos blockPos = new BlockPos(serverPlayerEntity);
             Biome biome = serverPlayerEntity.getServerWorld().getBiome(blockPos);
-            playerListeners.run(blockPos, biome);
+            playerListeners.run(serverPlayerEntity.getServerWorld(), blockPos, biome);
         }
     }
 
@@ -88,24 +90,36 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
         final NumberPredicate f_5304438;
         final NumberPredicate f_2606445;
         final Biome f_4508288;
+        @Nullable
+        private final String f_8438420;
 
         public Instance(
-            Identifier identifier, NumberPredicate numberPredicate, NumberPredicate numberPredicate2, NumberPredicate numberPredicate3, @Nullable Biome biome
+            Identifier identifier,
+            NumberPredicate numberPredicate,
+            NumberPredicate numberPredicate2,
+            NumberPredicate numberPredicate3,
+            @Nullable Biome biome,
+            @Nullable String string
         ) {
             super(identifier);
             this.f_6514743 = numberPredicate;
             this.f_5304438 = numberPredicate2;
             this.f_2606445 = numberPredicate3;
             this.f_4508288 = biome;
+            this.f_8438420 = string;
         }
 
-        public boolean run(BlockPos blockPos, Biome biome) {
+        public boolean run(ServerWorld serverWorld, BlockPos blockPos, Biome biome) {
             if (!this.f_6514743.matches(blockPos.getX())) {
                 return false;
             } else if (!this.f_5304438.matches(blockPos.getY())) {
                 return false;
+            } else if (!this.f_2606445.matches(blockPos.getZ())) {
+                return false;
             } else {
-                return !this.f_2606445.matches(blockPos.getZ()) ? false : this.f_4508288 == null || this.f_4508288 == biome;
+                return this.f_4508288 != null && this.f_4508288 != biome
+                    ? false
+                    : this.f_8438420 == null || serverWorld.getChunkSource().isInsideStructure(serverWorld, this.f_8438420, blockPos);
             }
         }
     }
@@ -130,11 +144,11 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             this.listeners.remove(listener);
         }
 
-        public void run(BlockPos blockPos, Biome biome) {
+        public void run(ServerWorld serverWorld, BlockPos blockPos, Biome biome) {
             List<CriterionTrigger.Listener<LocationTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<LocationTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(blockPos, biome)) {
+                if (listener.getTrigger().run(serverWorld, blockPos, biome)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }
