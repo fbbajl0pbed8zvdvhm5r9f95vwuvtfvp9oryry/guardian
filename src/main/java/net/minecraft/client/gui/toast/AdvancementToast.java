@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.toast;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Advancement;
@@ -8,6 +9,7 @@ import net.minecraft.advancement.FrameType;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
@@ -24,9 +26,30 @@ public class AdvancementToast implements Toast {
         AdvancementInfo advancementInfo = this.advancement.getInfo();
         toastGui.drawTexture(0, 0, 0, 0, 160, 32);
         if (advancementInfo != null) {
-            int i = advancementInfo.getFrameType() == FrameType.CHALLENGE ? -30465 : -256;
-            toastGui.getMinecraft().textRenderer.draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30, 7, i);
-            toastGui.getMinecraft().textRenderer.draw(advancementInfo.getTitle().getFormattedString(), 30, 18, -1);
+            List<String> list = toastGui.getMinecraft().textRenderer.split(advancementInfo.getTitle().getFormattedString(), 125);
+            int i = advancementInfo.getFrameType() == FrameType.CHALLENGE ? 16746751 : 16776960;
+            if (list.size() == 1) {
+                toastGui.getMinecraft()
+                    .textRenderer
+                    .draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30, 7, i | 0xFF000000);
+                toastGui.getMinecraft().textRenderer.draw(advancementInfo.getTitle().getFormattedString(), 30, 18, -1);
+            } else {
+                int j = 1500;
+                float f = 300.0F;
+                if (l < 1500L) {
+                    int k = MathHelper.floor(MathHelper.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
+                    toastGui.getMinecraft().textRenderer.draw(I18n.translate("advancements.toast." + advancementInfo.getFrameType().getKey()), 30, 11, i | k);
+                } else {
+                    int m = MathHelper.floor(MathHelper.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
+                    int n = 16 - list.size() * toastGui.getMinecraft().textRenderer.fontHeight / 2;
+
+                    for (String string : list) {
+                        toastGui.getMinecraft().textRenderer.draw(string, 30, n, 16777215 | m);
+                        n += toastGui.getMinecraft().textRenderer.fontHeight;
+                    }
+                }
+            }
+
             Lighting.turnOnGui();
             toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, advancementInfo.getIcon(), 8, 8);
             return l >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;

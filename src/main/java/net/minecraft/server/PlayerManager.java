@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.PlayerAdvancements;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -253,7 +254,7 @@ public abstract class PlayerManager {
         });
     }
 
-    public void onChangedDimension(ServerPlayerEntity serverPlayerEntity, ServerWorld serverWorld) {
+    public void onChangedDimension(ServerPlayerEntity serverPlayerEntity, @Nullable ServerWorld serverWorld) {
         ServerWorld serverWorld2 = serverPlayerEntity.getServerWorld();
         if (serverWorld != null) {
             serverWorld.getChunkMap().removePlayer(serverPlayerEntity);
@@ -261,6 +262,9 @@ public abstract class PlayerManager {
 
         serverWorld2.getChunkMap().addPlayer(serverPlayerEntity);
         serverWorld2.getChunkSource().getChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4);
+        if (serverWorld != null) {
+            CriterionTriggers.CHANGED_DIMENSION.run(serverPlayerEntity, serverWorld.dimension.getType(), serverWorld2.dimension.getType());
+        }
     }
 
     public int getViewDistance() {

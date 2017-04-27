@@ -62,7 +62,7 @@ public class ItemPredicate {
             return false;
         }
 
-        if (this.durability != NumberPredicate.ANY && itemStack.isDamageable()) {
+        if (this.durability != NumberPredicate.ANY && !itemStack.isDamageable()) {
             return false;
         }
 

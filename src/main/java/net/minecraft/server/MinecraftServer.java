@@ -344,7 +344,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         for (ServerWorld serverWorld : this.worlds) {
             if (serverWorld != null) {
                 if (!bl) {
-                    LOGGER.info("Saving chunks for level '{}'/{}", serverWorld.getData().getName(), serverWorld.dimension.getType().getName());
+                    LOGGER.info("Saving chunks for level '{}'/{}", serverWorld.getData().getName(), serverWorld.dimension.getType().getKey());
                 }
 
                 try {
@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w17a", 324));
+                this.status.setVersion(new ServerStatus.Version("17w17b", 325));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -773,7 +773,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w17a";
+        return "17w17b";
     }
 
     public int getPlayerCount() {

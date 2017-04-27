@@ -3,6 +3,7 @@ package net.minecraft.client.render.texture;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.io.IOException;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -111,8 +112,16 @@ public class TextureManager implements Tickable, ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        for (Entry<Identifier, Texture> entry : this.textures.entrySet()) {
-            this.register(entry.getKey(), entry.getValue());
+        Iterator<Entry<Identifier, Texture>> iterator = this.textures.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Entry<Identifier, Texture> entry = iterator.next();
+            Texture texture = entry.getValue();
+            if (texture == TextureUtil.MISSING_TEXTURE) {
+                iterator.remove();
+            } else {
+                this.register(entry.getKey(), texture);
+            }
         }
     }
 }

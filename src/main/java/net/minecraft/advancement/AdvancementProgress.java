@@ -156,6 +156,39 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return f;
     }
 
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public String getProgressText() {
+        if (this.criteria.isEmpty()) {
+            return null;
+        }
+
+        float f = -1.0F;
+        int i = 0;
+        int j = 0;
+
+        for (String[] strings : this.requirements) {
+            int k = strings.length;
+            int l = 0;
+
+            for (String string : strings) {
+                CriterionProgress criterionProgress = this.getCriterion(string);
+                if (criterionProgress != null && criterionProgress.isComplete()) {
+                    l++;
+                }
+            }
+
+            float g = (float)l / k;
+            if (g > f) {
+                f = g;
+                i = l;
+                j = k;
+            }
+        }
+
+        return j <= 1 ? null : i + "/" + j;
+    }
+
     public Iterable<String> getIncompleteCriteria() {
         List<String> list = Lists.newArrayList();
 

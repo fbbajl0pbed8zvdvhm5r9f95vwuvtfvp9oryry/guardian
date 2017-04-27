@@ -11,6 +11,8 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
@@ -86,6 +88,19 @@ public class Advancement {
 
     public Map<String, Criterion> getCriteria() {
         return this.criteria;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getRequirementCount() {
+        int i = 0;
+
+        for (String[] strings : this.requirements) {
+            if (strings.length > i) {
+                i = strings.length;
+            }
+        }
+
+        return i;
     }
 
     public void addChild(Advancement advancement) {

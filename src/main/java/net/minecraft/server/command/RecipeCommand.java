@@ -84,7 +84,7 @@ public class RecipeCommand extends AbstractCommand {
         } else if (strings.length == 2) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length == 3 ? suggestMatching(strings, this.getAllRecipes()) : Collections.emptyList();
+            return strings.length == 3 ? suggestMatching(strings, CraftingManager.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 

@@ -396,6 +396,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         SOUND_EVENTS.put(34, SoundEvents.ENTITY_EVOCATION_ILLAGER_AMBIENT);
         SOUND_EVENTS.put(35, SoundEvents.ENTITY_VEX_AMBIENT);
         SOUND_EVENTS.put(36, SoundEvents.ENTITY_VINDICATION_ILLAGER_AMBIENT);
+        SOUND_EVENTS.put(37, SoundEvents.ENTITY_ILLUSION_ILLAGER_AMBIENT);
         SOUND_EVENTS.put(50, SoundEvents.ENTITY_CREEPER_PRIMED);
         SOUND_EVENTS.put(51, SoundEvents.ENTITY_SKELETON_AMBIENT);
         SOUND_EVENTS.put(52, SoundEvents.ENTITY_SPIDER_AMBIENT);
