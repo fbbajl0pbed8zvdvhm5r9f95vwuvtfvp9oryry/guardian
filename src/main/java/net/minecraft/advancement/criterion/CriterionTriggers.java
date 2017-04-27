@@ -27,6 +27,7 @@ public class CriterionTriggers {
     public static final VillagerTradeTrigger VILLAGER_TRADE = register(new VillagerTradeTrigger());
     public static final ItemDurabilityChangedTrigger ITEM_DURABILITY_CHANGED = register(new ItemDurabilityChangedTrigger());
     public static final LevitationTrigger LEVITATION = register(new LevitationTrigger());
+    public static final ChangedDimensionTrigger CHANGED_DIMENSION = register(new ChangedDimensionTrigger());
 
     private static <T extends CriterionTrigger> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

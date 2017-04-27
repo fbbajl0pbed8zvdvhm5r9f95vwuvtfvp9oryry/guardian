@@ -35,6 +35,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -249,7 +250,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
             } else {
                 return IllusionerEntity.this.getAttackTarget().getNetworkId() == this.targetId
                     ? false
-                    : IllusionerEntity.this.world.getLocalDifficulty(new BlockPos(IllusionerEntity.this)).m_0496713();
+                    : IllusionerEntity.this.world.getLocalDifficulty(new BlockPos(IllusionerEntity.this)).isGreaterThan(Difficulty.NORMAL.ordinal());
             }
         }
 

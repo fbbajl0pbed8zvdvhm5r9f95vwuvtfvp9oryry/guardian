@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.dimension.DimensionType;
 
 public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instance> {
     private final Identifier id;
@@ -63,6 +64,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
         NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject2.get("x"));
         NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject2.get("y"));
         NumberPredicate numberPredicate3 = NumberPredicate.fromJson(jsonObject2.get("z"));
+        DimensionType dimensionType = jsonObject.has("dimension") ? DimensionType.byKey(JsonUtils.getString(jsonObject, "dimension")) : null;
         String string = jsonObject.has("feature") ? JsonUtils.getString(jsonObject, "feature") : null;
         Biome biome = null;
         if (jsonObject.has("biome")) {
@@ -73,7 +75,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             }
         }
 
-        return new LocationTrigger.Instance(this.id, numberPredicate, numberPredicate2, numberPredicate3, biome, string);
+        return new LocationTrigger.Instance(this.id, numberPredicate, numberPredicate2, numberPredicate3, biome, string, dimensionType);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity) {
@@ -92,6 +94,8 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
         final Biome f_4508288;
         @Nullable
         private final String f_8438420;
+        @Nullable
+        private final DimensionType f_8210655;
 
         public Instance(
             Identifier identifier,
@@ -99,7 +103,8 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             NumberPredicate numberPredicate2,
             NumberPredicate numberPredicate3,
             @Nullable Biome biome,
-            @Nullable String string
+            @Nullable String string,
+            @Nullable DimensionType dimensionType
         ) {
             super(identifier);
             this.f_6514743 = numberPredicate;
@@ -107,6 +112,7 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             this.f_2606445 = numberPredicate3;
             this.f_4508288 = biome;
             this.f_8438420 = string;
+            this.f_8210655 = dimensionType;
         }
 
         public boolean run(ServerWorld serverWorld, BlockPos blockPos, Biome biome) {
@@ -116,10 +122,12 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
                 return false;
             } else if (!this.f_2606445.matches(blockPos.getZ())) {
                 return false;
+            } else if (this.f_4508288 != null && this.f_4508288 != biome) {
+                return false;
             } else {
-                return this.f_4508288 != null && this.f_4508288 != biome
+                return this.f_8438420 != null && !serverWorld.getChunkSource().isInsideStructure(serverWorld, this.f_8438420, blockPos)
                     ? false
-                    : this.f_8438420 == null || serverWorld.getChunkSource().isInsideStructure(serverWorld, this.f_8438420, blockPos);
+                    : this.f_8210655 == null || this.f_8210655 == serverWorld.dimension.getType();
             }
         }
     }

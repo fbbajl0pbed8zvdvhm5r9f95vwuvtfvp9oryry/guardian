@@ -4,18 +4,18 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
 public enum DimensionType {
-    OVERWORLD(0, "Overworld", "", OverworldDimension.class),
-    NETHER(-1, "Nether", "_nether", NetherDimension.class),
-    THE_END(1, "The End", "_end", TheEndDimension.class);
+    OVERWORLD(0, "overworld", "", OverworldDimension.class),
+    NETHER(-1, "the_nether", "_nether", NetherDimension.class),
+    THE_END(1, "the_end", "_end", TheEndDimension.class);
 
     private final int id;
-    private final String name;
+    private final String key;
     private final String suffix;
     private final Class<? extends Dimension> type;
 
     DimensionType(int i, String string, String string2, Class<? extends Dimension> class_) {
         this.id = i;
-        this.name = string;
+        this.key = string;
         this.suffix = string2;
         this.type = class_;
     }
@@ -24,8 +24,8 @@ public enum DimensionType {
         return this.id;
     }
 
-    public String getName() {
-        return this.name;
+    public String getKey() {
+        return this.key;
     }
 
     public String getSuffix() {
@@ -55,6 +55,16 @@ public enum DimensionType {
         }
 
         throw new IllegalArgumentException("Invalid dimension id " + i);
+    }
+
+    public static DimensionType byKey(String string) {
+        for (DimensionType dimensionType : values()) {
+            if (dimensionType.getKey().equals(string)) {
+                return dimensionType;
+            }
+        }
+
+        throw new IllegalArgumentException("Invalid dimension " + string);
     }
 }
 

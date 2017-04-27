@@ -130,6 +130,7 @@ public class CommandBlockMinecartScreen extends Screen implements CommandSuggest
         this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
         this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
         this.drawString(this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.self"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
         this.drawString(this.textRenderer, "", this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
         if (!this.output.getText().isEmpty()) {
             k += l * this.textRenderer.fontHeight + 16;

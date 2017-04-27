@@ -80,6 +80,10 @@ public abstract class StructureFeature extends Generator {
     }
 
     public boolean isInside(BlockPos blockPos) {
+        if (this.world == null) {
+            return false;
+        }
+
         this.loadSavedData(this.world);
         return this.findStructure(blockPos) != null;
     }
@@ -115,7 +119,7 @@ public abstract class StructureFeature extends Generator {
     public abstract BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl);
 
     protected void loadSavedData(World world) {
-        if (this.savedData == null) {
+        if (this.savedData == null && world != null) {
             this.savedData = (SavedFeatureData)world.loadSavedData(SavedFeatureData.class, this.getName());
             if (this.savedData == null) {
                 this.savedData = new SavedFeatureData(this.getName());

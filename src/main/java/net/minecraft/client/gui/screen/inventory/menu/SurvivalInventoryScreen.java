@@ -22,7 +22,7 @@ import net.minecraft.unmapped.C_8915635;
 
 @Environment(EnvType.CLIENT)
 public class SurvivalInventoryScreen extends PlayerInventoryScreen implements RecipeUpdateListener {
-    private static int f_5846940;
+    private static int f_5846940 = 10;
     private float mouseX;
     private float mouseY;
     private TexturedButtonWidget recipeBookButton;

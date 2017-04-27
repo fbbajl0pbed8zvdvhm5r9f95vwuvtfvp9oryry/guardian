@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -21,7 +23,7 @@ import net.minecraft.world.World;
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
     protected Block spawnableBlock = Blocks.GRASS;
     private int inLoveTimer;
-    private ServerPlayerEntity loveCausingPlayer;
+    private UUID loveCausingPlayer;
 
     public AnimalEntity(World world) {
         super(world);
@@ -82,6 +84,9 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("InLove", this.inLoveTimer);
+        if (this.loveCausingPlayer != null) {
+            nbtCompound.putUuid("LoveCause", this.loveCausingPlayer);
+        }
     }
 
     @Override
@@ -93,6 +98,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.inLoveTimer = nbtCompound.getInt("InLove");
+        this.loveCausingPlayer = nbtCompound.hasUuid("LoveCause") ? nbtCompound.getUuid("LoveCause") : null;
     }
 
     @Override
@@ -149,17 +155,19 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         }
     }
 
-    public void lovePlayer(PlayerEntity playerEntity) {
+    public void lovePlayer(@Nullable PlayerEntity playerEntity) {
         this.inLoveTimer = 600;
-        if (playerEntity instanceof ServerPlayerEntity) {
-            this.loveCausingPlayer = (ServerPlayerEntity)playerEntity;
+        if (playerEntity != null) {
+            this.loveCausingPlayer = playerEntity.getUuid();
         }
 
         this.world.doEntityEvent(this, (byte)18);
     }
 
+    @Nullable
     public ServerPlayerEntity getLoveCausingPlayer() {
-        return this.loveCausingPlayer;
+        PlayerEntity playerEntity = this.world.getPlayer(this.loveCausingPlayer);
+        return playerEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)playerEntity : null;
     }
 
     public boolean isInLove() {

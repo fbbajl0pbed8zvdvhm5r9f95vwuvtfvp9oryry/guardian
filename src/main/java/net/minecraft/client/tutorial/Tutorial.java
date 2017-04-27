@@ -39,7 +39,7 @@ public class Tutorial {
     }
 
     public void onLookAt(ClientWorld clientWorld, @Nullable HitResult hitResult) {
-        if (this.currentStep != null && hitResult != null) {
+        if (this.currentStep != null && hitResult != null && clientWorld != null) {
             this.currentStep.onLookAt(clientWorld, hitResult);
         }
     }
