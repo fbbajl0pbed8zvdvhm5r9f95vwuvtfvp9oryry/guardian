@@ -36,7 +36,7 @@ public class BlockModelDefinition {
     private MultiPart multiPart;
 
     public static BlockModelDefinition fromJson(Reader reader) {
-        return GSON.fromJson(reader, BlockModelDefinition.class);
+        return JsonUtils.fromJson(GSON, reader, BlockModelDefinition.class);
     }
 
     public BlockModelDefinition(Map<String, MultiVariant> map, MultiPart multiPart) {

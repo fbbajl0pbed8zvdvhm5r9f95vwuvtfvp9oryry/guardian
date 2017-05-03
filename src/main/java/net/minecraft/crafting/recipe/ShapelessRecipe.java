@@ -8,19 +8,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
 
 public class ShapelessRecipe extends Recipe {
     private final ItemStack result;
-    private final List<ItemStack> ingredients;
+    private final DefaultedList<Ingredient> ingredients;
 
-    public ShapelessRecipe(Identifier identifier, String string, ItemStack itemStack, List<ItemStack> list) {
-        super(identifier, string);
+    public ShapelessRecipe(String string, ItemStack itemStack, DefaultedList<Ingredient> defaultedList) {
+        super(string);
         this.result = itemStack;
-        this.ingredients = list;
+        this.ingredients = defaultedList;
     }
 
     @Override
@@ -44,13 +43,13 @@ public class ShapelessRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
+    public List<Ingredient> getIngredients() {
         return this.ingredients;
     }
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
-        List<ItemStack> list = Lists.newArrayList(this.ingredients);
+        List<Ingredient> list = Lists.newArrayList(this.ingredients);
 
         for (int i = 0; i < craftingInventory.getHeight(); i++) {
             for (int j = 0; j < craftingInventory.getWidth(); j++) {
@@ -58,11 +57,10 @@ public class ShapelessRecipe extends Recipe {
                 if (!itemStack.isEmpty()) {
                     boolean bl = false;
 
-                    for (ItemStack itemStack2 : list) {
-                        if (itemStack.getItem() == itemStack2.getItem()
-                            && (itemStack2.getMetadata() == 32767 || itemStack.getMetadata() == itemStack2.getMetadata())) {
+                    for (Ingredient ingredient : list) {
+                        if (ingredient.apply(itemStack)) {
                             bl = true;
-                            list.remove(itemStack2);
+                            list.remove(ingredient);
                             break;
                         }
                     }
@@ -83,25 +81,26 @@ public class ShapelessRecipe extends Recipe {
     }
 
     @Environment(EnvType.CLIENT)
-    public int m_7285375() {
+    @Override
+    public int size() {
         return this.ingredients.size();
     }
 
-    public static ShapelessRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+    public static ShapelessRecipe fromJson(JsonObject jsonObject) {
         String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
-        List<ItemStack> list = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
+        DefaultedList<Ingredient> defaultedList = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
         ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapelessRecipe(identifier, string, itemStack, list);
+        return new ShapelessRecipe(string, itemStack, defaultedList);
     }
 
-    private static List<ItemStack> ingredientsFromJson(JsonArray jsonArray) {
-        List<ItemStack> list = Lists.newArrayList();
+    private static DefaultedList<Ingredient> ingredientsFromJson(JsonArray jsonArray) {
+        DefaultedList<Ingredient> defaultedList = DefaultedList.ofNull();
 
         for (int i = 0; i < jsonArray.size(); i++) {
-            list.add(ShapedRecipe.ingredientFromJson(jsonArray.get(i))[0]);
+            defaultedList.add(ShapedRecipe.ingredientFromJson(jsonArray.get(i)));
         }
 
-        return list;
+        return defaultedList;
     }
 }
 

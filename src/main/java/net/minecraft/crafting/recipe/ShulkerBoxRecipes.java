@@ -6,25 +6,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShulkerBoxRecipes {
-    public void register() {
-        CraftingManager.register(new ShulkerBoxRecipes.Coloring());
-    }
-
-    static class Coloring extends Recipe {
-        public Coloring() {
-            super(new Identifier("shulkerboxcoloring"));
-        }
-
+    public static class Coloring extends Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             int i = 0;
@@ -76,6 +66,12 @@ public class ShulkerBoxRecipes {
             return itemStack4;
         }
 
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int size() {
+            return 10;
+        }
+
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -97,7 +93,7 @@ public class ShulkerBoxRecipes {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public List<ItemStack> getIngredients() {
+        public List<Ingredient> getIngredients() {
             return Lists.newArrayList();
         }
 

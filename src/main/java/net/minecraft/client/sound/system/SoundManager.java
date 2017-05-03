@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
@@ -30,6 +31,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -108,9 +110,10 @@ public class SoundManager implements ResourceReloadListener, Tickable {
         this.engine.reload();
     }
 
+    @Nullable
     protected Map<String, FileSoundContainer> loadContainers(InputStream inputStream) {
         try {
-            return GSON.fromJson(new InputStreamReader(inputStream), TYPE);
+            return JsonUtils.fromJson(GSON, new InputStreamReader(inputStream, StandardCharsets.UTF_8), TYPE);
         } finally {
             IOUtils.closeQuietly(inputStream);
         }
@@ -128,7 +131,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             this.registry.add(soundPool);
         }
 
-        for (Sound sound : fileSoundContainer.getSounds()) {
+        for (final Sound sound : fileSoundContainer.getSounds()) {
             final Identifier identifier2 = sound.getLocation();
             SoundContainer<Sound> soundContainer2;
             switch (sound.getType()) {
@@ -149,7 +152,19 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
                         public Sound get() {
                             SoundPool soundPoolx = SoundManager.this.registry.get(identifier2);
-                            return soundPoolx == null ? SoundManager.MISSING_SOUND : soundPoolx.get();
+                            if (soundPoolx == null) {
+                                return SoundManager.MISSING_SOUND;
+                            }
+
+                            Sound soundx = soundPoolx.get();
+                            return new Sound(
+                                soundx.getLocation().toString(),
+                                soundx.getVolume() * sound.getVolume(),
+                                soundx.getPitch() * sound.getPitch(),
+                                sound.getWeight(),
+                                Sound.Type.FILE,
+                                soundx.isStream() || sound.isStream()
+                            );
                         }
                     };
                     break;

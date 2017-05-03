@@ -8,10 +8,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
+import java.lang.reflect.Type;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -247,6 +249,7 @@ public class JsonUtils {
         return string;
     }
 
+    @Nullable
     public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_, boolean bl) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
@@ -257,12 +260,45 @@ public class JsonUtils {
         }
     }
 
-    public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
-        return fromJson(gson, string, class_, false);
+    @Nullable
+    public static <T> T fromJson(Gson gson, Reader reader, Type type, boolean bl) {
+        try {
+            JsonReader jsonReader = new JsonReader(reader);
+            jsonReader.setLenient(bl);
+            return (T)gson.getAdapter(TypeToken.get(type)).read(jsonReader);
+        } catch (IOException iOException) {
+            throw new JsonParseException(iOException);
+        }
     }
 
+    @Nullable
+    public static <T> T fromJson(Gson gson, String string, Type type, boolean bl) {
+        return fromJson(gson, new StringReader(string), type, bl);
+    }
+
+    @Nullable
     public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
         return fromJson(gson, new StringReader(string), class_, bl);
+    }
+
+    @Nullable
+    public static <T> T fromJson(Gson gson, Reader reader, Type type) {
+        return fromJson(gson, reader, type, false);
+    }
+
+    @Nullable
+    public static <T> T fromJson(Gson gson, String string, Type type) {
+        return fromJson(gson, string, type, false);
+    }
+
+    @Nullable
+    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
+        return fromJson(gson, reader, class_, false);
+    }
+
+    @Nullable
+    public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
+        return fromJson(gson, string, class_, false);
     }
 }
 

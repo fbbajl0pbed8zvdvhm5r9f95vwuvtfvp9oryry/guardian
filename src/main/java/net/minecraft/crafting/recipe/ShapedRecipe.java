@@ -1,6 +1,5 @@
 package net.minecraft.crafting.recipe;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
@@ -25,22 +24,14 @@ import net.minecraft.world.World;
 public class ShapedRecipe extends Recipe {
     private final int width;
     private final int height;
-    private final ItemStack[] ingredients;
+    private final DefaultedList<Ingredient> ingredients;
     private final ItemStack result;
-    private boolean copyNbt;
 
-    public ShapedRecipe(Identifier identifier, String string, int i, int j, ItemStack[] itemStacks, ItemStack itemStack) {
-        super(identifier, string);
+    public ShapedRecipe(String string, int i, int j, DefaultedList<Ingredient> defaultedList, ItemStack itemStack) {
+        super(string);
         this.width = i;
         this.height = j;
-        this.ingredients = itemStacks;
-
-        for (int k = 0; k < this.ingredients.length; k++) {
-            if (this.ingredients[k] == null) {
-                this.ingredients[k] = ItemStack.EMPTY;
-            }
-        }
-
+        this.ingredients = defaultedList;
         this.result = itemStack;
     }
 
@@ -65,25 +56,8 @@ public class ShapedRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
-        List<ItemStack> list = Lists.newArrayList();
-        int i = 1;
-
-        for (int j = 0; j < this.ingredients.length; j++) {
-            list.add(this.ingredients[j]);
-            if (i == this.width && i < 3) {
-                list.add(ItemStack.EMPTY);
-                if (i == 1) {
-                    list.add(ItemStack.EMPTY);
-                }
-
-                i = 1;
-            } else if (++i == 4) {
-                i = 1;
-            }
-        }
-
-        return list;
+    public List<Ingredient> getIngredients() {
+        return this.ingredients;
     }
 
     @Override
@@ -108,28 +82,17 @@ public class ShapedRecipe extends Recipe {
             for (int l = 0; l < 3; l++) {
                 int m = k - i;
                 int n = l - j;
-                ItemStack itemStack = ItemStack.EMPTY;
+                Ingredient ingredient = Ingredient.EMPTY;
                 if (m >= 0 && n >= 0 && m < this.width && n < this.height) {
                     if (bl) {
-                        itemStack = this.ingredients[this.width - m - 1 + n * this.width];
+                        ingredient = this.ingredients.get(this.width - m - 1 + n * this.width);
                     } else {
-                        itemStack = this.ingredients[m + n * this.width];
+                        ingredient = this.ingredients.get(m + n * this.width);
                     }
                 }
 
-                ItemStack itemStack2 = craftingInventory.getItem(k, l);
-                if (!itemStack2.isEmpty() || !itemStack.isEmpty()) {
-                    if (itemStack2.isEmpty() != itemStack.isEmpty()) {
-                        return false;
-                    }
-
-                    if (itemStack.getItem() != itemStack2.getItem()) {
-                        return false;
-                    }
-
-                    if (itemStack.getMetadata() != 32767 && itemStack.getMetadata() != itemStack2.getMetadata()) {
-                        return false;
-                    }
+                if (!ingredient.apply(craftingInventory.getItem(k, l))) {
+                    return false;
                 }
             }
         }
@@ -139,28 +102,24 @@ public class ShapedRecipe extends Recipe {
 
     @Override
     public ItemStack getResult(CraftingInventory craftingInventory) {
-        ItemStack itemStack = this.getResult().copy();
-        if (this.copyNbt) {
-            for (int i = 0; i < craftingInventory.getSize(); i++) {
-                ItemStack itemStack2 = craftingInventory.getItem(i);
-                if (!itemStack2.isEmpty() && itemStack2.hasNbt()) {
-                    itemStack.setNbt(itemStack2.getNbt().copy());
-                }
-            }
-        }
-
-        return itemStack;
+        return this.getResult().copy();
     }
 
-    public static ShapedRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
-        Map<String, ItemStack> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
+    public static ShapedRecipe fromJson(JsonObject jsonObject) {
         String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
+        Map<String, Ingredient> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
         String[] strings = patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern"));
         int i = strings[0].length();
         int j = strings.length;
-        ItemStack[] itemStacks = parsePattern(strings, map, i, j);
+        DefaultedList<Ingredient> defaultedList = parsePattern(strings, map, i, j);
         ItemStack itemStack = stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapedRecipe(identifier, string, i, j, itemStacks, itemStack);
+        return new ShapedRecipe(string, i, j, defaultedList, itemStack);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int size() {
+        return this.width * this.height;
     }
 
     @Environment(EnvType.CLIENT)
@@ -173,28 +132,28 @@ public class ShapedRecipe extends Recipe {
         return this.height;
     }
 
-    private static ItemStack[] parsePattern(String[] strings, Map<String, ItemStack> map, int i, int j) {
-        ItemStack[] itemStacks = new ItemStack[i * j];
+    private static DefaultedList<Ingredient> parsePattern(String[] strings, Map<String, Ingredient> map, int i, int j) {
+        DefaultedList<Ingredient> defaultedList = DefaultedList.of(i * j, Ingredient.EMPTY);
         Set<String> set = Sets.newHashSet(map.keySet());
         set.remove(" ");
 
         for (int k = 0; k < strings.length; k++) {
             for (int l = 0; l < strings[k].length(); l++) {
                 String string = strings[k].substring(l, l + 1);
-                ItemStack itemStack = map.get(string);
-                if (itemStack == null) {
+                Ingredient ingredient = map.get(string);
+                if (ingredient == null) {
                     throw new JsonSyntaxException("Pattern references symbol '" + string + "' but it's not defined in the key");
                 }
 
                 set.remove(string);
-                itemStacks[l + i * k] = itemStack;
+                defaultedList.set(l + i * k, ingredient);
             }
         }
 
         if (!set.isEmpty()) {
             throw new JsonSyntaxException("Key defines symbols that aren't used in pattern: " + set.toString());
         } else {
-            return itemStacks;
+            return defaultedList;
         }
     }
 
@@ -224,32 +183,32 @@ public class ShapedRecipe extends Recipe {
         return strings;
     }
 
-    private static Map<String, ItemStack> keyFromJson(JsonObject jsonObject) {
-        Map<String, ItemStack> map = Maps.newHashMap();
+    private static Map<String, Ingredient> keyFromJson(JsonObject jsonObject) {
+        Map<String, Ingredient> map = Maps.newHashMap();
 
         for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
             if (entry.getKey().length() != 1) {
                 throw new JsonSyntaxException("Invalid key entry: '" + entry.getKey() + "' is an invalid symbol (must be 1 character only).");
             }
 
-            if (entry.getKey().equals(" ")) {
+            if (" ".equals(entry.getKey())) {
                 throw new JsonSyntaxException("Invalid key entry: ' ' is a reserved symbol.");
             }
 
-            map.put(entry.getKey(), ingredientFromJson(entry.getValue())[0]);
+            map.put(entry.getKey(), ingredientFromJson(entry.getValue()));
         }
 
-        map.put(" ", ItemStack.EMPTY);
+        map.put(" ", Ingredient.EMPTY);
         return map;
     }
 
-    public static ItemStack[] ingredientFromJson(@Nullable JsonElement jsonElement) {
+    public static Ingredient ingredientFromJson(@Nullable JsonElement jsonElement) {
         if (jsonElement == null || jsonElement.isJsonNull()) {
             throw new JsonSyntaxException("Item cannot be null");
         }
 
         if (jsonElement.isJsonObject()) {
-            return new ItemStack[]{stackFromJson(jsonElement.getAsJsonObject(), false)};
+            return Ingredient.of(new ItemStack[]{stackFromJson(jsonElement.getAsJsonObject(), false)});
         }
 
         if (!jsonElement.isJsonArray()) {
@@ -267,7 +226,7 @@ public class ShapedRecipe extends Recipe {
             itemStacks[i] = stackFromJson(JsonUtils.asJsonObject(jsonArray.get(i), "item"), false);
         }
 
-        return itemStacks;
+        return Ingredient.of(itemStacks);
     }
 
     public static ItemStack stackFromJson(JsonObject jsonObject, boolean bl) {

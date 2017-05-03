@@ -6,7 +6,7 @@ import java.io.IOException;
 
 public abstract class NbtElement {
     public static final String[] TYPE_NAMES = new String[]{
-        "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]"
+        "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]", "LONG[]"
     };
 
     abstract void write(DataOutput dataOutput) throws IOException;
@@ -47,6 +47,8 @@ public abstract class NbtElement {
                 return new NbtCompound();
             case 11:
                 return new NbtIntArray();
+            case 12:
+                return new NbtLongArray();
             default:
                 return null;
         }
@@ -78,6 +80,8 @@ public abstract class NbtElement {
                 return "TAG_Compound";
             case 11:
                 return "TAG_Int_Array";
+            case 12:
+                return "TAG_Long_Array";
             case 99:
                 return "Any Numeric Tag";
             default:

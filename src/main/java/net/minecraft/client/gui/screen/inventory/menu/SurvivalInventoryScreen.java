@@ -17,16 +17,14 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.unmapped.C_4359457;
 import net.minecraft.unmapped.C_8915635;
 
 @Environment(EnvType.CLIENT)
 public class SurvivalInventoryScreen extends PlayerInventoryScreen implements RecipeUpdateListener {
-    private static int f_5846940 = 10;
     private float mouseX;
     private float mouseY;
     private TexturedButtonWidget recipeBookButton;
-    private C_8915635 recipeBookGui = new C_8915635();
+    private final C_8915635 recipeBookGui = new C_8915635();
     private boolean slim;
 
     public SurvivalInventoryScreen(PlayerEntity playerEntity) {
@@ -50,11 +48,11 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
             super.init();
         }
 
-        this.slim = C_4359457.m_0846445(this.width, this.height, new Window(this.minecraft).getScale());
+        this.slim = new Window(this.minecraft).m_4976527(this.width, this.height);
         this.recipeBookGui
             .m_0199167(this.width, this.height, this.minecraft, this.textRenderer, this.slim, this.menu, ((PlayerMenu)this.menu).craftingInventory);
-        this.x = C_4359457.m_7812377(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
-        this.recipeBookButton = new TexturedButtonWidget(f_5846940, this.x + 104, this.height / 2 - 22, 20, 18, 178, 0, 19, MENU_LOCATION);
+        this.x = this.recipeBookGui.m_6793113(this.slim, this.width, this.backgroundWidth);
+        this.recipeBookButton = new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 178, 0, 19, MENU_LOCATION);
         this.buttons.add(this.recipeBookButton);
     }
 
@@ -151,18 +149,17 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     protected void mouseReleased(int i, int j, int k) {
-        this.recipeBookGui.m_8639670(i, j, k);
-        if (!this.recipeBookGui.m_4030012()
-            || !C_4359457.m_5767384(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight, this.recipeBookGui.m_6232308(), this.minecraft)) {
+        this.recipeBookGui.m_9781243();
+        if (!this.recipeBookGui.m_6125573(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight)) {
             super.mouseReleased(i, j, k);
         }
     }
 
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == f_5846940) {
+        if (buttonWidget.id == 10) {
             this.recipeBookGui.m_7710118();
-            this.x = C_4359457.m_7812377(this.recipeBookGui, this.slim, this.width, this.backgroundWidth);
+            this.x = this.recipeBookGui.m_6793113(this.slim, this.width, this.backgroundWidth);
             this.recipeBookButton.setPos(this.x + 104, this.height / 2 - 22);
         }
     }
@@ -183,7 +180,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     public void recipesUpdated() {
-        this.recipeBookGui.m_6128307(this.width, this.height);
+        this.recipeBookGui.m_6128307();
     }
 
     @Override

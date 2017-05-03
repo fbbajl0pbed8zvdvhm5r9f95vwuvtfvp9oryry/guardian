@@ -11,5 +11,10 @@ public class CommandException extends Exception {
     public Object[] getArgs() {
         return this.args;
     }
+
+    @Override
+    public synchronized Throwable fillInStackTrace() {
+        return this;
+    }
 }
 

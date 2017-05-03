@@ -107,6 +107,7 @@ import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Lootable;
@@ -143,9 +144,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private Entity camera;
     private boolean inTeleportationState;
     private boolean seenCredits;
-    private ServerRecipeBook recipeBook = new ServerRecipeBook();
-    private BlockPos levitationStartPos;
+    private final ServerRecipeBook recipeBook = new ServerRecipeBook();
+    private Vec3d levitationStartPos;
     private int levitationStartTime;
+    private boolean disconnected;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -314,10 +316,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
         }
 
-        this.advancements.tick(this);
+        CriterionTriggers.TICK.run(this);
         if (this.levitationStartPos != null) {
             CriterionTriggers.LEVITATION.run(this, this.levitationStartPos, this.ticks - this.levitationStartTime);
         }
+
+        this.advancements.tick(this);
     }
 
     public void tickPlayer() {
@@ -884,10 +888,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void onDisconnect() {
+        this.disconnected = true;
         this.yeetPassengers();
         if (this.sleeping) {
             this.wakeUp(true, false, false);
         }
+    }
+
+    public boolean isDisconnected() {
+        return this.disconnected;
     }
 
     public void markHealthDirty() {
@@ -926,7 +935,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
         if (statusEffectInstance.getEffect() == StatusEffects.LEVITATION) {
             this.levitationStartTime = this.ticks;
-            this.levitationStartPos = new BlockPos(this);
+            this.levitationStartPos = new Vec3d(this.x, this.y, this.z);
         }
     }
 

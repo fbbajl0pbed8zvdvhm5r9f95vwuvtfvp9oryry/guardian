@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
@@ -20,11 +19,13 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -138,7 +139,7 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         BufferedWriter bufferedWriter = null;
 
         try {
-            bufferedWriter = Files.newWriter(this.file, Charsets.UTF_8);
+            bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8);
             bufferedWriter.write(string);
         } finally {
             IOUtils.closeQuietly(bufferedWriter);
@@ -155,8 +156,8 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         BufferedReader bufferedReader = null;
 
         try {
-            bufferedReader = Files.newReader(this.file, Charsets.UTF_8);
-            collection = this.gson.fromJson(bufferedReader, ENTRY_TYPE);
+            bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
+            collection = JsonUtils.fromJson(this.gson, bufferedReader, ENTRY_TYPE);
         } finally {
             IOUtils.closeQuietly(bufferedReader);
         }

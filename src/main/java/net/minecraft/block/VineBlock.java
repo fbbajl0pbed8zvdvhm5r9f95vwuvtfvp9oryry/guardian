@@ -84,7 +84,8 @@ public class VineBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(UP, worldView.getBlockState(blockPos.up()).blocksAmbientLight());
+        BlockPos blockPos2 = blockPos.up();
+        return blockState.set(UP, worldView.getBlockState(blockPos2).getFaceShape(worldView, blockPos2, Direction.DOWN) == FaceShape.SOLID);
     }
 
     @Override
@@ -106,19 +107,20 @@ public class VineBlock extends Block {
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
         switch (direction) {
             case UP:
-                return this.canGrowOn(world.getBlockState(blockPos.up()));
+                return this.canGrowOn(world, blockPos.up(), direction);
             case NORTH:
             case SOUTH:
             case EAST:
             case WEST:
-                return this.canGrowOn(world.getBlockState(blockPos.offset(direction.getOpposite())));
+                return this.canGrowOn(world, blockPos.offset(direction.getOpposite()), direction);
             default:
                 return false;
         }
     }
 
-    private boolean canGrowOn(BlockState blockState) {
-        return blockState.isCube() && blockState.getMaterial().blocksMovement();
+    private boolean canGrowOn(World world, BlockPos blockPos, Direction direction) {
+        BlockState blockState = world.getBlockState(blockPos);
+        return blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID;
     }
 
     private boolean hasConnections(World world, BlockPos blockPos, BlockState blockState) {
@@ -126,7 +128,7 @@ public class VineBlock extends Block {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BooleanProperty booleanProperty = getPropertyForDirection(direction);
-            if (blockState.get(booleanProperty) && !this.canGrowOn(world.getBlockState(blockPos.offset(direction)))) {
+            if (blockState.get(booleanProperty) && !this.canGrowOn(world, blockPos.offset(direction), direction.getOpposite())) {
                 BlockState blockState3 = world.getBlockState(blockPos.up());
                 if (blockState3.getBlock() != this || !blockState3.get(booleanProperty)) {
                     blockState = blockState.set(booleanProperty, false);
@@ -161,13 +163,13 @@ public class VineBlock extends Block {
                 int j = 5;
                 boolean bl = false;
 
-                label189:
+                label187:
                 for (int k = -4; k <= 4; k++) {
                     for (int l = -4; l <= 4; l++) {
                         for (int m = -1; m <= 1; m++) {
                             if (world.getBlockState(blockPos.add(k, m, l)).getBlock() == this && --j <= 0) {
                                 bl = true;
-                                break label189;
+                                break label187;
                             }
                         }
                     }
@@ -180,7 +182,7 @@ public class VineBlock extends Block {
                         BlockState blockState2 = blockState;
 
                         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !this.canGrowOn(world.getBlockState(blockPos2.offset(direction2)))) {
+                            if (random.nextBoolean() || !this.canGrowOn(world, blockPos2.offset(direction2), direction2.getOpposite())) {
                                 blockState2 = blockState2.set(getPropertyForDirection(direction2), false);
                             }
                         }
@@ -232,18 +234,18 @@ public class VineBlock extends Block {
                         boolean bl3 = blockState.get(getPropertyForDirection(direction4));
                         BlockPos blockPos4 = blockPos3.offset(direction3);
                         BlockPos blockPos5 = blockPos3.offset(direction4);
-                        if (bl2 && this.canGrowOn(world.getBlockState(blockPos4))) {
+                        if (bl2 && this.canGrowOn(world, blockPos4, direction3.getOpposite())) {
                             world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction3), true), 2);
-                        } else if (bl3 && this.canGrowOn(world.getBlockState(blockPos5))) {
+                        } else if (bl3 && this.canGrowOn(world, blockPos5, direction4.getOpposite())) {
                             world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction4), true), 2);
-                        } else if (bl2 && world.isAir(blockPos4) && this.canGrowOn(world.getBlockState(blockPos.offset(direction3)))) {
+                        } else if (bl2 && world.isAir(blockPos4) && this.canGrowOn(world, blockPos.offset(direction3), direction3.getOpposite())) {
                             world.setBlockState(blockPos4, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (bl3 && world.isAir(blockPos5) && this.canGrowOn(world.getBlockState(blockPos.offset(direction4)))) {
+                        } else if (bl3 && world.isAir(blockPos5) && this.canGrowOn(world, blockPos.offset(direction4), direction4.getOpposite())) {
                             world.setBlockState(blockPos5, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (this.canGrowOn(world.getBlockState(blockPos3.up()))) {
+                        } else if (this.canGrowOn(world, blockPos3.up(), Direction.DOWN)) {
                             world.setBlockState(blockPos3, this.defaultState(), 2);
                         }
-                    } else if (block.material.isSolidBlocking() && blockState3.isCube()) {
+                    } else if (blockState3.getFaceShape(world, blockPos3, direction) == FaceShape.SOLID) {
                         world.setBlockState(blockPos, blockState.set(getPropertyForDirection(direction), true), 2);
                     }
                 }

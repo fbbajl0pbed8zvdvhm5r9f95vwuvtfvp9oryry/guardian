@@ -46,7 +46,10 @@ public class ClientAdvancements {
                     this.listener.onUpdateAdvancementProgress(advancement, advancementProgress);
                 }
 
-                if (!updateAdvancementsS2CPacket.shouldReset() && advancementProgress.isComplete() && advancement.getInfo() != null) {
+                if (!updateAdvancementsS2CPacket.shouldReset()
+                    && advancementProgress.isComplete()
+                    && advancement.getInfo() != null
+                    && advancement.getInfo().showInToast()) {
                     this.minecraft.getToasts().add(new AdvancementToast(advancement));
                 }
             } else {

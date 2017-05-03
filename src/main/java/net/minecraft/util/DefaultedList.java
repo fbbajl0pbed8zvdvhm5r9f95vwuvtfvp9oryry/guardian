@@ -23,6 +23,10 @@ public class DefaultedList<E> extends AbstractList<E> {
         return new DefaultedList<>(Arrays.asList((E[])objects), object);
     }
 
+    public static <E> DefaultedList<E> of(E object, E... objects) {
+        return new DefaultedList<>(Arrays.asList(objects), object);
+    }
+
     protected DefaultedList() {
         this(new ArrayList<>(), null);
     }

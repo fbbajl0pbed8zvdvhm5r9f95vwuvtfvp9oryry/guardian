@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.sound.BlockSounds;
@@ -14,7 +15,7 @@ import net.minecraft.world.World;
 
 public class GlazedTerracottaBlock extends HorizontalFacingBlock {
     public GlazedTerracottaBlock(DyeColor dyeColor) {
-        super(Material.STONE, dyeColor.getMapColor());
+        super(Material.STONE, MapColor.of(dyeColor));
         this.setStrength(1.4F);
         this.setSounds(BlockSounds.STONE);
         String string = dyeColor.getName();

@@ -367,12 +367,11 @@ public class WolfEntity extends TameableEntity {
 
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
-                    this.setTamed(true);
+                    this.setOwner(playerEntity);
                     this.entityNavigation.stop();
                     this.setAttackTarget(null);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.setHealth(20.0F);
-                    this.setOwnerUuid(playerEntity.getUuid());
                     this.addTamingParticles(true);
                     this.world.doEntityEvent(this, (byte)7);
                 } else {

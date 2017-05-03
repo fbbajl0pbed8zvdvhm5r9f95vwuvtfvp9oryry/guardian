@@ -8,5 +8,10 @@ public class CommandSyntaxException extends CommandException {
     public CommandSyntaxException(String string, Object... objects) {
         super(string, objects);
     }
+
+    @Override
+    public synchronized Throwable fillInStackTrace() {
+        return this;
+    }
 }
 

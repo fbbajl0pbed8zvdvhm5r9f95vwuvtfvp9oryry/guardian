@@ -18,9 +18,9 @@ public class FollowMobGoal extends Goal {
     private final double speed;
     private final PathNavigation navigation;
     private int updateTimer;
-    private float stopDistance;
+    private final float stopDistance;
     private float oldWaterWeight;
-    private float area;
+    private final float area;
 
     public FollowMobGoal(final MobEntity mobEntity, double d, float f, float g) {
         this.entity = mobEntity;

@@ -173,7 +173,7 @@ public abstract class Entity implements CommandSource {
     protected boolean isGlowing;
     private final Set<String> commandTags;
     private boolean teleported;
-    private double[] pistonMovementDelta;
+    private final double[] pistonMovementDelta;
     private long f_2391772;
 
     public Entity(World world) {
@@ -767,7 +767,7 @@ public abstract class Entity implements CommandSource {
                     } else {
                         this.playStepSound(blockPos, block2);
                     }
-                } else if (this.distanceMoved > this.distanceBeforeNextFlap && this.makesFlapSounds()) {
+                } else if (this.distanceMoved > this.distanceBeforeNextFlap && this.makesFlapSounds() && blockState.getMaterial() == Material.AIR) {
                     this.distanceBeforeNextFlap = this.playFlapSound(this.distanceMoved);
                 }
             }

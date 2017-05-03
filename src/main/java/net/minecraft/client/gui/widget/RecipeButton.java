@@ -27,16 +27,21 @@ public class RecipeButton extends ButtonWidget {
     private ItemStack f_0850832;
     private float animationTime;
     private float time;
-    private List<RecipeShownListener> f_6397176 = Lists.newArrayList();
+    private final List<RecipeShownListener> f_6397176 = Lists.newArrayList();
 
-    public RecipeButton(int i, RecipeCollection recipeCollection, boolean bl) {
+    public RecipeButton(int i) {
         super(i, 0, 0, 25, 25, "");
+    }
+
+    public void init(RecipeCollection recipeCollection, boolean bl) {
         this.recipes = recipeCollection;
         this.f_3105795 = bl;
         this.f_0850832 = recipeCollection.m_8524898();
         if (!recipeCollection.m_5219683().isEmpty()) {
             this.time = 15.0F;
         }
+
+        this.animationTime = 0.0F;
     }
 
     public void m_6547463(RecipeShownListener recipeShownListener) {

@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ArmorItem;
@@ -642,17 +643,19 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public int m_7163192(ItemStack itemStack, int i) {
+    public int m_7163192(Ingredient ingredient, int i) {
         for (int j = 0; j < this.items.size(); j++) {
-            if (!this.items.get(j).isEmpty() && CraftingManager.m_9667013(itemStack, this.items.get(j)) && (i == 32767 || this.items.get(j).getMetadata() == i)
-                )
-             {
+            ItemStack[] itemStacks = ingredient.getItems();
+            if (!this.items.get(j).isEmpty()
+                && CraftingManager.m_9667013(itemStacks[0], this.items.get(j))
+                && (i == 32767 || this.items.get(j).getMetadata() == i)) {
                 return j;
             }
         }
 
+        ItemStack[] itemStacks2 = ingredient.getItems();
         return this.offhand.get(0).isEmpty()
-                || !CraftingManager.m_9667013(itemStack, this.offhand.get(0))
+                || !CraftingManager.m_9667013(itemStacks2[0], this.offhand.get(0))
                 || i != 32767 && this.offhand.get(0).getMetadata() != i
             ? -1
             : 40;

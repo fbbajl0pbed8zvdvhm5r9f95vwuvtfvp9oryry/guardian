@@ -4,25 +4,15 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShieldRecipes {
-    public void register() {
-        CraftingManager.register(new ShieldRecipes.Decoration());
-    }
-
-    static class Decoration extends Recipe {
-        public Decoration() {
-            super(new Identifier("shielddecoration"));
-        }
-
+    public static class Decoration extends Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             ItemStack itemStack = ItemStack.EMPTY;
@@ -85,6 +75,12 @@ public class ShieldRecipes {
             return itemStack2;
         }
 
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int size() {
+            return 2;
+        }
+
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -106,7 +102,7 @@ public class ShieldRecipes {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public List<ItemStack> getIngredients() {
+        public List<Ingredient> getIngredients() {
             return Lists.newArrayList();
         }
 

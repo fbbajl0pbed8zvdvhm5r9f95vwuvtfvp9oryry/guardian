@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.item.DyeColor;
@@ -58,21 +57,21 @@ public class LayeredColorMaskTexture extends AbstractTexture {
 
                     try {
                         String string = this.layerMaskPaths.get(j);
-                        MapColor mapColor = this.layerColors.get(j).getMapColor();
+                        int k = this.layerColors.get(j).getTextureDiffuseColor();
                         if (string != null) {
                             resource2 = resourceManager.getResource(new Identifier(string));
                             BufferedImage bufferedImage3 = TextureUtil.readImage(resource2.asStream());
                             if (bufferedImage3.getWidth() == bufferedImage2.getWidth()
                                 && bufferedImage3.getHeight() == bufferedImage2.getHeight()
                                 && bufferedImage3.getType() == 6) {
-                                for (int k = 0; k < bufferedImage3.getHeight(); k++) {
-                                    for (int l = 0; l < bufferedImage3.getWidth(); l++) {
-                                        int m = bufferedImage3.getRGB(l, k);
-                                        if ((m & 0xFF000000) != 0) {
-                                            int n = (m & 0xFF0000) << 8 & 0xFF000000;
-                                            int o = bufferedImage.getRGB(l, k);
-                                            int p = MathHelper.mulARGB(o, mapColor.color) & 16777215;
-                                            bufferedImage3.setRGB(l, k, n | p);
+                                for (int l = 0; l < bufferedImage3.getHeight(); l++) {
+                                    for (int m = 0; m < bufferedImage3.getWidth(); m++) {
+                                        int n = bufferedImage3.getRGB(m, l);
+                                        if ((n & 0xFF000000) != 0) {
+                                            int o = (n & 0xFF0000) << 8 & 0xFF000000;
+                                            int p = bufferedImage.getRGB(m, l);
+                                            int q = MathHelper.mulARGB(p, k) & 16777215;
+                                            bufferedImage3.setRGB(m, l, o | q);
                                         }
                                     }
                                 }

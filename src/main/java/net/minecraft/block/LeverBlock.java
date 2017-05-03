@@ -53,7 +53,7 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        return canSurvive(world, blockPos, direction.getOpposite());
+        return canSurvive(world, blockPos, direction);
     }
 
     @Override
@@ -74,12 +74,12 @@ public class LeverBlock extends Block {
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
         BlockState blockState = this.defaultState().set(POWERED, false);
-        if (canSurvive(world, blockPos, direction.getOpposite())) {
+        if (canSurvive(world, blockPos, direction)) {
             return blockState.set(FACING, LeverBlock.Facing.byAttachmentAndFacing(direction, livingEntity.getHorizontalFacing()));
         }
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (direction2 != direction && canSurvive(world, blockPos, direction2.getOpposite())) {
+            if (direction2 != direction && canSurvive(world, blockPos, direction2)) {
                 return blockState.set(FACING, LeverBlock.Facing.byAttachmentAndFacing(direction2, livingEntity.getHorizontalFacing()));
             }
         }
@@ -91,7 +91,7 @@ public class LeverBlock extends Block {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING).getAttachmentDirection().getOpposite())) {
+        if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING).getAttachmentDirection())) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }

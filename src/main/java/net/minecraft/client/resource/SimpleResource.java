@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -68,7 +69,7 @@ public class SimpleResource implements Resource {
             BufferedReader bufferedReader = null;
 
             try {
-                bufferedReader = new BufferedReader(new InputStreamReader(this.metadata));
+                bufferedReader = new BufferedReader(new InputStreamReader(this.metadata, StandardCharsets.UTF_8));
                 this.metadataJson = new JsonParser().parse(bufferedReader).getAsJsonObject();
             } finally {
                 IOUtils.closeQuietly(bufferedReader);

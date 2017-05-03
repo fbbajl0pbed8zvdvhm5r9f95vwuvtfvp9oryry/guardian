@@ -12,9 +12,7 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -46,7 +44,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
         ModelManager modelManager = blockRenderDispatcher.getModelShaper().getManager();
         BakedModel bakedModel;
-        if (!itemFrameEntity.getDisplayItem().isEmpty() && itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
+        if (itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
             bakedModel = modelManager.getModel(this.MAP_ITEM_FRAME_LOCATION);
         } else {
             bakedModel = modelManager.getModel(this.NORMAL_ITEM_FRAME_LOCATION);
@@ -80,25 +78,18 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
     private void renderDisplayItem(ItemFrameEntity itemFrameEntity) {
         ItemStack itemStack = itemFrameEntity.getDisplayItem();
         if (!itemStack.isEmpty()) {
-            ItemEntity itemEntity = new ItemEntity(itemFrameEntity.world, 0.0, 0.0, 0.0, itemStack);
-            Item item = itemEntity.getItem().getItem();
-            itemEntity.getItem().setSize(1);
-            itemEntity.bobOffset = 0.0F;
             GlStateManager.pushMatrix();
             GlStateManager.disableLighting();
-            int i = itemFrameEntity.rotation();
-            if (item == Items.FILLED_MAP) {
-                i = i % 4 * 2;
-            }
-
+            boolean bl = itemStack.getItem() == Items.FILLED_MAP;
+            int i = bl ? itemFrameEntity.rotation() % 4 * 2 : itemFrameEntity.rotation();
             GlStateManager.rotatef(i * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
-            if (item == Items.FILLED_MAP) {
+            if (bl) {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 float f = 0.0078125F;
                 GlStateManager.scalef(0.0078125F, 0.0078125F, 0.0078125F);
                 GlStateManager.translatef(-64.0F, -64.0F, 0.0F);
-                SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemEntity.getItem(), itemFrameEntity.world);
+                SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, itemFrameEntity.world);
                 GlStateManager.translatef(0.0F, 0.0F, -1.0F);
                 if (savedMapData != null) {
                     this.minecraft.gameRenderer.getMapRenderer().draw(savedMapData, true);
@@ -107,7 +98,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
                 GlStateManager.pushLightingAttributes();
                 Lighting.turnOn();
-                this.itemRenderer.renderItemInHand(itemEntity.getItem(), ModelTransformations.Type.FIXED);
+                this.itemRenderer.renderItemInHand(itemStack, ModelTransformations.Type.FIXED);
                 Lighting.turnOff();
                 GlStateManager.popAttributes();
             }

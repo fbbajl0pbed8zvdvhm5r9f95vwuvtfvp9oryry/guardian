@@ -1,6 +1,7 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Optional;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -13,8 +14,12 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class NbtUtils {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     @Nullable
     public static GameProfile readProfile(NbtCompound nbtCompound) {
         String string = null;
@@ -191,7 +196,7 @@ public final class NbtUtils {
             for (String string : nbtCompound2.getKeys()) {
                 Property<?> property = stateDefinition.getProperty(string);
                 if (property != null) {
-                    blockState = readProperty(blockState, property, nbtCompound2.getString(string));
+                    blockState = readProperty(blockState, property, string, nbtCompound2, nbtCompound);
                 }
             }
         }
@@ -199,8 +204,16 @@ public final class NbtUtils {
         return blockState;
     }
 
-    private static <T extends Comparable<T>> BlockState readProperty(BlockState blockState, Property<T> property, String string) {
-        return blockState.set(property, property.getValue(string).get());
+    private static <T extends Comparable<T>> BlockState readProperty(
+        BlockState blockState, Property<T> property, String string, NbtCompound nbtCompound, NbtCompound nbtCompound2
+    ) {
+        Optional<T> optional = property.getValue(nbtCompound.getString(string));
+        if (optional.isPresent()) {
+            return blockState.set(property, optional.get());
+        }
+
+        LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", string, nbtCompound.getString(string), nbtCompound2.toString());
+        return blockState;
     }
 
     public static NbtCompound writeBlockState(NbtCompound nbtCompound, BlockState blockState) {

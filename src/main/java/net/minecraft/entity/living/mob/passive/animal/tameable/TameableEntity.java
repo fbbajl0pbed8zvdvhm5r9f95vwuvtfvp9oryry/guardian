@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.damage.DamageSource;
@@ -156,6 +157,14 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     public void setOwnerUuid(@Nullable UUID uUID) {
         this.syncedData.set(OWNER_UUID, Optional.fromNullable(uUID));
+    }
+
+    public void setOwner(PlayerEntity playerEntity) {
+        this.setTamed(true);
+        this.setOwnerUuid(playerEntity.getUuid());
+        if (playerEntity instanceof ServerPlayerEntity) {
+            CriterionTriggers.TAME_ANIMAL.run((ServerPlayerEntity)playerEntity, this);
+        }
     }
 
     @Nullable

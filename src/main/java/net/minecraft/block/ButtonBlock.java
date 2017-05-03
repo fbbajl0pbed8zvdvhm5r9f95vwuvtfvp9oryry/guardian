@@ -66,7 +66,7 @@ public abstract class ButtonBlock extends FacingBlock {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        return canSurvive(world, blockPos, direction.getOpposite());
+        return canSurvive(world, blockPos, direction);
     }
 
     @Override
@@ -81,20 +81,22 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     protected static boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
-        BlockPos blockPos2 = blockPos.offset(direction);
-        return direction == Direction.DOWN ? world.getBlockState(blockPos2).isFullBlock() : world.getBlockState(blockPos2).isSolid();
+        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+        BlockState blockState = world.getBlockState(blockPos2);
+        boolean bl = blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID;
+        return direction == Direction.UP ? bl : bl && !blockState.isSignalSource();
     }
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return canSurvive(world, blockPos, direction.getOpposite())
+        return canSurvive(world, blockPos, direction)
             ? this.defaultState().set(FACING, direction).set(POWERED, false)
             : this.defaultState().set(FACING, Direction.DOWN).set(POWERED, false);
     }
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING).getOpposite())) {
+        if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING))) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }

@@ -58,27 +58,27 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
         if (recipe == null) {
             throw new JsonSyntaxException("Unknown recipe '" + identifier + "'");
         } else {
-            return new RecipeUnlockedTrigger.Instance(identifier);
+            return new RecipeUnlockedTrigger.Instance(recipe);
         }
     }
 
-    public void run(ServerPlayerEntity serverPlayerEntity, Identifier identifier) {
+    public void run(ServerPlayerEntity serverPlayerEntity, Recipe recipe) {
         RecipeUnlockedTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
-            playerListeners.run(identifier);
+            playerListeners.run(recipe);
         }
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final Identifier recipe;
+        private final Recipe recipe;
 
-        public Instance(Identifier identifier) {
+        public Instance(Recipe recipe) {
             super(RecipeUnlockedTrigger.ID);
-            this.recipe = identifier;
+            this.recipe = recipe;
         }
 
-        public boolean run(Identifier identifier) {
-            return this.recipe.equals(identifier);
+        public boolean run(Recipe recipe) {
+            return this.recipe == recipe;
         }
     }
 
@@ -102,11 +102,11 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
             this.listeners.remove(listener);
         }
 
-        public void run(Identifier identifier) {
+        public void run(Recipe recipe) {
             List<CriterionTrigger.Listener<RecipeUnlockedTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<RecipeUnlockedTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(identifier)) {
+                if (listener.getTrigger().run(recipe)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

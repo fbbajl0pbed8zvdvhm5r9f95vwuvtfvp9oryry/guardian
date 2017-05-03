@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import com.google.common.collect.Sets;
 import java.util.EnumSet;
 import java.util.Set;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
@@ -342,15 +343,20 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
         }
 
+        return this.checkDangers(worldView, i, j, k, pathBlockingType);
+    }
+
+    @Nonnull
+    public PathBlockingType checkDangers(WorldView worldView, int i, int j, int k, PathBlockingType pathBlockingType) {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
         if (pathBlockingType == PathBlockingType.WALKABLE) {
             for (int l = -1; l <= 1; l++) {
                 for (int m = -1; m <= 1; m++) {
                     if (l != 0 || m != 0) {
-                        Block block2 = worldView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
-                        if (block2 == Blocks.CACTUS) {
+                        Block block = worldView.getBlockState(pooledMutable.set(l + i, j, m + k)).getBlock();
+                        if (block == Blocks.CACTUS) {
                             pathBlockingType = PathBlockingType.DANGER_CACTUS;
-                        } else if (block2 == Blocks.FIRE) {
+                        } else if (block == Blocks.FIRE) {
                             pathBlockingType = PathBlockingType.DANGER_FIRE;
                         }
                     }
@@ -362,7 +368,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return pathBlockingType;
     }
 
-    private PathBlockingType getPathBlockingType(WorldView worldView, int i, int j, int k) {
+    protected PathBlockingType getPathBlockingType(WorldView worldView, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();

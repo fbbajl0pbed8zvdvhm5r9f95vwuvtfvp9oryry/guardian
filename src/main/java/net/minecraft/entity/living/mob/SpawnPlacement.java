@@ -62,7 +62,7 @@ public class SpawnPlacement {
         ENVIRONMENTS.put(OcelotEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(PigEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(RabbitEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
-        ENVIRONMENTS.put(ParrotEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(ParrotEntity.class, MobEntity.SpawnEnvironment.IN_AIR);
         ENVIRONMENTS.put(SheepEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(SnowGolemEntity.class, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(SquidEntity.class, MobEntity.SpawnEnvironment.IN_WATER);

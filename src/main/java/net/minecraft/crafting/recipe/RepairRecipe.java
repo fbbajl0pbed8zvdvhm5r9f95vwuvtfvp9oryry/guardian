@@ -7,15 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class RepairRecipe extends Recipe {
-    public RepairRecipe() {
-        super(new Identifier("repairitem"));
-    }
-
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         List<ItemStack> list = Lists.newArrayList();
@@ -79,6 +74,12 @@ public class RepairRecipe extends Recipe {
         return ItemStack.EMPTY;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int size() {
+        return 4;
+    }
+
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -100,7 +101,7 @@ public class RepairRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
+    public List<Ingredient> getIngredients() {
         return Lists.newArrayList();
     }
 

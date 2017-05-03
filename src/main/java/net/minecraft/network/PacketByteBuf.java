@@ -1,6 +1,5 @@
 package net.minecraft.network;
 
-import com.google.common.base.Charsets;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufInputStream;
@@ -17,6 +16,7 @@ import java.nio.channels.FileChannel;
 import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -287,7 +287,7 @@ public class PacketByteBuf extends ByteBuf {
         } else if (j < 0) {
             throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
-            String string = this.toString(this.readerIndex(), j, Charsets.UTF_8);
+            String string = this.toString(this.readerIndex(), j, StandardCharsets.UTF_8);
             this.readerIndex(this.readerIndex() + j);
             if (string.length() > i) {
                 throw new DecoderException("The received string length is longer than maximum allowed (" + j + " > " + i + ")");
@@ -298,7 +298,7 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public PacketByteBuf writeString(String string) {
-        byte[] bs = string.getBytes(Charsets.UTF_8);
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
         if (bs.length > 32767) {
             throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + 32767 + ")");
         }

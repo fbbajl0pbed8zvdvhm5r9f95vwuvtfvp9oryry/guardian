@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.Futures;
@@ -21,6 +20,7 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.Proxy;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -308,7 +308,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         File file = new File(worldStorage.getDirectory(), "resources.zip");
         if (file.isFile()) {
             try {
-                this.setResourcePack("level://" + URLEncoder.encode(string, Charsets.UTF_8.toString()) + "/" + "resources.zip", "");
+                this.setResourcePack("level://" + URLEncoder.encode(string, StandardCharsets.UTF_8.toString()) + "/" + "resources.zip", "");
             } catch (UnsupportedEncodingException unsupportedEncodingException) {
                 LOGGER.warn("Something went wrong url encoding {}", string);
             }
@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w17b", 325));
+                this.status.setVersion(new ServerStatus.Version("17w18a", 326));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -499,7 +499,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
                 ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
                 ByteBuf byteBuf2 = Base64.encode(byteBuf);
-                serverStatus.setFavicon("data:image/png;base64," + byteBuf2.toString(Charsets.UTF_8));
+                serverStatus.setFavicon("data:image/png;base64," + byteBuf2.toString(StandardCharsets.UTF_8));
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load server icon", exception);
             } finally {
@@ -773,7 +773,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w17b";
+        return "17w18a";
     }
 
     public int getPlayerCount() {
@@ -1218,11 +1218,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return new LiteralText(this.getName());
     }
 
-    @Environment(EnvType.SERVER)
-    public boolean shouldAnnouncePlayerAchievements() {
-        return true;
-    }
-
     public MinecraftSessionService getSessionService() {
         return this.sessionService;
     }
@@ -1312,8 +1307,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.nextTickTime;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
-        return this.dfu;
+    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
+        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
     }
 
     @Environment(EnvType.SERVER)
@@ -1321,12 +1316,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.thread;
     }
 
-    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
-        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
-    }
-
     public AdvancementManager getAdvancements() {
         return this.worlds[0].getAdvancements();
+    }
+
+    public void reloadResources() {
+        if (this.isOnSameThread()) {
+            this.worlds[0].getLootTables().reload();
+            this.getAdvancements().reload();
+            this.getPlayerManager().reloadResources();
+        } else {
+            this.execute(this::reloadResources);
+        }
     }
 }
 

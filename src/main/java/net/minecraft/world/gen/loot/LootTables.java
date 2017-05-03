@@ -1,6 +1,5 @@
 package net.minecraft.world.gen.loot;
 
-import com.google.common.base.Charsets;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.LoadingCache;
 import com.google.common.io.Files;
@@ -11,8 +10,10 @@ import com.google.gson.JsonParseException;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import net.minecraft.world.gen.loot.conditions.LootItemConditions;
 import net.minecraft.world.gen.loot.entries.LootPoolEntry;
@@ -86,14 +87,14 @@ public class LootTables {
                 if (file.isFile()) {
                     String string;
                     try {
-                        string = Files.toString(file, Charsets.UTF_8);
+                        string = Files.toString(file, StandardCharsets.UTF_8);
                     } catch (IOException iOException) {
                         LootTables.LOGGER.warn("Couldn't load loot table {} from {}", identifier, file, iOException);
                         return LootTable.EMPTY;
                     }
 
                     try {
-                        return LootTables.GSON.fromJson(string, LootTable.class);
+                        return JsonUtils.fromJson(LootTables.GSON, string, LootTable.class);
                     } catch (JsonParseException jsonParseException) {
                         LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, jsonParseException);
                         return LootTable.EMPTY;
@@ -113,14 +114,14 @@ public class LootTables {
             if (uRL != null) {
                 String string;
                 try {
-                    string = Resources.toString(uRL, Charsets.UTF_8);
+                    string = Resources.toString(uRL, StandardCharsets.UTF_8);
                 } catch (IOException iOException) {
                     LootTables.LOGGER.warn("Couldn't load loot table {} from {}", identifier, uRL, iOException);
                     return LootTable.EMPTY;
                 }
 
                 try {
-                    return LootTables.GSON.fromJson(string, LootTable.class);
+                    return JsonUtils.fromJson(LootTables.GSON, string, LootTable.class);
                 } catch (JsonParseException jsonParseException) {
                     LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, uRL, jsonParseException);
                     return LootTable.EMPTY;

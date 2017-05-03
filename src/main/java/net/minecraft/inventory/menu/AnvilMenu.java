@@ -317,9 +317,7 @@ public class AnvilMenu extends InventoryMenu {
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         if (!this.world.isClient) {
-            for (int i = 0; i < this.repairInventory.getSize(); i++) {
-                playerEntity.inventory.offerItem(this.world, this.repairInventory.removeItemQuietly(i));
-            }
+            this.dropAll(playerEntity, this.world, this.repairInventory);
         }
     }
 

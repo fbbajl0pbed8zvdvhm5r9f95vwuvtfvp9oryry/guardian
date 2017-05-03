@@ -10,16 +10,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class FireworksRecipe extends Recipe {
     private ItemStack result = ItemStack.EMPTY;
-
-    public FireworksRecipe() {
-        super(new Identifier("fireworks"));
-    }
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
@@ -169,6 +164,12 @@ public class FireworksRecipe extends Recipe {
         return this.result.copy();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int size() {
+        return 10;
+    }
+
     @Override
     public ItemStack getResult() {
         return this.result;
@@ -190,7 +191,7 @@ public class FireworksRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
+    public List<Ingredient> getIngredients() {
         return Lists.newArrayList();
     }
 

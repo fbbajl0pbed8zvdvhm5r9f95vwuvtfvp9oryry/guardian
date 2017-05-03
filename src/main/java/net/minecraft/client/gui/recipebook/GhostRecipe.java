@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class GhostRecipe {
     private Recipe recipe;
-    private List<GhostRecipe.GhostIngredient> ingredients = Lists.newArrayList();
+    private final List<GhostRecipe.GhostIngredient> ingredients = Lists.newArrayList();
 
     public void clear() {
         this.recipe = null;
@@ -41,10 +41,10 @@ public class GhostRecipe {
 
     @Environment(EnvType.CLIENT)
     public static class GhostIngredient {
-        private ItemStack stack;
-        private int x;
-        private int y;
-        private boolean f_5435281;
+        private final ItemStack stack;
+        private final int x;
+        private final int y;
+        private final boolean f_5435281;
 
         public GhostIngredient(ItemStack itemStack, int i, int j, boolean bl) {
             this.stack = itemStack;

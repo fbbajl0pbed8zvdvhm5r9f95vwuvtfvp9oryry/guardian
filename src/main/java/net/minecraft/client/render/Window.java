@@ -56,5 +56,10 @@ public class Window {
     public int getScale() {
         return this.scale;
     }
+
+    public boolean m_4976527(int i, int j) {
+        float f = (float)i / j;
+        return this.scale > 1 && 1.3F < f && f < 1.35 || i < 382;
+    }
 }
 

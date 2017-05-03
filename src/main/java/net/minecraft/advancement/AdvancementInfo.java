@@ -19,28 +19,30 @@ public class AdvancementInfo {
     private final ItemStack icon;
     private final Identifier background;
     private final FrameType frameType;
-    private int x;
-    private int y;
+    private final boolean toast;
+    private final boolean chat;
+    private float x;
+    private float y;
 
-    public AdvancementInfo(ItemStack itemStack, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType) {
+    public AdvancementInfo(ItemStack itemStack, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType, boolean bl, boolean bl2) {
         this.title = text;
         this.description = text2;
         this.icon = itemStack;
         this.background = identifier;
         this.frameType = frameType;
+        this.toast = bl;
+        this.chat = bl2;
     }
 
-    public void setPosition(int i, int j) {
-        this.x = i;
-        this.y = j;
+    public void setPosition(float f, float g) {
+        this.x = f;
+        this.y = g;
     }
 
-    @Environment(EnvType.CLIENT)
     public Text getTitle() {
         return this.title;
     }
 
-    @Environment(EnvType.CLIENT)
     public Text getDescription() {
         return this.description;
     }
@@ -56,19 +58,27 @@ public class AdvancementInfo {
         return this.background;
     }
 
-    @Environment(EnvType.CLIENT)
     public FrameType getFrameType() {
         return this.frameType;
     }
 
+    public boolean showInChat() {
+        return this.chat;
+    }
+
     @Environment(EnvType.CLIENT)
-    public int getX() {
+    public float getX() {
         return this.x;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getY() {
+    public float getY() {
         return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean showInToast() {
+        return this.toast;
     }
 
     public static AdvancementInfo deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
@@ -77,7 +87,9 @@ public class AdvancementInfo {
         ItemStack itemStack = deserializeIcon(JsonUtils.getJsonObject(jsonObject, "icon"));
         Identifier identifier = jsonObject.has("background") ? new Identifier(JsonUtils.getString(jsonObject, "background")) : null;
         FrameType frameType = jsonObject.has("frame") ? FrameType.byKey(JsonUtils.getString(jsonObject, "frame")) : FrameType.TASK;
-        return new AdvancementInfo(itemStack, text, text2, identifier, frameType);
+        boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "show_toast", true);
+        boolean bl2 = JsonUtils.getBooleanOrDefault(jsonObject, "announce_to_chat", true);
+        return new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, bl2);
     }
 
     private static ItemStack deserializeIcon(JsonObject jsonObject) {
@@ -102,8 +114,9 @@ public class AdvancementInfo {
             packetByteBuf.writeIdentifier(this.background);
         }
 
-        packetByteBuf.writeVarInt(this.x);
-        packetByteBuf.writeVarInt(this.y);
+        packetByteBuf.writeBoolean(this.toast);
+        packetByteBuf.writeFloat(this.x);
+        packetByteBuf.writeFloat(this.y);
     }
 
     public static AdvancementInfo deserialize(PacketByteBuf packetByteBuf) {
@@ -112,8 +125,9 @@ public class AdvancementInfo {
         ItemStack itemStack = packetByteBuf.readItem();
         FrameType frameType = packetByteBuf.readEnum(FrameType.class);
         Identifier identifier = packetByteBuf.readBoolean() ? packetByteBuf.readIdentifier() : null;
-        AdvancementInfo advancementInfo = new AdvancementInfo(itemStack, text, text2, identifier, frameType);
-        advancementInfo.setPosition(packetByteBuf.readVarInt(), packetByteBuf.readVarInt());
+        boolean bl = packetByteBuf.readBoolean();
+        AdvancementInfo advancementInfo = new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, false);
+        advancementInfo.setPosition(packetByteBuf.readFloat(), packetByteBuf.readFloat());
         return advancementInfo;
     }
 }

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.net.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -89,7 +90,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         Thread thread = new Thread("Server console handler") {
             @Override
             public void run() {
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in));
+                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 
                 String string;
                 try {
@@ -103,7 +104,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w17b");
+        LOGGER.info("Starting minecraft server version 17w18a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -208,7 +209,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             worldGeneratorType = WorldGeneratorType.DEFAULT;
         }
 
-        this.shouldAnnouncePlayerAchievements();
         this.areCommandBlocksEnabled();
         this.getOpPermissionLevel();
         this.isSnooperEnabled();
@@ -225,6 +225,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         long o = System.nanoTime() - l;
         String string4 = String.format("%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);
+        if (this.properties.has("announce-player-achievements")) {
+            this.worlds[0].getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false");
+            this.properties.remove("announce-player-achievements");
+            this.properties.save();
+        }
+
         if (this.properties.getBoolean("enable-query", false)) {
             LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);
@@ -488,11 +494,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public boolean broacastConsoleToOps() {
         return this.properties.getBoolean("broadcast-console-to-ops", true);
-    }
-
-    @Override
-    public boolean shouldAnnouncePlayerAchievements() {
-        return this.properties.getBoolean("announce-player-achievements", true);
     }
 
     @Override

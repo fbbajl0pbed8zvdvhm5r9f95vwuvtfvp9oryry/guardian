@@ -11,11 +11,11 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookTabButton extends ToggleButton {
-    private CreativeModeTab tab;
+    private final CreativeModeTab tab;
     private float animationTime;
 
-    public RecipeBookTabButton(int i, int j, int k, CreativeModeTab creativeModeTab, Identifier identifier) {
-        super(i, j, k, 33, 27, false);
+    public RecipeBookTabButton(int i, CreativeModeTab creativeModeTab, Identifier identifier) {
+        super(i, 0, 0, 33, 27, false);
         this.tab = creativeModeTab;
         this.setTexture(153, 2, 35, 0, identifier);
     }

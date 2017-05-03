@@ -1,9 +1,9 @@
 package net.minecraft.entity.living.player;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -488,7 +488,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private void playShoulderAmbientSound(@Nullable NbtCompound nbtCompound) {
-        if (nbtCompound != null) {
+        if (nbtCompound != null && !nbtCompound.contains("Silent") || !nbtCompound.getBoolean("Silent")) {
             String string = nbtCompound.getString("id");
             if (string.equals(Entities.getId(ParrotEntity.class).toString())) {
                 ParrotEntity.playAmbientSound(this.world, this);
@@ -743,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1129);
+        nbtCompound.putInt("DataVersion", 1130);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1831,7 +1831,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public static UUID getUuidForOffline(String string) {
-        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(Charsets.UTF_8));
+        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
     public boolean canUnlockInventory(InventoryLock inventoryLock) {
@@ -2010,7 +2010,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     static class IsAngryAtPlayerPredicate implements Predicate<MonsterEntity> {
-        private PlayerEntity target;
+        private final PlayerEntity target;
 
         private IsAngryAtPlayerPredicate(PlayerEntity playerEntity) {
             this.target = playerEntity;

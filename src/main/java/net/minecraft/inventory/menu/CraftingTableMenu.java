@@ -51,9 +51,7 @@ public class CraftingTableMenu extends InventoryMenu {
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
         if (!this.world.isClient) {
-            for (int i = 0; i < this.inventory.getSize(); i++) {
-                playerEntity.inventory.offerItem(this.world, this.inventory.removeItemQuietly(i));
-            }
+            this.dropAll(playerEntity, this.world, this.inventory);
         }
     }
 

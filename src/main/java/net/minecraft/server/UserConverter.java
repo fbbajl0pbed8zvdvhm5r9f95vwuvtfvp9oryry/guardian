@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
@@ -13,6 +12,7 @@ import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.util.Collection;
 import java.util.Date;
@@ -39,7 +39,7 @@ public class UserConverter {
 
     @Environment(EnvType.SERVER)
     static List<String> parsePlayerList(File file, Map<String, String[]> map) throws IOException {
-        List<String> list = Files.readLines(file, Charsets.UTF_8);
+        List<String> list = Files.readLines(file, StandardCharsets.UTF_8);
 
         for (String string : list) {
             string = string.trim();
@@ -204,7 +204,7 @@ public class UserConverter {
             }
 
             try {
-                List<String> list = Files.readLines(OPS_FILE, Charsets.UTF_8);
+                List<String> list = Files.readLines(OPS_FILE, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
@@ -249,7 +249,7 @@ public class UserConverter {
             }
 
             try {
-                List<String> list = Files.readLines(WHITELIST_FILE, Charsets.UTF_8);
+                List<String> list = Files.readLines(WHITELIST_FILE, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {

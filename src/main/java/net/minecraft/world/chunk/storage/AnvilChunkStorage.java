@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk.storage;
 
+import com.google.common.collect.Maps;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -8,7 +9,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -37,8 +37,8 @@ import org.apache.logging.log4j.Logger;
 
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<ChunkPos, NbtCompound> chunkSaveQueue = new ConcurrentHashMap<>();
-    private final Set<ChunkPos> queuedChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private final Map<ChunkPos, NbtCompound> chunkSaveQueue = Maps.newConcurrentMap();
+    private final Set<ChunkPos> queuedChunks = Collections.newSetFromMap(Maps.newConcurrentMap());
     private final File dir;
     private final DataFixerUpper dfu;
     private boolean saving;
@@ -106,7 +106,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 1129);
+            nbtCompound.putInt("DataVersion", 1130);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {

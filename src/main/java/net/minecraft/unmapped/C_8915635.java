@@ -12,17 +12,10 @@ public class C_8915635 extends C_5487241 {
     protected boolean m_3016974(Recipe recipe) {
         if (recipe instanceof ShapedRecipe) {
             ShapedRecipe shapedRecipe = (ShapedRecipe)recipe;
-            if (shapedRecipe.getWidth() <= 2 && shapedRecipe.getHeight() <= 2) {
-                return true;
-            }
-        } else if (recipe instanceof ShapelessRecipe) {
-            ShapelessRecipe shapelessRecipe = (ShapelessRecipe)recipe;
-            if (shapelessRecipe.m_7285375() <= 4) {
-                return true;
-            }
+            return shapedRecipe.getWidth() <= 2 && shapedRecipe.getHeight() <= 2;
+        } else {
+            return recipe instanceof ShapelessRecipe && recipe.size() <= 4;
         }
-
-        return false;
     }
 }
 

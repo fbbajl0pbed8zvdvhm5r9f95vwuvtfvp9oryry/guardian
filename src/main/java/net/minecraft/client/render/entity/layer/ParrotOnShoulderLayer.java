@@ -19,7 +19,7 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
-    private EntityRenderDispatcher dispatcher;
+    private final EntityRenderDispatcher dispatcher;
     protected LivingEntityRenderer<? extends LivingEntity> leftRenderer;
     private Model leftModel;
     private Identifier leftTextureLocation;

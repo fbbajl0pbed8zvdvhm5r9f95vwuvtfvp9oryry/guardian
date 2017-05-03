@@ -13,10 +13,10 @@ public class AdvancementNode {
     private AdvancementNode ancestor;
     private AdvancementNode priorityChild;
     private int depth;
-    private int row;
-    private int mod;
-    private int change;
-    private int shift;
+    private float row;
+    private float mod;
+    private float change;
+    private float shift;
 
     public AdvancementNode(Advancement advancement, @Nullable AdvancementNode advancementNode, @Nullable AdvancementNode advancementNode2, int i, int j) {
         if (advancement.getInfo() == null) {
@@ -27,7 +27,9 @@ public class AdvancementNode {
         this.parent = advancementNode;
         this.previousSibling = advancementNode2;
         this.index = i;
+        this.ancestor = this;
         this.depth = j;
+        this.row = -1.0F;
         AdvancementNode advancementNode3 = null;
 
         for (Advancement advancement2 : advancement.getChildren()) {
@@ -38,7 +40,7 @@ public class AdvancementNode {
     @Nullable
     private AdvancementNode addChild(Advancement advancement, @Nullable AdvancementNode advancementNode) {
         if (advancement.getInfo() != null) {
-            advancementNode = new AdvancementNode(advancement, this, advancementNode, this.children.size(), this.depth + 1);
+            advancementNode = new AdvancementNode(advancement, this, advancementNode, this.children.size() + 1, this.depth + 1);
             this.children.add(advancementNode);
         } else {
             for (Advancement advancement2 : advancement.getChildren()) {
@@ -52,9 +54,9 @@ public class AdvancementNode {
     private void firstWalk() {
         if (this.children.isEmpty()) {
             if (this.previousSibling != null) {
-                this.row = this.previousSibling.row + 1;
+                this.row = this.previousSibling.row + 1.0F;
             } else {
-                this.row = 0;
+                this.row = 0.0F;
             }
         } else {
             AdvancementNode advancementNode = null;
@@ -65,48 +67,48 @@ public class AdvancementNode {
             }
 
             this.doShifts();
-            int i = (this.children.get(0).row + this.children.get(this.children.size() - 1).row) / 2;
+            float f = (this.children.get(0).row + this.children.get(this.children.size() - 1).row) / 2.0F;
             if (this.previousSibling != null) {
-                this.row = this.previousSibling.row + 1;
-                this.mod = this.row - i;
+                this.row = this.previousSibling.row + 1.0F;
+                this.mod = this.row - f;
             } else {
-                this.row = i;
+                this.row = f;
             }
         }
     }
 
-    private int secondWalk(int i, int j, int k) {
-        this.row += i;
-        this.depth = j;
-        if (this.row < k) {
-            k = this.row;
+    private float secondWalk(float f, int i, float g) {
+        this.row += f;
+        this.depth = i;
+        if (this.row < g) {
+            g = this.row;
         }
 
         for (AdvancementNode advancementNode : this.children) {
-            k = advancementNode.secondWalk(i + this.mod, j + 1, k);
+            g = advancementNode.secondWalk(f + this.mod, i + 1, g);
         }
 
-        return k;
+        return g;
     }
 
-    private void thirdWalk(int i) {
-        this.row += i;
+    private void thirdWalk(float f) {
+        this.row += f;
 
         for (AdvancementNode advancementNode : this.children) {
-            advancementNode.thirdWalk(i);
+            advancementNode.thirdWalk(f);
         }
     }
 
     private void doShifts() {
-        int i = 0;
-        int j = 0;
+        float f = 0.0F;
+        float g = 0.0F;
 
-        for (int k = this.children.size() - 1; k >= 0; k--) {
-            AdvancementNode advancementNode = this.children.get(k);
-            advancementNode.row += i;
-            advancementNode.mod += i;
-            j += advancementNode.change;
-            i += advancementNode.shift + j;
+        for (int i = this.children.size() - 1; i >= 0; i--) {
+            AdvancementNode advancementNode = this.children.get(i);
+            advancementNode.row += f;
+            advancementNode.mod += f;
+            g += advancementNode.change;
+            f += advancementNode.shift + g;
         }
     }
 
@@ -137,10 +139,10 @@ public class AdvancementNode {
         AdvancementNode advancementNode3 = this;
         AdvancementNode advancementNode4 = this.previousSibling;
         AdvancementNode advancementNode5 = this.parent.children.get(0);
-        int i = this.mod;
-        int j = this.mod;
-        int k = advancementNode4.mod;
-        int l = advancementNode5.mod;
+        float f = this.mod;
+        float g = this.mod;
+        float h = advancementNode4.mod;
+        float i = advancementNode5.mod;
 
         while (advancementNode4.getLastChild() != null && advancementNode2.getFirstChild() != null) {
             advancementNode4 = advancementNode4.getLastChild();
@@ -148,26 +150,26 @@ public class AdvancementNode {
             advancementNode5 = advancementNode5.getFirstChild();
             advancementNode3 = advancementNode3.getLastChild();
             advancementNode3.ancestor = this;
-            int m = advancementNode4.row + k - (advancementNode2.row + i) + 1;
-            if (m > 0) {
-                advancementNode4.getAncestor(this, advancementNode).move(this, m);
-                i += m;
-                j += m;
+            float j = advancementNode4.row + h - (advancementNode2.row + f) + 1.0F;
+            if (j > 0.0F) {
+                advancementNode4.getAncestor(this, advancementNode).move(this, j);
+                f += j;
+                g += j;
             }
 
-            k += advancementNode4.mod;
-            i += advancementNode2.mod;
-            l += advancementNode5.mod;
-            j += advancementNode3.mod;
+            h += advancementNode4.mod;
+            f += advancementNode2.mod;
+            i += advancementNode5.mod;
+            g += advancementNode3.mod;
         }
 
         if (advancementNode4.getLastChild() != null && advancementNode3.getLastChild() == null) {
             advancementNode3.priorityChild = advancementNode4.getLastChild();
-            advancementNode3.mod += k - j;
+            advancementNode3.mod += h - g;
         } else {
             if (advancementNode2.getFirstChild() != null && advancementNode5.getFirstChild() == null) {
                 advancementNode5.priorityChild = advancementNode2.getFirstChild();
-                advancementNode5.mod += i - l;
+                advancementNode5.mod += f - i;
             }
 
             advancementNode = this;
@@ -176,16 +178,16 @@ public class AdvancementNode {
         return advancementNode;
     }
 
-    private void move(AdvancementNode advancementNode, int i) {
-        int j = advancementNode.index - this.index;
-        if (j != 0) {
-            advancementNode.change -= i / j;
-            this.change += i / j;
+    private void move(AdvancementNode advancementNode, float f) {
+        float g = advancementNode.index - this.index;
+        if (g != 0.0F) {
+            advancementNode.change -= f / g;
+            this.change += f / g;
         }
 
-        advancementNode.shift += i;
-        advancementNode.row += i;
-        advancementNode.mod += i;
+        advancementNode.shift += f;
+        advancementNode.row += f;
+        advancementNode.mod += f;
     }
 
     private AdvancementNode getAncestor(AdvancementNode advancementNode, AdvancementNode advancementNode2) {
@@ -209,11 +211,11 @@ public class AdvancementNode {
             throw new IllegalArgumentException("Can't position children of an invisible root!");
         }
 
-        AdvancementNode advancementNode = new AdvancementNode(advancement, null, null, 0, 0);
+        AdvancementNode advancementNode = new AdvancementNode(advancement, null, null, 1, 0);
         advancementNode.firstWalk();
-        int i = advancementNode.secondWalk(0, 0, advancementNode.row);
-        if (i < 0) {
-            advancementNode.thirdWalk(-i);
+        float f = advancementNode.secondWalk(0.0F, 0, advancementNode.row);
+        if (f < 0.0F) {
+            advancementNode.thirdWalk(-f);
         }
 
         advancementNode.setPosition();

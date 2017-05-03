@@ -6,6 +6,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -45,6 +46,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.UserConverter;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -695,6 +697,10 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     public boolean bondWithPlayer(PlayerEntity playerEntity) {
         this.setOwnerName(playerEntity.getUuid());
         this.setTame(true);
+        if (playerEntity instanceof ServerPlayerEntity) {
+            CriterionTriggers.TAME_ANIMAL.run((ServerPlayerEntity)playerEntity, this);
+        }
+
         this.world.doEntityEvent(this, (byte)7);
         return true;
     }

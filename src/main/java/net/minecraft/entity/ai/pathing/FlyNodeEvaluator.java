@@ -237,6 +237,28 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             : pathBlockingType2;
     }
 
+    @Override
+    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
+        PathBlockingType pathBlockingType = this.getPathBlockingType(worldView, i, j, k);
+        if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
+            Block block = worldView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
+            PathBlockingType pathBlockingType2 = this.getPathBlockingType(worldView, i, j - 1, k);
+            if (pathBlockingType2 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA || pathBlockingType2 == PathBlockingType.LAVA) {
+                pathBlockingType = PathBlockingType.DAMAGE_FIRE;
+            } else if (pathBlockingType2 == PathBlockingType.DAMAGE_CACTUS) {
+                pathBlockingType = PathBlockingType.DAMAGE_CACTUS;
+            } else {
+                pathBlockingType = pathBlockingType2 != PathBlockingType.WALKABLE
+                        && pathBlockingType2 != PathBlockingType.OPEN
+                        && pathBlockingType2 != PathBlockingType.WATER
+                    ? PathBlockingType.WALKABLE
+                    : PathBlockingType.OPEN;
+            }
+        }
+
+        return this.checkDangers(worldView, i, j, k, pathBlockingType);
+    }
+
     private PathBlockingType getBlockingType(MobEntity mobEntity, BlockPos blockPos) {
         return this.getBlockingType(mobEntity, blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }

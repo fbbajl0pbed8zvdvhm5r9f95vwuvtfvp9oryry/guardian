@@ -2,27 +2,26 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.StringSerializable;
 
 public enum DyeColor implements StringSerializable {
-    WHITE(0, 15, "white", "white", MapColor.WHITE, Formatting.WHITE),
-    ORANGE(1, 14, "orange", "orange", MapColor.ORANGE, Formatting.GOLD),
-    MAGENTA(2, 13, "magenta", "magenta", MapColor.MAGENTA, Formatting.AQUA),
-    LIGHT_BLUE(3, 12, "light_blue", "lightBlue", MapColor.LIGHT_BLUE, Formatting.BLUE),
-    YELLOW(4, 11, "yellow", "yellow", MapColor.YELLOW, Formatting.YELLOW),
-    LIME(5, 10, "lime", "lime", MapColor.LIME, Formatting.GREEN),
-    PINK(6, 9, "pink", "pink", MapColor.PINK, Formatting.LIGHT_PURPLE),
-    GRAY(7, 8, "gray", "gray", MapColor.GRAY, Formatting.DARK_GRAY),
-    SILVER(8, 7, "silver", "silver", MapColor.LIGHT_GRAY, Formatting.GRAY),
-    CYAN(9, 6, "cyan", "cyan", MapColor.CYAN, Formatting.DARK_AQUA),
-    PURPLE(10, 5, "purple", "purple", MapColor.PURPLE, Formatting.DARK_PURPLE),
-    BLUE(11, 4, "blue", "blue", MapColor.BLUE, Formatting.DARK_BLUE),
-    BROWN(12, 3, "brown", "brown", MapColor.BROWN, Formatting.GOLD),
-    GREEN(13, 2, "green", "green", MapColor.GREEN, Formatting.DARK_GREEN),
-    RED(14, 1, "red", "red", MapColor.RED, Formatting.DARK_RED),
-    BLACK(15, 0, "black", "black", MapColor.BLACK, Formatting.BLACK);
+    WHITE(0, 15, "white", "white", 16383998, Formatting.WHITE),
+    ORANGE(1, 14, "orange", "orange", 16351261, Formatting.GOLD),
+    MAGENTA(2, 13, "magenta", "magenta", 13061821, Formatting.AQUA),
+    LIGHT_BLUE(3, 12, "light_blue", "lightBlue", 3847130, Formatting.BLUE),
+    YELLOW(4, 11, "yellow", "yellow", 16701501, Formatting.YELLOW),
+    LIME(5, 10, "lime", "lime", 8439583, Formatting.GREEN),
+    PINK(6, 9, "pink", "pink", 15961002, Formatting.LIGHT_PURPLE),
+    GRAY(7, 8, "gray", "gray", 4673362, Formatting.DARK_GRAY),
+    SILVER(8, 7, "silver", "silver", 10329495, Formatting.GRAY),
+    CYAN(9, 6, "cyan", "cyan", 1481884, Formatting.DARK_AQUA),
+    PURPLE(10, 5, "purple", "purple", 8991416, Formatting.DARK_PURPLE),
+    BLUE(11, 4, "blue", "blue", 3949738, Formatting.DARK_BLUE),
+    BROWN(12, 3, "brown", "brown", 8606770, Formatting.GOLD),
+    GREEN(13, 2, "green", "green", 6192150, Formatting.DARK_GREEN),
+    RED(14, 1, "red", "red", 11546150, Formatting.DARK_RED),
+    BLACK(15, 0, "black", "black", 1908001, Formatting.BLACK);
 
     private static final DyeColor[] BY_ID = new DyeColor[values().length];
     private static final DyeColor[] BY_METADATA = new DyeColor[values().length];
@@ -30,15 +29,15 @@ public enum DyeColor implements StringSerializable {
     private final int metadata;
     private final String key;
     private final String name;
-    private final MapColor mapColor;
+    private final int textureDiffuseColor;
     private final Formatting formatting;
 
-    DyeColor(int i, int j, String string, String string2, MapColor mapColor, Formatting formatting) {
+    DyeColor(int i, int j, String string, String string2, int k, Formatting formatting) {
         this.id = i;
         this.metadata = j;
         this.key = string;
         this.name = string2;
-        this.mapColor = mapColor;
+        this.textureDiffuseColor = k;
         this.formatting = formatting;
     }
 
@@ -59,8 +58,8 @@ public enum DyeColor implements StringSerializable {
         return this.name;
     }
 
-    public MapColor getMapColor() {
-        return this.mapColor;
+    public int getTextureDiffuseColor() {
+        return this.textureDiffuseColor;
     }
 
     public static DyeColor byMetadata(int i) {

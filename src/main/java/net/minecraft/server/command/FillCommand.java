@@ -91,71 +91,69 @@ public class FillCommand extends AbstractCommand {
             List<BlockPos> list = Lists.newArrayList();
             i = 0;
 
-            for (int l = blockPos3.getZ(); l <= blockPos4.getZ(); l++) {
-                for (int m = blockPos3.getY(); m <= blockPos4.getY(); m++) {
-                    for (int n = blockPos3.getX(); n <= blockPos4.getX(); n++) {
-                        BlockPos blockPos5 = new BlockPos(n, m, l);
-                        if (strings.length >= 9) {
-                            if (!"outline".equals(strings[8]) && !"hollow".equals(strings[8])) {
-                                if ("destroy".equals(strings[8])) {
-                                    world.breakBlock(blockPos5, true);
-                                } else if ("keep".equals(strings[8])) {
-                                    if (!world.isAir(blockPos5)) {
-                                        continue;
-                                    }
-                                } else if ("replace".equals(strings[8]) && !block.hasBlockEntity() && strings.length > 9) {
-                                    Block block2 = AbstractCommand.parseBlock(commandSource, strings[9]);
-                                    if (world.getBlockState(blockPos5).getBlock() != block2
-                                        || strings.length > 10
-                                            && !"-1".equals(strings[10])
-                                            && !"*".equals(strings[10])
-                                            && !AbstractCommand.parseBlockStatePredicate(block2, strings[10]).apply(world.getBlockState(blockPos5))) {
-                                        continue;
-                                    }
-                                }
-                            } else if (n != blockPos3.getX()
-                                && n != blockPos4.getX()
-                                && m != blockPos3.getY()
-                                && m != blockPos4.getY()
-                                && l != blockPos3.getZ()
-                                && l != blockPos4.getZ()) {
-                                if ("hollow".equals(strings[8])) {
-                                    world.setBlockState(blockPos5, Blocks.AIR.defaultState(), 2);
-                                    list.add(blockPos5);
-                                }
-                                continue;
+            for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos3, blockPos4)) {
+                if (strings.length >= 9) {
+                    if ("outline".equals(strings[8]) || "hollow".equals(strings[8])) {
+                        int l = mutable.getX();
+                        int m = mutable.getY();
+                        int n = mutable.getZ();
+                        if (l != blockPos3.getX()
+                            && l != blockPos4.getX()
+                            && m != blockPos3.getY()
+                            && m != blockPos4.getY()
+                            && n != blockPos3.getZ()
+                            && n != blockPos4.getZ()) {
+                            if ("hollow".equals(strings[8])) {
+                                world.setBlockState(mutable, Blocks.AIR.defaultState(), 2);
+                                list.add(mutable);
                             }
+                            continue;
                         }
-
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos5);
-                        if (blockEntity != null) {
-                            if (blockEntity instanceof Inventory) {
-                                ((Inventory)blockEntity).clear();
-                            }
-
-                            world.setBlockState(blockPos5, Blocks.BARRIER.defaultState(), block == Blocks.BARRIER ? 2 : 4);
+                    } else if ("destroy".equals(strings[8])) {
+                        world.breakBlock(mutable, true);
+                    } else if ("keep".equals(strings[8])) {
+                        if (!world.isAir(mutable)) {
+                            continue;
                         }
+                    } else if ("replace".equals(strings[8]) && !block.hasBlockEntity() && strings.length > 9) {
+                        Block block2 = AbstractCommand.parseBlock(commandSource, strings[9]);
+                        if (world.getBlockState(mutable).getBlock() != block2
+                            || strings.length > 10
+                                && !"-1".equals(strings[10])
+                                && !"*".equals(strings[10])
+                                && !AbstractCommand.parseBlockStatePredicate(block2, strings[10]).apply(world.getBlockState(mutable))) {
+                            continue;
+                        }
+                    }
+                }
 
-                        if (world.setBlockState(blockPos5, blockState, 2)) {
-                            list.add(blockPos5);
-                            i++;
-                            if (bl) {
-                                BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
-                                if (blockEntity2 != null) {
-                                    nbtCompound.putInt("x", blockPos5.getX());
-                                    nbtCompound.putInt("y", blockPos5.getY());
-                                    nbtCompound.putInt("z", blockPos5.getZ());
-                                    blockEntity2.readNbt(nbtCompound);
-                                }
-                            }
+                BlockEntity blockEntity = world.getBlockEntity(mutable);
+                if (blockEntity != null) {
+                    if (blockEntity instanceof Inventory) {
+                        ((Inventory)blockEntity).clear();
+                    }
+
+                    world.setBlockState(mutable, Blocks.BARRIER.defaultState(), block == Blocks.BARRIER ? 2 : 4);
+                }
+
+                if (world.setBlockState(mutable, blockState, 2)) {
+                    list.add(mutable);
+                    i++;
+                    if (bl) {
+                        BlockEntity blockEntity2 = world.getBlockEntity(mutable);
+                        if (blockEntity2 != null) {
+                            nbtCompound.putInt("x", mutable.getX());
+                            nbtCompound.putInt("y", mutable.getY());
+                            nbtCompound.putInt("z", mutable.getZ());
+                            blockEntity2.readNbt(nbtCompound);
                         }
                     }
                 }
             }
 
-            for (BlockPos blockPos6 : list) {
-                Block block3 = world.getBlockState(blockPos6).getBlock();
-                world.onBlockChanged(blockPos6, block3, false);
+            for (BlockPos blockPos5 : list) {
+                Block block3 = world.getBlockState(blockPos5).getBlock();
+                world.onBlockChanged(blockPos5, block3, false);
             }
 
             if (i <= 0) {

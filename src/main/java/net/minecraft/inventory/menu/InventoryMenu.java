@@ -373,12 +373,31 @@ public abstract class InventoryMenu {
         }
     }
 
+    protected void dropAll(PlayerEntity playerEntity, World world, Inventory inventory) {
+        if (!playerEntity.isAlive() || playerEntity instanceof ServerPlayerEntity && ((ServerPlayerEntity)playerEntity).isDisconnected()) {
+            for (int i = 0; i < inventory.getSize(); i++) {
+                playerEntity.dropItem(inventory.removeItemQuietly(i), false);
+            }
+        } else {
+            for (int j = 0; j < inventory.getSize(); j++) {
+                playerEntity.inventory.offerItem(world, inventory.removeItemQuietly(j));
+            }
+        }
+    }
+
     public void onContentsChanged(Inventory inventory) {
         this.updateListeners();
     }
 
     public void setItem(int i, ItemStack itemStack) {
         this.getSlot(i).setItem(itemStack);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setItems(List<ItemStack> list) {
+        for (int i = 0; i < list.size(); i++) {
+            this.getSlot(i).setItem(list.get(i));
+        }
     }
 
     public void m_4128167(int i, ItemStack itemStack) {
@@ -390,11 +409,8 @@ public abstract class InventoryMenu {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setItems(List<ItemStack> list) {
-        for (int i = 0; i < list.size(); i++) {
-            this.getSlot(i).setItem(list.get(i));
-        }
+    public boolean isSynced(PlayerEntity playerEntity) {
+        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     @Environment(EnvType.CLIENT)
@@ -405,10 +421,6 @@ public abstract class InventoryMenu {
     public short nextInteractionId(PlayerInventory playerInventory) {
         this.nextInteractionId++;
         return this.nextInteractionId;
-    }
-
-    public boolean isSynced(PlayerEntity playerEntity) {
-        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     public void setSynced(PlayerEntity playerEntity, boolean bl) {
@@ -499,17 +511,17 @@ public abstract class InventoryMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int packClickData(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidClickDragMode(int i, PlayerEntity playerEntity) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void dropClickDragging() {

@@ -10,15 +10,10 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class DyeArmorRecipe extends Recipe {
-    public DyeArmorRecipe() {
-        super(new Identifier("armordye"));
-    }
-
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -114,6 +109,12 @@ public class DyeArmorRecipe extends Recipe {
         return itemStack;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int size() {
+        return 10;
+    }
+
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -135,7 +136,7 @@ public class DyeArmorRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
+    public List<Ingredient> getIngredients() {
         return Lists.newArrayList();
     }
 

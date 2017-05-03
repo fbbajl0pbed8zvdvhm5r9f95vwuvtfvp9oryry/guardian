@@ -13,8 +13,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class KnowledgeBookItem extends Item {
-    private static String f_2470948 = "Recipes";
-
     public KnowledgeBookItem() {
         this.setMaxStackSize(1);
     }
@@ -24,7 +22,7 @@ public class KnowledgeBookItem extends Item {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && this.m_0855952(nbtCompound)) {
-            NbtList nbtList = nbtCompound.getList(f_2470948, 8);
+            NbtList nbtList = nbtCompound.getList("Recipes", 8);
             Identifier[] identifiers = new Identifier[nbtList.size()];
 
             for (int i = 0; i < nbtList.size(); i++) {
@@ -44,7 +42,7 @@ public class KnowledgeBookItem extends Item {
     }
 
     private boolean m_0855952(@Nullable NbtCompound nbtCompound) {
-        return nbtCompound != null && nbtCompound.contains(f_2470948);
+        return nbtCompound != null && nbtCompound.contains("Recipes");
     }
 
     private boolean m_7276510(@Nullable Identifier identifier) {

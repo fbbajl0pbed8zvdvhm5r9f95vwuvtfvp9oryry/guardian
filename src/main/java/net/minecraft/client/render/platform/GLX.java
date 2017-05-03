@@ -34,7 +34,7 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLContext;
 import oshi.SystemInfo;
-import oshi.hardware.Processor;
+import oshi.hardware.CentralProcessor;
 
 @Environment(EnvType.CLIENT)
 public class GLX {
@@ -261,8 +261,8 @@ public class GLX {
         }
 
         try {
-            Processor[] processors = new SystemInfo().getHardware().getProcessors();
-            cpuInfo = String.format("%dx %s", processors.length, processors[0]).replaceAll("\\s+", " ");
+            CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
+            cpuInfo = String.format("%dx %s", centralProcessor.getPhysicalProcessorCount(), centralProcessor).replaceAll("\\s+", " ");
         } catch (Throwable var3) {
         }
     }

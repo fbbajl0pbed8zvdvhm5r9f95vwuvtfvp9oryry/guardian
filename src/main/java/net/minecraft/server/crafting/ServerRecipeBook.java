@@ -18,11 +18,6 @@ import org.apache.logging.log4j.Logger;
 public class ServerRecipeBook extends RecipeBook {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    @Override
-    public boolean add(Recipe recipe) {
-        return super.add(recipe);
-    }
-
     public void addRecipes(List<Recipe> list, ServerPlayerEntity serverPlayerEntity) {
         List<Recipe> list2 = Lists.newArrayList();
         List<Recipe> list3 = Lists.newArrayList();
@@ -32,7 +27,7 @@ public class ServerRecipeBook extends RecipeBook {
                 this.highlight.add(recipe);
                 list2.add(recipe);
                 list3.add(recipe);
-                CriterionTriggers.RECIPE_UNLOCKED.run(serverPlayerEntity, recipe.getLocation());
+                CriterionTriggers.RECIPE_UNLOCKED.run(serverPlayerEntity, recipe);
             }
         }
 
@@ -61,14 +56,14 @@ public class ServerRecipeBook extends RecipeBook {
         NbtList nbtList = new NbtList();
 
         for (Recipe recipe : this.recipes) {
-            nbtList.addElement(new NbtString(recipe.getLocation().toString()));
+            nbtList.addElement(new NbtString(CraftingManager.REGISTRY.getKey(recipe).toString()));
         }
 
         nbtCompound.put("recipes", nbtList);
         NbtList nbtList2 = new NbtList();
 
         for (Recipe recipe2 : this.highlight) {
-            nbtList2.addElement(new NbtString(recipe2.getLocation().toString()));
+            nbtList2.addElement(new NbtString(CraftingManager.REGISTRY.getKey(recipe2).toString()));
         }
 
         nbtCompound.put("toBeDisplayed", nbtList2);

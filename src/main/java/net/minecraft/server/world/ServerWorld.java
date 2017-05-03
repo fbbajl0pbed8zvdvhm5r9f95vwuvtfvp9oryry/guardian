@@ -444,11 +444,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
-        if (blockPos instanceof BlockPos.Mutable || blockPos instanceof BlockPos.PooledMutable) {
-            blockPos = new BlockPos(blockPos);
-            LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error(blockPos.getClass().toString()));
-        }
-
         Material material = block.defaultState().getMaterial();
         if (this.doTicksImmediately && material != Material.AIR) {
             if (block.acceptsImmediateTicks()) {
@@ -481,11 +476,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void loadScheduledTick(BlockPos blockPos, Block block, int i, int j) {
-        if (blockPos instanceof BlockPos.Mutable || blockPos instanceof BlockPos.PooledMutable) {
-            blockPos = new BlockPos(blockPos);
-            LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error(blockPos.getClass().toString()));
-        }
-
         ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
         scheduledTick.setPriority(j);
         Material material = block.defaultState().getMaterial();

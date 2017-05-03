@@ -28,6 +28,7 @@ import net.minecraft.server.command.MeCommand;
 import net.minecraft.server.command.ParticleCommand;
 import net.minecraft.server.command.PlaySoundCommand;
 import net.minecraft.server.command.RecipeCommand;
+import net.minecraft.server.command.ReloadCommand;
 import net.minecraft.server.command.ReplaceItemCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
@@ -126,6 +127,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new EntityDataCommand());
         this.register(new StopSoundCommand());
         this.register(new LocateCommand());
+        this.register(new ReloadCommand());
         if (minecraftServer.isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

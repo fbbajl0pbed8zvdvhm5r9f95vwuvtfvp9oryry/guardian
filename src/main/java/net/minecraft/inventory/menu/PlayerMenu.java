@@ -96,9 +96,7 @@ public class PlayerMenu extends InventoryMenu {
         super.close(playerEntity);
         this.resultInventory.clear();
         if (!playerEntity.world.isClient) {
-            for (int i = 0; i < this.craftingInventory.getSize(); i++) {
-                playerEntity.inventory.offerItem(playerEntity.world, this.craftingInventory.removeItemQuietly(i));
-            }
+            this.dropAll(playerEntity, playerEntity.world, this.craftingInventory);
         }
     }
 

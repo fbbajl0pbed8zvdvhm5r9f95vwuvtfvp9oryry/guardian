@@ -28,6 +28,8 @@ public class CriterionTriggers {
     public static final ItemDurabilityChangedTrigger ITEM_DURABILITY_CHANGED = register(new ItemDurabilityChangedTrigger());
     public static final LevitationTrigger LEVITATION = register(new LevitationTrigger());
     public static final ChangedDimensionTrigger CHANGED_DIMENSION = register(new ChangedDimensionTrigger());
+    public static final TickTrigger TICK = register(new TickTrigger());
+    public static final TameAnimalTrigger TAME_ANIMAL = register(new TameAnimalTrigger());
 
     private static <T extends CriterionTrigger> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {
@@ -39,8 +41,8 @@ public class CriterionTriggers {
     }
 
     @Nullable
-    public static CriterionTrigger<?> get(Identifier identifier) {
-        return ALL.get(identifier);
+    public static <T extends CriterionTriggerInstance> CriterionTrigger<T> get(Identifier identifier) {
+        return (CriterionTrigger<T>)ALL.get(identifier);
     }
 
     public static Iterable<? extends CriterionTrigger<?>> getAll() {

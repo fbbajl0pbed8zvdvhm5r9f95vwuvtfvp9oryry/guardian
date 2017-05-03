@@ -25,8 +25,8 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
             this.y = (float)this.guardian.y;
             this.z = (float)this.guardian.z;
             float f = this.guardian.getBeamProgress(0.0F);
-            this.volume = 0.0F + 1.0F * f * f;
-            this.pitch = 0.7F + 0.5F * f;
+            this.pitch = 0.0F + 1.0F * f * f;
+            this.volume = 0.7F + 0.5F * f;
         } else {
             this.done = true;
         }

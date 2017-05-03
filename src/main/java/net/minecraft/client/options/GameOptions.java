@@ -8,10 +8,12 @@ import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -732,14 +735,14 @@ public class GameOptions {
                     }
 
                     if ("resourcePacks".equals(string2)) {
-                        this.resourcePacks = GSON.fromJson(string3, STRING_LIST_TYPE);
+                        this.resourcePacks = JsonUtils.fromJson(GSON, string3, STRING_LIST_TYPE);
                         if (this.resourcePacks == null) {
                             this.resourcePacks = Lists.newArrayList();
                         }
                     }
 
                     if ("incompatibleResourcePacks".equals(string2)) {
-                        this.incompatibleResourcePacks = GSON.fromJson(string3, STRING_LIST_TYPE);
+                        this.incompatibleResourcePacks = JsonUtils.fromJson(GSON, string3, STRING_LIST_TYPE);
                         if (this.incompatibleResourcePacks == null) {
                             this.incompatibleResourcePacks = Lists.newArrayList();
                         }
@@ -928,8 +931,8 @@ public class GameOptions {
         PrintWriter printWriter = null;
 
         try {
-            printWriter = new PrintWriter(new FileWriter(this.file));
-            printWriter.println("version:1129");
+            printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
+            printWriter.println("version:1130");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);
