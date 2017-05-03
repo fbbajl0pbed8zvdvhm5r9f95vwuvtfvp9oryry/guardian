@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -19,7 +20,6 @@ import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
-import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -80,7 +80,7 @@ public class CreditsScreen extends Screen {
                 int i = 274;
                 resource = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt"));
                 InputStream inputStream = resource.asStream();
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
+                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
                 Random random = new Random(8124371L);
 
                 String string2;
@@ -105,7 +105,7 @@ public class CreditsScreen extends Screen {
                 }
 
                 inputStream = this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream();
-                bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
+                bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
 
                 while ((string2 = bufferedReader.readLine()) != null) {
                     string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());

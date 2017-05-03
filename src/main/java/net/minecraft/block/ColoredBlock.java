@@ -37,7 +37,7 @@ public class ColoredBlock extends Block {
 
     @Override
     public MapColor getMapColor(BlockState blockState) {
-        return blockState.get(COLOR).getMapColor();
+        return MapColor.of(blockState.get(COLOR));
     }
 
     @Override

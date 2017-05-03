@@ -16,6 +16,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -27,6 +30,7 @@ public class Advancement {
     private final Map<String, Criterion> criteria;
     private final String[][] requirements;
     private final Set<Advancement> children = Sets.newLinkedHashSet();
+    private final Text displayName;
 
     public Advancement(
         Identifier identifier,
@@ -44,6 +48,20 @@ public class Advancement {
         this.requirements = strings;
         if (advancement != null) {
             advancement.addChild(this);
+        }
+
+        if (advancementInfo == null) {
+            this.displayName = new LiteralText(identifier.toString());
+        } else {
+            this.displayName = new LiteralText("[");
+            this.displayName.getStyle().setColor(advancementInfo.getFrameType().getColor());
+            Text text = advancementInfo.getTitle().copy();
+            Text text2 = text.copy();
+            text2.append("\n");
+            text2.append(advancementInfo.getDescription());
+            text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2));
+            this.displayName.append(text);
+            this.displayName.append("]");
         }
     }
 
@@ -132,6 +150,10 @@ public class Advancement {
 
     public String[][] getRequirements() {
         return this.requirements;
+    }
+
+    public Text getDisplayName() {
+        return this.displayName;
     }
 
     public static class Builder {

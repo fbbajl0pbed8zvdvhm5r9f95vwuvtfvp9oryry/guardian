@@ -2,11 +2,14 @@ package net.minecraft.util.crash;
 
 import com.google.common.collect.Lists;
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -37,7 +40,7 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
             public String call() {
-                return "17w17b";
+                return "17w18a";
             }
         });
         this.systemDetails.add("Operating System", new CrashReportDetail<String>() {
@@ -197,18 +200,18 @@ public class CrashReport {
             file.getParentFile().mkdirs();
         }
 
-        FileWriter fileWriter = null;
+        Writer writer = null;
 
         try {
-            fileWriter = new FileWriter(file);
-            fileWriter.write(this.build());
+            writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
+            writer.write(this.build());
             this.file = file;
             return true;
         } catch (Throwable throwable) {
             LOGGER.error("Could not save crash report to {}", file, throwable);
             return false;
         } finally {
-            IOUtils.closeQuietly(fileWriter);
+            IOUtils.closeQuietly(writer);
         }
     }
 

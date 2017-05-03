@@ -22,7 +22,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
     private static final Random RANDOM = new Random(31100L);
     private static final FloatBuffer MODELVIEW = MemoryTracker.createFloatBuffer(16);
     private static final FloatBuffer PROJECTION = MemoryTracker.createFloatBuffer(16);
-    private FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
+    private final FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
 
     public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i, float h) {
         GlStateManager.disableLighting();

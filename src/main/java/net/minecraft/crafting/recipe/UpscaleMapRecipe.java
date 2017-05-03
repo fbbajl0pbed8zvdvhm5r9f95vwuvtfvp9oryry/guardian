@@ -1,10 +1,11 @@
 package net.minecraft.crafting.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
@@ -12,21 +13,21 @@ import net.minecraft.world.map.SavedMapData;
 public class UpscaleMapRecipe extends ShapedRecipe {
     public UpscaleMapRecipe() {
         super(
-            new Identifier("mapextending"),
             "",
             3,
             3,
-            new ItemStack[]{
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.FILLED_MAP, 1, 32767),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Items.PAPER)
-            },
+            DefaultedList.of(
+                Ingredient.EMPTY,
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(Items.FILLED_MAP),
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(new Item[]{Items.PAPER})
+            ),
             new ItemStack(Items.EMPTY_MAP)
         );
     }

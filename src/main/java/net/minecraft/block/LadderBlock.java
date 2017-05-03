@@ -54,14 +54,19 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        if (world.getBlockState(blockPos.west()).isSolid()) {
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
+        if (this.canAttach(world, blockPos.west(), direction)) {
             return true;
-        } else if (world.getBlockState(blockPos.east()).isSolid()) {
+        } else if (this.canAttach(world, blockPos.east(), direction)) {
             return true;
         } else {
-            return world.getBlockState(blockPos.north()).isSolid() ? true : world.getBlockState(blockPos.south()).isSolid();
+            return this.canAttach(world, blockPos.north(), direction) ? true : this.canAttach(world, blockPos.south(), direction);
         }
+    }
+
+    private boolean canAttach(World world, BlockPos blockPos, Direction direction) {
+        BlockState blockState = world.getBlockState(blockPos);
+        return blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Override
@@ -91,7 +96,9 @@ public class LadderBlock extends Block {
     }
 
     protected boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
-        return world.getBlockState(blockPos.offset(direction.getOpposite())).isSolid();
+        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+        BlockState blockState = world.getBlockState(blockPos2);
+        return blockState.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Environment(EnvType.CLIENT)

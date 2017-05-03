@@ -1,6 +1,5 @@
 package net.minecraft.advancement;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -11,6 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +18,6 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.advancement.criterion.CriterionTrigger;
@@ -29,6 +27,8 @@ import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.JsonUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -66,7 +66,6 @@ public class PlayerAdvancements {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void reload() {
         this.stopListening();
         this.advancements.clear();
@@ -110,8 +109,12 @@ public class PlayerAdvancements {
     private void load() {
         if (this.file.isFile()) {
             try {
-                String string = Files.toString(this.file, Charsets.UTF_8);
-                Map<Identifier, AdvancementProgress> map = GSON.fromJson(string, TYPE_TOKEN.getType());
+                String string = Files.toString(this.file, StandardCharsets.UTF_8);
+                Map<Identifier, AdvancementProgress> map = JsonUtils.fromJson(GSON, string, TYPE_TOKEN.getType());
+                if (map == null) {
+                    throw new JsonParseException("Found null for achievements");
+                }
+
                 Stream<Entry<Identifier, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
 
                 for (Entry<Identifier, AdvancementProgress> entry : stream.collect(Collectors.toList())) {
@@ -149,7 +152,7 @@ public class PlayerAdvancements {
         }
 
         try {
-            Files.write(GSON.toJson(map), this.file, Charsets.UTF_8);
+            Files.write(GSON.toJson(map), this.file, StandardCharsets.UTF_8);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save player advancements to " + this.file, iOException);
         }
@@ -158,12 +161,24 @@ public class PlayerAdvancements {
     public boolean award(Advancement advancement, String string) {
         boolean bl = false;
         AdvancementProgress advancementProgress = this.getProgress(advancement);
+        boolean bl2 = advancementProgress.isComplete();
         if (advancementProgress.add(string)) {
             this.stopListening(advancement);
             this.progressChanged.add(advancement);
             bl = true;
-            if (advancementProgress.isComplete()) {
+            if (!bl2 && advancementProgress.isComplete()) {
                 advancement.getRewards().grant(this.player);
+                if (advancement.getInfo() != null && advancement.getInfo().showInChat() && this.player.world.getGameRules().getBoolean("announceAdvancements")) {
+                    this.server
+                        .getPlayerManager()
+                        .sendSystemMessage(
+                            new TranslatableText(
+                                "chat.type.advancement." + advancement.getInfo().getFrameType().getKey(),
+                                this.player.getDisplayName(),
+                                advancement.getDisplayName()
+                            )
+                        );
+                }
             }
         }
 
@@ -198,7 +213,7 @@ public class PlayerAdvancements {
                 if (criterionProgress != null && !criterionProgress.isComplete()) {
                     CriterionTriggerInstance criterionTriggerInstance = entry.getValue().getTrigger();
                     if (criterionTriggerInstance != null) {
-                        CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
+                        CriterionTrigger<CriterionTriggerInstance> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
                         if (criterionTrigger != null) {
                             criterionTrigger.addListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, entry.getKey()));
                         }
@@ -216,7 +231,7 @@ public class PlayerAdvancements {
             if (criterionProgress != null && (criterionProgress.isComplete() || advancementProgress.isComplete())) {
                 CriterionTriggerInstance criterionTriggerInstance = entry.getValue().getTrigger();
                 if (criterionTriggerInstance != null) {
-                    CriterionTrigger<?> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
+                    CriterionTrigger<CriterionTriggerInstance> criterionTrigger = CriterionTriggers.get(criterionTriggerInstance.getId());
                     if (criterionTrigger != null) {
                         criterionTrigger.removeListener(this, new CriterionTrigger.Listener<>(criterionTriggerInstance, advancement, entry.getKey()));
                     }
@@ -246,10 +261,11 @@ public class PlayerAdvancements {
             }
 
             serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(this.dirty, set, set2, map));
-            this.dirty = false;
             this.visibilityChanged.clear();
             this.progressChanged.clear();
         }
+
+        this.dirty = false;
     }
 
     public AdvancementProgress getProgress(Advancement advancement) {

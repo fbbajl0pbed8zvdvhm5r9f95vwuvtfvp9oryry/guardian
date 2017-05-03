@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
@@ -8,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -62,7 +62,7 @@ public class Effect {
 
         try {
             resource = resourceManager.getResource(identifier);
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), Charsets.UTF_8)).getAsJsonObject();
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8)).getAsJsonObject();
             String string2 = JsonUtils.getString(jsonObject, "vertex");
             String string3 = JsonUtils.getString(jsonObject, "fragment");
             JsonArray jsonArray = JsonUtils.getJsonArrayOrDefault(jsonObject, "samplers", null);

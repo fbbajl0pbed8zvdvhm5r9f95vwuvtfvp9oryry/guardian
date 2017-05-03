@@ -30,8 +30,7 @@ public class StainedHardenedClayBlock extends ColoredBlock {
 
     @Override
     public MapColor getMapColor(BlockState blockState) {
-        int i = blockState.get(COLOR).getId();
-        return COLORS[i];
+        return COLORS[blockState.get(COLOR).getId()];
     }
 }
 

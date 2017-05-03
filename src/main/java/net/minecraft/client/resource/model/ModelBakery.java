@@ -1,6 +1,5 @@
 package net.minecraft.client.resource.model;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
@@ -14,6 +13,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -234,7 +234,7 @@ public class ModelBakery {
 
         try {
             inputStream = resource.asStream();
-            return BlockModelDefinition.fromJson(new InputStreamReader(inputStream, Charsets.UTF_8));
+            return BlockModelDefinition.fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
         } catch (Exception exception) {
             throw new RuntimeException(
                 "Encountered an exception when loading model definition of '"
@@ -308,7 +308,7 @@ public class ModelBakery {
                 reader = new StringReader(string3);
             } else {
                 resource = this.resourceManager.getResource(this.getModelsJsonLocation(identifier));
-                reader = new InputStreamReader(resource.asStream(), Charsets.UTF_8);
+                reader = new InputStreamReader(resource.asStream(), StandardCharsets.UTF_8);
             }
 
             BlockModel blockModel = BlockModel.fromJson(reader);

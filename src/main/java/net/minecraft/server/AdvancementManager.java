@@ -15,6 +15,7 @@ import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -34,7 +35,6 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
-import org.apache.commons.codec.Charsets;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -100,7 +100,7 @@ public class AdvancementManager {
                 Identifier identifier = new Identifier(strings[0], strings[1]);
 
                 try {
-                    Advancement.Builder builder = GSON.fromJson(FileUtils.readFileToString(file, Charsets.UTF_8), Advancement.Builder.class);
+                    Advancement.Builder builder = JsonUtils.fromJson(GSON, FileUtils.readFileToString(file, StandardCharsets.UTF_8), Advancement.Builder.class);
                     map.put(identifier, builder);
                 } catch (JsonParseException jsonParseException) {
                     LOGGER.error("Parsing error loading custom advancement " + identifier, jsonParseException);
@@ -126,10 +126,10 @@ public class AdvancementManager {
             } else {
                 URI uRI = uRL.toURI();
                 Path path;
-                if (uRI.getScheme().equals("file")) {
+                if ("file".equals(uRI.getScheme())) {
                     path = Paths.get(CraftingManager.class.getResource("/assets/minecraft/advancements").toURI());
                 } else {
-                    if (!uRI.getScheme().equals("jar")) {
+                    if (!"jar".equals(uRI.getScheme())) {
                         LOGGER.error("Unsupported scheme " + uRI + " trying to list all built-in advancements (NYI?)");
                         this.error = true;
                         return;
@@ -152,7 +152,7 @@ public class AdvancementManager {
 
                             try {
                                 bufferedReader = Files.newBufferedReader(path4);
-                                Advancement.Builder builder = GSON.fromJson(bufferedReader, Advancement.Builder.class);
+                                Advancement.Builder builder = JsonUtils.fromJson(GSON, bufferedReader, Advancement.Builder.class);
                                 map.put(identifier, builder);
                             } catch (JsonParseException jsonParseException) {
                                 LOGGER.error("Parsing error loading built-in advancement " + identifier, jsonParseException);

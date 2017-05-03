@@ -8,15 +8,10 @@ import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class CloneBookRecipe extends Recipe {
-    public CloneBookRecipe() {
-        super(new Identifier("bookcloning"));
-    }
-
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -82,6 +77,12 @@ public class CloneBookRecipe extends Recipe {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int size() {
+        return 9;
+    }
+
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -106,7 +107,7 @@ public class CloneBookRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
+    public List<Ingredient> getIngredients() {
         return Lists.newArrayList();
     }
 

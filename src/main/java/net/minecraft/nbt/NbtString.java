@@ -36,7 +36,7 @@ public class NbtString extends NbtElement {
 
     @Override
     public String toString() {
-        return '"' + this.value + '"';
+        return of(this.value);
     }
 
     public NbtString copy() {
@@ -66,6 +66,21 @@ public class NbtString extends NbtElement {
     @Override
     public String asString() {
         return this.value;
+    }
+
+    public static String of(String string) {
+        StringBuilder stringBuilder = new StringBuilder("\"");
+
+        for (int i = 0; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (c == '\\' || c == '"') {
+                stringBuilder.append('\\');
+            }
+
+            stringBuilder.append(c);
+        }
+
+        return stringBuilder.append('"').toString();
     }
 }
 

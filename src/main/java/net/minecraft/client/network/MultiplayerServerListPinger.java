@@ -1,6 +1,5 @@
 package net.minecraft.client.network;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
@@ -18,6 +17,7 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -156,7 +156,7 @@ public class MultiplayerServerListPinger {
         );
 
         try {
-            connection.send(new HandshakeC2SPacket(325, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
+            connection.send(new HandshakeC2SPacket(326, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
             connection.send(new ServerStatusC2SPacket());
         } catch (Throwable throwable) {
             LOGGER.error(throwable);
@@ -209,7 +209,7 @@ public class MultiplayerServerListPinger {
                     protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) throws Exception {
                         short s = byteBuf.readUnsignedByte();
                         if (s == 255) {
-                            String string = new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), Charsets.UTF_16BE);
+                            String string = new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), StandardCharsets.UTF_16BE);
                             String[] strings = Iterables.toArray(MultiplayerServerListPinger.ZERO_SPLITTER.split(string), String.class);
                             if ("§1".equals(strings[0])) {
                                 int i = MathHelper.parseInt(strings[1], 0);

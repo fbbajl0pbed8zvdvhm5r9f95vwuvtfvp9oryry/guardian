@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
@@ -10,6 +9,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -59,7 +59,7 @@ public class PostChain {
 
         try {
             resource = this.resourceManager.getResource(identifier);
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), Charsets.UTF_8)).getAsJsonObject();
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8)).getAsJsonObject();
             if (JsonUtils.hasJsonArray(jsonObject, "targets")) {
                 JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
                 int i = 0;

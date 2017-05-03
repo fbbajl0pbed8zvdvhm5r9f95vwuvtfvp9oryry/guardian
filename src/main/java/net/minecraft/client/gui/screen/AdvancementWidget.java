@@ -42,8 +42,8 @@ public class AdvancementWidget extends GuiElement {
         this.info = advancementInfo;
         this.minecraft = minecraft;
         this.title = minecraft.textRenderer.trim(advancementInfo.getTitle().getFormattedString(), 163);
-        this.x = advancementInfo.getX() * 28;
-        this.y = advancementInfo.getY() * 27;
+        this.x = MathHelper.floor(advancementInfo.getX() * 28.0F);
+        this.y = MathHelper.floor(advancementInfo.getY() * 27.0F);
         int i = advancement.getRequirementCount();
         int j = String.valueOf(i).length();
         int k = i > 1 ? minecraft.textRenderer.getWidth("  ") + minecraft.textRenderer.getWidth("0") * j * 2 + minecraft.textRenderer.getWidth("/") : 0;

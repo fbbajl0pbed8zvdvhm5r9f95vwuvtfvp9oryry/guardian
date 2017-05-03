@@ -34,9 +34,36 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.EndermiteEntity;
+import net.minecraft.entity.living.mob.monster.GhastEntity;
+import net.minecraft.entity.living.mob.monster.HuskEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.ShulkerEntity;
+import net.minecraft.entity.living.mob.monster.SilverfishEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.StrayEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.WitherSkeletonEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
+import net.minecraft.entity.living.mob.monster.illager.VexEntity;
+import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.FlyingAnimal;
+import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -46,7 +73,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.unmapped.C_33560435;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -167,8 +193,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
             List<MobEntity> list = world.getEntitiesOfType(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
             if (!list.isEmpty()) {
                 SoundEvent soundEvent = getImitationSound(
-                    Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass()),
-                    Entities.getId(ParrotEntity.class)
+                    Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass())
                 );
                 world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), 0.7F, getPitch(world.random));
                 return true;
@@ -208,8 +233,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
             if (!this.isTamed() && !this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
-                    this.setTamed(true);
-                    this.setOwnerUuid(playerEntity.getUuid());
+                    this.setOwner(playerEntity);
                     this.addTamingParticles(true);
                     this.world.doEntityEvent(this, (byte)7);
                 } else {
@@ -250,9 +274,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     public static void playAmbientSound(World world, Entity entity) {
         if (!entity.isSilent() && !shouldImitateNearbyMob(world, entity) && world.random.nextInt(200) == 0) {
-            SoundEvent soundEvent = pickAmbientSound(world.random, Entities.getId(ParrotEntity.class));
-            float f = SOUND_EVENTS.containsValue(soundEvent) ? 0.7F : 1.0F;
-            world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), f, getPitch(world.random));
+            world.playSound(null, entity.x, entity.y, entity.z, pickAmbientSound(world.random), entity.getSoundCategory(), 1.0F, getPitch(world.random));
         }
     }
 
@@ -264,25 +286,20 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Nullable
     @Override
     public SoundEvent getAmbientSound() {
-        return pickAmbientSound(this.random, Entities.getKey(this));
+        return pickAmbientSound(this.random);
     }
 
-    private static SoundEvent pickAmbientSound(Random random, Identifier identifier) {
+    private static SoundEvent pickAmbientSound(Random random) {
         if (random.nextInt(1000) == 0) {
             List<Integer> list = new ArrayList<>(SOUND_EVENTS.keySet());
-            return getImitationSound(list.get(random.nextInt(list.size())), identifier);
+            return getImitationSound(list.get(random.nextInt(list.size())));
         } else {
             return SoundEvents.ENTITY_PARROT_AMBIENT;
         }
     }
 
-    public static SoundEvent getImitationSound(int i, Identifier identifier) {
-        if (SOUND_EVENTS.containsKey(i)) {
-            SoundEvent soundEvent = SOUND_EVENTS.get(i);
-            return new C_33560435(soundEvent.getLocation(), identifier, SoundEvent.REGISTRY.getId(soundEvent));
-        } else {
-            return SoundEvents.ENTITY_PARROT_AMBIENT;
-        }
+    public static SoundEvent getImitationSound(int i) {
+        return SOUND_EVENTS.containsKey(i) ? SOUND_EVENTS.get(i) : SoundEvents.ENTITY_PARROT_AMBIENT;
     }
 
     @Override
@@ -317,7 +334,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     private static float getPitch(Random random) {
-        return (random.nextFloat() - random.nextFloat()) * 0.2F + 2.0F;
+        return (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F;
     }
 
     @Override
@@ -388,35 +405,34 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     static {
-        SOUND_EVENTS.put(4, SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT_LAND);
-        SOUND_EVENTS.put(5, SoundEvents.ENTITY_WITHER_SKELETON_AMBIENT);
-        SOUND_EVENTS.put(6, SoundEvents.ENTITY_STRAY_AMBIENT);
-        SOUND_EVENTS.put(23, SoundEvents.ENTITY_HUSK_AMBIENT);
-        SOUND_EVENTS.put(27, SoundEvents.ENTITY_ZOMBIE_VILLAGER_AMBIENT);
-        SOUND_EVENTS.put(34, SoundEvents.ENTITY_EVOCATION_ILLAGER_AMBIENT);
-        SOUND_EVENTS.put(35, SoundEvents.ENTITY_VEX_AMBIENT);
-        SOUND_EVENTS.put(36, SoundEvents.ENTITY_VINDICATION_ILLAGER_AMBIENT);
-        SOUND_EVENTS.put(37, SoundEvents.ENTITY_ILLUSION_ILLAGER_AMBIENT);
-        SOUND_EVENTS.put(50, SoundEvents.ENTITY_CREEPER_PRIMED);
-        SOUND_EVENTS.put(51, SoundEvents.ENTITY_SKELETON_AMBIENT);
-        SOUND_EVENTS.put(52, SoundEvents.ENTITY_SPIDER_AMBIENT);
-        SOUND_EVENTS.put(54, SoundEvents.ENTITY_ZOMBIE_AMBIENT);
-        SOUND_EVENTS.put(55, SoundEvents.ENTITY_SLIME_SQUISH);
-        SOUND_EVENTS.put(56, SoundEvents.ENTITY_GHAST_AMBIENT);
-        SOUND_EVENTS.put(57, SoundEvents.ENTITY_ZOMBIE_PIG_AMBIENT);
-        SOUND_EVENTS.put(58, SoundEvents.ENTITY_ENDERMEN_AMBIENT);
-        SOUND_EVENTS.put(59, SoundEvents.ENTITY_SPIDER_AMBIENT);
-        SOUND_EVENTS.put(60, SoundEvents.ENTITY_SILVERFISH_AMBIENT);
-        SOUND_EVENTS.put(61, SoundEvents.ENTITY_BLAZE_AMBIENT);
-        SOUND_EVENTS.put(62, SoundEvents.ENTITY_MAGMACUBE_SQUISH);
-        SOUND_EVENTS.put(63, SoundEvents.ENTITY_ENDERDRAGON_AMBIENT);
-        SOUND_EVENTS.put(64, SoundEvents.ENTITY_WITHER_AMBIENT);
-        SOUND_EVENTS.put(66, SoundEvents.ENTITY_WITCH_AMBIENT);
-        SOUND_EVENTS.put(67, SoundEvents.ENTITY_ENDERMITE_AMBIENT);
-        SOUND_EVENTS.put(68, SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND);
-        SOUND_EVENTS.put(69, SoundEvents.ENTITY_SHULKER_AMBIENT);
-        SOUND_EVENTS.put(95, SoundEvents.ENTITY_WOLF_AMBIENT);
-        SOUND_EVENTS.put(102, SoundEvents.ENTITY_POLAR_BEAR_AMBIENT);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(BlazeEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_BLAZE);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(CaveSpiderEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_SPIDER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(CreeperEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_CREEPER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(ElderGuardianEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ELDER_GUARDIAN);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(EnderDragonEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ENDERDRAGON);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(EndermanEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ENDERMAN);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(EndermiteEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ENDERMITE);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(EvokerEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_EVOCATION_ILLAGER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(GhastEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_GHAST);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(HuskEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_HUSK);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(IllusionerEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ILLUSION_ILLAGER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(MagmaCubeEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_MAGMACUBE);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(ZombiePigmanEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE_PIGMAN);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(PolarBearEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_POLAR_BEAR);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(ShulkerEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_SHULKER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(SilverfishEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_SILVERFISH);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(SkeletonEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_SKELETON);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(SlimeEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_SLIME);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(SpiderEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_SPIDER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(StrayEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_STRAY);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(VexEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_VEX);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(VindicatorEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_VINDICATION_ILLAGER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(WitchEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_WITCH);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(WitherEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_WITHER);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(WitherSkeletonEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_WITHER_SKELETON);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(WolfEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_WOLF);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(ZombieEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE);
+        SOUND_EVENTS.put(Entities.REGISTRY.getId(ZombieVillagerEntity.class), SoundEvents.ENTITY_PARROT_IMITATE_ZOMBIE_VILLAGER);
     }
 }
 

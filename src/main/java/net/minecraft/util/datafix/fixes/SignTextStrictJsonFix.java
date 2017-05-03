@@ -12,6 +12,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.datafix.DataFix;
 
 public class SignTextStrictJsonFix implements DataFix {
@@ -65,7 +66,7 @@ public class SignTextStrictJsonFix implements DataFix {
             if (string2.charAt(0) == '"' && string2.charAt(string2.length() - 1) == '"'
                 || string2.charAt(0) == '{' && string2.charAt(string2.length() - 1) == '}') {
                 try {
-                    text = GSON.fromJson(string2, Text.class);
+                    text = JsonUtils.fromJson(GSON, string2, Text.class, true);
                     if (text == null) {
                         text = new LiteralText("");
                     }

@@ -27,9 +27,9 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
         if (!this.minecart.removed && this.player.isRiding() && this.player.getMount() == this.minecart) {
             float f = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
             if (f >= 0.01) {
-                this.volume = 0.0F + MathHelper.clamp(f, 0.0F, 1.0F) * 0.75F;
+                this.pitch = 0.0F + MathHelper.clamp(f, 0.0F, 1.0F) * 0.75F;
             } else {
-                this.volume = 0.0F;
+                this.pitch = 0.0F;
             }
         } else {
             this.done = true;

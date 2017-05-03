@@ -14,6 +14,7 @@ import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
@@ -197,10 +198,12 @@ public interface Text extends Iterable<Text> {
             return GSON.toJson(text);
         }
 
+        @Nullable
         public static Text fromJson(String string) {
             return JsonUtils.fromJson(GSON, string, Text.class, false);
         }
 
+        @Nullable
         public static Text fromJsonLenient(String string) {
             return JsonUtils.fromJson(GSON, string, Text.class, true);
         }

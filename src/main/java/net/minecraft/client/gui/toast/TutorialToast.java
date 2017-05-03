@@ -17,7 +17,7 @@ public class TutorialToast implements Toast {
     private long animationTime;
     private float lastProgress;
     private float progress;
-    private boolean hasProgress;
+    private final boolean hasProgress;
 
     public TutorialToast(TutorialToast.Icon icon, Text text, @Nullable Text text2, boolean bl) {
         this.icon = icon;

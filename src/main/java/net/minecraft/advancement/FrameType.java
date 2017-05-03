@@ -2,21 +2,23 @@ package net.minecraft.advancement;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Formatting;
 
 public enum FrameType {
-    TASK("task", 0),
-    CHALLENGE("challenge", 26),
-    GOAL("goal", 52);
+    TASK("task", 0, Formatting.GREEN),
+    CHALLENGE("challenge", 26, Formatting.DARK_PURPLE),
+    GOAL("goal", 52, Formatting.GREEN);
 
     private final String key;
     private final int id;
+    private final Formatting color;
 
-    FrameType(String string, int i) {
+    FrameType(String string, int i, Formatting formatting) {
         this.key = string;
         this.id = i;
+        this.color = formatting;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getKey() {
         return this.key;
     }
@@ -34,6 +36,10 @@ public enum FrameType {
         }
 
         throw new IllegalArgumentException("Unknown frame type '" + string + "'");
+    }
+
+    public Formatting getColor() {
+        return this.color;
     }
 }
 

@@ -40,7 +40,7 @@ public class StainedGlassPaneBlock extends PaneBlock {
 
     @Override
     public MapColor getMapColor(BlockState blockState) {
-        return blockState.get(COLOR).getMapColor();
+        return MapColor.of(blockState.get(COLOR));
     }
 
     @Override

@@ -33,9 +33,9 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
     implementation("com.mojang:patchy:1.3.9")
-    implementation("oshi-project:oshi-core:1.1")
-    implementation("net.java.dev.jna:jna:4.2.2")
-    implementation("net.java.dev.jna:platform:3.4.0")
+    implementation("com.github.oshi:oshi-core:3.4.2")
+    implementation("net.java.dev.jna:jna:4.4.0")
+    implementation("net.java.dev.jna:jna-platform:4.4.0")
     implementation("com.ibm.icu:icu4j-core-mojang:51.2")
     implementation("net.sf.jopt-simple:jopt-simple:5.0.3")
     implementation("com.paulscode:codecjorbis:20101023")
@@ -61,7 +61,7 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-api:2.8.1")
     implementation("org.apache.logging.log4j:log4j-core:2.8.1")
     implementation("net.java.jinput:jinput-platform:2.0.5")
-    implementation("com.mojang:text2speech:1.7")
+    implementation("com.mojang:text2speech:1.0.10")
 
     if (os_name != "osx") {
         implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")

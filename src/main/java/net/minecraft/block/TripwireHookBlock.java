@@ -71,13 +71,16 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        return direction.getAxis().isHorizontal() && world.getBlockState(blockPos.offset(direction.getOpposite())).isSolid();
+        Direction direction2 = direction.getOpposite();
+        BlockPos blockPos2 = blockPos.offset(direction2);
+        BlockState blockState = world.getBlockState(blockPos2);
+        return direction.getAxis().isHorizontal() && blockState.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (world.getBlockState(blockPos.offset(direction)).isSolid()) {
+            if (this.canBePlaced(world, blockPos, direction)) {
                 return true;
             }
         }

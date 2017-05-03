@@ -89,7 +89,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             item = null;
         }
 
-        int l = strings.length > ++i ? parseInt(strings[i++], 1, 64) : 1;
+        int l = strings.length > ++i ? parseInt(strings[i++], 1, item.getMaxStackSize()) : 1;
         int m = strings.length > i ? parseInt(strings[i++]) : 0;
         ItemStack itemStack = new ItemStack(item, l, m);
         if (strings.length > i) {

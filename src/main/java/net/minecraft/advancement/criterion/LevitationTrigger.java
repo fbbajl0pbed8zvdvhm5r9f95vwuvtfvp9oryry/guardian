@@ -11,7 +11,7 @@ import java.util.Set;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class LevitationTrigger implements CriterionTrigger<LevitationTrigger.Instance> {
     private static final Identifier ID = new Identifier("levitation");
@@ -50,32 +50,30 @@ public class LevitationTrigger implements CriterionTrigger<LevitationTrigger.Ins
     }
 
     public LevitationTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("distance"));
-        NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("duration"));
-        return new LevitationTrigger.Instance(numberPredicate, numberPredicate2);
+        DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
+        NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("duration"));
+        return new LevitationTrigger.Instance(distancePredicate, numberPredicate);
     }
 
-    public void run(ServerPlayerEntity serverPlayerEntity, BlockPos blockPos, int i) {
+    public void run(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d, int i) {
         LevitationTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
-            playerListeners.run(serverPlayerEntity, blockPos, i);
+            playerListeners.run(serverPlayerEntity, vec3d, i);
         }
-
-        System.out.println("levitated for " + blockPos.distanceTo((int)serverPlayerEntity.x, (int)serverPlayerEntity.y, (int)serverPlayerEntity.z) + " - " + i);
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final NumberPredicate distance;
+        private final DistancePredicate distance;
         private final NumberPredicate duration;
 
-        public Instance(NumberPredicate numberPredicate, NumberPredicate numberPredicate2) {
+        public Instance(DistancePredicate distancePredicate, NumberPredicate numberPredicate) {
             super(LevitationTrigger.ID);
-            this.distance = numberPredicate;
-            this.duration = numberPredicate2;
+            this.distance = distancePredicate;
+            this.duration = numberPredicate;
         }
 
-        public boolean run(ServerPlayerEntity serverPlayerEntity, BlockPos blockPos, int i) {
-            return !this.distance.matches(blockPos.squaredDistanceTo(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z))
+        public boolean run(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d, int i) {
+            return !this.distance.matches(vec3d.x, vec3d.y, vec3d.z, serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z)
                 ? false
                 : this.duration.matches(i);
         }
@@ -101,11 +99,11 @@ public class LevitationTrigger implements CriterionTrigger<LevitationTrigger.Ins
             this.listeners.remove(listener);
         }
 
-        public void run(ServerPlayerEntity serverPlayerEntity, BlockPos blockPos, int i) {
+        public void run(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d, int i) {
             List<CriterionTrigger.Listener<LevitationTrigger.Instance>> list = null;
 
             for (CriterionTrigger.Listener<LevitationTrigger.Instance> listener : this.listeners) {
-                if (listener.getTrigger().run(serverPlayerEntity, blockPos, i)) {
+                if (listener.getTrigger().run(serverPlayerEntity, vec3d, i)) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }

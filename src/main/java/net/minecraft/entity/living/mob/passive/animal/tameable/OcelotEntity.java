@@ -195,9 +195,8 @@ public class OcelotEntity extends TameableEntity {
 
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
-                    this.setTamed(true);
+                    this.setOwner(playerEntity);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.setOwnerUuid(playerEntity.getUuid());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.doEntityEvent(this, (byte)7);

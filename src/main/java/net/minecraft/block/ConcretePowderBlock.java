@@ -74,7 +74,7 @@ public class ConcretePowderBlock extends FallingBlock {
 
     @Override
     public MapColor getMapColor(BlockState blockState) {
-        return blockState.get(COLOR).getMapColor();
+        return MapColor.of(blockState.get(COLOR));
     }
 
     @Override

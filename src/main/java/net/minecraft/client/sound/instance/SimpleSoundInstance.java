@@ -29,6 +29,21 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         this(soundEvent, soundCategory, f, g, false, 0, SoundInstance.Attenuation.LINEAR, h, i, j);
     }
 
+    private SimpleSoundInstance(
+        SoundEvent soundEvent,
+        SoundCategory soundCategory,
+        float f,
+        float g,
+        boolean bl,
+        int i,
+        SoundInstance.Attenuation attenuation,
+        float h,
+        float j,
+        float k
+    ) {
+        this(soundEvent.getLocation(), soundCategory, f, g, bl, i, attenuation, h, j, k);
+    }
+
     public SimpleSoundInstance(
         Identifier identifier,
         SoundCategory soundCategory,
@@ -41,24 +56,9 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         float j,
         float k
     ) {
-        this(SoundEvent.REGISTRY.get(identifier), soundCategory, f, g, bl, i, attenuation, h, j, k);
-    }
-
-    public SimpleSoundInstance(
-        SoundEvent soundEvent,
-        SoundCategory soundCategory,
-        float f,
-        float g,
-        boolean bl,
-        int i,
-        SoundInstance.Attenuation attenuation,
-        float h,
-        float j,
-        float k
-    ) {
-        super(soundEvent, soundCategory);
-        this.volume = f;
-        this.pitch = g;
+        super(identifier, soundCategory);
+        this.pitch = f;
+        this.volume = g;
         this.x = h;
         this.y = j;
         this.z = k;

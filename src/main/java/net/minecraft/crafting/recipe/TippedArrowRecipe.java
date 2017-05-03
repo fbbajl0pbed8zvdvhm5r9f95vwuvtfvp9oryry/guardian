@@ -9,15 +9,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtils;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class TippedArrowRecipe extends Recipe {
-    public TippedArrowRecipe() {
-        super(new Identifier("tippedarrow"));
-    }
-
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         if (craftingInventory.getWidth() == 3 && craftingInventory.getHeight() == 3) {
@@ -58,6 +53,12 @@ public class TippedArrowRecipe extends Recipe {
         return itemStack2;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int size() {
+        return 9;
+    }
+
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -70,7 +71,7 @@ public class TippedArrowRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<ItemStack> getIngredients() {
+    public List<Ingredient> getIngredients() {
         return Lists.newArrayList();
     }
 

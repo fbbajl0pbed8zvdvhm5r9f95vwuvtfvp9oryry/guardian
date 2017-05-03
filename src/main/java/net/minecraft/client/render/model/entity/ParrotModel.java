@@ -83,6 +83,11 @@ public class ParrotModel extends Model {
         this.head1.rotationX = j * (float) (Math.PI / 180.0);
         this.head1.rotationY = i * (float) (Math.PI / 180.0);
         this.head1.rotationZ = 0.0F;
+        this.head1.x = 0.0F;
+        this.body.x = 0.0F;
+        this.tail.x = 0.0F;
+        this.rightWing.x = -1.5F;
+        this.leftWing.x = 1.5F;
         if (this.state == ParrotModel.State.FLYING) {
             this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
             this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
@@ -113,18 +118,13 @@ public class ParrotModel extends Model {
             }
         }
 
-        this.head1.x = 0.0F;
         this.head1.y = 15.69F + l;
         this.tail.rotationX = 1.015F + MathHelper.cos(f * 0.6662F) * 0.3F * g;
-        this.tail.x = 0.0F;
         this.tail.y = 21.07F + l;
-        this.body.x = 0.0F;
         this.body.y = 16.5F + l;
         this.leftWing.rotationZ = -0.0873F - h;
-        this.leftWing.x = 1.5F;
         this.leftWing.y = 16.94F + l;
         this.rightWing.rotationZ = 0.0873F + h;
-        this.rightWing.x = -1.5F;
         this.rightWing.y = 16.94F + l;
         this.leftLeg.y = 22.0F + l;
         this.rightLeg.y = 22.0F + l;

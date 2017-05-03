@@ -504,7 +504,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 17w17b");
+        Display.setTitle("Minecraft 17w18a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1830,7 +1830,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(325, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(326, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2481,7 +2481,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     } else if (i == this.options.screenshotKey.getKeyCode()) {
                         this.gui.getChat().addMessage(Screenshot.take(this.gameDir, this.width, this.height, this.renderTarget));
                     } else if (i == 48 && Screen.isControlDown()) {
-                        this.options.set(GameOptions.Option.NARRATOR, 1.0F);
+                        this.options.set(GameOptions.Option.NARRATOR, 1);
                         if (this.screen instanceof ChatOptionsScreen) {
                             ((ChatOptionsScreen)this.screen).updateNarratorButtonText();
                         }

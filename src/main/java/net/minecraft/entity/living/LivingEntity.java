@@ -782,7 +782,16 @@ public abstract class LivingEntity extends Entity {
             } else if (damageSource instanceof EntityDamageSource && ((EntityDamageSource)damageSource).hasThorns()) {
                 this.world.doEntityEvent(this, (byte)33);
             } else {
-                this.world.doEntityEvent(this, (byte)2);
+                byte b;
+                if (damageSource == DamageSource.DROWN) {
+                    b = 36;
+                } else if (damageSource.isFire()) {
+                    b = 37;
+                } else {
+                    b = 2;
+                }
+
+                this.world.doEntityEvent(this, b);
             }
 
             if (damageSource != DamageSource.DROWN && (!bl || f > 0.0F)) {
@@ -790,15 +799,15 @@ public abstract class LivingEntity extends Entity {
             }
 
             if (entity2 != null) {
-                double d = entity2.x - this.x;
+                double e = entity2.x - this.x;
 
-                double e;
-                for (e = entity2.z - this.z; d * d + e * e < 1.0E-4; e = (Math.random() - Math.random()) * 0.01) {
-                    d = (Math.random() - Math.random()) * 0.01;
+                double h;
+                for (h = entity2.z - this.z; e * e + h * h < 1.0E-4; h = (Math.random() - Math.random()) * 0.01) {
+                    e = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.damagedSwingDir = (float)(MathHelper.fastAtan2(e, d) * 180.0F / (float)Math.PI - this.yaw);
-                this.applyKnockback(entity2, 0.4F, d, e);
+                this.damagedSwingDir = (float)(MathHelper.fastAtan2(h, e) * 180.0F / (float)Math.PI - this.yaw);
+                this.applyKnockback(entity2, 0.4F, e, h);
             } else {
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
             }
@@ -1167,7 +1176,7 @@ public abstract class LivingEntity extends Entity {
         boolean bl = b == 33;
         boolean bl2 = b == 36;
         boolean bl3 = b == 37;
-        if (b == 2 || bl || bl2) {
+        if (b == 2 || bl || bl2 || bl3) {
             this.walkAnimationSpeed = 1.5F;
             this.invulnerableTimer = this.invulnerableTicks;
             this.damagedTime = 10;

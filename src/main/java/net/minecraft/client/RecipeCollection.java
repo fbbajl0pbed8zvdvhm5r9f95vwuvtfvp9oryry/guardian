@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
@@ -34,6 +35,11 @@ public class RecipeCollection implements Comparable<RecipeCollection> {
 
     public List<Recipe> m_95202350() {
         return this.f_81273321;
+    }
+
+    @Nullable
+    public Recipe m_16959597() {
+        return this.f_81273321.isEmpty() ? null : this.f_81273321.get(0);
     }
 
     public boolean m_10611987() {

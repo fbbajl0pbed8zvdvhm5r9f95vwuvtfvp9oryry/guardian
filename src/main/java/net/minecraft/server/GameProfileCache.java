@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -25,6 +24,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 
 public class GameProfileCache {
@@ -184,8 +185,8 @@ public class GameProfileCache {
         BufferedReader bufferedReader = null;
 
         try {
-            bufferedReader = Files.newReader(this.file, Charsets.UTF_8);
-            List<GameProfileCache.Entry> list = this.gson.fromJson(bufferedReader, ENTRY_TYPE);
+            bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
+            List<GameProfileCache.Entry> list = JsonUtils.fromJson(this.gson, bufferedReader, ENTRY_TYPE);
             this.profilesByName.clear();
             this.profilesByUuid.clear();
             this.saveQueue.clear();
@@ -208,7 +209,7 @@ public class GameProfileCache {
         BufferedWriter bufferedWriter = null;
 
         try {
-            bufferedWriter = Files.newWriter(this.file, Charsets.UTF_8);
+            bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8);
             bufferedWriter.write(string);
             return;
         } catch (FileNotFoundException fileNotFoundException) {

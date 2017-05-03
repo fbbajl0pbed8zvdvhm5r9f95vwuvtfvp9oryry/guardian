@@ -59,7 +59,7 @@ public class SheepEntity extends AnimalEntity {
     private EatGrassGoal eatGrassGoal;
 
     private static float[] getDyedColor(DyeColor dyeColor) {
-        int i = dyeColor.getMapColor().color;
+        int i = dyeColor.getTextureDiffuseColor();
         int j = (i & 0xFF0000) >> 16;
         int k = (i & 0xFF00) >> 8;
         int l = (i & 0xFF) >> 0;

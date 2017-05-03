@@ -1,6 +1,5 @@
 package net.minecraft.client.network.handler;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
@@ -12,6 +11,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -1540,7 +1540,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (this.checkServerResourcePackUri(string)) {
             if (string.startsWith("level://")) {
                 try {
-                    String string3 = URLDecoder.decode(string.substring("level://".length()), Charsets.UTF_8.toString());
+                    String string3 = URLDecoder.decode(string.substring("level://".length()), StandardCharsets.UTF_8.toString());
                     File file = new File(this.minecraft.gameDir, "saves");
                     File file2 = new File(file, string3);
                     if (file2.isFile()) {

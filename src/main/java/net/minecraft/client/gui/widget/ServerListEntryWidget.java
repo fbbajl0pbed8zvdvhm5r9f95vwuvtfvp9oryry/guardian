@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import com.google.common.base.Charsets;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufInputStream;
@@ -8,6 +7,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.base64.Base64;
 import java.awt.image.BufferedImage;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -74,8 +74,8 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             });
         }
 
-        boolean bl2 = this.entry.protocol > 325;
-        boolean bl3 = this.entry.protocol < 325;
+        boolean bl2 = this.entry.protocol > 326;
+        boolean bl3 = this.entry.protocol < 326;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);
@@ -197,7 +197,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             this.minecraft.getTextureManager().close(this.iconIdentifier);
             this.iconTexture = null;
         } else {
-            ByteBuf byteBuf = Unpooled.copiedBuffer(this.entry.getIcon(), Charsets.UTF_8);
+            ByteBuf byteBuf = Unpooled.copiedBuffer(this.entry.getIcon(), StandardCharsets.UTF_8);
             ByteBuf byteBuf2 = null;
 
             BufferedImage bufferedImage;

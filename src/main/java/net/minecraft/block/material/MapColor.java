@@ -2,9 +2,11 @@ package net.minecraft.block.material;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.item.DyeColor;
 
 public class MapColor {
     public static final MapColor[] BY_ID = new MapColor[64];
+    public static final MapColor[] DYES = new MapColor[16];
     public static final MapColor AIR = new MapColor(0, 0);
     public static final MapColor GRASS = new MapColor(1, 8368696);
     public static final MapColor SAND = new MapColor(2, 16247203);
@@ -13,28 +15,28 @@ public class MapColor {
     public static final MapColor ICE = new MapColor(5, 10526975);
     public static final MapColor IRON = new MapColor(6, 10987431);
     public static final MapColor FOLIAGE = new MapColor(7, 31744);
-    public static final MapColor WHITE = new MapColor(8, 16383998);
+    public static final MapColor WHITE = new MapColor(8, 16777215);
     public static final MapColor CLAY = new MapColor(9, 10791096);
     public static final MapColor DIRT = new MapColor(10, 9923917);
     public static final MapColor STONE = new MapColor(11, 7368816);
     public static final MapColor WATER = new MapColor(12, 4210943);
     public static final MapColor WOOD = new MapColor(13, 9402184);
     public static final MapColor QUARTZ = new MapColor(14, 16776437);
-    public static final MapColor ORANGE = new MapColor(15, 16351261);
-    public static final MapColor MAGENTA = new MapColor(16, 13061821);
-    public static final MapColor LIGHT_BLUE = new MapColor(17, 3847130);
-    public static final MapColor YELLOW = new MapColor(18, 16701501);
-    public static final MapColor LIME = new MapColor(19, 8439583);
-    public static final MapColor PINK = new MapColor(20, 15961002);
-    public static final MapColor GRAY = new MapColor(21, 4673362);
-    public static final MapColor LIGHT_GRAY = new MapColor(22, 10329495);
-    public static final MapColor CYAN = new MapColor(23, 1481884);
-    public static final MapColor PURPLE = new MapColor(24, 8991416);
-    public static final MapColor BLUE = new MapColor(25, 3949738);
-    public static final MapColor BROWN = new MapColor(26, 8606770);
-    public static final MapColor GREEN = new MapColor(27, 6192150);
-    public static final MapColor RED = new MapColor(28, 11546150);
-    public static final MapColor BLACK = new MapColor(29, 1908001);
+    public static final MapColor ORANGE = new MapColor(15, 14188339);
+    public static final MapColor MAGENTA = new MapColor(16, 11685080);
+    public static final MapColor LIGHT_BLUE = new MapColor(17, 6724056);
+    public static final MapColor YELLOW = new MapColor(18, 15066419);
+    public static final MapColor LIME = new MapColor(19, 8375321);
+    public static final MapColor PINK = new MapColor(20, 15892389);
+    public static final MapColor GRAY = new MapColor(21, 5000268);
+    public static final MapColor LIGHT_GRAY = new MapColor(22, 10066329);
+    public static final MapColor CYAN = new MapColor(23, 5013401);
+    public static final MapColor PURPLE = new MapColor(24, 8339378);
+    public static final MapColor BLUE = new MapColor(25, 3361970);
+    public static final MapColor BROWN = new MapColor(26, 6704179);
+    public static final MapColor GREEN = new MapColor(27, 6717235);
+    public static final MapColor RED = new MapColor(28, 10040115);
+    public static final MapColor BLACK = new MapColor(29, 1644825);
     public static final MapColor GOLD = new MapColor(30, 16445005);
     public static final MapColor DIAMOND = new MapColor(31, 6085589);
     public static final MapColor LAPIS = new MapColor(32, 4882687);
@@ -93,6 +95,29 @@ public class MapColor {
         int l = (this.color >> 8 & 0xFF) * j / 255;
         int m = (this.color & 0xFF) * j / 255;
         return 0xFF000000 | k << 16 | l << 8 | m;
+    }
+
+    public static MapColor of(DyeColor dyeColor) {
+        return DYES[dyeColor.getId()];
+    }
+
+    static {
+        DYES[DyeColor.WHITE.getId()] = WHITE;
+        DYES[DyeColor.ORANGE.getId()] = ORANGE;
+        DYES[DyeColor.MAGENTA.getId()] = MAGENTA;
+        DYES[DyeColor.LIGHT_BLUE.getId()] = LIGHT_BLUE;
+        DYES[DyeColor.YELLOW.getId()] = YELLOW;
+        DYES[DyeColor.LIME.getId()] = LIME;
+        DYES[DyeColor.PINK.getId()] = PINK;
+        DYES[DyeColor.GRAY.getId()] = GRAY;
+        DYES[DyeColor.SILVER.getId()] = LIGHT_GRAY;
+        DYES[DyeColor.CYAN.getId()] = CYAN;
+        DYES[DyeColor.PURPLE.getId()] = PURPLE;
+        DYES[DyeColor.BLUE.getId()] = BLUE;
+        DYES[DyeColor.BROWN.getId()] = BROWN;
+        DYES[DyeColor.GREEN.getId()] = GREEN;
+        DYES[DyeColor.RED.getId()] = RED;
+        DYES[DyeColor.BLACK.getId()] = BLACK;
     }
 }
 

@@ -42,7 +42,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class IllusionerEntity extends IllagerSpellcaster implements RangedAttackMob {
     private int mirrorSpellTimer;
-    private Vec3d[][] mirrorCopyOffsets;
+    private final Vec3d[][] mirrorCopyOffsets;
 
     public IllusionerEntity(World world) {
         super(world);

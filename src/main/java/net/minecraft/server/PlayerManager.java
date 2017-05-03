@@ -53,7 +53,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -276,7 +275,7 @@ public abstract class PlayerManager {
         NbtCompound nbtCompound = this.server.worlds[0].getData().getPlayerData();
         NbtCompound nbtCompound2;
         if (serverPlayerEntity.getName().equals(this.server.getUsername()) && nbtCompound != null) {
-            nbtCompound2 = this.server.getDataFixerUpper().run(References.PLAYER, nbtCompound);
+            nbtCompound2 = nbtCompound;
             serverPlayerEntity.readNbt(nbtCompound2);
             LOGGER.debug("loading single player");
         } else {
@@ -926,7 +925,6 @@ public abstract class PlayerManager {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     public void reloadResources() {
         for (PlayerAdvancements playerAdvancements : this.advancements.values()) {
             playerAdvancements.reload();

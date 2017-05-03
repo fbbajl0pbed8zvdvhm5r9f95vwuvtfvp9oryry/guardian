@@ -10,6 +10,7 @@ import java.net.SocketAddress;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
@@ -296,9 +297,9 @@ public class QueryResponseHandler extends RconBase {
             this.messageBytes[1] = bs[4];
             this.messageBytes[2] = bs[5];
             this.messageBytes[3] = bs[6];
-            this.message = new String(this.messageBytes);
+            this.message = new String(this.messageBytes, StandardCharsets.UTF_8);
             this.id = new Random().nextInt(16777216);
-            this.replyBuf = String.format("\t%s%d\u0000", this.message, this.id).getBytes();
+            this.replyBuf = String.format("\t%s%d\u0000", this.message, this.id).getBytes(StandardCharsets.UTF_8);
         }
 
         public Boolean startedBefore(long l) {

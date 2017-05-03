@@ -15,7 +15,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
         .setSerialized(false);
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
-    private float waterPenalty = PathBlockingType.WATER.getPenalty();
+    private final float waterPenalty = PathBlockingType.WATER.getPenalty();
 
     public PathFinderMobEntity(World world) {
         super(world);

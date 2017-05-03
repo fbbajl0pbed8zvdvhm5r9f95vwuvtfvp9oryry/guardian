@@ -398,22 +398,7 @@ public class NbtCompound extends NbtElement {
     }
 
     protected static String handleQuotesAndEscapes(String string) {
-        if (SIMPLE_VALUE_PATTERN.matcher(string).matches()) {
-            return string;
-        }
-
-        StringBuilder stringBuilder = new StringBuilder("\"");
-
-        for (int i = 0; i < string.length(); i++) {
-            char c = string.charAt(i);
-            if (c == '\\' || c == '"') {
-                stringBuilder.append('\\');
-            }
-
-            stringBuilder.append(c);
-        }
-
-        return stringBuilder.append('"').toString();
+        return SIMPLE_VALUE_PATTERN.matcher(string).matches() ? string : NbtString.of(string);
     }
 }
 

@@ -30,16 +30,7 @@ public class RecipeBook {
     }
 
     public boolean add(Recipe recipe) {
-        if (recipe.isSpecial()) {
-            return false;
-        }
-
-        if (this.recipes.contains(recipe)) {
-            return false;
-        }
-
-        this.recipes.add(recipe);
-        return true;
+        return recipe.isSpecial() ? false : this.recipes.add(recipe);
     }
 
     public void remove(Recipe recipe) {
@@ -81,6 +72,34 @@ public class RecipeBook {
 
     public boolean contains(Recipe recipe) {
         return this.recipes.contains(recipe);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        }
+
+        if (object instanceof RecipeBook) {
+            RecipeBook recipeBook = (RecipeBook)object;
+            if (this.guiOpen != recipeBook.guiOpen) {
+                return false;
+            } else if (this.filteringCraftable != recipeBook.filteringCraftable) {
+                return false;
+            } else {
+                return !this.highlight.equals(recipeBook.highlight) ? false : this.recipes.equals(recipeBook.recipes);
+            }
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        int i = this.highlight.hashCode();
+        i = 31 * i + this.recipes.hashCode();
+        i = 31 * i + (this.guiOpen ? 1 : 0);
+        return 31 * i + (this.filteringCraftable ? 1 : 0);
     }
 }
 

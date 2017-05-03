@@ -5,6 +5,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -35,7 +36,6 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
-import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -84,7 +84,7 @@ public class TitleScreen extends Screen {
         try {
             List<String> list = Lists.newArrayList();
             resource = Minecraft.getInstance().getResourceManager().getResource(SPLASHES_LOCATION);
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.asStream(), Charsets.UTF_8));
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.asStream(), StandardCharsets.UTF_8));
 
             String string;
             while ((string = bufferedReader.readLine()) != null) {
@@ -460,7 +460,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 17w17b";
+        String string = "Minecraft 17w18a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

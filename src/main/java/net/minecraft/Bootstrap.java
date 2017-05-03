@@ -432,13 +432,13 @@ public class Bootstrap {
             Stats.init();
             Biome.init();
             registerDispenseBehaviors();
+            if (!CraftingManager.init()) {
+                LOGGER.error("Errors with built-in recipes!");
+            }
+
             if (LOGGER.isDebugEnabled()) {
                 if (new AdvancementManager(null).hasError()) {
                     LOGGER.error("Errors with built-in advancements!");
-                }
-
-                if (CraftingManager.error) {
-                    LOGGER.error("Errors with built-in recipes!");
                 }
 
                 if (!BuiltInLootTables.validate()) {

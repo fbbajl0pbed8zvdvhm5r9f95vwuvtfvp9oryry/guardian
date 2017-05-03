@@ -42,7 +42,7 @@ public class GiveCommand extends AbstractCommand {
 
         PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
         Item item = parseItem(commandSource, strings[1]);
-        int i = strings.length >= 3 ? parseInt(strings[2], 1, 64) : 1;
+        int i = strings.length >= 3 ? parseInt(strings[2], 1, item.getMaxStackSize()) : 1;
         int j = strings.length >= 4 ? parseInt(strings[3]) : 0;
         ItemStack itemStack = new ItemStack(item, i, j);
         if (strings.length >= 5) {

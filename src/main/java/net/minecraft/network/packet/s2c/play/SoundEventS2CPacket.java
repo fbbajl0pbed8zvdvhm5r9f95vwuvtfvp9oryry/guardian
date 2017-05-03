@@ -6,10 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.unmapped.C_33560435;
 import org.apache.commons.lang3.Validate;
 
 public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
@@ -37,14 +35,8 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.sound = SoundEvent.REGISTRY.get(packetByteBuf.readVarInt());
         this.category = packetByteBuf.readEnum(SoundCategory.class);
-        int i = packetByteBuf.readVarInt();
-        String string = packetByteBuf.readString(256);
-        this.sound = SoundEvent.REGISTRY.get(i);
-        if (this.sound != null && !string.isEmpty()) {
-            this.sound = new C_33560435(this.sound.getLocation(), new Identifier(string), i);
-        }
-
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
         this.z = packetByteBuf.readInt();
@@ -53,25 +45,9 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Override
-    public void write(PacketByteBuf packetByteBuf) throws IOException, NullPointerException {
+    public void write(PacketByteBuf packetByteBuf) throws IOException {
+        packetByteBuf.writeVarInt(SoundEvent.REGISTRY.getId(this.sound));
         packetByteBuf.writeEnum(this.category);
-        int i;
-        String string;
-        if (this.sound instanceof C_33560435) {
-            C_33560435 c_33560435 = (C_33560435)this.sound;
-            i = c_33560435.m_33984840();
-            string = c_33560435.m_79742190().toString();
-        } else {
-            i = SoundEvent.REGISTRY.getId(this.sound);
-            string = "";
-        }
-
-        if (i == -1) {
-            throw new NullPointerException();
-        }
-
-        packetByteBuf.writeVarInt(i);
-        packetByteBuf.writeString(string);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
         packetByteBuf.writeInt(this.z);

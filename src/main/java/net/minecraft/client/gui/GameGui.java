@@ -97,7 +97,7 @@ public class GameGui extends GuiElement {
     private int displayHealth;
     private long lastHealthTime;
     private long lastHealthAnimationTime;
-    private Map<MessageType, List<ChatListener>> chatListeners = Maps.newHashMap();
+    private final Map<MessageType, List<ChatListener>> chatListeners = Maps.newHashMap();
 
     public GameGui(Minecraft minecraft) {
         this.minecraft = minecraft;

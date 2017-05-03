@@ -1,5 +1,7 @@
 package net.minecraft.sound;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.IdRegistry;
 
@@ -12,6 +14,7 @@ public class SoundEvent {
         this.location = identifier;
     }
 
+    @Environment(EnvType.CLIENT)
     public Identifier getLocation() {
         return this.location;
     }
@@ -341,6 +344,33 @@ public class SoundEvent {
         register("entity.parrot.eat");
         register("entity.parrot.fly");
         register("entity.parrot.hurt");
+        register("entity.parrot.imitate.blaze");
+        register("entity.parrot.imitate.creeper");
+        register("entity.parrot.imitate.elder_guardian");
+        register("entity.parrot.imitate.enderdragon");
+        register("entity.parrot.imitate.enderman");
+        register("entity.parrot.imitate.endermite");
+        register("entity.parrot.imitate.evocation_illager");
+        register("entity.parrot.imitate.ghast");
+        register("entity.parrot.imitate.husk");
+        register("entity.parrot.imitate.illusion_illager");
+        register("entity.parrot.imitate.magmacube");
+        register("entity.parrot.imitate.polar_bear");
+        register("entity.parrot.imitate.shulker");
+        register("entity.parrot.imitate.silverfish");
+        register("entity.parrot.imitate.skeleton");
+        register("entity.parrot.imitate.slime");
+        register("entity.parrot.imitate.spider");
+        register("entity.parrot.imitate.stray");
+        register("entity.parrot.imitate.vex");
+        register("entity.parrot.imitate.vindication_illager");
+        register("entity.parrot.imitate.witch");
+        register("entity.parrot.imitate.wither");
+        register("entity.parrot.imitate.wither_skeleton");
+        register("entity.parrot.imitate.wolf");
+        register("entity.parrot.imitate.zombie");
+        register("entity.parrot.imitate.zombie_pigman");
+        register("entity.parrot.imitate.zombie_villager");
         register("entity.parrot.step");
         register("entity.pig.ambient");
         register("entity.pig.death");

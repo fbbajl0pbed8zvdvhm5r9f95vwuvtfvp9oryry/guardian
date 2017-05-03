@@ -12,8 +12,8 @@ import org.apache.logging.log4j.Logger;
 public class HotbarManager {
     private static final Logger LOGGER = LogManager.getLogger();
     protected Minecraft minecraft;
-    private File file;
-    private Hotbar[] hotbars = new Hotbar[9];
+    private final File file;
+    private final Hotbar[] hotbars = new Hotbar[9];
 
     public HotbarManager(Minecraft minecraft, File file) {
         this.minecraft = minecraft;

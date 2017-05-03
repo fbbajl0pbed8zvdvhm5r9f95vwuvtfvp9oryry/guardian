@@ -167,14 +167,7 @@ public class SnbtParser {
     }
 
     protected NbtElement readListOrArray() throws NbtException {
-        if (this.canRead(1)) {
-            char c = this.read(1);
-            if ((c == 'B' || c == 'I') && this.canRead(2) && this.read(2) == ';') {
-                return this.readArray();
-            }
-        }
-
-        return this.readList();
+        return this.canRead(2) && this.read(1) != '"' && this.read(2) == ';' ? this.readArray() : this.readList();
     }
 
     protected NbtCompound readCompound() throws NbtException {
@@ -243,8 +236,14 @@ public class SnbtParser {
         this.skipWhitespace();
         if (!this.canRead()) {
             throw this.nbtException("Expected value");
+        } else if (c == 'B') {
+            return new NbtByteArray(this.readArray((byte)7, (byte)1));
+        } else if (c == 'L') {
+            return new NbtLongArray(this.readArray((byte)12, (byte)4));
+        } else if (c == 'I') {
+            return new NbtIntArray(this.readArray((byte)11, (byte)3));
         } else {
-            return c == 'B' ? new NbtByteArray(this.readArray((byte)7, (byte)1)) : new NbtIntArray(this.readArray((byte)11, (byte)3));
+            throw this.nbtException("Invalid array type '" + c + "' found");
         }
     }
 
@@ -260,6 +259,8 @@ public class SnbtParser {
 
             if (c == 1) {
                 list.add((T)((NbtNumber)nbtElement).getByte());
+            } else if (c == 4) {
+                list.add((T)((NbtNumber)nbtElement).getLong());
             } else {
                 list.add((T)((NbtNumber)nbtElement).getInt());
             }

@@ -7,6 +7,7 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.datafix.DataFix;
 
 public class WrittenBookPagesStrictJsonFix implements DataFix {
@@ -29,7 +30,7 @@ public class WrittenBookPagesStrictJsonFix implements DataFix {
                         if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
                             || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
                             try {
-                                text = SignTextStrictJsonFix.GSON.fromJson(string, Text.class);
+                                text = JsonUtils.fromJson(SignTextStrictJsonFix.GSON, string, Text.class, true);
                                 if (text == null) {
                                     text = new LiteralText("");
                                 }

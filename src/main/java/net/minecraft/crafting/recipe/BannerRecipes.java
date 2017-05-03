@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
@@ -15,21 +14,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class BannerRecipes {
-    public void register() {
-        CraftingManager.register(new BannerRecipes.DuplicatePattern());
-        CraftingManager.register(new BannerRecipes.AddPattern());
-    }
-
-    static class AddPattern extends Recipe {
-        public AddPattern() {
-            super(new Identifier("banneraddpattern"));
-        }
-
+    public static class AddPattern extends Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             boolean bl = false;
@@ -95,6 +84,12 @@ public class BannerRecipes {
             return itemStack;
         }
 
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int size() {
+            return 10;
+        }
+
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -116,7 +111,7 @@ public class BannerRecipes {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public List<ItemStack> getIngredients() {
+        public List<Ingredient> getIngredients() {
             return Lists.newArrayList();
         }
 
@@ -201,11 +196,7 @@ public class BannerRecipes {
         }
     }
 
-    static class DuplicatePattern extends Recipe {
-        public DuplicatePattern() {
-            super(new Identifier("bannerduplicate"));
-        }
-
+    public static class DuplicatePattern extends Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             ItemStack itemStack = ItemStack.EMPTY;
@@ -269,6 +260,12 @@ public class BannerRecipes {
             return ItemStack.EMPTY;
         }
 
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int size() {
+            return 2;
+        }
+
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -296,7 +293,7 @@ public class BannerRecipes {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public List<ItemStack> getIngredients() {
+        public List<Ingredient> getIngredients() {
             return Lists.newArrayList();
         }
 

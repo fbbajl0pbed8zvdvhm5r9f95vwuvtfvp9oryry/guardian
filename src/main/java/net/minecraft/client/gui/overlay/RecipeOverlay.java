@@ -2,7 +2,6 @@ package net.minecraft.client.gui.overlay;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nonnull;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -10,6 +9,7 @@ import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -18,8 +18,8 @@ import net.minecraft.unmapped.C_81894418;
 @Environment(EnvType.CLIENT)
 public class RecipeOverlay extends GuiElement {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
-    private List<RecipeOverlay.RecipeButton> buttons = Lists.newArrayList();
-    private List<C_81894418> f_73041589 = Lists.newArrayList();
+    private final List<RecipeOverlay.RecipeButton> buttons = Lists.newArrayList();
+    private final List<C_81894418> f_73041589 = Lists.newArrayList();
     private RecipeOverlay.RecipeButton lastClickedRecipe;
     private boolean visible;
     private int x;
@@ -147,22 +147,18 @@ public class RecipeOverlay extends GuiElement {
         }
     }
 
-    public void m_73575187(int i, int j, int k) {
-        if (this.visible) {
-            this.visible = false;
+    private void m_68965344(RecipeOverlay.RecipeButton recipeButton) {
+        if (this.lastClickedRecipe == null || this.lastClickedRecipe.recipe != recipeButton.recipe) {
+            this.lastClickedRecipe = recipeButton;
+
+            for (C_81894418 c_81894418 : this.f_73041589) {
+                c_81894418.m_11899004(recipeButton.recipe, this.buttons.size());
+            }
         }
     }
 
-    private void m_68965344(RecipeOverlay.RecipeButton recipeButton) {
-        if (recipeButton.f_70561173) {
-            if (this.lastClickedRecipe == null || this.lastClickedRecipe.recipe != recipeButton.recipe) {
-                this.lastClickedRecipe = recipeButton;
-
-                for (C_81894418 c_81894418 : this.f_73041589) {
-                    c_81894418.m_11899004(recipeButton.recipe);
-                }
-            }
-        }
+    public void setVisible(boolean bl) {
+        this.visible = bl;
     }
 
     public boolean isVisible() {
@@ -171,78 +167,70 @@ public class RecipeOverlay extends GuiElement {
 
     @Environment(EnvType.CLIENT)
     class RecipeButton {
-        private Recipe recipe;
-        private boolean craftable;
-        private int f_92489182;
-        private int f_03876290;
-        private int f_86734128;
-        private int f_50760092;
-        private boolean f_70561173 = true;
+        private final Recipe recipe;
+        private final boolean craftable;
+        private final int f_92489182 = 26;
+        private final int f_03876290 = 26;
+        private final int f_86734128;
+        private final int f_50760092;
         private boolean f_73419249;
 
         public RecipeButton(int i, int j, Recipe recipe, boolean bl) {
-            this.f_92489182 = 26;
-            this.f_03876290 = 26;
             this.recipe = recipe;
             this.f_86734128 = i;
             this.f_50760092 = j;
             this.craftable = bl;
         }
 
-        public void m_32102188(@Nonnull Minecraft minecraft, int i, int j) {
-            if (this.f_70561173) {
-                Lighting.turnOnGui();
-                GlStateManager.disableDepthTest();
-                GlStateManager.enableAlphaTest();
-                minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
-                this.f_73419249 = i >= this.f_86734128
-                    && j >= this.f_50760092
-                    && i < this.f_86734128 + this.f_92489182
-                    && j < this.f_50760092 + this.f_03876290;
-                int k = 152;
-                int l = 77;
-                if (!this.craftable) {
-                    k += 29;
-                }
-
-                if (this.f_73419249) {
-                    l += 29;
-                }
-
-                RecipeOverlay.this.drawTexture(this.f_86734128, this.f_50760092, k, l, 26, 26);
-                int m = 4;
-                int n = -1;
-                int o = 0;
-
-                for (ItemStack itemStack : this.recipe.getIngredients()) {
-                    if (++n > 2) {
-                        n = 0;
-                        m = 4 + ++o * 7;
-                    }
-
-                    if (!itemStack.isEmpty()) {
-                        ItemStack itemStack2 = itemStack.copy();
-                        if (itemStack2.getMetadata() == 32767) {
-                            itemStack2.setDamage(0);
-                        }
-
-                        int p = 4 + n * 7;
-                        GlStateManager.pushMatrix();
-                        float f = 0.42F;
-                        int q = (int)((this.f_86734128 + p) / 0.42F - 3.0F);
-                        int r = (int)((this.f_50760092 + m) / 0.42F - 3.0F);
-                        GlStateManager.scalef(0.42F, 0.42F, 1.0F);
-                        GlStateManager.enableLighting();
-                        minecraft.getItemRenderer().renderGuiItem(itemStack2, q, r);
-                        GlStateManager.disableLighting();
-                        GlStateManager.popMatrix();
-                    }
-                }
-
-                GlStateManager.enableDepthTest();
-                GlStateManager.disableAlphaTest();
-                Lighting.turnOff();
+        public void m_32102188(Minecraft minecraft, int i, int j) {
+            Lighting.turnOnGui();
+            GlStateManager.disableDepthTest();
+            GlStateManager.enableAlphaTest();
+            minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
+            this.f_73419249 = i >= this.f_86734128 && j >= this.f_50760092 && i < this.f_86734128 + this.f_92489182 && j < this.f_50760092 + this.f_03876290;
+            int k = 152;
+            int l = 77;
+            if (!this.craftable) {
+                k += 29;
             }
+
+            if (this.f_73419249) {
+                l += 29;
+            }
+
+            RecipeOverlay.this.drawTexture(this.f_86734128, this.f_50760092, k, l, 26, 26);
+            int m = 4;
+            int n = -1;
+            int o = 0;
+
+            for (Ingredient ingredient : this.recipe.getIngredients()) {
+                if (++n > 2) {
+                    n = 0;
+                    m = 4 + ++o * 7;
+                }
+
+                if (ingredient.getItems().length != 0) {
+                    ItemStack itemStack = ingredient.getItems()[0].copy();
+                    if (itemStack.getMetadata() == 32767) {
+                        itemStack.setDamage(0);
+                    }
+
+                    int p = 4 + n * 7;
+                    GlStateManager.pushMatrix();
+                    float f = 0.42F;
+                    int q = (int)((this.f_86734128 + p) / 0.42F - 3.0F);
+                    int r = (int)((this.f_50760092 + m) / 0.42F - 3.0F);
+                    GlStateManager.scalef(0.42F, 0.42F, 1.0F);
+                    GlStateManager.enableLighting();
+                    minecraft.getItemRenderer().renderGuiItem(itemStack, q, r);
+                    GlStateManager.disableLighting();
+                    GlStateManager.popMatrix();
+                }
+            }
+
+            GlStateManager.enableDepthTest();
+            GlStateManager.disableAlphaTest();
+            Lighting.turnOff();
         }
     }
 }

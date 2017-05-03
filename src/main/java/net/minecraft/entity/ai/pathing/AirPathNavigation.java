@@ -30,11 +30,6 @@ public class AirPathNavigation extends PathNavigation {
     }
 
     @Override
-    public Path findPath(BlockPos blockPos) {
-        return super.findPath(blockPos);
-    }
-
-    @Override
     public Path findPath(Entity entity) {
         return this.findPath(new BlockPos(entity));
     }

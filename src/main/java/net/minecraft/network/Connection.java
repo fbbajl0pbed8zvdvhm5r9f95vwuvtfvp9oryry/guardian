@@ -146,7 +146,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             this.lock.writeLock().lock();
 
             try {
-                this.sendQueue.add(new Connection.QueuedPacket(packet, null));
+                this.sendQueue.add(new Connection.QueuedPacket(packet));
             } finally {
                 this.lock.writeLock().unlock();
             }
@@ -231,7 +231,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             ((Tickable)this.listener).tick();
         }
 
-        this.channel.flush();
+        if (this.channel != null) {
+            this.channel.flush();
+        }
     }
 
     public SocketAddress getAddress() {

@@ -9,10 +9,10 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class TexturedButtonWidget extends ButtonWidget {
-    private Identifier texture;
-    private int u;
-    private int v;
-    private int hoveredOffsetV;
+    private final Identifier texture;
+    private final int u;
+    private final int v;
+    private final int hoveredOffsetV;
 
     public TexturedButtonWidget(int i, int j, int k, int l, int m, int n, int o, int p, Identifier identifier) {
         super(i, j, k, l, m, "");

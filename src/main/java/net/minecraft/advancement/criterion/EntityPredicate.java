@@ -13,16 +13,16 @@ import net.minecraft.util.JsonUtils;
 public class EntityPredicate {
     public static final EntityPredicate ANY = new EntityPredicate();
     private final Identifier id;
-    private final NumberPredicate distance;
+    private final DistancePredicate distance;
 
     public EntityPredicate() {
         this.id = null;
-        this.distance = NumberPredicate.ANY;
+        this.distance = DistancePredicate.ANY;
     }
 
-    public EntityPredicate(@Nullable Identifier identifier, NumberPredicate numberPredicate) {
+    public EntityPredicate(@Nullable Identifier identifier, DistancePredicate distancePredicate) {
         this.id = identifier;
-        this.distance = numberPredicate;
+        this.distance = distancePredicate;
     }
 
     public boolean matches(ServerPlayerEntity serverPlayerEntity, @Nullable Entity entity) {
@@ -31,7 +31,9 @@ public class EntityPredicate {
         } else if (entity == null) {
             return false;
         } else {
-            return !this.distance.matches(serverPlayerEntity.distanceTo(entity)) ? false : this.id == null || Entities.is(entity, this.id);
+            return !this.distance.matches(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, entity.x, entity.y, entity.z)
+                ? false
+                : this.id == null || Entities.is(entity, this.id);
         }
     }
 
@@ -46,8 +48,8 @@ public class EntityPredicate {
                 }
             }
 
-            NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("distance"));
-            return new EntityPredicate(identifier, numberPredicate);
+            DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
+            return new EntityPredicate(identifier, distancePredicate);
         } else {
             return ANY;
         }
