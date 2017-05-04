@@ -4,6 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -12,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -46,6 +48,9 @@ public class BlockItem extends Item {
                 if (blockState2.getBlock() == this.block) {
                     setBlockNbt(world, playerEntity, blockPos, itemStack);
                     this.block.onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
+                    if (playerEntity instanceof ServerPlayerEntity) {
+                        CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+                    }
                 }
 
                 BlockSounds blockSounds = this.block.getSounds();

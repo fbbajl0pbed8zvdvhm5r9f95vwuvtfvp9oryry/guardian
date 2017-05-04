@@ -1,7 +1,10 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -23,16 +26,16 @@ public class KnowledgeBookItem extends Item {
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && this.m_0855952(nbtCompound)) {
             NbtList nbtList = nbtCompound.getList("Recipes", 8);
-            Identifier[] identifiers = new Identifier[nbtList.size()];
+            List<Recipe> list = Lists.newArrayList();
 
             for (int i = 0; i < nbtList.size(); i++) {
                 Identifier identifier = new Identifier(nbtList.getString(i));
                 if (this.m_7276510(identifier)) {
-                    identifiers[i] = identifier;
+                    list.add(CraftingManager.getRecipe(identifier));
                 }
             }
 
-            playerEntity.unlockRecipes(identifiers);
+            playerEntity.unlockRecipes(list);
             playerEntity.incrementStat(Stats.itemUsed(this));
             playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);

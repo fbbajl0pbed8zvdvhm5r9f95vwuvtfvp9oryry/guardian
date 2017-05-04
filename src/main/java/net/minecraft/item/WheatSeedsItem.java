@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -28,6 +30,10 @@ public class WheatSeedsItem extends Item {
             && world.getBlockState(blockPos).getBlock() == this.soilBlock
             && world.isAir(blockPos.up())) {
             world.setBlockState(blockPos.up(), this.plantBlock.defaultState());
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos.up(), itemStack);
+            }
+
             itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {

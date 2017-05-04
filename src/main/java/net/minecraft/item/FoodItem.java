@@ -1,8 +1,10 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -48,6 +50,9 @@ public class FoodItem extends Item {
             );
             this.addEatEffects(itemStack, world, playerEntity);
             playerEntity.incrementStat(Stats.itemUsed(this));
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.CONSUME_ITEM.run((ServerPlayerEntity)playerEntity, itemStack);
+            }
         }
 
         itemStack.decrease(1);

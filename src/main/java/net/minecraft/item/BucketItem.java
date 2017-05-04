@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
@@ -8,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -72,7 +74,13 @@ public class BucketItem extends Item {
             BlockPos blockPos2 = bl2 && hitResult.face == Direction.UP ? blockPos : blockPos.offset(hitResult.face);
             if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack)) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            } else if (this.place(playerEntity, world, blockPos2)) {
+            }
+
+            if (this.place(playerEntity, world, blockPos2)) {
+                if (playerEntity instanceof ServerPlayerEntity) {
+                    CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+                }
+
                 playerEntity.incrementStat(Stats.itemUsed(this));
                 return !playerEntity.abilities.creativeMode
                     ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
