@@ -105,6 +105,7 @@ public class AdvancementWidget extends GuiElement {
             int p = bl ? -16777216 : -1;
             if (bl) {
                 this.drawHorizontalLine(l, k, m - 1, p);
+                this.drawHorizontalLine(l + 1, k, m, p);
                 this.drawHorizontalLine(l, k, m + 1, p);
                 this.drawHorizontalLine(n, l - 1, o - 1, p);
                 this.drawHorizontalLine(n, l - 1, o, p);

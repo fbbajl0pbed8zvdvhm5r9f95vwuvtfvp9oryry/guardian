@@ -218,6 +218,22 @@ public class Block {
         return this;
     }
 
+    protected static boolean isExceptionForPlacement(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.GLASS
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.ICE
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.STAINED_GLASS;
+    }
+
+    protected static boolean isExceptionForAttachment(Block block) {
+        return isExceptionForPlacement(block) || block == Blocks.PISTON || block == Blocks.STICKY_PISTON || block == Blocks.PISTON_HEAD;
+    }
+
     @Deprecated
     public boolean blocksAmbientLight(BlockState blockState) {
         return blockState.getMaterial().blocksMovement() && blockState.isCube();

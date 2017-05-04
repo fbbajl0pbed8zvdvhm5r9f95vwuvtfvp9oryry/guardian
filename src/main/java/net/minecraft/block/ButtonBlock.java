@@ -83,8 +83,9 @@ public abstract class ButtonBlock extends FacingBlock {
     protected static boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         BlockState blockState = world.getBlockState(blockPos2);
-        boolean bl = blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID;
-        return direction == Direction.UP ? bl : bl && !blockState.isSignalSource();
+        boolean bl = blockState.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID;
+        Block block = blockState.getBlock();
+        return direction == Direction.UP ? !isExceptionForPlacement(block) && bl : !isExceptionForAttachment(block) && bl && !blockState.isSignalSource();
     }
 
     @Override

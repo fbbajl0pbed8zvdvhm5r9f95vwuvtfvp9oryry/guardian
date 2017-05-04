@@ -88,10 +88,11 @@ public class RecipeOverlay extends GuiElement {
     public void render(int i, int j) {
         if (this.visible) {
             Lighting.turnOnGui();
-            GlStateManager.disableDepthTest();
             GlStateManager.enableBlend();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(0.0F, 0.0F, 170.0F);
             int k = Math.min(this.buttons.size(), 4);
             int l = (int)Math.ceil(this.buttons.size() / 4.0F);
             int m = 27;
@@ -100,7 +101,6 @@ public class RecipeOverlay extends GuiElement {
             int p = 208;
             this.drawOverlay(k, l, 27, 4, 82, 208);
             GlStateManager.disableBlend();
-            GlStateManager.enableDepthTest();
             Lighting.turnOff();
             boolean bl = false;
 
@@ -112,6 +112,7 @@ public class RecipeOverlay extends GuiElement {
                 }
             }
 
+            GlStateManager.popMatrix();
             this.lastClickedRecipe = bl ? this.lastClickedRecipe : null;
         }
     }
@@ -184,7 +185,6 @@ public class RecipeOverlay extends GuiElement {
 
         public void m_32102188(Minecraft minecraft, int i, int j) {
             Lighting.turnOnGui();
-            GlStateManager.disableDepthTest();
             GlStateManager.enableAlphaTest();
             minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
             this.f_73419249 = i >= this.f_86734128 && j >= this.f_50760092 && i < this.f_86734128 + this.f_92489182 && j < this.f_50760092 + this.f_03876290;
@@ -228,7 +228,6 @@ public class RecipeOverlay extends GuiElement {
                 }
             }
 
-            GlStateManager.enableDepthTest();
             GlStateManager.disableAlphaTest();
             Lighting.turnOff();
         }

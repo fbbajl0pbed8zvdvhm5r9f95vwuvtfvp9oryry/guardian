@@ -580,6 +580,10 @@ public abstract class PlayerManager {
             this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.UPDATE_PING, this.players));
             this.pingUpdateTime = 0;
         }
+
+        if (this.players.size() > 0) {
+            CriterionTriggers.f_82803861.run(this.players.get(0));
+        }
     }
 
     public void sendPacket(Packet<?> packet) {

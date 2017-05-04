@@ -133,6 +133,16 @@ public class TargetSelector {
                     if ("s".equalsIgnoreCase(string2)) {
                         Entity entity = commandSource.asEntity();
                         if (entity != null && class_.isAssignableFrom(entity.getClass())) {
+                            if (map.containsKey(DX) || map.containsKey(DY) || map.containsKey(DZ)) {
+                                int i = parseInt(map, DX, 0);
+                                int j = parseInt(map, DY, 0);
+                                int k = parseInt(map, DZ, 0);
+                                Box box = getBox(blockPos, i, j, k);
+                                if (!box.intersects(entity.getShape())) {
+                                    return Collections.emptyList();
+                                }
+                            }
+
                             for (Predicate<Entity> predicate : list3) {
                                 if (!predicate.apply(entity)) {
                                     return Collections.emptyList();

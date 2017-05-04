@@ -15,7 +15,6 @@ import net.minecraft.client.gui.widget.RecipeButton;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
@@ -219,7 +218,6 @@ public class C_20912137 {
         this.f_40908795.draw(string, i - o / 2 + k / 2, j + 141, -1);
         this.m_04821328(i, j);
         Lighting.turnOff();
-        GlStateManager.enableDepthTest();
         this.f_77792284 = null;
 
         for (ButtonWidget buttonWidget : this.f_66594192) {

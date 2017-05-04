@@ -43,12 +43,12 @@ public class HorseBondWithPlayerGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return !this.horse.getNavigation().isDone() && this.horse.hasPassengers();
+        return !this.horse.isTame() && !this.horse.getNavigation().isDone() && this.horse.hasPassengers();
     }
 
     @Override
     public void tick() {
-        if (this.horse.getRandom().nextInt(50) == 0) {
+        if (!this.horse.isTame() && this.horse.getRandom().nextInt(50) == 0) {
             Entity entity = this.horse.getPassengers().get(0);
             if (entity == null) {
                 return;

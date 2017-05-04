@@ -236,7 +236,8 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         if (this.m_24986368()) {
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
-            GlStateManager.disableDepthTest();
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(0.0F, 0.0F, 100.0F);
             this.f_34618802.getTextureManager().bind(f_75070487);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             int k = (this.f_82230509 - 147) / 2 - this.f_73950306;
@@ -244,17 +245,20 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
             this.drawTexture(k, l, 1, 1, 147, 166);
             this.f_22088107.m_61104471(k, l, 147, 166, i, j, f);
             Lighting.turnOff();
-            GlStateManager.enableDepthTest();
 
             for (RecipeBookTabButton recipeBookTabButton : this.f_50489571) {
                 recipeBookTabButton.render(this.f_34618802, i, j, f);
             }
+
+            GlStateManager.popMatrix();
         }
     }
 
     public void m_23499951(int i, int j, int k, int l) {
-        this.f_22088107.m_86300901(k, l);
-        this.m_41193348(i, j, k, l);
+        if (this.m_24986368()) {
+            this.f_22088107.m_86300901(k, l);
+            this.m_41193348(i, j, k, l);
+        }
     }
 
     private void m_41193348(int i, int j, int k, int l) {

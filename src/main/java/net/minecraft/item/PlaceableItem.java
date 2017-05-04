@@ -1,11 +1,13 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SnowLayerBlock;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -43,6 +45,9 @@ public class PlaceableItem extends Item {
             if (blockState2.getBlock() == this.block) {
                 BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack);
                 blockState2.getBlock().onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
+                if (playerEntity instanceof ServerPlayerEntity) {
+                    CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+                }
             }
 
             BlockSounds blockSounds = this.block.getSounds();

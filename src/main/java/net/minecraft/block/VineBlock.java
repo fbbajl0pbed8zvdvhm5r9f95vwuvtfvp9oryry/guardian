@@ -120,7 +120,18 @@ public class VineBlock extends Block {
 
     private boolean canGrowOn(World world, BlockPos blockPos, Direction direction) {
         BlockState blockState = world.getBlockState(blockPos);
-        return blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID;
+        return blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID && !canGrowOn(blockState.getBlock());
+    }
+
+    protected static boolean canGrowOn(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.GLASS
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.PISTON
+            || block == Blocks.STICKY_PISTON
+            || block == Blocks.PISTON_HEAD;
     }
 
     private boolean hasConnections(World world, BlockPos blockPos, BlockState blockState) {

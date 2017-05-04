@@ -584,11 +584,9 @@ public abstract class InventoryMenu {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
             ItemStack itemStack = ItemStack.EMPTY;
             Recipe recipe = CraftingManager.findRecipe(craftingInventory, world);
-            if (recipe != null) {
-                if (recipe.isSpecial() || !world.getGameRules().getBoolean("doLimitedCrafting") || !serverPlayerEntity.getRecipeBook().contains(recipe)) {
-                    resultInventory.setRecipe(recipe);
-                }
-
+            if (recipe != null
+                && (recipe.isSpecial() || !world.getGameRules().getBoolean("doLimitedCrafting") || serverPlayerEntity.getRecipeBook().contains(recipe))) {
+                resultInventory.setRecipe(recipe);
                 itemStack = recipe.getResult(craftingInventory);
             }
 

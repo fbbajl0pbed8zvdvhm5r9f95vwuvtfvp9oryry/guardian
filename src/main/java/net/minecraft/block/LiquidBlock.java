@@ -97,19 +97,7 @@ public abstract class LiquidBlock extends Block {
             return false;
         }
 
-        boolean bl = block == Blocks.GLASS
-            || block == Blocks.STAINED_GLASS
-            || block == Blocks.GLOWSTONE
-            || block == Blocks.SEA_LANTERN
-            || block instanceof AbstractLeavesBlock
-            || block == Blocks.CAULDRON
-            || block == Blocks.BARRIER
-            || block == Blocks.BEACON
-            || block == Blocks.END_GATEWAY
-            || block == Blocks.PISTON
-            || block instanceof ShulkerBoxBlock
-            || block == Blocks.TNT
-            || block instanceof StairsBlock;
+        boolean bl = isExceptionForAttachment(block) || block instanceof StairsBlock;
         return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID;
     }
 

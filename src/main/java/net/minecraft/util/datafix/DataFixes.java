@@ -88,6 +88,8 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
+import net.minecraft.util.datafix.fixes.BedBlockEntityFix;
+import net.minecraft.util.datafix.fixes.BedColorFix;
 import net.minecraft.util.datafix.fixes.BlockEntityIdFix;
 import net.minecraft.util.datafix.fixes.CookedFishedIdFix;
 import net.minecraft.util.datafix.fixes.ElderGuardianSplitFix;
@@ -153,10 +155,12 @@ public class DataFixes {
         dataFixerUpper.register(References.BLOCK_ENTITY, new ShulkerBoxColorFix());
         dataFixerUpper.register(References.OPTIONS, new LowerCaseLanguageFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new TotemIdFix());
+        dataFixerUpper.register(References.CHUNK, new BedBlockEntityFix());
+        dataFixerUpper.register(References.ITEM_INSTANCE, new BedColorFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1130);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1131);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);

@@ -71,12 +71,14 @@ public class TorchBlock extends Block {
     }
 
     private boolean canSitOnTop(World world, BlockPos blockPos) {
+        Block block = world.getBlockState(blockPos).getBlock();
+        boolean bl = block == Blocks.END_GATEWAY;
         if (world.getBlockState(blockPos).isFullBlock()) {
-            return true;
+            return !bl;
         }
 
-        Block block = world.getBlockState(blockPos).getBlock();
-        return block instanceof FenceBlock || block == Blocks.GLASS || block == Blocks.COBBLESTONE_WALL || block == Blocks.STAINED_GLASS;
+        boolean bl2 = block instanceof FenceBlock || block == Blocks.GLASS || block == Blocks.COBBLESTONE_WALL || block == Blocks.STAINED_GLASS;
+        return bl2 && !bl;
     }
 
     @Override
@@ -98,24 +100,8 @@ public class TorchBlock extends Block {
         if (direction.equals(Direction.UP) && this.canSitOnTop(world, blockPos2)) {
             return true;
         } else {
-            return direction != Direction.UP && direction != Direction.DOWN ? !this.m_09406388(block) && faceShape == FaceShape.SOLID : false;
+            return direction != Direction.UP && direction != Direction.DOWN ? !isExceptionForAttachment(block) && faceShape == FaceShape.SOLID : false;
         }
-    }
-
-    private boolean m_09406388(Block block) {
-        return block instanceof ShulkerBoxBlock
-            || block instanceof AbstractLeavesBlock
-            || block == Blocks.BARRIER
-            || block == Blocks.BEACON
-            || block == Blocks.CAULDRON
-            || block == Blocks.END_GATEWAY
-            || block == Blocks.GLASS
-            || block == Blocks.GLOWSTONE
-            || block == Blocks.ICE
-            || block == Blocks.PISTON
-            || block == Blocks.SEA_LANTERN
-            || block == Blocks.STAINED_GLASS
-            || block == Blocks.TNT;
     }
 
     @Override

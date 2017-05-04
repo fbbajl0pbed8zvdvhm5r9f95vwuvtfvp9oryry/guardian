@@ -3,6 +3,7 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -10,6 +11,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.InteractionHand;
@@ -34,6 +36,10 @@ public class PotionItem extends Item {
         PlayerEntity playerEntity = livingEntity instanceof PlayerEntity ? (PlayerEntity)livingEntity : null;
         if (playerEntity == null || !playerEntity.abilities.creativeMode) {
             itemStack.decrease(1);
+        }
+
+        if (playerEntity instanceof ServerPlayerEntity) {
+            CriterionTriggers.CONSUME_ITEM.run((ServerPlayerEntity)playerEntity, itemStack);
         }
 
         if (!world.isClient) {
