@@ -119,7 +119,7 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void onTickFallingBlockEntity(World world, BlockPos blockPos) {
+    public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
         world.doEvent(1031, blockPos, 0);
     }
 

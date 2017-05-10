@@ -28,11 +28,13 @@ public class CriterionTriggers {
     public static final ItemDurabilityChangedTrigger ITEM_DURABILITY_CHANGED = register(new ItemDurabilityChangedTrigger());
     public static final LevitationTrigger LEVITATION = register(new LevitationTrigger());
     public static final ChangedDimensionTrigger CHANGED_DIMENSION = register(new ChangedDimensionTrigger());
-    public static final TickTrigger TICK = register(new TickTrigger(new Identifier("tick")));
-    public static final TickTrigger f_4559685 = register(new TickTrigger(new Identifier("arbitrary_player_tick")));
+    public static final TickTrigger TICK = register(new TickTrigger());
     public static final TameAnimalTrigger TAME_ANIMAL = register(new TameAnimalTrigger());
     public static final PlacedBlockTrigger PLACED_BLOCK = register(new PlacedBlockTrigger());
     public static final ConsumeItemTrigger CONSUME_ITEM = register(new ConsumeItemTrigger());
+    public static final EffectsChangedTrigger EFFECTS_CHANGED = register(new EffectsChangedTrigger());
+    public static final UsedTotemTrigger USED_TOTEM = register(new UsedTotemTrigger());
+    public static final NetherTravelTrigger NETHER_TRAVEL = register(new NetherTravelTrigger());
 
     private static <T extends CriterionTrigger> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

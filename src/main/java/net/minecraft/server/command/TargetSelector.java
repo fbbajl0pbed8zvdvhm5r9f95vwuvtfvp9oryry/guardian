@@ -82,6 +82,10 @@ public class TargetSelector {
         return selectFirst(commandSource, string, ServerPlayerEntity.class);
     }
 
+    public static List<ServerPlayerEntity> selectPlayers(CommandSource commandSource, String string) throws CommandException {
+        return select(commandSource, string, ServerPlayerEntity.class);
+    }
+
     @Nullable
     public static <T extends Entity> T selectFirst(CommandSource commandSource, String string, Class<? extends T> class_) throws CommandException {
         List<T> list = select(commandSource, string, class_);

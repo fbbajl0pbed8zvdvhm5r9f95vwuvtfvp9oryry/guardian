@@ -105,17 +105,13 @@ public class VineBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        switch (direction) {
-            case UP:
-                return this.canGrowOn(world, blockPos.up(), direction);
-            case NORTH:
-            case SOUTH:
-            case EAST:
-            case WEST:
-                return this.canGrowOn(world, blockPos.offset(direction.getOpposite()), direction);
-            default:
-                return false;
-        }
+        return direction != Direction.DOWN && direction != Direction.UP && this.canSurvive(world, blockPos, direction);
+    }
+
+    public boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
+        Block block = world.getBlockState(blockPos.up()).getBlock();
+        return this.canGrowOn(world, blockPos.offset(direction.getOpposite()), direction)
+            && (block == Blocks.AIR || block == Blocks.VINE || this.canGrowOn(world, blockPos.up(), Direction.UP));
     }
 
     private boolean canGrowOn(World world, BlockPos blockPos, Direction direction) {
@@ -131,7 +127,8 @@ public class VineBlock extends Block {
             || block == Blocks.STAINED_GLASS
             || block == Blocks.PISTON
             || block == Blocks.STICKY_PISTON
-            || block == Blocks.PISTON_HEAD;
+            || block == Blocks.PISTON_HEAD
+            || block == Blocks.TRAPDOOR;
     }
 
     private boolean hasConnections(World world, BlockPos blockPos, BlockState blockState) {
@@ -139,7 +136,7 @@ public class VineBlock extends Block {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BooleanProperty booleanProperty = getPropertyForDirection(direction);
-            if (blockState.get(booleanProperty) && !this.canGrowOn(world, blockPos.offset(direction), direction.getOpposite())) {
+            if (blockState.get(booleanProperty) && !this.canSurvive(world, blockPos, direction.getOpposite())) {
                 BlockState blockState3 = world.getBlockState(blockPos.up());
                 if (blockState3.getBlock() != this || !blockState3.get(booleanProperty)) {
                     blockState = blockState.set(booleanProperty, false);
@@ -193,7 +190,7 @@ public class VineBlock extends Block {
                         BlockState blockState2 = blockState;
 
                         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !this.canGrowOn(world, blockPos2.offset(direction2), direction2.getOpposite())) {
+                            if (random.nextBoolean() || !this.canSurvive(world, blockPos2, direction2.getOpposite())) {
                                 blockState2 = blockState2.set(getPropertyForDirection(direction2), false);
                             }
                         }
@@ -245,15 +242,15 @@ public class VineBlock extends Block {
                         boolean bl3 = blockState.get(getPropertyForDirection(direction4));
                         BlockPos blockPos4 = blockPos3.offset(direction3);
                         BlockPos blockPos5 = blockPos3.offset(direction4);
-                        if (bl2 && this.canGrowOn(world, blockPos4, direction3.getOpposite())) {
+                        if (bl2 && this.canSurvive(world, blockPos4.offset(direction3), direction3)) {
                             world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction3), true), 2);
-                        } else if (bl3 && this.canGrowOn(world, blockPos5, direction4.getOpposite())) {
+                        } else if (bl3 && this.canSurvive(world, blockPos5.offset(direction4), direction4)) {
                             world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction4), true), 2);
-                        } else if (bl2 && world.isAir(blockPos4) && this.canGrowOn(world, blockPos.offset(direction3), direction3.getOpposite())) {
+                        } else if (bl2 && world.isAir(blockPos4) && this.canSurvive(world, blockPos4, direction)) {
                             world.setBlockState(blockPos4, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (bl3 && world.isAir(blockPos5) && this.canGrowOn(world, blockPos.offset(direction4), direction4.getOpposite())) {
+                        } else if (bl3 && world.isAir(blockPos5) && this.canSurvive(world, blockPos5, direction)) {
                             world.setBlockState(blockPos5, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (this.canGrowOn(world, blockPos3.up(), Direction.DOWN)) {
+                        } else if (this.canSurvive(world, blockPos3.up(), Direction.DOWN)) {
                             world.setBlockState(blockPos3, this.defaultState(), 2);
                         }
                     } else if (blockState3.getFaceShape(world, blockPos3, direction) == FaceShape.SOLID) {
@@ -373,10 +370,10 @@ public class VineBlock extends Block {
                 return NORTH;
             case SOUTH:
                 return SOUTH;
-            case EAST:
-                return EAST;
             case WEST:
                 return WEST;
+            case EAST:
+                return EAST;
             default:
                 throw new IllegalArgumentException(direction + " is an invalid choice");
         }

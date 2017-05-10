@@ -121,14 +121,16 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         this.goalSelector.addGoal(2, new FlyingFollowOwnerGoal(this, 1.0, 5.0F, 1.0F));
         this.goalSelector.addGoal(2, new FlyingWaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new PerchOnShoulderGoal(this));
-        this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0, 3.0F, 20.0F));
+        this.goalSelector.addGoal(3, new FollowMobGoal(this, 1.0, 3.0F, 7.0F));
     }
 
     @Override
     protected void initAttributes() {
         super.initAttributes();
+        this.getAttributes().register(EntityAttributes.FLYING_SPEED);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(6.0);
-        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.4F);
+        this.getAttribute(EntityAttributes.FLYING_SPEED).setBase(0.4F);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
     }
 
     @Override
@@ -192,14 +194,15 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         if (!entity.isSilent() && world.random.nextInt(50) == 0) {
             List<MobEntity> list = world.getEntitiesOfType(MobEntity.class, entity.getShape().expand(20.0), CAN_IMITATE);
             if (!list.isEmpty()) {
-                SoundEvent soundEvent = getImitationSound(
-                    Entities.REGISTRY.getId((Class<? extends Entity>)list.get(world.random.nextInt(list.size())).getClass())
-                );
-                world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), 0.7F, getPitch(world.random));
-                return true;
-            } else {
-                return false;
+                MobEntity mobEntity = list.get(world.random.nextInt(list.size()));
+                if (!mobEntity.isSilent()) {
+                    SoundEvent soundEvent = getImitationSound(Entities.REGISTRY.getId((Class<? extends Entity>)mobEntity.getClass()));
+                    world.playSound(null, entity.x, entity.y, entity.z, soundEvent, entity.getSoundCategory(), 0.7F, getPitch(world.random));
+                    return true;
+                }
             }
+
+            return false;
         } else {
             return false;
         }

@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -48,7 +47,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
             super.init();
         }
 
-        this.slim = new Window(this.minecraft).m_4976527(this.width, this.height);
+        this.slim = this.width < 379;
         this.recipeBookGui
             .m_0199167(this.width, this.height, this.minecraft, this.textRenderer, this.slim, this.menu, ((PlayerMenu)this.menu).craftingInventory);
         this.x = this.recipeBookGui.m_6793113(this.slim, this.width, this.backgroundWidth);
@@ -158,6 +157,10 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.id == 10) {
+            if (!this.recipeBookGui.m_0848118()) {
+                this.recipeBookGui.m_3046539(this.slim, ((PlayerMenu)this.menu).craftingInventory);
+            }
+
             this.recipeBookGui.m_7710118();
             this.x = this.recipeBookGui.m_6793113(this.slim, this.width, this.backgroundWidth);
             this.recipeBookButton.setPos(this.x + 104, this.height / 2 - 22);

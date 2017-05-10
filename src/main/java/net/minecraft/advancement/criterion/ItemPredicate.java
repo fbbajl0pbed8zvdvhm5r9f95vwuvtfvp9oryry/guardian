@@ -23,6 +23,7 @@ public class ItemPredicate {
     private final NumberPredicate durability;
     private final EnchantmentPredicate[] enchantments;
     private final Potion potion;
+    private final NbtPredicate nbt;
 
     public ItemPredicate() {
         this.item = null;
@@ -31,6 +32,7 @@ public class ItemPredicate {
         this.count = NumberPredicate.ANY;
         this.durability = NumberPredicate.ANY;
         this.enchantments = new EnchantmentPredicate[0];
+        this.nbt = NbtPredicate.ANY;
     }
 
     public ItemPredicate(
@@ -39,7 +41,8 @@ public class ItemPredicate {
         NumberPredicate numberPredicate,
         NumberPredicate numberPredicate2,
         EnchantmentPredicate[] enchantmentPredicates,
-        @Nullable Potion potion
+        @Nullable Potion potion,
+        NbtPredicate nbtPredicate
     ) {
         this.item = item;
         this.metadata = integer;
@@ -47,6 +50,7 @@ public class ItemPredicate {
         this.durability = numberPredicate2;
         this.enchantments = enchantmentPredicates;
         this.potion = potion;
+        this.nbt = nbtPredicate;
     }
 
     public boolean matches(ItemStack itemStack) {
@@ -70,6 +74,10 @@ public class ItemPredicate {
             return false;
         }
 
+        if (!this.nbt.matches(itemStack)) {
+            return false;
+        }
+
         Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
 
         for (int i = 0; i < this.enchantments.length; i++) {
@@ -88,6 +96,7 @@ public class ItemPredicate {
             NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("count"));
             NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("durability"));
             Integer integer = jsonObject.has("data") ? JsonUtils.getInteger(jsonObject, "data") : null;
+            NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
             Item item = null;
             if (jsonObject.has("item")) {
                 Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "item"));
@@ -108,7 +117,7 @@ public class ItemPredicate {
                 potion = Potion.REGISTRY.get(identifier2);
             }
 
-            return new ItemPredicate(item, integer, numberPredicate, numberPredicate2, enchantmentPredicates, potion);
+            return new ItemPredicate(item, integer, numberPredicate, numberPredicate2, enchantmentPredicates, potion, nbtPredicate);
         } else {
             return ANY;
         }

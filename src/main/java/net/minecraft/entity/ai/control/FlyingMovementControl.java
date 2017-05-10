@@ -26,11 +26,17 @@ public class FlyingMovementControl extends MovementControl {
 
             float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
             this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, h, 10.0F);
-            float i = (float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
+            float i;
+            if (this.mob.onGround) {
+                i = (float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
+            } else {
+                i = (float)(this.speed * this.mob.getAttribute(EntityAttributes.FLYING_SPEED).get());
+            }
+
             this.mob.setSpeed(i);
-            double j = MathHelper.sqrt(d * d + f * f);
-            float k = (float)(-(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI));
-            this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, k, 10.0F);
+            double k = MathHelper.sqrt(d * d + f * f);
+            float l = (float)(-(MathHelper.fastAtan2(e, k) * 180.0F / (float)Math.PI));
+            this.mob.pitch = this.clampAndWrapAngle(this.mob.pitch, l, 10.0F);
             this.mob.setVerticalSpeed(e > 0.0 ? i : -i);
         } else {
             this.mob.setNoGravity(false);

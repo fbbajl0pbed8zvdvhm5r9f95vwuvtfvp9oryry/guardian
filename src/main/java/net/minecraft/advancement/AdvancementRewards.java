@@ -16,7 +16,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.handler.CommandHandler;
+import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -28,22 +28,19 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.LootContext;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class AdvancementRewards {
-    private static final Logger f_2142464 = LogManager.getLogger();
-    public static final AdvancementRewards EMPTY = new AdvancementRewards(0, new Identifier[0], new Identifier[0], new String[0]);
+    public static final AdvancementRewards EMPTY = new AdvancementRewards(0, new Identifier[0], new Identifier[0], CommandFunction.Lazy.EMPTY);
     private final int xp;
     private final Identifier[] loot;
     private final Identifier[] recipes;
-    private final String[] f_9052178;
+    private final CommandFunction.Lazy function;
 
-    public AdvancementRewards(int i, Identifier[] identifiers, Identifier[] identifiers2, String[] strings) {
+    public AdvancementRewards(int i, Identifier[] identifiers, Identifier[] identifiers2, CommandFunction.Lazy lazy) {
         this.xp = i;
         this.loot = identifiers;
         this.recipes = identifiers2;
-        this.f_9052178 = strings;
+        this.function = lazy;
     }
 
     public void grant(final ServerPlayerEntity serverPlayerEntity) {
@@ -84,9 +81,9 @@ public class AdvancementRewards {
             serverPlayerEntity.unlockRecipes(this.recipes);
         }
 
-        if (this.f_9052178.length > 0) {
-            final MinecraftServer minecraftServer = serverPlayerEntity.server;
-            CommandHandler commandHandler = minecraftServer.getCommandHandler();
+        final MinecraftServer minecraftServer = serverPlayerEntity.server;
+        CommandFunction commandFunction = this.function.get(minecraftServer.getFunctions());
+        if (commandFunction != null) {
             CommandSource commandSource = new CommandSource() {
                 @Override
                 public String getName() {
@@ -142,10 +139,7 @@ public class AdvancementRewards {
                     return serverPlayerEntity.getServer();
                 }
             };
-
-            for (String string : this.f_9052178) {
-                commandHandler.run(commandSource, string);
-            }
+            commandFunction.m_5794736(commandSource);
         }
     }
 
@@ -157,8 +151,8 @@ public class AdvancementRewards {
             + Arrays.toString(this.loot)
             + ", recipes="
             + Arrays.toString(this.recipes)
-            + ", commands="
-            + Arrays.toString(this.f_9052178)
+            + ", function="
+            + this.function
             + '}';
     }
 
@@ -184,14 +178,14 @@ public class AdvancementRewards {
                 }
             }
 
-            JsonArray jsonArray3 = JsonUtils.getJsonArrayOrDefault(jsonObject, "commands", new JsonArray());
-            String[] strings = new String[jsonArray3.size()];
-
-            for (int l = 0; l < strings.length; l++) {
-                strings[l] = JsonUtils.asString(jsonArray3.get(l), "commands[" + l + "]");
+            CommandFunction.Lazy lazy;
+            if (jsonObject.has("function")) {
+                lazy = new CommandFunction.Lazy(new Identifier(JsonUtils.getString(jsonObject, "function")));
+            } else {
+                lazy = CommandFunction.Lazy.EMPTY;
             }
 
-            return new AdvancementRewards(i, identifiers, identifiers2, strings);
+            return new AdvancementRewards(i, identifiers, identifiers2, lazy);
         }
     }
 }

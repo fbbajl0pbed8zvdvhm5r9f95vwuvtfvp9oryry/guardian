@@ -61,7 +61,7 @@ public abstract class AbstractCommand implements Command {
         return new CommandSyntaxException("commands.tellraw.jsonException", string);
     }
 
-    protected static NbtCompound getEntityNbt(Entity entity) {
+    public static NbtCompound getEntityNbt(Entity entity) {
         NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
         if (entity instanceof PlayerEntity) {
             ItemStack itemStack = ((PlayerEntity)entity).inventory.getSelectedItem();
@@ -189,12 +189,20 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
+    public static List<ServerPlayerEntity> parsePlayers(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
+        List<ServerPlayerEntity> list = TargetSelector.selectPlayers(commandSource, string);
+        return list.isEmpty() ? Lists.newArrayList(parsePlayerOrDefault(minecraftServer, null, string)) : list;
+    }
+
     public static ServerPlayerEntity parsePlayer(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws CommandException {
-        ServerPlayerEntity serverPlayerEntity = TargetSelector.selectFirstPlayer(commandSource, string);
+        return parsePlayerOrDefault(minecraftServer, TargetSelector.selectFirstPlayer(commandSource, string), string);
+    }
+
+    private static ServerPlayerEntity parsePlayerOrDefault(MinecraftServer minecraftServer, @Nullable ServerPlayerEntity serverPlayerEntity, String string) throws CommandException {
         if (serverPlayerEntity == null) {
             try {
                 serverPlayerEntity = minecraftServer.getPlayerManager().get(UUID.fromString(string));
-            } catch (IllegalArgumentException var5) {
+            } catch (IllegalArgumentException var4) {
             }
         }
 

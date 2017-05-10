@@ -86,12 +86,9 @@ public class SnowLayerBlock extends Block {
     public boolean canBePlaced(World world, BlockPos blockPos) {
         BlockState blockState = world.getBlockState(blockPos.down());
         Block block = blockState.getBlock();
-        if (block != Blocks.ICE && block != Blocks.PACKED_ICE) {
-            if (blockState.getMaterial() == Material.LEAVES) {
-                return true;
-            } else {
-                return block == this && blockState.get(LAYERS) == 8 ? true : blockState.getFaceShape(world, blockPos.down(), Direction.UP) == FaceShape.SOLID;
-            }
+        if (block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER) {
+            FaceShape faceShape = blockState.getFaceShape(world, blockPos.down(), Direction.UP);
+            return faceShape == FaceShape.SOLID || blockState.getMaterial() == Material.LEAVES || block == this && blockState.get(LAYERS) == 8;
         } else {
             return false;
         }

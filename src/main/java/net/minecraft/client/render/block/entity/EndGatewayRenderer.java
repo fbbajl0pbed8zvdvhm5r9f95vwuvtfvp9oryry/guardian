@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -25,7 +24,7 @@ public class EndGatewayRenderer extends EndPortalRenderer {
             double k = endGatewayBlockEntity.isSpawning() ? 256.0 - e : 50.0;
             j = MathHelper.sin(j * (float) Math.PI);
             int l = MathHelper.floor(j * k);
-            float[] fs = SheepEntity.getColorRgb(endGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA : DyeColor.PURPLE);
+            float[] fs = endGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA.getTextureDiffuseColors() : DyeColor.PURPLE.getTextureDiffuseColors();
             BeaconRenderer.renderSection(d, e, f, g, j, endGatewayBlockEntity.getWorld().getTime(), 0, l, fs, 0.15, 0.175);
             BeaconRenderer.renderSection(d, e, f, g, j, endGatewayBlockEntity.getWorld().getTime(), 0, -l, fs, 0.15, 0.175);
         }

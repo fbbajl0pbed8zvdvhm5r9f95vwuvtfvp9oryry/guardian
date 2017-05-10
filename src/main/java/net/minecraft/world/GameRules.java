@@ -31,6 +31,7 @@ public class GameRules {
         this.add("doLimitedCrafting", "false", GameRules.Type.BOOLEAN_VALUE);
         this.add("maxCommandChainLength", "65536", GameRules.Type.NUMERICAL_VALUE);
         this.add("announceAdvancements", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("gameLoopFunction", "-", GameRules.Type.ANY_VALUE);
     }
 
     public void add(String string, String string2, GameRules.Type type) {

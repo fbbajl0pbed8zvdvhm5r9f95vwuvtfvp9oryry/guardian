@@ -128,12 +128,8 @@ public class FillCommand extends AbstractCommand {
                 }
 
                 BlockEntity blockEntity = world.getBlockEntity(mutable);
-                if (blockEntity != null) {
-                    if (blockEntity instanceof Inventory) {
-                        ((Inventory)blockEntity).clear();
-                    }
-
-                    world.setBlockState(mutable, Blocks.BARRIER.defaultState(), block == Blocks.BARRIER ? 2 : 4);
+                if (blockEntity != null && blockEntity instanceof Inventory) {
+                    ((Inventory)blockEntity).clear();
                 }
 
                 if (world.setBlockState(mutable, blockState, 2)) {

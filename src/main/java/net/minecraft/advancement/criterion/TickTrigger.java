@@ -12,16 +12,12 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class TickTrigger implements CriterionTrigger<TickTrigger.Instance> {
-    private final Identifier ID;
+    public static final Identifier ID = new Identifier("tick");
     private final Map<PlayerAdvancements, TickTrigger.PlayerListeners> players = Maps.newHashMap();
-
-    public TickTrigger(Identifier identifier) {
-        this.ID = identifier;
-    }
 
     @Override
     public Identifier getId() {
-        return this.ID;
+        return ID;
     }
 
     @Override
@@ -52,7 +48,7 @@ public class TickTrigger implements CriterionTrigger<TickTrigger.Instance> {
     }
 
     public TickTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        return new TickTrigger.Instance(this.ID);
+        return new TickTrigger.Instance();
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity) {
@@ -63,8 +59,8 @@ public class TickTrigger implements CriterionTrigger<TickTrigger.Instance> {
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        public Instance(Identifier identifier) {
-            super(identifier);
+        public Instance() {
+            super(TickTrigger.ID);
         }
     }
 

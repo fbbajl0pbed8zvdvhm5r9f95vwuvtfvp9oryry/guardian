@@ -11,18 +11,25 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class EntityPredicate {
-    public static final EntityPredicate ANY = new EntityPredicate();
+    public static final EntityPredicate ANY = new EntityPredicate(null, DistancePredicate.ANY, LocationPredicate.ANY, EffectsPredicate.ANY, NbtPredicate.ANY);
     private final Identifier id;
     private final DistancePredicate distance;
+    private final LocationPredicate location;
+    private final EffectsPredicate effects;
+    private final NbtPredicate nbt;
 
-    public EntityPredicate() {
-        this.id = null;
-        this.distance = DistancePredicate.ANY;
-    }
-
-    public EntityPredicate(@Nullable Identifier identifier, DistancePredicate distancePredicate) {
+    public EntityPredicate(
+        @Nullable Identifier identifier,
+        DistancePredicate distancePredicate,
+        LocationPredicate locationPredicate,
+        EffectsPredicate effectsPredicate,
+        NbtPredicate nbtPredicate
+    ) {
         this.id = identifier;
         this.distance = distancePredicate;
+        this.location = locationPredicate;
+        this.effects = effectsPredicate;
+        this.nbt = nbtPredicate;
     }
 
     public boolean matches(ServerPlayerEntity serverPlayerEntity, @Nullable Entity entity) {
@@ -30,10 +37,14 @@ public class EntityPredicate {
             return true;
         } else if (entity == null) {
             return false;
+        } else if (this.id != null && !Entities.is(entity, this.id)) {
+            return false;
+        } else if (!this.distance.matches(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, entity.x, entity.y, entity.z)) {
+            return false;
+        } else if (!this.location.matches(serverPlayerEntity.getServerWorld(), entity.x, entity.y, entity.z)) {
+            return false;
         } else {
-            return !this.distance.matches(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, entity.x, entity.y, entity.z)
-                ? false
-                : this.id == null || Entities.is(entity, this.id);
+            return !this.effects.matches(entity) ? false : this.nbt.matches(entity);
         }
     }
 
@@ -49,7 +60,10 @@ public class EntityPredicate {
             }
 
             DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
-            return new EntityPredicate(identifier, distancePredicate);
+            LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("location"));
+            EffectsPredicate effectsPredicate = EffectsPredicate.fromJson(jsonObject.get("effects"));
+            NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
+            return new EntityPredicate(identifier, distancePredicate, locationPredicate, effectsPredicate, nbtPredicate);
         } else {
             return ANY;
         }

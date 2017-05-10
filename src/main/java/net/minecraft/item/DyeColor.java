@@ -30,6 +30,7 @@ public enum DyeColor implements StringSerializable {
     private final String key;
     private final String name;
     private final int textureDiffuseColor;
+    private final float[] textureDiffuseColors;
     private final Formatting formatting;
 
     DyeColor(int i, int j, String string, String string2, int k, Formatting formatting) {
@@ -39,6 +40,10 @@ public enum DyeColor implements StringSerializable {
         this.name = string2;
         this.textureDiffuseColor = k;
         this.formatting = formatting;
+        int l = (k & 0xFF0000) >> 16;
+        int m = (k & 0xFF00) >> 8;
+        int n = (k & 0xFF) >> 0;
+        this.textureDiffuseColors = new float[]{l / 255.0F, m / 255.0F, n / 255.0F};
     }
 
     public int getId() {
@@ -58,6 +63,11 @@ public enum DyeColor implements StringSerializable {
         return this.name;
     }
 
+    public float[] getTextureDiffuseColors() {
+        return this.textureDiffuseColors;
+    }
+
+    @Environment(EnvType.CLIENT)
     public int getTextureDiffuseColor() {
         return this.textureDiffuseColor;
     }

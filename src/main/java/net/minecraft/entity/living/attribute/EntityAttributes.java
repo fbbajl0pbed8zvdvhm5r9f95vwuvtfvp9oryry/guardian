@@ -19,6 +19,9 @@ public class EntityAttributes {
     public static final EntityAttribute MOVEMENT_SPEED = new RangedEntityAttribute(null, "generic.movementSpeed", 0.7F, 0.0, 1024.0)
         .setDisplayName("Movement Speed")
         .setTrackable(true);
+    public static final EntityAttribute FLYING_SPEED = new RangedEntityAttribute(null, "generic.flyingSpeed", 0.4F, 0.0, 1024.0)
+        .setDisplayName("Flying Speed")
+        .setTrackable(true);
     public static final EntityAttribute ATTACK_DAMAGE = new RangedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, 2048.0);
     public static final EntityAttribute ATTACK_SPEED = new RangedEntityAttribute(null, "generic.attackSpeed", 4.0, 0.0, 1024.0).setTrackable(true);
     public static final EntityAttribute ARMOR = new RangedEntityAttribute(null, "generic.armor", 0.0, 0.0, 30.0).setTrackable(true);

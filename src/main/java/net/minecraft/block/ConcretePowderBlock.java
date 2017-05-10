@@ -25,6 +25,13 @@ public class ConcretePowderBlock extends FallingBlock {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Override
+    public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        if (blockState2.getMaterial().isLiquid()) {
+            world.setBlockState(blockPos, Blocks.CONCRETE.defaultState().set(ColoredBlock.COLOR, blockState.get(COLOR)), 3);
+        }
+    }
+
     protected boolean convertToConcrete(World world, BlockPos blockPos, BlockState blockState) {
         boolean bl = false;
 

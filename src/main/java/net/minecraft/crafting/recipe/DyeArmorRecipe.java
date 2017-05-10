@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.DyeColor;
@@ -77,7 +76,7 @@ public class DyeArmorRecipe extends Recipe {
                         return ItemStack.EMPTY;
                     }
 
-                    float[] fs = SheepEntity.getColorRgb(DyeColor.byMetadata(itemStack2.getMetadata()));
+                    float[] fs = DyeColor.byMetadata(itemStack2.getMetadata()).getTextureDiffuseColors();
                     int m = (int)(fs[0] * 255.0F);
                     int n = (int)(fs[1] * 255.0F);
                     int o = (int)(fs[2] * 255.0F);

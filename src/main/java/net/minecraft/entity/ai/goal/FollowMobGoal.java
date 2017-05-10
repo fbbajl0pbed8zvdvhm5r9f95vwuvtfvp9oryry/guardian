@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import com.google.common.base.Predicate;
-import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.control.LookControl;
@@ -43,11 +42,11 @@ public class FollowMobGoal extends Goal {
     public boolean canStart() {
         List<MobEntity> list = this.entity.world.getEntitiesOfType(MobEntity.class, this.entity.getShape().expand(this.area), this.targetPredicate);
         if (!list.isEmpty()) {
-            Iterator var2 = list.iterator();
-            if (var2.hasNext()) {
-                MobEntity mobEntity = (MobEntity)var2.next();
-                this.target = mobEntity;
-                return true;
+            for (MobEntity mobEntity : list) {
+                if (!mobEntity.isInvisible()) {
+                    this.target = mobEntity;
+                    return true;
+                }
             }
         }
 

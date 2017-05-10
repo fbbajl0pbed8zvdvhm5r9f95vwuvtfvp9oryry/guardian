@@ -78,7 +78,7 @@ public class FallingBlock extends Block {
         return block == Blocks.FIRE || material == Material.AIR || material == Material.WATER || material == Material.LAVA;
     }
 
-    public void onTickFallingBlockEntity(World world, BlockPos blockPos) {
+    public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
     }
 
     public void pop(World world, BlockPos blockPos) {

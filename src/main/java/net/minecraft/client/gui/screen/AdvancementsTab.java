@@ -31,6 +31,7 @@ public class AdvancementsTab extends GuiElement {
     private int maxX;
     private int maxY;
     private float fade;
+    private boolean centered;
 
     public AdvancementsTab(Minecraft minecraft, TabType tabType, int i, Advancement advancement, AdvancementInfo advancementInfo) {
         this.minecraft = minecraft;
@@ -57,6 +58,12 @@ public class AdvancementsTab extends GuiElement {
     }
 
     public void renderContents() {
+        if (!this.centered) {
+            this.scrollX = 117 - this.maxX / 2;
+            this.scrollY = 56 - this.maxY / 2;
+            this.centered = true;
+        }
+
         GlStateManager.depthFunc(518);
         fill(0, 0, 234, 113, -16777216);
         GlStateManager.depthFunc(515);
@@ -69,8 +76,8 @@ public class AdvancementsTab extends GuiElement {
         int i = this.scrollX % 16;
         int j = this.scrollY % 16;
 
-        for (int k = 0; k <= 15; k++) {
-            for (int l = 0; l <= 8; l++) {
+        for (int k = -1; k <= 15; k++) {
+            for (int l = -1; l <= 8; l++) {
                 drawTexture(i + 16 * k, j + 16 * l, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
             }
         }
@@ -125,12 +132,12 @@ public class AdvancementsTab extends GuiElement {
     }
 
     public void scroll(int i, int j) {
-        if (this.maxX > 204) {
-            this.scrollX = MathHelper.clamp(this.scrollX + i, -(this.maxX - 234 + 30), 0);
+        if (this.maxX > 234) {
+            this.scrollX = MathHelper.clamp(this.scrollX + i, -(this.maxX - 234), 0);
         }
 
-        if (this.maxY > 83) {
-            this.scrollY = MathHelper.clamp(this.scrollY + j, -(this.maxY - 113 + 30), 0);
+        if (this.maxY > 113) {
+            this.scrollY = MathHelper.clamp(this.scrollY + j, -(this.maxY - 113), 0);
         }
     }
 
@@ -138,12 +145,14 @@ public class AdvancementsTab extends GuiElement {
         if (advancement.getInfo() != null) {
             AdvancementWidget advancementWidget = new AdvancementWidget(this, this.minecraft, advancement, advancement.getInfo());
             this.widgets.put(advancement, advancementWidget);
-            if (advancementWidget.getX() > this.maxX) {
-                this.maxX = advancementWidget.getX();
+            int i = advancementWidget.getX() + 28;
+            if (i > this.maxX) {
+                this.maxX = i;
             }
 
-            if (advancementWidget.getY() > this.maxY) {
-                this.maxY = advancementWidget.getY();
+            int j = advancementWidget.getY() + 27;
+            if (j > this.maxY) {
+                this.maxY = j;
             }
 
             for (AdvancementWidget advancementWidget2 : this.widgets.values()) {

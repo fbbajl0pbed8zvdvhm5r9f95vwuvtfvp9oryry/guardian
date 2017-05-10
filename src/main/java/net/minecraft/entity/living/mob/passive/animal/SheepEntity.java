@@ -59,14 +59,12 @@ public class SheepEntity extends AnimalEntity {
     private EatGrassGoal eatGrassGoal;
 
     private static float[] getDyedColor(DyeColor dyeColor) {
-        int i = dyeColor.getTextureDiffuseColor();
-        int j = (i & 0xFF0000) >> 16;
-        int k = (i & 0xFF00) >> 8;
-        int l = (i & 0xFF) >> 0;
+        float[] fs = dyeColor.getTextureDiffuseColors();
         float f = 0.75F;
-        return new float[]{j / 255.0F * 0.75F, k / 255.0F * 0.75F, l / 255.0F * 0.75F};
+        return new float[]{fs[0] * 0.75F, fs[1] * 0.75F, fs[2] * 0.75F};
     }
 
+    @Environment(EnvType.CLIENT)
     public static float[] getColorRgb(DyeColor dyeColor) {
         return DYE_COLOR_TO_RGB.get(dyeColor);
     }
@@ -164,6 +162,29 @@ public class SheepEntity extends AnimalEntity {
         }
     }
 
+    @Override
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
+            if (!this.world.isClient) {
+                this.setSheared(true);
+                int i = 1 + this.random.nextInt(3);
+
+                for (int j = 0; j < i; j++) {
+                    ItemEntity itemEntity = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
+                    itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
+                    itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                }
+            }
+
+            itemStack.takeDamageAndBreak(1, playerEntity);
+            this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
+        }
+
+        return super.interactMob(playerEntity, interactionHand);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -193,29 +214,6 @@ public class SheepEntity extends AnimalEntity {
         } else {
             return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch * (float) (Math.PI / 180.0);
         }
-    }
-
-    @Override
-    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
-            if (!this.world.isClient) {
-                this.setSheared(true);
-                int i = 1 + this.random.nextInt(3);
-
-                for (int j = 0; j < i; j++) {
-                    ItemEntity itemEntity = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
-                    itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
-                    itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                    itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                }
-            }
-
-            itemStack.takeDamageAndBreak(1, playerEntity);
-            this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
-        }
-
-        return super.interactMob(playerEntity, interactionHand);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -341,6 +339,8 @@ public class SheepEntity extends AnimalEntity {
         for (DyeColor dyeColor : DyeColor.values()) {
             DYE_COLOR_TO_RGB.put(dyeColor, getDyedColor(dyeColor));
         }
+
+        DYE_COLOR_TO_RGB.put(DyeColor.WHITE, new float[]{0.9019608F, 0.9019608F, 0.9019608F});
     }
 }
 

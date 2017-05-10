@@ -18,6 +18,7 @@ import net.minecraft.server.command.EntityDataCommand;
 import net.minecraft.server.command.ExecuteCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.FillCommand;
+import net.minecraft.server.command.FunctionCommand;
 import net.minecraft.server.command.GameModeCommand;
 import net.minecraft.server.command.GameRuleCommand;
 import net.minecraft.server.command.GiveCommand;
@@ -128,6 +129,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new StopSoundCommand());
         this.register(new LocateCommand());
         this.register(new ReloadCommand());
+        this.register(new FunctionCommand());
         if (minecraftServer.isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

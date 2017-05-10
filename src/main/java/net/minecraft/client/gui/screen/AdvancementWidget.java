@@ -125,20 +125,22 @@ public class AdvancementWidget extends GuiElement {
     }
 
     public void render(int i, int j) {
-        float f = this.progress == null ? 0.0F : this.progress.getProgress();
-        AdvancementStatus advancementStatus;
-        if (f >= 1.0F) {
-            advancementStatus = AdvancementStatus.OBTAINED;
-        } else {
-            advancementStatus = AdvancementStatus.UNOBTAINED;
-        }
+        if (!this.info.isHidden() || this.progress != null && this.progress.isComplete()) {
+            float f = this.progress == null ? 0.0F : this.progress.getProgress();
+            AdvancementStatus advancementStatus;
+            if (f >= 1.0F) {
+                advancementStatus = AdvancementStatus.OBTAINED;
+            } else {
+                advancementStatus = AdvancementStatus.UNOBTAINED;
+            }
 
-        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.enableBlend();
-        this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
-        Lighting.turnOnGui();
-        this.minecraft.getItemRenderer().renderGuiItem(null, this.info.getIcon(), i + this.x + 8, j + this.y + 5);
+            this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.enableBlend();
+            this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus.getId() * 26, 26, 26);
+            Lighting.turnOnGui();
+            this.minecraft.getItemRenderer().renderGuiItem(null, this.info.getIcon(), i + this.x + 8, j + this.y + 5);
+        }
 
         for (AdvancementWidget advancementWidget : this.children) {
             advancementWidget.render(i, j);
@@ -268,11 +270,15 @@ public class AdvancementWidget extends GuiElement {
     }
 
     public boolean isHovered(int i, int j, int k, int l) {
-        int m = i + this.x;
-        int n = m + 26;
-        int o = j + this.y;
-        int p = o + 26;
-        return k >= m && k <= n && l >= o && l <= p;
+        if (!this.info.isHidden() || this.progress != null && this.progress.isComplete()) {
+            int m = i + this.x;
+            int n = m + 26;
+            int o = j + this.y;
+            int p = o + 26;
+            return k >= m && k <= n && l >= o && l <= p;
+        } else {
+            return false;
+        }
     }
 
     public void attach() {

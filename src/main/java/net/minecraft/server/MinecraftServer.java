@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w18b", 327));
+                this.status.setVersion(new ServerStatus.Version("1.12-pre1", 328));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -634,6 +634,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.getConnection().tick();
         this.profiler.swap("players");
         this.playerManager.tick();
+        this.profiler.swap("commandFunctions");
+        this.getFunctions().tick();
         this.profiler.swap("tickables");
 
         for (int j = 0; j < this.tickables.size(); j++) {
@@ -773,7 +775,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w18b";
+        return "1.12-pre1";
     }
 
     public int getPlayerCount() {
@@ -1320,10 +1322,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.worlds[0].getAdvancements();
     }
 
+    public FunctionManager getFunctions() {
+        return this.worlds[0].getFunctions();
+    }
+
     public void reloadResources() {
         if (this.isOnSameThread()) {
+            this.getPlayerManager().saveAll();
             this.worlds[0].getLootTables().reload();
             this.getAdvancements().reload();
+            this.getFunctions().reload();
             this.getPlayerManager().reloadResources();
         } else {
             this.execute(this::reloadResources);

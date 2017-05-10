@@ -108,7 +108,7 @@ public class TripwireHookBlock extends Block {
         if (block != this) {
             if (this.canSurviveOrBreak(world, blockPos, blockState)) {
                 Direction direction = blockState.get(FACING);
-                if (!world.getBlockState(blockPos.offset(direction.getOpposite())).isSolid()) {
+                if (!this.canBePlaced(world, blockPos, direction)) {
                     this.dropItems(world, blockPos, blockState, 0);
                     world.removeBlock(blockPos);
                 }
