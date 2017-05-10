@@ -21,10 +21,13 @@ public class AdvancementInfo {
     private final FrameType frameType;
     private final boolean toast;
     private final boolean chat;
+    private final boolean hidden;
     private float x;
     private float y;
 
-    public AdvancementInfo(ItemStack itemStack, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType, boolean bl, boolean bl2) {
+    public AdvancementInfo(
+        ItemStack itemStack, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType, boolean bl, boolean bl2, boolean bl3
+    ) {
         this.title = text;
         this.description = text2;
         this.icon = itemStack;
@@ -32,6 +35,7 @@ public class AdvancementInfo {
         this.frameType = frameType;
         this.toast = bl;
         this.chat = bl2;
+        this.hidden = bl3;
     }
 
     public void setPosition(float f, float g) {
@@ -81,6 +85,10 @@ public class AdvancementInfo {
         return this.toast;
     }
 
+    public boolean isHidden() {
+        return this.hidden;
+    }
+
     public static AdvancementInfo deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         Text text = JsonUtils.deserialize(jsonObject, "title", jsonDeserializationContext, Text.class);
         Text text2 = JsonUtils.deserialize(jsonObject, "description", jsonDeserializationContext, Text.class);
@@ -89,7 +97,8 @@ public class AdvancementInfo {
         FrameType frameType = jsonObject.has("frame") ? FrameType.byKey(JsonUtils.getString(jsonObject, "frame")) : FrameType.TASK;
         boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "show_toast", true);
         boolean bl2 = JsonUtils.getBooleanOrDefault(jsonObject, "announce_to_chat", true);
-        return new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, bl2);
+        boolean bl3 = JsonUtils.getBooleanOrDefault(jsonObject, "hidden", false);
+        return new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, bl2, bl3);
     }
 
     private static ItemStack deserializeIcon(JsonObject jsonObject) {
@@ -107,14 +116,24 @@ public class AdvancementInfo {
         packetByteBuf.writeText(this.description);
         packetByteBuf.writeItem(this.icon);
         packetByteBuf.writeEnum(this.frameType);
-        if (this.background == null) {
-            packetByteBuf.writeBoolean(false);
-        } else {
-            packetByteBuf.writeBoolean(true);
+        int i = 0;
+        if (this.background != null) {
+            i |= 1;
+        }
+
+        if (this.toast) {
+            i |= 2;
+        }
+
+        if (this.hidden) {
+            i |= 4;
+        }
+
+        packetByteBuf.writeInt(i);
+        if (this.background != null) {
             packetByteBuf.writeIdentifier(this.background);
         }
 
-        packetByteBuf.writeBoolean(this.toast);
         packetByteBuf.writeFloat(this.x);
         packetByteBuf.writeFloat(this.y);
     }
@@ -124,9 +143,11 @@ public class AdvancementInfo {
         Text text2 = packetByteBuf.readText();
         ItemStack itemStack = packetByteBuf.readItem();
         FrameType frameType = packetByteBuf.readEnum(FrameType.class);
-        Identifier identifier = packetByteBuf.readBoolean() ? packetByteBuf.readIdentifier() : null;
-        boolean bl = packetByteBuf.readBoolean();
-        AdvancementInfo advancementInfo = new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, false);
+        int i = packetByteBuf.readInt();
+        Identifier identifier = (i & 1) != 0 ? packetByteBuf.readIdentifier() : null;
+        boolean bl = (i & 2) != 0;
+        boolean bl2 = (i & 4) != 0;
+        AdvancementInfo advancementInfo = new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, false, bl2);
         advancementInfo.setPosition(packetByteBuf.readFloat(), packetByteBuf.readFloat());
         return advancementInfo;
     }

@@ -58,8 +58,6 @@ public class ChangedDimensionTrigger implements CriterionTrigger<ChangedDimensio
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, DimensionType dimensionType, DimensionType dimensionType2) {
-        System.out.println("from = " + dimensionType);
-        System.out.println("to = " + dimensionType2);
         ChangedDimensionTrigger.PlayerListeners playerListeners = this.players.get(serverPlayerEntity.getAdvancements());
         if (playerListeners != null) {
             playerListeners.run(dimensionType, dimensionType2);

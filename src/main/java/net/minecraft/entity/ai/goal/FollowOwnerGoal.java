@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.block.FaceShape;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.AirPathNavigation;
@@ -10,6 +11,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -91,7 +93,7 @@ public class FollowOwnerGoal extends Goal {
             if (--this.updateTimer <= 0) {
                 this.updateTimer = 10;
                 if (!this.navigation.moveTo(this.owner, this.speed)) {
-                    if (!this.pet.isLeashed()) {
+                    if (!this.pet.isLeashed() && !this.pet.isRiding()) {
                         if (!(this.pet.squaredDistanceTo(this.owner) < 144.0)) {
                             int i = MathHelper.floor(this.owner.x) - 2;
                             int j = MathHelper.floor(this.owner.z) - 2;
@@ -114,8 +116,11 @@ public class FollowOwnerGoal extends Goal {
     }
 
     protected boolean canTeleportTo(int i, int j, int k, int l, int m) {
-        BlockState blockState = this.world.getBlockState(new BlockPos(i + l, k - 1, j + m));
-        return blockState.isFullBlock() && this.canTeleportTo(new BlockPos(i + l, k, j + m)) && this.canTeleportTo(new BlockPos(i + l, k + 1, j + m));
+        BlockPos blockPos = new BlockPos(i + l, k - 1, j + m);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        return blockState.getFaceShape(this.world, blockPos, Direction.DOWN) == FaceShape.SOLID
+            && this.canTeleportTo(blockPos.up())
+            && this.canTeleportTo(blockPos.up(2));
     }
 }
 

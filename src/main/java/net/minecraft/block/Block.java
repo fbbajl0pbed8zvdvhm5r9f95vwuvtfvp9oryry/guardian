@@ -221,6 +221,7 @@ public class Block {
     protected static boolean isExceptionForPlacement(Block block) {
         return block instanceof ShulkerBoxBlock
             || block instanceof AbstractLeavesBlock
+            || block instanceof TrapdoorBlock
             || block == Blocks.BEACON
             || block == Blocks.CAULDRON
             || block == Blocks.GLASS

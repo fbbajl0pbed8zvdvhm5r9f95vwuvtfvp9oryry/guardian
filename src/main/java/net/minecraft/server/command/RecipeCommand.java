@@ -42,33 +42,34 @@ public class RecipeCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.recipe.usage");
         }
 
-        ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[1]);
-        if ("*".equals(strings[2])) {
-            if (bl) {
-                serverPlayerEntity.unlockRecipes(this.getAllRecipes());
-                sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
+        for (ServerPlayerEntity serverPlayerEntity : parsePlayers(minecraftServer, commandSource, strings[1])) {
+            if ("*".equals(strings[2])) {
+                if (bl) {
+                    serverPlayerEntity.unlockRecipes(this.getAllRecipes());
+                    sendSuccess(commandSource, this, "commands.recipe.give.success.all", serverPlayerEntity.getName());
+                } else {
+                    serverPlayerEntity.lockRecipes(this.getAllRecipes());
+                    sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
+                }
             } else {
-                serverPlayerEntity.lockRecipes(this.getAllRecipes());
-                sendSuccess(commandSource, this, "commands.recipe.take.success.all", serverPlayerEntity.getName());
-            }
-        } else {
-            Recipe recipe = CraftingManager.getRecipe(new Identifier(strings[2]));
-            if (recipe == null) {
-                throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
-            }
+                Recipe recipe = CraftingManager.getRecipe(new Identifier(strings[2]));
+                if (recipe == null) {
+                    throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
+                }
 
-            List<Recipe> list = Lists.newArrayList(recipe);
-            if (bl == serverPlayerEntity.getRecipeBook().contains(recipe)) {
-                String string = bl ? "commands.recipe.alreadyHave" : "commands.recipe.dontHave";
-                throw new CommandException(string, serverPlayerEntity.getName(), recipe.getResult().getHoverName());
-            }
+                List<Recipe> list2 = Lists.newArrayList(recipe);
+                if (bl == serverPlayerEntity.getRecipeBook().contains(recipe)) {
+                    String string = bl ? "commands.recipe.alreadyHave" : "commands.recipe.dontHave";
+                    throw new CommandException(string, serverPlayerEntity.getName(), recipe.getResult().getHoverName());
+                }
 
-            if (bl) {
-                serverPlayerEntity.unlockRecipes(list);
-                sendSuccess(commandSource, this, "commands.recipe.give.success.one", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
-            } else {
-                serverPlayerEntity.lockRecipes(list);
-                sendSuccess(commandSource, this, "commands.recipe.take.success.one", recipe.getResult().getHoverName(), serverPlayerEntity.getName());
+                if (bl) {
+                    serverPlayerEntity.unlockRecipes(list2);
+                    sendSuccess(commandSource, this, "commands.recipe.give.success.one", serverPlayerEntity.getName(), recipe.getResult().getHoverName());
+                } else {
+                    serverPlayerEntity.lockRecipes(list2);
+                    sendSuccess(commandSource, this, "commands.recipe.take.success.one", recipe.getResult().getHoverName(), serverPlayerEntity.getName());
+                }
             }
         }
     }
@@ -86,11 +87,6 @@ public class RecipeCommand extends AbstractCommand {
         } else {
             return strings.length == 3 ? suggestMatching(strings, CraftingManager.REGISTRY.keySet()) : Collections.emptyList();
         }
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 3;
     }
 }
 

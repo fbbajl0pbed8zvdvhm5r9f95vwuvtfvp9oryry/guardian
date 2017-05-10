@@ -61,6 +61,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.PlayerDataStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -263,6 +264,11 @@ public abstract class PlayerManager {
         serverWorld2.getChunkSource().getChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4);
         if (serverWorld != null) {
             CriterionTriggers.CHANGED_DIMENSION.run(serverPlayerEntity, serverWorld.dimension.getType(), serverWorld2.dimension.getType());
+            if (serverWorld.dimension.getType() == DimensionType.NETHER
+                && serverPlayerEntity.world.dimension.getType() == DimensionType.OVERWORLD
+                && serverPlayerEntity.getEnteredNetherPos() != null) {
+                CriterionTriggers.NETHER_TRAVEL.run(serverPlayerEntity, serverPlayerEntity.getEnteredNetherPos());
+            }
         }
     }
 
@@ -579,10 +585,6 @@ public abstract class PlayerManager {
         if (++this.pingUpdateTime > 600) {
             this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.UPDATE_PING, this.players));
             this.pingUpdateTime = 0;
-        }
-
-        if (this.players.size() > 0) {
-            CriterionTriggers.f_82803861.run(this.players.get(0));
         }
     }
 

@@ -44,6 +44,7 @@ import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.server.AdvancementManager;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
+import net.minecraft.server.FunctionManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.scoreboard.ServerScoreboard;
@@ -145,6 +146,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         ((ServerScoreboard)this.scoreboard).addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
         this.lootTables = new LootTables(new File(new File(this.storage.getDirectory(), "data"), "loot_tables"));
         this.advancements = new AdvancementManager(new File(new File(this.storage.getDirectory(), "data"), "advancements"));
+        this.functions = new FunctionManager(new File(new File(this.storage.getDirectory(), "data"), "functions"), this.server);
         this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
         this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
         this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
@@ -1107,6 +1109,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     public AdvancementManager getAdvancements() {
         return this.advancements;
+    }
+
+    public FunctionManager getFunctions() {
+        return this.functions;
     }
 
     static class BlockEventQueue extends ArrayList<BlockEvent> {

@@ -82,12 +82,8 @@ public class SetBlockCommand extends AbstractCommand {
         }
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity != null) {
-            if (blockEntity instanceof Inventory) {
-                ((Inventory)blockEntity).clear();
-            }
-
-            world.setBlockState(blockPos, Blocks.AIR.defaultState(), block == Blocks.AIR ? 2 : 4);
+        if (blockEntity != null && blockEntity instanceof Inventory) {
+            ((Inventory)blockEntity).clear();
         }
 
         if (!world.setBlockState(blockPos, blockState, 2)) {

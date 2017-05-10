@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -35,7 +34,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     public void init() {
         super.init();
-        this.f_39130147 = new Window(this.minecraft).m_54068561(this.width, this.height);
+        this.f_39130147 = this.width < 379;
         this.recipeBook
             .m_10536087(this.width, this.height, this.minecraft, this.textRenderer, this.f_39130147, this.menu, ((CraftingTableMenu)this.menu).inventory);
         this.x = this.recipeBook.m_30926224(this.f_39130147, this.width, this.backgroundWidth);
@@ -99,6 +98,10 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.id == 10) {
+            if (!this.recipeBook.m_44279761()) {
+                this.recipeBook.m_97364105(this.f_39130147, ((CraftingTableMenu)this.menu).inventory);
+            }
+
             this.recipeBook.m_56363354();
             this.x = this.recipeBook.m_30926224(this.f_39130147, this.width, this.backgroundWidth);
             this.recipeBookButton.setPos(this.x + 5, this.height / 2 - 49);

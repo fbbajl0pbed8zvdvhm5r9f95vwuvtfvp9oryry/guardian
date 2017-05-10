@@ -22,7 +22,8 @@ public class KnowledgeBookItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand).copy();
+        playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && this.m_48071571(nbtCompound)) {
             NbtList nbtList = nbtCompound.getList("Recipes", 8);
@@ -37,7 +38,6 @@ public class KnowledgeBookItem extends Item {
 
             playerEntity.unlockRecipes(list);
             playerEntity.incrementStat(Stats.itemUsed(this));
-            playerEntity.setItemInHand(interactionHand, ItemStack.EMPTY);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);

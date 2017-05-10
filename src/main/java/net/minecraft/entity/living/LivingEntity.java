@@ -613,6 +613,10 @@ public abstract class LivingEntity extends Entity {
         return this.statusEffects.values();
     }
 
+    public Map<StatusEffect, StatusEffectInstance> getEffects() {
+        return this.statusEffects;
+    }
+
     public boolean hasStatusEffect(StatusEffect statusEffect) {
         return this.statusEffects.containsKey(statusEffect);
     }
@@ -852,20 +856,22 @@ public abstract class LivingEntity extends Entity {
             return false;
         }
 
-        boolean bl = false;
+        ItemStack itemStack = null;
 
         for (InteractionHand interactionHand : InteractionHand.values()) {
-            ItemStack itemStack = this.getItemInHand(interactionHand);
-            if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
-                itemStack.decrease(1);
-                bl = true;
+            ItemStack itemStack2 = this.getItemInHand(interactionHand);
+            if (itemStack2.getItem() == Items.TOTEM_OF_UNDYING) {
+                itemStack = itemStack2.copy();
+                itemStack2.decrease(1);
                 break;
             }
         }
 
-        if (bl) {
-            if (this instanceof PlayerEntity) {
-                ((PlayerEntity)this).incrementStat(Stats.itemUsed(Items.TOTEM_OF_UNDYING));
+        if (itemStack != null) {
+            if (this instanceof ServerPlayerEntity) {
+                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this;
+                serverPlayerEntity.incrementStat(Stats.itemUsed(Items.TOTEM_OF_UNDYING));
+                CriterionTriggers.USED_TOTEM.run(serverPlayerEntity, itemStack);
             }
 
             this.setHealth(1.0F);
@@ -875,7 +881,7 @@ public abstract class LivingEntity extends Entity {
             this.world.doEntityEvent(this, (byte)35);
         }
 
-        return bl;
+        return itemStack != null;
     }
 
     @Nullable

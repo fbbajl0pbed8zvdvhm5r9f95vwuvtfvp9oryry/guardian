@@ -29,6 +29,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.AdvancementManager;
+import net.minecraft.server.FunctionManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
@@ -96,6 +97,7 @@ public abstract class World implements WorldView {
     protected SavedVillageData villages;
     protected LootTables lootTables;
     protected AdvancementManager advancements;
+    protected FunctionManager functions;
     public final Profiler profiler;
     private final Calendar calendar = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();

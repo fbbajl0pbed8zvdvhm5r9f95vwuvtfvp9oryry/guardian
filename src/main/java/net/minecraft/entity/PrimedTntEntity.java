@@ -18,6 +18,7 @@ public class PrimedTntEntity extends Entity {
     public PrimedTntEntity(World world) {
         super(world);
         this.blocksBuilding = true;
+        this.immuneToFire = true;
         this.setSize(0.98F, 0.98F);
     }
 

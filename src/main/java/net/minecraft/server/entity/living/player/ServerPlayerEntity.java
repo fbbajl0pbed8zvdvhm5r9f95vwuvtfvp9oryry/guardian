@@ -148,6 +148,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private Vec3d levitationStartPos;
     private int levitationStartTime;
     private boolean disconnected;
+    private Vec3d enteredNetherPos;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -196,6 +197,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
         }
 
+        if (nbtCompound.contains("enteredNetherPosition", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("enteredNetherPosition");
+            this.enteredNetherPos = new Vec3d(nbtCompound2.getDouble("x"), nbtCompound2.getDouble("y"), nbtCompound2.getDouble("z"));
+        }
+
         this.seenCredits = nbtCompound.getBoolean("seenCredits");
         if (nbtCompound.contains("recipeBook", 10)) {
             this.recipeBook.readNbt(nbtCompound.getCompound("recipeBook"));
@@ -223,15 +229,23 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("playerGameType", this.interactionManager.getGameMode().getId());
         nbtCompound.putBoolean("seenCredits", this.seenCredits);
+        if (this.enteredNetherPos != null) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            nbtCompound2.putDouble("x", this.enteredNetherPos.x);
+            nbtCompound2.putDouble("y", this.enteredNetherPos.y);
+            nbtCompound2.putDouble("z", this.enteredNetherPos.z);
+            nbtCompound.put("enteredNetherPosition", nbtCompound2);
+        }
+
         Entity entity = this.getVehicle();
         Entity entity2 = this.getMount();
         if (entity2 != null && entity != this && entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
-            NbtCompound nbtCompound2 = new NbtCompound();
             NbtCompound nbtCompound3 = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound3);
-            nbtCompound2.putUuid("Attach", entity2.getUuid());
-            nbtCompound2.put("Entity", nbtCompound3);
-            nbtCompound.put("RootVehicle", nbtCompound2);
+            NbtCompound nbtCompound4 = new NbtCompound();
+            entity.writeNbtIfNotMount(nbtCompound4);
+            nbtCompound3.putUuid("Attach", entity2.getUuid());
+            nbtCompound3.put("Entity", nbtCompound4);
+            nbtCompound.put("RootVehicle", nbtCompound3);
         }
 
         nbtCompound.put("recipeBook", this.recipeBook.toNbt());
@@ -532,6 +546,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public Entity changeDimension(int i) {
         this.inTeleportationState = true;
+        if (this.dimension == 0 && i == -1) {
+            this.enteredNetherPos = new Vec3d(this.x, this.y, this.z);
+        } else if (this.dimension != -1 && i != 0) {
+            this.enteredNetherPos = null;
+        }
+
         if (this.dimension == 1 && i == 1) {
             this.world.removeEntity(this);
             if (!this.leavingTheEnd) {
@@ -916,17 +936,38 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
-    @Override
-    public void copyFrom(PlayerEntity playerEntity, boolean bl) {
-        super.copyFrom(playerEntity, bl);
+    public void copyFrom(ServerPlayerEntity serverPlayerEntity, boolean bl) {
+        if (bl) {
+            this.inventory.copy(serverPlayerEntity.inventory);
+            this.setHealth(serverPlayerEntity.getHealth());
+            this.hungerManager = serverPlayerEntity.hungerManager;
+            this.xpLevel = serverPlayerEntity.xpLevel;
+            this.xp = serverPlayerEntity.xp;
+            this.xpProgress = serverPlayerEntity.xpProgress;
+            this.setScore(serverPlayerEntity.getScore());
+            this.lastPortalPos = serverPlayerEntity.lastPortalPos;
+            this.lastPortalOffset = serverPlayerEntity.lastPortalOffset;
+            this.lastPortalFacing = serverPlayerEntity.lastPortalFacing;
+        } else if (this.world.getGameRules().getBoolean("keepInventory") || serverPlayerEntity.isSpectator()) {
+            this.inventory.copy(serverPlayerEntity.inventory);
+            this.xpLevel = serverPlayerEntity.xpLevel;
+            this.xp = serverPlayerEntity.xp;
+            this.xpProgress = serverPlayerEntity.xpProgress;
+            this.setScore(serverPlayerEntity.getScore());
+        }
+
+        this.enchantmentTableSeed = serverPlayerEntity.enchantmentTableSeed;
+        this.enderchest = serverPlayerEntity.enderchest;
+        this.getSyncedData().set(MODEL_PARTS, serverPlayerEntity.getSyncedData().get(MODEL_PARTS));
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
-        this.recipeBook.copyFrom(((ServerPlayerEntity)playerEntity).recipeBook);
-        this.removedEntities.addAll(((ServerPlayerEntity)playerEntity).removedEntities);
-        this.seenCredits = ((ServerPlayerEntity)playerEntity).seenCredits;
-        this.setLeftShoulderData(playerEntity.getLeftShoulderData());
-        this.setRightShoulderData(playerEntity.getRightShoulderData());
+        this.recipeBook.copyFrom(serverPlayerEntity.recipeBook);
+        this.removedEntities.addAll(serverPlayerEntity.removedEntities);
+        this.seenCredits = serverPlayerEntity.seenCredits;
+        this.enteredNetherPos = serverPlayerEntity.enteredNetherPos;
+        this.setLeftShoulderData(serverPlayerEntity.getLeftShoulderData());
+        this.setRightShoulderData(serverPlayerEntity.getRightShoulderData());
     }
 
     @Override
@@ -937,12 +978,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.levitationStartTime = this.ticks;
             this.levitationStartPos = new Vec3d(this.x, this.y, this.z);
         }
+
+        CriterionTriggers.EFFECTS_CHANGED.run(this);
     }
 
     @Override
     protected void onStatusEffectUpgraded(StatusEffectInstance statusEffectInstance, boolean bl) {
         super.onStatusEffectUpgraded(statusEffectInstance, bl);
         this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
+        CriterionTriggers.EFFECTS_CHANGED.run(this);
     }
 
     @Override
@@ -952,6 +996,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (statusEffectInstance.getEffect() == StatusEffects.LEVITATION) {
             this.levitationStartPos = null;
         }
+
+        CriterionTriggers.EFFECTS_CHANGED.run(this);
     }
 
     @Override
@@ -1155,6 +1201,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public PlayerAdvancements getAdvancements() {
         return this.advancements;
+    }
+
+    @Nullable
+    public Vec3d getEnteredNetherPos() {
+        return this.enteredNetherPos;
     }
 }
 

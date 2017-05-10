@@ -112,7 +112,7 @@ public class PlayerAdvancements {
                 String string = Files.toString(this.file, StandardCharsets.UTF_8);
                 Map<Identifier, AdvancementProgress> map = JsonUtils.fromJson(GSON, string, TYPE_TOKEN.getType());
                 if (map == null) {
-                    throw new JsonParseException("Found null for achievements");
+                    throw new JsonParseException("Found null for advancements");
                 }
 
                 Stream<Entry<Identifier, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
@@ -307,16 +307,22 @@ public class PlayerAdvancements {
     }
 
     private boolean shouldBeVisible(Advancement advancement) {
+        if (advancement.getId().toString().contains("return_to")) {
+            advancement = advancement;
+        }
+
         for (int i = 0; advancement != null && i <= 2; i++) {
-            if (i == 0) {
-                if (this.isCompleteOrHasCompleteChildren(advancement)) {
-                    return true;
-                }
-            } else {
-                AdvancementProgress advancementProgress = this.getProgress(advancement);
-                if (advancementProgress.isComplete()) {
-                    return true;
-                }
+            if (i == 0 && this.isCompleteOrHasCompleteChildren(advancement)) {
+                return true;
+            }
+
+            if (advancement.getInfo() == null || advancement.getInfo().isHidden()) {
+                return false;
+            }
+
+            AdvancementProgress advancementProgress = this.getProgress(advancement);
+            if (advancementProgress.isComplete()) {
+                return true;
             }
 
             advancement = advancement.getParent();

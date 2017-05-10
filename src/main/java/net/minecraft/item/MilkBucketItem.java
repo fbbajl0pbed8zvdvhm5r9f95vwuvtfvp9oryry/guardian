@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -16,16 +18,18 @@ public class MilkBucketItem extends Item {
 
     @Override
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
+        if (livingEntity instanceof ServerPlayerEntity) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
+            CriterionTriggers.CONSUME_ITEM.run(serverPlayerEntity, itemStack);
+            serverPlayerEntity.incrementStat(Stats.itemUsed(this));
+        }
+
         if (livingEntity instanceof PlayerEntity && !((PlayerEntity)livingEntity).abilities.creativeMode) {
             itemStack.decrease(1);
         }
 
         if (!world.isClient) {
             livingEntity.clearStatusEffects();
-        }
-
-        if (livingEntity instanceof PlayerEntity) {
-            ((PlayerEntity)livingEntity).incrementStat(Stats.itemUsed(this));
         }
 
         return itemStack.isEmpty() ? new ItemStack(Items.BUCKET) : itemStack;

@@ -141,7 +141,20 @@ public class PaneBlock extends Block {
     public final boolean shouldConnectTo(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         Block block = blockState.getBlock();
         FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
-        return !isExceptionForAttachment(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE_THIN;
+        return !shouldConnectTo(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE_THIN;
+    }
+
+    protected static boolean shouldConnectTo(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof AbstractLeavesBlock
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.ICE
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.PISTON
+            || block == Blocks.STICKY_PISTON
+            || block == Blocks.PISTON_HEAD;
     }
 
     @Override
@@ -149,15 +162,15 @@ public class PaneBlock extends Block {
         return true;
     }
 
+    @Override
+    public int getMetadataFromState(BlockState blockState) {
+        return 0;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return 0;
     }
 
     @Override

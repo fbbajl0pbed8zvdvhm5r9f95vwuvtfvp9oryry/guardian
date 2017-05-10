@@ -151,7 +151,7 @@ public class FallingBlockEntity extends Entity {
                                 && (bl2 || !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())))
                                 && this.world.setBlockState(blockPos2, this.state, 3)) {
                                 if (block instanceof FallingBlock) {
-                                    ((FallingBlock)block).onTickFallingBlockEntity(this.world, blockPos2);
+                                    ((FallingBlock)block).land(this.world, blockPos2, this.state, blockState);
                                 }
 
                                 if (this.nbt != null && block instanceof BlockEntityProvider) {
