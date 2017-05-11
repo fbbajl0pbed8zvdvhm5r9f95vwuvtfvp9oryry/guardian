@@ -53,7 +53,7 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(328, string, i, NetworkProtocol.LOGIN));
+                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(329, string, i, NetworkProtocol.LOGIN));
                         if (RealmsConnect.this.aborted) {
                             return;
                         }

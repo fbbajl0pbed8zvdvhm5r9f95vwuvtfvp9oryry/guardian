@@ -48,6 +48,7 @@ import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.chat.ChatGui;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -504,7 +505,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.12-pre1");
+        Display.setTitle("Minecraft 1.12-pre2");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1830,7 +1831,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(328, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(329, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1853,6 +1854,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.server = null;
             this.gameRenderer.clearState();
             this.interactionManager = null;
+            NarratorChatListener.INSTANCE.clear();
         }
 
         this.camera = null;

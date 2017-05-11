@@ -10,7 +10,9 @@ import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.handler.CommandHandler;
+import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.Tickable;
+import net.minecraft.world.World;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.logging.log4j.LogManager;
@@ -23,6 +25,27 @@ public class FunctionManager implements Tickable {
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
     private String name = "-";
     private CommandFunction gameLoopFunction;
+    private final CommandSource source = new CommandSource() {
+        @Override
+        public String getName() {
+            return FunctionManager.this.name;
+        }
+
+        @Override
+        public boolean canUseCommand(int i, String string) {
+            return i <= 2;
+        }
+
+        @Override
+        public World getCommandSourceWorld() {
+            return FunctionManager.this.server.worlds[0];
+        }
+
+        @Override
+        public MinecraftServer getServer() {
+            return FunctionManager.this.server;
+        }
+    };
 
     public FunctionManager(@Nullable File file, MinecraftServer minecraftServer) {
         this.dir = file;
@@ -56,7 +79,7 @@ public class FunctionManager implements Tickable {
         }
 
         if (this.gameLoopFunction != null) {
-            this.gameLoopFunction.m_5794736(this.server);
+            this.gameLoopFunction.m_5794736(this.source);
         }
     }
 
@@ -65,6 +88,10 @@ public class FunctionManager implements Tickable {
         this.gameLoopFunction = null;
         this.name = "-";
         this.load();
+    }
+
+    public CommandSource m_8496729() {
+        return this.source;
     }
 
     private void load() {

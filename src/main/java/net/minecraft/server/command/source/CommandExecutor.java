@@ -155,11 +155,6 @@ public abstract class CommandExecutor implements CommandSource {
         return this.name;
     }
 
-    @Override
-    public Text getDisplayName() {
-        return new LiteralText(this.getName());
-    }
-
     public void setName(String string) {
         this.name = string;
     }

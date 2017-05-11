@@ -40,9 +40,10 @@ public class ExecuteCommand extends AbstractCommand {
         }
 
         final Entity entity = parseEntity(minecraftServer, commandSource, strings[0], Entity.class);
-        final double d = parseCoordinate(entity.x, strings[1], false);
-        final double e = parseCoordinate(entity.y, strings[2], false);
-        final double f = parseCoordinate(entity.z, strings[3], false);
+        Vec3d vec3d = commandSource.getCommandSourcePos();
+        final double d = parseCoordinate(vec3d.x, strings[1], false);
+        final double e = parseCoordinate(vec3d.y, strings[2], false);
+        final double f = parseCoordinate(vec3d.z, strings[3], false);
         final BlockPos blockPos = new BlockPos(d, e, f);
         int i = 4;
         if ("detect".equals(strings[4]) && strings.length > 10) {

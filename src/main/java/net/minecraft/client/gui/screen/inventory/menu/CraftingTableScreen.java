@@ -98,10 +98,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.id == 10) {
-            if (!this.recipeBook.m_0848118()) {
-                this.recipeBook.m_3046539(this.f_2813468, ((CraftingTableMenu)this.menu).inventory);
-            }
-
+            this.recipeBook.m_3046539(this.f_2813468, ((CraftingTableMenu)this.menu).inventory);
             this.recipeBook.m_7710118();
             this.x = this.recipeBook.m_6793113(this.f_2813468, this.width, this.backgroundWidth);
             this.recipeBookButton.setPos(this.x + 5, this.height / 2 - 49);

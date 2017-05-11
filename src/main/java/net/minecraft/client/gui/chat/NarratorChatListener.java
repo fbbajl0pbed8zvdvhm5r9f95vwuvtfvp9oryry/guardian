@@ -54,5 +54,9 @@ public class NarratorChatListener implements ChatListener {
     public boolean isActive() {
         return this.narrator.active();
     }
+
+    public void clear() {
+        this.narrator.clear();
+    }
 }
 
