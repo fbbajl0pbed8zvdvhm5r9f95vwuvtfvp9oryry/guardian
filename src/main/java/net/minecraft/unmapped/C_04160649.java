@@ -59,7 +59,6 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     private List<RecipeCollection> f_48506964 = Lists.newArrayList();
     private final C_20912137 f_22088107 = new C_20912137();
     private RecipeBook f_47205512;
-    private boolean f_96788525;
 
     public void m_10536087(
         int i, int j, Minecraft minecraft, TextRenderer textRenderer, boolean bl, InventoryMenu inventoryMenu, CraftingInventory craftingInventory
@@ -98,7 +97,6 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         this.m_85827925();
         this.m_91703882();
         this.f_22088107.m_85790527(this.f_86399980, this.f_48506964, this.f_57866870);
-        this.f_96788525 = true;
     }
 
     public void m_40515539() {
@@ -147,7 +145,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
         this.f_57866870.put(CreativeModeTab.SEARCH, map);
     }
 
-    public void m_19069184(CreativeModeTab creativeModeTab, Recipe recipe) {
+    private void m_19069184(CreativeModeTab creativeModeTab, Recipe recipe) {
         Map<String, Integer> map;
         if (this.f_57866870.containsKey(creativeModeTab)) {
             map = this.f_57866870.get(creativeModeTab);
@@ -222,7 +220,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     public void m_26195852(@Nullable InventorySlot inventorySlot) {
         if (inventorySlot != null && inventorySlot.index <= 9) {
             this.f_67138543.clear();
-            if (inventorySlot instanceof CraftingResultSlot) {
+            if (inventorySlot instanceof CraftingResultSlot && this.m_24986368()) {
                 this.f_22088107.m_85790527(this.f_86399980, this.f_48506964, this.f_57866870);
             }
         }
@@ -368,7 +366,7 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     public void m_60223417() {
-        if (this.f_22088107.m_89143804(this.m_20364730())) {
+        if (this.m_24986368() && this.f_22088107.m_89143804(this.m_20364730())) {
             this.m_56363354();
         }
     }
@@ -403,22 +401,26 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
     }
 
     public void m_37762076() {
-        this.m_80282588();
-        this.m_91703882();
-        this.f_22088107.m_85790527(this.f_86399980, this.f_48506964, this.f_57866870);
-        this.m_85827925();
+        if (this.m_24986368()) {
+            this.m_80282588();
+            this.m_91703882();
+            this.f_22088107.m_85790527(this.f_86399980, this.f_48506964, this.f_57866870);
+            this.m_85827925();
+        }
     }
 
     @Override
     public void recipesShown(List<Recipe> list) {
-        for (Recipe recipe : list) {
-            this.f_34618802.player.onRecipeDisplayed(recipe);
-        }
+        if (this.m_24986368()) {
+            for (Recipe recipe : list) {
+                this.f_34618802.player.onRecipeDisplayed(recipe);
+            }
 
-        for (Entry<CreativeModeTab, List<RecipeCollection>> entry : this.f_53364476.entrySet()) {
-            for (RecipeCollection recipeCollection : entry.getValue()) {
-                if (recipeCollection.m_28401639().equals(list)) {
-                    recipeCollection.m_28401639().clear();
+            for (Entry<CreativeModeTab, List<RecipeCollection>> entry : this.f_53364476.entrySet()) {
+                for (RecipeCollection recipeCollection : entry.getValue()) {
+                    if (recipeCollection.m_28401639().equals(list)) {
+                        recipeCollection.m_28401639().clear();
+                    }
                 }
             }
         }
@@ -506,23 +508,25 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
             for (int m = 0; m < l; m++) {
                 for (int n = 0; n < k; n++) {
                     InventorySlot inventorySlot = list2.get(j);
-                    j++;
-                    if (inventorySlot.getItem().getSize() != inventorySlot.getItem().getMaxSize() && iterator.hasNext()) {
+                    if (iterator.hasNext()) {
                         Ingredient ingredient = iterator.next();
-                        if (ingredient.getItems().length == 0) {
-                            inventorySlot.setItem(ItemStack.EMPTY);
-                        } else {
-                            PlaceRecipeC2SPacket.C_29068163 c_29068163 = this.m_73989677(inventorySlot, ingredient);
-                            if (c_29068163 == null) {
-                                bl = true;
-                                break;
+                        j++;
+                        if (inventorySlot.getItem().getSize() != inventorySlot.getItem().getMaxSize()) {
+                            if (ingredient.getItems().length == 0) {
+                                inventorySlot.setItem(ItemStack.EMPTY);
+                            } else {
+                                PlaceRecipeC2SPacket.C_29068163 c_29068163 = this.m_73989677(inventorySlot, ingredient);
+                                if (c_29068163 == null) {
+                                    bl = true;
+                                    break;
+                                }
+
+                                list.add(c_29068163);
                             }
 
-                            list.add(c_29068163);
-                        }
-
-                        if (inventorySlot.getItem().getSize() == inventorySlot.getItem().getMaxSize()) {
-                            bl = true;
+                            if (inventorySlot.getItem().getSize() == inventorySlot.getItem().getMaxSize()) {
+                                bl = true;
+                            }
                         }
                     }
                 }
@@ -633,10 +637,6 @@ public class C_04160649 extends GuiElement implements RecipeShownListener, C_818
                 i += craftingInventory.getWidth() - j;
             }
         }
-    }
-
-    public boolean m_44279761() {
-        return this.f_96788525;
     }
 }
 

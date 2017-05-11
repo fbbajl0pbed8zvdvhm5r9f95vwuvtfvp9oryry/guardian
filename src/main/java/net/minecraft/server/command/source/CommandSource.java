@@ -3,6 +3,7 @@ package net.minecraft.server.command.source;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -11,24 +12,36 @@ import net.minecraft.world.World;
 public interface CommandSource {
     String getName();
 
-    Text getDisplayName();
+    default Text getDisplayName() {
+        return new LiteralText(this.getName());
+    }
 
-    void sendMessage(Text text);
+    default void sendMessage(Text text) {
+    }
 
     boolean canUseCommand(int i, String string);
 
-    BlockPos getCommandSourceBlockPos();
+    default BlockPos getCommandSourceBlockPos() {
+        return BlockPos.ORIGIN;
+    }
 
-    Vec3d getCommandSourcePos();
+    default Vec3d getCommandSourcePos() {
+        return Vec3d.ZERO;
+    }
 
     World getCommandSourceWorld();
 
     @Nullable
-    Entity asEntity();
+    default Entity asEntity() {
+        return null;
+    }
 
-    boolean sendCommandSuccessToOps();
+    default boolean sendCommandSuccessToOps() {
+        return false;
+    }
 
-    void addResult(CommandResults.Type type, int i);
+    default void addResult(CommandResults.Type type, int i) {
+    }
 
     @Nullable
     MinecraftServer getServer();

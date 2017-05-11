@@ -56,15 +56,6 @@ public class SignBlockEntity extends BlockEntity {
             }
 
             @Override
-            public Text getDisplayName() {
-                return new LiteralText(this.getName());
-            }
-
-            @Override
-            public void sendMessage(Text text) {
-            }
-
-            @Override
             public boolean canUseCommand(int i, String string) {
                 return true;
             }
@@ -82,20 +73,6 @@ public class SignBlockEntity extends BlockEntity {
             @Override
             public World getCommandSourceWorld() {
                 return SignBlockEntity.this.world;
-            }
-
-            @Override
-            public Entity asEntity() {
-                return null;
-            }
-
-            @Override
-            public boolean sendCommandSuccessToOps() {
-                return false;
-            }
-
-            @Override
-            public void addResult(CommandResults.Type type, int i) {
             }
 
             @Override

@@ -44,7 +44,6 @@ import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
-import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.network.ConnectionListener;
@@ -67,7 +66,6 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -416,7 +414,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.12-pre1", 328));
+                this.status.setVersion(new ServerStatus.Version("1.12-pre2", 329));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -775,7 +773,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.12-pre1";
+        return "1.12-pre2";
     }
 
     public int getPlayerCount() {
@@ -1157,28 +1155,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Override
-    public BlockPos getCommandSourceBlockPos() {
-        return BlockPos.ORIGIN;
+    public World getCommandSourceWorld() {
+        return this.worlds[0];
     }
 
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    @Override
-    public Vec3d getCommandSourcePos() {
-        return Vec3d.ZERO;
-    }
-
-    @Override
-    public World getCommandSourceWorld() {
-        return this.worlds[0];
-    }
-
-    @Override
-    public Entity asEntity() {
-        return null;
     }
 
     @Environment(EnvType.SERVER)
@@ -1213,11 +1196,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public void setPlayerIdleTimeout(int i) {
         this.playerIdleTimeout = i;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return new LiteralText(this.getName());
     }
 
     public MinecraftSessionService getSessionService() {
@@ -1257,10 +1235,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Override
     public boolean sendCommandSuccessToOps() {
         return this.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
-    @Override
-    public void addResult(CommandResults.Type type, int i) {
     }
 
     @Override
@@ -1309,13 +1283,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.nextTickTime;
     }
 
-    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
-        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
-    }
-
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
+    }
+
+    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
+        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
     }
 
     public AdvancementManager getAdvancements() {

@@ -2,13 +2,8 @@ package net.minecraft.server;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
-import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class Console implements CommandSource {
@@ -25,8 +20,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Text getDisplayName() {
-        return new LiteralText(this.getName());
+    public void sendMessage(Text text) {
+        this.text.append(text.getString());
     }
 
     @Environment(EnvType.SERVER)
@@ -40,47 +35,23 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public boolean canUseCommand(int i, String string) {
-        return true;
-    }
-
-    @Override
-    public void sendMessage(Text text) {
-        this.text.append(text.getString());
-    }
-
-    @Override
-    public Vec3d getCommandSourcePos() {
-        return Vec3d.ZERO;
-    }
-
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
-        return BlockPos.ORIGIN;
-    }
-
-    @Override
-    public Entity asEntity() {
-        return null;
-    }
-
-    @Override
     public World getCommandSourceWorld() {
         return this.server.getCommandSourceWorld();
     }
 
     @Override
-    public void addResult(CommandResults.Type type, int i) {
-    }
-
-    @Override
-    public boolean sendCommandSuccessToOps() {
+    public boolean canUseCommand(int i, String string) {
         return true;
     }
 
     @Override
     public MinecraftServer getServer() {
         return this.server;
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return true;
     }
 }
 

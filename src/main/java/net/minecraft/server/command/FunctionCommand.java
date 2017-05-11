@@ -9,6 +9,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.BlockPos;
 
 public class FunctionCommand extends AbstractCommand {
@@ -28,7 +29,7 @@ public class FunctionCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(final MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length != 1) {
             throw new IncorrectUsageException("commands.function.usage");
         }
@@ -39,7 +40,12 @@ public class FunctionCommand extends AbstractCommand {
             throw new CommandException("commands.function.unknown", identifier);
         }
 
-        int i = commandFunction.m_92025128(commandSource);
+        int i = commandFunction.m_92025128(new CommandSourceStack(commandSource) {
+            @Override
+            public boolean canUseCommand(int i, String string) {
+                return super.canUseCommand(i, string) && minecraftServer.getFunctions().m_05877467().canUseCommand(i, string);
+            }
+        });
         sendSuccess(commandSource, this, "commands.function.success", identifier, i);
     }
 

@@ -157,10 +157,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.id == 10) {
-            if (!this.recipeBookGui.m_44279761()) {
-                this.recipeBookGui.m_97364105(this.slim, ((PlayerMenu)this.menu).craftingInventory);
-            }
-
+            this.recipeBookGui.m_97364105(this.slim, ((PlayerMenu)this.menu).craftingInventory);
             this.recipeBookGui.m_56363354();
             this.x = this.recipeBookGui.m_30926224(this.slim, this.width, this.backgroundWidth);
             this.recipeBookButton.setPos(this.x + 104, this.height / 2 - 22);

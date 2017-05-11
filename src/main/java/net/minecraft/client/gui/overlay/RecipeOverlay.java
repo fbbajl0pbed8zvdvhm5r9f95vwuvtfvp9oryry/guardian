@@ -30,8 +30,9 @@ public class RecipeOverlay extends GuiElement {
 
     public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l) {
         this.minecraft = minecraft;
-        int m = recipeCollection.m_20601995();
-        int n = (int)Math.ceil(m / 4.0F);
+        int m = recipeCollection.m_20601995() <= 16 ? 4 : 5;
+        int n = recipeCollection.m_20601995();
+        int o = (int)Math.ceil((float)n / m);
         this.x = i;
         this.y = j;
 
@@ -39,7 +40,7 @@ public class RecipeOverlay extends GuiElement {
             this.x += 14;
         }
 
-        while (this.x + Math.min(m, 4) * 28 > k + 56 + 14) {
+        while (this.x + Math.min(n, m) * 28 > k + 56) {
             this.x -= 14;
         }
 
@@ -47,14 +48,14 @@ public class RecipeOverlay extends GuiElement {
             this.y += 14;
         }
 
-        while (this.y + n * 28 > l + 84) {
+        while (this.y + o * 28 > l + 28) {
             this.y -= 14;
         }
 
         this.visible = true;
         this.buttons.clear();
-        int o = 5;
-        int p = 0;
+        int p = 5;
+        int q = 0;
         List<Recipe> list = recipeCollection.m_68639197();
         List<Recipe> list2 = Lists.newArrayList();
         list2.addAll(list);
@@ -67,10 +68,10 @@ public class RecipeOverlay extends GuiElement {
 
         for (Recipe recipe2 : list2) {
             boolean bl = list.contains(recipe2);
-            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 4 + p * 25, this.y + o, recipe2, bl));
-            if (++p == 4) {
-                o += 25;
-                p = 0;
+            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 4 + q * 25, this.y + p, recipe2, bl));
+            if (++q == m) {
+                p += 25;
+                q = 0;
             }
         }
 
@@ -95,13 +96,14 @@ public class RecipeOverlay extends GuiElement {
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
             GlStateManager.pushMatrix();
             GlStateManager.translatef(0.0F, 0.0F, 170.0F);
-            int k = Math.min(this.buttons.size(), 4);
-            int l = (int)Math.ceil(this.buttons.size() / 4.0F);
-            int m = 24;
-            int n = 4;
-            int o = 82;
-            int p = 208;
-            this.drawOverlay(k, l, 24, 4, 82, 208);
+            int k = this.buttons.size() <= 16 ? 4 : 5;
+            int l = Math.min(this.buttons.size(), k);
+            int m = (int)Math.ceil((float)this.buttons.size() / k);
+            int n = 24;
+            int o = 4;
+            int p = 82;
+            int q = 208;
+            this.drawOverlay(l, m, 24, 4, 82, 208);
             GlStateManager.disableBlend();
             Lighting.turnOff();
             boolean bl = false;

@@ -8,7 +8,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
@@ -65,11 +64,6 @@ public class CommandBlockBlockEntity extends BlockEntity {
             byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getX());
             byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getY());
             byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getZ());
-        }
-
-        @Override
-        public Entity asEntity() {
-            return null;
         }
 
         @Override
