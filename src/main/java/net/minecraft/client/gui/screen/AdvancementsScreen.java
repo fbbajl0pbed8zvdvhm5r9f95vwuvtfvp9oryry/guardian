@@ -39,7 +39,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (this.currentTab == null && !this.tabs.isEmpty()) {
             this.advancements.setSelectedTab(this.tabs.values().iterator().next().getAdvancement(), true);
         } else {
-            this.advancements.setSelectedTab(this.currentTab.getAdvancement(), true);
+            this.advancements.setSelectedTab(this.currentTab == null ? null : this.currentTab.getAdvancement(), true);
         }
     }
 
