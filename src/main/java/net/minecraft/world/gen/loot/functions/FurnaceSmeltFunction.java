@@ -21,14 +21,18 @@ public class FurnaceSmeltFunction extends LootItemFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
-        ItemStack itemStack2 = SmeltingManager.getInstance().getResult(itemStack);
-        if (itemStack2.isEmpty()) {
-            LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack);
+        if (itemStack.isEmpty()) {
             return itemStack;
         } else {
-            ItemStack itemStack3 = itemStack2.copy();
-            itemStack3.setSize(itemStack.getSize());
-            return itemStack3;
+            ItemStack itemStack2 = SmeltingManager.getInstance().getResult(itemStack);
+            if (itemStack2.isEmpty()) {
+                LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack);
+                return itemStack;
+            } else {
+                ItemStack itemStack3 = itemStack2.copy();
+                itemStack3.setSize(itemStack.getSize());
+                return itemStack3;
+            }
         }
     }
 

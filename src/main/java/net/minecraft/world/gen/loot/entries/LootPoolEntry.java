@@ -71,7 +71,7 @@ public abstract class LootPoolEntry {
             if (lootPoolEntry instanceof ItemLootEntry) {
                 jsonObject.addProperty("type", "item");
             } else if (lootPoolEntry instanceof LootTableLootEntry) {
-                jsonObject.addProperty("type", "item");
+                jsonObject.addProperty("type", "loot_table");
             } else {
                 if (!(lootPoolEntry instanceof EmptyLootEntry)) {
                     throw new IllegalArgumentException("Don't know how to serialize " + lootPoolEntry);

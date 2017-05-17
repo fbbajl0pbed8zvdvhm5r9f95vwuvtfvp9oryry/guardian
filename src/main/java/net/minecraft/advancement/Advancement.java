@@ -56,7 +56,10 @@ public class Advancement {
             this.displayName = new LiteralText("[");
             this.displayName.getStyle().setColor(advancementInfo.getFrameType().getColor());
             Text text = advancementInfo.getTitle().copy();
-            Text text2 = text.copy();
+            Text text2 = new LiteralText("");
+            Text text3 = text.copy();
+            text3.getStyle().setColor(advancementInfo.getFrameType().getColor());
+            text2.append(text3);
             text2.append("\n");
             text2.append(advancementInfo.getDescription());
             text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2));
@@ -110,15 +113,7 @@ public class Advancement {
 
     @Environment(EnvType.CLIENT)
     public int getRequirementCount() {
-        int i = 0;
-
-        for (String[] strings : this.requirements) {
-            if (strings.length > i) {
-                i = strings.length;
-            }
-        }
-
-        return i;
+        return this.requirements.length;
     }
 
     public void addChild(Advancement advancement) {
@@ -259,7 +254,12 @@ public class Advancement {
             }
 
             if (strings.length == 0) {
-                strings = new String[][]{map.keySet().toArray(new String[0])};
+                strings = new String[map.size()][];
+                int k = 0;
+
+                for (String string : map.keySet()) {
+                    strings[k++] = new String[]{string};
+                }
             }
 
             for (String[] strings2 : strings) {
@@ -267,18 +267,18 @@ public class Advancement {
                     throw new JsonSyntaxException("Requirement entry cannot be empty");
                 }
 
-                for (String string : strings2) {
-                    if (!map.containsKey(string)) {
-                        throw new JsonSyntaxException("Unknown required criterion '" + string + "'");
+                for (String string2 : strings2) {
+                    if (!map.containsKey(string2)) {
+                        throw new JsonSyntaxException("Unknown required criterion '" + string2 + "'");
                     }
                 }
             }
 
-            for (String string2 : map.keySet()) {
+            for (String string3 : map.keySet()) {
                 boolean bl = false;
 
                 for (String[] strings3 : strings) {
-                    if (ArrayUtils.contains(strings3, string2)) {
+                    if (ArrayUtils.contains(strings3, string3)) {
                         bl = true;
                         break;
                     }
@@ -286,7 +286,7 @@ public class Advancement {
 
                 if (!bl) {
                     throw new JsonSyntaxException(
-                        "Criterion '" + string2 + "' isn't a requirement for completion. This isn't supported behaviour, all criteria must be required."
+                        "Criterion '" + string3 + "' isn't a requirement for completion. This isn't supported behaviour, all criteria must be required."
                     );
                 }
             }

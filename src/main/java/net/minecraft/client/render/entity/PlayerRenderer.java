@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
-import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.CapeLayer;
 import net.minecraft.client.render.entity.layer.Deadmou5Layer;
@@ -54,7 +53,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
     public void render(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, float g, float h) {
         if (!clientPlayerEntity.isLocal() || this.dispatcher.camera == clientPlayerEntity) {
             double i = e;
-            if (clientPlayerEntity.isSneaking() && !(clientPlayerEntity instanceof LocalClientPlayerEntity)) {
+            if (clientPlayerEntity.isSneaking()) {
                 i -= 0.125;
             }
 

@@ -1,13 +1,11 @@
 package net.minecraft.item;
 
-import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoublePlantBlock;
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentCategory;
-import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.util.DefaultedList;
@@ -128,7 +126,7 @@ public abstract class CreativeModeTab {
     private String texture = "items.png";
     private boolean scrollbar = true;
     private boolean tooltips = true;
-    private EnchantmentCategory[] categories;
+    private EnchantmentCategory[] categories = new EnchantmentCategory[0];
     private ItemStack item;
 
     public CreativeModeTab(int i, String string) {
@@ -221,14 +219,12 @@ public abstract class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean hasEchantmentCategory(EnchantmentCategory enchantmentCategory) {
-        if (this.categories == null) {
-            return false;
-        }
-
-        for (EnchantmentCategory enchantmentCategory2 : this.categories) {
-            if (enchantmentCategory2 == enchantmentCategory) {
-                return true;
+    public boolean hasEchantmentCategory(@Nullable EnchantmentCategory enchantmentCategory) {
+        if (enchantmentCategory != null) {
+            for (EnchantmentCategory enchantmentCategory2 : this.categories) {
+                if (enchantmentCategory2 == enchantmentCategory) {
+                    return true;
+                }
             }
         }
 
@@ -238,32 +234,7 @@ public abstract class CreativeModeTab {
     @Environment(EnvType.CLIENT)
     public void addItems(DefaultedList<ItemStack> defaultedList) {
         for (Item item : Item.REGISTRY) {
-            if (item != null && item.getCreativeModeTab() == this) {
-                item.addToCreativeMenu(item, this, defaultedList);
-            }
-        }
-
-        if (this.getEnchantmentCategories() != null) {
-            this.addEnchantedBooks(defaultedList, this.getEnchantmentCategories());
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void addEnchantedBooks(List<ItemStack> list, EnchantmentCategory... enchantmentCategorys) {
-        for (Enchantment enchantment : Enchantment.REGISTRY) {
-            if (enchantment != null && enchantment.category != null) {
-                boolean bl = false;
-
-                for (int i = 0; i < enchantmentCategorys.length && !bl; i++) {
-                    if (enchantment.category == enchantmentCategorys[i]) {
-                        bl = true;
-                    }
-                }
-
-                if (bl) {
-                    list.add(Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(enchantment, enchantment.getMaxLevel())));
-                }
-            }
+            item.addToCreativeMenu(this, defaultedList);
         }
     }
 }

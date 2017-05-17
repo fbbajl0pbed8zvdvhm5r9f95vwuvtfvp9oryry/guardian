@@ -14,6 +14,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -58,7 +59,7 @@ public class EnchantRandomlyFunction extends LootItemFunction {
         int i = MathHelper.nextInt(random, enchantment2.getMinLevel(), enchantment2.getMaxLevel());
         if (itemStack.getItem() == Items.BOOK) {
             itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-            Items.ENCHANTED_BOOK.addEnchantment(itemStack, new EnchantmentEntry(enchantment2, i));
+            EnchantedBookItem.addEnchantment(itemStack, new EnchantmentEntry(enchantment2, i));
         } else {
             itemStack.addEnchantment(enchantment2, i);
         }

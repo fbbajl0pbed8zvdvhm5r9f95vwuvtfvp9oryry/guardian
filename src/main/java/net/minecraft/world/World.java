@@ -1406,68 +1406,63 @@ public abstract class World implements WorldView {
     }
 
     public void tickEntity(Entity entity, boolean bl) {
-        int i = MathHelper.floor(entity.x);
-        int j = MathHelper.floor(entity.z);
-        int k = 32;
-        if (!bl || this.isAreaLoaded(i - 32, 0, j - 32, i + 32, 0, j + 32, true)) {
-            entity.prevX = entity.x;
-            entity.prevY = entity.y;
-            entity.prevZ = entity.z;
-            entity.lastYaw = entity.yaw;
-            entity.lastPitch = entity.pitch;
-            if (bl && entity.inChunk) {
-                entity.ticks++;
-                if (entity.isRiding()) {
-                    entity.rideTick();
+        entity.prevX = entity.x;
+        entity.prevY = entity.y;
+        entity.prevZ = entity.z;
+        entity.lastYaw = entity.yaw;
+        entity.lastPitch = entity.pitch;
+        if (bl && entity.inChunk) {
+            entity.ticks++;
+            if (entity.isRiding()) {
+                entity.rideTick();
+            } else {
+                entity.tick();
+            }
+        }
+
+        this.profiler.push("chunkCheck");
+        if (Double.isNaN(entity.x) || Double.isInfinite(entity.x)) {
+            entity.x = entity.prevX;
+        }
+
+        if (Double.isNaN(entity.y) || Double.isInfinite(entity.y)) {
+            entity.y = entity.prevY;
+        }
+
+        if (Double.isNaN(entity.z) || Double.isInfinite(entity.z)) {
+            entity.z = entity.prevZ;
+        }
+
+        if (Double.isNaN(entity.pitch) || Double.isInfinite(entity.pitch)) {
+            entity.pitch = entity.lastPitch;
+        }
+
+        if (Double.isNaN(entity.yaw) || Double.isInfinite(entity.yaw)) {
+            entity.yaw = entity.lastYaw;
+        }
+
+        int i = MathHelper.floor(entity.x / 16.0);
+        int j = MathHelper.floor(entity.y / 16.0);
+        int k = MathHelper.floor(entity.z / 16.0);
+        if (!entity.inChunk || entity.chunkX != i || entity.chunkY != j || entity.chunkZ != k) {
+            if (entity.inChunk && this.isChunkLoadedAt(entity.chunkX, entity.chunkZ, true)) {
+                this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
+            }
+
+            if (!entity.resetTeleported() && !this.isChunkLoadedAt(i, k, true)) {
+                entity.inChunk = false;
+            } else {
+                this.getChunkAt(i, k).addEntity(entity);
+            }
+        }
+
+        this.profiler.pop();
+        if (bl && entity.inChunk) {
+            for (Entity entity2 : entity.getPassengers()) {
+                if (!entity2.removed && entity2.getMount() == entity) {
+                    this.tickEntity(entity2);
                 } else {
-                    entity.tick();
-                }
-            }
-
-            this.profiler.push("chunkCheck");
-            if (Double.isNaN(entity.x) || Double.isInfinite(entity.x)) {
-                entity.x = entity.prevX;
-            }
-
-            if (Double.isNaN(entity.y) || Double.isInfinite(entity.y)) {
-                entity.y = entity.prevY;
-            }
-
-            if (Double.isNaN(entity.z) || Double.isInfinite(entity.z)) {
-                entity.z = entity.prevZ;
-            }
-
-            if (Double.isNaN(entity.pitch) || Double.isInfinite(entity.pitch)) {
-                entity.pitch = entity.lastPitch;
-            }
-
-            if (Double.isNaN(entity.yaw) || Double.isInfinite(entity.yaw)) {
-                entity.yaw = entity.lastYaw;
-            }
-
-            int l = MathHelper.floor(entity.x / 16.0);
-            int m = MathHelper.floor(entity.y / 16.0);
-            int n = MathHelper.floor(entity.z / 16.0);
-            if (!entity.inChunk || entity.chunkX != l || entity.chunkY != m || entity.chunkZ != n) {
-                if (entity.inChunk && this.isChunkLoadedAt(entity.chunkX, entity.chunkZ, true)) {
-                    this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
-                }
-
-                if (!entity.resetTeleported() && !this.isChunkLoadedAt(l, n, true)) {
-                    entity.inChunk = false;
-                } else {
-                    this.getChunkAt(l, n).addEntity(entity);
-                }
-            }
-
-            this.profiler.pop();
-            if (bl && entity.inChunk) {
-                for (Entity entity2 : entity.getPassengers()) {
-                    if (!entity2.removed && entity2.getMount() == entity) {
-                        this.tickEntity(entity2);
-                    } else {
-                        entity2.stopRiding();
-                    }
+                    entity2.stopRiding();
                 }
             }
         }
@@ -1993,19 +1988,22 @@ public abstract class World implements WorldView {
 
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (Direction direction : Direction.values()) {
-            pooledMutable.set(blockPos).move(direction);
-            int k = this.getLight(lightType, pooledMutable) - j;
-            if (k > i) {
-                i = k;
-            }
+        try {
+            for (Direction direction : Direction.values()) {
+                pooledMutable.set(blockPos).move(direction);
+                int k = this.getLight(lightType, pooledMutable) - j;
+                if (k > i) {
+                    i = k;
+                }
 
-            if (i >= 14) {
-                return i;
+                if (i >= 14) {
+                    return i;
+                }
             }
+        } finally {
+            pooledMutable.release();
         }
 
-        pooledMutable.release();
         return i;
     }
 

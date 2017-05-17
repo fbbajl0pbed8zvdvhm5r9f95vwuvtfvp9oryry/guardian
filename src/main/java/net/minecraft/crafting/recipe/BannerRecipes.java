@@ -1,7 +1,5 @@
 package net.minecraft.crafting.recipe;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -107,12 +105,6 @@ public class BannerRecipes {
             }
 
             return defaultedList;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public List<Ingredient> getIngredients() {
-            return Lists.newArrayList();
         }
 
         @Nullable
@@ -289,12 +281,6 @@ public class BannerRecipes {
             }
 
             return defaultedList;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public List<Ingredient> getIngredients() {
-            return Lists.newArrayList();
         }
 
         @Override

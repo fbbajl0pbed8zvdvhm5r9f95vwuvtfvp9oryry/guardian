@@ -7,7 +7,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
@@ -28,9 +27,9 @@ public class RedSandstoneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (RedSandstoneBlock.Type type : RedSandstoneBlock.Type.values()) {
-            defaultedList.add(new ItemStack(item, 1, type.getId()));
+            defaultedList.add(new ItemStack(this, 1, type.getId()));
         }
     }
 

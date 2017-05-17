@@ -139,7 +139,7 @@ public class AdvancementRewards {
                     return serverPlayerEntity.getServer();
                 }
             };
-            commandFunction.m_5794736(commandSource);
+            minecraftServer.getFunctions().run(commandFunction, commandSource);
         }
     }
 

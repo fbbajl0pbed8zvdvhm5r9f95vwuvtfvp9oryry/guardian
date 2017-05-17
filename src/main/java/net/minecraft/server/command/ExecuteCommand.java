@@ -12,6 +12,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -34,16 +35,15 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(final MinecraftServer minecraftServer, final CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(final MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 5) {
             throw new IncorrectUsageException("commands.execute.usage");
         }
 
         final Entity entity = parseEntity(minecraftServer, commandSource, strings[0], Entity.class);
-        Vec3d vec3d = commandSource.getCommandSourcePos();
-        final double d = parseCoordinate(vec3d.x, strings[1], false);
-        final double e = parseCoordinate(vec3d.y, strings[2], false);
-        final double f = parseCoordinate(vec3d.z, strings[3], false);
+        final double d = parseCoordinate(entity.x, strings[1], false);
+        final double e = parseCoordinate(entity.y, strings[2], false);
+        final double f = parseCoordinate(entity.z, strings[3], false);
         final BlockPos blockPos = new BlockPos(d, e, f);
         int i = 4;
         if ("detect".equals(strings[4]) && strings.length > 10) {
@@ -70,7 +70,7 @@ public class ExecuteCommand extends AbstractCommand {
         }
 
         String string = parseString(strings, i);
-        CommandSource commandSource2 = new CommandSource() {
+        CommandSource commandSource2 = new CommandSourceStack(commandSource) {
             @Override
             public String getName() {
                 return entity.getName();
@@ -79,16 +79,6 @@ public class ExecuteCommand extends AbstractCommand {
             @Override
             public Text getDisplayName() {
                 return entity.getDisplayName();
-            }
-
-            @Override
-            public void sendMessage(Text text) {
-                commandSource.sendMessage(text);
-            }
-
-            @Override
-            public boolean canUseCommand(int i, String stringx) {
-                return commandSource.canUseCommand(i, stringx);
             }
 
             @Override
@@ -119,11 +109,6 @@ public class ExecuteCommand extends AbstractCommand {
             @Override
             public void addResult(CommandResults.Type type, int ix) {
                 entity.addResult(type, ix);
-            }
-
-            @Override
-            public MinecraftServer getServer() {
-                return entity.getServer();
             }
         };
         CommandHandler commandHandler = minecraftServer.getCommandHandler();

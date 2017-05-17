@@ -4,6 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
@@ -15,6 +16,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -62,6 +64,10 @@ public class BannerItem extends BlockItem {
                 ((BannerBlockEntity)blockEntity).set(itemStack, false);
             }
 
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+            }
+
             itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
@@ -102,9 +108,11 @@ public class BannerItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            defaultedList.add(forColor(dyeColor, null));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            for (DyeColor dyeColor : DyeColor.values()) {
+                defaultedList.add(forColor(dyeColor, null));
+            }
         }
     }
 

@@ -144,9 +144,11 @@ public class DyeItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        for (int i = 0; i < 16; i++) {
-            defaultedList.add(new ItemStack(item, 1, i));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            for (int i = 0; i < 16; i++) {
+                defaultedList.add(new ItemStack(this, 1, i));
+            }
         }
     }
 }

@@ -75,9 +75,9 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 1; i < 3; i++) {
-            defaultedList.add(new ItemStack(item, 1, i));
+            defaultedList.add(new ItemStack(this, 1, i));
         }
     }
 

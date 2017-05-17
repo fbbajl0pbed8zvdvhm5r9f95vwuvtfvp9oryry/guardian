@@ -415,9 +415,8 @@ public final class ItemStack {
         }
     }
 
-    @Nullable
     public NbtList getEnchantments() {
-        return this.nbt == null ? null : this.nbt.getList("ench", 10);
+        return this.nbt != null ? this.nbt.getList("ench", 10) : new NbtList();
     }
 
     public void setNbt(@Nullable NbtCompound nbtCompound) {
@@ -507,29 +506,30 @@ public final class ItemStack {
         if (this.hasNbt()) {
             if ((j & 1) == 0) {
                 NbtList nbtList = this.getEnchantments();
-                if (nbtList != null && !nbtList.isEmpty()) {
-                    for (int k = 0; k < nbtList.size(); k++) {
-                        int l = nbtList.getCompound(k).getShort("id");
-                        int m = nbtList.getCompound(k).getShort("lvl");
-                        if (Enchantment.byId(l) != null) {
-                            list.add(Enchantment.byId(l).getName(m));
-                        }
+
+                for (int k = 0; k < nbtList.size(); k++) {
+                    NbtCompound nbtCompound = nbtList.getCompound(k);
+                    int l = nbtCompound.getShort("id");
+                    int m = nbtCompound.getShort("lvl");
+                    Enchantment enchantment = Enchantment.byId(l);
+                    if (enchantment != null) {
+                        list.add(enchantment.getName(m));
                     }
                 }
             }
 
             if (this.nbt.contains("display", 10)) {
-                NbtCompound nbtCompound = this.nbt.getCompound("display");
-                if (nbtCompound.contains("color", 3)) {
+                NbtCompound nbtCompound2 = this.nbt.getCompound("display");
+                if (nbtCompound2.contains("color", 3)) {
                     if (bl) {
-                        list.add(I18n.translate("item.color", String.format("#%06X", nbtCompound.getInt("color"))));
+                        list.add(I18n.translate("item.color", String.format("#%06X", nbtCompound2.getInt("color"))));
                     } else {
                         list.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }
                 }
 
-                if (nbtCompound.getType("Lore") == 9) {
-                    NbtList nbtList2 = nbtCompound.getList("Lore", 8);
+                if (nbtCompound2.getType("Lore") == 9) {
+                    NbtList nbtList2 = nbtCompound2.getList("Lore", 8);
                     if (!nbtList2.isEmpty()) {
                         for (int n = 0; n < nbtList2.size(); n++) {
                             list.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + nbtList2.getString(n));

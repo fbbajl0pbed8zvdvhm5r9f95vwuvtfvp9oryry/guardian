@@ -74,6 +74,7 @@ import org.apache.logging.log4j.Logger;
 public class Bootstrap {
     public static final PrintStream SYSOUT = System.out;
     private static boolean initialized;
+    public static boolean error;
     private static final Logger LOGGER = LogManager.getLogger();
 
     public static boolean isInitialized() {
@@ -433,15 +434,18 @@ public class Bootstrap {
             Biome.init();
             registerDispenseBehaviors();
             if (!CraftingManager.init()) {
+                error = true;
                 LOGGER.error("Errors with built-in recipes!");
             }
 
             if (LOGGER.isDebugEnabled()) {
                 if (new AdvancementManager(null).hasError()) {
+                    error = true;
                     LOGGER.error("Errors with built-in advancements!");
                 }
 
                 if (!BuiltInLootTables.validate()) {
+                    error = true;
                     LOGGER.error("Errors with built-in loot tables");
                 }
             }

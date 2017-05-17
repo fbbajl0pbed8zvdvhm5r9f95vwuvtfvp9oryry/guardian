@@ -178,7 +178,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.server = minecraftServer;
         this.stats = minecraftServer.getPlayerManager().getStats(this);
         this.advancements = minecraftServer.getPlayerManager().getAdvancements(this);
-        this.stepHeight = 0.0F;
+        this.stepHeight = 1.0F;
         this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
         while (!serverWorld.getCollisions(this, this.getShape()).isEmpty() && this.y < 255.0) {

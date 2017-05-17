@@ -22,6 +22,10 @@ public class LanguageMetadataSerializer extends AbstractResourceMetadataSerializ
 
         for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
             String string = entry.getKey();
+            if (string.length() > 16) {
+                throw new JsonParseException("Invalid language->'" + string + "': language code must not be more than " + 16 + " characters long");
+            }
+
             JsonObject jsonObject2 = JsonUtils.asJsonObject(entry.getValue(), "language");
             String string2 = JsonUtils.getString(jsonObject2, "region");
             String string3 = JsonUtils.getString(jsonObject2, "name");

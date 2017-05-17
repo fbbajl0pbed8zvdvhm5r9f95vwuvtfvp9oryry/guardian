@@ -12,7 +12,17 @@ public class CommandSourceStack implements CommandSource {
     private final CommandSource source;
 
     public CommandSourceStack(CommandSource commandSource) {
-        this.source = commandSource;
+        this.source = of(commandSource);
+    }
+
+    public static CommandSource of(CommandSource commandSource) {
+        CommandSource commandSource2 = commandSource;
+
+        while (commandSource2 instanceof CommandSourceStack) {
+            commandSource2 = ((CommandSourceStack)commandSource2).source;
+        }
+
+        return commandSource2;
     }
 
     @Override

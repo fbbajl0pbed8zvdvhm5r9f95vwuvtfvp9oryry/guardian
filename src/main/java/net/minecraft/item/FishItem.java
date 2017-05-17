@@ -44,10 +44,12 @@ public class FishItem extends FoodItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        for (FishItem.Type type : FishItem.Type.values()) {
-            if (!this.cooked || type.canBeCooked()) {
-                defaultedList.add(new ItemStack(this, 1, type.getId()));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            for (FishItem.Type type : FishItem.Type.values()) {
+                if (!this.cooked || type.canBeCooked()) {
+                    defaultedList.add(new ItemStack(this, 1, type.getId()));
+                }
             }
         }
     }

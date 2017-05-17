@@ -23,6 +23,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class TextureManager implements Tickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final Identifier EMPTY_LOCATION = new Identifier("");
     private final Map<Identifier, Texture> textures = Maps.newHashMap();
     private final List<Tickable> tickableTextures = Lists.newArrayList();
     private final Map<String, Integer> dynamicIdCounter = Maps.newHashMap();
@@ -57,7 +58,10 @@ public class TextureManager implements Tickable, ResourceReloadListener {
         try {
             texture.load(this.resourceManager);
         } catch (IOException iOException) {
-            LOGGER.warn("Failed to load texture: {}", identifier, iOException);
+            if (identifier != EMPTY_LOCATION) {
+                LOGGER.warn("Failed to load texture: {}", identifier, iOException);
+            }
+
             texture = TextureUtil.MISSING_TEXTURE;
             this.textures.put(identifier, texture);
             bl = false;

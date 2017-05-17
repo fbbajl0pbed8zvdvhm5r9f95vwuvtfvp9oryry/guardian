@@ -11,6 +11,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.SharedConstants;
+import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
@@ -78,6 +80,7 @@ import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
+import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
@@ -92,6 +95,7 @@ import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -114,6 +118,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.dimension.DimensionType;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -275,8 +280,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 && Doubles.isFinite(playerMoveC2SPacket.getZ(0.0))
                 && Floats.isFinite(playerMoveC2SPacket.getPitch(0.0F))
                 && Floats.isFinite(playerMoveC2SPacket.getYaw(0.0F))
-            ? false
-            : !(Math.abs(playerMoveC2SPacket.getX(0.0)) > 3.0E7) && !(Math.abs(playerMoveC2SPacket.getZ(0.0)) > 3.0E7);
+            ? Math.abs(playerMoveC2SPacket.getX(0.0)) > 3.0E7
+                || Math.abs(playerMoveC2SPacket.getMinY(0.0)) > 3.0E7
+                || Math.abs(playerMoveC2SPacket.getZ(0.0)) > 3.0E7
+            : true;
     }
 
     private static boolean isInvalidMove(VehicleMoveC2SPacket vehicleMoveC2SPacket) {
@@ -382,6 +389,18 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_1822391) {
             this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
+        }
+    }
+
+    @Override
+    public void handleSeenAdvancements(SeenAdvancementsC2SPacket seenAdvancementsC2SPacket) {
+        PacketUtils.ensureOnSameThread(seenAdvancementsC2SPacket, this, this.player.getServerWorld());
+        if (seenAdvancementsC2SPacket.getAction() == SeenAdvancementsC2SPacket.Action.OPENED_TAB) {
+            Identifier identifier = seenAdvancementsC2SPacket.getTab();
+            Advancement advancement = this.server.getAdvancements().get(identifier);
+            if (advancement != null) {
+                this.player.getAdvancements().setSelectedTab(advancement);
+            }
         }
     }
 
@@ -936,6 +955,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 if (this.player.leavingTheEnd) {
                     this.player.leavingTheEnd = false;
                     this.player = this.server.getPlayerManager().respawn(this.player, 0, true);
+                    CriterionTriggers.CHANGED_DIMENSION.run(this.player, DimensionType.THE_END, DimensionType.OVERWORLD);
                 } else {
                     if (this.player.getHealth() > 0.0F) {
                         return;
@@ -1412,7 +1432,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 AnvilMenu anvilMenu = (AnvilMenu)this.player.menu;
                 if (customPayloadC2SPacket.getData() != null && customPayloadC2SPacket.getData().readableBytes() >= 1) {
                     String string5 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
-                    if (string5.length() <= 30) {
+                    if (string5.length() <= 35) {
                         anvilMenu.setItemName(string5);
                     }
                 } else {

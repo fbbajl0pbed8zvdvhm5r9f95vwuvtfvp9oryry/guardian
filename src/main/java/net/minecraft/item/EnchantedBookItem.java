@@ -8,6 +8,7 @@ import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.DefaultedList;
 
 public class EnchantedBookItem extends Item {
     @Environment(EnvType.CLIENT)
@@ -23,16 +24,16 @@ public class EnchantedBookItem extends Item {
 
     @Override
     public Rarity getRarity(ItemStack itemStack) {
-        return this.getStoredEnchantments(itemStack).isEmpty() ? super.getRarity(itemStack) : Rarity.UNCOMMON;
+        return getStoredEnchantments(itemStack).isEmpty() ? super.getRarity(itemStack) : Rarity.UNCOMMON;
     }
 
-    public NbtList getStoredEnchantments(ItemStack itemStack) {
+    public static NbtList getStoredEnchantments(ItemStack itemStack) {
         NbtCompound nbtCompound = itemStack.getNbt();
-        return nbtCompound != null && nbtCompound.contains("StoredEnchantments", 9) ? (NbtList)nbtCompound.get("StoredEnchantments") : new NbtList();
+        return nbtCompound != null ? nbtCompound.getList("StoredEnchantments", 10) : new NbtList();
     }
 
-    public void addEnchantment(ItemStack itemStack, EnchantmentEntry enchantmentEntry) {
-        NbtList nbtList = this.getStoredEnchantments(itemStack);
+    public static void addEnchantment(ItemStack itemStack, EnchantmentEntry enchantmentEntry) {
+        NbtList nbtList = getStoredEnchantments(itemStack);
         boolean bl = true;
 
         for (int i = 0; i < nbtList.size(); i++) {
@@ -65,28 +66,42 @@ public class EnchantedBookItem extends Item {
     @Override
     public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
         super.addHoverText(itemStack, playerEntity, list, bl);
-        NbtList nbtList = this.getStoredEnchantments(itemStack);
-        if (nbtList != null) {
-            for (int i = 0; i < nbtList.size(); i++) {
-                int j = nbtList.getCompound(i).getShort("id");
-                int k = nbtList.getCompound(i).getShort("lvl");
-                if (Enchantment.byId(j) != null) {
-                    list.add(Enchantment.byId(j).getName(k));
-                }
+        NbtList nbtList = getStoredEnchantments(itemStack);
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getShort("id");
+            int k = nbtCompound.getShort("lvl");
+            Enchantment enchantment = Enchantment.byId(j);
+            if (enchantment != null) {
+                list.add(enchantment.getName(k));
             }
         }
     }
 
-    public ItemStack withEnchantment(EnchantmentEntry enchantmentEntry) {
-        ItemStack itemStack = new ItemStack(this);
-        this.addEnchantment(itemStack, enchantmentEntry);
+    public static ItemStack withEnchantment(EnchantmentEntry enchantmentEntry) {
+        ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
+        addEnchantment(itemStack, enchantmentEntry);
         return itemStack;
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(Enchantment enchantment, List<ItemStack> list) {
-        for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
-            list.add(this.withEnchantment(new EnchantmentEntry(enchantment, i)));
+    @Override
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (creativeModeTab == CreativeModeTab.SEARCH) {
+            for (Enchantment enchantment : Enchantment.REGISTRY) {
+                if (enchantment.category != null) {
+                    for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
+                        defaultedList.add(withEnchantment(new EnchantmentEntry(enchantment, i)));
+                    }
+                }
+            }
+        } else if (creativeModeTab.getEnchantmentCategories().length != 0) {
+            for (Enchantment enchantment2 : Enchantment.REGISTRY) {
+                if (creativeModeTab.hasEchantmentCategory(enchantment2.category)) {
+                    defaultedList.add(withEnchantment(new EnchantmentEntry(enchantment2, enchantment2.getMaxLevel())));
+                }
+            }
         }
     }
 }

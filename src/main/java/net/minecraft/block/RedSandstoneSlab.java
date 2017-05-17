@@ -68,11 +68,9 @@ public abstract class RedSandstoneSlab extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        if (item != Item.byBlock(Blocks.DOUBLE_RED_SANDSTONE_SLAB)) {
-            for (RedSandstoneSlab.Variant variant : RedSandstoneSlab.Variant.values()) {
-                defaultedList.add(new ItemStack(item, 1, variant.getId()));
-            }
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        for (RedSandstoneSlab.Variant variant : RedSandstoneSlab.Variant.values()) {
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 

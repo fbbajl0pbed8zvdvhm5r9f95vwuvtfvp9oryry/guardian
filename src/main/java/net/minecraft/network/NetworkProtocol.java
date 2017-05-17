@@ -35,6 +35,7 @@ import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
+import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
@@ -106,6 +107,7 @@ import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
+import net.minecraft.network.packet.s2c.play.SelectAdvancementsTabS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
@@ -209,6 +211,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityTeleportS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityAttributesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, SelectAdvancementsTabS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlaceRecipeC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, CommandSuggestionsC2SPacket.class);
@@ -241,6 +244,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerSpectateC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseBlockC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseItemC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, SeenAdvancementsC2SPacket.class);
         }
     },
     STATUS(1) {

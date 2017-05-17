@@ -27,6 +27,7 @@ import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
+import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
@@ -89,5 +90,7 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleAcceptTeleport(AcceptTeleportC2SPacket acceptTeleportC2SPacket);
 
     void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket);
+
+    void handleSeenAdvancements(SeenAdvancementsC2SPacket seenAdvancementsC2SPacket);
 }
 

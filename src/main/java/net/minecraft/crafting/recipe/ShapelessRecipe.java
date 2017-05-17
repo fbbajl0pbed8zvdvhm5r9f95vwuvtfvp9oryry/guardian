@@ -3,6 +3,7 @@ package net.minecraft.crafting.recipe;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,6 +28,12 @@ public class ShapelessRecipe extends Recipe {
         return this.result;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public DefaultedList<Ingredient> getIngredients() {
+        return this.ingredients;
+    }
+
     @Override
     public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
@@ -39,12 +46,6 @@ public class ShapelessRecipe extends Recipe {
         }
 
         return defaultedList;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List<Ingredient> getIngredients() {
-        return this.ingredients;
     }
 
     @Override
@@ -80,24 +81,35 @@ public class ShapelessRecipe extends Recipe {
         return this.result.copy();
     }
 
+    public static ShapelessRecipe fromJson(JsonObject jsonObject) {
+        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
+        DefaultedList<Ingredient> defaultedList = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
+        if (defaultedList.isEmpty()) {
+            throw new JsonParseException("No ingredients for shapeless recipe");
+        }
+
+        if (defaultedList.size() > 9) {
+            throw new JsonParseException("Too many ingredients for shapeless recipe");
+        }
+
+        ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
+        return new ShapelessRecipe(string, itemStack, defaultedList);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int size() {
         return this.ingredients.size();
     }
 
-    public static ShapelessRecipe fromJson(JsonObject jsonObject) {
-        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
-        DefaultedList<Ingredient> defaultedList = ingredientsFromJson(JsonUtils.getJsonArray(jsonObject, "ingredients"));
-        ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapelessRecipe(string, itemStack, defaultedList);
-    }
-
     private static DefaultedList<Ingredient> ingredientsFromJson(JsonArray jsonArray) {
         DefaultedList<Ingredient> defaultedList = DefaultedList.ofNull();
 
         for (int i = 0; i < jsonArray.size(); i++) {
-            defaultedList.add(ShapedRecipe.ingredientFromJson(jsonArray.get(i)));
+            Ingredient ingredient = ShapedRecipe.ingredientFromJson(jsonArray.get(i));
+            if (ingredient != Ingredient.EMPTY) {
+                defaultedList.add(ingredient);
+            }
         }
 
         return defaultedList;

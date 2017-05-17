@@ -35,10 +35,12 @@ public class TippedArrowItem extends ArrowItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        for (Potion potion : Potion.REGISTRY) {
-            if (!potion.getEffects().isEmpty()) {
-                defaultedList.add(PotionUtils.setPotion(new ItemStack(item), potion));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            for (Potion potion : Potion.REGISTRY) {
+                if (!potion.getEffects().isEmpty()) {
+                    defaultedList.add(PotionUtils.setPotion(new ItemStack(this), potion));
+                }
             }
         }
     }

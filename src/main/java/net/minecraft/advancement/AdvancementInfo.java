@@ -92,13 +92,17 @@ public class AdvancementInfo {
     public static AdvancementInfo deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         Text text = JsonUtils.deserialize(jsonObject, "title", jsonDeserializationContext, Text.class);
         Text text2 = JsonUtils.deserialize(jsonObject, "description", jsonDeserializationContext, Text.class);
-        ItemStack itemStack = deserializeIcon(JsonUtils.getJsonObject(jsonObject, "icon"));
-        Identifier identifier = jsonObject.has("background") ? new Identifier(JsonUtils.getString(jsonObject, "background")) : null;
-        FrameType frameType = jsonObject.has("frame") ? FrameType.byKey(JsonUtils.getString(jsonObject, "frame")) : FrameType.TASK;
-        boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "show_toast", true);
-        boolean bl2 = JsonUtils.getBooleanOrDefault(jsonObject, "announce_to_chat", true);
-        boolean bl3 = JsonUtils.getBooleanOrDefault(jsonObject, "hidden", false);
-        return new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, bl2, bl3);
+        if (text != null && text2 != null) {
+            ItemStack itemStack = deserializeIcon(JsonUtils.getJsonObject(jsonObject, "icon"));
+            Identifier identifier = jsonObject.has("background") ? new Identifier(JsonUtils.getString(jsonObject, "background")) : null;
+            FrameType frameType = jsonObject.has("frame") ? FrameType.byKey(JsonUtils.getString(jsonObject, "frame")) : FrameType.TASK;
+            boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "show_toast", true);
+            boolean bl2 = JsonUtils.getBooleanOrDefault(jsonObject, "announce_to_chat", true);
+            boolean bl3 = JsonUtils.getBooleanOrDefault(jsonObject, "hidden", false);
+            return new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, bl2, bl3);
+        } else {
+            throw new JsonSyntaxException("Both title and description must be set");
+        }
     }
 
     private static ItemStack deserializeIcon(JsonObject jsonObject) {

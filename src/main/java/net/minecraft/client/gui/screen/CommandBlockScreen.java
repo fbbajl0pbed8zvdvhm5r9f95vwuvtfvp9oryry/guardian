@@ -165,19 +165,18 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
-        this.drawString(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 37, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 40, 10526880);
         this.input.render();
         int k = 75;
         int l = 0;
-        this.drawString(this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.self"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
-        this.drawString(this.textRenderer, "", this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 140, k + l++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 140, k + l++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 140, k + l++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 140, k + l++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.self"), this.width / 2 - 140, k + l++ * this.textRenderer.fontHeight, 10526880);
         if (!this.output.getText().isEmpty()) {
             k += l * this.textRenderer.fontHeight + 1;
-            this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, k, 10526880);
+            this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, k + 4, 10526880);
             this.output.render();
         }
 

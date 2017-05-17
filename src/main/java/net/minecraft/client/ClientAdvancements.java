@@ -10,6 +10,8 @@ import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.Advancements;
 import net.minecraft.client.gui.toast.AdvancementToast;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
@@ -21,7 +23,10 @@ public class ClientAdvancements {
     private final Minecraft minecraft;
     private final Advancements advancements = new Advancements();
     private final Map<Advancement, AdvancementProgress> progress = Maps.newHashMap();
+    @Nullable
     private ClientAdvancements.Listener listener;
+    @Nullable
+    private Advancement selectedTab;
 
     public ClientAdvancements(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -58,6 +63,24 @@ public class ClientAdvancements {
         }
     }
 
+    public Advancements getAdvancements() {
+        return this.advancements;
+    }
+
+    public void setSelectedTab(@Nullable Advancement advancement, boolean bl) {
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
+        if (clientPlayNetworkHandler != null && advancement != null && bl) {
+            clientPlayNetworkHandler.sendPacket(SeenAdvancementsC2SPacket.openedTab(advancement));
+        }
+
+        if (this.selectedTab != advancement) {
+            this.selectedTab = advancement;
+            if (this.listener != null) {
+                this.listener.onSelectedTabChanged(advancement);
+            }
+        }
+    }
+
     public void setListener(@Nullable ClientAdvancements.Listener listener) {
         this.listener = listener;
         this.advancements.setListener(listener);
@@ -65,12 +88,16 @@ public class ClientAdvancements {
             for (Entry<Advancement, AdvancementProgress> entry : this.progress.entrySet()) {
                 listener.onUpdateAdvancementProgress(entry.getKey(), entry.getValue());
             }
+
+            listener.onSelectedTabChanged(this.selectedTab);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface Listener extends Advancements.Listener {
         void onUpdateAdvancementProgress(Advancement advancement, AdvancementProgress advancementProgress);
+
+        void onSelectedTabChanged(@Nullable Advancement advancement);
     }
 }
 

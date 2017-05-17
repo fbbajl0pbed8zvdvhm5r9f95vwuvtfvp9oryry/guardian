@@ -48,9 +48,9 @@ public class Log2Block extends AbstractLogBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.ACACIA.getId() - 4));
-        defaultedList.add(new ItemStack(item, 1, PlanksBlock.Variant.DARK_OAK.getId() - 4));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this, 1, PlanksBlock.Variant.ACACIA.getId() - 4));
+        defaultedList.add(new ItemStack(this, 1, PlanksBlock.Variant.DARK_OAK.getId() - 4));
     }
 
     @Override

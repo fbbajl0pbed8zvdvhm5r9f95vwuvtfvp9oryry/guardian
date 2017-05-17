@@ -7,7 +7,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
@@ -32,9 +31,9 @@ public class StonebrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (StonebrickBlock.Variant variant : StonebrickBlock.Variant.values()) {
-            defaultedList.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 

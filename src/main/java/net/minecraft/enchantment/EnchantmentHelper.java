@@ -12,6 +12,7 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -22,7 +23,6 @@ import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.MathHelper;
 
 public class EnchantmentHelper {
-    private static final Random RANDOM = new Random();
     private static final EnchantmentHelper.ProtectionModifier PROTECTION_MODIFIER = new EnchantmentHelper.ProtectionModifier();
     private static final EnchantmentHelper.DamageModifier DAMAGE_MODIFIER = new EnchantmentHelper.DamageModifier();
     private static final EnchantmentHelper.ProtectionWildcard PROTECTION_WILDCARD = new EnchantmentHelper.ProtectionWildcard();
@@ -34,13 +34,11 @@ public class EnchantmentHelper {
         }
 
         NbtList nbtList = itemStack.getEnchantments();
-        if (nbtList == null) {
-            return 0;
-        }
 
         for (int i = 0; i < nbtList.size(); i++) {
-            Enchantment enchantment2 = Enchantment.byId(nbtList.getCompound(i).getShort("id"));
-            int j = nbtList.getCompound(i).getShort("lvl");
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            Enchantment enchantment2 = Enchantment.byId(nbtCompound.getShort("id"));
+            int j = nbtCompound.getShort("lvl");
             if (enchantment2 == enchantment) {
                 return j;
             }
@@ -51,13 +49,13 @@ public class EnchantmentHelper {
 
     public static Map<Enchantment, Integer> getEnchantments(ItemStack itemStack) {
         Map<Enchantment, Integer> map = Maps.newLinkedHashMap();
-        NbtList nbtList = itemStack.getItem() == Items.ENCHANTED_BOOK ? Items.ENCHANTED_BOOK.getStoredEnchantments(itemStack) : itemStack.getEnchantments();
-        if (nbtList != null) {
-            for (int i = 0; i < nbtList.size(); i++) {
-                Enchantment enchantment = Enchantment.byId(nbtList.getCompound(i).getShort("id"));
-                int j = nbtList.getCompound(i).getShort("lvl");
-                map.put(enchantment, j);
-            }
+        NbtList nbtList = itemStack.getItem() == Items.ENCHANTED_BOOK ? EnchantedBookItem.getStoredEnchantments(itemStack) : itemStack.getEnchantments();
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            Enchantment enchantment = Enchantment.byId(nbtCompound.getShort("id"));
+            int j = nbtCompound.getShort("lvl");
+            map.put(enchantment, j);
         }
 
         return map;
@@ -75,7 +73,7 @@ public class EnchantmentHelper {
                 nbtCompound.putShort("lvl", (short)i);
                 nbtList.addElement(nbtCompound);
                 if (itemStack.getItem() == Items.ENCHANTED_BOOK) {
-                    Items.ENCHANTED_BOOK.addEnchantment(itemStack, new EnchantmentEntry(enchantment, i));
+                    EnchantedBookItem.addEnchantment(itemStack, new EnchantmentEntry(enchantment, i));
                 }
             }
         }
@@ -92,13 +90,12 @@ public class EnchantmentHelper {
     private static void applyAttackModifier(EnchantmentHelper.AttackModifier attackModifier, ItemStack itemStack) {
         if (!itemStack.isEmpty()) {
             NbtList nbtList = itemStack.getEnchantments();
-            if (nbtList != null) {
-                for (int i = 0; i < nbtList.size(); i++) {
-                    int j = nbtList.getCompound(i).getShort("id");
-                    int k = nbtList.getCompound(i).getShort("lvl");
-                    if (Enchantment.byId(j) != null) {
-                        attackModifier.apply(Enchantment.byId(j), k);
-                    }
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                int j = nbtList.getCompound(i).getShort("id");
+                int k = nbtList.getCompound(i).getShort("lvl");
+                if (Enchantment.byId(j) != null) {
+                    attackModifier.apply(Enchantment.byId(j), k);
                 }
             }
         }
@@ -264,7 +261,7 @@ public class EnchantmentHelper {
 
         for (EnchantmentEntry enchantmentEntry : list) {
             if (bl2) {
-                Items.ENCHANTED_BOOK.addEnchantment(itemStack, enchantmentEntry);
+                EnchantedBookItem.addEnchantment(itemStack, enchantmentEntry);
             } else {
                 itemStack.addEnchantment(enchantmentEntry.enchantment, enchantmentEntry.level);
             }

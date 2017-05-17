@@ -60,10 +60,10 @@ public class QuartzBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(item, 1, QuartzBlock.Variant.DEFAULT.getId()));
-        defaultedList.add(new ItemStack(item, 1, QuartzBlock.Variant.CHISELED.getId()));
-        defaultedList.add(new ItemStack(item, 1, QuartzBlock.Variant.LINES_Y.getId()));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this, 1, QuartzBlock.Variant.DEFAULT.getId()));
+        defaultedList.add(new ItemStack(this, 1, QuartzBlock.Variant.CHISELED.getId()));
+        defaultedList.add(new ItemStack(this, 1, QuartzBlock.Variant.LINES_Y.getId()));
     }
 
     @Override

@@ -11,6 +11,8 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractLeavesBlock;
+import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -33,6 +35,8 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
@@ -215,7 +219,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
             this.sitGoal.setEnabledWithOwner(!this.isSitting());
         }
 
-        if (itemStack.getItem() == POISON_ITEM) {
+        if (TAMING_ITEMS.contains(itemStack.getItem())) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -235,7 +239,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
             }
 
             if (!this.isTamed() && !this.world.isClient) {
-                if (this.random.nextInt(3) == 0) {
+                if (this.random.nextInt(10) == 0) {
                     this.setOwner(playerEntity);
                     this.addTamingParticles(true);
                     this.world.doEntityEvent(this, (byte)7);
@@ -244,8 +248,15 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
                     this.world.doEntityEvent(this, (byte)6);
                 }
             }
-        } else if (TAMING_ITEMS.contains(itemStack.getItem()) && !playerEntity.abilities.creativeMode) {
-            itemStack.decrease(1);
+        }
+
+        if (itemStack.getItem() == POISON_ITEM) {
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.decrease(1);
+            }
+
+            this.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 900));
+            this.discard();
         }
 
         return super.interactMob(playerEntity, interactionHand);
@@ -254,6 +265,19 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
         return false;
+    }
+
+    @Override
+    public boolean canSpawn() {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getShape().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Block block = this.world.getBlockState(blockPos.down()).getBlock();
+        return block instanceof AbstractLeavesBlock
+            || block == Blocks.GRASS
+            || block instanceof AbstractLogBlock
+            || block == Blocks.AIR && this.world.getActualLight(blockPos) > 8 && super.canSpawn();
     }
 
     @Override

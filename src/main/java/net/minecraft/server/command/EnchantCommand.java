@@ -67,16 +67,15 @@ public class EnchantCommand extends AbstractCommand {
 
         if (itemStack.hasNbt()) {
             NbtList nbtList = itemStack.getEnchantments();
-            if (nbtList != null) {
-                for (int j = 0; j < nbtList.size(); j++) {
-                    int k = nbtList.getCompound(j).getShort("id");
-                    if (Enchantment.byId(k) != null) {
-                        Enchantment enchantment3 = Enchantment.byId(k);
-                        if (!enchantment.isCompatibleWith(enchantment3)) {
-                            throw new CommandException(
-                                "commands.enchant.cantCombine", enchantment.getName(i), enchantment3.getName(nbtList.getCompound(j).getShort("lvl"))
-                            );
-                        }
+
+            for (int j = 0; j < nbtList.size(); j++) {
+                int k = nbtList.getCompound(j).getShort("id");
+                if (Enchantment.byId(k) != null) {
+                    Enchantment enchantment3 = Enchantment.byId(k);
+                    if (!enchantment.isCompatibleWith(enchantment3)) {
+                        throw new CommandException(
+                            "commands.enchant.cantCombine", enchantment.getName(i), enchantment3.getName(nbtList.getCompound(j).getShort("lvl"))
+                        );
                     }
                 }
             }

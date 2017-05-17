@@ -3,8 +3,8 @@ package net.minecraft.server;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import java.io.File;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
@@ -25,6 +25,7 @@ public class FunctionManager implements Tickable {
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
     private String name = "-";
     private CommandFunction gameLoopFunction;
+    private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
     private final CommandSource source = new CommandSource() {
         @Override
         public String getName() {
@@ -79,7 +80,38 @@ public class FunctionManager implements Tickable {
         }
 
         if (this.gameLoopFunction != null) {
-            this.gameLoopFunction.m_5794736(this.source);
+            this.run(this.gameLoopFunction, this.source);
+        }
+    }
+
+    public int run(CommandFunction commandFunction, CommandSource commandSource) {
+        int i = this.getMaxCommandChainLength();
+        if (this.queuedCommands.size() > 1) {
+            if (this.queuedCommands.size() < i) {
+                this.queuedCommands.addFirst(new FunctionManager.QueuedCommand(this, commandSource, new CommandFunction.FunctionEntry(commandFunction)));
+            }
+
+            return 0;
+        } else {
+            try {
+                int j = 0;
+                CommandFunction.Entry[] entrys = commandFunction.getEntries();
+
+                for (int k = entrys.length - 1; k >= 0; k--) {
+                    this.queuedCommands.push(new FunctionManager.QueuedCommand(this, commandSource, entrys[k]));
+                }
+
+                while (!this.queuedCommands.isEmpty()) {
+                    this.queuedCommands.removeFirst().run(this.queuedCommands, i);
+                    if (++j >= i) {
+                        return j;
+                    }
+                }
+
+                return j;
+            } finally {
+                this.queuedCommands.clear();
+            }
         }
     }
 
@@ -98,7 +130,7 @@ public class FunctionManager implements Tickable {
         if (this.dir != null) {
             this.dir.mkdirs();
 
-            for (File file : FileUtils.listFiles(this.dir, new String[]{"txt"}, true)) {
+            for (File file : FileUtils.listFiles(this.dir, new String[]{"mcfunction"}, true)) {
                 String string = FilenameUtils.removeExtension(this.dir.toURI().relativize(file.toURI()).toString());
                 String[] strings = string.split("/", 2);
                 if (strings.length == 2) {
@@ -106,8 +138,8 @@ public class FunctionManager implements Tickable {
 
                     try {
                         this.customFunctions.put(identifier, CommandFunction.of(this, Files.readLines(file, StandardCharsets.UTF_8)));
-                    } catch (IOException iOException) {
-                        LOGGER.error("Couldn't read custom function " + identifier + " from " + file, iOException);
+                    } catch (Throwable throwable) {
+                        LOGGER.error("Couldn't read custom function " + identifier + " from " + file, throwable);
                     }
                 }
             }
@@ -115,6 +147,27 @@ public class FunctionManager implements Tickable {
             if (!this.customFunctions.isEmpty()) {
                 LOGGER.info("Loaded " + this.customFunctions.size() + " custom command functions");
             }
+        }
+    }
+
+    public static class QueuedCommand {
+        private final FunctionManager manager;
+        private final CommandSource source;
+        private final CommandFunction.Entry entry;
+
+        public QueuedCommand(FunctionManager functionManager, CommandSource commandSource, CommandFunction.Entry entry) {
+            this.manager = functionManager;
+            this.source = commandSource;
+            this.entry = entry;
+        }
+
+        public void run(ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
+            this.entry.run(this.manager, this.source, arrayDeque, i);
+        }
+
+        @Override
+        public String toString() {
+            return this.entry.toString();
         }
     }
 }

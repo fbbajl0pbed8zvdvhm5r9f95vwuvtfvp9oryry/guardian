@@ -87,7 +87,7 @@ public class PistonMoveStructureResolver {
             blockState = this.world.getBlockState(blockPos2);
             block = blockState.getBlock();
             if (blockState.getMaterial() == Material.AIR
-                || !PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos2, this.moveDir, false, direction)
+                || !PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos2, this.moveDir, false, this.moveDir.getOpposite())
                 || blockPos2.equals(this.pistonPos)) {
                 break;
             }
@@ -127,7 +127,7 @@ public class PistonMoveStructureResolver {
                 return true;
             }
 
-            if (!PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos3, this.moveDir, true, direction) || blockPos3.equals(this.pistonPos)) {
+            if (!PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos3, this.moveDir, true, this.moveDir) || blockPos3.equals(this.pistonPos)) {
                 return false;
             }
 

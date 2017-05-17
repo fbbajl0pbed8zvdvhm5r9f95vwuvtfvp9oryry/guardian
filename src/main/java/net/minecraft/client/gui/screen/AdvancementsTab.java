@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -28,8 +29,10 @@ public class AdvancementsTab extends GuiElement {
     private final Map<Advancement, AdvancementWidget> widgets = Maps.newLinkedHashMap();
     private int scrollX;
     private int scrollY;
-    private int maxX;
-    private int maxY;
+    private int minX = Integer.MAX_VALUE;
+    private int minY = Integer.MAX_VALUE;
+    private int maxX = Integer.MIN_VALUE;
+    private int maxY = Integer.MIN_VALUE;
     private float fade;
     private boolean centered;
 
@@ -42,7 +45,11 @@ public class AdvancementsTab extends GuiElement {
         this.icon = advancementInfo.getIcon();
         this.title = advancementInfo.getTitle().getFormattedString();
         this.root = new AdvancementWidget(this, minecraft, advancement, advancementInfo);
-        this.widgets.put(advancement, this.root);
+        this.addWidget(this.root, advancement);
+    }
+
+    public Advancement getAdvancement() {
+        return this.advancement;
     }
 
     public String getTitle() {
@@ -59,8 +66,8 @@ public class AdvancementsTab extends GuiElement {
 
     public void renderContents() {
         if (!this.centered) {
-            this.scrollX = 117 - this.maxX / 2;
-            this.scrollY = 56 - this.maxY / 2;
+            this.scrollX = 117 - (this.maxX + this.minX) / 2;
+            this.scrollY = 56 - (this.maxY + this.minY) / 2;
             this.centered = true;
         }
 
@@ -70,6 +77,8 @@ public class AdvancementsTab extends GuiElement {
         Identifier identifier = this.info.getBackground();
         if (identifier != null) {
             this.minecraft.getTextureManager().bind(identifier);
+        } else {
+            this.minecraft.getTextureManager().bind(TextureManager.EMPTY_LOCATION);
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -132,11 +141,11 @@ public class AdvancementsTab extends GuiElement {
     }
 
     public void scroll(int i, int j) {
-        if (this.maxX > 234) {
+        if (this.maxX - this.minX > 234) {
             this.scrollX = MathHelper.clamp(this.scrollX + i, -(this.maxX - 234), 0);
         }
 
-        if (this.maxY > 113) {
+        if (this.maxY - this.minY > 113) {
             this.scrollY = MathHelper.clamp(this.scrollY + j, -(this.maxY - 113), 0);
         }
     }
@@ -144,20 +153,23 @@ public class AdvancementsTab extends GuiElement {
     public void addAdvancement(Advancement advancement) {
         if (advancement.getInfo() != null) {
             AdvancementWidget advancementWidget = new AdvancementWidget(this, this.minecraft, advancement, advancement.getInfo());
-            this.widgets.put(advancement, advancementWidget);
-            int i = advancementWidget.getX() + 28;
-            if (i > this.maxX) {
-                this.maxX = i;
-            }
+            this.addWidget(advancementWidget, advancement);
+        }
+    }
 
-            int j = advancementWidget.getY() + 27;
-            if (j > this.maxY) {
-                this.maxY = j;
-            }
+    private void addWidget(AdvancementWidget advancementWidget, Advancement advancement) {
+        this.widgets.put(advancement, advancementWidget);
+        int i = advancementWidget.getX();
+        int j = i + 28;
+        int k = advancementWidget.getY();
+        int l = k + 27;
+        this.minX = Math.min(this.minX, i);
+        this.maxX = Math.max(this.maxX, j);
+        this.minY = Math.min(this.minY, k);
+        this.maxY = Math.max(this.maxY, l);
 
-            for (AdvancementWidget advancementWidget2 : this.widgets.values()) {
-                advancementWidget2.attach();
-            }
+        for (AdvancementWidget advancementWidget2 : this.widgets.values()) {
+            advancementWidget2.attach();
         }
     }
 

@@ -66,7 +66,8 @@ public class LadderBlock extends Block {
 
     private boolean canAttach(World world, BlockPos blockPos, Direction direction) {
         BlockState blockState = world.getBlockState(blockPos);
-        return blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
+        boolean bl = isExceptionForAttachment(blockState.getBlock());
+        return !bl && blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Override

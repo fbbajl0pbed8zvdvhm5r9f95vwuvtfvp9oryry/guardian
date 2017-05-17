@@ -76,7 +76,6 @@ public class ServerPlayerInteractionManager {
         if (this.wasMiningBlock) {
             int i = this.ticks - this.prevMiningStartTime;
             BlockState blockState = this.world.getBlockState(this.prevTarget);
-            Block block = blockState.getBlock();
             if (blockState.getMaterial() == Material.AIR) {
                 this.wasMiningBlock = false;
             } else {
@@ -94,7 +93,6 @@ public class ServerPlayerInteractionManager {
             }
         } else if (this.isMiningBlock) {
             BlockState blockState2 = this.world.getBlockState(this.target);
-            Block block2 = blockState2.getBlock();
             if (blockState2.getMaterial() == Material.AIR) {
                 this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, -1);
                 this.prevMiningProgress = -1;

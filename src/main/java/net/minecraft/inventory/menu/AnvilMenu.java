@@ -14,6 +14,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -141,7 +142,7 @@ public class AnvilMenu extends InventoryMenu {
             j += itemStack.getRepairCost() + (itemStack3.isEmpty() ? 0 : itemStack3.getRepairCost());
             this.minRepairItemCount = 0;
             if (!itemStack3.isEmpty()) {
-                boolean bl = itemStack3.getItem() == Items.ENCHANTED_BOOK && !Items.ENCHANTED_BOOK.getStoredEnchantments(itemStack3).isEmpty();
+                boolean bl = itemStack3.getItem() == Items.ENCHANTED_BOOK && !EnchantedBookItem.getStoredEnchantments(itemStack3).isEmpty();
                 if (itemStack2.isDamageable() && itemStack2.getItem().isRepairable(itemStack, itemStack3)) {
                     int l = Math.min(itemStack2.getDamage(), itemStack2.getMaxDamage() / 4);
                     if (l <= 0) {

@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Mouse;
 import net.minecraft.client.entity.living.player.Input;
@@ -38,7 +37,7 @@ public class Tutorial {
         }
     }
 
-    public void onLookAt(ClientWorld clientWorld, @Nullable HitResult hitResult) {
+    public void onLookAt(@Nullable ClientWorld clientWorld, @Nullable HitResult hitResult) {
         if (this.currentStep != null && hitResult != null && clientWorld != null) {
             this.currentStep.onLookAt(clientWorld, hitResult);
         }
@@ -79,19 +78,14 @@ public class Tutorial {
 
     public void tick() {
         if (this.currentStep != null) {
-            if (this.m_7293692()) {
+            if (this.minecraft.world != null) {
                 this.currentStep.tick();
             } else {
                 this.stop();
             }
-        } else if (this.m_7293692()) {
+        } else if (this.minecraft.world != null) {
             this.start();
         }
-    }
-
-    private boolean m_7293692() {
-        ClientPlayerInteractionManager clientPlayerInteractionManager = this.minecraft.interactionManager;
-        return clientPlayerInteractionManager != null && clientPlayerInteractionManager.getGameMode() == GameMode.SURVIVAL;
     }
 
     public void setStep(TutorialSteps tutorialSteps) {
@@ -105,6 +99,10 @@ public class Tutorial {
 
     public Minecraft getMinecraft() {
         return this.minecraft;
+    }
+
+    public GameMode getGameMode() {
+        return this.minecraft.interactionManager == null ? GameMode.NOT_SET : this.minecraft.interactionManager.getGameMode();
     }
 
     public static Text nameKey(String string) {

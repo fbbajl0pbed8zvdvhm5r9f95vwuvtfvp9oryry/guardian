@@ -62,11 +62,9 @@ public abstract class WoodenSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        if (item != Item.byBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
-            for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {
-                defaultedList.add(new ItemStack(item, 1, variant.getId()));
-            }
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 
