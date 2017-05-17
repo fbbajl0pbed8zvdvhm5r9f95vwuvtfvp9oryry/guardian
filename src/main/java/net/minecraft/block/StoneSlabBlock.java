@@ -62,12 +62,10 @@ public abstract class StoneSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        if (item != Item.byBlock(Blocks.DOUBLE_STONE_SLAB)) {
-            for (StoneSlabBlock.Variant variant : StoneSlabBlock.Variant.values()) {
-                if (variant != StoneSlabBlock.Variant.WOOD) {
-                    defaultedList.add(new ItemStack(item, 1, variant.getId()));
-                }
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        for (StoneSlabBlock.Variant variant : StoneSlabBlock.Variant.values()) {
+            if (variant != StoneSlabBlock.Variant.WOOD) {
+                defaultedList.add(new ItemStack(this, 1, variant.getId()));
             }
         }
     }

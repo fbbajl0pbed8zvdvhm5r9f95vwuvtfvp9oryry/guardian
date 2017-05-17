@@ -2,6 +2,7 @@ package net.minecraft.world.map;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 
 public class MapDecoration {
     private final MapDecoration.Type type;
@@ -110,7 +111,7 @@ public class MapDecoration {
         }
 
         public static MapDecoration.Type byId(byte b) {
-            return values()[b];
+            return values()[MathHelper.clamp(b, 0, values().length - 1)];
         }
     }
 }

@@ -1,11 +1,15 @@
 package net.minecraft.crafting.recipe;
 
 import com.google.common.base.Predicate;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntComparators;
+import it.unimi.dsi.fastutil.ints.IntList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 
 public class Ingredient implements Predicate<ItemStack> {
     public static final Ingredient EMPTY = new Ingredient() {
@@ -15,8 +19,10 @@ public class Ingredient implements Predicate<ItemStack> {
         }
     };
     private final ItemStack[] items;
+    @Environment(EnvType.CLIENT)
+    private IntList ids;
 
-    public Ingredient(ItemStack... itemStacks) {
+    private Ingredient(ItemStack... itemStacks) {
         this.items = itemStacks;
     }
 
@@ -46,6 +52,21 @@ public class Ingredient implements Predicate<ItemStack> {
         return of(new ItemStack[]{new ItemStack(item, 1, 32767)});
     }
 
+    @Environment(EnvType.CLIENT)
+    public IntList getIds() {
+        if (this.ids == null) {
+            this.ids = new IntArrayList(this.items.length);
+
+            for (ItemStack itemStack : this.items) {
+                this.ids.add(StackedContents.getStackingIndex(itemStack));
+            }
+
+            this.ids.sort(IntComparators.NATURAL_COMPARATOR);
+        }
+
+        return this.ids;
+    }
+
     public static Ingredient of(Item... items) {
         ItemStack[] itemStacks = new ItemStack[items.length];
 
@@ -57,7 +78,15 @@ public class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient of(ItemStack... itemStacks) {
-        return itemStacks.length == 0 ? EMPTY : new Ingredient(itemStacks);
+        if (itemStacks.length > 0) {
+            for (ItemStack itemStack : itemStacks) {
+                if (!itemStack.isEmpty()) {
+                    return new Ingredient(itemStacks);
+                }
+            }
+        }
+
+        return EMPTY;
     }
 }
 

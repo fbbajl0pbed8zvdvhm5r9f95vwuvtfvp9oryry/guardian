@@ -18,11 +18,13 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.advancement.criterion.CriterionTrigger;
 import net.minecraft.advancement.criterion.CriterionTriggerInstance;
 import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.network.packet.s2c.play.SelectAdvancementsTabS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -47,6 +49,8 @@ public class PlayerAdvancements {
     private final Set<Advancement> visibilityChanged = Sets.newLinkedHashSet();
     private final Set<Advancement> progressChanged = Sets.newLinkedHashSet();
     private ServerPlayerEntity player;
+    @Nullable
+    private Advancement lastSelectedTab;
     private boolean dirty = true;
 
     public PlayerAdvancements(MinecraftServer minecraftServer, File file, ServerPlayerEntity serverPlayerEntity) {
@@ -73,6 +77,7 @@ public class PlayerAdvancements {
         this.visibilityChanged.clear();
         this.progressChanged.clear();
         this.dirty = true;
+        this.lastSelectedTab = null;
         this.load();
     }
 
@@ -260,12 +265,27 @@ public class PlayerAdvancements {
                 }
             }
 
-            serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(this.dirty, set, set2, map));
-            this.visibilityChanged.clear();
-            this.progressChanged.clear();
+            if (!map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
+                serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(this.dirty, set, set2, map));
+                this.visibilityChanged.clear();
+                this.progressChanged.clear();
+            }
         }
 
         this.dirty = false;
+    }
+
+    public void setSelectedTab(@Nullable Advancement advancement) {
+        Advancement advancement2 = this.lastSelectedTab;
+        if (advancement != null && advancement.getParent() == null && advancement.getInfo() != null) {
+            this.lastSelectedTab = advancement;
+        } else {
+            this.lastSelectedTab = null;
+        }
+
+        if (advancement2 != this.lastSelectedTab) {
+            this.player.networkHandler.sendPacket(new SelectAdvancementsTabS2CPacket(this.lastSelectedTab == null ? null : this.lastSelectedTab.getId()));
+        }
     }
 
     public AdvancementProgress getProgress(Advancement advancement) {
@@ -307,22 +327,22 @@ public class PlayerAdvancements {
     }
 
     private boolean shouldBeVisible(Advancement advancement) {
-        if (advancement.getId().toString().contains("return_to")) {
-            advancement = advancement;
-        }
-
         for (int i = 0; advancement != null && i <= 2; i++) {
             if (i == 0 && this.isCompleteOrHasCompleteChildren(advancement)) {
                 return true;
             }
 
-            if (advancement.getInfo() == null || advancement.getInfo().isHidden()) {
+            if (advancement.getInfo() == null) {
                 return false;
             }
 
             AdvancementProgress advancementProgress = this.getProgress(advancement);
             if (advancementProgress.isComplete()) {
                 return true;
+            }
+
+            if (advancement.getInfo().isHidden()) {
+                return false;
             }
 
             advancement = advancement.getParent();

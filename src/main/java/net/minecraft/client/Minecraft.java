@@ -49,6 +49,7 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.screen.AdvancementsScreen;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -505,7 +506,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.12-pre2");
+        Display.setTitle("Minecraft 1.12-pre3");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1668,6 +1669,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
         }
 
+        while (this.options.advancementsKey.consumeClick()) {
+            this.openScreen(new AdvancementsScreen(this.player.networkHandler.getAdvancements()));
+        }
+
         while (this.options.swapHandsKey.consumeClick()) {
             if (!this.player.isSpectator()) {
                 this.getNetworkHandler()
@@ -1831,7 +1836,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(329, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(330, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }

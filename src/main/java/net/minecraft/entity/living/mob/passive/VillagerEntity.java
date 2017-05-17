@@ -52,6 +52,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.DyeColor;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -1095,7 +1096,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             Enchantment enchantment = Enchantment.REGISTRY.getRandom(random);
             int i = MathHelper.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
-            ItemStack itemStack = Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(enchantment, i));
+            ItemStack itemStack = EnchantedBookItem.withEnchantment(new EnchantmentEntry(enchantment, i));
             int j = 2 + random.nextInt(5 + i * 10) + 3 * i;
             if (enchantment.isTreasure()) {
                 j *= 2;

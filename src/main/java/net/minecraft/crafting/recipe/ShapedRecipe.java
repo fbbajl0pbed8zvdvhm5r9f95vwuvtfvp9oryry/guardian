@@ -1,12 +1,13 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -56,7 +57,7 @@ public class ShapedRecipe extends Recipe {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<Ingredient> getIngredients() {
+    public DefaultedList<Ingredient> getIngredients() {
         return this.ingredients;
     }
 
@@ -108,7 +109,7 @@ public class ShapedRecipe extends Recipe {
     public static ShapedRecipe fromJson(JsonObject jsonObject) {
         String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
         Map<String, Ingredient> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
-        String[] strings = patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern"));
+        String[] strings = shrink(patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern")));
         int i = strings[0].length();
         int j = strings.length;
         DefaultedList<Ingredient> defaultedList = parsePattern(strings, map, i, j);
@@ -155,6 +156,62 @@ public class ShapedRecipe extends Recipe {
         } else {
             return defaultedList;
         }
+    }
+
+    @VisibleForTesting
+    static String[] shrink(String... strings) {
+        int i = Integer.MAX_VALUE;
+        int j = 0;
+        int k = 0;
+        int l = 0;
+
+        for (int m = 0; m < strings.length; m++) {
+            String string = strings[m];
+            i = Math.min(i, indexOfFirstNonSpace(string));
+            int n = indexOfLastNonSpace(string);
+            j = Math.max(j, n);
+            if (n < 0) {
+                if (k == m) {
+                    k++;
+                }
+
+                l++;
+            } else {
+                l = 0;
+            }
+        }
+
+        if (strings.length == l) {
+            return new String[0];
+        }
+
+        String[] strings2 = new String[strings.length - l - k];
+
+        for (int o = 0; o < strings2.length; o++) {
+            strings2[o] = strings[o + k].substring(i, j + 1);
+        }
+
+        return strings2;
+    }
+
+    private static int indexOfFirstNonSpace(String string) {
+        int i = 0;
+
+        while (i < string.length() && string.charAt(i) == ' ') {
+            i++;
+        }
+
+        return i;
+    }
+
+    private static int indexOfLastNonSpace(String string) {
+        int i = string.length() - 1;
+
+        while (i >= 0 && string.charAt(i) == ' ') {
+            i--;
+        }
+
+        return i;
     }
 
     private static String[] patternFromJson(JsonArray jsonArray) {
@@ -236,7 +293,11 @@ public class ShapedRecipe extends Recipe {
             throw new JsonSyntaxException("Unknown item '" + string + "'");
         }
 
-        int i = JsonUtils.getIntegerOrDefault(jsonObject, "data", bl ? 0 : 32767);
+        if (item.hasCustomData() && !jsonObject.has("data")) {
+            throw new JsonParseException("Missing data for item '" + string + "'");
+        }
+
+        int i = JsonUtils.getIntegerOrDefault(jsonObject, "data", 0);
         int j = bl ? JsonUtils.getIntegerOrDefault(jsonObject, "count", 1) : 1;
         return new ItemStack(item, j, i);
     }

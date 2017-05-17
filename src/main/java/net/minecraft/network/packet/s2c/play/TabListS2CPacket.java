@@ -12,13 +12,6 @@ public class TabListS2CPacket implements Packet<ClientPlayPacketHandler> {
     private Text header;
     private Text footer;
 
-    public TabListS2CPacket() {
-    }
-
-    public TabListS2CPacket(Text text) {
-        this.header = text;
-    }
-
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.header = packetByteBuf.readText();

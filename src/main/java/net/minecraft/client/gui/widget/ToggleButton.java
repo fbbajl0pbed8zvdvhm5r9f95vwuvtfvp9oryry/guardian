@@ -9,12 +9,12 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ToggleButton extends ButtonWidget {
-    private Identifier textureLocation;
-    private boolean on;
-    private int x;
-    private int y;
-    private int width;
-    private int height;
+    protected Identifier textureLocation;
+    protected boolean on;
+    protected int x;
+    protected int y;
+    protected int width;
+    protected int height;
 
     public ToggleButton(int i, int j, int k, int l, int m, boolean bl) {
         super(i, j, k, l, m, "");

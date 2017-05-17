@@ -63,6 +63,7 @@ import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
+import net.minecraft.network.packet.s2c.play.SelectAdvancementsTabS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
@@ -227,5 +228,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleVehicleMove(VehicleMoveS2CPacket vehicleMoveS2CPacket);
 
     void handleUpdateAdvancements(UpdateAdvancementsS2CPacket updateAdvancementsS2CPacket);
+
+    void handleSelectAdvancementsTab(SelectAdvancementsTabS2CPacket selectAdvancementsTabS2CPacket);
 }
 

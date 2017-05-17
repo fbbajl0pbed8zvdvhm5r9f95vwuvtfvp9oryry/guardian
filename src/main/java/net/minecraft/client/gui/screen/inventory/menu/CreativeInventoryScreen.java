@@ -275,15 +275,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         creativePlayerMenu.items.clear();
 
         for (Item item : Item.REGISTRY) {
-            if (item != null && item.getCreativeModeTab() != null) {
-                item.addToCreativeMenu(item, null, creativePlayerMenu.items);
-            }
-        }
-
-        for (Enchantment enchantment : Enchantment.REGISTRY) {
-            if (enchantment != null && enchantment.category != null) {
-                Items.ENCHANTED_BOOK.addToCreativeMenu(enchantment, creativePlayerMenu.items);
-            }
+            item.addToCreativeMenu(CreativeModeTab.SEARCH, creativePlayerMenu.items);
         }
 
         Iterator<ItemStack> iterator = creativePlayerMenu.items.iterator();
@@ -366,9 +358,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         if (creativeModeTab == CreativeModeTab.HOTBAR) {
             for (int j = 0; j < 9; j++) {
                 Hotbar hotbar = this.minecraft.hotbarManager.get(j);
-                if (hotbar != null && !hotbar.isEmpty()) {
-                    creativePlayerMenu.items.addAll(hotbar);
-                } else {
+                if (hotbar.isEmpty()) {
                     for (int k = 0; k < 9; k++) {
                         if (k == j) {
                             ItemStack itemStack = new ItemStack(Items.PAPER);
@@ -381,9 +371,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                             creativePlayerMenu.items.add(ItemStack.EMPTY);
                         }
                     }
+                } else {
+                    creativePlayerMenu.items.addAll(hotbar);
                 }
             }
-        } else {
+        } else if (creativeModeTab != CreativeModeTab.SEARCH) {
             creativeModeTab.addItems(creativePlayerMenu.items);
         }
 

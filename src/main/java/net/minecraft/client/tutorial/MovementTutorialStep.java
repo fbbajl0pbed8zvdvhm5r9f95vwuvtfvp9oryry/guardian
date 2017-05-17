@@ -8,6 +8,7 @@ import net.minecraft.client.gui.toast.TutorialToast;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class MovementTutorialStep implements TutorialStep {
@@ -64,7 +65,11 @@ public class MovementTutorialStep implements TutorialStep {
         }
 
         if (this.moveTime != -1 && this.lookTime != -1) {
-            this.tutorial.setStep(TutorialSteps.FIND_TREE);
+            if (this.tutorial.getGameMode() == GameMode.SURVIVAL) {
+                this.tutorial.setStep(TutorialSteps.FIND_TREE);
+            } else {
+                this.tutorial.setStep(TutorialSteps.NONE);
+            }
         }
 
         if (this.moveToast != null) {

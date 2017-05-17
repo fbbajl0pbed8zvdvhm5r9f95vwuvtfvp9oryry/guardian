@@ -9,7 +9,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -73,9 +72,9 @@ public class ConcretePowderBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DyeColor dyeColor : DyeColor.values()) {
-            defaultedList.add(new ItemStack(item, 1, dyeColor.getId()));
+            defaultedList.add(new ItemStack(this, 1, dyeColor.getId()));
         }
     }
 

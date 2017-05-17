@@ -93,10 +93,10 @@ public class PotionEntity extends ThrownEntity {
             boolean bl = potion == Potions.WATER && list.isEmpty();
             if (hitResult.type == HitResult.Type.BLOCK && bl) {
                 BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
-                this.extinguishFire(blockPos);
+                this.extinguishFire(blockPos, hitResult.face);
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    this.extinguishFire(blockPos.offset(direction));
+                    this.extinguishFire(blockPos.offset(direction), direction);
                 }
             }
 
@@ -192,9 +192,9 @@ public class PotionEntity extends ThrownEntity {
         return this.getStatusEffect().getItem() == Items.LINGERING_POTION;
     }
 
-    private void extinguishFire(BlockPos blockPos) {
+    private void extinguishFire(BlockPos blockPos, Direction direction) {
         if (this.world.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
-            this.world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
+            this.world.extinguishFire(null, blockPos.offset(direction), direction.getOpposite());
         }
     }
 

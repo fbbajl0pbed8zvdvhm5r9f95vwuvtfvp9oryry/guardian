@@ -8,9 +8,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.client.ClientAdvancements;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.resource.Identifier;
 import org.lwjgl.input.Mouse;
 
@@ -34,11 +36,20 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.tabs.clear();
         this.currentTab = null;
         this.advancements.setListener(this);
+        if (this.currentTab == null && !this.tabs.isEmpty()) {
+            this.advancements.setSelectedTab(this.tabs.values().iterator().next().getAdvancement(), true);
+        } else {
+            this.advancements.setSelectedTab(this.currentTab.getAdvancement(), true);
+        }
     }
 
     @Override
     public void removed() {
         this.advancements.setListener(null);
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
+        if (clientPlayNetworkHandler != null) {
+            clientPlayNetworkHandler.sendPacket(SeenAdvancementsC2SPacket.closedScreen());
+        }
     }
 
     @Override
@@ -49,7 +60,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
             for (AdvancementsTab advancementsTab : this.tabs.values()) {
                 if (advancementsTab.isHovered(l, m, i, j)) {
-                    this.currentTab = advancementsTab;
+                    this.advancements.setSelectedTab(advancementsTab.getAdvancement(), true);
                     break;
                 }
             }
@@ -60,7 +71,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
     @Override
     protected void keyPressed(char c, int i) {
-        if (i == this.minecraft.options.inventoryKey.getKeyCode()) {
+        if (i == this.minecraft.options.advancementsKey.getKeyCode()) {
             this.minecraft.openScreen(null);
             this.minecraft.lockMouse();
         } else {
@@ -167,9 +178,6 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         AdvancementsTab advancementsTab = AdvancementsTab.create(this.minecraft, this.tabs.size(), advancement);
         if (advancementsTab != null) {
             this.tabs.put(advancement, advancementsTab);
-            if (this.currentTab == null) {
-                this.currentTab = advancementsTab;
-            }
         }
     }
 
@@ -195,6 +203,11 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (advancementWidget != null) {
             advancementWidget.setProgress(advancementProgress);
         }
+    }
+
+    @Override
+    public void onSelectedTabChanged(@Nullable Advancement advancement) {
+        this.currentTab = this.tabs.get(advancement);
     }
 
     @Override

@@ -203,7 +203,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
                 if (!bl) {
                     list.add("");
                     if (this.minecraft.player.xpLevel < m) {
-                        list.add(Formatting.RED + "Level Requirement: " + this.menu.enchantingCosts[l]);
+                        list.add(Formatting.RED + I18n.translate("container.enchant.level.requirement", this.menu.enchantingCosts[l]));
                     } else {
                         String string;
                         if (o == 1) {

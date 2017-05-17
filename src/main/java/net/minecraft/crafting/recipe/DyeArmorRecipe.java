@@ -133,12 +133,6 @@ public class DyeArmorRecipe extends Recipe {
         return defaultedList;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List<Ingredient> getIngredients() {
-        return Lists.newArrayList();
-    }
-
     @Override
     public boolean isSpecial() {
         return true;

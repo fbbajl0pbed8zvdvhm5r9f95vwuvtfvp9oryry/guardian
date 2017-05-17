@@ -46,9 +46,9 @@ public class StoneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (StoneBlock.Variant variant : StoneBlock.Variant.values()) {
-            defaultedList.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 

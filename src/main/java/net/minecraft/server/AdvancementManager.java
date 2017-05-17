@@ -101,9 +101,13 @@ public class AdvancementManager {
 
                 try {
                     Advancement.Builder builder = JsonUtils.fromJson(GSON, FileUtils.readFileToString(file, StandardCharsets.UTF_8), Advancement.Builder.class);
-                    map.put(identifier, builder);
-                } catch (JsonParseException jsonParseException) {
-                    LOGGER.error("Parsing error loading custom advancement " + identifier, jsonParseException);
+                    if (builder == null) {
+                        LOGGER.error("Couldn't load custom advancement " + identifier + " from " + file + " as it's empty or null");
+                    } else {
+                        map.put(identifier, builder);
+                    }
+                } catch (JsonParseException | IllegalArgumentException runtimeException) {
+                    LOGGER.error("Parsing error loading custom advancement " + identifier, runtimeException);
                     this.error = true;
                 } catch (IOException iOException) {
                     LOGGER.error("Couldn't read custom advancement " + identifier + " from " + file, iOException);

@@ -503,7 +503,7 @@ public abstract class LivingEntity extends Entity {
             String string = nbtCompound.getString("Team");
             boolean bl = this.world.getScoreboard().addMemberToTeam(this.getUuidString(), string);
             if (!bl) {
-                LOGGER.info("Unable to add mob to team \"" + string + "\" (that team probably doesn't exist)");
+                LOGGER.warn("Unable to add mob to team \"" + string + "\" (that team probably doesn't exist)");
             }
         }
 

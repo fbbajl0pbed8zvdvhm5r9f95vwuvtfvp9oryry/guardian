@@ -1,6 +1,5 @@
 package net.minecraft.crafting.recipe;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
@@ -37,14 +36,16 @@ public abstract class Recipe implements Comparable<Recipe> {
     public abstract DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory);
 
     @Environment(EnvType.CLIENT)
-    public abstract List<Ingredient> getIngredients();
+    public DefaultedList<Ingredient> getIngredients() {
+        return DefaultedList.ofNull();
+    }
 
     public boolean isSpecial() {
         return false;
     }
 
     public int compareTo(Recipe recipe) {
-        return CraftingManager.REGISTRY.getKey(this).compareTo(CraftingManager.REGISTRY.getKey(recipe));
+        return CraftingManager.REGISTRY.getKey(this).toString().compareTo(CraftingManager.REGISTRY.getKey(recipe).toString());
     }
 }
 

@@ -12,7 +12,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
@@ -43,9 +42,9 @@ public abstract class FlowerBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (FlowerBlock.Type type : FlowerBlock.Type.byGroup(this.getFlowerGroup())) {
-            defaultedList.add(new ItemStack(item, 1, type.getId()));
+            defaultedList.add(new ItemStack(this, 1, type.getId()));
         }
     }
 

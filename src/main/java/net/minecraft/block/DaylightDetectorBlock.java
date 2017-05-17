@@ -155,9 +155,9 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (!this.inverted) {
-            super.addToCreativeMenu(item, creativeModeTab, defaultedList);
+            super.addToCreativeMenu(creativeModeTab, defaultedList);
         }
     }
 

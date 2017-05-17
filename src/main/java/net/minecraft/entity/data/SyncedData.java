@@ -162,7 +162,7 @@ public class SyncedData {
                         list = Lists.newArrayList();
                     }
 
-                    list.add(entry);
+                    list.add(entry.copy());
                 }
             }
 

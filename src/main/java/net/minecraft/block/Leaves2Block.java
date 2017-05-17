@@ -50,9 +50,9 @@ public class Leaves2Block extends AbstractLeavesBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(item, 1, 0));
-        defaultedList.add(new ItemStack(item, 1, 1));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this, 1, 0));
+        defaultedList.add(new ItemStack(this, 1, 1));
     }
 
     @Override

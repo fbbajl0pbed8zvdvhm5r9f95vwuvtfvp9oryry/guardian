@@ -132,8 +132,10 @@ public class BlockItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        this.block.addToCreativeMenu(item, creativeModeTab, defaultedList);
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            this.block.addToCreativeMenu(creativeModeTab, defaultedList);
+        }
     }
 
     @Environment(EnvType.CLIENT)

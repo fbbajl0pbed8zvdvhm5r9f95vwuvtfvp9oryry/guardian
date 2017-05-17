@@ -231,7 +231,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                     }
                 }
             } else if (hoverEvent.getAction() == HoverEvent.Action.SHOW_TEXT) {
-                this.renderTooltip(LINE_SPLITTER.splitToList(hoverEvent.getValue().getFormattedString()), i, j);
+                this.renderTooltip(this.minecraft.textRenderer.split(hoverEvent.getValue().getFormattedString(), Math.max(this.width / 2, 200)), i, j);
             }
 
             GlStateManager.disableLighting();

@@ -21,7 +21,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
     public RemoteClientPlayerEntity(World world, GameProfile gameProfile) {
         super(world, gameProfile);
-        this.stepHeight = 0.0F;
+        this.stepHeight = 1.0F;
         this.noClip = true;
         this.sleepingCameraOffsetY = 0.25F;
     }

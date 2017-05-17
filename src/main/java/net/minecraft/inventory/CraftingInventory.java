@@ -1,8 +1,11 @@
 package net.minecraft.inventory;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -134,6 +137,13 @@ public class CraftingInventory implements Inventory {
 
     public int getWidth() {
         return this.size;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void fill(StackedContents stackedContents) {
+        for (ItemStack itemStack : this.items) {
+            stackedContents.addUnenchantedInput(itemStack);
+        }
     }
 }
 

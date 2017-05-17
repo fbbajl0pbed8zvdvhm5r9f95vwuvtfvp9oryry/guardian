@@ -7,8 +7,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.toast.TutorialToast;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -30,6 +33,23 @@ public class PunchTreeTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
+        if (this.ticks == 1) {
+            LocalClientPlayerEntity localClientPlayerEntity = this.tutorial.getMinecraft().player;
+            if (localClientPlayerEntity != null) {
+                for (Block block : TREE_TRUNK_BLOCKS) {
+                    if (localClientPlayerEntity.inventory.contains(new ItemStack(block))) {
+                        this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+                        return;
+                    }
+                }
+
+                if (FindTreeTutorialStep.wasPreviouslyCompleted(localClientPlayerEntity)) {
+                    this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+                    return;
+                }
+            }
+        }
+
         if ((this.ticks >= 600 || this.resets > 3) && this.toast == null) {
             this.toast = new TutorialToast(TutorialToast.Icon.TREE, TITLE, DESCRIPTION, true);
             this.tutorial.getMinecraft().getToasts().add(this.toast);
@@ -59,6 +79,16 @@ public class PunchTreeTutorialStep implements TutorialStep {
             this.toast.setProgress(0.0F);
         } else if (bl) {
             this.resets++;
+        }
+    }
+
+    @Override
+    public void onPickUpItem(ItemStack itemStack) {
+        for (Block block : TREE_TRUNK_BLOCKS) {
+            if (itemStack.getItem() == Item.byBlock(block)) {
+                this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+                return;
+            }
         }
     }
 }

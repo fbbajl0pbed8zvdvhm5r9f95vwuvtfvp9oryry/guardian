@@ -10,7 +10,6 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.DefaultedList;
@@ -150,16 +149,16 @@ public class WallBlock extends Block {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
-        return !isExceptionForAttachment(block) && faceShape == FaceShape.SOLID
-            || faceShape == FaceShape.MIDDLE_POLE_THICK
-            || faceShape == FaceShape.MIDDLE_POLE && block instanceof FenceGateBlock;
+        boolean bl = block == Blocks.MELON_BLOCK || block == Blocks.PUMPKIN;
+        boolean bl2 = faceShape == FaceShape.MIDDLE_POLE_THICK || faceShape == FaceShape.MIDDLE_POLE && block instanceof FenceGateBlock;
+        return !bl && !isExceptionForAttachment(block) && faceShape == FaceShape.SOLID || bl2;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (WallBlock.Variant variant : WallBlock.Variant.values()) {
-            defaultedList.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 

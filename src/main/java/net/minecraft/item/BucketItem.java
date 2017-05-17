@@ -78,7 +78,7 @@ public class BucketItem extends Item {
 
             if (this.place(playerEntity, world, blockPos2)) {
                 if (playerEntity instanceof ServerPlayerEntity) {
-                    CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+                    CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
                 }
 
                 playerEntity.incrementStat(Stats.itemUsed(this));

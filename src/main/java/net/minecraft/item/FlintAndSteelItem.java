@@ -1,8 +1,10 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -31,6 +33,10 @@ public class FlintAndSteelItem extends Item {
         if (world.getBlockState(blockPos).getMaterial() == Material.AIR) {
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
             world.setBlockState(blockPos, Blocks.FIRE.defaultState(), 11);
+        }
+
+        if (playerEntity instanceof ServerPlayerEntity) {
+            CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
         }
 
         itemStack.takeDamageAndBreak(1, playerEntity);

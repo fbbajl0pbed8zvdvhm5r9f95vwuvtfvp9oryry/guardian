@@ -141,6 +141,7 @@ public class GameOptions {
     public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", 0, "key.categories.misc");
     public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 87, "key.categories.misc");
     public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", 0, "key.categories.misc");
+    public KeyBinding advancementsKey = new KeyBinding("key.advancements", 38, "key.categories.misc");
     public KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
         new KeyBinding("key.hotbar.1", 2, "key.categories.inventory"),
         new KeyBinding("key.hotbar.2", 3, "key.categories.inventory"),
@@ -178,7 +179,8 @@ public class GameOptions {
             this.spectatorOutlinesKey,
             this.swapHandsKey,
             this.saveToolbarKey,
-            this.loadToolbarKey
+            this.loadToolbarKey,
+            this.advancementsKey
         },
         this.hotbarKeyBindings
     );
@@ -932,7 +934,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1133");
+            printWriter.println("version:1134");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);

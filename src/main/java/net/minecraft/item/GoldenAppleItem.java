@@ -42,9 +42,11 @@ public class GoldenAppleItem extends FoodItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(item));
-        defaultedList.add(new ItemStack(item, 1, 1));
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            defaultedList.add(new ItemStack(this));
+            defaultedList.add(new ItemStack(this, 1, 1));
+        }
     }
 }
 

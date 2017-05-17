@@ -32,7 +32,7 @@ public class ClientSettingsC2SPacket implements Packet<ServerPlayPacketHandler> 
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.language = packetByteBuf.readString(7);
+        this.language = packetByteBuf.readString(16);
         this.viewDistance = packetByteBuf.readByte();
         this.chatVisibility = packetByteBuf.readEnum(PlayerEntity.ChatVisibility.class);
         this.chatColors = packetByteBuf.readBoolean();

@@ -174,7 +174,7 @@ public class Items {
     public static final Item PUMPKIN_PIE;
     public static final Item FIREWORKS;
     public static final Item FIREWORKS_CHARGE;
-    public static final EnchantedBookItem ENCHANTED_BOOK;
+    public static final Item ENCHANTED_BOOK;
     public static final Item COMPARATOR;
     public static final Item NETHERBRICK;
     public static final Item QUARTZ;
@@ -399,7 +399,7 @@ public class Items {
         PUMPKIN_PIE = getOrThrow("pumpkin_pie");
         FIREWORKS = getOrThrow("fireworks");
         FIREWORKS_CHARGE = getOrThrow("firework_charge");
-        ENCHANTED_BOOK = (EnchantedBookItem)getOrThrow("enchanted_book");
+        ENCHANTED_BOOK = getOrThrow("enchanted_book");
         COMPARATOR = getOrThrow("comparator");
         NETHERBRICK = getOrThrow("netherbrick");
         QUARTZ = getOrThrow("quartz");

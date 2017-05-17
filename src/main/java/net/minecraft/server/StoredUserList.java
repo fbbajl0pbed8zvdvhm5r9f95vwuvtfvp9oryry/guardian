@@ -152,22 +152,24 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
 
     @Environment(EnvType.SERVER)
     public void load() throws FileNotFoundException {
-        Collection<StoredUserEntry<K>> collection = null;
-        BufferedReader bufferedReader = null;
+        if (this.file.exists()) {
+            Collection<StoredUserEntry<K>> collection = null;
+            BufferedReader bufferedReader = null;
 
-        try {
-            bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
-            collection = JsonUtils.fromJson(this.gson, bufferedReader, ENTRY_TYPE);
-        } finally {
-            IOUtils.closeQuietly(bufferedReader);
-        }
+            try {
+                bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
+                collection = JsonUtils.fromJson(this.gson, bufferedReader, ENTRY_TYPE);
+            } finally {
+                IOUtils.closeQuietly(bufferedReader);
+            }
 
-        if (collection != null) {
-            this.users.clear();
+            if (collection != null) {
+                this.users.clear();
 
-            for (StoredUserEntry<K> storedUserEntry : collection) {
-                if (storedUserEntry.getUser() != null) {
-                    this.users.put(this.getKey(storedUserEntry.getUser()), (V)storedUserEntry);
+                for (StoredUserEntry<K> storedUserEntry : collection) {
+                    if (storedUserEntry.getUser() != null) {
+                        this.users.put(this.getKey(storedUserEntry.getUser()), (V)storedUserEntry);
+                    }
                 }
             }
         }

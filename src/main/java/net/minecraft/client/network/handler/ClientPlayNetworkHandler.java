@@ -22,6 +22,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.Advancement;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
@@ -208,6 +209,7 @@ import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
+import net.minecraft.network.packet.s2c.play.SelectAdvancementsTabS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
@@ -1292,6 +1294,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleUpdateAdvancements(UpdateAdvancementsS2CPacket updateAdvancementsS2CPacket) {
         PacketUtils.ensureOnSameThread(updateAdvancementsS2CPacket, this, this.minecraft);
         this.advancements.update(updateAdvancementsS2CPacket);
+    }
+
+    @Override
+    public void handleSelectAdvancementsTab(SelectAdvancementsTabS2CPacket selectAdvancementsTabS2CPacket) {
+        PacketUtils.ensureOnSameThread(selectAdvancementsTabS2CPacket, this, this.minecraft);
+        Identifier identifier = selectAdvancementsTabS2CPacket.getTab();
+        if (identifier == null) {
+            this.advancements.setSelectedTab(null, false);
+        } else {
+            Advancement advancement = this.advancements.getAdvancements().get(identifier);
+            this.advancements.setSelectedTab(advancement, false);
+        }
     }
 
     @Override

@@ -8,9 +8,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 
 @Environment(EnvType.CLIENT)
-public class RecipeCollection implements Comparable<RecipeCollection> {
+public class RecipeCollection {
     private List<ItemStack> f_66953468 = Lists.newArrayList();
     private List<Recipe> f_39551513 = Lists.newArrayList();
     private List<Recipe> f_81273321 = Lists.newArrayList();
@@ -77,8 +78,14 @@ public class RecipeCollection implements Comparable<RecipeCollection> {
         }
     }
 
-    public int compareTo(RecipeCollection recipeCollection) {
-        return this.f_66953468.get(0).getItem().getTranslationKey().compareTo(recipeCollection.m_49283097().get(0).getItem().getTranslationKey());
+    public void m_55400264(StackedContents stackedContents) {
+        this.f_39551513.clear();
+
+        for (Recipe recipe : this.f_81273321) {
+            if (stackedContents.canCraft(recipe, null)) {
+                this.f_39551513.add(recipe);
+            }
+        }
     }
 }
 

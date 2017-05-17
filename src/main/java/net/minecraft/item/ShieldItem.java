@@ -11,7 +11,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -46,19 +45,6 @@ public class ShieldItem extends Item {
     @Override
     public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
         BannerItem.addHoverText(itemStack, list);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        ItemStack itemStack = new ItemStack(item, 1, 0);
-        defaultedList.add(itemStack);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public CreativeModeTab getCreativeModeTab() {
-        return CreativeModeTab.COMBAT;
     }
 
     @Override

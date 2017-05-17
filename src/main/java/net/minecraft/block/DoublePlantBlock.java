@@ -188,9 +188,9 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DoublePlantBlock.Variant variant : DoublePlantBlock.Variant.values()) {
-            defaultedList.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 

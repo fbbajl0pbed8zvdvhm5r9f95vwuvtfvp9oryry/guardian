@@ -105,7 +105,7 @@ public abstract class CommandRegistry implements CommandHandler {
             TranslatableText translatableText3 = new TranslatableText("commands.generic.exception");
             translatableText3.getStyle().setColor(Formatting.RED);
             commandSource.sendMessage(translatableText3);
-            LOGGER.warn("Couldn't process command: '{}'", string);
+            LOGGER.warn("Couldn't process command: " + string, throwable);
         }
 
         return false;

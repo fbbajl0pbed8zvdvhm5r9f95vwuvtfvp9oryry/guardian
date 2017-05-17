@@ -10,6 +10,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public class FunctionCommand extends AbstractCommand {
@@ -40,7 +41,16 @@ public class FunctionCommand extends AbstractCommand {
             throw new CommandException("commands.function.unknown", identifier);
         }
 
-        int i = commandFunction.m_92025128(new CommandSourceStack(commandSource) {
+        int i = minecraftServer.getFunctions().run(commandFunction, new CommandSourceStack(commandSource) {
+            @Override
+            public void sendMessage(Text text) {
+            }
+
+            @Override
+            public boolean sendCommandSuccessToOps() {
+                return false;
+            }
+
             @Override
             public boolean canUseCommand(int i, String string) {
                 return super.canUseCommand(i, string) && minecraftServer.getFunctions().m_05877467().canUseCommand(i, string);

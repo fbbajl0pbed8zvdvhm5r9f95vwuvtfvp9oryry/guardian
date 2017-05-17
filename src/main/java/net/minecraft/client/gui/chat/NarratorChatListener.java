@@ -21,7 +21,11 @@ public class NarratorChatListener implements ChatListener {
         int i = Minecraft.getInstance().options.narrator;
         if (i != 0 && this.narrator.active()) {
             if (i == 1 || i == 2 && messageType == MessageType.CHAT || i == 3 && messageType == MessageType.SYSTEM) {
-                this.narrator.say(text.getString());
+                if (text instanceof TranslatableText && "chat.type.text".equals(((TranslatableText)text).getKey())) {
+                    this.narrator.say(new TranslatableText("chat.type.text.narrate", ((TranslatableText)text).getArgs()).getString());
+                } else {
+                    this.narrator.say(text.getString());
+                }
             }
         }
     }

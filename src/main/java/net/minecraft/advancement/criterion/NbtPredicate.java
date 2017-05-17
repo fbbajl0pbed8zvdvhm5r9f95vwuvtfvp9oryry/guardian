@@ -23,15 +23,15 @@ public class NbtPredicate {
     }
 
     public boolean matches(ItemStack itemStack) {
-        return this == ANY ? true : this.matches(itemStack.writeNbt(new NbtCompound()));
+        return this == ANY ? true : this.matches(itemStack.getNbt());
     }
 
     public boolean matches(Entity entity) {
         return this == ANY ? true : this.matches(AbstractCommand.getEntityNbt(entity));
     }
 
-    public boolean matches(NbtElement nbtElement) {
-        return this.nbt == null || NbtUtils.matches(this.nbt, nbtElement, true);
+    public boolean matches(@Nullable NbtElement nbtElement) {
+        return nbtElement == null ? this == ANY : this.nbt == null || NbtUtils.matches(this.nbt, nbtElement, true);
     }
 
     public static NbtPredicate fromJson(@Nullable JsonElement jsonElement) {

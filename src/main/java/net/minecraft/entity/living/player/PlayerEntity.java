@@ -482,7 +482,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.playShoulderAmbientSound(this.getLeftShoulderData());
         this.playShoulderAmbientSound(this.getRightShoulderData());
-        if (!this.world.isClient && (!this.onGround || this.isInWater())) {
+        if (!this.world.isClient && (!this.onGround || this.isInWater() || this.isRiding())) {
             this.dropShoulderEntities();
         }
     }
@@ -743,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1133);
+        nbtCompound.putInt("DataVersion", 1134);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1697,7 +1697,9 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public boolean placeOnShoulder(NbtCompound nbtCompound) {
-        if (this.getLeftShoulderData().isEmpty()) {
+        if (this.isRiding() || !this.onGround || this.isInWater()) {
+            return false;
+        } else if (this.getLeftShoulderData().isEmpty()) {
             this.setLeftShoulderData(nbtCompound);
             return true;
         } else if (this.getRightShoulderData().isEmpty()) {

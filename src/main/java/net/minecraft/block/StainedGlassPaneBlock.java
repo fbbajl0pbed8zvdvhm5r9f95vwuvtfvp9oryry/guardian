@@ -10,7 +10,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -32,9 +31,9 @@ public class StainedGlassPaneBlock extends PaneBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 0; i < DyeColor.values().length; i++) {
-            defaultedList.add(new ItemStack(item, 1, i));
+            defaultedList.add(new ItemStack(this, 1, i));
         }
     }
 

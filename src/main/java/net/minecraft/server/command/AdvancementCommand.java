@@ -217,11 +217,11 @@ public class AdvancementCommand extends AbstractCommand {
         return Collections.emptyList();
     }
 
-    private List<String> getAllAdvancements(MinecraftServer minecraftServer) {
-        List<String> list = Lists.newArrayList();
+    private List<Identifier> getAllAdvancements(MinecraftServer minecraftServer) {
+        List<Identifier> list = Lists.newArrayList();
 
         for (Advancement advancement : minecraftServer.getAdvancements().getAll()) {
-            list.add(advancement.getId().toString());
+            list.add(advancement.getId());
         }
 
         return list;

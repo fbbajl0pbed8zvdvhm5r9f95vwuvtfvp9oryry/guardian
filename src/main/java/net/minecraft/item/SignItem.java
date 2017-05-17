@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
@@ -7,6 +8,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -48,6 +50,10 @@ public class SignItem extends Item {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof SignBlockEntity && !BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack)) {
                 playerEntity.openSignEditor((SignBlockEntity)blockEntity);
+            }
+
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
             }
 
             itemStack.decrease(1);

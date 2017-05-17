@@ -15,6 +15,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.DyeColor;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -227,7 +228,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                     for (int k = 0; k < list.size(); k++) {
                         EnchantmentEntry enchantmentEntry = list.get(k);
                         if (bl) {
-                            Items.ENCHANTED_BOOK.addEnchantment(itemStack, enchantmentEntry);
+                            EnchantedBookItem.addEnchantment(itemStack, enchantmentEntry);
                         } else {
                             itemStack.addEnchantment(enchantmentEntry.enchantment, enchantmentEntry.level);
                         }

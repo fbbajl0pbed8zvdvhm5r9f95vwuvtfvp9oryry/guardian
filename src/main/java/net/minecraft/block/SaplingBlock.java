@@ -8,7 +8,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.DefaultedList;
@@ -177,9 +176,9 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {
-            defaultedList.add(new ItemStack(item, 1, variant.getId()));
+            defaultedList.add(new ItemStack(this, 1, variant.getId()));
         }
     }
 

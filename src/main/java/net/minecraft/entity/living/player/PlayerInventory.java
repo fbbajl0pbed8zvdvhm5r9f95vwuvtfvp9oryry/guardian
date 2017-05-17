@@ -6,13 +6,12 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.crafting.CraftingManager;
-import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtUtils;
@@ -625,42 +624,6 @@ public class PlayerInventory implements Inventory {
     public void onOpen(PlayerEntity playerEntity) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public int m_33136009(ItemStack itemStack) {
-        int i = 0;
-
-        for (ItemStack itemStack2 : this.items) {
-            if (CraftingManager.m_79338785(itemStack, itemStack2)) {
-                i += itemStack2.getSize();
-            }
-        }
-
-        if (CraftingManager.m_79338785(itemStack, this.offhand.get(0))) {
-            i += this.offhand.get(0).getSize();
-        }
-
-        return i;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int m_35421141(Ingredient ingredient, int i) {
-        for (int j = 0; j < this.items.size(); j++) {
-            ItemStack[] itemStacks = ingredient.getItems();
-            if (!this.items.get(j).isEmpty()
-                && CraftingManager.m_79338785(itemStacks[0], this.items.get(j))
-                && (i == 32767 || this.items.get(j).getMetadata() == i)) {
-                return j;
-            }
-        }
-
-        ItemStack[] itemStacks2 = ingredient.getItems();
-        return this.offhand.get(0).isEmpty()
-                || !CraftingManager.m_79338785(itemStacks2[0], this.offhand.get(0))
-                || i != 32767 && this.offhand.get(0).getMetadata() != i
-            ? -1
-            : 40;
-    }
-
     @Override
     public void onClose(PlayerEntity playerEntity) {
     }
@@ -696,6 +659,17 @@ public class PlayerInventory implements Inventory {
     public void clear() {
         for (List<ItemStack> list : this.compartments) {
             list.clear();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void fill(StackedContents stackedContents, boolean bl) {
+        for (ItemStack itemStack : this.items) {
+            stackedContents.addUnenchantedInput(itemStack);
+        }
+
+        if (bl) {
+            stackedContents.addUnenchantedInput(this.offhand.get(0));
         }
     }
 }

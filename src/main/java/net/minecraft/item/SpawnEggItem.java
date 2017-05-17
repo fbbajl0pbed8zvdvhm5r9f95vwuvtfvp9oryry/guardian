@@ -197,11 +197,13 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        for (Entities.SpawnEggData spawnEggData : Entities.SPAWN_EGG_DATA.values()) {
-            ItemStack itemStack = new ItemStack(item, 1);
-            writeTypeToNbt(itemStack, spawnEggData.id);
-            defaultedList.add(itemStack);
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            for (Entities.SpawnEggData spawnEggData : Entities.SPAWN_EGG_DATA.values()) {
+                ItemStack itemStack = new ItemStack(this, 1);
+                writeTypeToNbt(itemStack, spawnEggData.id);
+                defaultedList.add(itemStack);
+            }
         }
     }
 

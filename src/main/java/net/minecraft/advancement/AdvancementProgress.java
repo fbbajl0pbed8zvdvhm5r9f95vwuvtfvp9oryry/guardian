@@ -50,23 +50,27 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public boolean isComplete() {
+        if (this.requirements.length == 0) {
+            return false;
+        }
+
         for (String[] strings : this.requirements) {
-            boolean bl = true;
+            boolean bl = false;
 
             for (String string : strings) {
                 CriterionProgress criterionProgress = this.getCriterion(string);
-                if (criterionProgress == null || !criterionProgress.isComplete()) {
-                    bl = false;
+                if (criterionProgress != null && criterionProgress.isComplete()) {
+                    bl = true;
                     break;
                 }
             }
 
-            if (bl) {
-                return true;
+            if (!bl) {
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 
     public boolean hasProgress() {
@@ -135,25 +139,9 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             return 0.0F;
         }
 
-        float f = 0.0F;
-
-        for (String[] strings : this.requirements) {
-            float g = strings.length;
-            float h = 0.0F;
-
-            for (String string : strings) {
-                CriterionProgress criterionProgress = this.getCriterion(string);
-                if (criterionProgress != null && criterionProgress.isComplete()) {
-                    h++;
-                }
-            }
-
-            if (h / g > f) {
-                f = h / g;
-            }
-        }
-
-        return f;
+        float f = this.requirements.length;
+        float g = this.getCompletedRequirementCount();
+        return g / f;
     }
 
     @Nullable
@@ -163,30 +151,36 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             return null;
         }
 
-        float f = -1.0F;
+        int i = this.requirements.length;
+        if (i <= 1) {
+            return null;
+        }
+
+        int j = this.getCompletedRequirementCount();
+        return j + "/" + i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private int getCompletedRequirementCount() {
         int i = 0;
-        int j = 0;
 
         for (String[] strings : this.requirements) {
-            int k = strings.length;
-            int l = 0;
+            boolean bl = false;
 
             for (String string : strings) {
                 CriterionProgress criterionProgress = this.getCriterion(string);
                 if (criterionProgress != null && criterionProgress.isComplete()) {
-                    l++;
+                    bl = true;
+                    break;
                 }
             }
 
-            float g = (float)l / k;
-            if (g > f) {
-                f = g;
-                i = l;
-                j = k;
+            if (bl) {
+                i++;
             }
         }
 
-        return j <= 1 ? null : i + "/" + j;
+        return i;
     }
 
     public Iterable<String> getIncompleteCriteria() {

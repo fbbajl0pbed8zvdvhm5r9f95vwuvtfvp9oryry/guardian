@@ -27,9 +27,11 @@ public class RecipeOverlay extends GuiElement {
     private int x;
     private int y;
     private Minecraft minecraft;
+    private RecipeCollection recipes;
 
     public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l) {
         this.minecraft = minecraft;
+        this.recipes = recipeCollection;
         int m = recipeCollection.m_20601995() <= 16 ? 4 : 5;
         int n = recipeCollection.m_20601995();
         int o = (int)Math.ceil((float)n / m);
@@ -88,7 +90,7 @@ public class RecipeOverlay extends GuiElement {
         this.f_73041589.remove(c_81894418);
     }
 
-    public void render(int i, int j) {
+    public void render(int i, int j, float f) {
         if (this.visible) {
             Lighting.turnOnGui();
             GlStateManager.enableBlend();
@@ -109,7 +111,7 @@ public class RecipeOverlay extends GuiElement {
             boolean bl = false;
 
             for (RecipeOverlay.RecipeButton recipeButton : this.buttons) {
-                recipeButton.m_32102188(this.minecraft, i, j);
+                recipeButton.m_32102188(this.minecraft, i, j, f);
                 if (recipeButton.f_73419249) {
                     this.m_68965344(recipeButton);
                     bl = true;
@@ -155,9 +157,10 @@ public class RecipeOverlay extends GuiElement {
     private void m_68965344(RecipeOverlay.RecipeButton recipeButton) {
         if (this.lastClickedRecipe == null || this.lastClickedRecipe.recipe != recipeButton.recipe) {
             this.lastClickedRecipe = recipeButton;
+            boolean bl = this.recipes.m_68639197().contains(recipeButton.recipe);
 
             for (C_81894418 c_81894418 : this.f_73041589) {
-                c_81894418.m_11899004(recipeButton.recipe, this.buttons.size());
+                c_81894418.m_11899004(recipeButton.recipe, this.buttons.size(), bl);
             }
         }
     }
@@ -179,6 +182,7 @@ public class RecipeOverlay extends GuiElement {
         private final int f_86734128;
         private final int f_50760092;
         private boolean f_73419249;
+        private float f_37942109;
 
         public RecipeButton(int i, int j, Recipe recipe, boolean bl) {
             this.recipe = recipe;
@@ -187,7 +191,7 @@ public class RecipeOverlay extends GuiElement {
             this.craftable = bl;
         }
 
-        public void m_32102188(Minecraft minecraft, int i, int j) {
+        public void m_32102188(Minecraft minecraft, int i, int j, float f) {
             Lighting.turnOnGui();
             GlStateManager.enableAlphaTest();
             minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
@@ -211,6 +215,7 @@ public class RecipeOverlay extends GuiElement {
                 n = shapedRecipe.getHeight();
             }
 
+            this.f_37942109 += f;
             Iterator<Ingredient> iterator = this.recipe.getIngredients().iterator();
 
             for (int o = 0; o < n; o++) {
@@ -220,19 +225,14 @@ public class RecipeOverlay extends GuiElement {
                     if (iterator.hasNext()) {
                         ItemStack[] itemStacks = iterator.next().getItems();
                         if (itemStacks.length != 0) {
-                            ItemStack itemStack = itemStacks[0].copy();
-                            if (itemStack.getMetadata() == 32767) {
-                                itemStack.setDamage(0);
-                            }
-
                             int r = 3 + q * 7;
                             GlStateManager.pushMatrix();
-                            float f = 0.42F;
+                            float g = 0.42F;
                             int s = (int)((this.f_86734128 + r) / 0.42F - 3.0F);
                             int t = (int)((this.f_50760092 + p) / 0.42F - 3.0F);
                             GlStateManager.scalef(0.42F, 0.42F, 1.0F);
                             GlStateManager.enableLighting();
-                            minecraft.getItemRenderer().renderGuiItem(itemStack, s, t);
+                            minecraft.getItemRenderer().renderGuiItem(itemStacks[(int)(this.f_37942109 / 40.0F) % itemStacks.length], s, t);
                             GlStateManager.disableLighting();
                             GlStateManager.popMatrix();
                         }

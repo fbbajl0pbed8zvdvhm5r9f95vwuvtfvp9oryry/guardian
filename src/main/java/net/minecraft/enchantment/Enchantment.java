@@ -18,6 +18,7 @@ public abstract class Enchantment {
     public static final IdRegistry<Identifier, Enchantment> REGISTRY = new IdRegistry<>();
     private final EquipmentSlot[] slots;
     private final Enchantment.Rarity rarity;
+    @Nullable
     public EnchantmentCategory category;
     protected String key;
 

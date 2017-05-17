@@ -23,9 +23,9 @@ public class BrewingStandMenu extends InventoryMenu {
 
     public BrewingStandMenu(PlayerInventory playerInventory, Inventory inventory) {
         this.inventory = inventory;
-        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 0, 56, 51));
-        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 1, 79, 58));
-        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 2, 102, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(inventory, 0, 56, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(inventory, 1, 79, 58));
+        this.addSlot(new BrewingStandMenu.PotionSlot(inventory, 2, 102, 51));
         this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientSlot(inventory, 3, 79, 17));
         this.addSlot(new BrewingStandMenu.FuelSlot(inventory, 4, 17, 17));
 
@@ -168,11 +168,8 @@ public class BrewingStandMenu extends InventoryMenu {
     }
 
     static class PotionSlot extends InventorySlot {
-        private final PlayerEntity player;
-
-        public PotionSlot(PlayerEntity playerEntity, Inventory inventory, int i, int j, int k) {
+        public PotionSlot(Inventory inventory, int i, int j, int k) {
             super(inventory, i, j, k);
-            this.player = playerEntity;
         }
 
         @Override

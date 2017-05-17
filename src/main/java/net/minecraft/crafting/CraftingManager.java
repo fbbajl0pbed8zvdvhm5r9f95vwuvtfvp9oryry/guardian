@@ -1,6 +1,5 @@
 package net.minecraft.crafting;
 
-import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -18,7 +17,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.Iterator;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,7 +25,6 @@ import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.CloneMapRecipe;
 import net.minecraft.crafting.recipe.DyeArmorRecipe;
 import net.minecraft.crafting.recipe.FireworksRecipe;
-import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RepairRecipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
@@ -36,7 +33,6 @@ import net.minecraft.crafting.recipe.ShieldRecipes;
 import net.minecraft.crafting.recipe.ShulkerBoxRecipes;
 import net.minecraft.crafting.recipe.TippedArrowRecipe;
 import net.minecraft.crafting.recipe.UpscaleMapRecipe;
-import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -204,74 +200,6 @@ public class CraftingManager {
     @Nullable
     public static Recipe getRecipe(int i) {
         return REGISTRY.get(i);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean m_65982899(PlayerInventory playerInventory, Recipe recipe) {
-        for (ItemStack itemStack : m_37023346(recipe)) {
-            if (playerInventory.m_33136009(itemStack) < itemStack.getSize()) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean m_89958009(PlayerInventory playerInventory, CraftingInventory craftingInventory, Recipe recipe) {
-        for (ItemStack itemStack : m_37023346(recipe)) {
-            if (m_88587188(playerInventory, craftingInventory, itemStack) < itemStack.getSize()) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static int m_88587188(PlayerInventory playerInventory, CraftingInventory craftingInventory, ItemStack itemStack) {
-        int i = playerInventory.m_33136009(itemStack);
-
-        for (int j = 0; j < craftingInventory.getSize(); j++) {
-            ItemStack itemStack2 = craftingInventory.getItem(j);
-            if (m_79338785(itemStack, itemStack2)) {
-                i += itemStack2.getSize();
-            }
-        }
-
-        return i;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static List<ItemStack> m_37023346(Recipe recipe) {
-        List<ItemStack> list = Lists.newArrayList();
-
-        for (Ingredient ingredient : recipe.getIngredients()) {
-            if (ingredient.getItems().length != 0) {
-                ItemStack itemStack = ingredient.getItems()[0].copy();
-                if (!m_65152125(list, itemStack)) {
-                    itemStack.setSize(1);
-                    list.add(itemStack);
-                }
-            }
-        }
-
-        return list;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static boolean m_65152125(List<ItemStack> list, ItemStack itemStack) {
-        boolean bl = false;
-
-        for (ItemStack itemStack2 : list) {
-            if (m_79338785(itemStack2, itemStack)) {
-                itemStack2.increase(1);
-                bl = true;
-                break;
-            }
-        }
-
-        return bl;
     }
 
     @Environment(EnvType.CLIENT)

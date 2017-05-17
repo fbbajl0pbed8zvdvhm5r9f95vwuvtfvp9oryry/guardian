@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.FaceShape;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.AirPathNavigation;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
@@ -81,11 +80,6 @@ public class FollowOwnerGoal extends Goal {
         this.pet.setPathfindingPenalty(PathBlockingType.WATER, this.oldWaterWeight);
     }
 
-    protected boolean canTeleportTo(BlockPos blockPos) {
-        BlockState blockState = this.world.getBlockState(blockPos);
-        return blockState.getMaterial() == Material.AIR ? true : !blockState.isCube();
-    }
-
     @Override
     public void tick() {
         this.pet.getLookControl().setLookatValues(this.owner, 10.0F, this.pet.getLookPitchSpeed());
@@ -119,8 +113,8 @@ public class FollowOwnerGoal extends Goal {
         BlockPos blockPos = new BlockPos(i + l, k - 1, j + m);
         BlockState blockState = this.world.getBlockState(blockPos);
         return blockState.getFaceShape(this.world, blockPos, Direction.DOWN) == FaceShape.SOLID
-            && this.canTeleportTo(blockPos.up())
-            && this.canTeleportTo(blockPos.up(2));
+            && this.world.isAir(blockPos.up())
+            && this.world.isAir(blockPos.up(2));
     }
 }
 

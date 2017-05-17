@@ -15,7 +15,7 @@ public class RecipeBookTabButton extends ToggleButton {
     private float animationTime;
 
     public RecipeBookTabButton(int i, CreativeModeTab creativeModeTab, Identifier identifier) {
-        super(i, 0, 0, 33, 27, false);
+        super(i, 0, 0, 35, 27, false);
         this.tab = creativeModeTab;
         this.setTexture(153, 2, 35, 0, identifier);
     }
@@ -27,8 +27,34 @@ public class RecipeBookTabButton extends ToggleButton {
     @Override
     public void render(@Nonnull Minecraft minecraft, int i, int j, float f) {
         if (this.visible) {
-            this.m_81580141();
-            super.render(minecraft, i, j, f);
+            if (this.animationTime > 0.0F) {
+                float g = 1.0F + (float)Math.sin(this.animationTime / 15.0F / 3.0F);
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
+                GlStateManager.scalef(1.0F, 1.25F / g, 1.0F);
+                GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+            }
+
+            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+            minecraft.getTextureManager().bind(this.textureLocation);
+            GlStateManager.disableDepthTest();
+            int k = this.x;
+            int l = this.y;
+            if (this.on) {
+                k += this.width;
+            }
+
+            if (this.hovered) {
+                l += this.height;
+            }
+
+            int m = this.x;
+            if (this.on) {
+                m -= 2;
+            }
+
+            this.drawTexture(m, this.y, k, l, this.width, this.height);
+            GlStateManager.enableDepthTest();
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
             if (this.tab == CreativeModeTab.TOOLS) {
@@ -43,24 +69,10 @@ public class RecipeBookTabButton extends ToggleButton {
 
             GlStateManager.enableLighting();
             Lighting.turnOff();
-            this.m_28677251(f);
-        }
-    }
-
-    private void m_28677251(float f) {
-        if (this.animationTime > 0.0F) {
-            GlStateManager.popMatrix();
-            this.animationTime -= f;
-        }
-    }
-
-    private void m_81580141() {
-        if (this.animationTime > 0.0F) {
-            float f = 1.0F + (float)Math.sin(this.animationTime / 15.0F / 3.0F);
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
-            GlStateManager.scalef(1.0F, 1.25F / f, 1.0F);
-            GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+            if (this.animationTime > 0.0F) {
+                GlStateManager.popMatrix();
+                this.animationTime -= f;
+            }
         }
     }
 
