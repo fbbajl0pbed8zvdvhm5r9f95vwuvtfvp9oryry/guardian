@@ -26,6 +26,7 @@ public class FunctionManager implements Tickable {
     private String name = "-";
     private CommandFunction gameLoopFunction;
     private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
+    private boolean isInFunction = false;
     private final CommandSource source = new CommandSource() {
         @Override
         public String getName() {
@@ -86,7 +87,7 @@ public class FunctionManager implements Tickable {
 
     public int run(CommandFunction commandFunction, CommandSource commandSource) {
         int i = this.getMaxCommandChainLength();
-        if (this.queuedCommands.size() > 1) {
+        if (this.isInFunction) {
             if (this.queuedCommands.size() < i) {
                 this.queuedCommands.addFirst(new FunctionManager.QueuedCommand(this, commandSource, new CommandFunction.FunctionEntry(commandFunction)));
             }
@@ -94,6 +95,7 @@ public class FunctionManager implements Tickable {
             return 0;
         } else {
             try {
+                this.isInFunction = true;
                 int j = 0;
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
 
@@ -111,6 +113,7 @@ public class FunctionManager implements Tickable {
                 return j;
             } finally {
                 this.queuedCommands.clear();
+                this.isInFunction = false;
             }
         }
     }
@@ -120,10 +123,6 @@ public class FunctionManager implements Tickable {
         this.gameLoopFunction = null;
         this.name = "-";
         this.load();
-    }
-
-    public CommandSource m_05877467() {
-        return this.source;
     }
 
     private void load() {

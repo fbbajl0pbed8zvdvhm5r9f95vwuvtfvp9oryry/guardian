@@ -35,7 +35,6 @@ import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.ResultInventory;
-import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
@@ -83,6 +82,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
     private final RecipeBookPage page = new RecipeBookPage();
     private StackedContents contents = new StackedContents();
     private RecipeBook recipeBook;
+    private int inventoryChangedCount;
 
     public void init(int i, int j, Minecraft minecraft, TextRenderer textRenderer, boolean bl, InventoryMenu inventoryMenu, CraftingInventory craftingInventory) {
         this.minecraft = minecraft;
@@ -92,6 +92,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
         this.inventoryMenu = inventoryMenu;
         this.inventory = craftingInventory;
         this.recipeBook = minecraft.player.getRecipeBook();
+        this.inventoryChangedCount = minecraft.player.inventory.getChangedCount();
         if (this.isGuiOpen()) {
             this.initGui(bl, craftingInventory);
         }
@@ -258,18 +259,8 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
         this.sendUpdate(this.minecraft);
     }
 
-    public void clickSlot(@Nullable InventorySlot inventorySlot, ActionType actionType) {
+    public void clickSlot(@Nullable InventorySlot inventorySlot) {
         if (this.isGuiOpen()) {
-            if (actionType == ActionType.QUICK_MOVE
-                || inventorySlot != null && !inventorySlot.getItem().isEmpty()
-                || !this.minecraft.player.inventory.getCursorItem().isEmpty()) {
-                this.contents.clear();
-                this.minecraft.player.inventory.fill(this.contents, false);
-                this.inventory.fill(this.contents);
-                this.m_65760049();
-                this.m_17471892(true);
-            }
-
             if (inventorySlot != null && inventorySlot.index <= 9) {
                 this.ghostRecipe.clear();
             }
@@ -412,6 +403,19 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
         this.f_04011963.visible = this.f_51206564 > 0;
     }
 
+    public void tick() {
+        if (this.isGuiOpen()) {
+            if (this.inventoryChangedCount != this.minecraft.player.inventory.getChangedCount()) {
+                this.contents.clear();
+                this.minecraft.player.inventory.fill(this.contents, false);
+                this.inventory.fill(this.contents);
+                this.m_65760049();
+                this.m_17471892(true);
+                this.inventoryChangedCount = this.minecraft.player.inventory.getChangedCount();
+            }
+        }
+    }
+
     public void render(int i, int j, float f) {
         if (this.isGuiOpen()) {
             Lighting.turnOnGui();
@@ -506,43 +510,53 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
         }
     }
 
-    public void mouseClicked(int i, int j, int k) {
-        if (this.isGuiOpen() && !this.minecraft.player.isSpectator()) {
-            this.searchField.mouseClicked(i, j, k);
-            if (k == 0) {
-                if (!this.page.m_32327283(i, j, k)) {
-                    for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                        if (recipeBookTabButton.active && recipeBookTabButton.mouseClicked(this.minecraft, i, j)) {
-                            recipeBookTabButton.playClickSound(this.minecraft.getSoundManager());
-                            if (this.selectedTabButton.getTab() != recipeBookTabButton.getTab()) {
-                                this.selectedTabButton.setToggled(false);
-                                this.selectedTabButton = recipeBookTabButton;
-                                this.selectedTabButton.setToggled(true);
-                                this.f_14812641 = this.selectedTabButton.getTab();
-                                this.f_51206564 = 0;
-                                this.m_65271782();
-                                this.m_17471892(true);
-                            }
+    public boolean mouseClicked(int i, int j, int k) {
+        if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
+            return false;
+        }
 
-                            return;
-                        }
+        if (k != 0) {
+            return false;
+        }
+
+        if (!this.searchField.mouseClicked(i, j, k) && !this.page.m_32327283(i, j, k)) {
+            for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
+                if (recipeBookTabButton.active && recipeBookTabButton.mouseClicked(this.minecraft, i, j)) {
+                    recipeBookTabButton.playClickSound(this.minecraft.getSoundManager());
+                    if (this.selectedTabButton.getTab() != recipeBookTabButton.getTab()) {
+                        this.selectedTabButton.setToggled(false);
+                        this.selectedTabButton = recipeBookTabButton;
+                        this.selectedTabButton.setToggled(true);
+                        this.f_14812641 = this.selectedTabButton.getTab();
+                        this.f_51206564 = 0;
+                        this.m_65271782();
+                        this.m_17471892(true);
                     }
 
-                    if (this.f_29868813.mouseClicked(this.minecraft, i, j)) {
-                        this.f_51206564++;
-                        this.m_17471892(false);
-                    } else if (this.f_04011963.mouseClicked(this.minecraft, i, j)) {
-                        this.f_51206564--;
-                        this.m_17471892(false);
-                    } else if (this.filterButton.mouseClicked(this.minecraft, i, j)) {
-                        this.minecraft.player.getRecipeBook().setFilteringCraftable(!this.minecraft.player.getRecipeBook().isFilteringCraftable());
-                        this.filterButton.setToggled(this.minecraft.player.getRecipeBook().isFilteringCraftable());
-                        this.sendUpdate(this.minecraft);
-                        this.m_64539522();
-                        this.m_02339062();
-                    }
+                    return true;
                 }
             }
+
+            if (this.f_29868813.mouseClicked(this.minecraft, i, j)) {
+                this.f_51206564++;
+                this.m_17471892(false);
+                return true;
+            } else if (this.f_04011963.mouseClicked(this.minecraft, i, j)) {
+                this.f_51206564--;
+                this.m_17471892(false);
+                return true;
+            } else if (this.filterButton.mouseClicked(this.minecraft, i, j)) {
+                this.minecraft.player.getRecipeBook().setFilteringCraftable(!this.minecraft.player.getRecipeBook().isFilteringCraftable());
+                this.filterButton.setToggled(this.minecraft.player.getRecipeBook().isFilteringCraftable());
+                this.sendUpdate(this.minecraft);
+                this.m_64539522();
+                this.m_02339062();
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return true;
         }
     }
 
@@ -557,16 +571,9 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
             return false;
         }
 
-        if (i == 1) {
-            if (!this.isOffset()) {
-                this.setGuiOpen(false);
-                return true;
-            }
-
-            if (this.searchField.isFocused()) {
-                this.searchField.setFocused(false);
-                return true;
-            }
+        if (i == 1 && !this.isOffset()) {
+            this.setGuiOpen(false);
+            return true;
         }
 
         if (i == 20 && !this.searchField.isFocused()) {
@@ -666,11 +673,17 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
         boolean bl = recipe.matches(this.inventory, this.minecraft.world);
         int j = this.contents.countCrafts(recipe, null);
         if (bl) {
+            boolean bl2 = true;
+
             for (int k = 1; k < this.inventory.getSize(); k++) {
                 ItemStack itemStack = this.inventory.getItem(k);
-                if (!itemStack.isEmpty() && j == itemStack.getSize()) {
-                    return;
+                if (!itemStack.isEmpty() && j > itemStack.getSize()) {
+                    bl2 = false;
                 }
+            }
+
+            if (bl2) {
+                return;
             }
         }
 
@@ -779,7 +792,10 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
                     l++;
                 } else {
                     for (int o = 0; o < i; o++) {
-                        list2.add(this.m_51678188(l, inventorySlot, itemStack));
+                        PlaceRecipeC2SPacket.C_29068163 c_29068163 = this.m_51678188(l, inventorySlot, itemStack);
+                        if (c_29068163 != null) {
+                            list2.add(c_29068163);
+                        }
                     }
 
                     l++;
@@ -796,6 +812,10 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener, C_
     private PlaceRecipeC2SPacket.C_29068163 m_51678188(int i, InventorySlot inventorySlot, ItemStack itemStack) {
         PlayerInventory playerInventory = this.minecraft.player.inventory;
         int j = playerInventory.getSlot(itemStack);
+        if (j == -1) {
+            return null;
+        }
+
         ItemStack itemStack2 = playerInventory.getItem(j).copy();
         if (itemStack2.isEmpty()) {
             return null;

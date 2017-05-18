@@ -18,6 +18,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
@@ -135,13 +136,13 @@ public class BlockColors {
         return blockColors;
     }
 
-    public int get(BlockState blockState) {
+    public int get(BlockState blockState, World world, BlockPos blockPos) {
         BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
         if (blockColor != null) {
             return blockColor.getColor(blockState, null, null, 0);
         }
 
-        MapColor mapColor = blockState.getMapColor();
+        MapColor mapColor = blockState.getMapColor(world, blockPos);
         return mapColor != null ? mapColor.color : -1;
     }
 

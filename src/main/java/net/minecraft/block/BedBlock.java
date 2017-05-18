@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
@@ -41,6 +42,19 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         super(Material.WOOL);
         this.setDefaultState(this.stateDefinition.any().set(PART, BedBlock.Part.FOOT).set(OCCUPIED, false));
         this.hasBlockEntity = true;
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (blockState.get(PART) == BedBlock.Part.FOOT) {
+            BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+            if (blockEntity instanceof BedBlockEntity) {
+                DyeColor dyeColor = ((BedBlockEntity)blockEntity).getColor();
+                return MapColor.of(dyeColor);
+            }
+        }
+
+        return MapColor.WEB;
     }
 
     @Override

@@ -156,7 +156,8 @@ public class PaneBlock extends Block {
             || block == Blocks.STICKY_PISTON
             || block == Blocks.PISTON_HEAD
             || block == Blocks.MELON_BLOCK
-            || block == Blocks.PUMPKIN;
+            || block == Blocks.PUMPKIN
+            || block == Blocks.LIT_PUMPKIN;
     }
 
     @Override

@@ -85,9 +85,7 @@ public abstract class ButtonBlock extends FacingBlock {
         BlockState blockState = world.getBlockState(blockPos2);
         boolean bl = blockState.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID;
         Block block = blockState.getBlock();
-        return direction == Direction.UP
-            ? block == Blocks.HOPPER || !isExceptionForPlacement(block) && bl
-            : !isExceptionForAttachment(block) && bl && !blockState.isSignalSource();
+        return direction == Direction.UP ? block == Blocks.HOPPER || !isExceptionForPlacement(block) && bl : !isExceptionForAttachment(block) && bl;
     }
 
     @Override

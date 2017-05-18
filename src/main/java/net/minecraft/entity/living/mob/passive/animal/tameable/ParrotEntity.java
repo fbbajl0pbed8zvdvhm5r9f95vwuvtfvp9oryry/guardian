@@ -217,6 +217,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (!this.world.isClient && this.isTamed() && this.isOwner(playerEntity)) {
             this.sitGoal.setEnabledWithOwner(!this.isSitting());
+            return true;
         }
 
         if (TAMING_ITEMS.contains(itemStack.getItem())) {
@@ -248,18 +249,22 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
                     this.world.doEntityEvent(this, (byte)6);
                 }
             }
-        }
 
-        if (itemStack.getItem() == POISON_ITEM) {
+            return true;
+        } else if (itemStack.getItem() == POISON_ITEM) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
 
             this.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 900));
-            this.discard();
-        }
+            if (!this.isInvulnerable()) {
+                this.takeDamage(DamageSource.GENERIC, Float.MAX_VALUE);
+            }
 
-        return super.interactMob(playerEntity, interactionHand);
+            return true;
+        } else {
+            return super.interactMob(playerEntity, interactionHand);
+        }
     }
 
     @Override

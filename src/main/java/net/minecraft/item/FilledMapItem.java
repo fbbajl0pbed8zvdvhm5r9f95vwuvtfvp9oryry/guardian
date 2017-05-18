@@ -107,9 +107,14 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int x = s + t * 231871;
                                     x = x * x * 31287121 + x * 11;
                                     if ((x >> 20 & 1) == 0) {
-                                        multiset.add(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT).getMapColor(), 10);
+                                        multiset.add(
+                                            Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT).getMapColor(world, BlockPos.ORIGIN), 10
+                                        );
                                     } else {
-                                        multiset.add(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.STONE).getMapColor(), 100);
+                                        multiset.add(
+                                            Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.STONE).getMapColor(world, BlockPos.ORIGIN),
+                                            100
+                                        );
                                     }
 
                                     e = 100.0;
@@ -124,8 +129,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 blockState = Blocks.BEDROCK.defaultState();
                                             } else {
                                                 do {
-                                                    blockState = worldChunk.getBlockState(mutable.set(y + u, --ab, z + v));
-                                                } while (blockState.getMapColor() == MapColor.AIR && ab > 0);
+                                                    blockState = worldChunk.getBlockState(y + u, --ab, z + v);
+                                                    mutable.set((worldChunk.chunkX << 4) + y + u, ab, (worldChunk.chunkZ << 4) + z + v);
+                                                } while (blockState.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
 
                                                 if (ab > 0 && blockState.getMaterial().isLiquid()) {
                                                     int bb = ab - 1;
@@ -139,7 +145,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                             }
 
                                             e += (double)ab / (i * i);
-                                            multiset.add(blockState.getMapColor());
+                                            multiset.add(blockState.getMapColor(world, mutable));
                                         }
                                     }
                                 }

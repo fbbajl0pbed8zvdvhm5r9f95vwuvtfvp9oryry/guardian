@@ -152,7 +152,7 @@ public class Block {
     }
 
     @Deprecated
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return this.mapColor;
     }
 
@@ -228,7 +228,8 @@ public class Block {
             || block == Blocks.GLOWSTONE
             || block == Blocks.ICE
             || block == Blocks.SEA_LANTERN
-            || block == Blocks.STAINED_GLASS;
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.LIT_PUMPKIN;
     }
 
     protected static boolean isExceptionForAttachment(Block block) {

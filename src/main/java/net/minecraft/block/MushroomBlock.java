@@ -13,6 +13,7 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class MushroomBlock extends Block {
     public static final EnumProperty<MushroomBlock.Variant> VARIANT = EnumProperty.of("variant", MushroomBlock.Variant.class);
@@ -30,7 +31,7 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
             case ALL_STEM:
                 return MapColor.WEB;
@@ -39,7 +40,7 @@ public class MushroomBlock extends Block {
             case STEM:
                 return MapColor.SAND;
             default:
-                return super.getMapColor(blockState);
+                return super.getMapColor(blockState, worldView, blockPos);
         }
     }
 

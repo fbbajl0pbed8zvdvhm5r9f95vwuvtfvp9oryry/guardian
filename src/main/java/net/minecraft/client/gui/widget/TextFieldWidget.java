@@ -327,7 +327,7 @@ public class TextFieldWidget extends GuiElement {
         }
     }
 
-    public void mouseClicked(int i, int j, int k) {
+    public boolean mouseClicked(int i, int j, int k) {
         boolean bl = i >= this.x && i < this.x + this.width && j >= this.y && j < this.y + this.height;
         if (this.focusUnlocked) {
             this.setFocused(bl);
@@ -341,6 +341,9 @@ public class TextFieldWidget extends GuiElement {
 
             String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
             this.setCursor(this.textRenderer.trim(string, l).length() + this.firstCharacterIndex);
+            return true;
+        } else {
+            return false;
         }
     }
 

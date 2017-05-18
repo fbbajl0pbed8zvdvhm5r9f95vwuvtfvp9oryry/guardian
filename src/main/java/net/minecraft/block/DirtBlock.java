@@ -27,7 +27,7 @@ public class DirtBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.get(VARIANT).getColor();
     }
 

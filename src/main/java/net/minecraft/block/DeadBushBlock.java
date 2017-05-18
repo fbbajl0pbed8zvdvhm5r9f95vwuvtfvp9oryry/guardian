@@ -29,7 +29,7 @@ public class DeadBushBlock extends PlantBlock {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.WOOD;
     }
 

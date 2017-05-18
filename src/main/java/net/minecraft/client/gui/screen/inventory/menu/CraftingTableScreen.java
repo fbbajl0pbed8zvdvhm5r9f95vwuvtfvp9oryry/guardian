@@ -42,6 +42,12 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        this.recipeBook.tick();
+    }
+
+    @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
         if (this.recipeBook.isGuiOpen() && this.f_39130147) {
@@ -79,10 +85,11 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     protected void mouseClicked(int i, int j, int k) {
-        boolean bl = this.recipeBook.isGuiOpen();
-        this.recipeBook.mouseClicked(i, j, k);
-        if (!this.f_39130147 || !bl) {
-            super.mouseClicked(i, j, k);
+        if (!this.recipeBook.mouseClicked(i, j, k)) {
+            boolean bl = this.recipeBook.isGuiOpen();
+            if (!this.f_39130147 || !bl) {
+                super.mouseClicked(i, j, k);
+            }
         }
     }
 
@@ -115,7 +122,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void clickSlot(InventorySlot inventorySlot, int i, int j, ActionType actionType) {
         super.clickSlot(inventorySlot, i, j, actionType);
-        this.recipeBook.clickSlot(inventorySlot, actionType);
+        this.recipeBook.clickSlot(inventorySlot);
     }
 
     @Override

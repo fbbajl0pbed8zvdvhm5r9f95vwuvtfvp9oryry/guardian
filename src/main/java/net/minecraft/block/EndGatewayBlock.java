@@ -91,7 +91,7 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.BLACK;
     }
 

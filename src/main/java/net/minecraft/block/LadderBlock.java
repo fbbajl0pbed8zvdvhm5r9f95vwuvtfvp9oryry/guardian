@@ -72,12 +72,12 @@ public class LadderBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        if (direction.getAxis().isHorizontal() && this.canSurvive(world, blockPos, direction)) {
+        if (direction.getAxis().isHorizontal() && this.canAttach(world, blockPos, direction)) {
             return this.defaultState().set(FACING, direction);
         }
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (this.canSurvive(world, blockPos, direction2)) {
+            if (this.canAttach(world, blockPos.offset(direction2.getOpposite()), direction2)) {
                 return this.defaultState().set(FACING, direction2);
             }
         }
@@ -88,18 +88,12 @@ public class LadderBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         Direction direction = blockState.get(FACING);
-        if (!this.canSurvive(world, blockPos, direction)) {
+        if (!this.canAttach(world, blockPos, direction)) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
 
         super.neighborChanged(blockState, world, blockPos, block, blockPos2);
-    }
-
-    protected boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
-        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        BlockState blockState = world.getBlockState(blockPos2);
-        return blockState.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Environment(EnvType.CLIENT)

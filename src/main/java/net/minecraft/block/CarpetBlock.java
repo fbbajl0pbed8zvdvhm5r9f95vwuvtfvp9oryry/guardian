@@ -34,7 +34,7 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.of(blockState.get(COLOR));
     }
 

@@ -201,6 +201,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                         this.minecraft.player.dropItem(itemStack10, true);
                         this.minecraft.interactionManager.dropItemFromCreativeMenu(itemStack10);
                     }
+
+                    this.minecraft.player.playerMenu.updateListeners();
                 }
             }
         }

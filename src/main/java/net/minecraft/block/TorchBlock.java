@@ -72,7 +72,7 @@ public class TorchBlock extends Block {
 
     private boolean canSitOnTop(World world, BlockPos blockPos) {
         Block block = world.getBlockState(blockPos).getBlock();
-        boolean bl = block == Blocks.END_GATEWAY;
+        boolean bl = block == Blocks.END_GATEWAY || block == Blocks.LIT_PUMPKIN;
         if (world.getBlockState(blockPos).isFullBlock()) {
             return !bl;
         }

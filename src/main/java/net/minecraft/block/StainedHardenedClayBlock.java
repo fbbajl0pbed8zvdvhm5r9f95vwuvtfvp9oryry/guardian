@@ -3,6 +3,8 @@ package net.minecraft.block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
 
 public class StainedHardenedClayBlock extends ColoredBlock {
     private static final MapColor[] COLORS = new MapColor[]{
@@ -29,7 +31,7 @@ public class StainedHardenedClayBlock extends ColoredBlock {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return COLORS[blockState.get(COLOR).getId()];
     }
 }

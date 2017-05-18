@@ -25,6 +25,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     private TexturedButtonWidget recipeBookButton;
     private final C_39620588 recipeBookGui = new C_39620588();
     private boolean slim;
+    private boolean skipNextMouseRelease;
 
     public SurvivalInventoryScreen(PlayerEntity playerEntity) {
         super(playerEntity.playerMenu);
@@ -36,6 +37,8 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new CreativeInventoryScreen(this.minecraft.player));
         }
+
+        this.recipeBookGui.tick();
     }
 
     @Override
@@ -139,17 +142,22 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     protected void mouseClicked(int i, int j, int k) {
-        this.recipeBookGui.mouseClicked(i, j, k);
-        if (!this.slim || !this.recipeBookGui.isGuiOpen()) {
-            super.mouseClicked(i, j, k);
+        if (!this.recipeBookGui.mouseClicked(i, j, k)) {
+            if (!this.slim || !this.recipeBookGui.isGuiOpen()) {
+                super.mouseClicked(i, j, k);
+            }
         }
     }
 
     @Override
     protected void mouseReleased(int i, int j, int k) {
-        this.recipeBookGui.m_48567917();
-        if (!this.recipeBookGui.hasClickedOutside(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight)) {
-            super.mouseReleased(i, j, k);
+        if (this.skipNextMouseRelease) {
+            this.skipNextMouseRelease = false;
+        } else {
+            this.recipeBookGui.m_48567917();
+            if (!this.recipeBookGui.hasClickedOutside(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight)) {
+                super.mouseReleased(i, j, k);
+            }
         }
     }
 
@@ -160,6 +168,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
             this.recipeBookGui.toggleGuiOpen();
             this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
             this.recipeBookButton.setPos(this.x + 104, this.height / 2 - 22);
+            this.skipNextMouseRelease = true;
         }
     }
 
@@ -174,7 +183,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     @Override
     protected void clickSlot(InventorySlot inventorySlot, int i, int j, ActionType actionType) {
         super.clickSlot(inventorySlot, i, j, actionType);
-        this.recipeBookGui.clickSlot(inventorySlot, actionType);
+        this.recipeBookGui.clickSlot(inventorySlot);
     }
 
     @Override

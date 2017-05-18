@@ -37,7 +37,7 @@ public interface BlockProperties {
 
     boolean usesNeighborLight();
 
-    MapColor getMapColor();
+    MapColor getMapColor(WorldView worldView, BlockPos blockPos);
 
     BlockState rotate(BlockRotation blockRotation);
 
