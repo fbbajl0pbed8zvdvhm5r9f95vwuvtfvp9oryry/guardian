@@ -11,6 +11,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
 
 public class SandstoneBlock extends Block {
     public static final EnumProperty<SandstoneBlock.Type> TYPE = EnumProperty.of("type", SandstoneBlock.Type.class);
@@ -35,7 +37,7 @@ public class SandstoneBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.SAND;
     }
 

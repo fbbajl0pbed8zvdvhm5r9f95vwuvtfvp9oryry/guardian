@@ -263,7 +263,7 @@ public class StackedContents {
             return (bl ? 0 : this.totalIngredients) + i;
         }
 
-        public int countCrafts(int i, IntList intList) {
+        public int countCrafts(int i, @Nullable IntList intList) {
             int j = 0;
             int k = Math.min(i, this.getMaximumCrafts()) + 1;
 

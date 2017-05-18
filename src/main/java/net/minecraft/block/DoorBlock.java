@@ -97,7 +97,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.getBlock() == Blocks.IRON_DOOR) {
             return MapColor.IRON;
         } else if (blockState.getBlock() == Blocks.WOODEN_DOOR) {
@@ -111,7 +111,7 @@ public class DoorBlock extends Block {
         } else if (blockState.getBlock() == Blocks.ACACIA_DOOR) {
             return PlanksBlock.Variant.ACACIA.getColor();
         } else {
-            return blockState.getBlock() == Blocks.DARK_OAK_DOOR ? PlanksBlock.Variant.DARK_OAK.getColor() : super.getMapColor(blockState);
+            return blockState.getBlock() == Blocks.DARK_OAK_DOOR ? PlanksBlock.Variant.DARK_OAK.getColor() : super.getMapColor(blockState, worldView, blockPos);
         }
     }
 

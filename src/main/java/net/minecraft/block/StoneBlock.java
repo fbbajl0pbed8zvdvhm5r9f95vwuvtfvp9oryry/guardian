@@ -14,6 +14,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
 
 public class StoneBlock extends Block {
     public static final EnumProperty<StoneBlock.Variant> VARIANT = EnumProperty.of("variant", StoneBlock.Variant.class);
@@ -30,7 +32,7 @@ public class StoneBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.get(VARIANT).getColor();
     }
 

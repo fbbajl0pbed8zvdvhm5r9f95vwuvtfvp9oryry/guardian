@@ -58,8 +58,8 @@ public class RecipeBookTabButton extends ToggleButton {
             Lighting.turnOnGui();
             GlStateManager.disableLighting();
             if (this.tab == CreativeModeTab.TOOLS) {
-                minecraft.getItemRenderer().renderGuiItem(this.tab.getIcon(), this.x + 3, this.y + 5);
-                minecraft.getItemRenderer().renderGuiItem(CreativeModeTab.COMBAT.getIcon(), this.x + 14, this.y + 5);
+                minecraft.getItemRenderer().renderGuiItem(this.tab.getIcon(), this.x + 2, this.y + 5);
+                minecraft.getItemRenderer().renderGuiItem(CreativeModeTab.COMBAT.getIcon(), this.x + 13, this.y + 5);
             } else if (this.tab == CreativeModeTab.MISC) {
                 minecraft.getItemRenderer().renderGuiItem(this.tab.getIcon(), this.x + 3, this.y + 5);
                 minecraft.getItemRenderer().renderGuiItem(CreativeModeTab.FOOD.getIcon(), this.x + 14, this.y + 5);

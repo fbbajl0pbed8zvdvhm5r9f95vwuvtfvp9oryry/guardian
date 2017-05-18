@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -76,7 +77,7 @@ public class FallingDustParticle extends Particle {
                 return null;
             }
 
-            int k = Minecraft.getInstance().getBlockColors().get(blockState);
+            int k = Minecraft.getInstance().getBlockColors().get(blockState, world, new BlockPos(d, e, f));
             if (blockState.getBlock() instanceof FallingBlock) {
                 k = ((FallingBlock)blockState.getBlock()).getParticleColor(blockState);
             }

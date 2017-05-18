@@ -10,6 +10,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
 
 public class SandBlock extends FallingBlock {
     public static final EnumProperty<SandBlock.Variant> VARIANT = EnumProperty.of("variant", SandBlock.Variant.class);
@@ -32,7 +34,7 @@ public class SandBlock extends FallingBlock {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.get(VARIANT).getColor();
     }
 

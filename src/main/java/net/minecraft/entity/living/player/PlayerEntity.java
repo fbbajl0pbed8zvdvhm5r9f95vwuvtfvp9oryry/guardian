@@ -129,13 +129,12 @@ public abstract class PlayerEntity extends LivingEntity {
     public int xp;
     public float xpProgress;
     protected int enchantmentTableSeed;
-    protected float speed = 0.1F;
     protected float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
     private final GameProfile profile;
+    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     @Environment(EnvType.CLIENT)
     private boolean reducedDebugInfo;
-    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldownManager itemCooldownManager = this.createCooldownManager();
     @Nullable
     public FishingBobberEntity fishingBobber;
@@ -743,7 +742,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1134);
+        nbtCompound.putInt("DataVersion", 1135);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

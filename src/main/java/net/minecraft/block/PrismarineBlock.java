@@ -12,6 +12,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
 
 public class PrismarineBlock extends Block {
     public static final EnumProperty<PrismarineBlock.Variant> VARIANT = EnumProperty.of("variant", PrismarineBlock.Variant.class);
@@ -31,7 +33,7 @@ public class PrismarineBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.get(VARIANT) == PrismarineBlock.Variant.ROUGH ? MapColor.CYAN : MapColor.DIAMOND;
     }
 

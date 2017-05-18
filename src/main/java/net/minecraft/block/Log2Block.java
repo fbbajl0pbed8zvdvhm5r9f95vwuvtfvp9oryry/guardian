@@ -12,6 +12,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldView;
 
 public class Log2Block extends AbstractLogBlock {
     public static final EnumProperty<PlanksBlock.Variant> VARIANT = EnumProperty.of(
@@ -27,7 +29,7 @@ public class Log2Block extends AbstractLogBlock {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         PlanksBlock.Variant variant = blockState.get(VARIANT);
         switch ((AbstractLogBlock.LogAxis)blockState.get(LOG_AXIS)) {
             case X:

@@ -10,10 +10,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.handler.CommandHandler;
-import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -35,16 +33,16 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(final MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 5) {
             throw new IncorrectUsageException("commands.execute.usage");
         }
 
-        final Entity entity = parseEntity(minecraftServer, commandSource, strings[0], Entity.class);
-        final double d = parseCoordinate(entity.x, strings[1], false);
-        final double e = parseCoordinate(entity.y, strings[2], false);
-        final double f = parseCoordinate(entity.z, strings[3], false);
-        final BlockPos blockPos = new BlockPos(d, e, f);
+        Entity entity = parseEntity(minecraftServer, commandSource, strings[0], Entity.class);
+        double d = parseCoordinate(entity.x, strings[1], false);
+        double e = parseCoordinate(entity.y, strings[2], false);
+        double f = parseCoordinate(entity.z, strings[3], false);
+        new BlockPos(d, e, f);
         int i = 4;
         if ("detect".equals(strings[4]) && strings.length > 10) {
             World world = entity.getCommandSourceWorld();
@@ -70,47 +68,9 @@ public class ExecuteCommand extends AbstractCommand {
         }
 
         String string = parseString(strings, i);
-        CommandSource commandSource2 = new CommandSourceStack(commandSource) {
-            @Override
-            public String getName() {
-                return entity.getName();
-            }
-
-            @Override
-            public Text getDisplayName() {
-                return entity.getDisplayName();
-            }
-
-            @Override
-            public BlockPos getCommandSourceBlockPos() {
-                return blockPos;
-            }
-
-            @Override
-            public Vec3d getCommandSourcePos() {
-                return new Vec3d(d, e, f);
-            }
-
-            @Override
-            public World getCommandSourceWorld() {
-                return entity.world;
-            }
-
-            @Override
-            public Entity asEntity() {
-                return entity;
-            }
-
-            @Override
-            public boolean sendCommandSuccessToOps() {
-                return minecraftServer == null || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
-            }
-
-            @Override
-            public void addResult(CommandResults.Type type, int ix) {
-                entity.addResult(type, ix);
-            }
-        };
+        CommandSource commandSource2 = CommandSourceStack.of(commandSource)
+            .withEntity(entity, new Vec3d(d, e, f))
+            .withFeedback(minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput"));
         CommandHandler commandHandler = minecraftServer.getCommandHandler();
 
         try {

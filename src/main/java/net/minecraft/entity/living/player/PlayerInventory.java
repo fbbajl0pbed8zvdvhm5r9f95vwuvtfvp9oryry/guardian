@@ -35,7 +35,7 @@ public class PlayerInventory implements Inventory {
     public int selectedSlot;
     public PlayerEntity player;
     private ItemStack cursorItem = ItemStack.EMPTY;
-    public boolean dirty;
+    private int changedCount;
 
     public PlayerInventory(PlayerEntity playerEntity) {
         this.player = playerEntity;
@@ -592,11 +592,16 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public void markDirty() {
-        this.dirty = true;
+        this.changedCount++;
     }
 
     public void setCursorItem(ItemStack itemStack) {
         this.cursorItem = itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getChangedCount() {
+        return this.changedCount;
     }
 
     public ItemStack getCursorItem() {

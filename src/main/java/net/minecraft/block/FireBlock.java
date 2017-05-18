@@ -378,7 +378,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.LAVA;
     }
 

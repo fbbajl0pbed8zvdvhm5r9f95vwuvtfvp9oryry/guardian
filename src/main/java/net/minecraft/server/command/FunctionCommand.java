@@ -6,11 +6,12 @@ import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.server.command.exception.EntityNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
 public class FunctionCommand extends AbstractCommand {
@@ -30,8 +31,8 @@ public class FunctionCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(final MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length != 1) {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        if (strings.length != 1 && strings.length != 3) {
             throw new IncorrectUsageException("commands.function.usage");
         }
 
@@ -41,27 +42,46 @@ public class FunctionCommand extends AbstractCommand {
             throw new CommandException("commands.function.unknown", identifier);
         }
 
-        int i = minecraftServer.getFunctions().run(commandFunction, new CommandSourceStack(commandSource) {
-            @Override
-            public void sendMessage(Text text) {
+        if (strings.length == 3) {
+            String string = strings[1];
+            boolean bl;
+            if ("if".equals(string)) {
+                bl = true;
+            } else {
+                if (!"unless".equals(string)) {
+                    throw new IncorrectUsageException("commands.function.usage");
+                }
+
+                bl = false;
             }
 
-            @Override
-            public boolean sendCommandSuccessToOps() {
-                return false;
+            boolean bl4 = false;
+
+            try {
+                parseEntity(minecraftServer, commandSource, strings[2]);
+                bl4 = true;
+            } catch (EntityNotFoundException var10) {
             }
 
-            @Override
-            public boolean canUseCommand(int i, String string) {
-                return super.canUseCommand(i, string) && minecraftServer.getFunctions().m_8496729().canUseCommand(i, string);
+            if (bl != bl4) {
+                commandSource.sendMessage(new TranslatableText("commands.function.skipped", identifier));
+                return;
             }
-        });
+        }
+
+        int i = minecraftServer.getFunctions().run(commandFunction, CommandSourceStack.of(commandSource).withPos().withPermissions(2).withFeedback(false));
         sendSuccess(commandSource, this, "commands.function.success", identifier, i);
     }
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getFunctions().getAll().keySet()) : Collections.emptyList();
+        if (strings.length == 1) {
+            return suggestMatching(strings, minecraftServer.getFunctions().getAll().keySet());
+        } else if (strings.length == 2) {
+            return suggestMatching(strings, "if", "unless");
+        } else {
+            return strings.length == 3 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
+        }
     }
 }
 

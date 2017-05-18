@@ -284,8 +284,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
-        return this.baseBlock.getMapColor(this.baseState);
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return this.baseBlock.getMapColor(this.baseState, worldView, blockPos);
     }
 
     @Override

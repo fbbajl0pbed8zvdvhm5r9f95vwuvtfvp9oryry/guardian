@@ -16,6 +16,7 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class QuartzBlock extends Block {
     public static final EnumProperty<QuartzBlock.Variant> VARIANT = EnumProperty.of("variant", QuartzBlock.Variant.class);
@@ -67,7 +68,7 @@ public class QuartzBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.QUARTZ;
     }
 

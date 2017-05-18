@@ -91,6 +91,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 if (l * l > 2500.0F) {
                     i += l * 0.2F;
                 }
+
+                k = j - i;
             }
 
             float m = livingEntity.lastPitch + (livingEntity.pitch - livingEntity.lastPitch) * h;

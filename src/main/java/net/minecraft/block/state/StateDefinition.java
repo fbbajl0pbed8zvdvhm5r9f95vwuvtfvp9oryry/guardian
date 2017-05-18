@@ -268,8 +268,8 @@ public class StateDefinition {
         }
 
         @Override
-        public MapColor getMapColor() {
-            return this.block.getMapColor(this);
+        public MapColor getMapColor(WorldView worldView, BlockPos blockPos) {
+            return this.block.getMapColor(this, worldView, blockPos);
         }
 
         @Override

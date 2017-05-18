@@ -18,6 +18,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public abstract class RedSandstoneSlab extends SlabBlock {
     public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
@@ -107,7 +108,7 @@ public abstract class RedSandstoneSlab extends SlabBlock {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.get(VARIANT).getColor();
     }
 

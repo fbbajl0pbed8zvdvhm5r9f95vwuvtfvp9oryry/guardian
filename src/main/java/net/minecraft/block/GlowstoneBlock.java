@@ -7,7 +7,9 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.WorldView;
 
 public class GlowstoneBlock extends Block {
     public GlowstoneBlock(Material material) {
@@ -31,7 +33,7 @@ public class GlowstoneBlock extends Block {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return MapColor.SAND;
     }
 }
