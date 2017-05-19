@@ -72,7 +72,7 @@ public class LadderBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        if (direction.getAxis().isHorizontal() && this.canAttach(world, blockPos, direction)) {
+        if (direction.getAxis().isHorizontal() && this.canAttach(world, blockPos.offset(direction.getOpposite()), direction)) {
             return this.defaultState().set(FACING, direction);
         }
 
@@ -88,7 +88,7 @@ public class LadderBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         Direction direction = blockState.get(FACING);
-        if (!this.canAttach(world, blockPos, direction)) {
+        if (!this.canAttach(world, blockPos.offset(direction.getOpposite()), direction)) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
