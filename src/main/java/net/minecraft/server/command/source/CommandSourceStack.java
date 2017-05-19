@@ -1,5 +1,6 @@
 package net.minecraft.server.command.source;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
@@ -44,7 +45,7 @@ public class CommandSourceStack implements CommandSource {
     }
 
     public CommandSourceStack withEntity(Entity entity, Vec3d vec3d) {
-        return this.entity == entity
+        return this.entity == entity && Objects.equals(this.pos, vec3d)
             ? this
             : new CommandSourceStack(this.source, vec3d, new BlockPos(vec3d), this.permissions, entity, this.sendCommandFeedback);
     }

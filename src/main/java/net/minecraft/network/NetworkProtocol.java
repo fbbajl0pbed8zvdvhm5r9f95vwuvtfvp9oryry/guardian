@@ -141,7 +141,6 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, AddPlayerS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityAnimationS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, StatsS2CPacket.class);
-            this.register(PacketFlow.CLIENTBOUND, UpdateAdvancementsS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BlockMiningProgressS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BlockEntityUpdateS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BlockEventS2CPacket.class);
@@ -171,10 +170,10 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, ParticleS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, LoginS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, MapDataS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.Position.class);
             this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.PositionAndAngles.class);
             this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.Angles.class);
-            this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, VehicleMoveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, OpenSignEditorS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerAbilitiesS2CPacket.class);
@@ -188,6 +187,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, ResourcePackS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerRespawnS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityHeadAnglesS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, SelectAdvancementsTabS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, WorldBorderS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, CameraS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, SelectSlotS2CPacket.class);
@@ -209,9 +209,9 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityPickupS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityTeleportS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, UpdateAdvancementsS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityAttributesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
-            this.register(PacketFlow.CLIENTBOUND, SelectAdvancementsTabS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlaceRecipeC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, CommandSuggestionsC2SPacket.class);
@@ -225,10 +225,10 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, CustomPayloadC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.Position.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.PositionAndAngles.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.Angles.class);
-            this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, VehicleMoveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, BoatPaddleC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerAbilitiesC2SPacket.class);
@@ -237,6 +237,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerInputC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, RecipeBookUpdateC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ResourcePackC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, SeenAdvancementsC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, SelectSlotC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, CreativeMenuSlotC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, SignUpdateC2SPacket.class);
@@ -244,7 +245,6 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerSpectateC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseBlockC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseItemC2SPacket.class);
-            this.register(PacketFlow.SERVERBOUND, SeenAdvancementsC2SPacket.class);
         }
     },
     STATUS(1) {
