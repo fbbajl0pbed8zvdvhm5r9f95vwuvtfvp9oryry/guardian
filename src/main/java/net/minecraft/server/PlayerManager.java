@@ -401,7 +401,7 @@ public abstract class PlayerManager {
         }
 
         for (ServerPlayerEntity serverPlayerEntity3 : list) {
-            serverPlayerEntity3.networkHandler.disconnect("You logged in from another location");
+            serverPlayerEntity3.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.duplicate_login"));
         }
 
         ServerPlayerInteractionManager serverPlayerInteractionManager;
@@ -858,7 +858,7 @@ public abstract class PlayerManager {
 
     public void onServerClosed() {
         for (int i = 0; i < this.players.size(); i++) {
-            this.players.get(i).networkHandler.disconnect("Server closed");
+            this.players.get(i).networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.server_shutdown"));
         }
     }
 

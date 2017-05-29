@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.pathing;
 import com.google.common.collect.Sets;
 import java.util.EnumSet;
 import java.util.Set;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
@@ -346,7 +345,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return this.checkDangers(worldView, i, j, k, pathBlockingType);
     }
 
-    @Nonnull
     public PathBlockingType checkDangers(WorldView worldView, int i, int j, int k, PathBlockingType pathBlockingType) {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
         if (pathBlockingType == PathBlockingType.WALKABLE) {

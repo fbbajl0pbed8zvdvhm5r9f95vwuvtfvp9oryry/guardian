@@ -364,8 +364,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public void onRecipeDisplayed(Recipe recipe) {
-        this.recipeBook.removeHighlight(recipe);
-        this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(recipe));
+        if (this.recipeBook.willHighlight(recipe)) {
+            this.recipeBook.removeHighlight(recipe);
+            this.networkHandler.sendPacket(new RecipeBookUpdateC2SPacket(recipe));
+        }
     }
 
     public int getPermissions() {

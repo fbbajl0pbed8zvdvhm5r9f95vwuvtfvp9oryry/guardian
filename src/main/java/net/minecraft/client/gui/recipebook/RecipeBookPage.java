@@ -2,152 +2,191 @@ package net.minecraft.client.gui.recipebook;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.overlay.RecipeOverlay;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.RecipeButton;
+import net.minecraft.client.gui.widget.ToggleButton;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.unmapped.C_2731603;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookPage implements C_2731603 {
-    private List<RecipeButton> buttons = Lists.newArrayList();
-    private RecipeButton f_4615000;
+public class RecipeBookPage {
+    private List<RecipeButton> buttons = Lists.newArrayListWithCapacity(20);
     private RecipeButton hoveredButton;
     private RecipeOverlay overlay = new RecipeOverlay();
-    private boolean f_6007226;
-    private float f_1388242;
     private Minecraft minecraft;
-    private List<C_2731603> f_6897864 = Lists.newArrayList();
     private List<RecipeShownListener> listeners = Lists.newArrayList();
+    private List<RecipeCollection> recipeCollections;
+    private ToggleButton forwardButton;
+    private ToggleButton backwardButton;
+    private int pageCount;
+    private int currentPage;
+    private RecipeBook recipeBook;
+    private Recipe lastClickedRecipe;
+    private RecipeCollection lastClickedRecipeCollection;
 
-    public void init(Minecraft minecraft) {
-        this.minecraft = minecraft;
-        this.overlay.m_2127482(this);
-        this.overlay.m_9601453(this);
-        this.buttons.clear();
-
+    public RecipeBookPage() {
         for (int i = 0; i < 20; i++) {
-            RecipeButton recipeButton = new RecipeButton(0);
-            this.buttons.add(recipeButton);
+            this.buttons.add(new RecipeButton());
         }
     }
 
+    public void init(Minecraft minecraft, int i, int j) {
+        this.minecraft = minecraft;
+        this.recipeBook = minecraft.player.getRecipeBook();
+
+        for (int k = 0; k < this.buttons.size(); k++) {
+            this.buttons.get(k).setPosition(i + 11 + 25 * (k % 5), j + 31 + 25 * (k / 5));
+        }
+
+        this.forwardButton = new ToggleButton(0, i + 93, j + 137, 12, 17, false);
+        this.forwardButton.setTexture(1, 208, 13, 18, RecipeBookGui.RECIPE_BOOK_LOCATION);
+        this.backwardButton = new ToggleButton(0, i + 38, j + 137, 12, 17, true);
+        this.backwardButton.setTexture(1, 208, 13, 18, RecipeBookGui.RECIPE_BOOK_LOCATION);
+    }
+
     public void addListener(RecipeBookGui recipeBookGui) {
-        this.f_6897864.remove(recipeBookGui);
-        this.f_6897864.add(recipeBookGui);
         this.listeners.remove(recipeBookGui);
         this.listeners.add(recipeBookGui);
     }
 
-    public void m_5566077(List<RecipeCollection> list) {
-        int i = 0;
-
-        for (RecipeCollection recipeCollection : list) {
-            RecipeButton recipeButton = this.buttons.get(i);
-            recipeButton.visible = true;
-            recipeButton.init(recipeCollection, recipeCollection.m_2841710());
-            if (!recipeCollection.m_5219683().isEmpty()) {
-                for (RecipeShownListener recipeShownListener : this.listeners) {
-                    recipeShownListener.recipesShown(recipeCollection.m_5219683());
-                }
-            }
-
-            i++;
+    public void updateCollections(List<RecipeCollection> list, boolean bl) {
+        this.recipeCollections = list;
+        this.pageCount = (int)Math.ceil(list.size() / 20.0);
+        if (this.pageCount <= this.currentPage || bl) {
+            this.currentPage = 0;
         }
 
-        for (int j = i; j < 20; j++) {
-            this.buttons.get(j).visible = false;
-        }
+        this.updateButtons();
     }
 
-    public void m_1680564(int i, int j, int k, int l, int m, int n, float f) {
-        this.m_6606823(i, j);
+    private void updateButtons() {
+        int i = 20 * this.currentPage;
+
+        for (int j = 0; j < this.buttons.size(); j++) {
+            RecipeButton recipeButton = this.buttons.get(j);
+            if (i + j < this.recipeCollections.size()) {
+                RecipeCollection recipeCollection = this.recipeCollections.get(i + j);
+                recipeButton.init(recipeCollection, this, this.recipeBook);
+                recipeButton.visible = true;
+            } else {
+                recipeButton.visible = false;
+            }
+        }
+
+        this.updatePaginationButtons();
+    }
+
+    private void updatePaginationButtons() {
+        this.forwardButton.visible = this.pageCount > 1 && this.currentPage < this.pageCount - 1;
+        this.backwardButton.visible = this.pageCount > 1 && this.currentPage > 0;
+    }
+
+    public void render(int i, int j, int k, int l, float f) {
+        if (this.pageCount > 1) {
+            String string = this.currentPage + 1 + "/" + this.pageCount;
+            int m = this.minecraft.textRenderer.getWidth(string);
+            this.minecraft.textRenderer.draw(string, i - m / 2 + 73, j + 141, -1);
+        }
+
         Lighting.turnOff();
         this.hoveredButton = null;
 
         for (RecipeButton recipeButton : this.buttons) {
-            recipeButton.render(this.minecraft, m, n, f);
+            recipeButton.render(this.minecraft, k, l, f);
             if (recipeButton.visible && recipeButton.isHovered()) {
                 this.hoveredButton = recipeButton;
             }
         }
 
-        if (this.f_6007226) {
-            this.f_1388242 += f;
-            if (!this.overlay.isVisible() && this.f_1388242 > 12.0F && this.f_4615000 != null && this.f_4615000.getRecipes().m_4537944() > 1) {
-                this.overlay.init(this.minecraft, this.f_4615000.getRecipes(), this.f_4615000.x, this.f_4615000.y, i + k / 2, j + 13 + l / 2);
-            }
-        }
-
-        this.overlay.render(m, n, f);
-    }
-
-    private void m_6606823(int i, int j) {
-        int k = i + 11;
-        int l = k;
-        int m = j + 31;
-        int n = 0;
-
-        for (RecipeButton recipeButton : this.buttons) {
-            recipeButton.setPosition(l, m);
-            l += 25;
-            if (++n > 4) {
-                m += 25;
-                l = k;
-                n = 0;
-            }
-        }
+        this.backwardButton.render(this.minecraft, k, l, f);
+        this.forwardButton.render(this.minecraft, k, l, f);
+        this.overlay.render(k, l, f);
     }
 
     public void renderTooltip(int i, int j) {
         if (this.minecraft.screen != null && this.hoveredButton != null && !this.overlay.isVisible()) {
-            this.minecraft.screen.renderTooltip(this.hoveredButton.getTooltip(this.minecraft), i, j);
+            this.minecraft.screen.renderTooltip(this.hoveredButton.getTooltip(this.minecraft.screen), i, j);
         }
     }
 
-    public boolean m_3370892(int i, int j, int k) {
-        this.f_6007226 = true;
-        this.f_4615000 = null;
+    @Nullable
+    public Recipe getLastClickedRecipe() {
+        return this.lastClickedRecipe;
+    }
 
-        for (RecipeButton recipeButton : this.buttons) {
-            if (this.m_1622321(i, j, recipeButton)) {
-                this.f_4615000 = recipeButton;
-                return true;
+    @Nullable
+    public RecipeCollection getLastClickedRecipeCollection() {
+        return this.lastClickedRecipeCollection;
+    }
+
+    public void setInvisible() {
+        this.overlay.setVisible(false);
+    }
+
+    public boolean mouseClicked(int i, int j, int k, int l, int m, int n, int o) {
+        this.lastClickedRecipe = null;
+        this.lastClickedRecipeCollection = null;
+        if (this.overlay.isVisible()) {
+            if (this.overlay.mouseClicked(i, j, k)) {
+                this.lastClickedRecipe = this.overlay.getLastClickedRecipe();
+                this.lastClickedRecipeCollection = this.overlay.getRecipes();
+            } else {
+                this.overlay.setVisible(false);
             }
-        }
 
-        return false;
-    }
-
-    private boolean m_1622321(int i, int j, ButtonWidget buttonWidget) {
-        if (buttonWidget.mouseClicked(this.minecraft, i, j) && buttonWidget.active) {
-            buttonWidget.playClickSound(this.minecraft.getSoundManager());
-            RecipeButton recipeButton = (RecipeButton)buttonWidget;
-            Recipe recipe = recipeButton.getRecipe();
-            this.m_8341293(recipe, recipeButton.getRecipes().m_4537944(), recipeButton.getRecipes().m_9117256().contains(recipe));
             return true;
         } else {
+            if (this.forwardButton.mouseClicked(this.minecraft, i, j) && k == 0) {
+                this.forwardButton.playClickSound(this.minecraft.getSoundManager());
+                this.currentPage++;
+                this.updateButtons();
+                return true;
+            }
+
+            if (this.backwardButton.mouseClicked(this.minecraft, i, j) && k == 0) {
+                this.backwardButton.playClickSound(this.minecraft.getSoundManager());
+                this.currentPage--;
+                this.updateButtons();
+                return true;
+            }
+
+            for (RecipeButton recipeButton : this.buttons) {
+                if (recipeButton.mouseClicked(this.minecraft, i, j)) {
+                    recipeButton.playClickSound(this.minecraft.getSoundManager());
+                    if (k == 0) {
+                        this.lastClickedRecipe = recipeButton.getRecipe();
+                        this.lastClickedRecipeCollection = recipeButton.getRecipes();
+                    } else if (!this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
+                        this.overlay
+                            .init(
+                                this.minecraft,
+                                recipeButton.getRecipes(),
+                                recipeButton.x,
+                                recipeButton.y,
+                                l + n / 2,
+                                m + 13 + o / 2,
+                                recipeButton.getWidth(),
+                                this.recipeBook
+                            );
+                    }
+
+                    return true;
+                }
+            }
+
             return false;
         }
     }
 
-    public boolean m_9476541(boolean bl) {
-        boolean bl2 = this.overlay.isVisible();
-        this.overlay.setVisible(false);
-        this.f_6007226 = false;
-        this.f_1388242 = 0.0F;
-        return bl2 && !bl;
-    }
-
-    @Override
-    public void m_8341293(Recipe recipe, int i, boolean bl) {
-        for (C_2731603 c_2731603 : this.f_6897864) {
-            c_2731603.m_8341293(recipe, i, bl);
+    public void recipesShown(List<Recipe> list) {
+        for (RecipeShownListener recipeShownListener : this.listeners) {
+            recipeShownListener.recipesShown(list);
         }
     }
 }

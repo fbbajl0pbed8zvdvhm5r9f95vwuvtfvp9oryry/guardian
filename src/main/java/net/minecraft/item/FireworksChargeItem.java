@@ -1,12 +1,13 @@
 package net.minecraft.item;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.world.World;
 
 public class FireworksChargeItem extends Item {
     @Environment(EnvType.CLIENT)
@@ -23,7 +24,7 @@ public class FireworksChargeItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
         if (itemStack.hasNbt()) {
             NbtCompound nbtCompound = itemStack.getNbt().getCompound("Explosion");
             if (nbtCompound != null) {

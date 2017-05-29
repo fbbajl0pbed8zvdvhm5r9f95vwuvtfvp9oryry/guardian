@@ -21,6 +21,7 @@ import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.lang3.Validate;
@@ -65,17 +66,17 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
                         ServerListEntryWidget.this.screen.getServerListPinger().add(ServerListEntryWidget.this.entry);
                     } catch (UnknownHostException unknownHostException) {
                         ServerListEntryWidget.this.entry.ping = -1L;
-                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't resolve hostname";
+                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_resolve");
                     } catch (Exception exception) {
                         ServerListEntryWidget.this.entry.ping = -1L;
-                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + "Can't connect to server.";
+                        ServerListEntryWidget.this.entry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_connect");
                     }
                 }
             });
         }
 
-        boolean bl2 = this.entry.protocol > 332;
-        boolean bl3 = this.entry.protocol < 332;
+        boolean bl2 = this.entry.protocol > 333;
+        boolean bl3 = this.entry.protocol < 333;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);
@@ -93,7 +94,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
         String string3;
         if (bl4) {
             s = 5;
-            string3 = bl2 ? "Client out of date!" : "Server out of date!";
+            string3 = I18n.translate(bl2 ? "multiplayer.status.client_out_of_date" : "multiplayer.status.server_out_of_date");
             string2 = this.entry.onlinePlayers;
         } else if (this.entry.loaded && this.entry.ping != -2L) {
             if (this.entry.ping < 0L) {
@@ -111,7 +112,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             }
 
             if (this.entry.ping < 0L) {
-                string3 = "(no connection)";
+                string3 = I18n.translate("multiplayer.status.no_connection");
             } else {
                 string3 = this.entry.ping + "ms";
                 string2 = this.entry.onlinePlayers;
@@ -123,7 +124,7 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
                 s = 8 - s;
             }
 
-            string3 = "Pinging...";
+            string3 = I18n.translate("multiplayer.status.pinging");
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);

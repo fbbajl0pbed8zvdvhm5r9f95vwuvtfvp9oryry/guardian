@@ -15,6 +15,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
@@ -348,14 +349,14 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-        SavedMapData savedMapData = this.getSavedMapData(itemStack, playerEntity.world);
-        if (bl) {
-            if (savedMapData == null) {
-                list.add("Unknown map");
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+        if (tooltipFlag.isAdvanced()) {
+            SavedMapData savedMapData = world == null ? null : this.getSavedMapData(itemStack, world);
+            if (savedMapData != null) {
+                list.add(I18n.translate("filled_map.scale", 1 << savedMapData.scale));
+                list.add(I18n.translate("filled_map.level", savedMapData.scale, 4));
             } else {
-                list.add("Scaling at 1:" + (1 << savedMapData.scale));
-                list.add("(Level " + savedMapData.scale + "/" + 4 + ")");
+                list.add(I18n.translate("filled_map.unknown"));
             }
         }
     }

@@ -16,7 +16,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class BannerRecipes {
-    public static class AddPattern extends Recipe {
+    public static class AddPattern implements Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             boolean bl = false;
@@ -80,12 +80,6 @@ public class BannerRecipes {
             }
 
             return itemStack;
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public int size() {
-            return 10;
         }
 
         @Override
@@ -186,9 +180,15 @@ public class BannerRecipes {
         public boolean isSpecial() {
             return true;
         }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean fits(int i, int j) {
+            return i >= 3 && j >= 3;
+        }
     }
 
-    public static class DuplicatePattern extends Recipe {
+    public static class DuplicatePattern implements Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             ItemStack itemStack = ItemStack.EMPTY;
@@ -252,12 +252,6 @@ public class BannerRecipes {
             return ItemStack.EMPTY;
         }
 
-        @Environment(EnvType.CLIENT)
-        @Override
-        public int size() {
-            return 2;
-        }
-
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -286,6 +280,12 @@ public class BannerRecipes {
         @Override
         public boolean isSpecial() {
             return true;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean fits(int i, int j) {
+            return i * j >= 2;
         }
     }
 }

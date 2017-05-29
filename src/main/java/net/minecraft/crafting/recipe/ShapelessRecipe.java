@@ -13,25 +13,26 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
 
-public class ShapelessRecipe extends Recipe {
+public class ShapelessRecipe implements Recipe {
     private final ItemStack result;
     private final DefaultedList<Ingredient> ingredients;
+    private final String group;
 
     public ShapelessRecipe(String string, ItemStack itemStack, DefaultedList<Ingredient> defaultedList) {
-        super(string);
+        this.group = string;
         this.result = itemStack;
         this.ingredients = defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getGroup() {
+        return this.group;
     }
 
     @Override
     public ItemStack getResult() {
         return this.result;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public DefaultedList<Ingredient> getIngredients() {
-        return this.ingredients;
     }
 
     @Override
@@ -46,6 +47,12 @@ public class ShapelessRecipe extends Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public DefaultedList<Ingredient> getIngredients() {
+        return this.ingredients;
     }
 
     @Override
@@ -96,12 +103,6 @@ public class ShapelessRecipe extends Recipe {
         return new ShapelessRecipe(string, itemStack, defaultedList);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int size() {
-        return this.ingredients.size();
-    }
-
     private static DefaultedList<Ingredient> ingredientsFromJson(JsonArray jsonArray) {
         DefaultedList<Ingredient> defaultedList = DefaultedList.ofNull();
 
@@ -113,6 +114,12 @@ public class ShapelessRecipe extends Recipe {
         }
 
         return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i * j >= this.ingredients.size();
     }
 }
 

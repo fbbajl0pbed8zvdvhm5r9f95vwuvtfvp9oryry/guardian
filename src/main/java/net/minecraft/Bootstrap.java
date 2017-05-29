@@ -430,7 +430,6 @@ public class Bootstrap {
             Potion.init();
             BrewingRecipes.init();
             Entities.init();
-            Stats.init();
             Biome.init();
             registerDispenseBehaviors();
             if (!CraftingManager.init()) {
@@ -438,6 +437,7 @@ public class Bootstrap {
                 LOGGER.error("Errors with built-in recipes!");
             }
 
+            Stats.init();
             if (LOGGER.isDebugEnabled()) {
                 if (new AdvancementManager(null).hasError()) {
                     error = true;

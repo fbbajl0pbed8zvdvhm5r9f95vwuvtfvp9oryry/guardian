@@ -1406,6 +1406,15 @@ public abstract class World implements WorldView {
     }
 
     public void tickEntity(Entity entity, boolean bl) {
+        if (!(entity instanceof PlayerEntity)) {
+            int i = MathHelper.floor(entity.x);
+            int j = MathHelper.floor(entity.z);
+            int k = 32;
+            if (bl && !this.isAreaLoaded(i - 32, 0, j - 32, i + 32, 0, j + 32, true)) {
+                return;
+            }
+        }
+
         entity.prevX = entity.x;
         entity.prevY = entity.y;
         entity.prevZ = entity.z;
@@ -1441,18 +1450,18 @@ public abstract class World implements WorldView {
             entity.yaw = entity.lastYaw;
         }
 
-        int i = MathHelper.floor(entity.x / 16.0);
-        int j = MathHelper.floor(entity.y / 16.0);
-        int k = MathHelper.floor(entity.z / 16.0);
-        if (!entity.inChunk || entity.chunkX != i || entity.chunkY != j || entity.chunkZ != k) {
+        int l = MathHelper.floor(entity.x / 16.0);
+        int m = MathHelper.floor(entity.y / 16.0);
+        int n = MathHelper.floor(entity.z / 16.0);
+        if (!entity.inChunk || entity.chunkX != l || entity.chunkY != m || entity.chunkZ != n) {
             if (entity.inChunk && this.isChunkLoadedAt(entity.chunkX, entity.chunkZ, true)) {
                 this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
             }
 
-            if (!entity.resetTeleported() && !this.isChunkLoadedAt(i, k, true)) {
+            if (!entity.resetTeleported() && !this.isChunkLoadedAt(l, n, true)) {
                 entity.inChunk = false;
             } else {
-                this.getChunkAt(i, k).addEntity(entity);
+                this.getChunkAt(l, n).addEntity(entity);
             }
         }
 

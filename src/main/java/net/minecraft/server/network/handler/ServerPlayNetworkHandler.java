@@ -176,7 +176,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (this.floating) {
             if (++this.floatingTicks > 80) {
                 LOGGER.warn("{} was kicked for floating too long!", this.player.getName());
-                this.disconnect("Flying is not enabled on this server");
+                this.sendDisconnect(new TranslatableText("multiplayer.disconnect.flying"));
                 return;
             }
         } else {
@@ -195,7 +195,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             if (this.vehicleFloating && this.player.getVehicle().getControllingPassenger() == this.player) {
                 if (++this.vehicleFloatingTicks > 80) {
                     LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName());
-                    this.disconnect("Flying is not enabled on this server");
+                    this.sendDisconnect(new TranslatableText("multiplayer.disconnect.flying"));
                     return;
                 }
             } else {
@@ -228,7 +228,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (this.player.getLastActionTime() > 0L
             && this.server.getPlayerIdleTimeout() > 0
             && MinecraftServer.getTimeMillis() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000 * 60) {
-            this.disconnect("You have been idle for too long!");
+            this.sendDisconnect(new TranslatableText("multiplayer.disconnect.idling"));
         }
     }
 
@@ -245,12 +245,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         return this.connection;
     }
 
-    public void disconnect(String string) {
-        final LiteralText literalText = new LiteralText(string);
-        this.connection.send(new DisconnectS2CPacket(literalText), new GenericFutureListener<Future<? super Void>>() {
+    public void sendDisconnect(final Text text) {
+        this.connection.send(new DisconnectS2CPacket(text), new GenericFutureListener<Future<? super Void>>() {
             @Override
             public void operationComplete(Future<? super Void> future) throws Exception {
-                ServerPlayNetworkHandler.this.connection.disconnect(literalText);
+                ServerPlayNetworkHandler.this.connection.disconnect(text);
             }
         });
         this.connection.disableAutoRead();
@@ -298,7 +297,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleVehicleMove(VehicleMoveC2SPacket vehicleMoveC2SPacket) {
         PacketUtils.ensureOnSameThread(vehicleMoveC2SPacket, this, this.player.getServerWorld());
         if (isInvalidMove(vehicleMoveC2SPacket)) {
-            this.disconnect("Invalid move vehicle packet received");
+            this.sendDisconnect(new TranslatableText("multiplayer.disconnect.invalid_vehicle_movement"));
         } else {
             Entity entity = this.player.getVehicle();
             if (entity != this.player && entity.getControllingPassenger() == this.player && entity == this.lastVehicle) {
@@ -384,9 +383,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
         PacketUtils.ensureOnSameThread(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
-        if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_2731751) {
+        if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
             this.player.getRecipeBook().removeHighlight(recipeBookUpdateC2SPacket.getRecipe());
-        } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.f_1822391) {
+        } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
         }
@@ -408,7 +407,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handlePlayerMove(PlayerMoveC2SPacket playerMoveC2SPacket) {
         PacketUtils.ensureOnSameThread(playerMoveC2SPacket, this, this.player.getServerWorld());
         if (isInvalidMove(playerMoveC2SPacket)) {
-            this.disconnect("Invalid move player packet received");
+            this.sendDisconnect(new TranslatableText("multiplayer.disconnect.invalid_player_movement"));
         } else {
             ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
             if (!this.player.leavingTheEnd) {
@@ -822,7 +821,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
             for (int i = 0; i < string.length(); i++) {
                 if (!SharedConstants.isValidChatChar(string.charAt(i))) {
-                    this.disconnect("Illegal characters in chat");
+                    this.sendDisconnect(new TranslatableText("multiplayer.disconnect.illegal_characters"));
                     return;
                 }
             }
@@ -836,7 +835,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
             this.messageCooldown += 20;
             if (this.messageCooldown > 200 && !this.server.getPlayerManager().isOp(this.player.getGameProfile())) {
-                this.disconnect("disconnect.spam");
+                this.sendDisconnect(new TranslatableText("disconnect.spam"));
             }
         }
     }
@@ -934,7 +933,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     if (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity || entity instanceof AbstractArrowEntity || entity == this.player
                         )
                      {
-                        this.disconnect("Attempting to attack an invalid entity");
+                        this.sendDisconnect(new TranslatableText("multiplayer.disconnect.invalid_entity_attacked"));
                         this.server.warn("Player " + this.player.getName() + " tried to attack an invalid entity");
                         return;
                     }

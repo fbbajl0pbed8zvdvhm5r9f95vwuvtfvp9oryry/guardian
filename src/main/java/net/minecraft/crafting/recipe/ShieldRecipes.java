@@ -10,7 +10,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShieldRecipes {
-    public static class Decoration extends Recipe {
+    public static class Decoration implements Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             ItemStack itemStack = ItemStack.EMPTY;
@@ -73,12 +73,6 @@ public class ShieldRecipes {
             return itemStack2;
         }
 
-        @Environment(EnvType.CLIENT)
-        @Override
-        public int size() {
-            return 2;
-        }
-
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -101,6 +95,12 @@ public class ShieldRecipes {
         @Override
         public boolean isSpecial() {
             return true;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean fits(int i, int j) {
+            return i * j >= 2;
         }
     }
 }

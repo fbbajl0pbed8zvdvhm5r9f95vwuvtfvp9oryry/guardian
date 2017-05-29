@@ -16,6 +16,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 
 @Environment(EnvType.CLIENT)
@@ -34,26 +35,30 @@ public class FindTreeTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
-        if (this.ticks == 1) {
-            LocalClientPlayerEntity localClientPlayerEntity = this.tutorial.getMinecraft().player;
-            if (localClientPlayerEntity != null) {
-                for (Block block : TREE_BLOCKS) {
-                    if (localClientPlayerEntity.inventory.contains(new ItemStack(block))) {
+        if (this.tutorial.getGameMode() != GameMode.SURVIVAL) {
+            this.tutorial.setStep(TutorialSteps.NONE);
+        } else {
+            if (this.ticks == 1) {
+                LocalClientPlayerEntity localClientPlayerEntity = this.tutorial.getMinecraft().player;
+                if (localClientPlayerEntity != null) {
+                    for (Block block : TREE_BLOCKS) {
+                        if (localClientPlayerEntity.inventory.contains(new ItemStack(block))) {
+                            this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+                            return;
+                        }
+                    }
+
+                    if (wasPreviouslyCompleted(localClientPlayerEntity)) {
                         this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                         return;
                     }
                 }
-
-                if (wasPreviouslyCompleted(localClientPlayerEntity)) {
-                    this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
-                    return;
-                }
             }
-        }
 
-        if (this.ticks >= 6000 && this.toast == null) {
-            this.toast = new TutorialToast(TutorialToast.Icon.TREE, TITLE, DESCRIPTION, false);
-            this.tutorial.getMinecraft().getToasts().add(this.toast);
+            if (this.ticks >= 6000 && this.toast == null) {
+                this.toast = new TutorialToast(TutorialToast.Icon.TREE, TITLE, DESCRIPTION, false);
+                this.tutorial.getMinecraft().getToasts().add(this.toast);
+            }
         }
     }
 

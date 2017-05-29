@@ -29,6 +29,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.TooltipFlag;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
@@ -1416,7 +1417,7 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
     }
 
     private static void register(int i, Identifier identifier, Block block) {

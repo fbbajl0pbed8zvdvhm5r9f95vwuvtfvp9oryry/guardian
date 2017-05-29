@@ -468,7 +468,7 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<String> getTooltip(PlayerEntity playerEntity, boolean bl) {
+    public List<String> getTooltip(@Nullable PlayerEntity playerEntity, TooltipFlag tooltipFlag) {
         List<String> list = Lists.newArrayList();
         String string = this.getHoverName();
         if (this.hasCustomHoverName()) {
@@ -476,7 +476,7 @@ public final class ItemStack {
         }
 
         string = string + Formatting.RESET;
-        if (bl) {
+        if (tooltipFlag.isAdvanced()) {
             String string2 = "";
             if (!string.isEmpty()) {
                 string = string + " (";
@@ -500,7 +500,7 @@ public final class ItemStack {
         }
 
         if ((j & 32) == 0) {
-            this.getItem().addHoverText(this, playerEntity, list, bl);
+            this.getItem().addHoverText(this, playerEntity == null ? null : playerEntity.world, list, tooltipFlag);
         }
 
         if (this.hasNbt()) {
@@ -521,7 +521,7 @@ public final class ItemStack {
             if (this.nbt.contains("display", 10)) {
                 NbtCompound nbtCompound2 = this.nbt.getCompound("display");
                 if (nbtCompound2.contains("color", 3)) {
-                    if (bl) {
+                    if (tooltipFlag.isAdvanced()) {
                         list.add(I18n.translate("item.color", String.format("#%06X", nbtCompound2.getInt("color"))));
                     } else {
                         list.add(Formatting.ITALIC + I18n.translate("item.dyed"));
@@ -548,14 +548,16 @@ public final class ItemStack {
                 for (Entry<String, AttributeModifier> entry : multimap.entries()) {
                     AttributeModifier attributeModifier = entry.getValue();
                     double d = attributeModifier.get();
-                    boolean bl2 = false;
-                    if (attributeModifier.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
-                        d += playerEntity.getAttribute(EntityAttributes.ATTACK_DAMAGE).getBase();
-                        d += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
-                        bl2 = true;
-                    } else if (attributeModifier.getId() == Item.ATTACK_SPEED_MODIFIER_UUID) {
-                        d += playerEntity.getAttribute(EntityAttributes.ATTACK_SPEED).getBase();
-                        bl2 = true;
+                    boolean bl = false;
+                    if (playerEntity != null) {
+                        if (attributeModifier.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+                            d += playerEntity.getAttribute(EntityAttributes.ATTACK_DAMAGE).getBase();
+                            d += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
+                            bl = true;
+                        } else if (attributeModifier.getId() == Item.ATTACK_SPEED_MODIFIER_UUID) {
+                            d += playerEntity.getAttribute(EntityAttributes.ATTACK_SPEED).getBase();
+                            bl = true;
+                        }
                     }
 
                     double f;
@@ -565,7 +567,7 @@ public final class ItemStack {
                         f = d * 100.0;
                     }
 
-                    if (bl2) {
+                    if (bl) {
                         list.add(
                             " "
                                 + I18n.translate(
@@ -638,7 +640,7 @@ public final class ItemStack {
             }
         }
 
-        if (bl) {
+        if (tooltipFlag.isAdvanced()) {
             if (this.isDamaged()) {
                 list.add(I18n.translate("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }

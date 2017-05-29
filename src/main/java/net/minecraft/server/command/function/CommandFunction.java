@@ -27,31 +27,25 @@ public class CommandFunction {
             if (!string.startsWith("#") && !string.isEmpty()) {
                 String[] strings = string.split(" ", 2);
                 String string2 = strings[0];
-                if ("function".equals(string2) && strings.length == 2) {
-                    list2.add(new CommandFunction.FunctionEntry(new Identifier(strings[1])));
-                } else {
-                    if (!functionManager.getCommandHandler().getCommands().containsKey(string2)) {
-                        if (string2.startsWith("//")) {
-                            throw new IllegalArgumentException(
-                                "Unknown or invalid command '" + string2 + "' (if you intended to make a comment, use '#' not '//')"
-                            );
-                        }
-
-                        if (string2.startsWith("/") && string2.length() > 1) {
-                            throw new IllegalArgumentException(
-                                "Unknown or invalid command '"
-                                    + string2
-                                    + "' (did you mean '"
-                                    + string2.substring(1)
-                                    + "'? Do not use a preceding forwards slash.)"
-                            );
-                        }
-
-                        throw new IllegalArgumentException("Unknown or invalid command '" + string2 + "'");
+                if (!functionManager.getCommandHandler().getCommands().containsKey(string2)) {
+                    if (string2.startsWith("//")) {
+                        throw new IllegalArgumentException("Unknown or invalid command '" + string2 + "' (if you intended to make a comment, use '#' not '//')");
                     }
 
-                    list2.add(new CommandFunction.CommandEntry(string));
+                    if (string2.startsWith("/") && string2.length() > 1) {
+                        throw new IllegalArgumentException(
+                            "Unknown or invalid command '"
+                                + string2
+                                + "' (did you mean '"
+                                + string2.substring(1)
+                                + "'? Do not use a preceding forwards slash.)"
+                        );
+                    }
+
+                    throw new IllegalArgumentException("Unknown or invalid command '" + string2 + "'");
                 }
+
+                list2.add(new CommandFunction.CommandEntry(string));
             }
         }
 
@@ -82,10 +76,6 @@ public class CommandFunction {
 
     public static class FunctionEntry implements CommandFunction.Entry {
         private final CommandFunction.Lazy function;
-
-        public FunctionEntry(Identifier identifier) {
-            this.function = new CommandFunction.Lazy(identifier);
-        }
 
         public FunctionEntry(CommandFunction commandFunction) {
             this.function = new CommandFunction.Lazy(commandFunction);

@@ -128,8 +128,11 @@ public class FenceBlock extends Block {
         FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
         Block block = blockState.getBlock();
         boolean bl = faceShape == FaceShape.MIDDLE_POLE && (blockState.getMaterial() == this.material || block instanceof FenceGateBlock);
-        boolean bl2 = block == Blocks.MELON_BLOCK || block == Blocks.PUMPKIN;
-        return !bl2 && !isExceptionForAttachment(block) && faceShape == FaceShape.SOLID || bl;
+        return !shouldConnectTo(block) && faceShape == FaceShape.SOLID || bl;
+    }
+
+    protected static boolean shouldConnectTo(Block block) {
+        return Block.isExceptionForAttachment(block) || block == Blocks.BARRIER || block == Blocks.MELON_BLOCK || block == Blocks.PUMPKIN;
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.overlay;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -8,90 +9,97 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
-import net.minecraft.unmapped.C_2731603;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class RecipeOverlay extends GuiElement {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private final List<RecipeOverlay.RecipeButton> buttons = Lists.newArrayList();
-    private final List<C_2731603> f_4678580 = Lists.newArrayList();
-    private RecipeOverlay.RecipeButton lastClickedRecipe;
     private boolean visible;
     private int x;
     private int y;
     private Minecraft minecraft;
     private RecipeCollection recipes;
+    private Recipe lastClickedRecipe;
+    private float time;
 
-    public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l) {
+    public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f, RecipeBook recipeBook) {
         this.minecraft = minecraft;
         this.recipes = recipeCollection;
-        int m = recipeCollection.m_4537944() <= 16 ? 4 : 5;
-        int n = recipeCollection.m_4537944();
-        int o = (int)Math.ceil((float)n / m);
+        boolean bl = recipeBook.isFilteringCraftable();
+        List<Recipe> list = recipeCollection.getDisplayRecipes(true);
+        List<Recipe> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
+        int m = list.size();
+        int n = m + list2.size();
+        int o = n <= 16 ? 4 : 5;
+        int p = (int)Math.ceil((float)n / o);
         this.x = i;
         this.y = j;
-
-        while (this.x < k - 56 - 14) {
-            this.x += 14;
+        int q = 25;
+        float g = this.x + Math.min(n, o) * 25;
+        float h = k + 50;
+        if (g > h) {
+            this.x = (int)(this.x - f * (int)((g - h) / f));
         }
 
-        while (this.x + Math.min(n, m) * 28 > k + 56) {
-            this.x -= 14;
+        float r = this.y + p * 25;
+        float s = l + 50;
+        if (r > s) {
+            this.y = (int)(this.y - f * MathHelper.ceil((r - s) / f));
         }
 
-        while (this.y < l - 84 - 14) {
-            this.y += 14;
-        }
-
-        while (this.y + o * 28 > l + 28) {
-            this.y -= 14;
+        float t = this.y;
+        float u = l - 100;
+        if (t < u) {
+            this.y = (int)(this.y - f * MathHelper.ceil((t - u) / f));
         }
 
         this.visible = true;
         this.buttons.clear();
-        int p = 5;
-        int q = 0;
-        List<Recipe> list = recipeCollection.m_9117256();
-        List<Recipe> list2 = Lists.newArrayList();
-        list2.addAll(list);
 
-        for (Recipe recipe : recipeCollection.m_9458892()) {
-            if (!list2.contains(recipe)) {
-                list2.add(recipe);
+        for (int v = 0; v < n; v++) {
+            boolean bl2 = v < m;
+            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 4 + 25 * (v % o), this.y + 5 + 25 * (v / o), bl2 ? list.get(v) : list2.get(v - m), bl2));
+        }
+
+        this.lastClickedRecipe = null;
+    }
+
+    public RecipeCollection getRecipes() {
+        return this.recipes;
+    }
+
+    public Recipe getLastClickedRecipe() {
+        return this.lastClickedRecipe;
+    }
+
+    public boolean mouseClicked(int i, int j, int k) {
+        if (k != 0) {
+            return false;
+        }
+
+        for (RecipeOverlay.RecipeButton recipeButton : this.buttons) {
+            if (recipeButton.mouseClicked(this.minecraft, i, j)) {
+                this.lastClickedRecipe = recipeButton.recipe;
+                return true;
             }
         }
 
-        for (Recipe recipe2 : list2) {
-            boolean bl = list.contains(recipe2);
-            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 4 + q * 25, this.y + p, recipe2, bl));
-            if (++q == m) {
-                p += 25;
-                q = 0;
-            }
-        }
-
-        if (!this.buttons.isEmpty()) {
-            this.lastClickedRecipe = this.buttons.get(0);
-        }
-    }
-
-    public void m_9601453(C_2731603 c_2731603) {
-        this.f_4678580.add(c_2731603);
-    }
-
-    public void m_2127482(C_2731603 c_2731603) {
-        this.f_4678580.remove(c_2731603);
+        return false;
     }
 
     public void render(int i, int j, float f) {
         if (this.visible) {
+            this.time += f;
             Lighting.turnOnGui();
             GlStateManager.enableBlend();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -100,7 +108,7 @@ public class RecipeOverlay extends GuiElement {
             GlStateManager.translatef(0.0F, 0.0F, 170.0F);
             int k = this.buttons.size() <= 16 ? 4 : 5;
             int l = Math.min(this.buttons.size(), k);
-            int m = (int)Math.ceil((float)this.buttons.size() / k);
+            int m = MathHelper.ceil((float)this.buttons.size() / k);
             int n = 24;
             int o = 4;
             int p = 82;
@@ -108,18 +116,12 @@ public class RecipeOverlay extends GuiElement {
             this.drawOverlay(l, m, 24, 4, 82, 208);
             GlStateManager.disableBlend();
             Lighting.turnOff();
-            boolean bl = false;
 
             for (RecipeOverlay.RecipeButton recipeButton : this.buttons) {
-                recipeButton.m_8193356(this.minecraft, i, j, f);
-                if (recipeButton.f_1910904) {
-                    this.m_7403824(recipeButton);
-                    bl = true;
-                }
+                recipeButton.render(this.minecraft, i, j, f);
             }
 
             GlStateManager.popMatrix();
-            this.lastClickedRecipe = bl ? this.lastClickedRecipe : null;
         }
     }
 
@@ -154,17 +156,6 @@ public class RecipeOverlay extends GuiElement {
         }
     }
 
-    private void m_7403824(RecipeOverlay.RecipeButton recipeButton) {
-        if (this.lastClickedRecipe == null || this.lastClickedRecipe.recipe != recipeButton.recipe) {
-            this.lastClickedRecipe = recipeButton;
-            boolean bl = this.recipes.m_9117256().contains(recipeButton.recipe);
-
-            for (C_2731603 c_2731603 : this.f_4678580) {
-                c_2731603.m_8341293(recipeButton.recipe, this.buttons.size(), bl);
-            }
-        }
-    }
-
     public void setVisible(boolean bl) {
         this.visible = bl;
     }
@@ -174,39 +165,35 @@ public class RecipeOverlay extends GuiElement {
     }
 
     @Environment(EnvType.CLIENT)
-    class RecipeButton {
+    class RecipeButton extends ButtonWidget {
         private final Recipe recipe;
         private final boolean craftable;
-        private final int f_4015177 = 24;
-        private final int f_7082903 = 24;
-        private final int f_3969656;
-        private final int f_7918675;
-        private boolean f_1910904;
-        private float f_2330242;
 
         public RecipeButton(int i, int j, Recipe recipe, boolean bl) {
+            super(0, i, j, "");
+            this.width = 24;
+            this.height = 24;
             this.recipe = recipe;
-            this.f_3969656 = i;
-            this.f_7918675 = j;
             this.craftable = bl;
         }
 
-        public void m_8193356(Minecraft minecraft, int i, int j, float f) {
+        @Override
+        public void render(Minecraft minecraft, int i, int j, float f) {
             Lighting.turnOnGui();
             GlStateManager.enableAlphaTest();
             minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
-            this.f_1910904 = i >= this.f_3969656 && j >= this.f_7918675 && i < this.f_3969656 + this.f_4015177 && j < this.f_7918675 + this.f_7082903;
+            this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             int k = 152;
-            int l = 78;
             if (!this.craftable) {
                 k += 26;
             }
 
-            if (this.f_1910904) {
+            int l = 78;
+            if (this.hovered) {
                 l += 26;
             }
 
-            RecipeOverlay.this.drawTexture(this.f_3969656, this.f_7918675, k, l, this.f_4015177, this.f_7082903);
+            this.drawTexture(this.x, this.y, k, l, this.width, this.height);
             int m = 3;
             int n = 3;
             if (this.recipe instanceof ShapedRecipe) {
@@ -215,7 +202,6 @@ public class RecipeOverlay extends GuiElement {
                 n = shapedRecipe.getHeight();
             }
 
-            this.f_2330242 += f;
             Iterator<Ingredient> iterator = this.recipe.getIngredients().iterator();
 
             for (int o = 0; o < n; o++) {
@@ -228,11 +214,11 @@ public class RecipeOverlay extends GuiElement {
                             int r = 3 + q * 7;
                             GlStateManager.pushMatrix();
                             float g = 0.42F;
-                            int s = (int)((this.f_3969656 + r) / 0.42F - 3.0F);
-                            int t = (int)((this.f_7918675 + p) / 0.42F - 3.0F);
+                            int s = (int)((this.x + r) / 0.42F - 3.0F);
+                            int t = (int)((this.y + p) / 0.42F - 3.0F);
                             GlStateManager.scalef(0.42F, 0.42F, 1.0F);
                             GlStateManager.enableLighting();
-                            minecraft.getItemRenderer().renderGuiItem(itemStacks[(int)(this.f_2330242 / 40.0F) % itemStacks.length], s, t);
+                            minecraft.getItemRenderer().renderGuiItem(itemStacks[MathHelper.floor(RecipeOverlay.this.time / 30.0F) % itemStacks.length], s, t);
                             GlStateManager.disableLighting();
                             GlStateManager.popMatrix();
                         }

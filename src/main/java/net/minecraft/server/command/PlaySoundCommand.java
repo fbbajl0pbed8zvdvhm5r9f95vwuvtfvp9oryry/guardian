@@ -46,36 +46,12 @@ public class PlaySoundCommand extends AbstractCommand {
 
         ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[i++]);
         Vec3d vec3d = commandSource.getCommandSourcePos();
-        double d = vec3d.x;
-        if (strings.length > i) {
-            d = parseCoordinate(d, strings[i++], true);
-        }
-
-        double e = vec3d.y;
-        if (strings.length > i) {
-            e = parseCoordinate(e, strings[i++], 0, 0, false);
-        }
-
-        double f = vec3d.z;
-        if (strings.length > i) {
-            f = parseCoordinate(f, strings[i++], true);
-        }
-
-        double g = 1.0;
-        if (strings.length > i) {
-            g = parseDouble(strings[i++], 0.0, Float.MAX_VALUE);
-        }
-
-        double h = 1.0;
-        if (strings.length > i) {
-            h = parseDouble(strings[i++], 0.0, 2.0);
-        }
-
-        double j = 0.0;
-        if (strings.length > i) {
-            j = parseDouble(strings[i], 0.0, 1.0);
-        }
-
+        double d = strings.length > i ? parseCoordinate(vec3d.x, strings[i++], true) : vec3d.x;
+        double e = strings.length > i ? parseCoordinate(vec3d.y, strings[i++], 0, 0, false) : vec3d.y;
+        double f = strings.length > i ? parseCoordinate(vec3d.z, strings[i++], true) : vec3d.z;
+        double g = strings.length > i ? parseDouble(strings[i++], 0.0, Float.MAX_VALUE) : 1.0;
+        double h = strings.length > i ? parseDouble(strings[i++], 0.0, 2.0) : 1.0;
+        double j = strings.length > i ? parseDouble(strings[i], 0.0, 1.0) : 0.0;
         double k = g > 1.0 ? g * 16.0 : 16.0;
         double l = serverPlayerEntity.distanceTo(d, e, f);
         if (l > k) {

@@ -5,8 +5,8 @@ import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandler {
     private final MinecraftServer server;
@@ -22,14 +22,14 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
         switch (handshakeC2SPacket.getUsername()) {
             case LOGIN:
                 this.connection.setProtocol(NetworkProtocol.LOGIN);
-                if (handshakeC2SPacket.getVersion() > 332) {
-                    LiteralText literalText = new LiteralText("Outdated server! I'm still on 1.12-pre5");
-                    this.connection.send(new LoginFailS2CPacket(literalText));
-                    this.connection.disconnect(literalText);
-                } else if (handshakeC2SPacket.getVersion() < 332) {
-                    LiteralText literalText2 = new LiteralText("Outdated client! Please use 1.12-pre5");
-                    this.connection.send(new LoginFailS2CPacket(literalText2));
-                    this.connection.disconnect(literalText2);
+                if (handshakeC2SPacket.getVersion() > 333) {
+                    Text text = new TranslatableText("multiplayer.disconnect.outdated_server", "1.12-pre6");
+                    this.connection.send(new LoginFailS2CPacket(text));
+                    this.connection.disconnect(text);
+                } else if (handshakeC2SPacket.getVersion() < 333) {
+                    Text text2 = new TranslatableText("multiplayer.disconnect.outdated_client", "1.12-pre6");
+                    this.connection.send(new LoginFailS2CPacket(text2));
+                    this.connection.disconnect(text2);
                 } else {
                     this.connection.setListener(new ServerLoginNetworkHandler(this.server, this.connection));
                 }

@@ -414,7 +414,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.12-pre5", 332));
+                this.status.setVersion(new ServerStatus.Version("1.12-pre6", 333));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -773,7 +773,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.12-pre5";
+        return "1.12-pre6";
     }
 
     public int getPlayerCount() {
@@ -861,7 +861,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             List<String> list2 = this.commandHandler.getSuggestions(commandSource, string, blockPos);
             if (!list2.isEmpty()) {
                 for (String string2 : list2) {
-                    if (bl3) {
+                    if (bl3 && !bl) {
                         list.add("/" + string2);
                     } else {
                         list.add(string2);

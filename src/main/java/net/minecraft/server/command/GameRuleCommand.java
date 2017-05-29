@@ -79,6 +79,10 @@ public class GameRuleCommand extends AbstractCommand {
             if (gameRules.isType(strings[0], GameRules.Type.BOOLEAN_VALUE)) {
                 return suggestMatching(strings, "true", "false");
             }
+
+            if (gameRules.isType(strings[0], GameRules.Type.FUNCTION)) {
+                return suggestMatching(strings, minecraftServer.getFunctions().getAll().keySet());
+            }
         }
 
         return Collections.emptyList();

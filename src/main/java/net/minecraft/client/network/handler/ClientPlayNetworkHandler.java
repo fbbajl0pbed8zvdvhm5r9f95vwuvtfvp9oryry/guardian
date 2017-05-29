@@ -41,6 +41,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.command.CommandSuggestionsConsumer;
+import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
@@ -1206,7 +1207,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
                 this.minecraft.openScreen(new DownloadingTerrainScreen(this));
             } else if (j == 1) {
-                this.minecraft.openScreen(new CreditsScreen());
+                this.minecraft
+                    .openScreen(
+                        new CreditsScreen(
+                            true,
+                            () -> this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN))
+                        )
+                    );
             }
         } else if (i == 5) {
             GameOptions gameOptions = this.minecraft.options;
@@ -1330,27 +1337,28 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         RecipeBook recipeBook = this.minecraft.player.getRecipeBook();
         recipeBook.setGuiOpen(recipeS2CPacket.isGuiOpen());
         recipeBook.setFilteringCraftable(recipeS2CPacket.isFilteringCraftable());
-        if (recipeS2CPacket.getState() != 1 && recipeS2CPacket.getState() != 3) {
-            for (Recipe recipe3 : recipeS2CPacket.getRecipes()) {
-                this.minecraft.player.getRecipeBook().remove(recipe3);
-            }
-        } else {
-            boolean bl = false;
-
-            for (Recipe recipe : recipeS2CPacket.getRecipes()) {
-                bl = this.minecraft.player.getRecipeBook().add(recipe);
-                if (bl && recipeS2CPacket.getState() != 3) {
-                    RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipe);
+        RecipeS2CPacket.State state = recipeS2CPacket.getState();
+        switch (state) {
+            case REMOVE:
+                for (Recipe recipe : recipeS2CPacket.getRecipes()) {
+                    recipeBook.remove(recipe);
                 }
-            }
+                break;
+            case INIT:
+                recipeS2CPacket.getRecipes().forEach(recipeBook::add);
+                recipeS2CPacket.getHighlightedRecipes().forEach(recipeBook::addHighlight);
+                break;
+            case ADD:
+                recipeS2CPacket.getRecipes().forEach(recipex -> {
+                    recipeBook.add(recipex);
+                    recipeBook.addHighlight(recipex);
+                    RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipex);
+                });
+        }
 
-            for (Recipe recipe2 : recipeS2CPacket.getHighlightedRecipes()) {
-                this.minecraft.player.getRecipeBook().addHighlight(recipe2);
-            }
-
-            if (bl && this.minecraft.screen instanceof RecipeUpdateListener) {
-                ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
-            }
+        ClientRecipeBook.COLLECTIONS.forEach(recipeCollection -> recipeCollection.updateKnownRecipes(recipeBook));
+        if (this.minecraft.screen instanceof RecipeUpdateListener) {
+            ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
         }
     }
 

@@ -185,6 +185,12 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return SHAPE;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return true;
+    }
+
     @Nullable
     public static BlockPos getSpawnPoint(World world, BlockPos blockPos, int i) {
         Direction direction = world.getBlockState(blockPos).get(FACING);

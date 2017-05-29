@@ -300,7 +300,7 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
     }
 
     @Environment(EnvType.CLIENT)

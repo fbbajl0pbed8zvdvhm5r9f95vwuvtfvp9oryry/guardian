@@ -19,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class AdvancementsTab extends GuiElement {
     private final Minecraft minecraft;
+    private final AdvancementsScreen screen;
     private final TabType type;
     private final int index;
     private final Advancement advancement;
@@ -36,8 +37,11 @@ public class AdvancementsTab extends GuiElement {
     private float fade;
     private boolean centered;
 
-    public AdvancementsTab(Minecraft minecraft, TabType tabType, int i, Advancement advancement, AdvancementInfo advancementInfo) {
+    public AdvancementsTab(
+        Minecraft minecraft, AdvancementsScreen advancementsScreen, TabType tabType, int i, Advancement advancement, AdvancementInfo advancementInfo
+    ) {
         this.minecraft = minecraft;
+        this.screen = advancementsScreen;
         this.type = tabType;
         this.index = i;
         this.advancement = advancement;
@@ -96,7 +100,7 @@ public class AdvancementsTab extends GuiElement {
         this.root.render(this.scrollX, this.scrollY);
     }
 
-    public void renderTooltips(int i, int j) {
+    public void renderTooltips(int i, int j, int k, int l) {
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, 0.0F, 200.0F);
         fill(0, 0, 234, 113, MathHelper.floor(this.fade * 255.0F) << 24);
@@ -105,7 +109,7 @@ public class AdvancementsTab extends GuiElement {
             for (AdvancementWidget advancementWidget : this.widgets.values()) {
                 if (advancementWidget.isHovered(this.scrollX, this.scrollY, i, j)) {
                     bl = true;
-                    advancementWidget.renderHovered(this.scrollX, this.scrollY, this.fade);
+                    advancementWidget.renderHovered(this.scrollX, this.scrollY, this.fade, k, l);
                     break;
                 }
             }
@@ -124,14 +128,14 @@ public class AdvancementsTab extends GuiElement {
     }
 
     @Nullable
-    public static AdvancementsTab create(Minecraft minecraft, int i, Advancement advancement) {
+    public static AdvancementsTab create(Minecraft minecraft, AdvancementsScreen advancementsScreen, int i, Advancement advancement) {
         if (advancement.getInfo() == null) {
             return null;
         }
 
         for (TabType tabType : TabType.values()) {
             if (i < tabType.max()) {
-                return new AdvancementsTab(minecraft, tabType, i, advancement, advancement.getInfo());
+                return new AdvancementsTab(minecraft, advancementsScreen, tabType, i, advancement, advancement.getInfo());
             }
 
             i -= tabType.max();
@@ -176,6 +180,10 @@ public class AdvancementsTab extends GuiElement {
     @Nullable
     public AdvancementWidget getWidget(Advancement advancement) {
         return this.widgets.get(advancement);
+    }
+
+    public AdvancementsScreen getScreen() {
+        return this.screen;
     }
 }
 

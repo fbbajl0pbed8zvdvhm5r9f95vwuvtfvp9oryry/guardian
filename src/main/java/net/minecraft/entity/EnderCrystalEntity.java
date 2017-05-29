@@ -99,7 +99,10 @@ public class EnderCrystalEntity extends Entity {
         if (!this.removed && !this.world.isClient) {
             this.remove();
             if (!this.world.isClient) {
-                this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
+                if (!damageSource.isExplosive()) {
+                    this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
+                }
+
                 this.removed(damageSource);
             }
         }

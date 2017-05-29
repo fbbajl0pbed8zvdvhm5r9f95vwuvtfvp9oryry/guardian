@@ -39,7 +39,6 @@ import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.LazySupplier;
@@ -367,7 +366,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 if (this.getDisconnectReason() != null) {
                     this.getListener().onDisconnect(this.getDisconnectReason());
                 } else if (this.getListener() != null) {
-                    this.getListener().onDisconnect(new LiteralText("Disconnected"));
+                    this.getListener().onDisconnect(new TranslatableText("multiplayer.disconnect.banned"));
                 }
             }
         }

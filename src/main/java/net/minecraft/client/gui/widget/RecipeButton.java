@@ -1,63 +1,50 @@
 package net.minecraft.client.gui.widget;
 
-import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nonnull;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
+import net.minecraft.client.gui.recipebook.RecipeBookPage;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class RecipeButton extends ButtonWidget {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
+    private RecipeBook recipeBook;
     private RecipeCollection recipes;
-    private boolean f_3105795;
-    private ItemStack f_0850832;
-    private float animationTime;
     private float time;
+    private float animationTime;
+    private int current;
 
-    public RecipeButton(int i) {
-        super(i, 0, 0, 25, 25, "");
+    public RecipeButton() {
+        super(0, 0, 0, 25, 25, "");
     }
 
-    public void init(RecipeCollection recipeCollection, boolean bl) {
+    public void init(RecipeCollection recipeCollection, RecipeBookPage recipeBookPage, RecipeBook recipeBook) {
         this.recipes = recipeCollection;
-        this.f_3105795 = bl;
-        this.f_0850832 = recipeCollection.m_8524898();
-        if (!recipeCollection.m_5219683().isEmpty()) {
-            this.time = 15.0F;
-        }
+        this.recipeBook = recipeBook;
+        List<Recipe> list = recipeCollection.getRecipes(recipeBook.isFilteringCraftable());
 
-        this.animationTime = 0.0F;
+        for (Recipe recipe : list) {
+            if (recipeBook.willHighlight(recipe)) {
+                recipeBookPage.recipesShown(list);
+                this.animationTime = 15.0F;
+                break;
+            }
+        }
     }
 
     public RecipeCollection getRecipes() {
         return this.recipes;
-    }
-
-    public Recipe getRecipe() {
-        List<Recipe> list = this.recipes.m_9458892();
-        if (this.recipes.m_2841710()) {
-            return this.recipes.m_9117256().get(0);
-        }
-
-        if (this.recipes.m_3119197().size() != 1) {
-            for (Recipe recipe : list) {
-                if (CraftingManager.m_9667013(this.f_0850832, recipe.getResult())) {
-                    return recipe;
-                }
-            }
-        }
-
-        return list.iterator().next();
     }
 
     public void setPosition(int i, int j) {
@@ -66,47 +53,49 @@ public class RecipeButton extends ButtonWidget {
     }
 
     @Override
-    public void render(@Nonnull Minecraft minecraft, int i, int j, float f) {
+    public void render(Minecraft minecraft, int i, int j, float f) {
         if (this.visible) {
+            if (!Screen.isControlDown()) {
+                this.time += f;
+            }
+
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             Lighting.turnOnGui();
             minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
             GlStateManager.disableLighting();
             int k = 29;
-            int l = 206;
-            if (!this.f_3105795) {
+            if (!this.recipes.hasCraftableRecipes()) {
                 k += 25;
             }
 
-            if (this.recipes.m_4537944() > 1) {
+            int l = 206;
+            if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable()).size() > 1) {
                 l += 25;
             }
 
-            if (this.time > 0.0F) {
-                float g = 1.0F + (float)Math.sin(this.time / 15.0F / 3.0F);
+            boolean bl = this.animationTime > 0.0F;
+            if (bl) {
+                float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(this.x + 8, this.y + 12, 0.0F);
-                GlStateManager.scalef(1.25F / g, 1.25F / g, 1.0F);
+                GlStateManager.scalef(g, g, 1.0F);
                 GlStateManager.translatef(-(this.x + 8), -(this.y + 12), 0.0F);
+                this.animationTime -= f;
             }
 
             this.drawTexture(this.x, this.y, k, l, this.width, this.height);
-            if (this.animationTime > 30.0F) {
-                this.f_0850832 = this.recipes.m_8524898();
-                this.animationTime = 0.0F;
-            }
-
-            this.animationTime += f;
+            List<Recipe> list = this.getOrderedRecipes();
+            this.current = MathHelper.floor(this.time / 30.0F) % list.size();
+            ItemStack itemStack = list.get(this.current).getResult();
             int m = 4;
-            if (this.recipes.m_4537944() > 1 && this.recipes.m_3119197().size() == 1) {
-                minecraft.getItemRenderer().renderGuiItem(this.f_0850832, this.x + m + 1, this.y + m + 1);
+            if (this.recipes.hasSingleResultItem() && this.getOrderedRecipes().size() > 1) {
+                minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m + 1, this.y + m + 1);
                 m--;
             }
 
-            minecraft.getItemRenderer().renderGuiItem(this.f_0850832, this.x + m, this.y + m);
-            if (this.time > 0.0F) {
+            minecraft.getItemRenderer().renderGuiItem(itemStack, this.x + m, this.y + m);
+            if (bl) {
                 GlStateManager.popMatrix();
-                this.time -= f;
             }
 
             GlStateManager.enableLighting();
@@ -114,17 +103,37 @@ public class RecipeButton extends ButtonWidget {
         }
     }
 
-    public List<String> getTooltip(Minecraft minecraft) {
-        if (minecraft.screen == null) {
-            return Collections.emptyList();
-        }
-
-        List<String> list = minecraft.screen.getTooltip(this.f_0850832);
-        if (this.recipes.m_4537944() > 1) {
-            list.add(I18n.translate("gui.hold.moreRecipes"));
+    private List<Recipe> getOrderedRecipes() {
+        List<Recipe> list = this.recipes.getDisplayRecipes(true);
+        if (!this.recipeBook.isFilteringCraftable()) {
+            list.addAll(this.recipes.getDisplayRecipes(false));
         }
 
         return list;
+    }
+
+    public boolean isOnlyOption() {
+        return this.getOrderedRecipes().size() == 1;
+    }
+
+    public Recipe getRecipe() {
+        List<Recipe> list = this.getOrderedRecipes();
+        return list.get(this.current);
+    }
+
+    public List<String> getTooltip(Screen screen) {
+        ItemStack itemStack = this.getOrderedRecipes().get(this.current).getResult();
+        List<String> list = screen.getTooltip(itemStack);
+        if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable()).size() > 1) {
+            list.add(I18n.translate("gui.recipebook.moreRecipes"));
+        }
+
+        return list;
+    }
+
+    @Override
+    public int getWidth() {
+        return 25;
     }
 }
 

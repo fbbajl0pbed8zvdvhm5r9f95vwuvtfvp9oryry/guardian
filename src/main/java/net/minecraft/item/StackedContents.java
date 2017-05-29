@@ -21,7 +21,7 @@ public class StackedContents {
     public final Int2IntMap contents = new Int2IntOpenHashMap();
 
     public void addUnenchantedInput(ItemStack itemStack) {
-        if (!itemStack.isEmpty()) {
+        if (!itemStack.isEmpty() && !itemStack.isDamaged() && !itemStack.hasEnchantments() && !itemStack.hasCustomHoverName()) {
             int i = getStackingIndex(itemStack);
             int j = itemStack.getSize();
             this.addInput(i, j);

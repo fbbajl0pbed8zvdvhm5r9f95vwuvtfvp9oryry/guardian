@@ -34,6 +34,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -44,6 +45,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
@@ -52,6 +54,7 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.AdvancementsScreen;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
+import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
@@ -114,6 +117,9 @@ import net.minecraft.client.resource.pack.BuiltInResourcePack;
 import net.minecraft.client.resource.pack.ResourcePack;
 import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.skin.SkinManager;
+import net.minecraft.client.search.ReloadableIdSearchTree;
+import net.minecraft.client.search.SearchRegistry;
+import net.minecraft.client.search.SearchTree;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.tutorial.Tutorial;
@@ -134,10 +140,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -159,6 +167,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.BlockableEventLoop;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -231,8 +240,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private Entity camera;
     public Entity targetEntity;
     public ParticleManager particleManager;
+    private SearchRegistry searchRegistry = new SearchRegistry();
     private final Session session;
     private boolean paused;
+    private float pauseTickDelta;
     public TextRenderer textRenderer;
     public TextRenderer enchantingPhraseRenderer;
     @Nullable
@@ -468,6 +479,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.blockRenderer);
         this.worldRenderer = new WorldRenderer(this);
         this.resourceManager.addListener(this.worldRenderer);
+        this.initSearchRegistry();
+        this.resourceManager.addListener(this.searchRegistry);
         GlStateManager.viewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.logGlError("Post startup");
@@ -496,6 +509,41 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.worldRenderer.loadEntityOutline();
     }
 
+    private void initSearchRegistry() {
+        ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree<>(
+            itemStack -> itemStack.getTooltip(null, TooltipFlag.Default.NORMAL)
+                .stream()
+                .map(Formatting::strip)
+                .map(String::trim)
+                .filter(string -> !string.isEmpty())
+                .collect(Collectors.toList()),
+            itemStack -> Collections.singleton(Item.REGISTRY.getKey(itemStack.getItem()))
+        );
+        DefaultedList<ItemStack> defaultedList = DefaultedList.ofNull();
+
+        for (Item item : Item.REGISTRY) {
+            item.addToCreativeMenu(CreativeModeTab.SEARCH, defaultedList);
+        }
+
+        defaultedList.forEach(reloadableIdSearchTree::add);
+        ReloadableIdSearchTree<RecipeCollection> reloadableIdSearchTree2 = new ReloadableIdSearchTree<>(
+            recipeCollection -> recipeCollection.getRecipes()
+                .stream()
+                .flatMap(recipe -> recipe.getResult().getTooltip(null, TooltipFlag.Default.NORMAL).stream())
+                .map(Formatting::strip)
+                .map(String::trim)
+                .filter(string -> !string.isEmpty())
+                .collect(Collectors.toList()),
+            recipeCollection -> recipeCollection.getRecipes()
+                .stream()
+                .map(recipe -> Item.REGISTRY.getKey(recipe.getResult().getItem()))
+                .collect(Collectors.toList())
+        );
+        ClientRecipeBook.COLLECTIONS.forEach(reloadableIdSearchTree2::add);
+        this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, reloadableIdSearchTree);
+        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, reloadableIdSearchTree2);
+    }
+
     private void initResourceMetadataSerializers() {
         this.resourceMetadataSerializerRegistry.register(new TextureMetadataSerializer(), TextureMetadata.class);
         this.resourceMetadataSerializerRegistry.register(new FontMetadataSerializer(), FontMetadata.class);
@@ -506,7 +554,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.12-pre5");
+        Display.setTitle("Minecraft 1.12-pre6");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -844,14 +892,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.stop();
         }
 
-        if (this.paused && this.world != null) {
-            float f = this.timer.partialTick;
-            this.timer.advance();
-            this.timer.partialTick = f;
-        } else {
-            this.timer.advance();
-        }
-
+        this.timer.advance();
         this.profiler.push("scheduledExecutables");
         synchronized (this.tasks) {
             while (!this.tasks.isEmpty()) {
@@ -863,7 +904,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         long m = System.nanoTime();
         this.profiler.push("tick");
 
-        for (int i = 0; i < this.timer.ticksThisFrame; i++) {
+        for (int i = 0; i < Math.min(10, this.timer.ticksThisFrame); i++) {
             this.tick();
         }
 
@@ -914,7 +955,17 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Thread.yield();
         this.logGlError("Post render");
         this.fpsCounter++;
-        this.paused = this.isSingleplayer() && this.screen != null && this.screen.shouldPauseGame() && !this.server.isPublished();
+        boolean bl = this.isSingleplayer() && this.screen != null && this.screen.shouldPauseGame() && !this.server.isPublished();
+        if (this.paused != bl) {
+            if (this.paused) {
+                this.pauseTickDelta = this.timer.partialTick;
+            } else {
+                this.timer.partialTick = this.pauseTickDelta;
+            }
+
+            this.paused = bl;
+        }
+
         long o = System.nanoTime();
         this.frameTimeLogger.log(o - this.lastNanoTime);
         this.lastNanoTime = o;
@@ -978,7 +1029,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public int getMaxFramerate() {
-        return this.world == null && this.screen != null ? 30 : this.options.fpsLimit;
+        return this.world == null && this.screen != null ? 120 : this.options.fpsLimit;
     }
 
     public boolean isFramerateValid() {
@@ -1339,7 +1390,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         this.profiler.swap("textures");
-        if (!this.paused) {
+        if (this.world != null) {
             this.textureManager.tick();
         }
 
@@ -1776,7 +1827,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             .getChat()
             .addMessage(
                 new LiteralText("")
-                    .append(new LiteralText("[Debug]: ").setStyle(new Style().setColor(Formatting.YELLOW).setBold(true)))
+                    .append(new TranslatableText("debug.prefix").setStyle(new Style().setColor(Formatting.YELLOW).setBold(true)))
+                    .append(" ")
                     .append(new TranslatableText(string, objects))
             );
     }
@@ -1836,7 +1888,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(332, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(333, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1901,7 +1953,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
 
             if (this.player == null) {
-                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new RecipeBook());
+                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new ClientRecipeBook());
                 this.interactionManager.initPlayer(this.player);
             }
 
@@ -2465,6 +2517,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public MusicManager.Music getMusicEnvironment() {
+        if (this.screen instanceof CreditsScreen) {
+            return MusicManager.Music.CREDITS;
+        }
+
         if (this.player != null) {
             if (this.player.world.dimension instanceof NetherDimension) {
                 return MusicManager.Music.NETHER;
@@ -2487,7 +2543,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         this.toggleFullscreen();
                     } else if (i == this.options.screenshotKey.getKeyCode()) {
                         this.gui.getChat().addMessage(Screenshot.take(this.gameDir, this.width, this.height, this.renderTarget));
-                    } else if (i == 48 && Screen.isControlDown()) {
+                    } else if (i == 48 && Screen.isControlDown() && (this.screen == null || this.screen != null && !this.screen.isFocused())) {
                         this.options.set(GameOptions.Option.NARRATOR, 1);
                         if (this.screen instanceof ChatOptionsScreen) {
                             ((ChatOptionsScreen)this.screen).updateNarratorButtonText();
@@ -2560,6 +2616,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.itemInHandRenderer;
     }
 
+    public <T> SearchTree<T> getSearchTree(SearchRegistry.Key<T> key) {
+        return this.searchRegistry.getTree(key);
+    }
+
     public static int getCurrentFps() {
         return currentFps;
     }
@@ -2582,6 +2642,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public float getPartialTick() {
         return this.timer.partialTick;
+    }
+
+    public float getTickDelta() {
+        return this.timer.tickDelta;
     }
 
     public BlockColors getBlockColors() {

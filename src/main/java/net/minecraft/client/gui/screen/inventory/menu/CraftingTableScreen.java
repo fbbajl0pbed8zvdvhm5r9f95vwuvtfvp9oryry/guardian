@@ -35,7 +35,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     public void init() {
         super.init();
         this.f_2813468 = this.width < 379;
-        this.recipeBook.init(this.width, this.height, this.minecraft, this.textRenderer, this.f_2813468, this.menu, ((CraftingTableMenu)this.menu).inventory);
+        this.recipeBook.init(this.width, this.height, this.minecraft, this.f_2813468, this.menu, ((CraftingTableMenu)this.menu).inventory);
         this.x = this.recipeBook.updatePosition(this.f_2813468, this.width, this.backgroundWidth);
         this.recipeBookButton = new TexturedButtonWidget(10, this.x + 5, this.height / 2 - 49, 20, 18, 0, 168, 19, MENU_LOCATION);
         this.buttons.add(this.recipeBookButton);
@@ -56,7 +56,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
         } else {
             this.recipeBook.render(i, j, f);
             super.render(i, j, f);
-            this.recipeBook.m_6289731(this.x, this.y, true, this.f_2813468, f);
+            this.recipeBook.renderGhostRecipe(this.x, this.y, true, f);
         }
 
         this.renderTooltip(i, j);
@@ -86,19 +86,16 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     @Override
     protected void mouseClicked(int i, int j, int k) {
         if (!this.recipeBook.mouseClicked(i, j, k)) {
-            boolean bl = this.recipeBook.isGuiOpen();
-            if (!this.f_2813468 || !bl) {
+            if (!this.f_2813468 || !this.recipeBook.isGuiOpen()) {
                 super.mouseClicked(i, j, k);
             }
         }
     }
 
     @Override
-    protected void mouseReleased(int i, int j, int k) {
-        this.recipeBook.m_0483566();
-        if (!this.recipeBook.hasClickedOutside(this.x, this.y, i, j, this.backgroundWidth, this.backgroundHeight)) {
-            super.mouseReleased(i, j, k);
-        }
+    protected boolean hasClickedOutside(int i, int j, int k, int l) {
+        boolean bl = i < k || j < l || i >= k + this.backgroundWidth || j >= l + this.backgroundHeight;
+        return this.recipeBook.hasClickedOutside(i, j, this.x, this.y, this.backgroundWidth, this.backgroundHeight) && bl;
     }
 
     @Override
@@ -113,8 +110,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
 
     @Override
     protected void keyPressed(char c, int i) {
-        boolean bl = this.recipeBook.keyPressed(c, i);
-        if (!bl) {
+        if (!this.recipeBook.keyPressed(c, i)) {
             super.keyPressed(c, i);
         }
     }

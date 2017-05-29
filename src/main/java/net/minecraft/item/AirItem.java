@@ -1,10 +1,11 @@
 package net.minecraft.item;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.world.World;
 
 public class AirItem extends Item {
     private final Block air;
@@ -25,9 +26,9 @@ public class AirItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-        super.addHoverText(itemStack, playerEntity, list, bl);
-        this.air.addHoverText(itemStack, playerEntity, list, bl);
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+        super.addHoverText(itemStack, world, list, tooltipFlag);
+        this.air.addHoverText(itemStack, world, list, tooltipFlag);
     }
 }
 

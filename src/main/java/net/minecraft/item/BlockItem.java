@@ -140,9 +140,9 @@ public class BlockItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-        super.addHoverText(itemStack, playerEntity, list, bl);
-        this.block.addHoverText(itemStack, playerEntity, list, bl);
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+        super.addHoverText(itemStack, world, list, tooltipFlag);
+        this.block.addHoverText(itemStack, world, list, tooltipFlag);
     }
 
     public Block getBlock() {

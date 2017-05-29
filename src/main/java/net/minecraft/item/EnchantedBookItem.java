@@ -1,14 +1,15 @@
 package net.minecraft.item;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.world.World;
 
 public class EnchantedBookItem extends Item {
     @Environment(EnvType.CLIENT)
@@ -64,17 +65,16 @@ public class EnchantedBookItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-        super.addHoverText(itemStack, playerEntity, list, bl);
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+        super.addHoverText(itemStack, world, list, tooltipFlag);
         NbtList nbtList = getStoredEnchantments(itemStack);
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             int j = nbtCompound.getShort("id");
-            int k = nbtCompound.getShort("lvl");
             Enchantment enchantment = Enchantment.byId(j);
             if (enchantment != null) {
-                list.add(enchantment.getName(k));
+                list.add(enchantment.getName(nbtCompound.getShort("lvl")));
             }
         }
     }

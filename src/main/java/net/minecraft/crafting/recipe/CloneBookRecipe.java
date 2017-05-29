@@ -9,7 +9,7 @@ import net.minecraft.item.WrittenBookItem;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class CloneBookRecipe extends Recipe {
+public class CloneBookRecipe implements Recipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -75,12 +75,6 @@ public class CloneBookRecipe extends Recipe {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int size() {
-        return 9;
-    }
-
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -106,6 +100,12 @@ public class CloneBookRecipe extends Recipe {
     @Override
     public boolean isSpecial() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i >= 3 && j >= 3;
     }
 }
 

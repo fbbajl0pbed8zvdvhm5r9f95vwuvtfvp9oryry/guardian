@@ -166,6 +166,10 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
     @Nullable
     public ServerPlayerEntity getLoveCausingPlayer() {
+        if (this.loveCausingPlayer == null) {
+            return null;
+        }
+
         PlayerEntity playerEntity = this.world.getPlayer(this.loveCausingPlayer);
         return playerEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)playerEntity : null;
     }

@@ -13,7 +13,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class FireworksRecipe extends Recipe {
+public class FireworksRecipe implements Recipe {
     private ItemStack result = ItemStack.EMPTY;
 
     @Override
@@ -164,12 +164,6 @@ public class FireworksRecipe extends Recipe {
         return this.result.copy();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int size() {
-        return 10;
-    }
-
     @Override
     public ItemStack getResult() {
         return this.result;
@@ -192,6 +186,12 @@ public class FireworksRecipe extends Recipe {
     @Override
     public boolean isSpecial() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i * j >= 1;
     }
 }
 

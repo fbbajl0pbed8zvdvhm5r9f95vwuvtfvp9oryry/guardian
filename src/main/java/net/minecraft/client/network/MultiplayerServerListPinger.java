@@ -26,6 +26,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientQueryPacketHandler;
 import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
@@ -37,6 +38,7 @@ import net.minecraft.server.ServerStatus;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -52,7 +54,7 @@ public class MultiplayerServerListPinger {
         ServerAddress serverAddress = ServerAddress.parse(serverListEntry.ip);
         final Connection connection = Connection.connect(InetAddress.getByName(serverAddress.getAddress()), serverAddress.getPort(), false);
         this.clientConnectionList.add(connection);
-        serverListEntry.motd = "Pinging...";
+        serverListEntry.motd = I18n.translate("multiplayer.status.pinging");
         serverListEntry.ping = -1L;
         serverListEntry.onlinePlayers = null;
         connection.setListener(
@@ -64,7 +66,7 @@ public class MultiplayerServerListPinger {
                 @Override
                 public void handleServerStatus(ServerStatusS2CPacket serverStatusS2CPacket) {
                     if (this.received) {
-                        connection.disconnect(new LiteralText("Received unrequested status"));
+                        connection.disconnect(new TranslatableText("multiplayer.status.unrequested"));
                     } else {
                         this.received = true;
                         ServerStatus serverStatus = serverStatusS2CPacket.getServerStatus();
@@ -78,7 +80,7 @@ public class MultiplayerServerListPinger {
                             serverListEntry.version = serverStatus.getVersion().getName();
                             serverListEntry.protocol = serverStatus.getVersion().getProtocol();
                         } else {
-                            serverListEntry.version = "Old";
+                            serverListEntry.version = I18n.translate("multiplayer.status.old");
                             serverListEntry.protocol = 0;
                         }
 
@@ -107,15 +109,17 @@ public class MultiplayerServerListPinger {
                                         stringBuilder.append("\n");
                                     }
 
-                                    stringBuilder.append("... and ")
-                                        .append(serverStatus.getPlayers().getOnline() - serverStatus.getPlayers().get().length)
-                                        .append(" more ...");
+                                    stringBuilder.append(
+                                        I18n.translate(
+                                            "multiplayer.status.and_more", serverStatus.getPlayers().getOnline() - serverStatus.getPlayers().get().length
+                                        )
+                                    );
                                 }
 
                                 serverListEntry.onlinePlayers = stringBuilder.toString();
                             }
                         } else {
-                            serverListEntry.status = Formatting.DARK_GRAY + "???";
+                            serverListEntry.status = Formatting.DARK_GRAY + I18n.translate("multiplayer.status.unknown");
                         }
 
                         if (serverStatus.getFavicon() != null) {
@@ -147,7 +151,7 @@ public class MultiplayerServerListPinger {
                 public void onDisconnect(Text text) {
                     if (!this.success) {
                         MultiplayerServerListPinger.LOGGER.error("Can't ping {}: {}", serverListEntry.ip, text.getString());
-                        serverListEntry.motd = Formatting.DARK_RED + "Can't connect to server.";
+                        serverListEntry.motd = Formatting.DARK_RED + I18n.translate("multiplayer.status.cannot_connect");
                         serverListEntry.status = "";
                         MultiplayerServerListPinger.this.ping(serverListEntry);
                     }
@@ -156,7 +160,7 @@ public class MultiplayerServerListPinger {
         );
 
         try {
-            connection.send(new HandshakeC2SPacket(332, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
+            connection.send(new HandshakeC2SPacket(333, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
             connection.send(new ServerStatusC2SPacket());
         } catch (Throwable throwable) {
             LOGGER.error(throwable);
@@ -260,7 +264,7 @@ public class MultiplayerServerListPinger {
                 Connection connection = iterator.next();
                 if (connection.isConnected()) {
                     iterator.remove();
-                    connection.disconnect(new LiteralText("Cancelled"));
+                    connection.disconnect(new TranslatableText("multiplayer.status.cancelled"));
                 }
             }
         }

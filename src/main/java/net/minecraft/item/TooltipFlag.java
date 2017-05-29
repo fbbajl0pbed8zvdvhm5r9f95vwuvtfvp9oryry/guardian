@@ -1,0 +1,27 @@
+package net.minecraft.item;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public interface TooltipFlag {
+    boolean isAdvanced();
+
+    @Environment(EnvType.CLIENT)
+    enum Default implements TooltipFlag {
+        NORMAL(false),
+        ADVANCED(true);
+
+        final boolean advanced;
+
+        Default(boolean bl) {
+            this.advanced = bl;
+        }
+
+        @Override
+        public boolean isAdvanced() {
+            return this.advanced;
+        }
+    }
+}
+

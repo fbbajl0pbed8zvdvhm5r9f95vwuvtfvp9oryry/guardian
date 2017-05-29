@@ -6,7 +6,6 @@ import io.netty.buffer.Unpooled;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -887,12 +886,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void unlockRecipes(@Nonnull List<Recipe> list) {
+    public void unlockRecipes(List<Recipe> list) {
         this.recipeBook.addRecipes(list, this);
     }
 
     @Override
-    public void unlockRecipes(@Nonnull Identifier[] identifiers) {
+    public void unlockRecipes(Identifier[] identifiers) {
         List<Recipe> list = Lists.newArrayList();
 
         for (Identifier identifier : identifiers) {

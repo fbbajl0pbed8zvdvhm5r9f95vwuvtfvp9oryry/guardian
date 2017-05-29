@@ -155,28 +155,28 @@ public class AdvancementWidget extends GuiElement {
         this.children.add(advancementWidget);
     }
 
-    public void renderHovered(int i, int j, float f) {
-        boolean bl = i + this.x >= this.width - 26 - 5 - 3;
+    public void renderHovered(int i, int j, float f, int k, int l) {
+        boolean bl = k + i + this.x + this.width + 26 >= this.tab.getScreen().width;
         String string = this.progress == null ? null : this.progress.getProgressText();
-        int k = string == null ? 0 : this.minecraft.textRenderer.getWidth(string);
+        int m = string == null ? 0 : this.minecraft.textRenderer.getWidth(string);
         boolean bl2 = 113 - j - this.y - 26 <= 6 + this.description.size() * this.minecraft.textRenderer.fontHeight;
         float g = this.progress == null ? 0.0F : this.progress.getProgress();
-        int l = MathHelper.floor(g * this.width);
+        int n = MathHelper.floor(g * this.width);
         AdvancementStatus advancementStatus;
         AdvancementStatus advancementStatus2;
         AdvancementStatus advancementStatus3;
         if (g >= 1.0F) {
-            l = this.width / 2;
+            n = this.width / 2;
             advancementStatus = AdvancementStatus.OBTAINED;
             advancementStatus2 = AdvancementStatus.OBTAINED;
             advancementStatus3 = AdvancementStatus.OBTAINED;
-        } else if (l < 2) {
-            l = this.width / 2;
+        } else if (n < 2) {
+            n = this.width / 2;
             advancementStatus = AdvancementStatus.UNOBTAINED;
             advancementStatus2 = AdvancementStatus.UNOBTAINED;
             advancementStatus3 = AdvancementStatus.UNOBTAINED;
-        } else if (l > this.width - 2) {
-            l = this.width / 2;
+        } else if (n > this.width - 2) {
+            n = this.width / 2;
             advancementStatus = AdvancementStatus.OBTAINED;
             advancementStatus2 = AdvancementStatus.OBTAINED;
             advancementStatus3 = AdvancementStatus.UNOBTAINED;
@@ -186,51 +186,51 @@ public class AdvancementWidget extends GuiElement {
             advancementStatus3 = AdvancementStatus.UNOBTAINED;
         }
 
-        int m = this.width - l;
+        int o = this.width - n;
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
-        int n = j + this.y;
-        int o;
+        int p = j + this.y;
+        int q;
         if (bl) {
-            o = i + this.x - this.width + 26 + 6;
+            q = i + this.x - this.width + 26 + 6;
         } else {
-            o = i + this.x;
+            q = i + this.x;
         }
 
-        int q = 32 + this.description.size() * this.minecraft.textRenderer.fontHeight;
+        int s = 32 + this.description.size() * this.minecraft.textRenderer.fontHeight;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                this.drawBackground(o, n + 26 - q, this.width, q, 10, 200, 26, 0, 52);
+                this.drawBackground(q, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
             } else {
-                this.drawBackground(o, n, this.width, q, 10, 200, 26, 0, 52);
+                this.drawBackground(q, p, this.width, s, 10, 200, 26, 0, 52);
             }
         }
 
-        this.drawTexture(o, n, 0, advancementStatus.getId() * 26, l, 26);
-        this.drawTexture(o + l, n, 200 - m, advancementStatus2.getId() * 26, m, 26);
+        this.drawTexture(q, p, 0, advancementStatus.getId() * 26, n, 26);
+        this.drawTexture(q + n, p, 200 - o, advancementStatus2.getId() * 26, o, 26);
         this.drawTexture(i + this.x + 3, j + this.y, this.info.getFrameType().getId(), 128 + advancementStatus3.getId() * 26, 26, 26);
         if (bl) {
-            this.minecraft.textRenderer.draw(this.title, o + 5, j + this.y + 9, -1, true);
+            this.minecraft.textRenderer.draw(this.title, q + 5, j + this.y + 9, -1, true);
             if (string != null) {
-                this.minecraft.textRenderer.draw(string, i + this.x - k, j + this.y + 9, -1, true);
+                this.minecraft.textRenderer.draw(string, i + this.x - m, j + this.y + 9, -1, true);
             }
         } else {
             this.minecraft.textRenderer.draw(this.title, i + this.x + 32, j + this.y + 9, -1, true);
             if (string != null) {
-                this.minecraft.textRenderer.draw(string, i + this.x + this.width - k - 5, j + this.y + 9, -1, true);
+                this.minecraft.textRenderer.draw(string, i + this.x + this.width - m - 5, j + this.y + 9, -1, true);
             }
         }
 
         if (bl2) {
-            for (int r = 0; r < this.description.size(); r++) {
-                this.minecraft.textRenderer.draw(this.description.get(r), o + 5, n + 26 - q + 7 + r * this.minecraft.textRenderer.fontHeight, -5592406, false);
+            for (int t = 0; t < this.description.size(); t++) {
+                this.minecraft.textRenderer.draw(this.description.get(t), q + 5, p + 26 - s + 7 + t * this.minecraft.textRenderer.fontHeight, -5592406, false);
             }
         } else {
-            for (int s = 0; s < this.description.size(); s++) {
+            for (int u = 0; u < this.description.size(); u++) {
                 this.minecraft
                     .textRenderer
-                    .draw(this.description.get(s), o + 5, j + this.y + 9 + 17 + s * this.minecraft.textRenderer.fontHeight, -5592406, false);
+                    .draw(this.description.get(u), q + 5, j + this.y + 9 + 17 + u * this.minecraft.textRenderer.fontHeight, -5592406, false);
             }
         }
 
