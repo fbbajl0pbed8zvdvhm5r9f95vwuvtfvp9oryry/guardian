@@ -929,7 +929,7 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.clear(256);
 
                 try {
-                    this.minecraft.screen.render(p, q, f);
+                    this.minecraft.screen.render(p, q, this.minecraft.getTickDelta());
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Rendering screen");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Screen render details");

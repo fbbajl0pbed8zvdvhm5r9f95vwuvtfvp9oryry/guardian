@@ -14,6 +14,7 @@ import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
 public class BanIpCommand extends AbstractCommand {
@@ -74,7 +75,7 @@ public class BanIpCommand extends AbstractCommand {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : list) {
-            serverPlayerEntity.networkHandler.disconnect("You have been IP banned.");
+            serverPlayerEntity.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.ip_banned"));
             strings[i++] = serverPlayerEntity.getName();
         }
 

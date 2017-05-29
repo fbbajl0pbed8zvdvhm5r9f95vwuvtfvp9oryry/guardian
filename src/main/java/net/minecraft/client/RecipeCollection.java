@@ -1,91 +1,93 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
+import java.util.BitSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
-    private List<ItemStack> f_66953468 = Lists.newArrayList();
-    private List<Recipe> f_39551513 = Lists.newArrayList();
-    private List<Recipe> f_81273321 = Lists.newArrayList();
-    private List<Recipe> f_59170646 = Lists.newArrayList();
-    private int f_20506569;
+    private List<Recipe> recipes = Lists.newArrayList();
+    private final BitSet craftable = new BitSet();
+    private final BitSet fitting = new BitSet();
+    private final BitSet known = new BitSet();
+    private boolean singleResultItem = true;
 
-    public List<ItemStack> m_49283097() {
-        return this.f_66953468;
+    public boolean hasKnownRecipes() {
+        return !this.known.isEmpty();
     }
 
-    public int m_20601995() {
-        return this.f_81273321.size();
-    }
-
-    public void m_85772385(Recipe recipe) {
-        this.f_39551513.add(recipe);
-    }
-
-    public List<Recipe> m_68639197() {
-        return this.f_39551513;
-    }
-
-    public List<Recipe> m_95202350() {
-        return this.f_81273321;
-    }
-
-    @Nullable
-    public Recipe m_16959597() {
-        return this.f_81273321.isEmpty() ? null : this.f_81273321.get(0);
-    }
-
-    public boolean m_10611987() {
-        return !this.f_39551513.isEmpty();
-    }
-
-    public List<Recipe> m_28401639() {
-        return this.f_59170646;
-    }
-
-    public ItemStack m_64858846() {
-        if (this.f_66953468.size() > 1) {
-            int i = this.f_20506569++;
-            if (this.f_20506569 >= this.f_66953468.size()) {
-                this.f_20506569 = 0;
-            }
-
-            return this.f_66953468.get(i);
-        } else {
-            return this.f_66953468.get(0);
+    public void updateKnownRecipes(RecipeBook recipeBook) {
+        for (int i = 0; i < this.recipes.size(); i++) {
+            this.known.set(i, recipeBook.contains(this.recipes.get(i)));
         }
     }
 
-    public void m_44543870(Recipe recipe, boolean bl) {
-        this.f_81273321.add(recipe);
-        if (bl) {
-            this.f_59170646.add(recipe);
-        }
-
-        if (this.f_66953468.isEmpty()
-            || !this.f_66953468.contains(recipe.getResult())
-                && !this.f_66953468.isEmpty()
-                && !CraftingManager.m_79338785(this.f_66953468.get(0), recipe.getResult())) {
-            this.f_66953468.add(recipe.getResult());
+    public void updateCraftableAndFittingRecipes(StackedContents stackedContents, int i, int j, RecipeBook recipeBook) {
+        for (int k = 0; k < this.recipes.size(); k++) {
+            Recipe recipe = this.recipes.get(k);
+            boolean bl = recipe.fits(i, j) && recipeBook.contains(recipe);
+            this.fitting.set(k, bl);
+            this.craftable.set(k, bl && stackedContents.canCraft(recipe, null));
         }
     }
 
-    public void m_55400264(StackedContents stackedContents) {
-        this.f_39551513.clear();
+    public boolean isCraftable(Recipe recipe) {
+        return this.craftable.get(this.recipes.indexOf(recipe));
+    }
 
-        for (Recipe recipe : this.f_81273321) {
-            if (stackedContents.canCraft(recipe, null)) {
-                this.f_39551513.add(recipe);
+    public boolean hasCraftableRecipes() {
+        return !this.craftable.isEmpty();
+    }
+
+    public boolean hasFittingRecipes() {
+        return !this.fitting.isEmpty();
+    }
+
+    public List<Recipe> getRecipes() {
+        return this.recipes;
+    }
+
+    public List<Recipe> getRecipes(boolean bl) {
+        List<Recipe> list = Lists.newArrayList();
+
+        for (int i = this.known.nextSetBit(0); i >= 0; i = this.known.nextSetBit(i + 1)) {
+            if ((bl ? this.craftable : this.fitting).get(i)) {
+                list.add(this.recipes.get(i));
             }
         }
+
+        return list;
+    }
+
+    public List<Recipe> getDisplayRecipes(boolean bl) {
+        List<Recipe> list = Lists.newArrayList();
+
+        for (int i = this.known.nextSetBit(0); i >= 0; i = this.known.nextSetBit(i + 1)) {
+            if (this.fitting.get(i) && this.craftable.get(i) == bl) {
+                list.add(this.recipes.get(i));
+            }
+        }
+
+        return list;
+    }
+
+    public void add(Recipe recipe) {
+        this.recipes.add(recipe);
+        if (this.singleResultItem) {
+            ItemStack itemStack = this.recipes.get(0).getResult();
+            ItemStack itemStack2 = recipe.getResult();
+            this.singleResultItem = ItemStack.matchesItem(itemStack, itemStack2) && ItemStack.matchesNbt(itemStack, itemStack2);
+        }
+    }
+
+    public boolean hasSingleResultItem() {
+        return this.singleResultItem;
     }
 }
 

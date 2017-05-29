@@ -159,7 +159,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             GlStateManager.pushMatrix();
             GlStateManager.enableDepthTest();
             GlStateManager.translatef(k + 9, l + 18, 400.0F);
-            this.currentTab.renderTooltips(i - k - 9, j - l - 18);
+            this.currentTab.renderTooltips(i - k - 9, j - l - 18, k, l);
             GlStateManager.disableDepthTest();
             GlStateManager.popMatrix();
         }
@@ -175,7 +175,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
     @Override
     public void onAdvancementRootAdded(Advancement advancement) {
-        AdvancementsTab advancementsTab = AdvancementsTab.create(this.minecraft, this.tabs.size(), advancement);
+        AdvancementsTab advancementsTab = AdvancementsTab.create(this.minecraft, this, this.tabs.size(), advancement);
         if (advancementsTab != null) {
             this.tabs.put(advancement, advancementsTab);
         }

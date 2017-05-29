@@ -57,6 +57,10 @@ public class RecipeCommand extends AbstractCommand {
                     throw new CommandException("commands.recipe.unknownrecipe", strings[2]);
                 }
 
+                if (recipe.isSpecial()) {
+                    throw new CommandException("commands.recipe.unsupported", strings[2]);
+                }
+
                 List<Recipe> list2 = Lists.newArrayList(recipe);
                 if (bl == serverPlayerEntity.getRecipeBook().contains(recipe)) {
                     String string = bl ? "commands.recipe.alreadyHave" : "commands.recipe.dontHave";

@@ -88,10 +88,7 @@ public class ParrotModel extends Model {
         this.tail.x = 0.0F;
         this.rightWing.x = -1.5F;
         this.leftWing.x = 1.5F;
-        if (this.state == ParrotModel.State.FLYING) {
-            this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
-            this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
-        } else {
+        if (this.state != ParrotModel.State.FLYING) {
             if (this.state == ParrotModel.State.SITTING) {
                 return;
             }
@@ -116,6 +113,9 @@ public class ParrotModel extends Model {
                 this.tail.y = 21.07F + n;
                 return;
             }
+
+            this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
+            this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
         }
 
         this.head1.y = 15.69F + l;
@@ -167,10 +167,10 @@ public class ParrotModel extends Model {
                 this.rightLeg.rotationX += (float) (Math.PI / 2);
                 this.state = ParrotModel.State.SITTING;
             } else if (parrotEntity.isFlying()) {
+                this.leftLeg.rotationX += (float) (Math.PI * 2.0 / 9.0);
+                this.rightLeg.rotationX += (float) (Math.PI * 2.0 / 9.0);
                 this.state = ParrotModel.State.FLYING;
             } else {
-                this.leftLeg.rotationX += (float) (Math.PI / 9);
-                this.rightLeg.rotationX += (float) (Math.PI / 9);
                 this.state = ParrotModel.State.STANDING;
             }
 

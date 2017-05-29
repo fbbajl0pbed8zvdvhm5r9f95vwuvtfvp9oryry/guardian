@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -22,6 +23,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.TooltipFlag;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
@@ -190,8 +192,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
-        super.addHoverText(itemStack, playerEntity, list, bl);
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+        super.addHoverText(itemStack, world, list, tooltipFlag);
         NbtCompound nbtCompound = itemStack.getNbt();
         if (nbtCompound != null && nbtCompound.contains("BlockEntityTag", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("BlockEntityTag");

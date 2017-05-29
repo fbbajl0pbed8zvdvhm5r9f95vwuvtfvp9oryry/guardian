@@ -252,15 +252,16 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
             }
 
             this.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 900));
-            if (!this.isInvulnerable()) {
+            if (playerEntity.isCreative() || !this.isInvulnerable()) {
                 this.takeDamage(DamageSource.player(playerEntity), Float.MAX_VALUE);
             }
 
             return true;
-        } else if (!this.world.isClient && this.isTamed() && this.isOwner(playerEntity)) {
-            this.sitGoal.setEnabledWithOwner(!this.isSitting());
-            return true;
         } else {
+            if (!this.world.isClient && !this.isFlying() && this.isTamed() && this.isOwner(playerEntity)) {
+                this.sitGoal.setEnabledWithOwner(!this.isSitting());
+            }
+
             return super.interactMob(playerEntity, interactionHand);
         }
     }
@@ -429,9 +430,8 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         return BuiltInLootTables.PARROT;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isFlying() {
-        return this.world.getBlockState(new BlockPos(this.x, this.y, this.z).down()).isFullBlock();
+        return !this.onGround;
     }
 
     static {

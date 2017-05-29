@@ -11,7 +11,6 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
 public class FunctionCommand extends AbstractCommand {
@@ -58,14 +57,12 @@ public class FunctionCommand extends AbstractCommand {
             boolean bl4 = false;
 
             try {
-                parseEntity(minecraftServer, commandSource, strings[2]);
-                bl4 = true;
+                bl4 = !parseEntities(minecraftServer, commandSource, strings[2]).isEmpty();
             } catch (EntityNotFoundException var10) {
             }
 
             if (bl != bl4) {
-                commandSource.sendMessage(new TranslatableText("commands.function.skipped", identifier));
-                return;
+                throw new CommandException("commands.function.skipped", identifier);
             }
         }
 

@@ -171,13 +171,13 @@ public class VineBlock extends Block {
                 int j = 5;
                 boolean bl = false;
 
-                label187:
+                label179:
                 for (int k = -4; k <= 4; k++) {
                     for (int l = -4; l <= 4; l++) {
                         for (int m = -1; m <= 1; m++) {
                             if (world.getBlockState(blockPos.add(k, m, l)).getBlock() == this && --j <= 0) {
                                 bl = true;
-                                break label187;
+                                break label179;
                             }
                         }
                     }
@@ -186,18 +186,18 @@ public class VineBlock extends Block {
                 Direction direction = Direction.pick(random);
                 BlockPos blockPos2 = blockPos.up();
                 if (direction == Direction.UP && blockPos.getY() < 255 && world.isAir(blockPos2)) {
-                    if (!bl) {
-                        BlockState blockState2 = blockState;
+                    BlockState blockState2 = blockState;
 
-                        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !this.canSurvive(world, blockPos2, direction2.getOpposite())) {
-                                blockState2 = blockState2.set(getPropertyForDirection(direction2), false);
-                            }
+                    for (Direction direction2 : Direction.Plane.HORIZONTAL) {
+                        if (random.nextBoolean() && this.canSurvive(world, blockPos2, direction2.getOpposite())) {
+                            blockState2 = blockState2.set(getPropertyForDirection(direction2), true);
+                        } else {
+                            blockState2 = blockState2.set(getPropertyForDirection(direction2), false);
                         }
+                    }
 
-                        if (blockState2.get(NORTH) || blockState2.get(EAST) || blockState2.get(SOUTH) || blockState2.get(WEST)) {
-                            world.setBlockState(blockPos2, blockState2, 2);
-                        }
+                    if (blockState2.get(NORTH) || blockState2.get(EAST) || blockState2.get(SOUTH) || blockState2.get(WEST)) {
+                        world.setBlockState(blockPos2, blockState2, 2);
                     }
                 } else if (!direction.getAxis().isHorizontal() || blockState.get(getPropertyForDirection(direction))) {
                     if (blockPos.getY() > 1) {
@@ -250,8 +250,6 @@ public class VineBlock extends Block {
                             world.setBlockState(blockPos4, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
                         } else if (bl3 && world.isAir(blockPos5) && this.canSurvive(world, blockPos5, direction)) {
                             world.setBlockState(blockPos5, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (this.canSurvive(world, blockPos3.up(), Direction.DOWN)) {
-                            world.setBlockState(blockPos3, this.defaultState(), 2);
                         }
                     } else if (blockState3.getFaceShape(world, blockPos3, direction) == FaceShape.SOLID) {
                         world.setBlockState(blockPos, blockState.set(getPropertyForDirection(direction), true), 2);

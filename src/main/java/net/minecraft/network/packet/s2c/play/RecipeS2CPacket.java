@@ -12,7 +12,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private int f_71827875;
+    private RecipeS2CPacket.State state;
     private List<Recipe> recipes;
     private List<Recipe> highlighted;
     private boolean guiOpen;
@@ -21,8 +21,8 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     public RecipeS2CPacket() {
     }
 
-    public RecipeS2CPacket(List<Recipe> list, List<Recipe> list2, boolean bl, boolean bl2, int i) {
-        this.f_71827875 = i;
+    public RecipeS2CPacket(RecipeS2CPacket.State state, List<Recipe> list, List<Recipe> list2, boolean bl, boolean bl2) {
+        this.state = state;
         this.recipes = list;
         this.highlighted = list2;
         this.guiOpen = bl;
@@ -35,39 +35,43 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.f_71827875 = packetByteBuf.readShort();
+        this.state = packetByteBuf.readEnum(RecipeS2CPacket.State.class);
         this.guiOpen = packetByteBuf.readBoolean();
         this.filteringCraftable = packetByteBuf.readBoolean();
         int i = packetByteBuf.readVarInt();
         this.recipes = Lists.newArrayList();
 
         for (int j = 0; j < i; j++) {
-            this.recipes.add(CraftingManager.getRecipe(packetByteBuf.readInt()));
+            this.recipes.add(CraftingManager.getRecipe(packetByteBuf.readVarInt()));
         }
 
-        i = packetByteBuf.readVarInt();
-        this.highlighted = Lists.newArrayList();
+        if (this.state == RecipeS2CPacket.State.INIT) {
+            i = packetByteBuf.readVarInt();
+            this.highlighted = Lists.newArrayList();
 
-        for (int k = 0; k < i; k++) {
-            this.highlighted.add(CraftingManager.getRecipe(packetByteBuf.readInt()));
+            for (int k = 0; k < i; k++) {
+                this.highlighted.add(CraftingManager.getRecipe(packetByteBuf.readVarInt()));
+            }
         }
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeShort(this.f_71827875);
+        packetByteBuf.writeEnum(this.state);
         packetByteBuf.writeBoolean(this.guiOpen);
         packetByteBuf.writeBoolean(this.filteringCraftable);
         packetByteBuf.writeVarInt(this.recipes.size());
 
         for (Recipe recipe : this.recipes) {
-            packetByteBuf.writeInt(CraftingManager.getId(recipe));
+            packetByteBuf.writeVarInt(CraftingManager.getId(recipe));
         }
 
-        packetByteBuf.writeVarInt(this.highlighted.size());
+        if (this.state == RecipeS2CPacket.State.INIT) {
+            packetByteBuf.writeVarInt(this.highlighted.size());
 
-        for (Recipe recipe2 : this.highlighted) {
-            packetByteBuf.writeInt(CraftingManager.getId(recipe2));
+            for (Recipe recipe2 : this.highlighted) {
+                packetByteBuf.writeVarInt(CraftingManager.getId(recipe2));
+            }
         }
     }
 
@@ -92,8 +96,14 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getState() {
-        return this.f_71827875;
+    public RecipeS2CPacket.State getState() {
+        return this.state;
+    }
+
+    public enum State {
+        INIT,
+        ADD,
+        REMOVE;
     }
 }
 

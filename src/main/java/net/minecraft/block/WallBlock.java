@@ -149,9 +149,12 @@ public class WallBlock extends Block {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         FaceShape faceShape = blockState.getFaceShape(worldView, blockPos, direction);
-        boolean bl = block == Blocks.MELON_BLOCK || block == Blocks.PUMPKIN;
-        boolean bl2 = faceShape == FaceShape.MIDDLE_POLE_THICK || faceShape == FaceShape.MIDDLE_POLE && block instanceof FenceGateBlock;
-        return !bl && !isExceptionForAttachment(block) && faceShape == FaceShape.SOLID || bl2;
+        boolean bl = faceShape == FaceShape.MIDDLE_POLE_THICK || faceShape == FaceShape.MIDDLE_POLE && block instanceof FenceGateBlock;
+        return !isExceptionForConnection(block) && faceShape == FaceShape.SOLID || bl;
+    }
+
+    protected static boolean isExceptionForConnection(Block block) {
+        return Block.isExceptionForAttachment(block) || block == Blocks.BARRIER || block == Blocks.MELON_BLOCK || block == Blocks.PUMPKIN;
     }
 
     @Environment(EnvType.CLIENT)

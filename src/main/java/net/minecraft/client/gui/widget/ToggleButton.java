@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.widget;
 
-import javax.annotation.Nonnull;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -43,7 +42,7 @@ public class ToggleButton extends ButtonWidget {
     }
 
     @Override
-    public void render(@Nonnull Minecraft minecraft, int i, int j, float f) {
+    public void render(Minecraft minecraft, int i, int j, float f) {
         if (this.visible) {
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             minecraft.getTextureManager().bind(this.textureLocation);

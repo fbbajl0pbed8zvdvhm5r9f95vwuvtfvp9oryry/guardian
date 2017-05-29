@@ -15,9 +15,6 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Resource;
-import net.minecraft.client.sound.MusicManager;
-import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.IOUtils;
@@ -29,23 +26,22 @@ public class CreditsScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
-    private int ticksOpen;
+    private final boolean poem;
+    private final Runnable respawn;
+    private float ticksOpen;
     private List<String> creditTextLines;
     private int creditsHeight;
     private final float speed = 0.5F;
 
+    public CreditsScreen(boolean bl, Runnable runnable) {
+        this.poem = bl;
+        this.respawn = runnable;
+    }
+
     @Override
     public void tick() {
-        MusicManager musicManager = this.minecraft.getMusicManager();
-        SoundManager soundManager = this.minecraft.getSoundManager();
-        if (this.ticksOpen == 0) {
-            musicManager.stopPlaying();
-            musicManager.startPlaying(MusicManager.Music.CREDITS);
-            soundManager.resume();
-        }
-
-        soundManager.tick();
-        this.ticksOpen++;
+        this.minecraft.getMusicManager().tick();
+        this.minecraft.getSoundManager().tick();
         float f = (this.creditsHeight + this.height + this.height + 24) / 0.5F;
         if (this.ticksOpen > f) {
             this.respawn();
@@ -60,7 +56,7 @@ public class CreditsScreen extends Screen {
     }
 
     private void respawn() {
-        this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
+        this.respawn.run();
         this.minecraft.openScreen(null);
     }
 
@@ -78,43 +74,46 @@ public class CreditsScreen extends Screen {
             try {
                 String string = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 int i = 274;
-                resource = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt"));
-                InputStream inputStream = resource.asStream();
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                Random random = new Random(8124371L);
+                if (this.poem) {
+                    resource = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt"));
+                    InputStream inputStream = resource.asStream();
+                    BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                    Random random = new Random(8124371L);
 
-                String string2;
-                while ((string2 = bufferedReader.readLine()) != null) {
-                    string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                    String string2;
+                    while ((string2 = bufferedReader.readLine()) != null) {
+                        string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
 
-                    while (string2.contains(string)) {
-                        int j = string2.indexOf(string);
-                        String string3 = string2.substring(0, j);
-                        String string4 = string2.substring(j + string.length());
-                        string2 = string3 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4;
+                        while (string2.contains(string)) {
+                            int j = string2.indexOf(string);
+                            String string3 = string2.substring(0, j);
+                            String string4 = string2.substring(j + string.length());
+                            string2 = string3 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4;
+                        }
+
+                        this.creditTextLines.addAll(this.minecraft.textRenderer.split(string2, 274));
+                        this.creditTextLines.add("");
                     }
 
-                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string2, 274));
+                    inputStream.close();
+
+                    for (int k = 0; k < 8; k++) {
+                        this.creditTextLines.add("");
+                    }
+                }
+
+                InputStream inputStream2 = this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream();
+                BufferedReader bufferedReader2 = new BufferedReader(new InputStreamReader(inputStream2, StandardCharsets.UTF_8));
+
+                String string5;
+                while ((string5 = bufferedReader2.readLine()) != null) {
+                    string5 = string5.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
+                    string5 = string5.replaceAll("\t", "    ");
+                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string5, 274));
                     this.creditTextLines.add("");
                 }
 
-                inputStream.close();
-
-                for (int k = 0; k < 8; k++) {
-                    this.creditTextLines.add("");
-                }
-
-                inputStream = this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream();
-                bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-
-                while ((string2 = bufferedReader.readLine()) != null) {
-                    string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
-                    string2 = string2.replaceAll("\t", "    ");
-                    this.creditTextLines.addAll(this.minecraft.textRenderer.split(string2, 274));
-                    this.creditTextLines.add("");
-                }
-
-                inputStream.close();
+                inputStream2.close();
                 this.creditsHeight = this.creditTextLines.size() * 12;
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load credits", exception);
@@ -130,12 +129,12 @@ public class CreditsScreen extends Screen {
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         int k = this.width;
-        float g = 0.0F - (this.ticksOpen + f) * 0.5F * 0.5F;
-        float h = this.height - (this.ticksOpen + f) * 0.5F * 0.5F;
+        float g = -this.ticksOpen * 0.5F * 0.5F;
+        float h = this.height - this.ticksOpen * 0.5F * 0.5F;
         float l = 0.015625F;
-        float m = (this.ticksOpen + f - 0.0F) * 0.02F;
+        float m = this.ticksOpen * 0.02F;
         float n = (this.creditsHeight + this.height + this.height + 24) / 0.5F;
-        float o = (n - 20.0F - (this.ticksOpen + f)) * 0.005F;
+        float o = (n - 20.0F - this.ticksOpen) * 0.005F;
         if (o < m) {
             m = o;
         }
@@ -161,14 +160,17 @@ public class CreditsScreen extends Screen {
         int k = 274;
         int l = this.width / 2 - 137;
         int m = this.height + 50;
-        float g = -(this.ticksOpen + f) * 0.5F;
+        this.ticksOpen += f;
+        float g = -this.ticksOpen * 0.5F;
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, g, 0.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableAlphaTest();
         this.drawTexture(l, m, 0, 0, 155, 44);
         this.drawTexture(l + 155, m, 0, 45, 155, 44);
-        int n = m + 200;
+        GlStateManager.disableAlphaTest();
+        int n = m + 100;
 
         for (int o = 0; o < this.creditTextLines.size(); o++) {
             if (o == this.creditTextLines.size() - 1) {
@@ -183,7 +185,7 @@ public class CreditsScreen extends Screen {
                 if (string.startsWith("[C]")) {
                     this.textRenderer.drawWithShadow(string.substring(3), l + (274 - this.textRenderer.getWidth(string.substring(3))) / 2, n, 16777215);
                 } else {
-                    this.textRenderer.random.setSeed(o * 4238972211L + this.ticksOpen / 4);
+                    this.textRenderer.random.setSeed((long)((float)(o * 4238972211L) + this.ticksOpen / 4.0F));
                     this.textRenderer.drawWithShadow(string, l, n, 16777215);
                 }
             }

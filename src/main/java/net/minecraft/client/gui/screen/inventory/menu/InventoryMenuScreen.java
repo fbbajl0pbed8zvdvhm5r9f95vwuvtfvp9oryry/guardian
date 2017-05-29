@@ -277,7 +277,7 @@ public abstract class InventoryMenuScreen extends Screen {
         if (k == 0 || k == 1 || bl) {
             int m = this.x;
             int n = this.y;
-            boolean bl2 = i < m || j < n || i >= m + this.backgroundWidth || j >= n + this.backgroundHeight;
+            boolean bl2 = this.hasClickedOutside(i, j, m, n);
             int o = -1;
             if (inventorySlot != null) {
                 o = inventorySlot.index;
@@ -340,6 +340,10 @@ public abstract class InventoryMenuScreen extends Screen {
         this.lastClickedButton = k;
     }
 
+    protected boolean hasClickedOutside(int i, int j, int k, int l) {
+        return i < k || j < l || i >= k + this.backgroundWidth || j >= l + this.backgroundHeight;
+    }
+
     @Override
     protected void mouseDragged(int i, int j, int k, long l) {
         InventorySlot inventorySlot = this.getSlot(i, j);
@@ -385,7 +389,7 @@ public abstract class InventoryMenuScreen extends Screen {
         InventorySlot inventorySlot = this.getSlot(i, j);
         int l = this.x;
         int m = this.y;
-        boolean bl = i < l || j < m || i >= l + this.backgroundWidth || j >= m + this.backgroundHeight;
+        boolean bl = this.hasClickedOutside(i, j, l, m);
         int n = -1;
         if (inventorySlot != null) {
             n = inventorySlot.index;

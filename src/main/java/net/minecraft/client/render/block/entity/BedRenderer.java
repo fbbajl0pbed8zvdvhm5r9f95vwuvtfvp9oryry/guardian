@@ -25,9 +25,18 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
         boolean bl2 = bl ? bedBlockEntity.isHead() : true;
         DyeColor dyeColor = bedBlockEntity != null ? bedBlockEntity.getColor() : DyeColor.RED;
         int j = bl ? bedBlockEntity.getBlockMetadata() & 3 : 0;
-        Identifier identifier = BED_LOCATIONS[dyeColor.getId()];
-        if (identifier != null) {
-            this.bindTexture(identifier);
+        if (i >= 0) {
+            this.bindTexture(MINING_PROGRESS_LOCATIONS[i]);
+            GlStateManager.matrixMode(5890);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(4.0F, 4.0F, 1.0F);
+            GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
+            GlStateManager.matrixMode(5888);
+        } else {
+            Identifier identifier = BED_LOCATIONS[dyeColor.getId()];
+            if (identifier != null) {
+                this.bindTexture(identifier);
+            }
         }
 
         if (bl) {
@@ -37,6 +46,12 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
             this.renderPart(true, d, e, f, j, h);
             this.renderPart(false, d, e, f - 1.0, j, h);
             GlStateManager.popMatrix();
+        }
+
+        if (i >= 0) {
+            GlStateManager.matrixMode(5890);
+            GlStateManager.popMatrix();
+            GlStateManager.matrixMode(5888);
         }
     }
 

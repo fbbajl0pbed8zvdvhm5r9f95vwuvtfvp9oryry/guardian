@@ -1,6 +1,7 @@
 package net.minecraft.server.crafting;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.crafting.CraftingManager;
@@ -20,33 +21,34 @@ public class ServerRecipeBook extends RecipeBook {
 
     public void addRecipes(List<Recipe> list, ServerPlayerEntity serverPlayerEntity) {
         List<Recipe> list2 = Lists.newArrayList();
-        List<Recipe> list3 = Lists.newArrayList();
 
         for (Recipe recipe : list) {
-            if (this.add(recipe)) {
-                this.highlight.add(recipe);
+            if (!this.recipes.get(getRecipeId(recipe))) {
+                this.add(recipe);
+                this.addHighlight(recipe);
                 list2.add(recipe);
-                list3.add(recipe);
                 CriterionTriggers.RECIPE_UNLOCKED.run(serverPlayerEntity, recipe);
             }
         }
 
-        this.sendRecipes(serverPlayerEntity, list2, list3, 1);
+        this.sendRecipes(RecipeS2CPacket.State.ADD, serverPlayerEntity, list2);
     }
 
     public void removeRecipes(List<Recipe> list, ServerPlayerEntity serverPlayerEntity) {
         List<Recipe> list2 = Lists.newArrayList();
 
         for (Recipe recipe : list) {
-            this.remove(recipe);
-            list2.add(recipe);
+            if (this.recipes.get(getRecipeId(recipe))) {
+                this.remove(recipe);
+                list2.add(recipe);
+            }
         }
 
-        this.sendRecipes(serverPlayerEntity, list2, Lists.newArrayList(), 2);
+        this.sendRecipes(RecipeS2CPacket.State.REMOVE, serverPlayerEntity, list2);
     }
 
-    private void sendRecipes(ServerPlayerEntity serverPlayerEntity, List<Recipe> list, List<Recipe> list2, int i) {
-        serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(list, list2, this.guiOpen, this.filteringCraftable, i));
+    private void sendRecipes(RecipeS2CPacket.State state, ServerPlayerEntity serverPlayerEntity, List<Recipe> list) {
+        serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(state, list, Collections.emptyList(), this.guiOpen, this.filteringCraftable));
     }
 
     public NbtCompound toNbt() {
@@ -55,14 +57,14 @@ public class ServerRecipeBook extends RecipeBook {
         nbtCompound.putBoolean("isFilteringCraftable", this.filteringCraftable);
         NbtList nbtList = new NbtList();
 
-        for (Recipe recipe : this.recipes) {
+        for (Recipe recipe : this.getRecipes()) {
             nbtList.addElement(new NbtString(CraftingManager.REGISTRY.getKey(recipe).toString()));
         }
 
         nbtCompound.put("recipes", nbtList);
         NbtList nbtList2 = new NbtList();
 
-        for (Recipe recipe2 : this.highlight) {
+        for (Recipe recipe2 : this.getHighlight()) {
             nbtList2.addElement(new NbtString(CraftingManager.REGISTRY.getKey(recipe2).toString()));
         }
 
@@ -73,15 +75,15 @@ public class ServerRecipeBook extends RecipeBook {
     public void readNbt(NbtCompound nbtCompound) {
         this.guiOpen = nbtCompound.getBoolean("isGuiOpen");
         this.filteringCraftable = nbtCompound.getBoolean("isFilteringCraftable");
-        this.recipes.clear();
         NbtList nbtList = nbtCompound.getList("recipes", 8);
 
         for (int i = 0; i < nbtList.size(); i++) {
             Identifier identifier = new Identifier(nbtList.getString(i));
-            if (CraftingManager.getRecipe(identifier) == null) {
-                LOGGER.info("[ServerRecipeBook] Tried to load unrecognized recipe: " + identifier + " removed now.");
+            Recipe recipe = CraftingManager.getRecipe(identifier);
+            if (recipe == null) {
+                LOGGER.info("Tried to load unrecognized recipe: {} removed now.", identifier);
             } else {
-                this.recipes.add(CraftingManager.getRecipe(identifier));
+                this.add(recipe);
             }
         }
 
@@ -89,17 +91,38 @@ public class ServerRecipeBook extends RecipeBook {
 
         for (int j = 0; j < nbtList2.size(); j++) {
             Identifier identifier2 = new Identifier(nbtList2.getString(j));
-            if (CraftingManager.getRecipe(identifier2) == null) {
-                LOGGER.info("[ServerRecipeBook] Tried to load unrecognized recipe: " + identifier2 + " removed now.");
+            Recipe recipe2 = CraftingManager.getRecipe(identifier2);
+            if (recipe2 == null) {
+                LOGGER.info("Tried to load unrecognized recipe: {} removed now.", identifier2);
             } else {
-                this.highlight.add(CraftingManager.getRecipe(identifier2));
+                this.addHighlight(recipe2);
             }
         }
     }
 
+    private List<Recipe> getRecipes() {
+        List<Recipe> list = Lists.newArrayList();
+
+        for (int i = this.recipes.nextSetBit(0); i >= 0; i = this.recipes.nextSetBit(i + 1)) {
+            list.add(CraftingManager.REGISTRY.get(i));
+        }
+
+        return list;
+    }
+
+    private List<Recipe> getHighlight() {
+        List<Recipe> list = Lists.newArrayList();
+
+        for (int i = this.highlight.nextSetBit(0); i >= 0; i = this.highlight.nextSetBit(i + 1)) {
+            list.add(CraftingManager.REGISTRY.get(i));
+        }
+
+        return list;
+    }
+
     public void sendInitRecipes(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.networkHandler
-            .sendPacket(new RecipeS2CPacket(Lists.newArrayList(this.recipes), this.highlight, this.guiOpen, this.filteringCraftable, 3));
+            .sendPacket(new RecipeS2CPacket(RecipeS2CPacket.State.INIT, this.getRecipes(), this.getHighlight(), this.guiOpen, this.filteringCraftable));
     }
 }
 

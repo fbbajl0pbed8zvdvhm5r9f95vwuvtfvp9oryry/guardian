@@ -186,6 +186,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
     @Override
     public void render(int i, int j, float f) {
+        f = this.minecraft.getTickDelta();
         this.renderBackground();
         super.render(i, j, f);
         this.renderTooltip(i, j);

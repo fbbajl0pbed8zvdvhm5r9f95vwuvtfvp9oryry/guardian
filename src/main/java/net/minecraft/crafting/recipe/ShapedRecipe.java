@@ -22,18 +22,25 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
 
-public class ShapedRecipe extends Recipe {
+public class ShapedRecipe implements Recipe {
     private final int width;
     private final int height;
     private final DefaultedList<Ingredient> ingredients;
     private final ItemStack result;
+    private final String group;
 
     public ShapedRecipe(String string, int i, int j, DefaultedList<Ingredient> defaultedList, ItemStack itemStack) {
-        super(string);
+        this.group = string;
         this.width = i;
         this.height = j;
         this.ingredients = defaultedList;
         this.result = itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getGroup() {
+        return this.group;
     }
 
     @Override
@@ -59,6 +66,12 @@ public class ShapedRecipe extends Recipe {
     @Override
     public DefaultedList<Ingredient> getIngredients() {
         return this.ingredients;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i >= this.width && j >= this.height;
     }
 
     @Override
@@ -118,12 +131,6 @@ public class ShapedRecipe extends Recipe {
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
-    public int size() {
-        return this.width * this.height;
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getWidth() {
         return this.width;
     }
@@ -152,7 +159,7 @@ public class ShapedRecipe extends Recipe {
         }
 
         if (!set.isEmpty()) {
-            throw new JsonSyntaxException("Key defines symbols that aren't used in pattern: " + set.toString());
+            throw new JsonSyntaxException("Key defines symbols that aren't used in pattern: " + set);
         } else {
             return defaultedList;
         }

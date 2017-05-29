@@ -113,6 +113,7 @@ public class FollowOwnerGoal extends Goal {
         BlockPos blockPos = new BlockPos(i + l, k - 1, j + m);
         BlockState blockState = this.world.getBlockState(blockPos);
         return blockState.getFaceShape(this.world, blockPos, Direction.DOWN) == FaceShape.SOLID
+            && blockState.canSpawn(this.pet)
             && this.world.isAir(blockPos.up())
             && this.world.isAir(blockPos.up(2));
     }

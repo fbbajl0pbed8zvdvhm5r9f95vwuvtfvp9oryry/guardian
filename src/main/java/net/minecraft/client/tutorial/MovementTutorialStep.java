@@ -106,7 +106,7 @@ public class MovementTutorialStep implements TutorialStep {
 
     @Override
     public void onPlayerInput(Input input) {
-        if (input.forward || input.backward || input.left || input.right) {
+        if (input.forward || input.backward || input.left || input.right || input.jumping) {
             this.moved = true;
         }
     }

@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
+import com.google.common.util.concurrent.Runnables;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -39,6 +40,7 @@ import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
@@ -49,7 +51,7 @@ public class TitleScreen extends Screen {
     private final float ticks;
     private String splashText;
     private ButtonWidget buttonResetDemo;
-    private int time;
+    private float renderTicks;
     private DynamicTexture defualtBackgroundImage;
     private final Object threadedLock = new Object();
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
@@ -76,6 +78,8 @@ public class TitleScreen extends Screen {
     private ButtonWidget realmsButton;
     private boolean realmsNotificationScreenCreated;
     private Screen realmsNotifScreen;
+    private int copyrightTextWidth;
+    private int copyrightTextX;
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -111,13 +115,6 @@ public class TitleScreen extends Screen {
             this.warningInfo = I18n.translate("title.oldgl2");
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
         }
-
-        String string2 = System.getProperty("java.version");
-        if (string2 != null && (string2.startsWith("1.6") || string2.startsWith("1.7"))) {
-            this.outdatedGpuWarning = I18n.translate("title.oldjava1");
-            this.warningInfo = I18n.translate("title.oldjava2");
-            this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/2636196?ref=game";
-        }
     }
 
     private boolean areRealmsNotificationsEnabled() {
@@ -126,7 +123,6 @@ public class TitleScreen extends Screen {
 
     @Override
     public void tick() {
-        this.time++;
         if (this.areRealmsNotificationsEnabled()) {
             this.realmsNotifScreen.tick();
         }
@@ -145,6 +141,8 @@ public class TitleScreen extends Screen {
     public void init() {
         this.defualtBackgroundImage = new DynamicTexture(256, 256);
         this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
+        this.copyrightTextWidth = this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!");
+        this.copyrightTextX = this.width - this.copyrightTextWidth - 2;
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(new Date());
         if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
@@ -314,8 +312,8 @@ public class TitleScreen extends Screen {
             float h = (l / 8 / 8.0F - 0.5F) / 64.0F;
             float m = 0.0F;
             GlStateManager.translatef(g, h, 0.0F);
-            GlStateManager.rotatef(MathHelper.sin((this.time + f) / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(-(this.time + f) * 0.1F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(MathHelper.sin(this.renderTicks / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(-this.renderTicks * 0.1F, 0.0F, 1.0F, 0.0F);
 
             for (int n = 0; n < 6; n++) {
                 GlStateManager.pushMatrix();
@@ -366,7 +364,7 @@ public class TitleScreen extends Screen {
         GlStateManager.enableDepthTest();
     }
 
-    private void drawBackgroundImage(float f) {
+    private void drawBackgroundImage() {
         this.minecraft.getTextureManager().bind(this.backgroundLocation);
         GlStateManager.texParameter(3553, 10241, 9729);
         GlStateManager.texParameter(3553, 10240, 9729);
@@ -386,14 +384,14 @@ public class TitleScreen extends Screen {
         int i = 3;
 
         for (int j = 0; j < 3; j++) {
-            float g = 1.0F / (j + 1);
+            float f = 1.0F / (j + 1);
             int k = this.width;
             int l = this.height;
-            float h = (j - 1) / 256.0F;
-            bufferBuilder.vertex(k, l, this.drawOffset).texture(0.0F + h, 1.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
-            bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(1.0F + h, 1.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
-            bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(1.0F + h, 0.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
-            bufferBuilder.vertex(0.0, l, this.drawOffset).texture(0.0F + h, 0.0).color(1.0F, 1.0F, 1.0F, g).nextVertex();
+            float g = (j - 1) / 256.0F;
+            bufferBuilder.vertex(k, l, this.drawOffset).texture(0.0F + g, 1.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
+            bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(1.0F + g, 1.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
+            bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(1.0F + g, 0.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
+            bufferBuilder.vertex(0.0, l, this.drawOffset).texture(0.0F + g, 0.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
         }
 
         tesselator.end();
@@ -405,13 +403,13 @@ public class TitleScreen extends Screen {
         this.minecraft.getRenderTarget().unbindWrite();
         GlStateManager.viewport(0, 0, 256, 256);
         this.drawBackgroundBase(i, j, f);
-        this.drawBackgroundImage(f);
-        this.drawBackgroundImage(f);
-        this.drawBackgroundImage(f);
-        this.drawBackgroundImage(f);
-        this.drawBackgroundImage(f);
-        this.drawBackgroundImage(f);
-        this.drawBackgroundImage(f);
+        this.drawBackgroundImage();
+        this.drawBackgroundImage();
+        this.drawBackgroundImage();
+        this.drawBackgroundImage();
+        this.drawBackgroundImage();
+        this.drawBackgroundImage();
+        this.drawBackgroundImage();
         this.minecraft.getRenderTarget().bindWrite(true);
         GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
         float g = 120.0F / (this.width > this.height ? this.width : this.height);
@@ -431,6 +429,7 @@ public class TitleScreen extends Screen {
 
     @Override
     public void render(int i, int j, float f) {
+        this.renderTicks += f;
         GlStateManager.disableAlphaTest();
         this.drawBackground(i, j, f);
         GlStateManager.enableAlphaTest();
@@ -460,7 +459,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.12-pre5";
+        String string = "Minecraft 1.12-pre6";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -468,14 +467,11 @@ public class TitleScreen extends Screen {
         }
 
         this.drawString(this.textRenderer, string, 2, this.height - 10, -1);
-        String string2 = "Copyright Mojang AB. Do not distribute!";
-        this.drawString(
-            this.textRenderer,
-            "Copyright Mojang AB. Do not distribute!",
-            this.width - this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!") - 2,
-            this.height - 10,
-            -1
-        );
+        this.drawString(this.textRenderer, "Copyright Mojang AB. Do not distribute!", this.copyrightTextX, this.height - 10, -1);
+        if (i > this.copyrightTextX && i < this.copyrightTextX + this.copyrightTextWidth && j > this.height - 10 && j < this.height && Mouse.isInsideWindow()) {
+            fill(this.copyrightTextX, this.height - 1, this.copyrightTextX + this.copyrightTextWidth, this.height, -1);
+        }
+
         if (this.outdatedGpuWarning != null && !this.outdatedGpuWarning.isEmpty()) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);
@@ -506,6 +502,10 @@ public class TitleScreen extends Screen {
 
         if (this.areRealmsNotificationsEnabled()) {
             this.realmsNotifScreen.mouseClicked(i, j, k);
+        }
+
+        if (i > this.copyrightTextX && i < this.copyrightTextX + this.copyrightTextWidth && j > this.height - 10 && j < this.height) {
+            this.minecraft.openScreen(new CreditsScreen(false, Runnables.doNothing()));
         }
     }
 

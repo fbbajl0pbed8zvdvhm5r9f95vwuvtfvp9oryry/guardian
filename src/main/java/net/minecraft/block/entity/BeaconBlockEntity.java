@@ -101,6 +101,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         int i = this.pos.getX();
         int j = this.pos.getY();
         int k = this.pos.getZ();
+        int l = this.levels;
         this.levels = 0;
         this.beamSections.clear();
         this.active = true;
@@ -109,8 +110,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         boolean bl = true;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int l = j + 1; l < 256; l++) {
-            BlockState blockState = this.world.getBlockState(mutable.set(i, l, k));
+        for (int m = j + 1; m < 256; m++) {
+            BlockState blockState = this.world.getBlockState(mutable.set(i, m, k));
             float[] fs;
             if (blockState.getBlock() == Blocks.STAINED_GLASS) {
                 fs = blockState.get(StainedGlassBlock.COLOR).getTextureDiffuseColors();
@@ -146,17 +147,17 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         }
 
         if (this.active) {
-            for (int m = 1; m <= 4; this.levels = m++) {
-                int n = j - m;
-                if (n < 0) {
+            for (int n = 1; n <= 4; this.levels = n++) {
+                int o = j - n;
+                if (o < 0) {
                     break;
                 }
 
                 boolean bl2 = true;
 
-                for (int o = i - m; o <= i + m && bl2; o++) {
-                    for (int p = k - m; p <= k + m; p++) {
-                        Block block = this.world.getBlockState(new BlockPos(o, n, p)).getBlock();
+                for (int p = i - n; p <= i + n && bl2; p++) {
+                    for (int q = k - n; q <= k + n; q++) {
+                        Block block = this.world.getBlockState(new BlockPos(p, o, q)).getBlock();
                         if (block != Blocks.EMERALD_BLOCK && block != Blocks.GOLD_BLOCK && block != Blocks.DIAMOND_BLOCK && block != Blocks.IRON_BLOCK) {
                             bl2 = false;
                             break;
@@ -174,7 +175,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             }
         }
 
-        if (!this.world.isClient) {
+        if (!this.world.isClient && l < this.levels) {
             for (ServerPlayerEntity serverPlayerEntity : this.world
                 .getEntitiesOfType(ServerPlayerEntity.class, new Box(i, j, k, i, j - 4, k).grown(10.0, 5.0, 10.0))) {
                 CriterionTriggers.CONSTRUCT_BEACON.run(serverPlayerEntity, this);

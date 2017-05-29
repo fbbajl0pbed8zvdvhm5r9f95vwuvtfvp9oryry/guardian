@@ -175,9 +175,11 @@ public class ZombieVillagerEntity extends ZombieEntity {
         }
 
         this.world.addEntity(villagerEntity);
-        PlayerEntity playerEntity = this.world.getPlayer(this.converter);
-        if (playerEntity instanceof ServerPlayerEntity) {
-            CriterionTriggers.CURED_ZOMBIE_VILLAGER.run((ServerPlayerEntity)playerEntity, this, villagerEntity);
+        if (this.converter != null) {
+            PlayerEntity playerEntity = this.world.getPlayer(this.converter);
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.CURED_ZOMBIE_VILLAGER.run((ServerPlayerEntity)playerEntity, this, villagerEntity);
+            }
         }
 
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));

@@ -11,6 +11,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class CraftPlanksTutorialStep implements TutorialStep {
@@ -27,24 +28,28 @@ public class CraftPlanksTutorialStep implements TutorialStep {
     @Override
     public void tick() {
         this.ticks++;
-        if (this.ticks == 1) {
-            LocalClientPlayerEntity localClientPlayerEntity = this.tutorial.getMinecraft().player;
-            if (localClientPlayerEntity != null) {
-                if (localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.PLANKS))) {
-                    this.tutorial.setStep(TutorialSteps.NONE);
-                    return;
-                }
+        if (this.tutorial.getGameMode() != GameMode.SURVIVAL) {
+            this.tutorial.setStep(TutorialSteps.NONE);
+        } else {
+            if (this.ticks == 1) {
+                LocalClientPlayerEntity localClientPlayerEntity = this.tutorial.getMinecraft().player;
+                if (localClientPlayerEntity != null) {
+                    if (localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.PLANKS))) {
+                        this.tutorial.setStep(TutorialSteps.NONE);
+                        return;
+                    }
 
-                if (wasPreviouslyCompleted(localClientPlayerEntity)) {
-                    this.tutorial.setStep(TutorialSteps.NONE);
-                    return;
+                    if (wasPreviouslyCompleted(localClientPlayerEntity)) {
+                        this.tutorial.setStep(TutorialSteps.NONE);
+                        return;
+                    }
                 }
             }
-        }
 
-        if (this.ticks >= 1200 && this.toast == null) {
-            this.toast = new TutorialToast(TutorialToast.Icon.WOODEN_PLANKS, TITLE, DESCRIPTION, false);
-            this.tutorial.getMinecraft().getToasts().add(this.toast);
+            if (this.ticks >= 1200 && this.toast == null) {
+                this.toast = new TutorialToast(TutorialToast.Icon.WOODEN_PLANKS, TITLE, DESCRIPTION, false);
+                this.tutorial.getMinecraft().getToasts().add(this.toast);
+            }
         }
     }
 

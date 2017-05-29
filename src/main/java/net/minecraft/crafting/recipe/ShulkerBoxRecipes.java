@@ -12,7 +12,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class ShulkerBoxRecipes {
-    public static class Coloring extends Recipe {
+    public static class Coloring implements Recipe {
         @Override
         public boolean matches(CraftingInventory craftingInventory, World world) {
             int i = 0;
@@ -64,12 +64,6 @@ public class ShulkerBoxRecipes {
             return itemStack4;
         }
 
-        @Environment(EnvType.CLIENT)
-        @Override
-        public int size() {
-            return 10;
-        }
-
         @Override
         public ItemStack getResult() {
             return ItemStack.EMPTY;
@@ -92,6 +86,12 @@ public class ShulkerBoxRecipes {
         @Override
         public boolean isSpecial() {
             return true;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean fits(int i, int j) {
+            return i * j >= 2;
         }
     }
 }

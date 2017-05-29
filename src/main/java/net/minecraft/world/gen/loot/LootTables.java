@@ -95,8 +95,8 @@ public class LootTables {
 
                     try {
                         return JsonUtils.fromJson(LootTables.GSON, string, LootTable.class);
-                    } catch (JsonParseException jsonParseException) {
-                        LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, jsonParseException);
+                    } catch (JsonParseException | IllegalArgumentException runtimeException) {
+                        LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, runtimeException);
                         return LootTable.EMPTY;
                     }
                 } else {

@@ -117,6 +117,22 @@ public class PlayerInventory implements Inventory {
         return -1;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getMatchingSlot(ItemStack itemStack) {
+        for (int i = 0; i < this.items.size(); i++) {
+            ItemStack itemStack2 = this.items.get(i);
+            if (!this.items.get(i).isEmpty()
+                && this.areItemsTheSame(itemStack, this.items.get(i))
+                && !this.items.get(i).isDamaged()
+                && !itemStack2.hasEnchantments()
+                && !itemStack2.hasCustomHoverName()) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     public int getSwappableHotbarSlot() {
         for (int i = 0; i < 9; i++) {
             int j = (this.selectedSlot + i) % 9;

@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class RepairRecipe extends Recipe {
+public class RepairRecipe implements Recipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         List<ItemStack> list = Lists.newArrayList();
@@ -74,12 +74,6 @@ public class RepairRecipe extends Recipe {
         return ItemStack.EMPTY;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int size() {
-        return 4;
-    }
-
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -102,6 +96,12 @@ public class RepairRecipe extends Recipe {
     @Override
     public boolean isSpecial() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i * j >= 2;
     }
 }
 

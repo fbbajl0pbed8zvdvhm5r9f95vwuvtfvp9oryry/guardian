@@ -5,6 +5,7 @@ import com.google.common.base.Predicates;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget;
@@ -474,6 +475,9 @@ public class TextFieldWidget extends GuiElement {
         }
 
         this.focused = bl;
+        if (Minecraft.getInstance().screen != null) {
+            Minecraft.getInstance().screen.setFocused(bl);
+        }
     }
 
     public boolean isFocused() {

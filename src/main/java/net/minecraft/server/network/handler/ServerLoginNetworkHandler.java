@@ -26,8 +26,8 @@ import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -67,16 +67,15 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         }
 
         if (this.ticks++ == 600) {
-            this.disconnect("Took too long to log in");
+            this.disconnect(new TranslatableText("multiplayer.disconnect.slow_login"));
         }
     }
 
-    public void disconnect(String string) {
+    public void disconnect(Text text) {
         try {
-            LOGGER.info("Disconnecting {}: {}", this.getConnectionInfo(), string);
-            LiteralText literalText = new LiteralText(string);
-            this.connection.send(new LoginFailS2CPacket(literalText));
-            this.connection.disconnect(literalText);
+            LOGGER.info("Disconnecting {}: {}", this.getConnectionInfo(), text.getString());
+            this.connection.send(new LoginFailS2CPacket(text));
+            this.connection.disconnect(text);
         } catch (Exception exception) {
             LOGGER.error("Error whilst disconnecting player", exception);
         }
@@ -89,7 +88,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
 
         String string = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
         if (string != null) {
-            this.disconnect(string);
+            this.disconnect(new TranslatableText(string));
         } else {
             this.stage = ServerLoginNetworkHandler.Stage.ACCEPTED;
             if (this.server.getNetworkCompressionThreshold() >= 0 && !this.connection.isLocal()) {
@@ -174,7 +173,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                             ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
                             ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
                         } else {
-                            ServerLoginNetworkHandler.this.disconnect("Failed to verify username!");
+                            ServerLoginNetworkHandler.this.disconnect(new TranslatableText("multiplayer.disconnect.unverified_username"));
                             ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", gameProfile.getName());
                         }
                     } catch (AuthenticationUnavailableException authenticationUnavailableException) {
@@ -183,7 +182,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                             ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
                             ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
                         } else {
-                            ServerLoginNetworkHandler.this.disconnect("Authentication servers are down. Please try again later, sorry!");
+                            ServerLoginNetworkHandler.this.disconnect(new TranslatableText("multiplayer.disconnect.authservers_down"));
                             ServerLoginNetworkHandler.LOGGER.error("Couldn't verify username because servers are unavailable");
                         }
                     }

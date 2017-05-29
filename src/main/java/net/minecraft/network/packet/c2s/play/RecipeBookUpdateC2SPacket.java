@@ -10,9 +10,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
-    public static int f_23845579 = 1;
-    public static int f_07286660 = 2;
-    private int f_96755148;
+    private RecipeBookUpdateC2SPacket.Purpose purpose;
     private Recipe recipe;
     private boolean guiOpen;
     private boolean filteringCraftable;
@@ -21,23 +19,23 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     }
 
     public RecipeBookUpdateC2SPacket(Recipe recipe) {
-        this.f_96755148 = f_23845579;
+        this.purpose = RecipeBookUpdateC2SPacket.Purpose.SHOWN;
         this.recipe = recipe;
     }
 
     @Environment(EnvType.CLIENT)
     public RecipeBookUpdateC2SPacket(boolean bl, boolean bl2) {
-        this.f_96755148 = f_07286660;
+        this.purpose = RecipeBookUpdateC2SPacket.Purpose.SETTINGS;
         this.guiOpen = bl;
         this.filteringCraftable = bl2;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.f_96755148 = packetByteBuf.readInt();
-        if (this.f_96755148 == f_23845579) {
+        this.purpose = packetByteBuf.readEnum(RecipeBookUpdateC2SPacket.Purpose.class);
+        if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
             this.recipe = CraftingManager.getRecipe(packetByteBuf.readInt());
-        } else if (this.f_96755148 == f_07286660) {
+        } else if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.guiOpen = packetByteBuf.readBoolean();
             this.filteringCraftable = packetByteBuf.readBoolean();
         }
@@ -45,10 +43,10 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeInt(this.f_96755148);
-        if (this.f_96755148 == f_23845579) {
+        packetByteBuf.writeEnum(this.purpose);
+        if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
             packetByteBuf.writeInt(CraftingManager.getId(this.recipe));
-        } else if (this.f_96755148 == f_07286660) {
+        } else if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             packetByteBuf.writeBoolean(this.guiOpen);
             packetByteBuf.writeBoolean(this.filteringCraftable);
         }
@@ -58,8 +56,8 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
         serverPlayPacketHandler.handleRecipeBookUpdate(this);
     }
 
-    public int getPurpose() {
-        return this.f_96755148;
+    public RecipeBookUpdateC2SPacket.Purpose getPurpose() {
+        return this.purpose;
     }
 
     public Recipe getRecipe() {
@@ -72,6 +70,11 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
 
     public boolean isFilteringCraftable() {
         return this.filteringCraftable;
+    }
+
+    public enum Purpose {
+        SHOWN,
+        SETTINGS;
     }
 }
 

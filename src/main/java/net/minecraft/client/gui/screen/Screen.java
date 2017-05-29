@@ -28,6 +28,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
@@ -60,6 +61,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     private long lastUpdateTime;
     private int multiTouch;
     private URI link;
+    private boolean focused;
 
     public void render(int i, int j, float f) {
         for (int k = 0; k < this.buttons.size(); k++) {
@@ -112,7 +114,9 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     public List<String> getTooltip(ItemStack itemStack) {
-        List<String> list = itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
+        List<String> list = itemStack.getTooltip(
+            this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
+        );
 
         for (int i = 0; i < list.size(); i++) {
             if (i == 0) {
@@ -127,6 +131,14 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
     public void renderTooltip(String string, int i, int j) {
         this.renderTooltip(Arrays.asList(string), i, j);
+    }
+
+    public void setFocused(boolean bl) {
+        this.focused = bl;
+    }
+
+    public boolean isFocused() {
+        return this.focused;
     }
 
     public void renderTooltip(List<String> list, int i, int j) {

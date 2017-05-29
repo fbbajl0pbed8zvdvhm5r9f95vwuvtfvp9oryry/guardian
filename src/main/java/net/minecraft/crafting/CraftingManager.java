@@ -18,8 +18,6 @@ import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.Iterator;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.BannerRecipes;
 import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.CloneMapRecipe;
@@ -200,19 +198,6 @@ public class CraftingManager {
     @Nullable
     public static Recipe getRecipe(int i) {
         return REGISTRY.get(i);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean m_79338785(ItemStack itemStack, ItemStack itemStack2) {
-        if (itemStack2.isEmpty() && itemStack.isEmpty()) {
-            return true;
-        } else if (itemStack2.isEmpty() != itemStack.isEmpty()) {
-            return false;
-        } else {
-            return itemStack.getItem() != itemStack2.getItem()
-                ? false
-                : itemStack.getMetadata() == 32767 || itemStack.getMetadata() == itemStack2.getMetadata();
-        }
     }
 }
 

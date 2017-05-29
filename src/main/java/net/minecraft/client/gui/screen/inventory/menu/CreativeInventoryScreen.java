@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -19,6 +18,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -32,6 +32,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
@@ -168,8 +169,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                         } else if (itemStack3.getSize() < itemStack3.getMaxSize()) {
                             itemStack3.increase(1);
                         }
-                    } else if (itemStack3.getSize() == 1) {
-                        playerInventory.setCursorItem(ItemStack.EMPTY);
                     } else {
                         itemStack3.decrease(1);
                     }
@@ -179,8 +178,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     if (bl) {
                         itemStack3.setSize(itemStack3.getMaxSize());
                     }
-                } else {
+                } else if (j == 0) {
                     playerInventory.setCursorItem(ItemStack.EMPTY);
+                } else {
+                    playerInventory.getCursorItem().decrease(1);
                 }
             } else if (this.menu != null) {
                 ItemStack itemStack8 = inventorySlot == null ? ItemStack.EMPTY : this.menu.getSlot(inventorySlot.index).getItem();
@@ -223,8 +224,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             super.init();
             this.buttons.clear();
             Keyboard.enableRepeatEvents(true);
-            this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 89, this.textRenderer.fontHeight);
-            this.searchField.setMaxLength(15);
+            this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 80, this.textRenderer.fontHeight);
+            this.searchField.setMaxLength(50);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
             this.searchField.setEditableColor(16777215);
@@ -275,28 +276,13 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private void search() {
         CreativeInventoryScreen.CreativePlayerMenu creativePlayerMenu = (CreativeInventoryScreen.CreativePlayerMenu)this.menu;
         creativePlayerMenu.items.clear();
-
-        for (Item item : Item.REGISTRY) {
-            item.addToCreativeMenu(CreativeModeTab.SEARCH, creativePlayerMenu.items);
-        }
-
-        Iterator<ItemStack> iterator = creativePlayerMenu.items.iterator();
-        String string = this.searchField.getText().toLowerCase(Locale.ROOT);
-
-        while (iterator.hasNext()) {
-            ItemStack itemStack = iterator.next();
-            boolean bl = false;
-
-            for (String string2 : itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
-                if (Formatting.strip(string2).toLowerCase(Locale.ROOT).contains(string)) {
-                    bl = true;
-                    break;
-                }
+        if (this.searchField.getText().isEmpty()) {
+            for (Item item : Item.REGISTRY) {
+                item.addToCreativeMenu(CreativeModeTab.SEARCH, creativePlayerMenu.items);
             }
-
-            if (!bl) {
-                iterator.remove();
-            }
+        } else {
+            creativePlayerMenu.items
+                .addAll(this.minecraft.getSearchTree(SearchRegistry.CREATIVE_NAMES).search(this.searchField.getText().toLowerCase(Locale.ROOT)));
         }
 
         this.scrollPosition = 0.0F;
@@ -507,7 +493,9 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void renderTooltip(ItemStack itemStack, int i, int j) {
         if (selectedTab == CreativeModeTab.SEARCH.getId()) {
-            List<String> list = itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
+            List<String> list = itemStack.getTooltip(
+                this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
+            );
             CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
             if (creativeModeTab == null && itemStack.getItem() == Items.ENCHANTED_BOOK) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);

@@ -11,6 +11,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
 public class BanCommand extends AbstractCommand {
@@ -51,7 +52,7 @@ public class BanCommand extends AbstractCommand {
             minecraftServer.getPlayerManager().getBans().add(playerBanEntry);
             ServerPlayerEntity serverPlayerEntity = minecraftServer.getPlayerManager().get(strings[0]);
             if (serverPlayerEntity != null) {
-                serverPlayerEntity.networkHandler.disconnect("You are banned from this server.");
+                serverPlayerEntity.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.banned"));
             }
 
             sendSuccess(commandSource, this, "commands.ban.success", strings[0]);

@@ -12,7 +12,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class DyeArmorRecipe extends Recipe {
+public class DyeArmorRecipe implements Recipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -108,12 +108,6 @@ public class DyeArmorRecipe extends Recipe {
         return itemStack;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int size() {
-        return 10;
-    }
-
     @Override
     public ItemStack getResult() {
         return ItemStack.EMPTY;
@@ -136,6 +130,12 @@ public class DyeArmorRecipe extends Recipe {
     @Override
     public boolean isSpecial() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i * j >= 2;
     }
 }
 
