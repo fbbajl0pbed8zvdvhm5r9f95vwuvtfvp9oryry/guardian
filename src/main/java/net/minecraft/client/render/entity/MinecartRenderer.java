@@ -110,7 +110,7 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
 
     protected void renderBlockInMinecart(T minecartEntity, float f, BlockState blockState) {
         GlStateManager.pushMatrix();
-        Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(blockState, minecartEntity.getBrightness(f));
+        Minecraft.getInstance().getBlockRenderDispatcher().renderAsItem(blockState, minecartEntity.getBrightness());
         GlStateManager.popMatrix();
     }
 }

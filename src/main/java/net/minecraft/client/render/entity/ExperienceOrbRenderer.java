@@ -36,7 +36,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             float n = 1.0F;
             float o = 0.5F;
             float p = 0.25F;
-            int q = experienceOrbEntity.getLightLevel(h);
+            int q = experienceOrbEntity.getLightLevel();
             int r = q % 65536;
             int s = q / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, r, s);

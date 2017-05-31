@@ -216,7 +216,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         if (this.world.isSunny() && this.ticks >= this.targetChangeTime + 600) {
-            float f = this.getBrightness(1.0F);
+            float f = this.getBrightness();
             if (f > 0.5F && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
                 this.setAttackTarget(null);
                 this.teleport();

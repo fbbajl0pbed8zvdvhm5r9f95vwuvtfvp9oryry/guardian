@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.RecipeBookTabButton;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
@@ -333,7 +334,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
     }
 
     public boolean keyPressed(char c, int i) {
-        if (!this.isGuiOpen()) {
+        if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
             return false;
         }
 
@@ -342,7 +343,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
             return true;
         }
 
-        if (i == 20 && !this.searchField.isFocused()) {
+        if (GameOptions.isPressed(this.minecraft.options.chatKey) && !this.searchField.isFocused()) {
             this.searchField.setFocused(true);
         } else if (this.searchField.keyPressed(c, i)) {
             String string = this.searchField.getText().toLowerCase(Locale.ROOT);

@@ -172,7 +172,7 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public void mobTick() {
         if (this.world.isSunny() && !this.world.isClient && !this.isBaby() && this.shouldBurnInDaylight()) {
-            float f = this.getBrightness(1.0F);
+            float f = this.getBrightness();
             if (f > 0.5F
                 && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F
                 && this.world.hasSkyAccess(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z))) {

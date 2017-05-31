@@ -212,7 +212,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     protected boolean setupOverlayColor(T livingEntity, float f, boolean bl) {
-        float g = livingEntity.getBrightness(f);
+        float g = livingEntity.getBrightness();
         int i = this.getOverlayColor(livingEntity, g, f);
         boolean bl2 = (i >> 24 & 0xFF) > 0;
         boolean bl3 = livingEntity.damagedTimer > 0 || livingEntity.deathTicks > 0;

@@ -366,7 +366,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 if (this.getDisconnectReason() != null) {
                     this.getListener().onDisconnect(this.getDisconnectReason());
                 } else if (this.getListener() != null) {
-                    this.getListener().onDisconnect(new TranslatableText("multiplayer.disconnect.banned"));
+                    this.getListener().onDisconnect(new TranslatableText("multiplayer.disconnect.generic"));
                 }
             }
         }

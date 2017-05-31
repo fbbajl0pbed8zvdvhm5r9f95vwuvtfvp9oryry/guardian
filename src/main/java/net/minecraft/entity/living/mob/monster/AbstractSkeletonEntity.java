@@ -107,7 +107,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
     @Override
     public void mobTick() {
         if (this.world.isSunny() && !this.world.isClient) {
-            float f = this.getBrightness(1.0F);
+            float f = this.getBrightness();
             BlockPos blockPos = this.getMount() instanceof BoatEntity
                 ? new BlockPos(this.x, Math.round(this.y), this.z).up()
                 : new BlockPos(this.x, Math.round(this.y), this.z);

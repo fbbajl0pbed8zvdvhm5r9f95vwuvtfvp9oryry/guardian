@@ -1075,7 +1075,7 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public float getBrightness(float f) {
+    public float getBrightness() {
         BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
         if (this.world.isChunkLoaded(mutable)) {
             mutable.setY(MathHelper.floor(this.y + this.getEyeHeight()));
@@ -1086,7 +1086,7 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getLightLevel(float f) {
+    public int getLightLevel() {
         BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
         if (this.world.isChunkLoaded(mutable)) {
             mutable.setY(MathHelper.floor(this.y + this.getEyeHeight()));

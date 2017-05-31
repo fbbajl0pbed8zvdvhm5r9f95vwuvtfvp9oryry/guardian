@@ -23,7 +23,7 @@ public class ServerRecipeBook extends RecipeBook {
         List<Recipe> list2 = Lists.newArrayList();
 
         for (Recipe recipe : list) {
-            if (!this.recipes.get(getRecipeId(recipe))) {
+            if (!this.recipes.get(getRecipeId(recipe)) && !recipe.isSpecial()) {
                 this.add(recipe);
                 this.addHighlight(recipe);
                 list2.add(recipe);

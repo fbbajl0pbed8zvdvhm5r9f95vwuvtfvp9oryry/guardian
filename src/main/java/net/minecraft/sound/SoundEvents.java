@@ -475,6 +475,9 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_ON;
     public static final SoundEvent BLOCK_TRIPWIRE_DETACH;
     public static final SoundEvent UI_BUTTON_CLICK;
+    public static final SoundEvent UI_TOAST_IN;
+    public static final SoundEvent UI_TOAST_OUT;
+    public static final SoundEvent UI_TOAST_CHALLENGE_COMPLETE;
     public static final SoundEvent ENTITY_VEX_AMBIENT;
     public static final SoundEvent ENTITY_VEX_CHARGE;
     public static final SoundEvent ENTITY_VEX_DEATH;
@@ -1036,6 +1039,9 @@ public class SoundEvents {
         BLOCK_TRIPWIRE_CLICK_ON = getOrThrow("block.tripwire.click_on");
         BLOCK_TRIPWIRE_DETACH = getOrThrow("block.tripwire.detach");
         UI_BUTTON_CLICK = getOrThrow("ui.button.click");
+        UI_TOAST_IN = getOrThrow("ui.toast.in");
+        UI_TOAST_OUT = getOrThrow("ui.toast.out");
+        UI_TOAST_CHALLENGE_COMPLETE = getOrThrow("ui.toast.challenge_complete");
         ENTITY_VEX_AMBIENT = getOrThrow("entity.vex.ambient");
         ENTITY_VEX_CHARGE = getOrThrow("entity.vex.charge");
         ENTITY_VEX_DEATH = getOrThrow("entity.vex.death");

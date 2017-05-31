@@ -42,8 +42,8 @@ public abstract class MobRenderer<T extends MobEntity> extends LivingEntityRende
         }
     }
 
-    public void setLightColor(T mobEntity, float f) {
-        int i = mobEntity.getLightLevel(f);
+    public void setLightColor(T mobEntity) {
+        int i = mobEntity.getLightLevel();
         int j = i % 65536;
         int k = i / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, k);

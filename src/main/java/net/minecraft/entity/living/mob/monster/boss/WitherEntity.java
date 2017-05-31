@@ -515,7 +515,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float f) {
+    public int getLightLevel() {
         return 15728880;
     }
 

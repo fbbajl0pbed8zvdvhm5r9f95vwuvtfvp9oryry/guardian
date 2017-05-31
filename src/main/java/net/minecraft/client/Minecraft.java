@@ -554,7 +554,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.12-pre6");
+        Display.setTitle("Minecraft 1.12-pre7");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -923,7 +923,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.profiler.pop();
         if (!this.skipGameRender) {
             this.profiler.swap("gameRenderer");
-            this.gameRenderer.render(this.timer.partialTick, l);
+            this.gameRenderer.render(this.paused ? this.pauseTickDelta : this.timer.partialTick, l);
             this.profiler.swap("toasts");
             this.toasts.render(new Window(this));
             this.profiler.pop();
@@ -1029,7 +1029,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public int getMaxFramerate() {
-        return this.world == null && this.screen != null ? 120 : this.options.fpsLimit;
+        return this.world == null && this.screen != null ? 30 : this.options.fpsLimit;
     }
 
     public boolean isFramerateValid() {
@@ -1888,7 +1888,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(333, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(334, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }

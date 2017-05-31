@@ -211,7 +211,7 @@ public class SpiderEntity extends MonsterEntity {
 
         @Override
         public boolean shouldContinue() {
-            float f = this.entity.getBrightness(1.0F);
+            float f = this.entity.getBrightness();
             if (f >= 0.5F && this.entity.getRandom().nextInt(100) == 0) {
                 this.entity.setAttackTarget(null);
                 return false;
@@ -233,7 +233,7 @@ public class SpiderEntity extends MonsterEntity {
 
         @Override
         public boolean canStart() {
-            float f = this.mob.getBrightness(1.0F);
+            float f = this.mob.getBrightness();
             return f >= 0.5F ? false : super.canStart();
         }
     }

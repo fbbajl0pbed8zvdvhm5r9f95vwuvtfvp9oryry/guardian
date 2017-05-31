@@ -135,7 +135,7 @@ public class GameGui extends GuiElement {
         TextRenderer textRenderer = this.getTextRenderer();
         GlStateManager.enableBlend();
         if (Minecraft.isFancyGraphicsEnabled()) {
-            this.renderVignette(this.minecraft.player.getBrightness(f), window);
+            this.renderVignette(this.minecraft.player.getBrightness(), window);
         } else {
             GlStateManager.enableDepthTest();
             GlStateManager.blendFuncSeparate(

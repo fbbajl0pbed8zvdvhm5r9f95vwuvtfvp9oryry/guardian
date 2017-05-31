@@ -320,7 +320,7 @@ public class EntityRenderDispatcher {
         double e = entity.prevY + (entity.y - entity.prevY) * f;
         double g = entity.prevZ + (entity.z - entity.prevZ) * f;
         float h = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
-        int i = entity.getLightLevel(f);
+        int i = entity.getLightLevel();
         if (entity.isOnFire()) {
             i = 15728880;
         }
@@ -385,7 +385,7 @@ public class EntityRenderDispatcher {
         double e = entity.prevY + (entity.y - entity.prevY) * f;
         double g = entity.prevZ + (entity.z - entity.prevZ) * f;
         float h = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
-        int i = entity.getLightLevel(f);
+        int i = entity.getLightLevel();
         if (entity.isOnFire()) {
             i = 15728880;
         }
