@@ -117,7 +117,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
 
     @Override
     public void onDisconnect(Text text) {
-        LOGGER.info("{} lost connection: {}", this.getConnectionInfo(), text.getString());
+        LOGGER.info("{} lost connection: {}", this.getConnectionInfo(), text.getContent());
     }
 
     public String getConnectionInfo() {

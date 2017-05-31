@@ -14,7 +14,11 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     }
 
     public static SimpleSoundInstance of(SoundEvent soundEvent, float f) {
-        return new SimpleSoundInstance(soundEvent, SoundCategory.MASTER, 0.25F, f, false, 0, SoundInstance.Attenuation.NONE, 0.0F, 0.0F, 0.0F);
+        return of(soundEvent, f, 0.25F);
+    }
+
+    public static SimpleSoundInstance of(SoundEvent soundEvent, float f, float g) {
+        return new SimpleSoundInstance(soundEvent, SoundCategory.MASTER, g, f, false, 0, SoundInstance.Attenuation.NONE, 0.0F, 0.0F, 0.0F);
     }
 
     public static SimpleSoundInstance of(SoundEvent soundEvent) {

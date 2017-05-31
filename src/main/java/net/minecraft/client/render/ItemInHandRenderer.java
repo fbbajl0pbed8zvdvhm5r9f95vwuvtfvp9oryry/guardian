@@ -397,7 +397,7 @@ public class ItemInHandRenderer {
             }
 
             if (blockState.getRenderType() != RenderType.INVISIBLE) {
-                this.renderInWallEffect(f, this.minecraft.getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
+                this.renderInWallEffect(this.minecraft.getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
             }
         }
 
@@ -407,34 +407,34 @@ public class ItemInHandRenderer {
             }
 
             if (this.minecraft.player.isOnFire()) {
-                this.renderOnFireEffect(f);
+                this.renderOnFireEffect();
             }
         }
 
         GlStateManager.enableAlphaTest();
     }
 
-    private void renderInWallEffect(float f, TextureAtlasSprite textureAtlasSprite) {
+    private void renderInWallEffect(TextureAtlasSprite textureAtlasSprite) {
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        float g = 0.1F;
+        float f = 0.1F;
         GlStateManager.color4f(0.1F, 0.1F, 0.1F, 0.5F);
         GlStateManager.pushMatrix();
-        float h = -1.0F;
-        float i = 1.0F;
-        float j = -1.0F;
-        float k = 1.0F;
-        float l = -0.5F;
-        float m = textureAtlasSprite.getUMin();
-        float n = textureAtlasSprite.getUMax();
-        float o = textureAtlasSprite.getVMin();
-        float p = textureAtlasSprite.getVMax();
+        float g = -1.0F;
+        float h = 1.0F;
+        float i = -1.0F;
+        float j = 1.0F;
+        float k = -0.5F;
+        float l = textureAtlasSprite.getUMin();
+        float m = textureAtlasSprite.getUMax();
+        float n = textureAtlasSprite.getVMin();
+        float o = textureAtlasSprite.getVMax();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(-1.0, -1.0, -0.5).texture(n, p).nextVertex();
-        bufferBuilder.vertex(1.0, -1.0, -0.5).texture(m, p).nextVertex();
-        bufferBuilder.vertex(1.0, 1.0, -0.5).texture(m, o).nextVertex();
-        bufferBuilder.vertex(-1.0, 1.0, -0.5).texture(n, o).nextVertex();
+        bufferBuilder.vertex(-1.0, -1.0, -0.5).texture(m, o).nextVertex();
+        bufferBuilder.vertex(1.0, -1.0, -0.5).texture(l, o).nextVertex();
+        bufferBuilder.vertex(1.0, 1.0, -0.5).texture(l, n).nextVertex();
+        bufferBuilder.vertex(-1.0, 1.0, -0.5).texture(m, n).nextVertex();
         tesselator.end();
         GlStateManager.popMatrix();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -444,7 +444,7 @@ public class ItemInHandRenderer {
         this.minecraft.getTextureManager().bind(UNDERWATER_LOCATION);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
-        float g = this.minecraft.player.getBrightness(f);
+        float g = this.minecraft.player.getBrightness();
         GlStateManager.color4f(g, g, g, 0.5F);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
@@ -473,7 +473,7 @@ public class ItemInHandRenderer {
         GlStateManager.disableBlend();
     }
 
-    private void renderOnFireEffect(float f) {
+    private void renderOnFireEffect() {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.9F);
@@ -486,28 +486,28 @@ public class ItemInHandRenderer {
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        float g = 1.0F;
+        float f = 1.0F;
 
         for (int i = 0; i < 2; i++) {
             GlStateManager.pushMatrix();
             TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite("minecraft:blocks/fire_layer_1");
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-            float h = textureAtlasSprite.getUMin();
-            float j = textureAtlasSprite.getUMax();
-            float k = textureAtlasSprite.getVMin();
-            float l = textureAtlasSprite.getVMax();
-            float m = -0.5F;
-            float n = 0.5F;
-            float o = -0.5F;
-            float p = 0.5F;
-            float q = -0.5F;
+            float g = textureAtlasSprite.getUMin();
+            float h = textureAtlasSprite.getUMax();
+            float j = textureAtlasSprite.getVMin();
+            float k = textureAtlasSprite.getVMax();
+            float l = -0.5F;
+            float m = 0.5F;
+            float n = -0.5F;
+            float o = 0.5F;
+            float p = -0.5F;
             GlStateManager.translatef(-(i * 2 - 1) * 0.24F, -0.3F, 0.0F);
             GlStateManager.rotatef((i * 2 - 1) * 10.0F, 0.0F, 1.0F, 0.0F);
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(-0.5, -0.5, -0.5).texture(j, l).nextVertex();
-            bufferBuilder.vertex(0.5, -0.5, -0.5).texture(h, l).nextVertex();
-            bufferBuilder.vertex(0.5, 0.5, -0.5).texture(h, k).nextVertex();
-            bufferBuilder.vertex(-0.5, 0.5, -0.5).texture(j, k).nextVertex();
+            bufferBuilder.vertex(-0.5, -0.5, -0.5).texture(h, k).nextVertex();
+            bufferBuilder.vertex(0.5, -0.5, -0.5).texture(g, k).nextVertex();
+            bufferBuilder.vertex(0.5, 0.5, -0.5).texture(g, j).nextVertex();
+            bufferBuilder.vertex(-0.5, 0.5, -0.5).texture(h, j).nextVertex();
             tesselator.end();
             GlStateManager.popMatrix();
         }

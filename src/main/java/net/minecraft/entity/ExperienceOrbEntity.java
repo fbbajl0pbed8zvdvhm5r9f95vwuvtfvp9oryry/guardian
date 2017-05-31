@@ -50,13 +50,13 @@ public class ExperienceOrbEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float f) {
-        float g = 0.5F;
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        int i = super.getLightLevel(f);
+    public int getLightLevel() {
+        float f = 0.5F;
+        f = MathHelper.clamp(f, 0.0F, 1.0F);
+        int i = super.getLightLevel();
         int j = i & 0xFF;
         int k = i >> 16 & 0xFF;
-        j += (int)(g * 15.0F * 16.0F);
+        j += (int)(f * 15.0F * 16.0F);
         if (j > 240) {
             j = 240;
         }

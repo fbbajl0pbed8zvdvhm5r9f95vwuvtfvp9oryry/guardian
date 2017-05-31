@@ -311,10 +311,10 @@ public class Entities {
         registerWithSpawnEgg("mooshroom", 10489616, 12040119);
         registerWithSpawnEgg("mule", 1769984, 5321501);
         registerWithSpawnEgg("ocelot", 15720061, 5653556);
+        registerWithSpawnEgg("parrot", 894731, 16711680);
         registerWithSpawnEgg("pig", 15771042, 14377823);
         registerWithSpawnEgg("polar_bear", 15921906, 9803152);
         registerWithSpawnEgg("rabbit", 10051392, 7555121);
-        registerWithSpawnEgg("parrot", 894731, 16711680);
         registerWithSpawnEgg("sheep", 15198183, 16758197);
         registerWithSpawnEgg("shulker", 9725844, 5060690);
         registerWithSpawnEgg("silverfish", 7237230, 3158064);

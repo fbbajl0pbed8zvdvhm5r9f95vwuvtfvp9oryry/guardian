@@ -34,7 +34,7 @@ public class EnderDragonEyesLayer implements EntityRenderLayer<EnderDragonEntity
         Minecraft.getInstance().gameRenderer.resetFogColor(true);
         this.parent.getModel().render(enderDragonEntity, f, g, i, j, k, l);
         Minecraft.getInstance().gameRenderer.resetFogColor(false);
-        this.parent.setLightColor(enderDragonEntity, h);
+        this.parent.setLightColor(enderDragonEntity);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
         GlStateManager.depthFunc(515);

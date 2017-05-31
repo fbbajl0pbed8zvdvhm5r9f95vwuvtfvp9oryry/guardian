@@ -34,7 +34,7 @@ public class EndermanEyesLayer implements EntityRenderLayer<EndermanEntity> {
         Minecraft.getInstance().gameRenderer.resetFogColor(true);
         this.parent.getModel().render(endermanEntity, f, g, i, j, k, l);
         Minecraft.getInstance().gameRenderer.resetFogColor(false);
-        this.parent.setLightColor(endermanEntity, h);
+        this.parent.setLightColor(endermanEntity);
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();

@@ -37,10 +37,14 @@ public class KnowledgeBookItem extends Item {
                 List<Recipe> list = Lists.newArrayList();
 
                 for (int i = 0; i < nbtList.size(); i++) {
-                    Recipe recipe = CraftingManager.getRecipe(new Identifier(nbtList.getString(i)));
-                    if (recipe != null) {
-                        list.add(recipe);
+                    String string = nbtList.getString(i);
+                    Recipe recipe = CraftingManager.getRecipe(new Identifier(string));
+                    if (recipe == null) {
+                        LOGGER.error("Invalid recipe: " + string);
+                        return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                     }
+
+                    list.add(recipe);
                 }
 
                 playerEntity.unlockRecipes(list);
@@ -49,6 +53,7 @@ public class KnowledgeBookItem extends Item {
 
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
+            LOGGER.error("Tag not valid: " + nbtCompound);
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
     }

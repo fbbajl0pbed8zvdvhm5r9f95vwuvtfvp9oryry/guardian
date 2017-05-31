@@ -25,7 +25,7 @@ public class WolfRenderer extends MobRenderer<WolfEntity> {
 
     public void render(WolfEntity wolfEntity, double d, double e, double f, float g, float h) {
         if (wolfEntity.isWet()) {
-            float i = wolfEntity.getBrightness(h) * wolfEntity.getShakeProgress(h);
+            float i = wolfEntity.getBrightness() * wolfEntity.getShakeProgress(h);
             GlStateManager.color3f(i, i, i);
         }
 

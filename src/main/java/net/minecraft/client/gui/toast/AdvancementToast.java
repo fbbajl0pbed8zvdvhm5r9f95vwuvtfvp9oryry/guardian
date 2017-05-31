@@ -9,11 +9,14 @@ import net.minecraft.advancement.FrameType;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
     private final Advancement advancement;
+    private boolean hasPlayedSound = false;
 
     public AdvancementToast(Advancement advancement) {
         this.advancement = advancement;
@@ -47,6 +50,13 @@ public class AdvancementToast implements Toast {
                         toastGui.getMinecraft().textRenderer.draw(string, 30, n, 16777215 | m);
                         n += toastGui.getMinecraft().textRenderer.fontHeight;
                     }
+                }
+            }
+
+            if (!this.hasPlayedSound && l > 0L) {
+                this.hasPlayedSound = true;
+                if (advancementInfo.getFrameType() == FrameType.CHALLENGE) {
+                    toastGui.getMinecraft().getSoundManager().play(SimpleSoundInstance.of(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F));
                 }
             }
 

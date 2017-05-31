@@ -92,12 +92,12 @@ public class BlazeEntity extends MonsterEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float f) {
+    public int getLightLevel() {
         return 15728880;
     }
 
     @Override
-    public float getBrightness(float f) {
+    public float getBrightness() {
         return 1.0F;
     }
 

@@ -30,7 +30,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer<IronGolemEn
             GlStateManager.translatef(-0.9375F, -0.625F, -0.9375F);
             float m = 0.5F;
             GlStateManager.scalef(0.5F, -0.5F, 0.5F);
-            int n = ironGolemEntity.getLightLevel(h);
+            int n = ironGolemEntity.getLightLevel();
             int o = n % 65536;
             int p = n / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, o, p);

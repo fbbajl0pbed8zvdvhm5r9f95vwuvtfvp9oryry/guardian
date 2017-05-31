@@ -37,11 +37,11 @@ public class SpiderEyesLayer<T extends SpiderEntity> implements EntityRenderLaye
         Minecraft.getInstance().gameRenderer.resetFogColor(true);
         this.parent.getModel().render(spiderEntity, f, g, i, j, k, l);
         Minecraft.getInstance().gameRenderer.resetFogColor(false);
-        m = spiderEntity.getLightLevel(h);
+        m = spiderEntity.getLightLevel();
         n = m % 65536;
         o = m / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, o);
-        this.parent.setLightColor(spiderEntity, h);
+        this.parent.setLightColor(spiderEntity);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

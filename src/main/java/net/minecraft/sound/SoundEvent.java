@@ -564,6 +564,9 @@ public class SoundEvent {
         register("record.wait");
         register("record.ward");
         register("ui.button.click");
+        register("ui.toast.in");
+        register("ui.toast.out");
+        register("ui.toast.challenge_complete");
         register("weather.rain");
         register("weather.rain.above");
     }

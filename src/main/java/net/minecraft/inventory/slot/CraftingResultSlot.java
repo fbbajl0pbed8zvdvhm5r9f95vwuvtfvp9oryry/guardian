@@ -55,7 +55,7 @@ public class CraftingResultSlot extends InventorySlot {
         this.removeAmount = 0;
         ResultInventory resultInventory = (ResultInventory)this.inventory;
         Recipe recipe = resultInventory.getRecipe();
-        if (recipe != null) {
+        if (recipe != null && !recipe.isSpecial()) {
             this.player.unlockRecipes(Lists.newArrayList(recipe));
             resultInventory.setRecipe(null);
         }
