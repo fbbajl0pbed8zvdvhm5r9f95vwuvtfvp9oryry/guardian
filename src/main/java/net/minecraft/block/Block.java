@@ -229,8 +229,7 @@ public class Block {
             || block == Blocks.GLOWSTONE
             || block == Blocks.ICE
             || block == Blocks.SEA_LANTERN
-            || block == Blocks.STAINED_GLASS
-            || block == Blocks.LIT_PUMPKIN;
+            || block == Blocks.STAINED_GLASS;
     }
 
     protected static boolean isExceptionForAttachment(Block block) {

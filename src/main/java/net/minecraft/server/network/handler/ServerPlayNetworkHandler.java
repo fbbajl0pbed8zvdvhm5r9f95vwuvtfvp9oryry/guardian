@@ -756,7 +756,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void onDisconnect(Text text) {
-        LOGGER.info("{} lost connection: {}", this.player.getName(), text.getContent());
+        LOGGER.info("{} lost connection: {}", this.player.getName(), text.getString());
         this.server.forcePlayerSampleUpdate();
         TranslatableText translatableText = new TranslatableText("multiplayer.player.left", this.player.getDisplayName());
         translatableText.getStyle().setColor(Formatting.YELLOW);

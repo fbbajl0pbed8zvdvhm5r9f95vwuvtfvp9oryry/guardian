@@ -132,7 +132,11 @@ public class FenceBlock extends Block {
     }
 
     protected static boolean shouldConnectTo(Block block) {
-        return Block.isExceptionForAttachment(block) || block == Blocks.BARRIER || block == Blocks.MELON_BLOCK || block == Blocks.PUMPKIN;
+        return Block.isExceptionForAttachment(block)
+            || block == Blocks.BARRIER
+            || block == Blocks.MELON_BLOCK
+            || block == Blocks.PUMPKIN
+            || block == Blocks.LIT_PUMPKIN;
     }
 
     @Environment(EnvType.CLIENT)
