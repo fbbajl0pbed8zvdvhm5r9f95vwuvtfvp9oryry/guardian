@@ -1,7 +1,6 @@
 package net.minecraft.client;
 
 import io.netty.buffer.Unpooled;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -16,6 +15,7 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.crafting.RecipeBook;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -425,9 +425,8 @@ public class ClientPlayerInteractionManager {
         return itemStack;
     }
 
-    public void placeRecipe(int i, List<PlaceRecipeC2SPacket.C_2959218> list, List<PlaceRecipeC2SPacket.C_2959218> list2, PlayerEntity playerEntity) {
-        short s = playerEntity.menu.nextInteractionId(playerEntity.inventory);
-        this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, list, list2, s));
+    public void placeRecipe(int i, Recipe recipe, boolean bl, PlayerEntity playerEntity) {
+        this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, recipe, bl));
     }
 
     public void clickMenuButton(int i, int j) {

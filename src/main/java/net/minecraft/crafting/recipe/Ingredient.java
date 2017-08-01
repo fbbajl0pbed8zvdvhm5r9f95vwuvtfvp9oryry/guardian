@@ -19,7 +19,6 @@ public class Ingredient implements Predicate<ItemStack> {
         }
     };
     private final ItemStack[] items;
-    @Environment(EnvType.CLIENT)
     private IntList ids;
 
     private Ingredient(ItemStack... itemStacks) {
@@ -48,11 +47,6 @@ public class Ingredient implements Predicate<ItemStack> {
         return false;
     }
 
-    public static Ingredient of(Item item) {
-        return of(new ItemStack[]{new ItemStack(item, 1, 32767)});
-    }
-
-    @Environment(EnvType.CLIENT)
     public IntList getIds() {
         if (this.ids == null) {
             this.ids = new IntArrayList(this.items.length);
@@ -65,6 +59,10 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         return this.ids;
+    }
+
+    public static Ingredient of(Item item) {
+        return of(new ItemStack[]{new ItemStack(item, 1, 32767)});
     }
 
     public static Ingredient of(Item... items) {

@@ -49,6 +49,7 @@ import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlaceRecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
@@ -230,5 +231,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleUpdateAdvancements(UpdateAdvancementsS2CPacket updateAdvancementsS2CPacket);
 
     void handleSelectAdvancementsTab(SelectAdvancementsTabS2CPacket selectAdvancementsTabS2CPacket);
+
+    void handlePlaceRecipe(PlaceRecipeS2CPacket placeRecipeS2CPacket);
 }
 

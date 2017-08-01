@@ -19,7 +19,6 @@ public interface Recipe {
 
     DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory);
 
-    @Environment(EnvType.CLIENT)
     default DefaultedList<Ingredient> getIngredients() {
         return DefaultedList.ofNull();
     }

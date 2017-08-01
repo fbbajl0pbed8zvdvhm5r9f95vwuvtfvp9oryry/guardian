@@ -51,7 +51,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         }
 
         this.slim = this.width < 379;
-        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, this.menu, ((PlayerMenu)this.menu).craftingInventory);
+        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, ((PlayerMenu)this.menu).craftingInventory);
         this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
         this.recipeBookButton = new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 178, 0, 19, MENU_LOCATION);
         this.buttons.add(this.recipeBookButton);
@@ -192,6 +192,11 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     public void removed() {
         this.recipeBookGui.removed();
         super.removed();
+    }
+
+    @Override
+    public RecipeBookGui getRecipeBookGui() {
+        return this.recipeBookGui;
     }
 }
 

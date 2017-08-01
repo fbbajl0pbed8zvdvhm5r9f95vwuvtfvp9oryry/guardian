@@ -6,5 +6,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public interface RecipeUpdateListener {
     void recipesUpdated();
+
+    RecipeBookGui getRecipeBookGui();
 }
 

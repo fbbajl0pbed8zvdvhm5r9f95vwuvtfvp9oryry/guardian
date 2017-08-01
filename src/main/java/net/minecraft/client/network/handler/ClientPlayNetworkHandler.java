@@ -45,6 +45,7 @@ import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
+import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -196,6 +197,7 @@ import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlaceRecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
@@ -1916,6 +1918,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 for (AttributeModifier attributeModifier : entry.getModifiers()) {
                     entityAttributeInstance.addModifier(attributeModifier);
                 }
+            }
+        }
+    }
+
+    @Override
+    public void handlePlaceRecipe(PlaceRecipeS2CPacket placeRecipeS2CPacket) {
+        PacketUtils.ensureOnSameThread(placeRecipeS2CPacket, this, this.minecraft);
+        InventoryMenu inventoryMenu = this.minecraft.player.menu;
+        if (inventoryMenu.networkId == placeRecipeS2CPacket.getInventoryId() && inventoryMenu.isSynced(this.minecraft.player)) {
+            if (this.minecraft.screen instanceof RecipeUpdateListener) {
+                RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
+                recipeBookGui.setGhostRecipe(placeRecipeS2CPacket.getRecipe(), inventoryMenu.slots);
             }
         }
     }

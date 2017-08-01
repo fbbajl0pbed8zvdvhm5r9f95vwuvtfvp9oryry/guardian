@@ -117,7 +117,6 @@ public class PlayerInventory implements Inventory {
         return -1;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMatchingSlot(ItemStack itemStack) {
         for (int i = 0; i < this.items.size(); i++) {
             ItemStack itemStack2 = this.items.get(i);
@@ -149,6 +148,27 @@ public class PlayerInventory implements Inventory {
         }
 
         return this.selectedSlot;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void scrollInHotbar(int i) {
+        if (i > 0) {
+            i = 1;
+        }
+
+        if (i < 0) {
+            i = -1;
+        }
+
+        this.selectedSlot -= i;
+
+        while (this.selectedSlot < 0) {
+            this.selectedSlot += 9;
+        }
+
+        while (this.selectedSlot >= 9) {
+            this.selectedSlot -= 9;
+        }
     }
 
     public int removeAll(@Nullable Item item, int i, int j, @Nullable NbtCompound nbtCompound) {
@@ -203,27 +223,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return k;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void scrollInHotbar(int i) {
-        if (i > 0) {
-            i = 1;
-        }
-
-        if (i < 0) {
-            i = -1;
-        }
-
-        this.selectedSlot -= i;
-
-        while (this.selectedSlot < 0) {
-            this.selectedSlot += 9;
-        }
-
-        while (this.selectedSlot >= 9) {
-            this.selectedSlot -= 9;
-        }
     }
 
     private int addItemStack(ItemStack itemStack) {
@@ -575,11 +574,6 @@ public class PlayerInventory implements Inventory {
         return !itemStack.isEmpty() ? itemStack.canMineBlock(blockState) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor.get(i);
-    }
-
     public void damageArmor(float f) {
         f /= 4.0F;
         if (f < 1.0F) {
@@ -592,6 +586,11 @@ public class PlayerInventory implements Inventory {
                 itemStack.takeDamageAndBreak((int)f, this.player);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor.get(i);
     }
 
     public void dropAll() {
@@ -611,13 +610,13 @@ public class PlayerInventory implements Inventory {
         this.changedCount++;
     }
 
-    public void setCursorItem(ItemStack itemStack) {
-        this.cursorItem = itemStack;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getChangedCount() {
         return this.changedCount;
+    }
+
+    public void setCursorItem(ItemStack itemStack) {
+        this.cursorItem = itemStack;
     }
 
     public ItemStack getCursorItem() {
@@ -683,7 +682,6 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void fill(StackedContents stackedContents, boolean bl) {
         for (ItemStack itemStack : this.items) {
             stackedContents.addUnenchantedInput(itemStack);

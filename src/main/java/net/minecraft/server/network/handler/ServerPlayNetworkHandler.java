@@ -98,6 +98,7 @@ import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.server.crafting.RecipePlacementHelper;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
@@ -157,6 +158,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private int vehicleFloatingTicks;
     private int receivedMovePacketCount;
     private int lastReceivedMovePacketCount;
+    private RecipePlacementHelper recipeManager = new RecipePlacementHelper();
 
     public ServerPlayNetworkHandler(MinecraftServer minecraftServer, Connection connection, ServerPlayerEntity serverPlayerEntity) {
         this.server = minecraftServer;
@@ -1037,60 +1039,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
-            this.player.networkHandler.sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_4938355(), true));
-            if (!placeRecipeC2SPacket.m_8427702().isEmpty()) {
-                for (PlaceRecipeC2SPacket.C_2959218 c_2959218 : placeRecipeC2SPacket.m_8427702()) {
-                    ItemStack itemStack = this.player.menu.getSlot(c_2959218.f_9789431).getItem();
-                    if (this.m_6109210(c_2959218.f_1884527, itemStack)) {
-                        int i = c_2959218.f_1884527.getSize();
-                        if (c_2959218.f_5999852 == -1) {
-                            this.player.dropItem(c_2959218.f_1884527, true);
-                        } else {
-                            ItemStack itemStack2 = this.player.inventory.getItem(c_2959218.f_5999852);
-                            if (itemStack2.isEmpty()) {
-                                this.player.inventory.setItem(c_2959218.f_5999852, c_2959218.f_1884527);
-                            } else {
-                                itemStack2.increase(i);
-                            }
-                        }
-
-                        if (itemStack.getSize() == i) {
-                            this.player.menu.setItem(c_2959218.f_9789431, ItemStack.EMPTY);
-                        } else {
-                            itemStack.decrease(i);
-                        }
-                    }
-                }
-            }
-
-            if (!placeRecipeC2SPacket.m_2901807().isEmpty()) {
-                for (PlaceRecipeC2SPacket.C_2959218 c_29592182 : placeRecipeC2SPacket.m_2901807()) {
-                    ItemStack itemStack3 = this.player.inventory.getItem(c_29592182.f_5999852);
-                    if (this.m_6109210(c_29592182.f_1884527, itemStack3)) {
-                        int j = c_29592182.f_1884527.getSize();
-                        if (itemStack3.getSize() == j) {
-                            this.player.inventory.removeItemQuietly(c_29592182.f_5999852);
-                        } else {
-                            itemStack3.decrease(j);
-                        }
-
-                        this.player.menu.m_4128167(c_29592182.f_9789431, c_29592182.f_1884527);
-                    }
-                }
-            }
-
-            this.player.menu.updateListeners();
+            this.recipeManager.clickRecipe(this.player, placeRecipeC2SPacket.getRecipe(), placeRecipeC2SPacket.hasShiftDown());
         }
-    }
-
-    private boolean m_6109210(ItemStack itemStack, ItemStack itemStack2) {
-        ItemStack itemStack3 = itemStack2.copy();
-        if (itemStack3.getSize() < itemStack.getSize()) {
-            return false;
-        }
-
-        itemStack3.setSize(itemStack.getSize());
-        return ItemStack.matches(itemStack, itemStack3);
     }
 
     @Override

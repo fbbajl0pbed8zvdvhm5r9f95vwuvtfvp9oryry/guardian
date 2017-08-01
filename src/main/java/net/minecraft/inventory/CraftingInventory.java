@@ -1,7 +1,5 @@
 package net.minecraft.inventory;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
@@ -139,7 +137,6 @@ public class CraftingInventory implements Inventory {
         return this.size;
     }
 
-    @Environment(EnvType.CLIENT)
     public void fill(StackedContents stackedContents) {
         for (ItemStack itemStack : this.items) {
             stackedContents.addUnenchantedInput(itemStack);

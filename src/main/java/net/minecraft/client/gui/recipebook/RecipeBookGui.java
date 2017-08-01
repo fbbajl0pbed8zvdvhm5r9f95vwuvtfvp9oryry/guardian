@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.recipebook;
 
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.util.Iterator;
@@ -30,21 +28,13 @@ import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
-import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.ResultInventory;
-import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.resource.Identifier;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -53,7 +43,6 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
     private int offset;
     private int width;
     private int height;
-    private static final Logger f_1747437 = LogManager.getLogger();
     private final GhostRecipe ghostRecipe = new GhostRecipe();
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList(
         new RecipeBookTabButton(0, CreativeModeTab.SEARCH),
@@ -64,7 +53,6 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
     );
     private RecipeBookTabButton selectedTabButton;
     private ToggleButton filterButton;
-    private InventoryMenu inventoryMenu;
     private CraftingInventory inventory;
     private Minecraft minecraft;
     private TextFieldWidget searchField;
@@ -74,11 +62,10 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
     private StackedContents contents = new StackedContents();
     private int inventoryChangedCount;
 
-    public void init(int i, int j, Minecraft minecraft, boolean bl, InventoryMenu inventoryMenu, CraftingInventory craftingInventory) {
+    public void init(int i, int j, Minecraft minecraft, boolean bl, CraftingInventory craftingInventory) {
         this.minecraft = minecraft;
         this.width = i;
         this.height = j;
-        this.inventoryMenu = inventoryMenu;
         this.inventory = craftingInventory;
         this.recipeBook = minecraft.player.getRecipeBook();
         this.inventoryChangedCount = minecraft.player.inventory.getChangedCount();
@@ -276,7 +263,12 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
                 Recipe recipe = this.page.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.page.getLastClickedRecipeCollection();
                 if (recipe != null && recipeCollection != null) {
-                    this.m_8341293(recipe, recipeCollection);
+                    if (!recipeCollection.isCraftable(recipe) && this.ghostRecipe.getRecipe() == recipe) {
+                        return false;
+                    }
+
+                    this.ghostRecipe.clear();
+                    this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.isShiftDown(), this.minecraft.player);
                     if (!this.isOffset() && k == 0) {
                         this.setGuiOpen(false);
                     }
@@ -394,232 +386,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
         }
     }
 
-    private void m_8341293(Recipe recipe, RecipeCollection recipeCollection) {
-        boolean bl = recipeCollection.isCraftable(recipe);
-        ResultInventory resultInventory = null;
-        if (this.inventoryMenu instanceof CraftingTableMenu) {
-            resultInventory = ((CraftingTableMenu)this.inventoryMenu).resultInventory;
-        } else if (this.inventoryMenu instanceof PlayerMenu) {
-            resultInventory = ((PlayerMenu)this.inventoryMenu).resultInventory;
-        }
-
-        if (resultInventory != null) {
-            if (!bl && this.ghostRecipe.getRecipe() == recipe) {
-                return;
-            }
-
-            if (!this.m_3444083() && !this.minecraft.player.isCreative()) {
-                return;
-            }
-
-            if (bl) {
-                this.m_3365907(recipe, this.inventoryMenu.slots, this.inventoryMenu.networkId, resultInventory);
-            } else {
-                List<PlaceRecipeC2SPacket.C_2959218> list = this.m_6352270(resultInventory);
-                this.setGhostRecipe(recipe, this.inventoryMenu.slots);
-                if (!list.isEmpty()) {
-                    this.minecraft.interactionManager.placeRecipe(this.inventoryMenu.networkId, list, Lists.newArrayList(), this.minecraft.player);
-                    if (this.recipeBook.isFilteringCraftable()) {
-                        this.minecraft.player.inventory.markDirty();
-                    }
-                }
-            }
-
-            if (!this.isOffset()) {
-                this.toggleGuiOpen();
-            }
-        }
-    }
-
-    private void m_3365907(Recipe recipe, List<InventorySlot> list, int i, ResultInventory resultInventory) {
-        boolean bl = recipe.matches(this.inventory, this.minecraft.world);
-        int j = this.contents.countCrafts(recipe, null);
-        if (bl) {
-            boolean bl2 = true;
-
-            for (int k = 0; k < this.inventory.getSize(); k++) {
-                ItemStack itemStack = this.inventory.getItem(k);
-                if (!itemStack.isEmpty() && j > itemStack.getSize()) {
-                    bl2 = false;
-                }
-            }
-
-            if (bl2) {
-                return;
-            }
-        }
-
-        int l = this.m_7429013(j, bl);
-        IntList intList = new IntArrayList();
-        if (this.contents.canCraft(recipe, intList, l)) {
-            int m = l;
-
-            for (int n : intList) {
-                int o = StackedContents.fromStackingIndex(n).getMaxSize();
-                if (o < m) {
-                    m = o;
-                }
-            }
-
-            l = m;
-            if (this.contents.canCraft(recipe, intList, l)) {
-                List<PlaceRecipeC2SPacket.C_2959218> list2 = this.m_6352270(resultInventory);
-                List<PlaceRecipeC2SPacket.C_2959218> list3 = Lists.newArrayList();
-                this.m_4195487(recipe, list, l, intList, list3);
-                this.minecraft.interactionManager.placeRecipe(i, list2, list3, this.minecraft.player);
-                this.minecraft.player.inventory.markDirty();
-            }
-        }
-    }
-
-    private List<PlaceRecipeC2SPacket.C_2959218> m_6352270(ResultInventory resultInventory) {
-        this.ghostRecipe.clear();
-        PlayerInventory playerInventory = this.minecraft.player.inventory;
-        List<PlaceRecipeC2SPacket.C_2959218> list = Lists.newArrayList();
-
-        for (int i = 0; i < this.inventory.getSize(); i++) {
-            ItemStack itemStack = this.inventory.getItem(i);
-            if (!itemStack.isEmpty()) {
-                while (itemStack.getSize() > 0) {
-                    int j = playerInventory.getSlotWithSpace(itemStack);
-                    if (j == -1) {
-                        j = playerInventory.getEmptySlot();
-                    }
-
-                    ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.setSize(1);
-                    if (playerInventory.addItem(j, itemStack2)) {
-                        itemStack2.increase(1);
-                    } else {
-                        f_1747437.error("Can't find any space for item in inventory");
-                    }
-
-                    this.inventory.removeItem(i, 1);
-                    int k = i + 1;
-                    list.add(new PlaceRecipeC2SPacket.C_2959218(itemStack2.copy(), k, j));
-                }
-            }
-        }
-
-        this.inventory.clear();
-        resultInventory.clear();
-        return list;
-    }
-
-    private int m_7429013(int i, boolean bl) {
-        int j = 1;
-        if (Screen.isShiftDown()) {
-            j = i;
-        } else if (bl) {
-            j = 64;
-
-            for (int k = 0; k < this.inventory.getSize(); k++) {
-                ItemStack itemStack = this.inventory.getItem(k);
-                if (!itemStack.isEmpty() && j > itemStack.getSize()) {
-                    j = itemStack.getSize();
-                }
-            }
-
-            if (j < 64) {
-                j++;
-            }
-        }
-
-        return j;
-    }
-
-    private void m_4195487(Recipe recipe, List<InventorySlot> list, int i, IntList intList, List<PlaceRecipeC2SPacket.C_2959218> list2) {
-        int j = this.inventory.getWidth();
-        int k = this.inventory.getHeight();
-        if (recipe instanceof ShapedRecipe) {
-            ShapedRecipe shapedRecipe = (ShapedRecipe)recipe;
-            j = shapedRecipe.getWidth();
-            k = shapedRecipe.getHeight();
-        }
-
-        int l = 1;
-        Iterator<Integer> iterator = intList.iterator();
-
-        for (int m = 0; m < this.inventory.getWidth() && k != m; m++) {
-            for (int n = 0; n < this.inventory.getHeight(); n++) {
-                if (j == n || !iterator.hasNext()) {
-                    l += this.inventory.getWidth() - n;
-                    break;
-                }
-
-                InventorySlot inventorySlot = list.get(l);
-                ItemStack itemStack = StackedContents.fromStackingIndex(iterator.next());
-                if (itemStack.isEmpty()) {
-                    l++;
-                } else {
-                    for (int o = 0; o < i; o++) {
-                        PlaceRecipeC2SPacket.C_2959218 c_2959218 = this.m_7553127(l, inventorySlot, itemStack);
-                        if (c_2959218 != null) {
-                            list2.add(c_2959218);
-                        }
-                    }
-
-                    l++;
-                }
-            }
-
-            if (!iterator.hasNext()) {
-                break;
-            }
-        }
-    }
-
-    @Nullable
-    private PlaceRecipeC2SPacket.C_2959218 m_7553127(int i, InventorySlot inventorySlot, ItemStack itemStack) {
-        PlayerInventory playerInventory = this.minecraft.player.inventory;
-        int j = playerInventory.getMatchingSlot(itemStack);
-        if (j == -1) {
-            return null;
-        }
-
-        ItemStack itemStack2 = playerInventory.getItem(j).copy();
-        if (itemStack2.isEmpty()) {
-            f_1747437.error("Matched: " + itemStack.getTranslationKey() + " with empty item.");
-            return null;
-        }
-
-        if (itemStack2.getSize() > 1) {
-            playerInventory.removeItem(j, 1);
-        } else {
-            playerInventory.removeItemQuietly(j);
-        }
-
-        itemStack2.setSize(1);
-        if (inventorySlot.getItem().isEmpty()) {
-            inventorySlot.setItem(itemStack2);
-        } else {
-            inventorySlot.getItem().increase(1);
-        }
-
-        return new PlaceRecipeC2SPacket.C_2959218(itemStack2, i, j);
-    }
-
-    private boolean m_3444083() {
-        PlayerInventory playerInventory = this.minecraft.player.inventory;
-
-        for (int i = 0; i < this.inventory.getSize(); i++) {
-            ItemStack itemStack = this.inventory.getItem(i);
-            if (!itemStack.isEmpty()) {
-                int j = playerInventory.getSlotWithSpace(itemStack);
-                if (j == -1) {
-                    j = playerInventory.getEmptySlot();
-                }
-
-                if (j == -1) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    private void setGhostRecipe(Recipe recipe, List<InventorySlot> list) {
+    public void setGhostRecipe(Recipe recipe, List<InventorySlot> list) {
         ItemStack itemStack = recipe.getResult();
         this.ghostRecipe.setRecipe(recipe);
         this.ghostRecipe.addIngredient(Ingredient.of(new ItemStack[]{itemStack}), list.get(0).x, list.get(0).y);
