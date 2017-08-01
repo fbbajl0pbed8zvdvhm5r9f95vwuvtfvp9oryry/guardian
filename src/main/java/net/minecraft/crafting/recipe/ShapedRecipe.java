@@ -62,16 +62,9 @@ public class ShapedRecipe implements Recipe {
         return defaultedList;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public DefaultedList<Ingredient> getIngredients() {
         return this.ingredients;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean fits(int i, int j) {
-        return i >= this.width && j >= this.height;
     }
 
     @Override
@@ -89,6 +82,12 @@ public class ShapedRecipe implements Recipe {
         }
 
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i >= this.width && j >= this.height;
     }
 
     private boolean matches(CraftingInventory craftingInventory, int i, int j, boolean bl) {
@@ -119,6 +118,14 @@ public class ShapedRecipe implements Recipe {
         return this.getResult().copy();
     }
 
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
     public static ShapedRecipe fromJson(JsonObject jsonObject) {
         String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
         Map<String, Ingredient> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
@@ -128,16 +135,6 @@ public class ShapedRecipe implements Recipe {
         DefaultedList<Ingredient> defaultedList = parsePattern(strings, map, i, j);
         ItemStack itemStack = stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
         return new ShapedRecipe(string, i, j, defaultedList, itemStack);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getWidth() {
-        return this.width;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getHeight() {
-        return this.height;
     }
 
     private static DefaultedList<Ingredient> parsePattern(String[] strings, Map<String, Ingredient> map, int i, int j) {

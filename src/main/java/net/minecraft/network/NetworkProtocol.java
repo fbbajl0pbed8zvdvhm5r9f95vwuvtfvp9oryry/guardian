@@ -93,6 +93,7 @@ import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlaceRecipeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
@@ -176,6 +177,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityMoveS2CPacket.Angles.class);
             this.register(PacketFlow.CLIENTBOUND, VehicleMoveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, OpenSignEditorS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, PlaceRecipeS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerAbilitiesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerCombatS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerInfoS2CPacket.class);
@@ -213,7 +215,6 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityAttributesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
-            this.register(PacketFlow.SERVERBOUND, PlaceRecipeC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, CommandSuggestionsC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ClientStatusC2SPacket.class);
@@ -231,6 +232,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.Angles.class);
             this.register(PacketFlow.SERVERBOUND, VehicleMoveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, BoatPaddleC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, PlaceRecipeC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerAbilitiesC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerHandActionC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMovementActionC2SPacket.class);

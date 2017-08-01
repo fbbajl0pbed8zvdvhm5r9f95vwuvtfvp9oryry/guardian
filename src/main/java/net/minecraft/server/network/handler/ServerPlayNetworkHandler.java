@@ -98,6 +98,7 @@ import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.server.crafting.RecipePlacementHelper;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
@@ -157,6 +158,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private int vehicleFloatingTicks;
     private int receivedMovePacketCount;
     private int lastReceivedMovePacketCount;
+    private RecipePlacementHelper recipeManager = new RecipePlacementHelper();
 
     public ServerPlayNetworkHandler(MinecraftServer minecraftServer, Connection connection, ServerPlayerEntity serverPlayerEntity) {
         this.server = minecraftServer;
@@ -1037,60 +1039,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
-            this.player.networkHandler.sendPacket(new InventoryMenuConfirmS2CPacket(placeRecipeC2SPacket.getMenuId(), placeRecipeC2SPacket.m_22862438(), true));
-            if (!placeRecipeC2SPacket.m_12034906().isEmpty()) {
-                for (PlaceRecipeC2SPacket.C_29068163 c_29068163 : placeRecipeC2SPacket.m_12034906()) {
-                    ItemStack itemStack = this.player.menu.getSlot(c_29068163.f_34911092).getItem();
-                    if (this.m_91087859(c_29068163.f_55916840, itemStack)) {
-                        int i = c_29068163.f_55916840.getSize();
-                        if (c_29068163.f_00841849 == -1) {
-                            this.player.dropItem(c_29068163.f_55916840, true);
-                        } else {
-                            ItemStack itemStack2 = this.player.inventory.getItem(c_29068163.f_00841849);
-                            if (itemStack2.isEmpty()) {
-                                this.player.inventory.setItem(c_29068163.f_00841849, c_29068163.f_55916840);
-                            } else {
-                                itemStack2.increase(i);
-                            }
-                        }
-
-                        if (itemStack.getSize() == i) {
-                            this.player.menu.setItem(c_29068163.f_34911092, ItemStack.EMPTY);
-                        } else {
-                            itemStack.decrease(i);
-                        }
-                    }
-                }
-            }
-
-            if (!placeRecipeC2SPacket.m_20015955().isEmpty()) {
-                for (PlaceRecipeC2SPacket.C_29068163 c_290681632 : placeRecipeC2SPacket.m_20015955()) {
-                    ItemStack itemStack3 = this.player.inventory.getItem(c_290681632.f_00841849);
-                    if (this.m_91087859(c_290681632.f_55916840, itemStack3)) {
-                        int j = c_290681632.f_55916840.getSize();
-                        if (itemStack3.getSize() == j) {
-                            this.player.inventory.removeItemQuietly(c_290681632.f_00841849);
-                        } else {
-                            itemStack3.decrease(j);
-                        }
-
-                        this.player.menu.m_68760478(c_290681632.f_34911092, c_290681632.f_55916840);
-                    }
-                }
-            }
-
-            this.player.menu.updateListeners();
+            this.recipeManager.clickRecipe(this.player, placeRecipeC2SPacket.getRecipe(), placeRecipeC2SPacket.hasShiftDown());
         }
-    }
-
-    private boolean m_91087859(ItemStack itemStack, ItemStack itemStack2) {
-        ItemStack itemStack3 = itemStack2.copy();
-        if (itemStack3.getSize() < itemStack.getSize()) {
-            return false;
-        }
-
-        itemStack3.setSize(itemStack.getSize());
-        return ItemStack.matches(itemStack, itemStack3);
     }
 
     @Override

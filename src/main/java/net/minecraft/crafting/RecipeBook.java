@@ -1,6 +1,7 @@
 package net.minecraft.crafting;
 
 import java.util.BitSet;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
@@ -24,7 +25,7 @@ public class RecipeBook {
         }
     }
 
-    public boolean contains(Recipe recipe) {
+    public boolean contains(@Nullable Recipe recipe) {
         return this.recipes.get(getRecipeId(recipe));
     }
 
@@ -34,7 +35,7 @@ public class RecipeBook {
         this.highlight.clear(i);
     }
 
-    protected static int getRecipeId(Recipe recipe) {
+    protected static int getRecipeId(@Nullable Recipe recipe) {
         return CraftingManager.REGISTRY.getId(recipe);
     }
 

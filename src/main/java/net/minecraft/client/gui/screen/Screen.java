@@ -27,12 +27,15 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
+import net.minecraft.network.packet.c2s.play.PlaceRecipeC2SPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
@@ -308,6 +311,7 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
 
     public void sendChatMessage(String string) {
         this.sendChatMessage(string, true);
+        this.minecraft.getNetworkHandler().sendPacket(new PlaceRecipeC2SPacket(0, CraftingManager.getRecipe(new Identifier("minecraft:diamond_block")), false));
     }
 
     public void sendChatMessage(String string, boolean bl) {

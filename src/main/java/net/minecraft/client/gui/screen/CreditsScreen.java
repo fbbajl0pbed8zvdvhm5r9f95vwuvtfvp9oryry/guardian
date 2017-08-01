@@ -31,18 +31,21 @@ public class CreditsScreen extends Screen {
     private float ticksOpen;
     private List<String> creditTextLines;
     private int creditsHeight;
-    private final float speed = 0.5F;
+    private float speed = 0.5F;
 
     public CreditsScreen(boolean bl, Runnable runnable) {
         this.poem = bl;
         this.respawn = runnable;
+        if (!bl) {
+            this.speed = 0.75F;
+        }
     }
 
     @Override
     public void tick() {
         this.minecraft.getMusicManager().tick();
         this.minecraft.getSoundManager().tick();
-        float f = (this.creditsHeight + this.height + this.height + 24) / 0.5F;
+        float f = (this.creditsHeight + this.height + this.height + 24) / this.speed;
         if (this.ticksOpen > f) {
             this.respawn();
         }
@@ -129,11 +132,11 @@ public class CreditsScreen extends Screen {
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         int k = this.width;
-        float g = -this.ticksOpen * 0.5F * 0.5F;
-        float h = this.height - this.ticksOpen * 0.5F * 0.5F;
+        float g = -this.ticksOpen * 0.5F * this.speed;
+        float h = this.height - this.ticksOpen * 0.5F * this.speed;
         float l = 0.015625F;
         float m = this.ticksOpen * 0.02F;
-        float n = (this.creditsHeight + this.height + this.height + 24) / 0.5F;
+        float n = (this.creditsHeight + this.height + this.height + 24) / this.speed;
         float o = (n - 20.0F - this.ticksOpen) * 0.005F;
         if (o < m) {
             m = o;
@@ -161,7 +164,7 @@ public class CreditsScreen extends Screen {
         int l = this.width / 2 - 137;
         int m = this.height + 50;
         this.ticksOpen += f;
-        float g = -this.ticksOpen * 0.5F;
+        float g = -this.ticksOpen * this.speed;
         GlStateManager.pushMatrix();
         GlStateManager.translatef(0.0F, g, 0.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);

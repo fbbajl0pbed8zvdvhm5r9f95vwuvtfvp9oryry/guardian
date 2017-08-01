@@ -11,12 +11,9 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.BitSet;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 
-@Environment(EnvType.CLIENT)
 public class StackedContents {
     public final Int2IntMap contents = new Int2IntOpenHashMap();
 
@@ -76,7 +73,6 @@ public class StackedContents {
         this.contents.clear();
     }
 
-    @Environment(EnvType.CLIENT)
     class Matcher {
         private final Recipe recipe;
         private final List<Ingredient> ingredients = Lists.newArrayList();

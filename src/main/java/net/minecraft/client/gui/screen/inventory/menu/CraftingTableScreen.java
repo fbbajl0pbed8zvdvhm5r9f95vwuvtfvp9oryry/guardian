@@ -35,7 +35,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     public void init() {
         super.init();
         this.f_39130147 = this.width < 379;
-        this.recipeBook.init(this.width, this.height, this.minecraft, this.f_39130147, this.menu, ((CraftingTableMenu)this.menu).inventory);
+        this.recipeBook.init(this.width, this.height, this.minecraft, this.f_39130147, ((CraftingTableMenu)this.menu).inventory);
         this.x = this.recipeBook.updatePosition(this.f_39130147, this.width, this.backgroundWidth);
         this.recipeBookButton = new TexturedButtonWidget(10, this.x + 5, this.height / 2 - 49, 20, 18, 0, 168, 19, MENU_LOCATION);
         this.buttons.add(this.recipeBookButton);
@@ -130,6 +130,11 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     public void removed() {
         this.recipeBook.removed();
         super.removed();
+    }
+
+    @Override
+    public RecipeBookGui getRecipeBookGui() {
+        return this.recipeBook;
     }
 }
 

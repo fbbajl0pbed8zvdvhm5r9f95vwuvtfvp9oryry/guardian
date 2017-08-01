@@ -36,6 +36,11 @@ public class ShapelessRecipe implements Recipe {
     }
 
     @Override
+    public DefaultedList<Ingredient> getIngredients() {
+        return this.ingredients;
+    }
+
+    @Override
     public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
 
@@ -47,12 +52,6 @@ public class ShapelessRecipe implements Recipe {
         }
 
         return defaultedList;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public DefaultedList<Ingredient> getIngredients() {
-        return this.ingredients;
     }
 
     @Override
