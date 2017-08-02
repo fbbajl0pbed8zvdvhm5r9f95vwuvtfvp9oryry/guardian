@@ -25,7 +25,6 @@ public class SandBlock extends FallingBlock {
         return blockState.get(VARIANT).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (SandBlock.Variant variant : SandBlock.Variant.values()) {

@@ -213,10 +213,10 @@ public class ParticleManager {
     }
 
     private void tickParticles(int i) {
-        this.world.profiler.push(i + "");
+        this.world.profiler.push(String.valueOf(i));
 
         for (int j = 0; j < 2; j++) {
-            this.world.profiler.push(j + "");
+            this.world.profiler.push(String.valueOf(j));
             this.tickParticles(this.particles[i][j]);
             this.world.profiler.pop();
         }

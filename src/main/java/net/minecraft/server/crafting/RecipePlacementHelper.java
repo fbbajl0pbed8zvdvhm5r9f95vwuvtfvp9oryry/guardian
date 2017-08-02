@@ -72,7 +72,7 @@ public class RecipePlacementHelper {
         for (int i = 0; i < this.craftingInventory.getSize(); i++) {
             ItemStack itemStack = this.craftingInventory.getItem(i);
             if (!itemStack.isEmpty()) {
-                for (; itemStack.getSize() > 0; this.craftingInventory.removeItem(i, 1)) {
+                while (itemStack.getSize() > 0) {
                     int j = playerInventory.getSlotWithSpace(itemStack);
                     if (j == -1) {
                         j = playerInventory.getEmptySlot();
@@ -80,11 +80,8 @@ public class RecipePlacementHelper {
 
                     ItemStack itemStack2 = itemStack.copy();
                     itemStack2.setSize(1);
-                    if (playerInventory.addItem(j, itemStack2)) {
-                        itemStack2.increase(1);
-                    } else {
-                        this.logger.error("Can't find any space for item in the inventory");
-                    }
+                    playerInventory.addItem(j, itemStack2);
+                    this.craftingInventory.removeItem(i, 1);
                 }
             }
         }
@@ -196,9 +193,7 @@ public class RecipePlacementHelper {
         int i = playerInventory.getMatchingSlot(itemStack);
         if (i != -1) {
             ItemStack itemStack2 = playerInventory.getItem(i).copy();
-            if (itemStack2.isEmpty()) {
-                this.logger.error("Matched: " + itemStack.getTranslationKey() + " with empty item.");
-            } else {
+            if (!itemStack2.isEmpty()) {
                 if (itemStack2.getSize() > 1) {
                     playerInventory.removeItem(i, 1);
                 } else {

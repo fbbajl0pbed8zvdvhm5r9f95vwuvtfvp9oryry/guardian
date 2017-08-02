@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -28,7 +26,6 @@ public class PlanksBlock extends Block {
         return blockState.get(VARIANT).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {

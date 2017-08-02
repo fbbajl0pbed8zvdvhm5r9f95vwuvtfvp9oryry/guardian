@@ -106,7 +106,6 @@ public class BannerItem extends BlockItem {
         addHoverText(itemStack, list);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
@@ -125,14 +124,13 @@ public class BannerItem extends BlockItem {
         return itemStack;
     }
 
-    public static DyeColor getBaseColor(ItemStack itemStack) {
-        return DyeColor.byMetadata(itemStack.getMetadata() & 15);
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public CreativeModeTab getCreativeModeTab() {
         return CreativeModeTab.DECORATIONS;
+    }
+
+    public static DyeColor getBaseColor(ItemStack itemStack) {
+        return DyeColor.byMetadata(itemStack.getMetadata() & 15);
     }
 }
 

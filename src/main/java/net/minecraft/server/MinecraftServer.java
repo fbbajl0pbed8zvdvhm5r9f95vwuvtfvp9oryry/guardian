@@ -414,7 +414,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w31a", 336));
+                this.status.setVersion(new ServerStatus.Version("1.12.1-pre1", 337));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -589,7 +589,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             long l = System.nanoTime();
             if (i == 0 || this.isNetherAllowed()) {
                 ServerWorld serverWorld = this.worlds[i];
-                this.profiler.push(serverWorld.getData().getName());
+                this.profiler.push(() -> serverWorld.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
@@ -773,7 +773,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w31a";
+        return "1.12.1-pre1";
     }
 
     public int getPlayerCount() {

@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -73,7 +71,6 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         return new ItemStack(this, 1, blockState.getBlock().getMetadataFromState(blockState));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 1; i < 3; i++) {

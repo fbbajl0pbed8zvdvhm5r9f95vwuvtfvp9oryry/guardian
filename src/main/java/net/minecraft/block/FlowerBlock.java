@@ -5,8 +5,6 @@ import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
 import java.util.Collection;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -40,7 +38,6 @@ public abstract class FlowerBlock extends PlantBlock {
         return blockState.get(this.getTypeProperty()).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (FlowerBlock.Type type : FlowerBlock.Type.byGroup(this.getFlowerGroup())) {
@@ -137,7 +134,6 @@ public abstract class FlowerBlock extends PlantBlock {
             return types[i];
         }
 
-        @Environment(EnvType.CLIENT)
         public static FlowerBlock.Type[] byGroup(FlowerBlock.Group group) {
             return BY_ID_PER_GROUP[group.ordinal()];
         }

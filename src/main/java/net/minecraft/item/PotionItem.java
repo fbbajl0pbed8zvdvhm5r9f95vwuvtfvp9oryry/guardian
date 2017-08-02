@@ -91,6 +91,17 @@ public class PotionItem extends Item {
         return I18n.translate(PotionUtils.getPotion(itemStack).getName("potion.effect."));
     }
 
+    @Override
+    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
+        if (this.isInCreativeModeTab(creativeModeTab)) {
+            for (Potion potion : Potion.REGISTRY) {
+                if (potion != Potions.EMPTY) {
+                    defaultedList.add(PotionUtils.setPotion(new ItemStack(this), potion));
+                }
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
@@ -101,18 +112,6 @@ public class PotionItem extends Item {
     @Override
     public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return super.hasEnchantmentGlint(itemStack) || !PotionUtils.getPotionEffects(itemStack).isEmpty();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        if (this.isInCreativeModeTab(creativeModeTab)) {
-            for (Potion potion : Potion.REGISTRY) {
-                if (potion != Potions.EMPTY) {
-                    defaultedList.add(PotionUtils.setPotion(new ItemStack(this), potion));
-                }
-            }
-        }
     }
 }
 

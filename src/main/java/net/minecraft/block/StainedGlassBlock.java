@@ -31,7 +31,6 @@ public class StainedGlassBlock extends TransparentBlock {
         return blockState.get(COLOR).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DyeColor dyeColor : DyeColor.values()) {
@@ -44,15 +43,15 @@ public class StainedGlassBlock extends TransparentBlock {
         return MapColor.of(blockState.get(COLOR));
     }
 
-    @Override
-    public int getBaseDropCount(Random random) {
-        return 0;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
+    }
+
+    @Override
+    public int getBaseDropCount(Random random) {
+        return 0;
     }
 
     @Override

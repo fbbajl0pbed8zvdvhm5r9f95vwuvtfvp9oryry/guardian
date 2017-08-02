@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -67,7 +65,6 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         return RedSandstoneSlab.Variant.byId(itemStack.getMetadata() & 7);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (RedSandstoneSlab.Variant variant : RedSandstoneSlab.Variant.values()) {

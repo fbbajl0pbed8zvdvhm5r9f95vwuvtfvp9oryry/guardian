@@ -29,12 +29,6 @@ public class TippedArrowItem extends ArrowItem {
     }
 
     @Override
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(PotionUtils.getPotion(itemStack).getName("tipped_arrow.effect."));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
             for (Potion potion : Potion.REGISTRY) {
@@ -49,6 +43,11 @@ public class TippedArrowItem extends ArrowItem {
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
         PotionUtils.buildTooltip(itemStack, list, 0.125F);
+    }
+
+    @Override
+    public String getName(ItemStack itemStack) {
+        return I18n.translate(PotionUtils.getPotion(itemStack).getName("tipped_arrow.effect."));
     }
 }
 

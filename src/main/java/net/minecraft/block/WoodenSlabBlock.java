@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -61,7 +59,6 @@ public abstract class WoodenSlabBlock extends SlabBlock {
         return PlanksBlock.Variant.byId(itemStack.getMetadata() & 7);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (PlanksBlock.Variant variant : PlanksBlock.Variant.values()) {

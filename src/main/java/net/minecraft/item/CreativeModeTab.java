@@ -193,9 +193,8 @@ public abstract class CreativeModeTab {
         return this;
     }
 
-    public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... enchantmentCategorys) {
-        this.categories = enchantmentCategorys;
-        return this;
+    public EnchantmentCategory[] getEnchantmentCategories() {
+        return this.categories;
     }
 
     @Environment(EnvType.CLIENT)
@@ -213,12 +212,11 @@ public abstract class CreativeModeTab {
         return this.getColumn() == 5;
     }
 
-    @Environment(EnvType.CLIENT)
-    public EnchantmentCategory[] getEnchantmentCategories() {
-        return this.categories;
+    public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... enchantmentCategorys) {
+        this.categories = enchantmentCategorys;
+        return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean hasEchantmentCategory(@Nullable EnchantmentCategory enchantmentCategory) {
         if (enchantmentCategory != null) {
             for (EnchantmentCategory enchantmentCategory2 : this.categories) {

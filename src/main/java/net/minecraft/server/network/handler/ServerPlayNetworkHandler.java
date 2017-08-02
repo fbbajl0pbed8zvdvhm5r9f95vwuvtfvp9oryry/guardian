@@ -1038,7 +1038,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handlePlaceRecipe(PlaceRecipeC2SPacket placeRecipeC2SPacket) {
         PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
-        if (this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
+        if (!this.player.isSpectator() && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
             this.recipeManager.clickRecipe(this.player, placeRecipeC2SPacket.getRecipe(), placeRecipeC2SPacket.hasShiftDown());
         }
     }

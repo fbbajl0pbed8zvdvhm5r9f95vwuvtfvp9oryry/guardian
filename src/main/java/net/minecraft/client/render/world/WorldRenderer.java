@@ -941,7 +941,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
         }
 
-        this.minecraft.profiler.swap("render_" + blockLayer);
+        this.minecraft.profiler.swap(() -> "render_" + blockLayer);
         this.renderLastChunks(blockLayer);
         this.minecraft.profiler.pop();
         return k;
