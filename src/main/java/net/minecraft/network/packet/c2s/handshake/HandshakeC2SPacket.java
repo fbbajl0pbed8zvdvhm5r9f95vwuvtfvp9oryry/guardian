@@ -18,10 +18,10 @@ public class HandshakeC2SPacket implements Packet<ServerHandshakePacketHandler> 
     }
 
     @Environment(EnvType.CLIENT)
-    public HandshakeC2SPacket(int i, String string, int j, NetworkProtocol networkProtocol) {
-        this.version = i;
+    public HandshakeC2SPacket(String string, int i, NetworkProtocol networkProtocol) {
+        this.version = 337;
         this.address = string;
-        this.port = j;
+        this.port = i;
         this.username = networkProtocol;
     }
 

@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.DefaultedList;
 
 public class CoalItem extends Item {
@@ -16,7 +14,6 @@ public class CoalItem extends Item {
         return itemStack.getMetadata() == 1 ? "item.charcoal" : "item.coal";
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {

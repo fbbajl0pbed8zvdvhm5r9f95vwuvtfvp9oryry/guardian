@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.sound.BlockSounds;
@@ -186,7 +184,6 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (DoublePlantBlock.Variant variant : DoublePlantBlock.Variant.values()) {

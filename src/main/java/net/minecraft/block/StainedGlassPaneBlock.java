@@ -30,7 +30,6 @@ public class StainedGlassPaneBlock extends PaneBlock {
         return blockState.get(COLOR).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 0; i < DyeColor.values().length; i++) {
@@ -43,15 +42,15 @@ public class StainedGlassPaneBlock extends PaneBlock {
         return MapColor.of(blockState.get(COLOR));
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(COLOR, DyeColor.byId(i));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(COLOR, DyeColor.byId(i));
     }
 
     @Override

@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -99,7 +97,6 @@ public class BedItem extends Item {
         return super.getTranslationKey() + "." + DyeColor.byId(itemStack.getMetadata()).getName();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {

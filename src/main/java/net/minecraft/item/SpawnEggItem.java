@@ -3,8 +3,6 @@ package net.minecraft.item;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
@@ -195,7 +193,6 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
@@ -207,7 +204,6 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static void writeTypeToNbt(ItemStack itemStack, Identifier identifier) {
         NbtCompound nbtCompound = itemStack.hasNbt() ? itemStack.getNbt() : new NbtCompound();
         NbtCompound nbtCompound2 = new NbtCompound();

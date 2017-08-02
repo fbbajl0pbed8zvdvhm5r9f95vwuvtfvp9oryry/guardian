@@ -124,13 +124,11 @@ public class BlockItem extends Item {
         return this.block.getTranslationKey();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public CreativeModeTab getCreativeModeTab() {
         return this.block.getCreativeModeTab();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {

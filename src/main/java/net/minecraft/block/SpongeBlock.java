@@ -92,7 +92,6 @@ public class SpongeBlock extends Block {
         return i > 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(this, 1, 0));

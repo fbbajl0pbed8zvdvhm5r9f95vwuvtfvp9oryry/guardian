@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -33,6 +34,12 @@ public class Profiler {
             this.currentLocation = this.currentLocation + string;
             this.locations.add(this.currentLocation);
             this.times.add(System.nanoTime());
+        }
+    }
+
+    public void push(Supplier<String> supplier) {
+        if (this.profiling) {
+            this.push(supplier.get());
         }
     }
 
@@ -112,6 +119,12 @@ public class Profiler {
     public void swap(String string) {
         this.pop();
         this.push(string);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void swap(Supplier<String> supplier) {
+        this.pop();
+        this.push(supplier);
     }
 
     public String getCurrentLocation() {

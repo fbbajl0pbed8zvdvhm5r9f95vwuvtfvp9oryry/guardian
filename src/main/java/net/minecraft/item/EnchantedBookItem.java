@@ -85,7 +85,6 @@ public class EnchantedBookItem extends Item {
         return itemStack;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (creativeModeTab == CreativeModeTab.SEARCH) {

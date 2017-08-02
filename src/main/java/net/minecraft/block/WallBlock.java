@@ -161,7 +161,6 @@ public class WallBlock extends Block {
             || block == Blocks.LIT_PUMPKIN;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (WallBlock.Variant variant : WallBlock.Variant.values()) {
@@ -174,15 +173,15 @@ public class WallBlock extends Block {
         return blockState.get(VARIANT).getId();
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(VARIANT, WallBlock.Variant.byId(i));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? super.shouldRenderFace(blockState, worldView, blockPos, direction) : true;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, WallBlock.Variant.byId(i));
     }
 
     @Override

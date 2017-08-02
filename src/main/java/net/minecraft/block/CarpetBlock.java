@@ -90,16 +90,15 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(COLOR, DyeColor.byId(i));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         for (int i = 0; i < 16; i++) {
             defaultedList.add(new ItemStack(this, 1, i));
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(COLOR, DyeColor.byId(i));
     }
 
     @Override

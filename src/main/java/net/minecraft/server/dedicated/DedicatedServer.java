@@ -20,6 +20,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Items;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.Console;
 import net.minecraft.server.Eula;
@@ -31,6 +33,7 @@ import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
+import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -104,7 +107,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w31a");
+        LOGGER.info("Starting minecraft server version 1.12.1-pre1");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -250,6 +253,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             thread2.start();
         }
 
+        Items.AIR.addToCreativeMenu(CreativeModeTab.SEARCH, DefaultedList.ofNull());
         return true;
     }
 

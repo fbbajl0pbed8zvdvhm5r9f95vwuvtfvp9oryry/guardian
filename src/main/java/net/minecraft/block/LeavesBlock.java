@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -43,7 +41,6 @@ public class LeavesBlock extends AbstractLeavesBlock {
         return blockState.get(VARIANT) == PlanksBlock.Variant.JUNGLE ? 40 : super.getSaplingDropChance(blockState);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(this, 1, PlanksBlock.Variant.OAK.getId()));

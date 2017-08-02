@@ -670,12 +670,10 @@ public class Block {
         return new ItemStack(Item.byBlock(this), 1, this.getDropItemMetadata(blockState));
     }
 
-    @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(this));
     }
 
-    @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
     }

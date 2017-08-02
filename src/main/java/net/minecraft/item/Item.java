@@ -339,21 +339,18 @@ public class Item {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
             defaultedList.add(new ItemStack(this));
         }
     }
 
-    @Environment(EnvType.CLIENT)
     protected boolean isInCreativeModeTab(CreativeModeTab creativeModeTab) {
         CreativeModeTab creativeModeTab2 = this.getCreativeModeTab();
         return creativeModeTab2 != null && (creativeModeTab == CreativeModeTab.SEARCH || creativeModeTab == creativeModeTab2);
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
     }

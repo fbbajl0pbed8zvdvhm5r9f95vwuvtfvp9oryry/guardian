@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -59,7 +57,6 @@ public class QuartzBlock extends Block {
             : new ItemStack(Item.byBlock(this), 1, QuartzBlock.Variant.LINES_Y.getId());
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(this, 1, QuartzBlock.Variant.DEFAULT.getId()));

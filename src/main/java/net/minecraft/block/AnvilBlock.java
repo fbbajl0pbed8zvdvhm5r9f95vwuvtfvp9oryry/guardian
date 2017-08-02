@@ -104,7 +104,6 @@ public class AnvilBlock extends FallingBlock {
         return direction.getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         defaultedList.add(new ItemStack(this));
@@ -127,15 +126,15 @@ public class AnvilBlock extends FallingBlock {
         world.doEvent(1029, blockPos, 0);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(DAMAGE, (i & 15) >> 2);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(DAMAGE, (i & 15) >> 2);
     }
 
     @Override

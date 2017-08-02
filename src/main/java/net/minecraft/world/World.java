@@ -1320,7 +1320,7 @@ public abstract class World implements WorldView {
                 BlockPos blockPos = blockEntity.getPos();
                 if (this.isChunkLoaded(blockPos) && this.worldBorder.contains(blockPos)) {
                     try {
-                        this.profiler.push(blockEntity.getClass().getSimpleName());
+                        this.profiler.push(() -> String.valueOf(BlockEntity.getKey((Class<? extends BlockEntity>)blockEntity.getClass())));
                         ((Tickable)blockEntity).tick();
                         this.profiler.pop();
                     } catch (Throwable throwable3) {
