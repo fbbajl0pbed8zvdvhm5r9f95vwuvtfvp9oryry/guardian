@@ -8,13 +8,13 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class KeepAliveS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private int timeMillis;
+    private long timeMillis;
 
     public KeepAliveS2CPacket() {
     }
 
-    public KeepAliveS2CPacket(int i) {
-        this.timeMillis = i;
+    public KeepAliveS2CPacket(long l) {
+        this.timeMillis = l;
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -23,16 +23,16 @@ public class KeepAliveS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.timeMillis = packetByteBuf.readVarInt();
+        this.timeMillis = packetByteBuf.readLong();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeVarInt(this.timeMillis);
+        packetByteBuf.writeLong(this.timeMillis);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getTimeMillis() {
+    public long getTimeMillis() {
         return this.timeMillis;
     }
 }

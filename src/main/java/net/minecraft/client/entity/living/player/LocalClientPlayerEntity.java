@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screen.inventory.menu.EnchantingTableScreen;
 import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
+import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.gui.screen.inventory.menu.ShulkerInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
@@ -659,6 +660,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.lastPortalTime = this.portalTime;
         if (this.inPortal) {
             if (this.minecraft.screen != null && !this.minecraft.screen.shouldPauseGame()) {
+                if (this.minecraft.screen instanceof InventoryMenuScreen) {
+                    this.closeMenu();
+                }
+
                 this.minecraft.openScreen(null);
             }
 

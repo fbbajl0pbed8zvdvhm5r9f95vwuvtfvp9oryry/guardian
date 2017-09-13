@@ -30,7 +30,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private Block inBlock;
     protected boolean inGround;
     public int shake;
-    private LivingEntity thrower;
+    protected LivingEntity thrower;
     private String throwerName;
     private int ticksInBlock;
     private int ticksInAir;

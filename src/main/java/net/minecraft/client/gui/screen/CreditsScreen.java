@@ -25,6 +25,7 @@ import org.apache.logging.log4j.Logger;
 public class CreditsScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
+    private static final Identifier TITLE_EDITION_LOCATION = new Identifier("textures/gui/title/edition.png");
     private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
     private final boolean poem;
     private final Runnable respawn;
@@ -172,6 +173,8 @@ public class CreditsScreen extends Screen {
         GlStateManager.enableAlphaTest();
         this.drawTexture(l, m, 0, 0, 155, 44);
         this.drawTexture(l + 155, m, 0, 45, 155, 44);
+        this.minecraft.getTextureManager().bind(TITLE_EDITION_LOCATION);
+        drawTexture(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
         GlStateManager.disableAlphaTest();
         int n = m + 100;
 

@@ -130,8 +130,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private final MinecraftServer server;
     public ServerPlayerEntity player;
     private int ticks;
-    private int savedKeepAliveTime;
     private long keepAliveTime;
+    private boolean keepAlivePending;
     private long lastKeepAliveUpdateTime;
     private int messageCooldown;
     private int dropItemCooldown;
@@ -211,11 +211,16 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         }
 
         this.server.profiler.push("keepAlive");
-        if (this.ticks - this.lastKeepAliveUpdateTime > 40L) {
-            this.lastKeepAliveUpdateTime = this.ticks;
-            this.keepAliveTime = this.getTimeMillis();
-            this.savedKeepAliveTime = (int)this.keepAliveTime;
-            this.sendPacket(new KeepAliveS2CPacket(this.savedKeepAliveTime));
+        long l = this.getTimeMillis();
+        if (l - this.keepAliveTime >= 15000L) {
+            if (this.keepAlivePending) {
+                this.sendDisconnect(new TranslatableText("disconnect.timeout"));
+            } else {
+                this.keepAlivePending = true;
+                this.keepAliveTime = l;
+                this.lastKeepAliveUpdateTime = l;
+                this.sendPacket(new KeepAliveS2CPacket(this.lastKeepAliveUpdateTime));
+            }
         }
 
         this.server.profiler.pop();
@@ -1139,9 +1144,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void handleKeepAlive(KeepAliveC2SPacket keepAliveC2SPacket) {
-        if (keepAliveC2SPacket.getTimeMillis() == this.savedKeepAliveTime) {
+        if (this.keepAlivePending && keepAliveC2SPacket.getTimeMillis() == this.lastKeepAliveUpdateTime) {
             int i = (int)(this.getTimeMillis() - this.keepAliveTime);
             this.player.ping = (this.player.ping * 3 + i) / 4;
+            this.keepAlivePending = false;
+        } else if (!this.player.getName().equals(this.server.getUsername())) {
+            this.sendDisconnect(new TranslatableText("disconnect.timeout"));
         }
     }
 

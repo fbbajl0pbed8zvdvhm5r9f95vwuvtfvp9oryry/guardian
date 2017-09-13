@@ -66,6 +66,7 @@ public class TitleScreen extends Screen {
     private String warningInfoLink;
     private static final Identifier SPLASHES_LOCATION = new Identifier("texts/splashes.txt");
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
+    private static final Identifier EDITION_LOCATION = new Identifier("textures/gui/title/edition.png");
     private static final Identifier[] PANORAMA_LOCATIONS = new Identifier[]{
         new Identifier("textures/gui/title/background/panorama_0.png"),
         new Identifier("textures/gui/title/background/panorama_1.png"),
@@ -451,6 +452,8 @@ public class TitleScreen extends Screen {
             this.drawTexture(l + 155, 30, 0, 45, 155, 44);
         }
 
+        this.minecraft.getTextureManager().bind(EDITION_LOCATION);
+        drawTexture(l + 88, 67, 0.0F, 0.0F, 98, 14, 128.0F, 16.0F);
         GlStateManager.pushMatrix();
         GlStateManager.translatef(this.width / 2 + 90, 70.0F, 0.0F);
         GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
@@ -459,7 +462,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.12.1";
+        String string = "Minecraft 1.12.2-pre1";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
