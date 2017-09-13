@@ -1,10 +1,12 @@
 package net.minecraft.entity.projectile;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
@@ -113,6 +115,16 @@ public class EnderPearlEntity extends ThrownEntity {
         } else {
             super.tick();
         }
+    }
+
+    @Nullable
+    @Override
+    public Entity changeDimension(int i) {
+        if (this.thrower.dimension != i) {
+            this.thrower = null;
+        }
+
+        return super.changeDimension(i);
     }
 }
 

@@ -15,6 +15,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -243,10 +244,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
     protected void wakeSleepingPlayers() {
         this.allPlayersSleeping = false;
 
-        for (PlayerEntity playerEntity : this.players) {
-            if (playerEntity.isSleeping()) {
-                playerEntity.wakeUp(false, false, true);
-            }
+        for (PlayerEntity playerEntity : this.players.stream().filter(PlayerEntity::isSleeping).collect(Collectors.toList())) {
+            playerEntity.wakeUp(false, false, true);
         }
 
         if (this.getGameRules().getBoolean("doWeatherCycle")) {

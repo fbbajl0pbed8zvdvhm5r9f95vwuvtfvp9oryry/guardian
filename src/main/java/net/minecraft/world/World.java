@@ -1311,6 +1311,12 @@ public abstract class World implements WorldView {
         }
 
         this.profiler.swap("blockEntities");
+        if (!this.removedBlockEntities.isEmpty()) {
+            this.tickingBlockEntities.removeAll(this.removedBlockEntities);
+            this.blockEntities.removeAll(this.removedBlockEntities);
+            this.removedBlockEntities.clear();
+        }
+
         this.isTickingBlockEntities = true;
         Iterator<BlockEntity> iterator = this.tickingBlockEntities.iterator();
 
@@ -1342,12 +1348,6 @@ public abstract class World implements WorldView {
         }
 
         this.isTickingBlockEntities = false;
-        if (!this.removedBlockEntities.isEmpty()) {
-            this.tickingBlockEntities.removeAll(this.removedBlockEntities);
-            this.blockEntities.removeAll(this.removedBlockEntities);
-            this.removedBlockEntities.clear();
-        }
-
         this.profiler.swap("pendingBlockEntities");
         if (!this.pendingBlockEntities.isEmpty()) {
             for (int q = 0; q < this.pendingBlockEntities.size(); q++) {

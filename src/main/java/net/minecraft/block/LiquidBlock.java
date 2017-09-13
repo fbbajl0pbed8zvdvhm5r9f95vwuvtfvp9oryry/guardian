@@ -34,6 +34,10 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
+    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    }
+
+    @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return FULL_BLOCK_SHAPE;
     }

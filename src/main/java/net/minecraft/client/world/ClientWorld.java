@@ -269,11 +269,14 @@ public class ClientWorld extends World {
             m += j;
             if (blockState.getMaterial() == Material.AIR
                 && this.getActualLight(blockPos) <= this.random.nextInt(8)
-                && this.getLight(LightType.SKY, blockPos) <= 0
-                && this.minecraft.player != null
-                && this.minecraft.player.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5) > 4.0) {
-                this.playSound(l + 0.5, n + 0.5, m + 0.5, SoundEvents.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false);
-                this.ambientSoundDelay = this.random.nextInt(12000) + 6000;
+                && this.getLight(LightType.SKY, blockPos) <= 0) {
+                double d = this.minecraft.player.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5);
+                if (this.minecraft.player != null && d > 4.0 && d < 256.0) {
+                    this.playSound(
+                        l + 0.5, n + 0.5, m + 0.5, SoundEvents.AMBIENT_CAVE, SoundCategory.AMBIENT, 0.7F, 0.8F + this.random.nextFloat() * 0.2F, false
+                    );
+                    this.ambientSoundDelay = this.random.nextInt(12000) + 6000;
+                }
             }
         }
     }

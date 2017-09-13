@@ -29,11 +29,11 @@ public class BuiltInResourcePack implements ResourcePack {
 
     @Override
     public InputStream getResource(Identifier identifier) throws IOException {
-        InputStream inputStream = this.openResource(identifier);
+        InputStream inputStream = this.getAsset(identifier);
         if (inputStream != null) {
             return inputStream;
         } else {
-            InputStream inputStream2 = this.getAsset(identifier);
+            InputStream inputStream2 = this.openResource(identifier);
             if (inputStream2 != null) {
                 return inputStream2;
             } else {

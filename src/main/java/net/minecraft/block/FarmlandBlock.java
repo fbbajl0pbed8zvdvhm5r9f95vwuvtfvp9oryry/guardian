@@ -20,6 +20,7 @@ import net.minecraft.world.WorldView;
 public class FarmlandBlock extends Block {
     public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
     protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
+    protected static final Box SHAPE_ABOVE = new Box(0.0, 0.9375, 0.0, 1.0, 1.0, 1.0);
 
     protected FarmlandBlock() {
         super(Material.DIRT);
@@ -73,10 +74,11 @@ public class FarmlandBlock extends Block {
     private void setDirt(World world, BlockPos blockPos) {
         BlockState blockState = Blocks.DIRT.defaultState();
         world.setBlockState(blockPos, blockState);
-        Box box = blockState.getCollisionShape(world, blockPos).move(blockPos);
+        Box box = SHAPE_ABOVE.move(blockPos);
 
         for (Entity entity : world.getEntities(null, box)) {
-            entity.setPosition(entity.x, box.maxY, entity.z);
+            double d = Math.min(box.maxY - box.minY, box.maxY - entity.getShape().minY);
+            entity.setPosition(entity.x, entity.y + d + 0.001, entity.z);
         }
     }
 

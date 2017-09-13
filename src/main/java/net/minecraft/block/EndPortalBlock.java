@@ -64,10 +64,10 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Override
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!entity.isRiding()
+        if (!world.isClient
+            && !entity.isRiding()
             && !entity.hasPassengers()
             && entity.canUsePortals()
-            && !world.isClient
             && entity.getShape().intersects(blockState.getShape(world, blockPos).move(blockPos))) {
             entity.changeDimension(1);
         }

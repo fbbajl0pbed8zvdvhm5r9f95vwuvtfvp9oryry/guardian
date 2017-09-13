@@ -8,14 +8,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class KeepAliveC2SPacket implements Packet<ServerPlayPacketHandler> {
-    private int timeMillis;
+    private long timeMillis;
 
     public KeepAliveC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public KeepAliveC2SPacket(int i) {
-        this.timeMillis = i;
+    public KeepAliveC2SPacket(long l) {
+        this.timeMillis = l;
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
@@ -24,15 +24,15 @@ public class KeepAliveC2SPacket implements Packet<ServerPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.timeMillis = packetByteBuf.readVarInt();
+        this.timeMillis = packetByteBuf.readLong();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeVarInt(this.timeMillis);
+        packetByteBuf.writeLong(this.timeMillis);
     }
 
-    public int getTimeMillis() {
+    public long getTimeMillis() {
         return this.timeMillis;
     }
 }
