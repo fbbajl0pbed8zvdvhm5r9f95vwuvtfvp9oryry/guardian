@@ -299,7 +299,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft.options.difficulty = loginS2CPacket.getDifficulty();
         this.minecraft.setWorld(this.world);
         this.minecraft.player.dimension = loginS2CPacket.getDimension();
-        this.minecraft.openScreen(new DownloadingTerrainScreen(this));
+        this.minecraft.openScreen(new DownloadingTerrainScreen());
         this.minecraft.player.setNetworkId(loginS2CPacket.getEntityId());
         this.maxPlayerCount = loginS2CPacket.getMaxPlayerCount();
         this.minecraft.player.setReducedDebugInfo(loginS2CPacket.getReducedDebugInfo());
@@ -987,7 +987,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.setScoreboard(scoreboard);
             this.minecraft.setWorld(this.world);
             this.minecraft.player.dimension = playerRespawnS2CPacket.getDimension();
-            this.minecraft.openScreen(new DownloadingTerrainScreen(this));
+            this.minecraft.openScreen(new DownloadingTerrainScreen());
         }
 
         this.minecraft.respawnPlayer(playerRespawnS2CPacket.getDimension());
@@ -1207,7 +1207,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (i == 4) {
             if (j == 0) {
                 this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.PERFORM_RESPAWN));
-                this.minecraft.openScreen(new DownloadingTerrainScreen(this));
+                this.minecraft.openScreen(new DownloadingTerrainScreen());
             } else if (j == 1) {
                 this.minecraft
                     .openScreen(

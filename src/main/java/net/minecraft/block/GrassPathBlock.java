@@ -47,7 +47,7 @@ public class GrassPathBlock extends Block {
 
     private void setDirtIfBlockAbove(World world, BlockPos blockPos) {
         if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
-            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
+            FarmlandBlock.setDirt(world, blockPos);
         }
     }
 
