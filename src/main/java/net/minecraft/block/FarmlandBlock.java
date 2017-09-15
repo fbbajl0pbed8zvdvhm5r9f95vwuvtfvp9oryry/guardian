@@ -51,7 +51,7 @@ public class FarmlandBlock extends Block {
             if (i > 0) {
                 world.setBlockState(blockPos, blockState.set(MOISTURE, i - 1), 2);
             } else if (!this.isUnderCrop(world, blockPos)) {
-                this.setDirt(world, blockPos);
+                setDirt(world, blockPos);
             }
         } else if (i < 7) {
             world.setBlockState(blockPos, blockState.set(MOISTURE, 7), 2);
@@ -65,20 +65,19 @@ public class FarmlandBlock extends Block {
             && entity instanceof LivingEntity
             && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
             && entity.width * entity.width * entity.height > 0.512F) {
-            this.setDirt(world, blockPos);
+            setDirt(world, blockPos);
         }
 
         super.onFallenOn(world, blockPos, entity, f);
     }
 
-    private void setDirt(World world, BlockPos blockPos) {
-        BlockState blockState = Blocks.DIRT.defaultState();
-        world.setBlockState(blockPos, blockState);
+    protected static void setDirt(World world, BlockPos blockPos) {
+        world.setBlockState(blockPos, Blocks.DIRT.defaultState());
         Box box = SHAPE_ABOVE.move(blockPos);
 
         for (Entity entity : world.getEntities(null, box)) {
             double d = Math.min(box.maxY - box.minY, box.maxY - entity.getShape().minY);
-            entity.setPosition(entity.x, entity.y + d + 0.001, entity.z);
+            entity.teleport(entity.x, entity.y + d + 0.001, entity.z);
         }
     }
 
@@ -101,7 +100,7 @@ public class FarmlandBlock extends Block {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         super.neighborChanged(blockState, world, blockPos, block, blockPos2);
         if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
-            this.setDirt(world, blockPos);
+            setDirt(world, blockPos);
         }
     }
 
@@ -109,7 +108,7 @@ public class FarmlandBlock extends Block {
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
         super.onAdded(world, blockPos, blockState);
         if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
-            this.setDirt(world, blockPos);
+            setDirt(world, blockPos);
         }
     }
 
