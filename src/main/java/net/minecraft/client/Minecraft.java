@@ -554,7 +554,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.12.2-pre2");
+        Display.setTitle("Minecraft 1.12.2");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
