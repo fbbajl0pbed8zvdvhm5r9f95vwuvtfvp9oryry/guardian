@@ -52,7 +52,7 @@ dependencies {
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.8.0")
     implementation("com.mojang:authlib:1.5.25")
-    implementation("com.mojang:realms:1.10.17")
+    implementation("com.mojang:realms:1.10.22")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")
