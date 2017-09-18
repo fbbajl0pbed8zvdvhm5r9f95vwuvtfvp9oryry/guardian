@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.AbstractSet;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +100,7 @@ public class TypeFilterableList<T> extends AbstractSet<T> {
             public Iterator<S> iterator() {
                 List<T> list = TypeFilterableList.this.elementsByType.get(TypeFilterableList.this.method_10805(class_));
                 if (list == null) {
-                    return Iterators.emptyIterator();
+                    return Collections.emptyIterator();
                 }
 
                 Iterator<T> iterator = list.iterator();
@@ -110,7 +111,7 @@ public class TypeFilterableList<T> extends AbstractSet<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return this.allElements.isEmpty() ? Iterators.emptyIterator() : Iterators.unmodifiableIterator(this.allElements.iterator());
+        return this.allElements.isEmpty() ? Collections.emptyIterator() : Iterators.unmodifiableIterator(this.allElements.iterator());
     }
 
     @Override

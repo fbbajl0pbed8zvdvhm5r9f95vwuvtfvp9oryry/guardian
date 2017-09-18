@@ -1,21 +1,23 @@
 package net.minecraft.util;
 
-import com.google.common.base.Charsets;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.ByteBufOutputStream;
-import io.netty.buffer.ByteBufProcessor;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
+import io.netty.util.ByteProcessor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
 import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -284,7 +286,8 @@ public class PacketByteBuf extends ByteBuf {
         } else if (i < 0) {
             throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
-            String string = new String(this.readBytes(i).array(), Charsets.UTF_8);
+            String string = this.toString(this.readerIndex(), i, StandardCharsets.UTF_8);
+            this.readerIndex(this.readerIndex() + i);
             if (string.length() > maxLength) {
                 throw new DecoderException("The received string length is longer than maximum allowed (" + i + " > " + maxLength + ")");
             } else {
@@ -294,13 +297,31 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public PacketByteBuf writeString(String string) {
-        byte[] bs = string.getBytes(Charsets.UTF_8);
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
         if (bs.length > 32767) {
             throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + 32767 + ")");
         }
 
         this.writeVarInt(bs.length);
         this.writeBytes(bs);
+        return this;
+    }
+
+    public Identifier readIdentifier() {
+        return new Identifier(this.readString(32767));
+    }
+
+    public PacketByteBuf writeIdentifier(Identifier id) {
+        this.writeString(id.toString());
+        return this;
+    }
+
+    public Date readDate() {
+        return new Date(this.readLong());
+    }
+
+    public PacketByteBuf writeDate(Date date) {
+        this.writeLong(date.getTime());
         return this;
     }
 
@@ -342,6 +363,16 @@ public class PacketByteBuf extends ByteBuf {
     @Override
     public boolean isDirect() {
         return this.parent.isDirect();
+    }
+
+    @Override
+    public boolean isReadOnly() {
+        return this.parent.isReadOnly();
+    }
+
+    @Override
+    public ByteBuf asReadOnly() {
+        return this.parent.asReadOnly();
     }
 
     @Override
@@ -470,8 +501,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public short getShortLE(int i) {
+        return this.parent.getShortLE(i);
+    }
+
+    @Override
     public int getUnsignedShort(int index) {
         return this.parent.getUnsignedShort(index);
+    }
+
+    @Override
+    public int getUnsignedShortLE(int i) {
+        return this.parent.getUnsignedShortLE(i);
     }
 
     @Override
@@ -480,8 +521,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int getMediumLE(int i) {
+        return this.parent.getMediumLE(i);
+    }
+
+    @Override
     public int getUnsignedMedium(int index) {
         return this.parent.getUnsignedMedium(index);
+    }
+
+    @Override
+    public int getUnsignedMediumLE(int i) {
+        return this.parent.getUnsignedMediumLE(i);
     }
 
     @Override
@@ -490,13 +541,28 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int getIntLE(int i) {
+        return this.parent.getIntLE(i);
+    }
+
+    @Override
     public long getUnsignedInt(int index) {
         return this.parent.getUnsignedInt(index);
     }
 
     @Override
+    public long getUnsignedIntLE(int i) {
+        return this.parent.getUnsignedIntLE(i);
+    }
+
+    @Override
     public long getLong(int index) {
         return this.parent.getLong(index);
+    }
+
+    @Override
+    public long getLongLE(int i) {
+        return this.parent.getLongLE(i);
     }
 
     @Override
@@ -555,6 +621,16 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int getBytes(int i, FileChannel fileChannel, long l, int j) throws IOException {
+        return this.parent.getBytes(i, fileChannel, l, j);
+    }
+
+    @Override
+    public CharSequence getCharSequence(int i, int j, Charset charset) {
+        return this.parent.getCharSequence(i, j, charset);
+    }
+
+    @Override
     public ByteBuf setBoolean(int index, boolean value) {
         return this.parent.setBoolean(index, value);
     }
@@ -570,8 +646,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public ByteBuf setShortLE(int i, int j) {
+        return this.parent.setShortLE(i, j);
+    }
+
+    @Override
     public ByteBuf setMedium(int index, int value) {
         return this.parent.setMedium(index, value);
+    }
+
+    @Override
+    public ByteBuf setMediumLE(int i, int j) {
+        return this.parent.setMediumLE(i, j);
     }
 
     @Override
@@ -580,8 +666,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public ByteBuf setIntLE(int i, int j) {
+        return this.parent.setIntLE(i, j);
+    }
+
+    @Override
     public ByteBuf setLong(int index, long value) {
         return this.parent.setLong(index, value);
+    }
+
+    @Override
+    public ByteBuf setLongLE(int i, long l) {
+        return this.parent.setLongLE(i, l);
     }
 
     @Override
@@ -640,8 +736,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int setBytes(int i, FileChannel fileChannel, long l, int j) throws IOException {
+        return this.parent.setBytes(i, fileChannel, l, j);
+    }
+
+    @Override
     public ByteBuf setZero(int index, int length) {
         return this.parent.setZero(index, length);
+    }
+
+    @Override
+    public int setCharSequence(int i, CharSequence charSequence, Charset charset) {
+        return this.parent.setCharSequence(i, charSequence, charset);
     }
 
     @Override
@@ -665,8 +771,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public short readShortLE() {
+        return this.parent.readShortLE();
+    }
+
+    @Override
     public int readUnsignedShort() {
         return this.parent.readUnsignedShort();
+    }
+
+    @Override
+    public int readUnsignedShortLE() {
+        return this.parent.readUnsignedShortLE();
     }
 
     @Override
@@ -675,8 +791,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int readMediumLE() {
+        return this.parent.readMediumLE();
+    }
+
+    @Override
     public int readUnsignedMedium() {
         return this.parent.readUnsignedMedium();
+    }
+
+    @Override
+    public int readUnsignedMediumLE() {
+        return this.parent.readUnsignedMediumLE();
     }
 
     @Override
@@ -685,13 +811,28 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int readIntLE() {
+        return this.parent.readIntLE();
+    }
+
+    @Override
     public long readUnsignedInt() {
         return this.parent.readUnsignedInt();
     }
 
     @Override
+    public long readUnsignedIntLE() {
+        return this.parent.readUnsignedIntLE();
+    }
+
+    @Override
     public long readLong() {
         return this.parent.readLong();
+    }
+
+    @Override
+    public long readLongLE() {
+        return this.parent.readLongLE();
     }
 
     @Override
@@ -717,6 +858,11 @@ public class PacketByteBuf extends ByteBuf {
     @Override
     public ByteBuf readSlice(int length) {
         return this.parent.readSlice(length);
+    }
+
+    @Override
+    public ByteBuf readRetainedSlice(int i) {
+        return this.parent.readRetainedSlice(i);
     }
 
     @Override
@@ -760,6 +906,16 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public CharSequence readCharSequence(int i, Charset charset) {
+        return this.parent.readCharSequence(i, charset);
+    }
+
+    @Override
+    public int readBytes(FileChannel fileChannel, long l, int i) throws IOException {
+        return this.parent.readBytes(fileChannel, l, i);
+    }
+
+    @Override
     public ByteBuf skipBytes(int length) {
         return this.parent.skipBytes(length);
     }
@@ -780,8 +936,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public ByteBuf writeShortLE(int i) {
+        return this.parent.writeShortLE(i);
+    }
+
+    @Override
     public ByteBuf writeMedium(int value) {
         return this.parent.writeMedium(value);
+    }
+
+    @Override
+    public ByteBuf writeMediumLE(int i) {
+        return this.parent.writeMediumLE(i);
     }
 
     @Override
@@ -790,8 +956,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public ByteBuf writeIntLE(int i) {
+        return this.parent.writeIntLE(i);
+    }
+
+    @Override
     public ByteBuf writeLong(long value) {
         return this.parent.writeLong(value);
+    }
+
+    @Override
+    public ByteBuf writeLongLE(long l) {
+        return this.parent.writeLongLE(l);
     }
 
     @Override
@@ -850,8 +1026,18 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public int writeBytes(FileChannel fileChannel, long l, int i) throws IOException {
+        return this.parent.writeBytes(fileChannel, l, i);
+    }
+
+    @Override
     public ByteBuf writeZero(int length) {
         return this.parent.writeZero(length);
+    }
+
+    @Override
+    public int writeCharSequence(CharSequence charSequence, Charset charset) {
+        return this.parent.writeCharSequence(charSequence, charset);
     }
 
     @Override
@@ -875,23 +1061,23 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public int forEachByte(ByteBufProcessor byteBufProcessor) {
-        return this.parent.forEachByte(byteBufProcessor);
+    public int forEachByte(ByteProcessor byteProcessor) {
+        return this.parent.forEachByte(byteProcessor);
     }
 
     @Override
-    public int forEachByte(int index, int length, ByteBufProcessor byteBufProcessor) {
-        return this.parent.forEachByte(index, length, byteBufProcessor);
+    public int forEachByte(int i, int j, ByteProcessor byteProcessor) {
+        return this.parent.forEachByte(i, j, byteProcessor);
     }
 
     @Override
-    public int forEachByteDesc(ByteBufProcessor byteBufProcessor) {
-        return this.parent.forEachByteDesc(byteBufProcessor);
+    public int forEachByteDesc(ByteProcessor byteProcessor) {
+        return this.parent.forEachByteDesc(byteProcessor);
     }
 
     @Override
-    public int forEachByteDesc(int index, int length, ByteBufProcessor byteBufProcessor) {
-        return this.parent.forEachByteDesc(index, length, byteBufProcessor);
+    public int forEachByteDesc(int i, int j, ByteProcessor byteProcessor) {
+        return this.parent.forEachByteDesc(i, j, byteProcessor);
     }
 
     @Override
@@ -910,13 +1096,28 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
+    public ByteBuf retainedSlice() {
+        return this.parent.retainedSlice();
+    }
+
+    @Override
     public ByteBuf slice(int index, int length) {
         return this.parent.slice(index, length);
     }
 
     @Override
+    public ByteBuf retainedSlice(int i, int j) {
+        return this.parent.retainedSlice(i, j);
+    }
+
+    @Override
     public ByteBuf duplicate() {
         return this.parent.duplicate();
+    }
+
+    @Override
+    public ByteBuf retainedDuplicate() {
+        return this.parent.retainedDuplicate();
     }
 
     @Override
@@ -1012,6 +1213,16 @@ public class PacketByteBuf extends ByteBuf {
     @Override
     public ByteBuf retain() {
         return this.parent.retain();
+    }
+
+    @Override
+    public ByteBuf touch() {
+        return this.parent.touch();
+    }
+
+    @Override
+    public ByteBuf touch(Object object) {
+        return this.parent.touch(object);
     }
 
     @Override

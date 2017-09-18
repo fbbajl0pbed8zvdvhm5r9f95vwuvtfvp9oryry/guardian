@@ -12,7 +12,7 @@ import net.minecraft.screen.ScreenHandler;
 
 @Environment(EnvType.CLIENT)
 public abstract class InventoryScreen extends HandledScreen {
-    private boolean offsetGuiForEffects;
+    protected boolean offsetGuiForEffects;
 
     public InventoryScreen(ScreenHandler screenHandler) {
         super(screenHandler);

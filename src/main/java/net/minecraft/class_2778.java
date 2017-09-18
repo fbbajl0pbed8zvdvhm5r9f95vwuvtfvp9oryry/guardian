@@ -69,7 +69,7 @@ public abstract class class_2778 {
             if (lvt1 instanceof class_2775) {
                 jsonObject.addProperty("type", "item");
             } else if (lvt1 instanceof class_2786) {
-                jsonObject.addProperty("type", "item");
+                jsonObject.addProperty("type", "loot_table");
             } else {
                 if (!(lvt1 instanceof class_2774)) {
                     throw new IllegalArgumentException("Don't know how to serialize " + lvt1);

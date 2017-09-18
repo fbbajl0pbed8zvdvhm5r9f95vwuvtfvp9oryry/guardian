@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Maps;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -8,7 +9,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -34,8 +34,8 @@ import org.apache.logging.log4j.Logger;
 
 public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<ChunkPos, NbtCompound> chunksToSave = new ConcurrentHashMap<>();
-    private final Set<ChunkPos> chunksBeingSaved = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private final Map<ChunkPos, NbtCompound> chunksToSave = Maps.newConcurrentMap();
+    private final Set<ChunkPos> chunksBeingSaved = Collections.newSetFromMap(Maps.newConcurrentMap());
     private final File saveLocation;
     private final DataFixerUpper field_12919;
     private boolean isSaving;
@@ -109,7 +109,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 922);
+            nbtCompound.putInt("DataVersion", 1343);
             this.putChunk(chunk, world, nbtCompound2);
             this.registerChunkChecker(chunk.getChunkPos(), nbtCompound);
         } catch (Exception exception) {
@@ -129,7 +129,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     public boolean saveNextChunk() {
         if (this.chunksToSave.isEmpty()) {
             if (this.isSaving) {
-                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", new Object[]{this.saveLocation.getName()});
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.saveLocation.getName());
             }
 
             return false;

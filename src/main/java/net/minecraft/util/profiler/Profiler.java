@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -26,13 +27,19 @@ public class Profiler {
 
     public void push(String location) {
         if (this.enabled) {
-            if (this.fullLocation.length() > 0) {
+            if (!this.fullLocation.isEmpty()) {
                 this.fullLocation = this.fullLocation + ".";
             }
 
             this.fullLocation = this.fullLocation + location;
             this.path.add(this.fullLocation);
             this.timeList.add(System.nanoTime());
+        }
+    }
+
+    public void push(Supplier<String> locationSupplier) {
+        if (this.enabled) {
+            this.push(locationSupplier.get());
         }
     }
 
@@ -65,7 +72,7 @@ public class Profiler {
         long l = this.profilingLocationTimes.containsKey("root") ? this.profilingLocationTimes.get("root") : 0L;
         long m = this.profilingLocationTimes.containsKey(location) ? this.profilingLocationTimes.get(location) : -1L;
         List<Profiler.Section> list = Lists.newArrayList();
-        if (location.length() > 0) {
+        if (!location.isEmpty()) {
             location = location + ".";
         }
 
@@ -114,8 +121,14 @@ public class Profiler {
         this.push(location);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void swap(Supplier<String> locationSupplier) {
+        this.pop();
+        this.push(locationSupplier);
+    }
+
     public String getCurrentLocation() {
-        return this.path.size() == 0 ? "[UNKNOWN]" : this.path.get(this.path.size() - 1);
+        return this.path.isEmpty() ? "[UNKNOWN]" : this.path.get(this.path.size() - 1);
     }
 
     public static final class Section implements Comparable<Profiler.Section> {

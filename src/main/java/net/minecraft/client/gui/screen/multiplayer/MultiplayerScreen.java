@@ -63,7 +63,7 @@ public class MultiplayerScreen extends Screen {
                 this.lanServerDetector = new LanServerQueryManager.LanServerDetector(this.lanServers);
                 this.lanServerDetector.start();
             } catch (Exception exception) {
-                LOGGER.warn("Unable to start LAN server detection: {}", new Object[]{exception.getMessage()});
+                LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
             }
 
             this.serverListWidget = new MultiplayerServerListWidget(this, this.client, this.width, this.height, 32, this.height - 64, 36);

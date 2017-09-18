@@ -20,7 +20,12 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
     }
 
     protected void encode(ChannelHandlerContext channelHandlerContext, Packet<?> packet, ByteBuf byteBuf) throws Exception {
-        Integer integer = channelHandlerContext.channel().attr(ClientConnection.ATTR_KEY_PROTOCOL).get().getRawId(this.side, packet);
+        NetworkState networkState = channelHandlerContext.channel().attr(ClientConnection.ATTR_KEY_PROTOCOL).get();
+        if (networkState == null) {
+            throw new RuntimeException("ConnectionProtocol unknown: " + packet.toString());
+        }
+
+        Integer integer = networkState.getRawId(this.side, packet);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug(
                 MARKER, "OUT: [{}:{}] {}", channelHandlerContext.channel().attr(ClientConnection.ATTR_KEY_PROTOCOL).get(), integer, packet.getClass().getName()

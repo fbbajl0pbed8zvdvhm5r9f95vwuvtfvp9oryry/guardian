@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
@@ -15,6 +13,7 @@ import net.minecraft.state.property.Property;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class StoneSlabBlock extends SlabBlock {
@@ -59,14 +58,11 @@ public abstract class StoneSlabBlock extends SlabBlock {
         return StoneSlabBlock.SlabType.getById(itemStack.getData() & 7);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
-        if (item != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB)) {
-            for (StoneSlabBlock.SlabType slabType : StoneSlabBlock.SlabType.values()) {
-                if (slabType != StoneSlabBlock.SlabType.WOOD) {
-                    defaultedList.add(new ItemStack(item, 1, slabType.getId()));
-                }
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> stacks) {
+        for (StoneSlabBlock.SlabType slabType : StoneSlabBlock.SlabType.values()) {
+            if (slabType != StoneSlabBlock.SlabType.WOOD) {
+                stacks.add(new ItemStack(this, 1, slabType.getId()));
             }
         }
     }
@@ -109,7 +105,7 @@ public abstract class StoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState state) {
+    public MaterialColor getMaterialColor(BlockState state, BlockView view, BlockPos pos) {
         return state.get(VARIANT).getMaterialColor();
     }
 

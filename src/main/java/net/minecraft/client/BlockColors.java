@@ -22,6 +22,7 @@ import net.minecraft.item.Item;
 import net.minecraft.util.collection.IdList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockColors {
@@ -140,13 +141,13 @@ public class BlockColors {
         return blockColors;
     }
 
-    public int method_13410(BlockState blockState) {
+    public int method_13410(BlockState blockState, World world, BlockPos blockPos) {
         BlockColorable blockColorable = this.providers.fromId(Block.getIdByBlock(blockState.getBlock()));
         if (blockColorable != null) {
             return blockColorable.method_12155(blockState, null, null, 0);
         }
 
-        MaterialColor materialColor = blockState.getMaterialColor();
+        MaterialColor materialColor = blockState.getMaterialColor(world, blockPos);
         return materialColor != null ? materialColor.color : -1;
     }
 

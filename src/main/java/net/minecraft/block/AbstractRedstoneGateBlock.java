@@ -238,6 +238,11 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
         return this.method_11603(block.getDefaultState());
     }
 
+    @Override
+    public BlockRenderLayer getRenderLayer(BlockView world, BlockState state, BlockPos pos, Direction direction) {
+        return direction == Direction.DOWN ? BlockRenderLayer.SOLID : BlockRenderLayer.UNDEFINED;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public RenderLayer getRenderLayerType() {

@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.crash.CrashException;
@@ -71,6 +72,7 @@ public class NbtIo {
         }
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static NbtCompound read(File file) throws IOException {
         if (!file.exists()) {
@@ -126,7 +128,6 @@ public class NbtIo {
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
             CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");
-            crashReportSection.add("Tag name", "[UNNAMED TAG]");
             crashReportSection.add("Tag type", b);
             throw new CrashException(crashReport);
         }

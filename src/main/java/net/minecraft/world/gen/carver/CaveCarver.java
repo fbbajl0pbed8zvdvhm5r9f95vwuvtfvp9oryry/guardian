@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.base.Objects;
+import com.google.common.base.MoreObjects;
 import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -181,7 +181,7 @@ public class CaveCarver extends Carver {
                                         double ib = (hb - 1 + 0.5 - y) / k;
                                         if (ib > -0.7 && eb * eb + ib * ib + gb * gb < 1.0) {
                                             BlockState blockState2 = chunkStorage.get(db, hb, fb);
-                                            BlockState blockState3 = (BlockState)Objects.firstNonNull(chunkStorage.get(db, hb + 1, fb), field_12959);
+                                            BlockState blockState3 = MoreObjects.firstNonNull(chunkStorage.get(db, hb + 1, fb), field_12959);
                                             if (blockState2.getBlock() == Blocks.GRASS || blockState2.getBlock() == Blocks.MYCELIUM) {
                                                 bl4 = true;
                                             }

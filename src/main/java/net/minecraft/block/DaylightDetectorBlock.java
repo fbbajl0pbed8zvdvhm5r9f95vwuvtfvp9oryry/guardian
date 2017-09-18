@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
@@ -141,12 +139,16 @@ public class DaylightDetectorBlock extends BlockWithEntity {
         return new StateManager(this, POWER);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> stacks) {
         if (!this.inverted) {
-            super.method_13700(item, itemGroup, defaultedList);
+            super.addStacksForDisplay(group, stacks);
         }
+    }
+
+    @Override
+    public BlockRenderLayer getRenderLayer(BlockView world, BlockState state, BlockPos pos, Direction direction) {
+        return direction == Direction.DOWN ? BlockRenderLayer.SOLID : BlockRenderLayer.UNDEFINED;
     }
 }
 

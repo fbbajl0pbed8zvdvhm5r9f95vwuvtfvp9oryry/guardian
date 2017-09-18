@@ -29,6 +29,10 @@ public class BlockStatePredicate implements Predicate<BlockState> {
 
     public boolean apply(@Nullable BlockState blockState) {
         if (blockState != null && blockState.getBlock().equals(this.stateManager.getBlock())) {
+            if (this.properties.isEmpty()) {
+                return true;
+            }
+
             for (Entry<Property<?>, Predicate<?>> entry : this.properties.entrySet()) {
                 if (!this.method_11747(blockState, entry.getKey(), entry.getValue())) {
                     return false;

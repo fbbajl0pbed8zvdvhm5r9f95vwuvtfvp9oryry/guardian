@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
@@ -13,6 +12,7 @@ import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.util.Collection;
 import java.util.Date;
@@ -39,7 +39,7 @@ public class ServerConfigHandler {
 
     @Environment(EnvType.SERVER)
     static List<String> processSimpleListFile(File file, Map<String, String[]> valueMap) throws IOException {
-        List<String> list = Files.readLines(file, Charsets.UTF_8);
+        List<String> list = Files.readLines(file, StandardCharsets.UTF_8);
 
         for (String string : list) {
             string = string.trim();
@@ -119,7 +119,7 @@ public class ServerConfigHandler {
                         server.getUserCache().add(profile);
                         String[] strings = map.get(profile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
-                            ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", new Object[]{profile.getName()});
+                            ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", profile.getName());
                             throw new ServerConfigHandler.ServerConfigException("Profile not in the conversionlist");
                         }
 
@@ -206,7 +206,7 @@ public class ServerConfigHandler {
             }
 
             try {
-                List<String> list = Files.readLines(OPERATORS_FILE, Charsets.UTF_8);
+                List<String> list = Files.readLines(OPERATORS_FILE, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
@@ -253,7 +253,7 @@ public class ServerConfigHandler {
             }
 
             try {
-                List<String> list = Files.readLines(WHITE_LIST_FILE, Charsets.UTF_8);
+                List<String> list = Files.readLines(WHITE_LIST_FILE, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
@@ -418,19 +418,19 @@ public class ServerConfigHandler {
         LOGGER.warn("**** FAILED TO START THE SERVER AFTER ACCOUNT CONVERSION!");
         LOGGER.warn("** please remove the following files and restart the server:");
         if (bl) {
-            LOGGER.warn("* {}", new Object[]{BANNED_PLAYERS_FILE.getName()});
+            LOGGER.warn("* {}", BANNED_PLAYERS_FILE.getName());
         }
 
         if (bl2) {
-            LOGGER.warn("* {}", new Object[]{BANNED_IPS_FILE.getName()});
+            LOGGER.warn("* {}", BANNED_IPS_FILE.getName());
         }
 
         if (bl3) {
-            LOGGER.warn("* {}", new Object[]{OPERATORS_FILE.getName()});
+            LOGGER.warn("* {}", OPERATORS_FILE.getName());
         }
 
         if (bl4) {
-            LOGGER.warn("* {}", new Object[]{WHITE_LIST_FILE.getName()});
+            LOGGER.warn("* {}", WHITE_LIST_FILE.getName());
         }
 
         return false;
@@ -445,7 +445,7 @@ public class ServerConfigHandler {
 
         LOGGER.warn("**** DETECTED OLD PLAYER DIRECTORY IN THE WORLD SAVE");
         LOGGER.warn("**** THIS USUALLY HAPPENS WHEN THE AUTOMATIC CONVERSION FAILED IN SOME WAY");
-        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", new Object[]{file.getPath()});
+        LOGGER.warn("** please restart the server and if the problem persists, remove the directory '{}'", file.getPath());
         return false;
     }
 

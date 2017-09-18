@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -47,11 +45,10 @@ public class Leaves2Block extends LeavesBlock {
         return new ItemStack(this, 1, blockState.getBlock().getData(blockState) & 3);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(item, 1, 0));
-        defaultedList.add(new ItemStack(item, 1, 1));
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> stacks) {
+        stacks.add(new ItemStack(this, 1, 0));
+        stacks.add(new ItemStack(this, 1, 1));
     }
 
     @Override

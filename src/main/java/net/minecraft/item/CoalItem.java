@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.collection.DefaultedList;
 
@@ -17,11 +15,12 @@ public class CoalItem extends Item {
         return stack.getData() == 1 ? "item.charcoal" : "item.coal";
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13648(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(item, 1, 0));
-        defaultedList.add(new ItemStack(item, 1, 1));
+    public void appendToItemGroup(ItemGroup group, DefaultedList<ItemStack> stacks) {
+        if (this.canAddTo(group)) {
+            stacks.add(new ItemStack(this, 1, 0));
+            stacks.add(new ItemStack(this, 1, 1));
+        }
     }
 }
 

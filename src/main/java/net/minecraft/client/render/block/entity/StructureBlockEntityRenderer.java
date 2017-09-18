@@ -16,68 +16,68 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockEntityRenderer extends BlockEntityRenderer<StructureBlockEntity> {
-    public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, int i) {
+    public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, int i, float h) {
         if (MinecraftClient.getInstance().player.method_13567() || MinecraftClient.getInstance().player.isSpectator()) {
-            super.render(structureBlockEntity, d, e, f, g, i);
+            super.render(structureBlockEntity, d, e, f, g, i, h);
             BlockPos blockPos = structureBlockEntity.method_13347();
             BlockPos blockPos2 = structureBlockEntity.method_13350();
             if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
                 if (structureBlockEntity.method_13354() == StructureBlockEntity.class_2739.SAVE
                     || structureBlockEntity.method_13354() == StructureBlockEntity.class_2739.LOAD) {
-                    double h = 0.01;
-                    double j = blockPos.getX();
-                    double k = blockPos.getZ();
-                    double l = e + blockPos.getY() - 0.01;
-                    double m = l + blockPos2.getY() + 0.02;
-                    double n;
+                    double j = 0.01;
+                    double k = blockPos.getX();
+                    double l = blockPos.getZ();
+                    double m = e + blockPos.getY() - 0.01;
+                    double n = m + blockPos2.getY() + 0.02;
                     double o;
+                    double p;
                     switch (structureBlockEntity.method_13351()) {
                         case LEFT_RIGHT:
-                            n = blockPos2.getX() + 0.02;
-                            o = -(blockPos2.getZ() + 0.02);
+                            o = blockPos2.getX() + 0.02;
+                            p = -(blockPos2.getZ() + 0.02);
                             break;
                         case FRONT_BACK:
-                            n = -(blockPos2.getX() + 0.02);
-                            o = blockPos2.getZ() + 0.02;
+                            o = -(blockPos2.getX() + 0.02);
+                            p = blockPos2.getZ() + 0.02;
                             break;
                         default:
-                            n = blockPos2.getX() + 0.02;
-                            o = blockPos2.getZ() + 0.02;
+                            o = blockPos2.getX() + 0.02;
+                            p = blockPos2.getZ() + 0.02;
                     }
 
-                    double fb;
                     double gb;
                     double hb;
                     double ib;
+                    double jb;
                     switch (structureBlockEntity.method_13352()) {
                         case CLOCKWISE_90:
-                            fb = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
-                            gb = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            hb = fb - o;
-                            ib = gb + n;
+                            gb = d + (p < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = f + (o < 0.0 ? l + 1.0 + 0.01 : l - 0.01);
+                            ib = gb - p;
+                            jb = hb + o;
                             break;
                         case CLOCKWISE_180:
-                            fb = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
-                            gb = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            hb = fb - n;
+                            gb = d + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = f + (p < 0.0 ? l - 0.01 : l + 1.0 + 0.01);
                             ib = gb - o;
+                            jb = hb - p;
                             break;
                         case COUNTERCLOCKWISE_90:
-                            fb = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
-                            gb = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            hb = fb + o;
-                            ib = gb - n;
+                            gb = d + (p < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = f + (o < 0.0 ? l - 0.01 : l + 1.0 + 0.01);
+                            ib = gb + p;
+                            jb = hb - o;
                             break;
                         default:
-                            fb = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
-                            gb = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            hb = fb + n;
+                            gb = d + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = f + (p < 0.0 ? l + 1.0 + 0.01 : l - 0.01);
                             ib = gb + o;
+                            jb = hb + p;
                     }
 
-                    int jb = 255;
-                    int kb = 223;
-                    int lb = 127;
+                    int kb = 255;
+                    int lb = 223;
+                    int mb = 127;
                     Tessellator tessellator = Tessellator.getInstance();
                     BufferBuilder bufferBuilder = tessellator.getBuffer();
                     GlStateManager.disableFog();
@@ -92,7 +92,7 @@ public class StructureBlockEntityRenderer extends BlockEntityRenderer<StructureB
                     );
                     this.method_13445(true);
                     if (structureBlockEntity.method_13354() == StructureBlockEntity.class_2739.SAVE || structureBlockEntity.method_13336()) {
-                        this.method_13447(tessellator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
+                        this.method_13447(tessellator, bufferBuilder, gb, m, hb, ib, n, jb, 255, 223, 127);
                     }
 
                     if (structureBlockEntity.method_13354() == StructureBlockEntity.class_2739.SAVE && structureBlockEntity.method_13335()) {

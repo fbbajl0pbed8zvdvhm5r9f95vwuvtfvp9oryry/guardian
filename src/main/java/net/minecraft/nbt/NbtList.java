@@ -5,6 +5,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -66,7 +67,7 @@ public class NbtList extends NbtElement {
                 stringBuilder.append(',');
             }
 
-            stringBuilder.append(i).append(':').append(this.value.get(i));
+            stringBuilder.append(this.value.get(i));
         }
 
         return stringBuilder.append(']').toString();
@@ -199,14 +200,12 @@ public class NbtList extends NbtElement {
 
     @Override
     public boolean equals(Object other) {
-        if (super.equals(other)) {
-            NbtList nbtList = (NbtList)other;
-            if (this.type == nbtList.type) {
-                return this.value.equals(nbtList.value);
-            }
+        if (!super.equals(other)) {
+            return false;
         }
 
-        return false;
+        NbtList nbtList = (NbtList)other;
+        return this.type == nbtList.type && Objects.equals(this.value, nbtList.value);
     }
 
     @Override

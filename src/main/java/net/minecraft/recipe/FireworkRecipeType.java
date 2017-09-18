@@ -2,6 +2,8 @@ package net.minecraft.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
@@ -163,11 +165,6 @@ public class FireworkRecipeType implements RecipeType {
     }
 
     @Override
-    public int getSize() {
-        return 10;
-    }
-
-    @Override
     public ItemStack getOutput() {
         return this.ingredient;
     }
@@ -184,6 +181,17 @@ public class FireworkRecipeType implements RecipeType {
         }
 
         return defaultedList;
+    }
+
+    @Override
+    public boolean method_14251() {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_14250(int i, int j) {
+        return i * j >= 1;
     }
 }
 

@@ -269,7 +269,7 @@ public class ChunkBuilder {
     }
 
     public boolean method_12422() {
-        return this.threadBuffers.size() == 0;
+        return this.threadBuffers.isEmpty();
     }
 
     @Environment(EnvType.CLIENT)

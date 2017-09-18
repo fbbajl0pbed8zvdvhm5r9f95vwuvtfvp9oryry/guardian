@@ -1,6 +1,6 @@
 package net.minecraft.server.rcon;
 
-import com.google.common.base.Charsets;
+import java.nio.charset.StandardCharsets;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -16,7 +16,7 @@ public class BufferHelper {
             l++;
         }
 
-        return new String(buf, i, l - i, Charsets.UTF_8);
+        return new String(buf, i, l - i, StandardCharsets.UTF_8);
     }
 
     public static int getIntLE(byte[] buf, int start) {

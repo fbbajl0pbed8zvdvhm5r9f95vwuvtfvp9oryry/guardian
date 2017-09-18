@@ -1,6 +1,5 @@
 package net.minecraft.resource;
 
-import com.google.common.base.Charsets;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -10,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceMetadataProvider;
@@ -65,7 +65,7 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
         BufferedReader bufferedReader = null;
 
         try {
-            bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
+            bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
             jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
         } catch (RuntimeException runtimeException) {
             throw new JsonParseException(runtimeException);

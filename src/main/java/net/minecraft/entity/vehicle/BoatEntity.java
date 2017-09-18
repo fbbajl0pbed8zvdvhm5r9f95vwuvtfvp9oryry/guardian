@@ -27,6 +27,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.SteerBoatC2SPacket;
+import net.minecraft.sound.Sound;
+import net.minecraft.sound.Sounds;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -236,7 +238,7 @@ public class BoatEntity extends Entity {
         super.tick();
         this.method_11335();
         if (this.method_13003()) {
-            if (this.getPassengerList().size() == 0 || !(this.getPassengerList().get(0) instanceof PlayerEntity)) {
+            if (this.getPassengerList().isEmpty() || !(this.getPassengerList().get(0) instanceof PlayerEntity)) {
                 this.setPaddleMoving(false, false);
             }
 
@@ -255,7 +257,19 @@ public class BoatEntity extends Entity {
 
         for (int i = 0; i <= 1; i++) {
             if (this.isPaddleMoving(i)) {
-                this.paddlePhases[i] = (float)(this.paddlePhases[i] + 0.01);
+                if (!this.isSilent()
+                    && this.paddlePhases[i] % (float) (Math.PI * 2) <= (float) (Math.PI / 4)
+                    && (this.paddlePhases[i] + (float) (Math.PI / 8)) % (float) (Math.PI * 2) >= (float) (Math.PI / 4)) {
+                    Sound sound = this.getPaddleSound();
+                    if (sound != null) {
+                        Vec3d vec3d = this.getRotationVector(1.0F);
+                        double d = i == 1 ? -vec3d.z : vec3d.z;
+                        double e = i == 1 ? vec3d.x : -vec3d.x;
+                        this.world.playSound(null, this.x + d, this.y, this.z + e, sound, this.getSoundCategory(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+                    }
+                }
+
+                this.paddlePhases[i] = (float)(this.paddlePhases[i] + (float) (Math.PI / 8));
             } else {
                 this.paddlePhases[i] = 0.0F;
             }
@@ -285,6 +299,21 @@ public class BoatEntity extends Entity {
         }
     }
 
+    @Nullable
+    protected Sound getPaddleSound() {
+        switch (this.checkLocation()) {
+            case IN_WATER:
+            case UNDER_WATER:
+            case UNDER_FLOWING_WATER:
+                return Sounds.ENTITY_BOAT_PADDLE_WATER;
+            case ON_LAND:
+                return Sounds.ENTITY_BOAT_PADDLE_LAND;
+            case IN_AIR:
+            default:
+                return null;
+        }
+    }
+
     private void method_11335() {
         if (this.field_12223 > 0 && !this.method_13003()) {
             double d = this.x + (this.boatX - this.x) / this.field_12223;
@@ -304,6 +333,13 @@ public class BoatEntity extends Entity {
         this.dataTracker.set(PADDLES_MOVING[1], rightMoving);
     }
 
+    @Environment(EnvType.CLIENT)
+    public float interpolatePaddlePhase(int paddle, float tickDelta) {
+        return this.isPaddleMoving(paddle)
+            ? (float)MathHelper.clampedLerp(this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle], tickDelta)
+            : 0.0F;
+    }
+
     private BoatEntity.Location checkLocation() {
         BoatEntity.Location location = this.getUnderWaterLocation();
         if (location != null) {
@@ -320,11 +356,6 @@ public class BoatEntity extends Entity {
                 return BoatEntity.Location.IN_AIR;
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float interpolatePaddlePhase(int paddle, float tickDelta) {
-        return this.isPaddleMoving(paddle) ? (float)MathHelper.clampedLerp(this.paddlePhases[paddle] - 0.01, this.paddlePhases[paddle], tickDelta) : 0.0F;
     }
 
     public float method_11332() {
@@ -593,15 +624,15 @@ public class BoatEntity extends Entity {
         entity.setHeadYaw(entity.yaw);
     }
 
+    @Override
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
+        nbt.putString("Type", this.getBoatType().getName());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerLookAround(Entity passenger) {
         this.copyEntityData(passenger);
-    }
-
-    @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putString("Type", this.getBoatType().getName());
     }
 
     @Override

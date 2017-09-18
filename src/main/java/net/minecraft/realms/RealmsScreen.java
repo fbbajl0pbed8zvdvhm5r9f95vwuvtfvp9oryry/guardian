@@ -82,7 +82,7 @@ public class RealmsScreen {
 
     public void render(int mouseX, int mouseY, float tickDelta) {
         for (int i = 0; i < this.proxy.getButtons().size(); i++) {
-            this.proxy.getButtons().get(i).render(mouseX, mouseY);
+            this.proxy.getButtons().get(i).render(mouseX, mouseY, tickDelta);
         }
     }
 

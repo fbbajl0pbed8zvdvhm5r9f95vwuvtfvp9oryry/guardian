@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
@@ -20,11 +19,13 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.JsonHelper;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -138,7 +139,7 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         BufferedWriter bufferedWriter = null;
 
         try {
-            bufferedWriter = Files.newWriter(this.file, Charsets.UTF_8);
+            bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8);
             bufferedWriter.write(string);
         } finally {
             IOUtils.closeQuietly(bufferedWriter);
@@ -151,22 +152,24 @@ public class ServerConfigList<K, V extends ServerConfigEntry<K>> {
 
     @Environment(EnvType.SERVER)
     public void load() throws FileNotFoundException {
-        Collection<ServerConfigEntry<K>> collection = null;
-        BufferedReader bufferedReader = null;
+        if (this.file.exists()) {
+            Collection<ServerConfigEntry<K>> collection = null;
+            BufferedReader bufferedReader = null;
 
-        try {
-            bufferedReader = Files.newReader(this.file, Charsets.UTF_8);
-            collection = this.GSON.fromJson(bufferedReader, field_9019);
-        } finally {
-            IOUtils.closeQuietly(bufferedReader);
-        }
+            try {
+                bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
+                collection = JsonHelper.deserialize(this.GSON, bufferedReader, field_9019);
+            } finally {
+                IOUtils.closeQuietly(bufferedReader);
+            }
 
-        if (collection != null) {
-            this.map.clear();
+            if (collection != null) {
+                this.map.clear();
 
-            for (ServerConfigEntry<K> serverConfigEntry : collection) {
-                if (serverConfigEntry.getKey() != null) {
-                    this.map.put(this.toString(serverConfigEntry.getKey()), (V)serverConfigEntry);
+                for (ServerConfigEntry<K> serverConfigEntry : collection) {
+                    if (serverConfigEntry.getKey() != null) {
+                        this.map.put(this.toString(serverConfigEntry.getKey()), (V)serverConfigEntry);
+                    }
                 }
             }
         }

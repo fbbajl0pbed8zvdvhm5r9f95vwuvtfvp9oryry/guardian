@@ -2,6 +2,7 @@ package net.minecraft;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 
 public class class_3082 {
     private final class_3082.class_3083 field_15220;
@@ -110,7 +111,7 @@ public class class_3082 {
         }
 
         public static class_3082.class_3083 method_13826(byte b) {
-            return values()[b];
+            return values()[MathHelper.clamp(b, 0, values().length - 1)];
         }
     }
 }

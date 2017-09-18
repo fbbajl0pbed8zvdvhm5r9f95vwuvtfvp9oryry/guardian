@@ -74,7 +74,7 @@ public class PlayerSkinTexture extends ResourceTexture {
 
         if (this.field_6551 == null) {
             if (this.field_8081 != null && this.field_8081.isFile()) {
-                field_8079.debug("Loading http texture from local cache ({})", new Object[]{this.field_8081});
+                field_8079.debug("Loading http texture from local cache ({})", this.field_8081);
 
                 try {
                     this.field_6550 = ImageIO.read(this.field_8081);

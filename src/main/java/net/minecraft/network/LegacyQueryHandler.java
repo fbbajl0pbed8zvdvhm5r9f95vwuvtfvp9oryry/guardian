@@ -1,12 +1,12 @@
 package net.minecraft.network;
 
-import com.google.common.base.Charsets;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerNetworkIo;
 import org.apache.logging.log4j.LogManager;
@@ -62,7 +62,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                     default:
                         boolean bl2 = byteBuf.readUnsignedByte() == 1;
                         bl2 &= byteBuf.readUnsignedByte() == 250;
-                        bl2 &= "MC|PingHost".equals(new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), Charsets.UTF_16BE));
+                        bl2 &= "MC|PingHost".equals(new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), StandardCharsets.UTF_16BE));
                         int j = byteBuf.readUnsignedShort();
                         bl2 &= byteBuf.readUnsignedByte() >= 73;
                         bl2 &= 3 + byteBuf.readBytes(byteBuf.readShort() * 2).array().length + 4 == j;

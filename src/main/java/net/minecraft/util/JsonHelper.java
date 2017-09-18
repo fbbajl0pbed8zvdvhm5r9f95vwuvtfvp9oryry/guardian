@@ -8,10 +8,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
+import java.lang.reflect.Type;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -65,7 +67,6 @@ public class JsonHelper {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getString(JsonObject object, String element, String defaultStr) {
         return object.has(element) ? asString(object.get(element), element) : defaultStr;
     }
@@ -100,17 +101,16 @@ public class JsonHelper {
         }
     }
 
-    public static boolean getBoolean(JsonObject object, String element, boolean defaultBoolean) {
-        return object.has(element) ? asBoolean(object.get(element), element) : defaultBoolean;
-    }
-
-    @Environment(EnvType.CLIENT)
     public static boolean getBoolean(JsonObject object, String element) {
         if (object.has(element)) {
             return asBoolean(object.get(element), element);
         } else {
             throw new JsonSyntaxException("Missing " + element + ", expected to find a Boolean");
         }
+    }
+
+    public static boolean getBoolean(JsonObject object, String element, boolean defaultBoolean) {
+        return object.has(element) ? asBoolean(object.get(element), element) : defaultBoolean;
     }
 
     public static float asFloat(JsonElement element, String name) {
@@ -169,7 +169,6 @@ public class JsonHelper {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static JsonObject getObject(JsonObject object, String element, JsonObject defaultObject) {
         return object.has(element) ? asObject(object.get(element), element) : defaultObject;
     }
@@ -190,7 +189,6 @@ public class JsonHelper {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static JsonArray getArray(JsonObject object, String name, @Nullable JsonArray defaultArray) {
         return object.has(name) ? asArray(object.get(name), name) : defaultArray;
     }
@@ -247,6 +245,7 @@ public class JsonHelper {
         return string;
     }
 
+    @Nullable
     public static <T> T deserialize(Gson gson, Reader reader, Class<T> class_, boolean lenient) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
@@ -257,12 +256,45 @@ public class JsonHelper {
         }
     }
 
-    public static <T> T deserialize(Gson gson, String content, Class<T> class_) {
-        return deserialize(gson, content, class_, false);
+    @Nullable
+    public static <T> T deserialize(Gson gson, Reader reader, Type type, boolean lenient) {
+        try {
+            JsonReader jsonReader = new JsonReader(reader);
+            jsonReader.setLenient(lenient);
+            return (T)gson.getAdapter(TypeToken.get(type)).read(jsonReader);
+        } catch (IOException iOException) {
+            throw new JsonParseException(iOException);
+        }
     }
 
+    @Nullable
+    public static <T> T deserialize(Gson gson, String content, Type type, boolean lenient) {
+        return deserialize(gson, new StringReader(content), type, lenient);
+    }
+
+    @Nullable
     public static <T> T deserialize(Gson gson, String content, Class<T> class_, boolean lenient) {
         return deserialize(gson, new StringReader(content), class_, lenient);
+    }
+
+    @Nullable
+    public static <T> T deserialize(Gson gson, Reader content, Type type) {
+        return deserialize(gson, content, type, false);
+    }
+
+    @Nullable
+    public static <T> T deserialize(Gson gson, String content, Type type) {
+        return deserialize(gson, content, type, false);
+    }
+
+    @Nullable
+    public static <T> T deserialize(Gson gson, Reader reader, Class<T> class_) {
+        return deserialize(gson, reader, class_, false);
+    }
+
+    @Nullable
+    public static <T> T deserialize(Gson gson, String content, Class<T> class_) {
+        return deserialize(gson, content, class_, false);
     }
 }
 

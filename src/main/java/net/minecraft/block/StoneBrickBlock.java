@@ -1,9 +1,6 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
@@ -29,11 +26,10 @@ public class StoneBrickBlock extends Block {
         return state.get(VARIANT).byId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> stacks) {
         for (StoneBrickBlock.Type type : StoneBrickBlock.Type.values()) {
-            defaultedList.add(new ItemStack(item, 1, type.byId()));
+            stacks.add(new ItemStack(this, 1, type.byId()));
         }
     }
 

@@ -33,7 +33,7 @@ public class NbtFloat extends AbstractNbtNumber {
 
     @Override
     public String toString() {
-        return "" + this.value + "f";
+        return this.value + "f";
     }
 
     public NbtFloat copy() {
@@ -42,12 +42,7 @@ public class NbtFloat extends AbstractNbtNumber {
 
     @Override
     public boolean equals(Object other) {
-        if (super.equals(other)) {
-            NbtFloat nbtFloat = (NbtFloat)other;
-            return this.value == nbtFloat.value;
-        } else {
-            return false;
-        }
+        return super.equals(other) && this.value == ((NbtFloat)other).value;
     }
 
     @Override

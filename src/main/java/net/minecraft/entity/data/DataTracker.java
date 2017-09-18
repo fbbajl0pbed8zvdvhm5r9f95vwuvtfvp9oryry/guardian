@@ -162,7 +162,7 @@ public class DataTracker {
                         list = Lists.newArrayList();
                     }
 
-                    list.add(dataEntry);
+                    list.add(dataEntry.method_14902());
                 }
             }
 
@@ -194,7 +194,7 @@ public class DataTracker {
                 list = Lists.newArrayList();
             }
 
-            list.add(dataEntry);
+            list.add(dataEntry.method_14902());
         }
 
         this.lock.readLock().unlock();
@@ -300,6 +300,10 @@ public class DataTracker {
 
         public void setModified(boolean modified) {
             this.modified = modified;
+        }
+
+        public DataTracker.DataEntry<T> method_14902() {
+            return new DataTracker.DataEntry<>(this.field_13834, this.field_13834.method_12714().copy(this.value));
         }
     }
 }

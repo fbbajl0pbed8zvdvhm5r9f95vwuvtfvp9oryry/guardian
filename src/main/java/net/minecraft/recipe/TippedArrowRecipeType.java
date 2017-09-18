@@ -1,5 +1,7 @@
 package net.minecraft.recipe;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -50,11 +52,6 @@ public class TippedArrowRecipeType implements RecipeType {
     }
 
     @Override
-    public int getSize() {
-        return 9;
-    }
-
-    @Override
     public ItemStack getOutput() {
         return ItemStack.EMPTY;
     }
@@ -62,6 +59,17 @@ public class TippedArrowRecipeType implements RecipeType {
     @Override
     public DefaultedList<ItemStack> method_13670(CraftingInventory craftingInventory) {
         return DefaultedList.ofSize(craftingInventory.getInvSize(), ItemStack.EMPTY);
+    }
+
+    @Override
+    public boolean method_14251() {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_14250(int i, int j) {
+        return i >= 2 && j >= 2;
     }
 }
 

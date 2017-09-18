@@ -1,5 +1,13 @@
 package net.minecraft.util;
 
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
 import java.util.Locale;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
@@ -7,7 +15,7 @@ import org.apache.commons.lang3.Validate;
 /**
  * The namespace and path must contain only lowercase letters ([a-z]), digits ([0-9]), or the characters '_', '.', and '-'. The path can also contain the standard path separator '/'.
  */
-public class Identifier {
+public class Identifier implements Comparable<Identifier> {
     protected final String namespace;
     protected final String path;
 
@@ -68,6 +76,25 @@ public class Identifier {
     @Override
     public int hashCode() {
         return 31 * this.namespace.hashCode() + this.path.hashCode();
+    }
+
+    public int compareTo(Identifier identifier) {
+        int i = this.namespace.compareTo(identifier.namespace);
+        if (i == 0) {
+            i = this.path.compareTo(identifier.path);
+        }
+
+        return i;
+    }
+
+    public static class class_3346 implements JsonDeserializer<Identifier>, JsonSerializer<Identifier> {
+        public Identifier deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            return new Identifier(JsonHelper.asString(jsonElement, "location"));
+        }
+
+        public JsonElement serialize(Identifier identifier, Type type, JsonSerializationContext jsonSerializationContext) {
+            return new JsonPrimitive(identifier.toString());
+        }
     }
 }
 

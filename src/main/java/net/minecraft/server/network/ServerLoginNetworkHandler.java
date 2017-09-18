@@ -1,6 +1,5 @@
 package net.minecraft.server.network;
 
-import com.google.common.base.Charsets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import io.netty.channel.ChannelFuture;
@@ -9,6 +8,7 @@ import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.Random;
@@ -27,8 +27,8 @@ import net.minecraft.network.packet.s2c.login.LoginDisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginHelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -68,16 +68,15 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
         }
 
         if (this.loginTicks++ == 600) {
-            this.disconnect("Took too long to log in");
+            this.method_14978(new TranslatableText("multiplayer.disconnect.slow_login"));
         }
     }
 
-    public void disconnect(String string) {
+    public void method_14978(Text text) {
         try {
-            LOGGER.info("Disconnecting {}: {}", this.getConnectionInfo(), string);
-            LiteralText literalText = new LiteralText(string);
-            this.connection.send(new LoginDisconnectS2CPacket(literalText));
-            this.connection.disconnect(literalText);
+            LOGGER.info("Disconnecting {}: {}", this.getConnectionInfo(), text.asUnformattedString());
+            this.connection.send(new LoginDisconnectS2CPacket(text));
+            this.connection.disconnect(text);
         } catch (Exception exception) {
             LOGGER.error("Error whilst disconnecting player", exception);
         }
@@ -90,7 +89,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
 
         String string = this.server.getPlayerManager().checkCanJoin(this.connection.getAddress(), this.profile);
         if (string != null) {
-            this.disconnect(string);
+            this.method_14978(new TranslatableText(string));
         } else {
             this.state = ServerLoginNetworkHandler.State.ACCEPTED;
             if (this.server.getNetworkCompressionThreshold() >= 0 && !this.connection.isLocal()) {
@@ -175,8 +174,8 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                             ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.toOfflineProfile(gameProfile);
                             ServerLoginNetworkHandler.this.state = ServerLoginNetworkHandler.State.READY_TO_ACCEPT;
                         } else {
-                            ServerLoginNetworkHandler.this.disconnect("Failed to verify username!");
-                            ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", new Object[]{gameProfile.getName()});
+                            ServerLoginNetworkHandler.this.method_14978(new TranslatableText("multiplayer.disconnect.unverified_username"));
+                            ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", gameProfile.getName());
                         }
                     } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                         if (ServerLoginNetworkHandler.this.server.isSinglePlayer()) {
@@ -184,7 +183,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                             ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.toOfflineProfile(gameProfile);
                             ServerLoginNetworkHandler.this.state = ServerLoginNetworkHandler.State.READY_TO_ACCEPT;
                         } else {
-                            ServerLoginNetworkHandler.this.disconnect("Authentication servers are down. Please try again later, sorry!");
+                            ServerLoginNetworkHandler.this.method_14978(new TranslatableText("multiplayer.disconnect.authservers_down"));
                             ServerLoginNetworkHandler.LOGGER.error("Couldn't verify username because servers are unavailable");
                         }
                     }
@@ -202,7 +201,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
     }
 
     protected GameProfile toOfflineProfile(GameProfile profile) {
-        UUID uUID = UUID.nameUUIDFromBytes(("OfflinePlayer:" + profile.getName()).getBytes(Charsets.UTF_8));
+        UUID uUID = UUID.nameUUIDFromBytes(("OfflinePlayer:" + profile.getName()).getBytes(StandardCharsets.UTF_8));
         return new GameProfile(uUID, profile.getName());
     }
 

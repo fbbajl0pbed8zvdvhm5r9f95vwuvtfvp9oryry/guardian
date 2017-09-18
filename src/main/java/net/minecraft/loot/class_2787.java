@@ -1,6 +1,5 @@
 package net.minecraft.loot;
 
-import com.google.common.base.Charsets;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -12,6 +11,7 @@ import com.google.gson.JsonParseException;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import javax.annotation.Nullable;
 import net.minecraft.class_2776;
 import net.minecraft.class_2778;
@@ -22,6 +22,7 @@ import net.minecraft.class_2797;
 import net.minecraft.class_2816;
 import net.minecraft.class_2818;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.JsonHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -39,7 +40,7 @@ public class class_2787 {
     private final LoadingCache<Identifier, class_2780> field_13209 = CacheBuilder.newBuilder().build(new class_2787.class_2788());
     private final File field_13210;
 
-    public class_2787(File file) {
+    public class_2787(@Nullable File file) {
         this.field_13210 = file;
         this.method_12004();
     }
@@ -62,7 +63,7 @@ public class class_2787 {
 
         public class_2780 load(Identifier identifier) throws Exception {
             if (identifier.getPath().contains(".")) {
-                class_2787.LOGGER.debug("Invalid loot table name '{}' (can't contain periods)", new Object[]{identifier});
+                class_2787.LOGGER.debug("Invalid loot table name '{}' (can't contain periods)", identifier);
                 return class_2780.field_13185;
             }
 
@@ -73,7 +74,7 @@ public class class_2787 {
 
             if (lvt2 == null) {
                 lvt2 = class_2780.field_13185;
-                class_2787.LOGGER.warn("Couldn't find resource table {}", new Object[]{identifier});
+                class_2787.LOGGER.warn("Couldn't find resource table {}", identifier);
             }
 
             return lvt2;
@@ -81,21 +82,25 @@ public class class_2787 {
 
         @Nullable
         private class_2780 method_12010(Identifier identifier) {
+            if (class_2787.this.field_13210 == null) {
+                return null;
+            }
+
             File file = new File(new File(class_2787.this.field_13210, identifier.getNamespace()), identifier.getPath() + ".json");
             if (file.exists()) {
                 if (file.isFile()) {
                     String string;
                     try {
-                        string = Files.toString(file, Charsets.UTF_8);
+                        string = Files.toString(file, StandardCharsets.UTF_8);
                     } catch (IOException iOException) {
                         class_2787.LOGGER.warn("Couldn't load loot table {} from {}", identifier, file, iOException);
                         return class_2780.field_13185;
                     }
 
                     try {
-                        return class_2787.field_13208.fromJson(string, class_2780.class);
-                    } catch (JsonParseException jsonParseException) {
-                        class_2787.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, jsonParseException);
+                        return JsonHelper.deserialize(class_2787.field_13208, string, class_2780.class);
+                    } catch (JsonParseException | IllegalArgumentException runtimeException) {
+                        class_2787.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, runtimeException);
                         return class_2780.field_13185;
                     }
                 } else {
@@ -113,14 +118,14 @@ public class class_2787 {
             if (uRL != null) {
                 String string;
                 try {
-                    string = Resources.toString(uRL, Charsets.UTF_8);
+                    string = Resources.toString(uRL, StandardCharsets.UTF_8);
                 } catch (IOException iOException) {
                     class_2787.LOGGER.warn("Couldn't load loot table {} from {}", identifier, uRL, iOException);
                     return class_2780.field_13185;
                 }
 
                 try {
-                    return class_2787.field_13208.fromJson(string, class_2780.class);
+                    return JsonHelper.deserialize(class_2787.field_13208, string, class_2780.class);
                 } catch (JsonParseException jsonParseException) {
                     class_2787.LOGGER.error("Couldn't load loot table {} from {}", identifier, uRL, jsonParseException);
                     return class_2780.field_13185;

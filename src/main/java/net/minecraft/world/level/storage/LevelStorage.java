@@ -137,10 +137,10 @@ public class LevelStorage implements LevelStorageAccess {
             return true;
         }
 
-        lOGGER.info("Deleting level {}", new Object[]{name});
+        lOGGER.info("Deleting level {}", name);
 
         for (int i = 1; i <= 5; i++) {
-            lOGGER.info("Attempt {}...", new Object[]{i});
+            lOGGER.info("Attempt {}...", i);
             if (deleteFilesRecursively(file.listFiles())) {
                 break;
             }
@@ -160,14 +160,14 @@ public class LevelStorage implements LevelStorageAccess {
     @Environment(EnvType.CLIENT)
     protected static boolean deleteFilesRecursively(File[] files) {
         for (File file : files) {
-            lOGGER.debug("Deleting {}", new Object[]{file});
+            lOGGER.debug("Deleting {}", file);
             if (file.isDirectory() && !deleteFilesRecursively(file.listFiles())) {
-                lOGGER.warn("Couldn't delete directory {}", new Object[]{file});
+                lOGGER.warn("Couldn't delete directory {}", file);
                 return false;
             }
 
             if (!file.delete()) {
-                lOGGER.warn("Couldn't delete file {}", new Object[]{file});
+                lOGGER.warn("Couldn't delete file {}", file);
                 return false;
             }
         }

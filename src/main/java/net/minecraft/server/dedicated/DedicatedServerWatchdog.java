@@ -59,7 +59,7 @@ public class DedicatedServerWatchdog implements Runnable {
                     "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
                 );
                 if (crashReport.writeToFile(file)) {
-                    LOGGER.error("This crash report has been saved to: {}", new Object[]{file.getAbsolutePath()});
+                    LOGGER.error("This crash report has been saved to: {}", file.getAbsolutePath());
                 } else {
                     LOGGER.error("We were unable to save this crash report to disk.");
                 }

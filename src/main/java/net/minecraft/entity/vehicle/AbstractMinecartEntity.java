@@ -414,7 +414,7 @@ public abstract class AbstractMinecartEntity extends Entity implements Nameable 
         this.velocityZ = i * f / g;
         Entity entity = this.getPassengerList().isEmpty() ? null : this.getPassengerList().get(0);
         if (entity instanceof LivingEntity) {
-            double j = ((LivingEntity)entity).forwardSpeed;
+            double j = ((LivingEntity)entity).field_16513;
             if (j > 0.0) {
                 double k = -Math.sin(entity.yaw * (float) (Math.PI / 180.0));
                 double l = Math.cos(entity.yaw * (float) (Math.PI / 180.0));

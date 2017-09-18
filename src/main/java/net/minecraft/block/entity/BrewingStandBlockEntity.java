@@ -250,7 +250,7 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
         return slot == 4
             ? item == Items.BLAZE_POWDER
             : (item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE)
-                && this.getInvStack(slot) == ItemStack.EMPTY;
+                && this.getInvStack(slot).isEmpty();
     }
 
     @Override

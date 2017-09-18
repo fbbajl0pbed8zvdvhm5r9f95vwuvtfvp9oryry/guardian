@@ -2,8 +2,6 @@ package net.minecraft.item;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -43,12 +41,13 @@ public class FishItem extends FoodItem {
         super.eat(stack, world, player);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13648(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
-        for (FishItem.FishType fishType : FishItem.FishType.values()) {
-            if (!this.cooked || fishType.canBeCooked()) {
-                defaultedList.add(new ItemStack(this, 1, fishType.getId()));
+    public void appendToItemGroup(ItemGroup group, DefaultedList<ItemStack> stacks) {
+        if (this.canAddTo(group)) {
+            for (FishItem.FishType fishType : FishItem.FishType.values()) {
+                if (!this.cooked || fishType.canBeCooked()) {
+                    stacks.add(new ItemStack(this, 1, fishType.getId()));
+                }
             }
         }
     }

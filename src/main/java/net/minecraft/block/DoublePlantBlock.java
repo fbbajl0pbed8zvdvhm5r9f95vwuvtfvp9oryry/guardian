@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
@@ -186,11 +184,10 @@ public class DoublePlantBlock extends PlantBlock implements Growable {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> stacks) {
         for (DoublePlantBlock.DoublePlantType doublePlantType : DoublePlantBlock.DoublePlantType.values()) {
-            defaultedList.add(new ItemStack(item, 1, doublePlantType.getId()));
+            stacks.add(new ItemStack(this, 1, doublePlantType.getId()));
         }
     }
 

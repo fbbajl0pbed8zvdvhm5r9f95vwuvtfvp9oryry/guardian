@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,7 +31,7 @@ public class LanServerPinger extends Thread {
     @Override
     public void run() {
         String string = createAnnouncement(this.motd, this.addressPort);
-        byte[] bs = string.getBytes();
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
 
         while (!this.isInterrupted() && this.isRunning) {
             try {
@@ -38,7 +39,7 @@ public class LanServerPinger extends Thread {
                 DatagramPacket datagramPacket = new DatagramPacket(bs, bs.length, inetAddress, 4445);
                 this.socket.send(datagramPacket);
             } catch (IOException iOException) {
-                LOGGER.warn("LanServerPinger: {}", new Object[]{iOException.getMessage()});
+                LOGGER.warn("LanServerPinger: {}", iOException.getMessage());
                 break;
             }
 

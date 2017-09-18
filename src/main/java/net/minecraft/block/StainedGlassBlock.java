@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
@@ -14,6 +13,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class StainedGlassBlock extends TransparentBlock {
@@ -30,28 +30,27 @@ public class StainedGlassBlock extends TransparentBlock {
         return state.get(COLOR).getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void method_13700(Item item, ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> stacks) {
         for (DyeColor dyeColor : DyeColor.values()) {
-            defaultedList.add(new ItemStack(item, 1, dyeColor.getId()));
+            stacks.add(new ItemStack(this, 1, dyeColor.getId()));
         }
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState state) {
-        return state.get(COLOR).getMaterialColor();
-    }
-
-    @Override
-    public int getDropCount(Random rand) {
-        return 0;
+    public MaterialColor getMaterialColor(BlockState state, BlockView view, BlockPos pos) {
+        return MaterialColor.fromDye(state.get(COLOR));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public RenderLayer getRenderLayerType() {
         return RenderLayer.TRANSLUCENT;
+    }
+
+    @Override
+    public int getDropCount(Random rand) {
+        return 0;
     }
 
     @Override

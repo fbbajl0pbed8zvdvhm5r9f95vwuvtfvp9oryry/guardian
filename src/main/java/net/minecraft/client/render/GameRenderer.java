@@ -861,6 +861,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         if (this.client.focused && bl) {
             this.client.mouse.updateMouse();
+            this.client.method_14463().method_14720(this.client.mouse);
             float f = this.client.options.sensitivity * 0.6F + 0.2F;
             float g = f * f * f * 8.0F;
             float h = this.client.mouse.x * g;
@@ -945,7 +946,7 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.clear(256);
 
                 try {
-                    this.client.currentScreen.render(n, o, tickDelta);
+                    this.client.currentScreen.render(n, o, this.client.method_14461());
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.create(throwable, "Rendering screen");
                     CrashReportSection crashReportSection = crashReport.addElement("Screen render details");

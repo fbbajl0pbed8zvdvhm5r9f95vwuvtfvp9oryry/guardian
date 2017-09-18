@@ -3,13 +3,8 @@ package net.minecraft.server.command;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.command.CommandSource;
-import net.minecraft.command.CommandStats;
-import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class Console implements CommandSource {
@@ -26,8 +21,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Text getName() {
-        return new LiteralText(this.getTranslationKey());
+    public void sendMessage(Text text) {
+        this.text.append(text.asUnformattedString());
     }
 
     @Environment(EnvType.SERVER)
@@ -41,47 +36,23 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public boolean canUseCommand(int permissionLevel, String commandLiteral) {
-        return true;
-    }
-
-    @Override
-    public void sendMessage(Text text) {
-        this.text.append(text.asUnformattedString());
-    }
-
-    @Override
-    public Vec3d getPos() {
-        return Vec3d.ZERO;
-    }
-
-    @Override
-    public BlockPos getBlockPos() {
-        return BlockPos.ORIGIN;
-    }
-
-    @Override
-    public Entity getEntity() {
-        return null;
-    }
-
-    @Override
     public World getWorld() {
         return this.field_13901.getWorld();
     }
 
     @Override
-    public void setStat(CommandStats.Type statsType, int value) {
-    }
-
-    @Override
-    public boolean sendCommandFeedback() {
+    public boolean canUseCommand(int permissionLevel, String commandLiteral) {
         return true;
     }
 
     @Override
     public MinecraftServer getMinecraftServer() {
         return this.field_13901;
+    }
+
+    @Override
+    public boolean sendCommandFeedback() {
+        return true;
     }
 }
 

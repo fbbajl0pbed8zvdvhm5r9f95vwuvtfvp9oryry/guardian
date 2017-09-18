@@ -32,7 +32,7 @@ public class NbtByte extends AbstractNbtNumber {
 
     @Override
     public String toString() {
-        return "" + this.value + "b";
+        return this.value + "b";
     }
 
     public NbtByte copy() {
@@ -41,12 +41,7 @@ public class NbtByte extends AbstractNbtNumber {
 
     @Override
     public boolean equals(Object other) {
-        if (super.equals(other)) {
-            NbtByte nbtByte = (NbtByte)other;
-            return this.value == nbtByte.value;
-        } else {
-            return false;
-        }
+        return super.equals(other) && this.value == ((NbtByte)other).value;
     }
 
     @Override
