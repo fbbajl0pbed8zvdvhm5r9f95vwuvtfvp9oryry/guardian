@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -20,7 +21,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
-import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class EnchantingTableScreen extends InventoryMenuScreen {
@@ -60,18 +60,20 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
-        int l = (this.width - this.backgroundWidth) / 2;
-        int m = (this.height - this.backgroundHeight) / 2;
+    public boolean mouseClicked(double d, double e, int i) {
+        int j = (this.width - this.backgroundWidth) / 2;
+        int k = (this.height - this.backgroundHeight) / 2;
 
-        for (int n = 0; n < 3; n++) {
-            int o = i - (l + 60);
-            int p = j - (m + 14 + 19 * n);
-            if (o >= 0 && p >= 0 && o < 108 && p < 19 && this.menu.onButtonClick(this.minecraft.player, n)) {
-                this.minecraft.interactionManager.clickMenuButton(this.menu.networkId, n);
+        for (int l = 0; l < 3; l++) {
+            double f = d - (j + 60);
+            double g = e - (k + 14 + 19 * l);
+            if (f >= 0.0 && g >= 0.0 && f < 108.0 && g < 19.0 && this.menu.onButtonClick(this.minecraft.player, l)) {
+                this.minecraft.interactionManager.clickMenuButton(this.menu.networkId, l);
+                return true;
             }
         }
+
+        return super.mouseClicked(d, e, i);
     }
 
     @Override
@@ -93,7 +95,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             240 * window.getScale()
         );
         GlStateManager.translatef(-0.34F, 0.23F, 0.0F);
-        Project.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
+        GlStateManager.multMatrix(Matrix4f.m_1153697(90.0, 1.3333334F, 9.0F, 80.0F));
         float g = 1.0F;
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
@@ -134,7 +136,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GlStateManager.matrixMode(5889);
-        GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
         GlStateManager.popMatrix();
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();

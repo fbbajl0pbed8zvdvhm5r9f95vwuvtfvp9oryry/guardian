@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
 
 @Environment(EnvType.CLIENT)
-public class OptionButtonWidget extends ButtonWidget {
+public abstract class OptionButtonWidget extends ButtonWidget {
     private final GameOptions.Option option;
 
     public OptionButtonWidget(int i, int j, int k, String string) {

@@ -7,11 +7,11 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Direction;
-import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator {
@@ -156,15 +156,13 @@ public class ItemModelGenerator {
         List<ItemModelGenerator.Span> list = Lists.newArrayList();
 
         for (int k = 0; k < textureAtlasSprite.getFrameCount(); k++) {
-            int[] is = textureAtlasSprite.getFrame(k)[0];
-
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
-                    boolean bl = !this.isTransparent(is, m, l, i, j);
-                    this.checkTransition(ItemModelGenerator.Facing.UP, list, is, m, l, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.Facing.DOWN, list, is, m, l, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.Facing.LEFT, list, is, m, l, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.Facing.RIGHT, list, is, m, l, i, j, bl);
+                    boolean bl = !this.isTransparent(textureAtlasSprite, k, m, l, i, j);
+                    this.checkTransition(ItemModelGenerator.Facing.UP, list, textureAtlasSprite, k, m, l, i, j, bl);
+                    this.checkTransition(ItemModelGenerator.Facing.DOWN, list, textureAtlasSprite, k, m, l, i, j, bl);
+                    this.checkTransition(ItemModelGenerator.Facing.LEFT, list, textureAtlasSprite, k, m, l, i, j, bl);
+                    this.checkTransition(ItemModelGenerator.Facing.RIGHT, list, textureAtlasSprite, k, m, l, i, j, bl);
                 }
             }
         }
@@ -172,10 +170,20 @@ public class ItemModelGenerator {
         return list;
     }
 
-    private void checkTransition(ItemModelGenerator.Facing facing, List<ItemModelGenerator.Span> list, int[] is, int i, int j, int k, int l, boolean bl) {
-        boolean bl2 = this.isTransparent(is, i + facing.getOffsetX(), j + facing.getOffsetY(), k, l) && bl;
+    private void checkTransition(
+        ItemModelGenerator.Facing facing,
+        List<ItemModelGenerator.Span> list,
+        TextureAtlasSprite textureAtlasSprite,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        boolean bl
+    ) {
+        boolean bl2 = this.isTransparent(textureAtlasSprite, i, j + facing.getOffsetX(), k + facing.getOffsetY(), l, m) && bl;
         if (bl2) {
-            this.expandSpan(list, facing, i, j);
+            this.expandSpan(list, facing, j, k);
         }
     }
 
@@ -201,8 +209,8 @@ public class ItemModelGenerator {
         }
     }
 
-    private boolean isTransparent(int[] is, int i, int j, int k, int l) {
-        return i >= 0 && j >= 0 && i < k && j < l ? (is[j * k + i] >> 24 & 0xFF) == 0 : true;
+    private boolean isTransparent(TextureAtlasSprite textureAtlasSprite, int i, int j, int k, int l, int m) {
+        return j >= 0 && k >= 0 && j < l && k < m ? textureAtlasSprite.isTransparent(i, j, k) : true;
     }
 
     @Environment(EnvType.CLIENT)

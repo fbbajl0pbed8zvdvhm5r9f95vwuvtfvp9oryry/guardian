@@ -22,12 +22,55 @@ public class OpenToLanScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")));
-        this.buttons.add(new ButtonWidget(102, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
-        this.gameModeButton = this.addButton(new ButtonWidget(104, this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")));
-        this.allowCommandsButton = this.addButton(new ButtonWidget(103, this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")));
+    protected void init() {
+        this.addButton(
+            new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
+                @Override
+                public void click(double d, double e) {
+                    OpenToLanScreen.this.minecraft.openScreen(null);
+                    String string = OpenToLanScreen.this.minecraft
+                        .getServer()
+                        .publish(GameMode.byKey(OpenToLanScreen.this.gameMode), OpenToLanScreen.this.allowCommands);
+                    Text text;
+                    if (string != null) {
+                        text = new TranslatableText("commands.publish.started", string);
+                    } else {
+                        text = new LiteralText("commands.publish.failed");
+                    }
+
+                    OpenToLanScreen.this.minecraft.gui.getChat().addMessage(text);
+                }
+            }
+        );
+        this.addButton(new ButtonWidget(102, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                OpenToLanScreen.this.minecraft.openScreen(OpenToLanScreen.this.parent);
+            }
+        });
+        this.gameModeButton = this.addButton(new ButtonWidget(104, this.width / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.gameMode")) {
+            @Override
+            public void click(double d, double e) {
+                if ("spectator".equals(OpenToLanScreen.this.gameMode)) {
+                    OpenToLanScreen.this.gameMode = "creative";
+                } else if ("creative".equals(OpenToLanScreen.this.gameMode)) {
+                    OpenToLanScreen.this.gameMode = "adventure";
+                } else if ("adventure".equals(OpenToLanScreen.this.gameMode)) {
+                    OpenToLanScreen.this.gameMode = "survival";
+                } else {
+                    OpenToLanScreen.this.gameMode = "spectator";
+                }
+
+                OpenToLanScreen.this.updateButtonTexts();
+            }
+        });
+        this.allowCommandsButton = this.addButton(new ButtonWidget(103, this.width / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.allowCommands")) {
+            @Override
+            public void click(double d, double e) {
+                OpenToLanScreen.this.allowCommands = !OpenToLanScreen.this.allowCommands;
+                OpenToLanScreen.this.updateButtonTexts();
+            }
+        });
         this.updateButtonTexts();
     }
 
@@ -38,39 +81,6 @@ public class OpenToLanScreen extends Screen {
             this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.on");
         } else {
             this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.off");
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 102) {
-            this.minecraft.openScreen(this.parent);
-        } else if (buttonWidget.id == 104) {
-            if ("spectator".equals(this.gameMode)) {
-                this.gameMode = "creative";
-            } else if ("creative".equals(this.gameMode)) {
-                this.gameMode = "adventure";
-            } else if ("adventure".equals(this.gameMode)) {
-                this.gameMode = "survival";
-            } else {
-                this.gameMode = "spectator";
-            }
-
-            this.updateButtonTexts();
-        } else if (buttonWidget.id == 103) {
-            this.allowCommands = !this.allowCommands;
-            this.updateButtonTexts();
-        } else if (buttonWidget.id == 101) {
-            this.minecraft.openScreen(null);
-            String string = this.minecraft.getServer().publish(GameMode.byKey(this.gameMode), this.allowCommands);
-            Text text;
-            if (string != null) {
-                text = new TranslatableText("commands.publish.started", string);
-            } else {
-                text = new LiteralText("commands.publish.failed");
-            }
-
-            this.minecraft.gui.getChat().addMessage(text);
         }
     }
 

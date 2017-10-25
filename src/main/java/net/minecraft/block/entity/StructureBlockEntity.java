@@ -387,7 +387,7 @@ public class StructureBlockEntity extends BlockEntity {
             StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, new Identifier(this.structureName));
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
             structureTemplate.setAuthor(this.author);
-            return !bl || structureManager.save(minecraftServer, new Identifier(this.structureName));
+            return !bl || structureManager.save(new Identifier(this.structureName));
         } else {
             return false;
         }

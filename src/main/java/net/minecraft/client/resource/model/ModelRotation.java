@@ -4,10 +4,10 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.math.Quaternion;
+import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.util.vector.Matrix4f;
-import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public enum ModelRotation {
@@ -30,7 +30,7 @@ public enum ModelRotation {
 
     private static final Map<Integer, ModelRotation> BY_INDEX = Maps.newHashMap();
     private final int index;
-    private final Matrix4f rotation;
+    private final Quaternion rotation;
     private final int stepsX;
     private final int stepsY;
 
@@ -40,19 +40,14 @@ public enum ModelRotation {
 
     ModelRotation(int i, int j) {
         this.index = getIndex(i, j);
-        this.rotation = new Matrix4f();
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.setIdentity();
-        Matrix4f.rotate(-i * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), matrix4f, matrix4f);
+        Quaternion quaternion = new Quaternion(new Vector3f(0.0F, 1.0F, 0.0F), -j, true);
+        quaternion.mul(new Quaternion(new Vector3f(1.0F, 0.0F, 0.0F), -i, true));
+        this.rotation = quaternion;
         this.stepsX = MathHelper.abs(i / 90);
-        Matrix4f matrix4f2 = new Matrix4f();
-        matrix4f2.setIdentity();
-        Matrix4f.rotate(-j * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), matrix4f2, matrix4f2);
         this.stepsY = MathHelper.abs(j / 90);
-        Matrix4f.mul(matrix4f2, matrix4f, this.rotation);
     }
 
-    public Matrix4f getRotationVector() {
+    public Quaternion getRotationVector() {
         return this.rotation;
     }
 

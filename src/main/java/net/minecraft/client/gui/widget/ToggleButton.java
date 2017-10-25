@@ -42,9 +42,10 @@ public class ToggleButton extends ButtonWidget {
     }
 
     @Override
-    public void render(Minecraft minecraft, int i, int j, float f) {
+    public void render(int i, int j, float f) {
         if (this.visible) {
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+            Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(this.textureLocation);
             GlStateManager.disableDepthTest();
             int k = this.x;

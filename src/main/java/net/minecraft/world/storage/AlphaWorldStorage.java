@@ -31,7 +31,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final StructureManager structureManager;
     protected final DataFixerUpper datafixer;
 
-    public AlphaWorldStorage(File file, String string, boolean bl, DataFixerUpper dataFixerUpper) {
+    public AlphaWorldStorage(File file, String string, @Nullable MinecraftServer minecraftServer, DataFixerUpper dataFixerUpper) {
         this.datafixer = dataFixerUpper;
         this.dir = new File(file, string);
         this.dir.mkdirs();
@@ -39,9 +39,9 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         this.dataDir = new File(this.dir, "data");
         this.dataDir.mkdirs();
         this.name = string;
-        if (bl) {
+        if (minecraftServer != null) {
             this.playerDataDir.mkdirs();
-            this.structureManager = new StructureManager(new File(this.dir, "structures").toString(), dataFixerUpper);
+            this.structureManager = new StructureManager(minecraftServer, this.dir, dataFixerUpper);
         } else {
             this.structureManager = null;
         }

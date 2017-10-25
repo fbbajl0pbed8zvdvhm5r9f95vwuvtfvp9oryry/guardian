@@ -146,7 +146,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     @Override
     public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         this.executor.openScreen(playerEntity);
-        return false;
+        return true;
     }
 
     @Override

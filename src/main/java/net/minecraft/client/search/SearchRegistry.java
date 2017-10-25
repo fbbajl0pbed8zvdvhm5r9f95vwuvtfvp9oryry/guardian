@@ -5,9 +5,9 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.RecipeCollection;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 
 @Environment(EnvType.CLIENT)
 public class SearchRegistry implements ResourceReloadListener {

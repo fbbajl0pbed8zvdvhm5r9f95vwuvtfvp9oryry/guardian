@@ -3,7 +3,6 @@ package net.minecraft.client.tutorial;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.client.Mouse;
 import net.minecraft.client.entity.living.player.Input;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
@@ -21,7 +20,7 @@ public interface TutorialStep {
     default void onPlayerInput(Input input) {
     }
 
-    default void onMouseInput(Mouse mouse) {
+    default void onMouseInput(double d, double e) {
     }
 
     default void onLookAt(ClientWorld clientWorld, HitResult hitResult) {

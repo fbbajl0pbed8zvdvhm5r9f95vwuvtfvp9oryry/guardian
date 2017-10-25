@@ -1,0 +1,72 @@
+package net.minecraft.resource.pack.repository;
+
+import com.google.common.base.Functions;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+
+public class PackRepository<T extends UnopenedPack> {
+    private final Set<RepositorySource> sources = Sets.newHashSet();
+    private final Map<String, T> available = Maps.newHashMap();
+    private final List<T> selected = Lists.newLinkedList();
+    private final UnopenedPack.Factory<T> factory;
+
+    public PackRepository(UnopenedPack.Factory<T> factory) {
+        this.factory = factory;
+    }
+
+    public void reload() {
+        Set<String> set = this.selected.stream().map(UnopenedPack::getId).collect(Collectors.toCollection(LinkedHashSet::new));
+        this.available.clear();
+        this.selected.clear();
+
+        for (RepositorySource repositorySource : this.sources) {
+            repositorySource.loadPacks(this.available, this.factory);
+        }
+
+        this.selected.addAll(set.stream().map(this.available::get).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new)));
+
+        for (T unopenedPack : this.available.values()) {
+            if (unopenedPack.isRequired() && !this.selected.contains(unopenedPack)) {
+                unopenedPack.getPosition().insert(this.selected, unopenedPack, Functions.identity(), false);
+            }
+        }
+    }
+
+    public void select(Collection<T> collection) {
+        this.selected.clear();
+        this.selected.addAll(collection);
+
+        for (T unopenedPack : this.available.values()) {
+            if (unopenedPack.isRequired() && !this.selected.contains(unopenedPack)) {
+                unopenedPack.getPosition().insert(this.selected, unopenedPack, Functions.identity(), false);
+            }
+        }
+    }
+
+    public Collection<T> getAvailable() {
+        return this.available.values();
+    }
+
+    public Collection<T> getSelected() {
+        return this.selected;
+    }
+
+    @Nullable
+    public T getPack(String string) {
+        return this.available.get(string);
+    }
+
+    public void addSource(RepositorySource repositorySource) {
+        this.sources.add(repositorySource);
+    }
+}
+

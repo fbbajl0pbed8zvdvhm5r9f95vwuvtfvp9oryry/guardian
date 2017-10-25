@@ -3,7 +3,6 @@ package net.minecraft.client.render;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -14,19 +13,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderer implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier[] UNICODE_PAGE_LOCATIONS = new Identifier[256];
     private final int[] characterWidths = new int[256];
     public int fontHeight = 9;
@@ -65,15 +67,6 @@ public class TextRenderer implements ResourceReloadListener {
                 k += 85;
             }
 
-            if (gameOptions.anaglyph) {
-                int n = (k * 30 + l * 59 + m * 11) / 100;
-                int o = (k * 30 + l * 70) / 100;
-                int p = (k * 30 + m * 70) / 100;
-                k = n;
-                l = o;
-                m = p;
-            }
-
             if (i >= 16) {
                 k /= 4;
                 l /= 4;
@@ -93,52 +86,45 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private void init() {
-        Resource resource = null;
+        try (
+            Resource resource = Minecraft.getInstance().getResourceManager().getResource(this.fontLocation);
+            NativeImage nativeImage = NativeImage.read(resource.asStream());
+        ) {
+            int i = nativeImage.getWidth();
+            int j = nativeImage.getHeight();
+            int k = j / 16;
+            int l = i / 16;
+            int m = 1;
+            float f = 8.0F / l;
 
-        BufferedImage bufferedImage;
-        try {
-            resource = Minecraft.getInstance().getResourceManager().getResource(this.fontLocation);
-            bufferedImage = TextureUtil.readImage(resource.asStream());
-        } catch (IOException iOException) {
-            throw new RuntimeException(iOException);
-        } finally {
-            IOUtils.closeQuietly(resource);
-        }
+            for (int n = 0; n < 256; n++) {
+                int o = n % 16;
+                int p = n / 16;
+                if (n == 32) {
+                    this.characterWidths[n] = 4;
+                }
 
-        int i = bufferedImage.getWidth();
-        int j = bufferedImage.getHeight();
-        int[] is = new int[i * j];
-        bufferedImage.getRGB(0, 0, i, j, is, 0, i);
-        int k = j / 16;
-        int l = i / 16;
-        int m = 1;
-        float f = 8.0F / l;
+                int q;
+                for (q = l - 1; q >= 0; q--) {
+                    int r = o * l + q;
+                    boolean bl = true;
 
-        for (int n = 0; n < 256; n++) {
-            int o = n % 16;
-            int p = n / 16;
-            if (n == 32) {
-                this.characterWidths[n] = 4;
-            }
+                    for (int s = 0; s < k && bl; s++) {
+                        int t = p * l + s;
+                        if ((nativeImage.getPixelRGBA(r, t) >> 24 & 0xFF) != 0) {
+                            bl = false;
+                        }
+                    }
 
-            int q;
-            for (q = l - 1; q >= 0; q--) {
-                int r = o * l + q;
-                boolean bl = true;
-
-                for (int s = 0; s < k && bl; s++) {
-                    int t = (p * l + s) * i;
-                    if ((is[r + t] >> 24 & 0xFF) != 0) {
-                        bl = false;
+                    if (!bl) {
+                        break;
                     }
                 }
 
-                if (!bl) {
-                    break;
-                }
+                this.characterWidths[n] = (int)(0.5 + ++q * f) + 1;
             }
-
-            this.characterWidths[n] = (int)(0.5 + ++q * f) + 1;
+        } catch (IOException iOException) {
+            LOGGER.error("Cannot load font glyphs, font will not display correctly", iOException);
         }
     }
 
@@ -149,7 +135,7 @@ public class TextRenderer implements ResourceReloadListener {
             resource = Minecraft.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin"));
             resource.asStream().read(this.glyphSizes);
         } catch (IOException iOException) {
-            throw new RuntimeException(iOException);
+            LOGGER.error("Cannot load font/glyph_sizes.bin, unicode glyphs will not render correctly");
         } finally {
             IOUtils.closeQuietly(resource);
         }

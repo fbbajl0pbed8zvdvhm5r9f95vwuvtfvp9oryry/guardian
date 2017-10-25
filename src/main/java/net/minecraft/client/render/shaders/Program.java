@@ -1,7 +1,6 @@
 package net.minecraft.client.render.shaders;
 
 import com.google.common.collect.Maps;
-import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -10,13 +9,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.lwjgl.BufferUtils;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class Program {
@@ -36,7 +36,7 @@ public class Program {
         GLX.attachShader(effect.getId(), this.id);
     }
 
-    public void close(Effect effect) {
+    public void close() {
         this.references--;
         if (this.references <= 0) {
             GLX.deleteShader(this.id);
@@ -53,26 +53,30 @@ public class Program {
         if (program == null) {
             Identifier identifier = new Identifier("shaders/program/" + string + type.getExtension());
             Resource resource = resourceManager.getResource(identifier);
+            ByteBuffer byteBuffer = null;
 
             try {
-                byte[] bs = IOUtils.toByteArray(new BufferedInputStream(resource.asStream()));
-                ByteBuffer byteBuffer = BufferUtils.createByteBuffer(bs.length);
-                byteBuffer.put(bs);
-                ((Buffer)byteBuffer).position(0);
-                int i = GLX.createShader(type.getGlType());
-                GLX.shaderSource(i, byteBuffer);
-                GLX.compileShader(i);
-                if (GLX.getShader(i, GLX.GL_COMPILE_STATUS) == 0) {
-                    String string2 = StringUtils.trim(GLX.getShaderInfoLog(i, 32768));
-                    ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string2);
+                byteBuffer = TextureUtil.readResource(resource.asStream());
+                int i = byteBuffer.position();
+                ((Buffer)byteBuffer).rewind();
+                int j = GLX.createShader(type.getGlType());
+                String string2 = MemoryUtil.memASCII(byteBuffer, i);
+                GLX.shaderSource(j, string2);
+                GLX.compileShader(j);
+                if (GLX.getShader(j, GLX.GL_COMPILE_STATUS) == 0) {
+                    String string3 = StringUtils.trim(GLX.getShaderInfoLog(j, 32768));
+                    ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string3);
                     chainedJsonException.setFileNameAndFlush(identifier.getPath());
                     throw chainedJsonException;
                 }
 
-                program = new Program(type, i, string);
+                program = new Program(type, j, string);
                 type.getPrograms().put(string, program);
             } finally {
                 IOUtils.closeQuietly(resource);
+                if (byteBuffer != null) {
+                    MemoryUtil.memFree(byteBuffer);
+                }
             }
         }
 

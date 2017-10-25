@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.metadata.serializer.AnimationMetadataSerializer;
 
 @Environment(EnvType.CLIENT)
-public class AnimationMetadata implements ResourceMetadataSection {
+public class AnimationMetadata {
+    public static final AnimationMetadataSerializer SERIALIZER = new AnimationMetadataSerializer();
     private final List<AnimationFrame> frames;
     private final int frameWidth;
     private final int frameHeight;
@@ -49,10 +51,6 @@ public class AnimationMetadata implements ResourceMetadataSection {
     public int getFrameTime(int i) {
         AnimationFrame animationFrame = this.getFrame(i);
         return animationFrame.isTimeUnknown() ? this.defaultFrameTime : animationFrame.getTime();
-    }
-
-    public boolean hasFrameTime(int i) {
-        return !this.frames.get(i).isTimeUnknown();
     }
 
     public int getFrameIndex(int i) {

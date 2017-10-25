@@ -41,7 +41,6 @@ dependencies {
     implementation("com.paulscode:codecjorbis:20101023")
     implementation("com.paulscode:codecwav:20101023")
     implementation("com.paulscode:libraryjavasound:20101123")
-    implementation("com.paulscode:librarylwjglopenal:20100824")
     implementation("com.paulscode:soundsystem:20120107")
     implementation("io.netty:netty-all:4.1.9.Final")
     implementation("com.google.guava:guava:21.0")
@@ -52,7 +51,6 @@ dependencies {
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.8.0")
     implementation("com.mojang:authlib:1.5.25")
-    implementation("com.mojang:realms:1.10.22")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")
@@ -60,19 +58,15 @@ dependencies {
     implementation("it.unimi.dsi:fastutil:7.1.0")
     implementation("org.apache.logging.log4j:log4j-api:2.8.1")
     implementation("org.apache.logging.log4j:log4j-core:2.8.1")
-    implementation("net.java.jinput:jinput-platform:2.0.5")
+    implementation("org.lwjgl:lwjgl:3.1.2")
+    implementation("org.lwjgl:lwjgl-jemalloc:3.1.2")
+    implementation("org.lwjgl:lwjgl-openal:3.1.2")
+    implementation("org.lwjgl:lwjgl-opengl:3.1.2")
+    implementation("org.lwjgl:lwjgl-glfw:3.1.2")
+    implementation("org.lwjgl:lwjgl-stb:3.1.2")
     implementation("com.mojang:text2speech:1.10.3")
 
-    if (os_name != "osx") {
-        implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
-        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209")
-        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.4-nightly-20150209")
-    }
-
     if (os_name == "osx") {
-        implementation("org.lwjgl.lwjgl:lwjgl:2.9.2-nightly-20140822")
-        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.2-nightly-20140822")
-        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.2-nightly-20140822")
         implementation("ca.weblite:java-objc-bridge:1.0.0")
     }
 }

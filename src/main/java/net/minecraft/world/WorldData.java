@@ -1,12 +1,16 @@
 package net.minecraft.world;
 
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
@@ -58,6 +62,8 @@ public class WorldData {
     private double borderDamagePerBlock = 0.2;
     private int borderWarningBlocks = 5;
     private int borderWarningTime = 15;
+    private Set<String> disabledDataPacks = Sets.newHashSet();
+    private Set<String> enabledDataPacks = Sets.newHashSet();
     private final Map<DimensionType, NbtCompound> dimensionData = Maps.newEnumMap(DimensionType.class);
     private GameRules gameRules = new GameRules();
 
@@ -204,6 +210,21 @@ public class WorldData {
                 this.dimensionData.put(DimensionType.byId(Integer.parseInt(string2)), nbtCompound3.getCompound(string2));
             }
         }
+
+        if (nbtCompound.contains("DataPacks", 10)) {
+            NbtCompound nbtCompound4 = nbtCompound.getCompound("DataPacks");
+            NbtList nbtList = nbtCompound4.getList("Disabled", 8);
+
+            for (int j = 0; j < nbtList.size(); j++) {
+                this.disabledDataPacks.add(nbtList.getString(j));
+            }
+
+            NbtList nbtList2 = nbtCompound4.getList("Enabled", 8);
+
+            for (int k = 0; k < nbtList2.size(); k++) {
+                this.enabledDataPacks.add(nbtList2.getString(k));
+            }
+        }
     }
 
     public WorldData(WorldSettings worldSettings, String string) {
@@ -259,6 +280,8 @@ public class WorldData {
         this.borderDamagePerBlock = worldData.borderDamagePerBlock;
         this.borderWarningTime = worldData.borderWarningTime;
         this.borderWarningBlocks = worldData.borderWarningBlocks;
+        this.disabledDataPacks = worldData.disabledDataPacks;
+        this.enabledDataPacks = worldData.enabledDataPacks;
     }
 
     public NbtCompound toNbt(@Nullable NbtCompound nbtCompound) {
@@ -273,11 +296,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.12.2");
-        nbtCompound3.putInt("Id", 1343);
-        nbtCompound3.putBoolean("Snapshot", false);
+        nbtCompound3.putString("Name", "17w43a");
+        nbtCompound3.putInt("Id", 1444);
+        nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1343);
+        nbtCompound.putInt("DataVersion", 1444);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -326,6 +349,23 @@ public class WorldData {
         if (nbtCompound2 != null) {
             nbtCompound.put("Player", nbtCompound2);
         }
+
+        NbtCompound nbtCompound5 = new NbtCompound();
+        NbtList nbtList = new NbtList();
+
+        for (String string : this.enabledDataPacks) {
+            nbtList.addElement(new NbtString(string));
+        }
+
+        nbtCompound5.put("Enabled", nbtList);
+        NbtList nbtList2 = new NbtList();
+
+        for (String string2 : this.disabledDataPacks) {
+            nbtList2.addElement(new NbtString(string2));
+        }
+
+        nbtCompound5.put("Disabled", nbtList2);
+        nbtCompound.put("DataPacks", nbtCompound5);
     }
 
     public long getSeed() {
@@ -692,6 +732,10 @@ public class WorldData {
         this.dimensionData.put(dimensionType, nbtCompound);
     }
 
+    public Set<String> getDisabledDataPacks() {
+        return this.disabledDataPacks;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getVersionId() {
         return this.versionId;
@@ -705,6 +749,10 @@ public class WorldData {
     @Environment(EnvType.CLIENT)
     public String getVersionName() {
         return this.versionName;
+    }
+
+    public Set<String> getEnabledDataPacks() {
+        return this.enabledDataPacks;
     }
 }
 

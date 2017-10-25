@@ -2,30 +2,30 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class OutOfMemoryScreen extends Screen {
     @Override
-    public void init() {
-        this.buttons.clear();
-        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, I18n.translate("gui.toTitle")));
-        this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, I18n.translate("menu.quit")));
+    protected void init() {
+        this.addButton(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, I18n.translate("gui.toTitle")) {
+            @Override
+            public void click(double d, double e) {
+                OutOfMemoryScreen.this.minecraft.openScreen(new TitleScreen());
+            }
+        });
+        this.addButton(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, I18n.translate("menu.quit")) {
+            @Override
+            public void click(double d, double e) {
+                OutOfMemoryScreen.this.minecraft.stop();
+            }
+        });
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0) {
-            this.minecraft.openScreen(new TitleScreen());
-        } else if (buttonWidget.id == 1) {
-            this.minecraft.stop();
-        }
-    }
-
-    @Override
-    protected void keyPressed(char c, int i) {
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 
     @Override

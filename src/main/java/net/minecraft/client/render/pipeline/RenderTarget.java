@@ -2,6 +2,7 @@ package net.minecraft.client.render.pipeline;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureUtil;
@@ -220,6 +221,10 @@ public class RenderTarget {
         }
 
         GlStateManager.clear(i);
+        if (Minecraft.IS_MAC) {
+            GlStateManager.getError();
+        }
+
         this.unbindWrite();
     }
 }

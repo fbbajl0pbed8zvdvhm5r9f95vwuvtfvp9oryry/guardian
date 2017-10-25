@@ -17,7 +17,7 @@ import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
 
 @Environment(EnvType.CLIENT)
-public class MapRenderer {
+public class MapRenderer implements AutoCloseable {
     private static final Identifier MAP_ICONS_LOCATION = new Identifier("textures/map/map_icons.png");
     private final TextureManager textureManager;
     private final Map<String, MapRenderer.Texture> mapTextures = Maps.newHashMap();
@@ -51,7 +51,7 @@ public class MapRenderer {
 
     public void clearStateTextures() {
         for (MapRenderer.Texture texture : this.mapTextures.values()) {
-            this.textureManager.close(texture.currentTexture);
+            texture.close();
         }
 
         this.mapTextures.clear();
@@ -62,31 +62,33 @@ public class MapRenderer {
         return texture != null ? texture.mapData : null;
     }
 
+    @Override
+    public void close() {
+        this.clearStateTextures();
+    }
+
     @Environment(EnvType.CLIENT)
-    class Texture {
+    class Texture implements AutoCloseable {
         private final SavedMapData mapData;
         private final DynamicTexture texture;
         private final Identifier currentTexture;
-        private final int[] colors;
 
         private Texture(SavedMapData savedMapData) {
             this.mapData = savedMapData;
-            this.texture = new DynamicTexture(128, 128);
-            this.colors = this.texture.getPixels();
+            this.texture = new DynamicTexture(128, 128, true);
             this.currentTexture = MapRenderer.this.textureManager.register("map/" + savedMapData.id, this.texture);
-
-            for (int i = 0; i < this.colors.length; i++) {
-                this.colors[i] = 0;
-            }
         }
 
         private void updateTexture() {
-            for (int i = 0; i < 16384; i++) {
-                int j = this.mapData.colors[i] & 255;
-                if (j / 4 == 0) {
-                    this.colors[i] = (i + i / 128 & 1) * 8 + 16 << 24;
-                } else {
-                    this.colors[i] = MapColor.BY_ID[j / 4].getColor(j & 3);
+            for (int i = 0; i < 128; i++) {
+                for (int j = 0; j < 128; j++) {
+                    int k = j + i * 128;
+                    int l = this.mapData.colors[k] & 255;
+                    if (l / 4 == 0) {
+                        this.texture.getPixels().setPixelRGBA(j, i, (k + k / 128 & 1) * 8 + 16 << 24);
+                    } else {
+                        this.texture.getPixels().setPixelRGBA(j, i, MapColor.BY_ID[l / 4].getColor(l & 3));
+                    }
                 }
             }
 
@@ -144,6 +146,11 @@ public class MapRenderer {
             GlStateManager.translatef(0.0F, 0.0F, -0.04F);
             GlStateManager.scalef(1.0F, 1.0F, 1.0F);
             GlStateManager.popMatrix();
+        }
+
+        @Override
+        public void close() {
+            this.texture.close();
         }
     }
 }

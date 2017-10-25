@@ -108,25 +108,23 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-    }
+    protected void init() {
+        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                ConnectScreen.this.aborted = true;
+                if (ConnectScreen.this.connection != null) {
+                    ConnectScreen.this.connection.disconnect(new LiteralText("Aborted"));
+                }
 
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0) {
-            this.aborted = true;
-            if (this.connection != null) {
-                this.connection.disconnect(new LiteralText("Aborted"));
+                ConnectScreen.this.minecraft.openScreen(ConnectScreen.this.parent);
             }
-
-            this.minecraft.openScreen(this.parent);
-        }
+        });
     }
 
     @Override

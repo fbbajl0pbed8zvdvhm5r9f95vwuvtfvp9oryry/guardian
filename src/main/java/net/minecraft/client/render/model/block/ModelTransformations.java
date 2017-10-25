@@ -7,9 +7,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.math.Matrix4f;
+import net.minecraft.client.render.math.Quaternion;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.util.math.MathHelper;
-import org.lwjgl.util.vector.Quaternion;
 
 @Environment(EnvType.CLIENT)
 public class ModelTransformations {
@@ -84,34 +84,21 @@ public class ModelTransformations {
         if (modelTransformation != ModelTransformation.NONE) {
             int i = bl ? -1 : 1;
             GlStateManager.translatef(
-                i * (translateX + modelTransformation.translation.x),
-                translateY + modelTransformation.translation.y,
-                translateZ + modelTransformation.translation.z
+                i * (translateX + modelTransformation.translation.x()),
+                translateY + modelTransformation.translation.y(),
+                translateZ + modelTransformation.translation.z()
             );
-            float f = rotateX + modelTransformation.rotation.x;
-            float g = rotateY + modelTransformation.rotation.y;
-            float h = rotateZ + modelTransformation.rotation.z;
+            float f = rotateX + modelTransformation.rotation.x();
+            float g = rotateY + modelTransformation.rotation.y();
+            float h = rotateZ + modelTransformation.rotation.z();
             if (bl) {
                 g = -g;
                 h = -h;
             }
 
-            GlStateManager.multMatrix(makeRotationQuaternion(f, g, h));
-            GlStateManager.scalef(scaleX + modelTransformation.scale.x, scaleY + modelTransformation.scale.y, scaleZ + modelTransformation.scale.z);
+            GlStateManager.multMatrix(new Matrix4f(new Quaternion(f, g, h, true)));
+            GlStateManager.scalef(scaleX + modelTransformation.scale.x(), scaleY + modelTransformation.scale.y(), scaleZ + modelTransformation.scale.z());
         }
-    }
-
-    private static Quaternion makeRotationQuaternion(float f, float g, float h) {
-        float i = f * (float) (Math.PI / 180.0);
-        float j = g * (float) (Math.PI / 180.0);
-        float k = h * (float) (Math.PI / 180.0);
-        float l = MathHelper.sin(0.5F * i);
-        float m = MathHelper.cos(0.5F * i);
-        float n = MathHelper.sin(0.5F * j);
-        float o = MathHelper.cos(0.5F * j);
-        float p = MathHelper.sin(0.5F * k);
-        float q = MathHelper.cos(0.5F * k);
-        return new Quaternion(l * o * q + m * n * p, m * n * q - l * o * p, l * n * q + m * o * p, m * o * q - l * n * p);
     }
 
     public ModelTransformation get(ModelTransformations.Type type) {

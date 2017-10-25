@@ -14,21 +14,21 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
-import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class PostChain {
+public class PostChain implements AutoCloseable {
     private final RenderTarget screenTarget;
     private final ResourceManager resourceManager;
     private final String name;
@@ -53,7 +53,7 @@ public class PostChain {
         this.load(textureManager, identifier);
     }
 
-    public void load(TextureManager textureManager, Identifier identifier) throws IOException, JsonSyntaxException {
+    private void load(TextureManager textureManager, Identifier identifier) throws IOException, JsonSyntaxException {
         JsonParser jsonParser = new JsonParser();
         Resource resource = null;
 
@@ -229,16 +229,16 @@ public class PostChain {
             default:
                 break;
             case 1:
-                uniform.set(fs[0]);
+                uniform.m_1456501(fs[0]);
                 break;
             case 2:
-                uniform.set(fs[0], fs[1]);
+                uniform.m_9890336(fs[0], fs[1]);
                 break;
             case 3:
-                uniform.set(fs[0], fs[1], fs[2]);
+                uniform.m_3110718(fs[0], fs[1], fs[2]);
                 break;
             case 4:
-                uniform.set(fs[0], fs[1], fs[2], fs[3]);
+                uniform.m_7551273(fs[0], fs[1], fs[2], fs[3]);
         }
     }
 
@@ -255,6 +255,7 @@ public class PostChain {
         }
     }
 
+    @Override
     public void close() {
         for (RenderTarget renderTarget : this.customRenderTargets.values()) {
             renderTarget.destroyBuffers();
@@ -274,15 +275,7 @@ public class PostChain {
     }
 
     private void updateOrthoMatrix() {
-        this.shaderOrthoMatrix = new Matrix4f();
-        this.shaderOrthoMatrix.setIdentity();
-        this.shaderOrthoMatrix.m00 = 2.0F / this.screenTarget.width;
-        this.shaderOrthoMatrix.m11 = 2.0F / -this.screenTarget.height;
-        this.shaderOrthoMatrix.m22 = -0.0020001999F;
-        this.shaderOrthoMatrix.m33 = 1.0F;
-        this.shaderOrthoMatrix.m03 = -1.0F;
-        this.shaderOrthoMatrix.m13 = 1.0F;
-        this.shaderOrthoMatrix.m23 = -1.0001999F;
+        this.shaderOrthoMatrix = Matrix4f.m_5417658(this.screenTarget.width, this.screenTarget.height, 0.1F, 1000.0F);
     }
 
     public void resize(int i, int j) {

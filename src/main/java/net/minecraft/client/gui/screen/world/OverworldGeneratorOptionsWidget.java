@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
@@ -18,14 +18,14 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.util.Int2ObjectHashMap;
 
 @Environment(EnvType.CLIENT)
-public class OverworldGeneratorOptionsWidget extends EntryListWidget {
-    private final List<OverworldGeneratorOptionsWidget.GeneratorOptionsEntry> entries = Lists.newArrayList();
-    private final Int2ObjectHashMap<GuiElement> elements = new Int2ObjectHashMap<>();
+public final class OverworldGeneratorOptionsWidget extends EntryListWidget<OverworldGeneratorOptionsWidget.GeneratorOptionsEntry> {
+    private final Int2ObjectHashMap<GuiEventListener> elements = new Int2ObjectHashMap<>();
     private final List<TextFieldWidget> textFields = Lists.newArrayList();
     private final OverworldGeneratorOptionsWidget.GeneratorOption[][] options;
     private int page;
     private final OverworldGeneratorOptionsWidget.Controller controller;
-    private GuiElement selected;
+    @Nullable
+    private GuiEventListener selected;
 
     public OverworldGeneratorOptionsWidget(
         Minecraft minecraft,
@@ -50,23 +50,23 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
             for (int i = 0; i < generatorOptions.length; i += 2) {
                 OverworldGeneratorOptionsWidget.GeneratorOption generatorOption = generatorOptions[i];
                 OverworldGeneratorOptionsWidget.GeneratorOption generatorOption2 = i < generatorOptions.length - 1 ? generatorOptions[i + 1] : null;
-                GuiElement guiElement = this.createElement(generatorOption, 0, generatorOption2 == null);
-                GuiElement guiElement2 = this.createElement(generatorOption2, 160, generatorOption == null);
+                GuiEventListener guiEventListener = this.createElement(generatorOption, 0, generatorOption2 == null);
+                GuiEventListener guiEventListener2 = this.createElement(generatorOption2, 160, generatorOption == null);
                 OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = new OverworldGeneratorOptionsWidget.GeneratorOptionsEntry(
-                    guiElement, guiElement2
+                    guiEventListener, guiEventListener2
                 );
-                this.entries.add(generatorOptionsEntry);
-                if (generatorOption != null && guiElement != null) {
-                    this.elements.put(generatorOption.getId(), guiElement);
-                    if (guiElement instanceof TextFieldWidget) {
-                        this.textFields.add((TextFieldWidget)guiElement);
+                this.add(generatorOptionsEntry);
+                if (generatorOption != null && guiEventListener != null) {
+                    this.elements.put(generatorOption.getId(), guiEventListener);
+                    if (guiEventListener instanceof TextFieldWidget) {
+                        this.textFields.add((TextFieldWidget)guiEventListener);
                     }
                 }
 
-                if (generatorOption2 != null && guiElement2 != null) {
-                    this.elements.put(generatorOption2.getId(), guiElement2);
-                    if (guiElement2 instanceof TextFieldWidget) {
-                        this.textFields.add((TextFieldWidget)guiElement2);
+                if (generatorOption2 != null && guiEventListener2 != null) {
+                    this.elements.put(generatorOption2.getId(), guiEventListener2);
+                    if (guiEventListener2 instanceof TextFieldWidget) {
+                        this.textFields.add((TextFieldWidget)guiEventListener2);
                     }
                 }
             }
@@ -74,17 +74,17 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     }
 
     private void buildPage() {
-        this.entries.clear();
+        this.clear();
 
         for (int i = 0; i < this.options[this.page].length; i += 2) {
             OverworldGeneratorOptionsWidget.GeneratorOption generatorOption = this.options[this.page][i];
             OverworldGeneratorOptionsWidget.GeneratorOption generatorOption2 = i < this.options[this.page].length - 1 ? this.options[this.page][i + 1] : null;
-            GuiElement guiElement = this.elements.get(generatorOption.getId());
-            GuiElement guiElement2 = generatorOption2 != null ? this.elements.get(generatorOption2.getId()) : null;
+            GuiEventListener guiEventListener = this.elements.get(generatorOption.getId());
+            GuiEventListener guiEventListener2 = generatorOption2 != null ? this.elements.get(generatorOption2.getId()) : null;
             OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = new OverworldGeneratorOptionsWidget.GeneratorOptionsEntry(
-                guiElement, guiElement2
+                guiEventListener, guiEventListener2
             );
-            this.entries.add(generatorOptionsEntry);
+            this.add(generatorOptionsEntry);
         }
     }
 
@@ -94,7 +94,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
             this.page = i;
             this.buildPage();
             this.changePage(j, i);
-            this.scrollAmount = 0.0F;
+            this.scrollAmount = 0.0;
         }
     }
 
@@ -106,7 +106,11 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         return this.options.length;
     }
 
-    public GuiElement getSelected() {
+    public GuiEventListener getSelected() {
+        if (this.selected == null) {
+            this.selected = this.children().get(0).selected;
+        }
+
         return this.selected;
     }
 
@@ -122,7 +126,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
     }
 
-    public GuiElement getElement(int i) {
+    public GuiEventListener getElement(int i) {
         return this.elements.get(i);
     }
 
@@ -140,18 +144,18 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
     }
 
-    private void setVisible(GuiElement guiElement, boolean bl) {
-        if (guiElement instanceof ButtonWidget) {
-            ((ButtonWidget)guiElement).visible = bl;
-        } else if (guiElement instanceof TextFieldWidget) {
-            ((TextFieldWidget)guiElement).setVisible(bl);
-        } else if (guiElement instanceof LabelWidget) {
-            ((LabelWidget)guiElement).visible = bl;
+    private void setVisible(GuiEventListener guiEventListener, boolean bl) {
+        if (guiEventListener instanceof ButtonWidget) {
+            ((ButtonWidget)guiEventListener).visible = bl;
+        } else if (guiEventListener instanceof TextFieldWidget) {
+            ((TextFieldWidget)guiEventListener).setVisible(bl);
+        } else if (guiEventListener instanceof LabelWidget) {
+            ((LabelWidget)guiEventListener).visible = bl;
         }
     }
 
     @Nullable
-    private GuiElement createElement(@Nullable OverworldGeneratorOptionsWidget.GeneratorOption generatorOption, int i, boolean bl) {
+    private GuiEventListener createElement(@Nullable OverworldGeneratorOptionsWidget.GeneratorOption generatorOption, int i, boolean bl) {
         if (generatorOption instanceof OverworldGeneratorOptionsWidget.NumberOption) {
             return this.createSlider(this.width / 2 - 155 + i, 0, (OverworldGeneratorOptionsWidget.NumberOption)generatorOption);
         } else if (generatorOption instanceof OverworldGeneratorOptionsWidget.ToggleOption) {
@@ -165,8 +169,8 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         }
     }
 
-    public void setActive(boolean bl) {
-        for (OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry : this.entries) {
+    public void m_0236848(boolean bl) {
+        for (OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry : this.children()) {
             if (generatorOptionsEntry.left instanceof ButtonWidget) {
                 ((ButtonWidget)generatorOptionsEntry.left).active = bl;
             }
@@ -178,19 +182,21 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     }
 
     @Override
-    public boolean mouseClicked(int i, int j, int k) {
-        boolean bl = super.mouseClicked(i, j, k);
-        int l = this.getEntryAt(i, j);
-        if (l >= 0) {
-            OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = this.getEntry(l);
-            if (this.selected != generatorOptionsEntry.selected && this.selected != null && this.selected instanceof TextFieldWidget) {
+    public boolean mouseClicked(double d, double e, int i) {
+        this.getSelected();
+        boolean bl = super.mouseClicked(d, e, i);
+        int j = this.getEntryAt(d, e);
+        if (j >= 0) {
+            OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = this.children().get(j);
+            if (this.selected != generatorOptionsEntry.selected && this.selected instanceof TextFieldWidget) {
                 ((TextFieldWidget)this.selected).setFocused(false);
             }
 
             this.selected = generatorOptionsEntry.selected;
+            return true;
+        } else {
+            return bl;
         }
-
-        return bl;
     }
 
     private GeneratorOptionSlider createSlider(int i, int j, OverworldGeneratorOptionsWidget.NumberOption numberOption) {
@@ -220,7 +226,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     private TextFieldWidget createTextField(int i, int j, OverworldGeneratorOptionsWidget.TextOption textOption) {
         TextFieldWidget textFieldWidget = new TextFieldWidget(textOption.getId(), this.minecraft.textRenderer, i, j, 150, 20);
         textFieldWidget.setText(textOption.getMessage());
-        textFieldWidget.setController(this.controller);
+        textFieldWidget.setResponder(this.controller::setValue);
         textFieldWidget.setVisible(textOption.isVisible());
         textFieldWidget.setFilter(textOption.getValidator());
         return textFieldWidget;
@@ -240,69 +246,71 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         return labelWidget;
     }
 
-    public void keyPressed(char c, int i) {
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        this.getSelected();
         if (this.selected instanceof TextFieldWidget) {
             TextFieldWidget textFieldWidget = (TextFieldWidget)this.selected;
-            if (!Screen.isPaste(i)) {
-                if (i == 15) {
-                    textFieldWidget.setFocused(false);
-                    int l = this.textFields.indexOf(this.selected);
-                    if (Screen.isShiftDown()) {
-                        if (l == 0) {
-                            l = this.textFields.size() - 1;
-                        } else {
-                            l--;
-                        }
-                    } else if (l == this.textFields.size() - 1) {
-                        l = 0;
-                    } else {
-                        l++;
-                    }
-
-                    this.selected = this.textFields.get(l);
-                    textFieldWidget = (TextFieldWidget)this.selected;
-                    textFieldWidget.setFocused(true);
-                    int m = textFieldWidget.y + this.entryHeight;
-                    int n = textFieldWidget.y;
-                    if (m > this.maxY) {
-                        this.scrollAmount = this.scrollAmount + (m - this.maxY);
-                    } else if (n < this.minY) {
-                        this.scrollAmount = n;
-                    }
-                } else {
-                    textFieldWidget.keyPressed(c, i);
-                }
-            } else {
-                String string = Screen.getClipboard();
+            if (Screen.isPaste(i)) {
+                String string = this.minecraft.keyboardHandler.getClipboard();
                 String[] strings = string.split(";");
-                int j = this.textFields.indexOf(this.selected);
-                int k = j;
+                int l = this.textFields.indexOf(this.selected);
+                int m = l;
 
                 for (String string2 : strings) {
-                    TextFieldWidget textFieldWidget2 = this.textFields.get(k);
+                    TextFieldWidget textFieldWidget2 = this.textFields.get(m);
                     textFieldWidget2.setText(string2);
                     textFieldWidget2.onTextChanged(textFieldWidget2.getId(), string2);
-                    if (k == this.textFields.size() - 1) {
-                        k = 0;
+                    if (m == this.textFields.size() - 1) {
+                        m = 0;
                     } else {
-                        k++;
+                        m++;
                     }
 
-                    if (k == j) {
+                    if (m == l) {
                         break;
                     }
                 }
+
+                return true;
+            }
+
+            if (i == 258) {
+                textFieldWidget.setFocused(false);
+                int n = this.textFields.indexOf(this.selected);
+                if (Screen.isShiftDown()) {
+                    if (n == 0) {
+                        n = this.textFields.size() - 1;
+                    } else {
+                        n--;
+                    }
+                } else if (n == this.textFields.size() - 1) {
+                    n = 0;
+                } else {
+                    n++;
+                }
+
+                this.selected = this.textFields.get(n);
+                textFieldWidget = (TextFieldWidget)this.selected;
+                textFieldWidget.setFocused(true);
+                int o = textFieldWidget.y + this.entryHeight;
+                int p = textFieldWidget.y;
+                if (o > this.maxY) {
+                    this.scrollAmount = this.scrollAmount + (o - this.maxY);
+                } else if (p < this.minY) {
+                    this.scrollAmount = p;
+                }
+
+                return true;
             }
         }
-    }
 
-    public OverworldGeneratorOptionsWidget.GeneratorOptionsEntry getEntry(int i) {
-        return this.entries.get(i);
+        return this.selected.keyPressed(i, j, k);
     }
 
     @Override
-    public int size() {
-        return this.entries.size();
+    public boolean charTyped(char c, int i) {
+        return this.getSelected().charTyped(c, i);
     }
 
     @Override
@@ -319,7 +327,7 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     public interface Controller {
         void setValue(int i, boolean bl);
 
-        void setValue(int i, float f);
+        void setValue(int i, double d);
 
         void setValue(int i, String string);
     }
@@ -350,39 +358,41 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class GeneratorOptionsEntry implements EntryListWidget.Entry {
-        private final Minecraft minecraft = Minecraft.getInstance();
-        private final GuiElement left;
-        private final GuiElement right;
-        private GuiElement selected;
+    public static class GeneratorOptionsEntry extends EntryListWidget.Entry<OverworldGeneratorOptionsWidget.GeneratorOptionsEntry> {
+        @Nullable
+        private final GuiEventListener left;
+        @Nullable
+        private final GuiEventListener right;
+        private GuiEventListener selected;
 
-        public GeneratorOptionsEntry(@Nullable GuiElement guiElement, @Nullable GuiElement guiElement2) {
-            this.left = guiElement;
-            this.right = guiElement2;
+        public GeneratorOptionsEntry(@Nullable GuiEventListener guiEventListener, @Nullable GuiEventListener guiEventListener2) {
+            this.left = guiEventListener;
+            this.right = guiEventListener2;
+            this.selected = guiEventListener;
         }
 
-        public GuiElement getLeft() {
+        public GuiEventListener getLeft() {
             return this.left;
         }
 
-        public GuiElement getRight() {
+        public GuiEventListener getRight() {
             return this.right;
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.renderOption(this.left, k, n, o, false, f);
-            this.renderOption(this.right, k, n, o, false, f);
+        public void render(int i, int j, int k, int l, boolean bl, float f) {
+            this.renderOption(this.left, this.getY(), k, l, false, f);
+            this.renderOption(this.right, this.getY(), k, l, false, f);
         }
 
-        private void renderOption(GuiElement guiElement, int i, int j, int k, boolean bl, float f) {
-            if (guiElement != null) {
-                if (guiElement instanceof ButtonWidget) {
-                    this.renderButton((ButtonWidget)guiElement, i, j, k, bl, f);
-                } else if (guiElement instanceof TextFieldWidget) {
-                    this.renderTextField((TextFieldWidget)guiElement, i, bl);
-                } else if (guiElement instanceof LabelWidget) {
-                    this.renderLabel((LabelWidget)guiElement, i, j, k, bl);
+        private void renderOption(GuiEventListener guiEventListener, int i, int j, int k, boolean bl, float f) {
+            if (guiEventListener != null) {
+                if (guiEventListener instanceof ButtonWidget) {
+                    this.renderButton((ButtonWidget)guiEventListener, i, j, k, bl, f);
+                } else if (guiEventListener instanceof TextFieldWidget) {
+                    this.renderTextField((TextFieldWidget)guiEventListener, i, j, k, bl, f);
+                } else if (guiEventListener instanceof LabelWidget) {
+                    this.renderLabel((LabelWidget)guiEventListener, i, j, k, bl, f);
                 }
             }
         }
@@ -390,85 +400,59 @@ public class OverworldGeneratorOptionsWidget extends EntryListWidget {
         private void renderButton(ButtonWidget buttonWidget, int i, int j, int k, boolean bl, float f) {
             buttonWidget.y = i;
             if (!bl) {
-                buttonWidget.render(this.minecraft, j, k, f);
+                buttonWidget.render(j, k, f);
             }
         }
 
-        private void renderTextField(TextFieldWidget textFieldWidget, int i, boolean bl) {
+        private void renderTextField(TextFieldWidget textFieldWidget, int i, int j, int k, boolean bl, float f) {
             textFieldWidget.y = i;
             if (!bl) {
-                textFieldWidget.render();
+                textFieldWidget.render(j, k, f);
             }
         }
 
-        private void renderLabel(LabelWidget labelWidget, int i, int j, int k, boolean bl) {
+        private void renderLabel(LabelWidget labelWidget, int i, int j, int k, boolean bl, float f) {
             labelWidget.y = i;
             if (!bl) {
-                labelWidget.render(this.minecraft, j, k);
+                labelWidget.render(j, k, f);
             }
         }
 
         @Override
-        public void renderOutOfBounds(int i, int j, int k, float f) {
-            this.renderOption(this.left, k, 0, 0, true, f);
-            this.renderOption(this.right, k, 0, 0, true, f);
+        public void renderOutOfBounds(float f) {
+            this.renderOption(this.left, this.getY(), 0, 0, true, f);
+            this.renderOption(this.right, this.getY(), 0, 0, true, f);
         }
 
         @Override
-        public boolean mouseClicked(int i, int j, int k, int l, int m, int n) {
-            boolean bl = this.mouseClicked(this.left, j, k, l);
-            boolean bl2 = this.mouseClicked(this.right, j, k, l);
-            return bl || bl2;
-        }
-
-        private boolean mouseClicked(GuiElement guiElement, int i, int j, int k) {
-            if (guiElement == null) {
+        public boolean mouseClicked(double d, double e, int i) {
+            if (this.mouseClicked(this.left, d, e, i)) {
+                this.selected = this.left;
+                return true;
+            } else if (this.mouseClicked(this.right, d, e, i)) {
+                this.selected = this.right;
+                return true;
+            } else {
                 return false;
             }
-
-            if (guiElement instanceof ButtonWidget) {
-                return this.mouseClicked((ButtonWidget)guiElement, i, j, k);
-            }
-
-            if (guiElement instanceof TextFieldWidget) {
-                this.mouseClicked((TextFieldWidget)guiElement, i, j, k);
-            }
-
-            return false;
         }
 
-        private boolean mouseClicked(ButtonWidget buttonWidget, int i, int j, int k) {
-            boolean bl = buttonWidget.mouseClicked(this.minecraft, i, j);
-            if (bl) {
-                this.selected = buttonWidget;
-            }
-
-            return bl;
-        }
-
-        private void mouseClicked(TextFieldWidget textFieldWidget, int i, int j, int k) {
-            textFieldWidget.mouseClicked(i, j, k);
-            if (textFieldWidget.isFocused()) {
-                this.selected = textFieldWidget;
-            }
+        private boolean mouseClicked(GuiEventListener guiEventListener, double d, double e, int i) {
+            return guiEventListener != null && guiEventListener.mouseClicked(d, e, i);
         }
 
         @Override
-        public void mouseReleased(int i, int j, int k, int l, int m, int n) {
-            this.mouseReleased(this.left, j, k, l);
-            this.mouseReleased(this.right, j, k, l);
+        public boolean mouseReleased(double d, double e, int i) {
+            return this.mouseReleased(this.left, d, e, i) || this.mouseReleased(this.right, d, e, i);
         }
 
-        private void mouseReleased(GuiElement guiElement, int i, int j, int k) {
-            if (guiElement != null) {
-                if (guiElement instanceof ButtonWidget) {
-                    this.mouseReleased((ButtonWidget)guiElement, i, j, k);
-                }
-            }
+        private boolean mouseReleased(GuiEventListener guiEventListener, double d, double e, int i) {
+            return guiEventListener != null && guiEventListener.mouseReleased(d, e, i);
         }
 
-        private void mouseReleased(ButtonWidget buttonWidget, int i, int j, int k) {
-            buttonWidget.mouseReleased(i, j);
+        @Override
+        public boolean mouseDragged(double d, double e, int i, double f, double g) {
+            return this.selected != null && this.selected.mouseDragged(d, e, i, f, g);
         }
     }
 

@@ -27,64 +27,57 @@ public class SoundsScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         this.name = I18n.translate("options.sounds.title");
         this.off = I18n.translate("options.off");
         int i = 0;
-        this.buttons
-            .add(
-                new SoundsScreen.SoundSliderWidget(
-                    SoundCategory.MASTER.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundCategory.MASTER, true
-                )
-            );
+        this.addButton(
+            new SoundsScreen.SoundSliderWidget(
+                SoundCategory.MASTER.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundCategory.MASTER, true
+            )
+        );
         i += 2;
 
         for (SoundCategory soundCategory : SoundCategory.values()) {
             if (soundCategory != SoundCategory.MASTER) {
-                this.buttons
-                    .add(
-                        new SoundsScreen.SoundSliderWidget(
-                            soundCategory.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, false
-                        )
-                    );
+                this.addButton(
+                    new SoundsScreen.SoundSliderWidget(
+                        soundCategory.ordinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundCategory, false
+                    )
+                );
                 i++;
             }
         }
 
-        this.buttons
-            .add(
-                new OptionButtonWidget(
-                    201,
-                    this.width / 2 - 75,
-                    this.height / 6 - 12 + 24 * (++i >> 1),
-                    GameOptions.Option.SHOW_SUBTITLES,
-                    this.options.getAsString(GameOptions.Option.SHOW_SUBTITLES)
-                )
-            );
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
-    }
-
-    @Override
-    protected void keyPressed(char c, int i) {
-        if (i == 1) {
-            this.minecraft.options.save();
-        }
-
-        super.keyPressed(c, i);
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.openScreen(this.parent);
-            } else if (buttonWidget.id == 201) {
-                this.minecraft.options.set(GameOptions.Option.SHOW_SUBTITLES, 1);
-                buttonWidget.message = this.minecraft.options.getAsString(GameOptions.Option.SHOW_SUBTITLES);
-                this.minecraft.options.save();
+        this.addButton(
+            new OptionButtonWidget(
+                201,
+                this.width / 2 - 75,
+                this.height / 6 - 12 + 24 * (++i >> 1),
+                GameOptions.Option.SHOW_SUBTITLES,
+                this.options.getAsString(GameOptions.Option.SHOW_SUBTITLES)
+            ) {
+                @Override
+                public void click(double d, double e) {
+                    SoundsScreen.this.minecraft.options.set(GameOptions.Option.SHOW_SUBTITLES, 1);
+                    this.message = SoundsScreen.this.minecraft.options.getAsString(GameOptions.Option.SHOW_SUBTITLES);
+                    SoundsScreen.this.minecraft.options.save();
+                }
             }
-        }
+        );
+        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                SoundsScreen.this.minecraft.options.save();
+                SoundsScreen.this.minecraft.openScreen(SoundsScreen.this.parent);
+            }
+        });
+    }
+
+    @Override
+    public void close() {
+        this.minecraft.options.save();
+        super.close();
     }
 
     @Override
@@ -103,7 +96,7 @@ public class SoundsScreen extends Screen {
     class SoundSliderWidget extends ButtonWidget {
         private final SoundCategory soundCatergory;
         private final String widgetName;
-        public float sliderButtonPos = 1.0F;
+        public double sliderButtonPos = 1.0;
         public boolean dragging;
 
         public SoundSliderWidget(int i, int j, int k, SoundCategory soundCategory, boolean bl) {
@@ -124,8 +117,8 @@ public class SoundsScreen extends Screen {
             if (this.visible) {
                 if (this.dragging) {
                     this.sliderButtonPos = (float)(i - (this.x + 4)) / (this.width - 8);
-                    this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0F, 1.0F);
-                    minecraft.options.setSoundCategoryVolume(this.soundCatergory, this.sliderButtonPos);
+                    this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0, 1.0);
+                    minecraft.options.setSoundCategoryVolume(this.soundCatergory, (float)this.sliderButtonPos);
                     minecraft.options.save();
                     this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(this.soundCatergory);
                 }
@@ -137,18 +130,13 @@ public class SoundsScreen extends Screen {
         }
 
         @Override
-        public boolean mouseClicked(Minecraft minecraft, int i, int j) {
-            if (super.mouseClicked(minecraft, i, j)) {
-                this.sliderButtonPos = (float)(i - (this.x + 4)) / (this.width - 8);
-                this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0F, 1.0F);
-                minecraft.options.setSoundCategoryVolume(this.soundCatergory, this.sliderButtonPos);
-                minecraft.options.save();
-                this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(this.soundCatergory);
-                this.dragging = true;
-                return true;
-            } else {
-                return false;
-            }
+        public void click(double d, double e) {
+            this.sliderButtonPos = (d - (this.x + 4)) / (this.width - 8);
+            this.sliderButtonPos = MathHelper.clamp(this.sliderButtonPos, 0.0, 1.0);
+            SoundsScreen.this.minecraft.options.setSoundCategoryVolume(this.soundCatergory, (float)this.sliderButtonPos);
+            SoundsScreen.this.minecraft.options.save();
+            this.message = this.widgetName + ": " + SoundsScreen.this.getVolume(this.soundCatergory);
+            this.dragging = true;
         }
 
         @Override
@@ -156,7 +144,7 @@ public class SoundsScreen extends Screen {
         }
 
         @Override
-        public void mouseReleased(int i, int j) {
+        public void release(double d, double e) {
             if (this.dragging) {
                 SoundsScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }

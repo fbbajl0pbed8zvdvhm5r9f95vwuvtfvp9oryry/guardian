@@ -1,5 +1,14 @@
 package net.minecraft.util;
 
+import java.io.File;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.security.AccessController;
+import java.security.PrivilegedActionException;
+import java.security.PrivilegedExceptionAction;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -7,24 +16,27 @@ import java.util.concurrent.FutureTask;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Utils {
-    @Environment(EnvType.CLIENT)
-    public static Utils.OS getOS() {
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    public static Utils.OperatingSystem getOS() {
         String string = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         if (string.contains("win")) {
-            return Utils.OS.WINDOWS;
+            return Utils.OperatingSystem.WINDOWS;
         } else if (string.contains("mac")) {
-            return Utils.OS.MACOS;
+            return Utils.OperatingSystem.MAC_OS_X;
         } else if (string.contains("solaris")) {
-            return Utils.OS.SOLARIS;
+            return Utils.OperatingSystem.SOLARIS;
         } else if (string.contains("sunos")) {
-            return Utils.OS.SOLARIS;
+            return Utils.OperatingSystem.SOLARIS;
         } else if (string.contains("linux")) {
-            return Utils.OS.LINUX;
+            return Utils.OperatingSystem.LINUX;
         } else {
-            return string.contains("unix") ? Utils.OS.LINUX : Utils.OS.UNKNOWN;
+            return string.contains("unix") ? Utils.OperatingSystem.LINUX : Utils.OperatingSystem.UNKNOWN;
         }
     }
 
@@ -46,13 +58,90 @@ public class Utils {
         return list.get(list.size() - 1);
     }
 
-    @Environment(EnvType.CLIENT)
-    public enum OS {
+    public enum OperatingSystem {
         LINUX,
         SOLARIS,
-        WINDOWS,
-        MACOS,
+        WINDOWS {
+            @Environment(EnvType.CLIENT)
+            @Override
+            protected String[] getOpenUrlArgs(URL uRL) {
+                return new String[]{"rundll32", "url.dll,FileProtocolHandler", uRL.toString()};
+            }
+
+            @Environment(EnvType.CLIENT)
+            @Override
+            public void openUrl(URL uRL) {
+            }
+        },
+        MAC_OS_X {
+            @Environment(EnvType.CLIENT)
+            @Override
+            protected String[] getOpenUrlArgs(URL uRL) {
+                return new String[]{"open", uRL.toString()};
+            }
+        },
         UNKNOWN;
+
+        OperatingSystem() {
+        }
+
+        @Environment(EnvType.CLIENT)
+        public void openUrl(final URL uRL) {
+            try {
+                Process process = AccessController.doPrivileged(new PrivilegedExceptionAction<Process>() {
+                    public Process run() throws Exception {
+                        return Runtime.getRuntime().exec(OperatingSystem.this.getOpenUrlArgs(uRL));
+                    }
+                });
+
+                for (String string : IOUtils.readLines(process.getErrorStream())) {
+                    Utils.LOGGER.error(string);
+                }
+
+                process.getInputStream().close();
+                process.getErrorStream().close();
+                process.getOutputStream().close();
+            } catch (PrivilegedActionException | IOException exception) {
+                Utils.LOGGER.error("Couldn't open file", exception);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        public void openUri(URI uRI) {
+            try {
+                this.openUrl(uRI.toURL());
+            } catch (MalformedURLException malformedURLException) {
+                Utils.LOGGER.error("Couldn't open file", malformedURLException);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        public void openFile(File file) {
+            try {
+                this.openUrl(file.toURI().toURL());
+            } catch (MalformedURLException malformedURLException) {
+                Utils.LOGGER.error("Couldn't open file", malformedURLException);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        protected String[] getOpenUrlArgs(URL uRL) {
+            String string = uRL.toString();
+            if ("file".equals(uRL.getProtocol())) {
+                string = string.replace("file:", "file://");
+            }
+
+            return new String[]{"xdg-open", string};
+        }
+
+        @Environment(EnvType.CLIENT)
+        public void openUri(String string) {
+            try {
+                this.openUrl(new URI(string).toURL());
+            } catch (URISyntaxException | MalformedURLException exception) {
+                Utils.LOGGER.error("Couldn't open file", exception);
+            }
+        }
     }
 }
 

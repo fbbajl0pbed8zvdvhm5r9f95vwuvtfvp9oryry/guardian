@@ -43,7 +43,7 @@ import paulscode.sound.SoundSystemException;
 import paulscode.sound.SoundSystemLogger;
 import paulscode.sound.Source;
 import paulscode.sound.codecs.CodecJOrbis;
-import paulscode.sound.libraries.LibraryLWJGLOpenAL;
+import paulscode.sound.libraries.LibraryLWJGL3;
 
 @Environment(EnvType.CLIENT)
 public class SoundEngine {
@@ -69,7 +69,7 @@ public class SoundEngine {
         this.options = gameOptions;
 
         try {
-            SoundSystemConfig.addLibrary(LibraryLWJGLOpenAL.class);
+            SoundSystemConfig.addLibrary(LibraryLWJGL3.class);
             SoundSystemConfig.setCodec("ogg", CodecJOrbis.class);
         } catch (SoundSystemException soundSystemException) {
             LOGGER.error(MARKER, "Error linking with the LibraryJavaSound plug-in", soundSystemException);

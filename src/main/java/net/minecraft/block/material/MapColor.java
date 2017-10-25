@@ -61,11 +61,16 @@ public class MapColor {
     public static final MapColor BLACK_TERRACOTTA = new MapColor(51, 2430480);
     public final int color;
     public final int id;
+    private final int f_9969538;
 
     private MapColor(int i, int j) {
         if (i >= 0 && i <= 63) {
             this.id = i;
             this.color = j;
+            int k = j >> 16 & 0xFF;
+            int l = j >> 8 & 0xFF;
+            int m = j >> 0 & 0xFF;
+            this.f_9969538 = m << 16 | l << 8 | k << 0;
             BY_ID[i] = this;
         } else {
             throw new IndexOutOfBoundsException("Map colour ID must be between 0 and 63 (inclusive)");
@@ -94,7 +99,7 @@ public class MapColor {
         int k = (this.color >> 16 & 0xFF) * j / 255;
         int l = (this.color >> 8 & 0xFF) * j / 255;
         int m = (this.color & 0xFF) * j / 255;
-        return 0xFF000000 | k << 16 | l << 8 | m;
+        return 0xFF000000 | m << 16 | l << 8 | k;
     }
 
     public static MapColor of(DyeColor dyeColor) {

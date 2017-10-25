@@ -2,21 +2,30 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class RealmsButton {
+public abstract class RealmsButton {
     protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     private final RealmsButtonProxy proxy;
 
     public RealmsButton(int i, int j, int k, String string) {
-        this.proxy = new RealmsButtonProxy(this, i, j, k, string);
+        this.proxy = new RealmsButtonProxy(this, i, j, k, string) {
+            @Override
+            public void click(double d, double e) {
+                RealmsButton.this.onClick(d, e);
+            }
+        };
     }
 
     public RealmsButton(int i, int j, int k, int l, int m, String string) {
-        this.proxy = new RealmsButtonProxy(this, i, j, k, string, l, m);
+        this.proxy = new RealmsButtonProxy(this, i, j, k, string, l, m) {
+            @Override
+            public void click(double d, double e) {
+                RealmsButton.this.onClick(d, e);
+            }
+        };
     }
 
     public ButtonWidget getProxy() {
@@ -52,13 +61,7 @@ public class RealmsButton {
     }
 
     public void render(int i, int j, float f) {
-        this.proxy.render(Minecraft.getInstance(), i, j, f);
-    }
-
-    public void clicked(int i, int j) {
-    }
-
-    public void released(int i, int j) {
+        this.proxy.render(i, j, f);
     }
 
     public void blit(int i, int j, int k, int l, int m, int n) {
@@ -70,6 +73,11 @@ public class RealmsButton {
 
     public int getYImage(boolean bl) {
         return this.proxy.getSuperYImage(bl);
+    }
+
+    public abstract void onClick(double d, double e);
+
+    public void onRelease(double d, double e) {
     }
 }
 

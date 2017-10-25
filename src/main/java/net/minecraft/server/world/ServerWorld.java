@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.ListenableFuture;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -145,9 +144,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
         savedScoreboardData.setScoreboard(this.scoreboard);
         ((ServerScoreboard)this.scoreboard).addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
-        this.lootTables = new LootTables(new File(new File(this.storage.getDirectory(), "data"), "loot_tables"));
-        this.advancements = new AdvancementManager(new File(new File(this.storage.getDirectory(), "data"), "advancements"));
-        this.functions = new FunctionManager(new File(new File(this.storage.getDirectory(), "data"), "functions"), this.server);
+        this.lootTables = new LootTables(this.server.getResourceManager());
+        this.advancements = new AdvancementManager(this.server.getResourceManager());
+        this.functions = new FunctionManager(this.server);
         this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
         this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
         this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());

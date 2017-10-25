@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 
 @Environment(EnvType.CLIENT)
-public class RealmsEditBox {
+public class RealmsEditBox extends RealmsGuiEventListener {
     private final TextFieldWidget editBox;
 
     public RealmsEditBox(int i, int j, int k, int l, int m) {
@@ -29,20 +29,42 @@ public class RealmsEditBox {
         this.editBox.setText(string);
     }
 
-    public void keyPressed(char c, int i) {
-        this.editBox.keyPressed(c, i);
+    @Override
+    public boolean charTyped(char c, int i) {
+        return this.editBox.charTyped(c, i);
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        return this.editBox.keyPressed(i, j, k);
     }
 
     public boolean isFocused() {
         return this.editBox.isFocused();
     }
 
-    public void mouseClicked(int i, int j, int k) {
-        this.editBox.mouseClicked(i, j, k);
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return this.editBox.mouseClicked(d, e, i);
     }
 
-    public void render() {
-        this.editBox.render();
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        return this.editBox.mouseReleased(d, e, i);
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.editBox.mouseDragged(d, e, i, f, g);
+    }
+
+    @Override
+    public boolean mouseScrolled(double d) {
+        return this.editBox.mouseScrolled(d);
+    }
+
+    public void render(int i, int j, float f) {
+        this.editBox.render(i, j, f);
     }
 
     public void setMaxLength(int i) {

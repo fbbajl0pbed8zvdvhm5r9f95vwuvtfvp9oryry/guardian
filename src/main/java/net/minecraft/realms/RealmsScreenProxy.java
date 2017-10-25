@@ -1,10 +1,10 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
-import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
@@ -15,7 +15,6 @@ public class RealmsScreenProxy extends Screen {
 
     public RealmsScreenProxy(RealmsScreen realmsScreen) {
         this.delegate = realmsScreen;
-        this.buttons = Collections.synchronizedList(Lists.newArrayList());
     }
 
     public RealmsScreen getDelegate() {
@@ -23,7 +22,13 @@ public class RealmsScreenProxy extends Screen {
     }
 
     @Override
-    public void init() {
+    public void init(Minecraft minecraft, int i, int j) {
+        this.delegate.init(minecraft, i, j);
+        super.init(minecraft, i, j);
+    }
+
+    @Override
+    protected void init() {
         this.delegate.init();
         super.init();
     }
@@ -108,17 +113,16 @@ public class RealmsScreenProxy extends Screen {
         return this.textRenderer.split(string, i);
     }
 
-    @Override
-    public final void buttonClicked(ButtonWidget buttonWidget) {
-        this.delegate.buttonClicked(((RealmsButtonProxy)buttonWidget).get());
-    }
-
     public void clear() {
-        this.buttons.clear();
+        this.children.clear();
     }
 
-    public void addButton(RealmsButton realmsButton) {
-        this.buttons.add(realmsButton.getProxy());
+    public void addButton(RealmsGuiEventListener realmsGuiEventListener) {
+        this.children.add(realmsGuiEventListener.getEventProxy());
+    }
+
+    public void removeButton(RealmsButton realmsButton) {
+        this.addButton(realmsButton.getProxy());
     }
 
     public List<RealmsButton> getButtons() {
@@ -131,41 +135,29 @@ public class RealmsScreenProxy extends Screen {
         return list;
     }
 
-    public void removeButton(RealmsButton realmsButton) {
-        this.buttons.remove(realmsButton.getProxy());
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return this.delegate.mouseClicked(d, e, i);
     }
 
     @Override
-    public void mouseClicked(int i, int j, int k) {
-        this.delegate.mouseClicked(i, j, k);
-        super.mouseClicked(i, j, k);
+    public boolean mouseReleased(double d, double e, int i) {
+        return this.delegate.mouseReleased(d, e, i);
     }
 
     @Override
-    public void handleMouse() {
-        this.delegate.mouseEvent();
-        super.handleMouse();
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.delegate.mouseDragged(d, e, i, f, g);
     }
 
     @Override
-    public void handleKeyboard() {
-        this.delegate.keyboardEvent();
-        super.handleKeyboard();
+    public boolean keyPressed(int i, int j, int k) {
+        return this.delegate.keyPressed(i, j, k);
     }
 
     @Override
-    public void mouseReleased(int i, int j, int k) {
-        this.delegate.mouseReleased(i, j, k);
-    }
-
-    @Override
-    public void mouseDragged(int i, int j, int k, long l) {
-        this.delegate.mouseDragged(i, j, k, l);
-    }
-
-    @Override
-    public void keyPressed(char c, int i) {
-        this.delegate.keyPressed(c, i);
+    public boolean charTyped(char c, int i) {
+        return this.delegate.charTyped(c, i);
     }
 
     @Override

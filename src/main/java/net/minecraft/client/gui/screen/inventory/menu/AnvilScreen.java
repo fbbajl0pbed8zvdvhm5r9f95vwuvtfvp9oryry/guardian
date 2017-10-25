@@ -4,6 +4,7 @@ import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
@@ -19,7 +20,6 @@ import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuListener {
@@ -35,9 +35,14 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     }
 
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.renameTextField.isFocused() ? this.renameTextField : null;
+    }
+
+    @Override
+    protected void init() {
         super.init();
-        Keyboard.enableRepeatEvents(true);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         this.renameTextField = new TextFieldWidget(0, this.textRenderer, i + 62, j + 24, 103, 12);
@@ -45,6 +50,8 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
         this.renameTextField.setMaxLength(35);
+        this.renameTextField.setResponder(this::m_5013862);
+        this.children.add(this.renameTextField);
         this.menu.removeListener(this);
         this.menu.addListener(this);
     }
@@ -52,7 +59,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     public void removed() {
         super.removed();
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         this.menu.removeListener(this);
     }
 
@@ -94,13 +101,8 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         GlStateManager.enableLighting();
     }
 
-    @Override
-    protected void keyPressed(char c, int i) {
-        if (this.renameTextField.keyPressed(c, i)) {
-            this.sendRenameUpdates();
-        } else {
-            super.keyPressed(c, i);
-        }
+    private void m_5013862(int i, String string) {
+        this.sendRenameUpdates();
     }
 
     private void sendRenameUpdates() {
@@ -118,19 +120,13 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
-        this.renameTextField.mouseClicked(i, j, k);
-    }
-
-    @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
         super.render(i, j, f);
         this.renderTooltip(i, j);
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
-        this.renameTextField.render();
+        this.renameTextField.render(i, j, f);
     }
 
     @Override

@@ -39,15 +39,15 @@ import net.minecraft.client.render.model.block.MultiPart;
 import net.minecraft.client.render.model.block.MultiVariant;
 import net.minecraft.client.render.model.block.Selector;
 import net.minecraft.client.render.model.block.Variant;
+import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.client.texture.SpriteSource;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
@@ -97,12 +97,15 @@ public class ModelBakery {
     );
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");
-    private static final String MISSING_MODEL_MESH = "{    'textures': {       'particle': 'missingno',       'missingno': 'missingno'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}"
+    private static final String MISSING_MODEL_MESH = ("{    'textures': {       'particle': '"
+            + MissingTextureAtlasSprite.getInstance().getName()
+            + "',       'missingno': '"
+            + MissingTextureAtlasSprite.getInstance().getName()
+            + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}")
         .replaceAll("'", "\"");
     private static final Map<String, String> BUILT_IN = Maps.newHashMap();
     private static final Joiner PARENT_CHAIN_JOINER = Joiner.on(" -> ");
     private final ResourceManager resourceManager;
-    private final Map<Identifier, TextureAtlasSprite> sprites = Maps.newHashMap();
     private final Map<Identifier, BlockModel> blockModels = Maps.newLinkedHashMap();
     private final Map<ModelIdentifier, MultiVariant> variants = Maps.newLinkedHashMap();
     private final Map<BlockModelDefinition, Collection<ModelIdentifier>> f_5550162 = Maps.newLinkedHashMap();
@@ -223,7 +226,7 @@ public class ModelBakery {
                 list.add(this.m_5673037(identifier, resource));
             }
         } catch (IOException iOException) {
-            throw new RuntimeException("Encountered an exception when loading model definition of model " + identifier2, iOException);
+            LOGGER.error("Encountered an exception when loading model definition of model " + identifier2, iOException);
         }
 
         return new BlockModelDefinition(list);
@@ -750,7 +753,7 @@ public class ModelBakery {
 
     @Nullable
     private BakedModel bake(BlockModel blockModel, ModelRotation modelRotation, boolean bl) {
-        TextureAtlasSprite textureAtlasSprite = this.sprites.get(new Identifier(blockModel.getTexture("particle")));
+        TextureAtlasSprite textureAtlasSprite = this.blockAtlas.getSprite(new Identifier(blockModel.getTexture("particle")));
         BasicBakedModel.Builder builder = new BasicBakedModel.Builder(blockModel, blockModel.getItemOverrides()).particleIcon(textureAtlasSprite);
         if (blockModel.getElements().isEmpty()) {
             return null;
@@ -759,7 +762,7 @@ public class ModelBakery {
         for (BlockElement blockElement : blockModel.getElements()) {
             for (Direction direction : blockElement.faces.keySet()) {
                 BlockElementFace blockElementFace = blockElement.faces.get(direction);
-                TextureAtlasSprite textureAtlasSprite2 = this.sprites.get(new Identifier(blockModel.getTexture(blockElementFace.texture)));
+                TextureAtlasSprite textureAtlasSprite2 = this.blockAtlas.getSprite(new Identifier(blockModel.getTexture(blockElementFace.texture)));
                 if (blockElementFace.cullFace == null) {
                     builder.unculledFace(this.bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelRotation, bl));
                 } else {
@@ -884,20 +887,9 @@ public class ModelBakery {
     }
 
     private void loadSprites() {
-        final Set<Identifier> set = this.getBlockTextures();
+        Set<Identifier> set = this.getBlockTextures();
         set.addAll(this.getItemTextures());
-        set.remove(TextureAtlas.MISSING_TEXTURE_ID);
-        SpriteSource spriteSource = new SpriteSource() {
-            @Override
-            public void registerSprites(TextureAtlas textureAtlas) {
-                for (Identifier identifier : set) {
-                    TextureAtlasSprite textureAtlasSprite = textureAtlas.registerSprite(identifier);
-                    ModelBakery.this.sprites.put(identifier, textureAtlasSprite);
-                }
-            }
-        };
-        this.blockAtlas.load(this.resourceManager, spriteSource);
-        this.sprites.put(new Identifier("missingno"), this.blockAtlas.getMissingSprite());
+        this.blockAtlas.load(this.resourceManager, set);
     }
 
     private Set<Identifier> getItemTextures() {
@@ -953,11 +945,7 @@ public class ModelBakery {
             }
         }
 
-        for (TextureAtlasSprite textureAtlasSprite : this.sprites.values()) {
-            if (!textureAtlasSprite.isAnimated()) {
-                textureAtlasSprite.clearFrames();
-            }
-        }
+        this.blockAtlas.m_1972470();
     }
 
     private BlockModel generateItemModels(BlockModel blockModel) {

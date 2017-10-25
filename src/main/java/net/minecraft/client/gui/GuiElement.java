@@ -11,7 +11,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class GuiElement {
+public abstract class GuiElement {
     public static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/options_background.png");
     public static final Identifier STATS_ICONS_LOCATION = new Identifier("textures/gui/container/stats_icons.png");
     public static final Identifier ICONS_LOCATION = new Identifier("textures/gui/icons.png");

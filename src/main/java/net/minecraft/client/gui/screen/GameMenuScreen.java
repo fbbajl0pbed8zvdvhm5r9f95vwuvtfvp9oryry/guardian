@@ -10,73 +10,73 @@ import net.minecraft.realms.RealmsBridge;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
-    private int saveStep;
-    private int ticks;
-
     @Override
-    public void init() {
-        this.saveStep = 0;
-        this.buttons.clear();
+    protected void init() {
         int i = -16;
         int j = 98;
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + -16, I18n.translate("menu.returnToMenu")));
-        if (!this.minecraft.isIntegratedServerRunning()) {
-            this.buttons.get(0).message = I18n.translate("menu.disconnect");
-        }
-
-        this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + -16, I18n.translate("menu.returnToGame")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.options")));
         ButtonWidget buttonWidget = this.addButton(
-            new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.shareToLan"))
-        );
-        buttonWidget.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
-        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.advancements")));
-        this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.stats")));
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        switch (buttonWidget.id) {
-            case 0:
-                this.minecraft.openScreen(new OptionsScreen(this, this.minecraft.options));
-                break;
-            case 1:
-                boolean bl = this.minecraft.isIntegratedServerRunning();
-                boolean bl2 = this.minecraft.isConnectedToRealms();
-                buttonWidget.active = false;
-                this.minecraft.world.disconnect();
-                this.minecraft.setWorld(null);
-                if (bl) {
-                    this.minecraft.openScreen(new TitleScreen());
-                } else if (bl2) {
-                    RealmsBridge realmsBridge = new RealmsBridge();
-                    realmsBridge.switchToRealms(new TitleScreen());
-                } else {
-                    this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
+            new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + -16, I18n.translate("menu.returnToMenu")) {
+                @Override
+                public void click(double d, double e) {
+                    boolean bl = GameMenuScreen.this.minecraft.isIntegratedServerRunning();
+                    boolean bl2 = GameMenuScreen.this.minecraft.isConnectedToRealms();
+                    this.active = false;
+                    GameMenuScreen.this.minecraft.world.disconnect();
+                    GameMenuScreen.this.minecraft.setWorld(null);
+                    if (bl) {
+                        GameMenuScreen.this.minecraft.openScreen(new TitleScreen());
+                    } else if (bl2) {
+                        RealmsBridge realmsBridge = new RealmsBridge();
+                        realmsBridge.switchToRealms(new TitleScreen());
+                    } else {
+                        GameMenuScreen.this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
+                    }
                 }
-            case 2:
-            case 3:
-            default:
-                break;
-            case 4:
-                this.minecraft.openScreen(null);
-                this.minecraft.lockMouse();
-                break;
-            case 5:
-                this.minecraft.openScreen(new AdvancementsScreen(this.minecraft.player.networkHandler.getAdvancements()));
-                break;
-            case 6:
-                this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
-                break;
-            case 7:
-                this.minecraft.openScreen(new OpenToLanScreen(this));
+            }
+        );
+        if (!this.minecraft.isIntegratedServerRunning()) {
+            buttonWidget.message = I18n.translate("menu.disconnect");
         }
+
+        this.addButton(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + -16, I18n.translate("menu.returnToGame")) {
+            @Override
+            public void click(double d, double e) {
+                GameMenuScreen.this.minecraft.openScreen(null);
+                GameMenuScreen.this.minecraft.mouseHandler.grabMouse();
+            }
+        });
+        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.options")) {
+            @Override
+            public void click(double d, double e) {
+                GameMenuScreen.this.minecraft.openScreen(new OptionsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.options));
+            }
+        });
+        ButtonWidget buttonWidget2 = this.addButton(
+            new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + -16, 98, 20, I18n.translate("menu.shareToLan")) {
+                @Override
+                public void click(double d, double e) {
+                    GameMenuScreen.this.minecraft.openScreen(new OpenToLanScreen(GameMenuScreen.this));
+                }
+            }
+        );
+        buttonWidget2.active = this.minecraft.isSingleplayer() && !this.minecraft.getServer().isPublished();
+        this.addButton(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.advancements")) {
+            @Override
+            public void click(double d, double e) {
+                GameMenuScreen.this.minecraft.openScreen(new AdvancementsScreen(GameMenuScreen.this.minecraft.player.networkHandler.getAdvancements()));
+            }
+        });
+        this.addButton(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + -16, 98, 20, I18n.translate("gui.stats")) {
+            @Override
+            public void click(double d, double e) {
+                GameMenuScreen.this.minecraft.openScreen(new StatsScreen(GameMenuScreen.this, GameMenuScreen.this.minecraft.player.getStats()));
+            }
+        });
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.ticks++;
     }
 
     @Override

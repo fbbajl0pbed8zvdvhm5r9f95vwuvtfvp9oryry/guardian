@@ -13,7 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class RealmsScreen {
+public abstract class RealmsScreen extends RealmsGuiEventListener {
     public static final int SKIN_HEAD_U = 8;
     public static final int SKIN_HEAD_V = 8;
     public static final int SKIN_HEAD_WIDTH = 8;
@@ -37,6 +37,7 @@ public class RealmsScreen {
     }
 
     public void init(Minecraft minecraft, int i, int j) {
+        this.minecraft = minecraft;
     }
 
     public void drawCenteredString(String string, int i, int j, int k) {
@@ -139,53 +140,24 @@ public class RealmsScreen {
         return this.proxy.wrapLines(string, i);
     }
 
-    public void buttonClicked(RealmsButton realmsButton) {
-    }
-
-    public static RealmsButton newButton(int i, int j, int k, String string) {
-        return new RealmsButton(i, j, k, string);
-    }
-
-    public static RealmsButton newButton(int i, int j, int k, int l, int m, String string) {
-        return new RealmsButton(i, j, k, l, m, string);
-    }
-
-    public void buttonsClear() {
+    public void childrenClear() {
         this.proxy.clear();
     }
 
+    public void addWidget(RealmsGuiEventListener realmsGuiEventListener) {
+        this.proxy.addButton(realmsGuiEventListener);
+    }
+
     public void buttonsAdd(RealmsButton realmsButton) {
-        this.proxy.addButton(realmsButton);
+        this.proxy.removeButton(realmsButton);
     }
 
     public List<RealmsButton> buttons() {
         return this.proxy.getButtons();
     }
 
-    public void buttonsRemove(RealmsButton realmsButton) {
-        this.proxy.removeButton(realmsButton);
-    }
-
     public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {
         return new RealmsEditBox(i, j, k, l, m);
-    }
-
-    public void mouseClicked(int i, int j, int k) {
-    }
-
-    public void mouseEvent() {
-    }
-
-    public void keyboardEvent() {
-    }
-
-    public void mouseReleased(int i, int j, int k) {
-    }
-
-    public void mouseDragged(int i, int j, int k, long l) {
-    }
-
-    public void keyPressed(char c, int i) {
     }
 
     public void confirmResult(boolean bl, int i) {

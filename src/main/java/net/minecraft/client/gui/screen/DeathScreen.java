@@ -20,60 +20,58 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
+    protected void init() {
         this.ticksSinceDeath = 0;
+        String string;
+        String string2;
         if (this.minecraft.world.getData().isHardcore()) {
-            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.spectate")));
-            this.buttons
-                .add(
-                    new ButtonWidget(
-                        1,
-                        this.width / 2 - 100,
-                        this.height / 4 + 96,
-                        I18n.translate("deathScreen." + (this.minecraft.isIntegratedServerRunning() ? "deleteWorld" : "leaveServer"))
-                    )
-                );
+            string = I18n.translate("deathScreen.spectate");
+            string2 = I18n.translate("deathScreen." + (this.minecraft.isIntegratedServerRunning() ? "deleteWorld" : "leaveServer"));
         } else {
-            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
-            this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
-            if (this.minecraft.getSession() == null) {
-                this.buttons.get(1).active = false;
-            }
+            string = I18n.translate("deathScreen.respawn");
+            string2 = I18n.translate("deathScreen.titleScreen");
         }
 
-        for (ButtonWidget buttonWidget : this.buttons) {
+        this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, string) {
+            @Override
+            public void click(double d, double e) {
+                DeathScreen.this.minecraft.player.respawn();
+                DeathScreen.this.minecraft.openScreen(null);
+            }
+        });
+        ButtonWidget buttonWidget = this.addButton(
+            new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, string2) {
+                @Override
+                public void click(double d, double e) {
+                    if (DeathScreen.this.minecraft.world.getData().isHardcore()) {
+                        DeathScreen.this.minecraft.openScreen(new TitleScreen());
+                    } else {
+                        ConfirmScreen confirmScreen = new ConfirmScreen(
+                            DeathScreen.this,
+                            I18n.translate("deathScreen.quit.confirm"),
+                            "",
+                            I18n.translate("deathScreen.titleScreen"),
+                            I18n.translate("deathScreen.respawn"),
+                            0
+                        );
+                        DeathScreen.this.minecraft.openScreen(confirmScreen);
+                        confirmScreen.disableButtons(20);
+                    }
+                }
+            }
+        );
+        if (!this.minecraft.world.getData().isHardcore() && this.minecraft.getSession() == null) {
             buttonWidget.active = false;
         }
-    }
 
-    @Override
-    protected void keyPressed(char c, int i) {
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        switch (buttonWidget.id) {
-            case 0:
-                this.minecraft.player.respawn();
-                this.minecraft.openScreen(null);
-                break;
-            case 1:
-                if (this.minecraft.world.getData().isHardcore()) {
-                    this.minecraft.openScreen(new TitleScreen());
-                } else {
-                    ConfirmScreen confirmScreen = new ConfirmScreen(
-                        this,
-                        I18n.translate("deathScreen.quit.confirm"),
-                        "",
-                        I18n.translate("deathScreen.titleScreen"),
-                        I18n.translate("deathScreen.respawn"),
-                        0
-                    );
-                    this.minecraft.openScreen(confirmScreen);
-                    confirmScreen.disableButtons(20);
-                }
+        for (ButtonWidget buttonWidget2 : this.buttons) {
+            buttonWidget2.active = false;
         }
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 
     @Override

@@ -2,12 +2,10 @@ package net.minecraft.client.tutorial;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Mouse;
 import net.minecraft.client.entity.living.player.Input;
 import net.minecraft.client.gui.toast.TutorialToast;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -112,8 +110,8 @@ public class MovementTutorialStep implements TutorialStep {
     }
 
     @Override
-    public void onMouseInput(Mouse mouse) {
-        if (MathHelper.abs(mouse.x) > 0.01 || MathHelper.abs(mouse.y) > 0.01) {
+    public void onMouseInput(double d, double e) {
+        if (Math.abs(d) > 0.01 || Math.abs(e) > 0.01) {
             this.looked = true;
         }
     }

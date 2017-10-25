@@ -1,9 +1,10 @@
 package net.minecraft.client.gui.screen;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Window;
@@ -15,21 +16,21 @@ public class VideoOptionsScreen extends Screen {
     private final Screen parent;
     protected String title = "Video Settings";
     private final GameOptions options;
-    private EntryListWidget listWidget;
+    private OptionListWidget listWidget;
     private static final GameOptions.Option[] VIDEO_OPTIONS = new GameOptions.Option[]{
         GameOptions.Option.GRAPHICS,
         GameOptions.Option.RENDER_DISTANCE,
         GameOptions.Option.AMBIENT_OCCLUSION,
         GameOptions.Option.FRAMERATE_LIMIT,
-        GameOptions.Option.ANAGLYPH,
+        GameOptions.Option.ENABLE_VSYNC,
         GameOptions.Option.VIEW_BOBBING,
         GameOptions.Option.GUI_SCALE,
         GameOptions.Option.ATTACK_INDICATOR,
         GameOptions.Option.GAMMA,
         GameOptions.Option.RENDER_CLOUDS,
-        GameOptions.Option.PARTICLES,
         GameOptions.Option.USE_FULLSCREEN,
-        GameOptions.Option.ENABLE_VSYNC,
+        GameOptions.Option.FULLSCREEN_RESOLUTION,
+        GameOptions.Option.PARTICLES,
         GameOptions.Option.MAPMAP_LEVELS,
         GameOptions.Option.USE_VBO,
         GameOptions.Option.ENTITY_SHADOWS
@@ -40,13 +41,25 @@ public class VideoOptionsScreen extends Screen {
         this.options = gameOptions;
     }
 
+    @Nullable
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.listWidget;
+    }
+
+    @Override
+    protected void init() {
         this.title = I18n.translate("options.videoTitle");
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")));
+        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                VideoOptionsScreen.this.minecraft.options.save();
+                VideoOptionsScreen.this.minecraft.window.changeFullscreenVideoMode();
+                VideoOptionsScreen.this.minecraft.openScreen(VideoOptionsScreen.this.parent);
+            }
+        });
         if (GLX.useVbos) {
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 44, this.height - 44, 25, VIDEO_OPTIONS);
         } else {
             GameOptions.Option[] options = new GameOptions.Option[VIDEO_OPTIONS.length - 1];
             int i = 0;
@@ -60,58 +73,53 @@ public class VideoOptionsScreen extends Screen {
                 i++;
             }
 
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, options);
-        }
-    }
-
-    @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.listWidget.handleMouse();
-    }
-
-    @Override
-    protected void keyPressed(char c, int i) {
-        if (i == 1) {
-            this.minecraft.options.save();
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 44, this.height - 44, 25, options);
         }
 
-        super.keyPressed(c, i);
+        this.children.add(this.listWidget);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.openScreen(this.parent);
+    public void close() {
+        this.minecraft.options.save();
+        super.close();
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        int j = this.options.guiScale;
+        if (super.mouseClicked(d, e, i)) {
+            if (this.options.guiScale != j) {
+                Window window = new Window(this.minecraft);
+                int k = window.getWidth();
+                int l = window.getHeight();
+                this.init(this.minecraft, k, l);
             }
+
+            return true;
+        } else {
+            return false;
         }
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        int l = this.options.guiScale;
-        super.mouseClicked(i, j, k);
-        this.listWidget.mouseClicked(i, j, k);
-        if (this.options.guiScale != l) {
-            Window window = new Window(this.minecraft);
-            int m = window.getWidth();
-            int n = window.getHeight();
-            this.init(this.minecraft, m, n);
+    public boolean mouseReleased(double d, double e, int i) {
+        int j = this.options.guiScale;
+        if (super.mouseReleased(d, e, i)) {
+            return true;
         }
-    }
 
-    @Override
-    protected void mouseReleased(int i, int j, int k) {
-        int l = this.options.guiScale;
-        super.mouseReleased(i, j, k);
-        this.listWidget.mouseReleased(i, j, k);
-        if (this.options.guiScale != l) {
-            Window window = new Window(this.minecraft);
-            int m = window.getWidth();
-            int n = window.getHeight();
-            this.init(this.minecraft, m, n);
+        if (this.listWidget.mouseReleased(d, e, i)) {
+            if (this.options.guiScale != j) {
+                Window window = new Window(this.minecraft);
+                int k = window.getWidth();
+                int l = window.getHeight();
+                this.init(this.minecraft, k, l);
+            }
+
+            return true;
+        } else {
+            return false;
         }
     }
 

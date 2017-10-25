@@ -5,7 +5,6 @@ import com.google.common.util.concurrent.Runnables;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 import java.util.Date;
@@ -21,35 +20,33 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.glu.Project;
+import org.lwjgl.opengl.GL;
 
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
     private final float ticks;
     private String splashText;
+    private ButtonWidget f_1210240;
     private ButtonWidget buttonResetDemo;
     private float renderTicks;
     private DynamicTexture defualtBackgroundImage;
@@ -111,7 +108,7 @@ public class TitleScreen extends Screen {
 
         this.ticks = RANDOM.nextFloat();
         this.outdatedGpuWarning = "";
-        if (!GLContext.getCapabilities().OpenGL20 && !GLX.isNextGen()) {
+        if (!GL.getCapabilities().OpenGL20 && !GLX.isNextGen()) {
             this.outdatedGpuWarning = I18n.translate("title.oldgl1");
             this.warningInfo = I18n.translate("title.oldgl2");
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
@@ -135,12 +132,13 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 
     @Override
-    public void init() {
-        this.defualtBackgroundImage = new DynamicTexture(256, 256);
+    protected void init() {
+        this.defualtBackgroundImage = new DynamicTexture(256, 256, false);
         this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
         this.copyrightTextWidth = this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!");
         this.copyrightTextX = this.width - this.copyrightTextWidth - 2;
@@ -162,15 +160,35 @@ public class TitleScreen extends Screen {
             this.initWidgetsNormal(j, 24);
         }
 
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.translate("menu.options")));
-        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit")));
-        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, j + 72 + 12));
+        this.f_1210240 = this.addButton(new ButtonWidget(0, this.width / 2 - 100, j + 72 + 12, 98, 20, I18n.translate("menu.options")) {
+            @Override
+            public void click(double d, double e) {
+                TitleScreen.this.minecraft.openScreen(new OptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options));
+            }
+        });
+        this.addButton(new ButtonWidget(4, this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.translate("menu.quit")) {
+            @Override
+            public void click(double d, double e) {
+                TitleScreen.this.minecraft.stop();
+            }
+        });
+        this.addButton(
+            new LanguageButton(5, this.width / 2 - 124, j + 72 + 12) {
+                @Override
+                public void click(double d, double e) {
+                    TitleScreen.this.minecraft
+                        .openScreen(
+                            new LanguageOptionsScreen(TitleScreen.this, TitleScreen.this.minecraft.options, TitleScreen.this.minecraft.getLanguageManager())
+                        );
+                }
+            }
+        );
         synchronized (this.threadedLock) {
             this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
             this.warningTextWidth = this.textRenderer.getWidth(this.warningInfo);
             int k = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
             this.x1 = (this.width - k) / 2;
-            this.y1 = this.buttons.get(0).y - 24;
+            this.y1 = j - 24;
             this.x2 = this.x1 + k;
             this.y2 = this.y1 + 24;
         }
@@ -183,73 +201,64 @@ public class TitleScreen extends Screen {
         }
 
         if (this.areRealmsNotificationsEnabled()) {
-            this.realmsNotifScreen.setSize(this.width, this.height);
-            this.realmsNotifScreen.init();
+            this.realmsNotifScreen.init(this.minecraft, this.width, this.height);
         }
     }
 
     private void initWidgetsNormal(int i, int j) {
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, i, I18n.translate("menu.singleplayer")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")));
-        this.realmsButton = this.addButton(new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")));
+        this.addButton(new ButtonWidget(1, this.width / 2 - 100, i, I18n.translate("menu.singleplayer")) {
+            @Override
+            public void click(double d, double e) {
+                TitleScreen.this.minecraft.openScreen(new SelectWorldScreen(TitleScreen.this));
+            }
+        });
+        this.addButton(new ButtonWidget(2, this.width / 2 - 100, i + j * 1, I18n.translate("menu.multiplayer")) {
+            @Override
+            public void click(double d, double e) {
+                TitleScreen.this.minecraft.openScreen(new MultiplayerScreen(TitleScreen.this));
+            }
+        });
+        this.realmsButton = this.addButton(new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")) {
+            @Override
+            public void click(double d, double e) {
+                TitleScreen.this.switchToRealms();
+            }
+        });
     }
 
     private void initWidgetsDemo(int i, int j) {
-        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, i, I18n.translate("menu.playdemo")));
-        this.buttonResetDemo = this.addButton(new ButtonWidget(12, this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")));
+        this.addButton(new ButtonWidget(11, this.width / 2 - 100, i, I18n.translate("menu.playdemo")) {
+            @Override
+            public void click(double d, double e) {
+                TitleScreen.this.minecraft.startGame("Demo_World", "Demo_World", DemoServerWorld.SETTINGS);
+            }
+        });
+        this.buttonResetDemo = this.addButton(
+            new ButtonWidget(12, this.width / 2 - 100, i + j * 1, I18n.translate("menu.resetdemo")) {
+                @Override
+                public void click(double d, double e) {
+                    WorldStorageSource worldStorageSource = TitleScreen.this.minecraft.getWorldStorageSource();
+                    WorldData worldData = worldStorageSource.getData("Demo_World");
+                    if (worldData != null) {
+                        TitleScreen.this.minecraft
+                            .openScreen(
+                                new ConfirmScreen(
+                                    TitleScreen.this,
+                                    I18n.translate("selectWorld.deleteQuestion"),
+                                    "'" + worldData.getName() + "' " + I18n.translate("selectWorld.deleteWarning"),
+                                    I18n.translate("selectWorld.deleteButton"),
+                                    I18n.translate("gui.cancel"),
+                                    12
+                                )
+                            );
+                    }
+                }
+            }
+        );
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
         WorldData worldData = worldStorageSource.getData("Demo_World");
         if (worldData == null) {
             this.buttonResetDemo.active = false;
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0) {
-            this.minecraft.openScreen(new OptionsScreen(this, this.minecraft.options));
-        }
-
-        if (buttonWidget.id == 5) {
-            this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
-        }
-
-        if (buttonWidget.id == 1) {
-            this.minecraft.openScreen(new SelectWorldScreen(this));
-        }
-
-        if (buttonWidget.id == 2) {
-            this.minecraft.openScreen(new MultiplayerScreen(this));
-        }
-
-        if (buttonWidget.id == 14 && this.realmsButton.visible) {
-            this.switchToRealms();
-        }
-
-        if (buttonWidget.id == 4) {
-            this.minecraft.stop();
-        }
-
-        if (buttonWidget.id == 11) {
-            this.minecraft.startGame("Demo_World", "Demo_World", DemoServerWorld.SETTINGS);
-        }
-
-        if (buttonWidget.id == 12) {
-            WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
-            WorldData worldData = worldStorageSource.getData("Demo_World");
-            if (worldData != null) {
-                this.minecraft
-                    .openScreen(
-                        new ConfirmScreen(
-                            this,
-                            I18n.translate("selectWorld.deleteQuestion"),
-                            "'" + worldData.getName() + "' " + I18n.translate("selectWorld.deleteWarning"),
-                            I18n.translate("selectWorld.deleteButton"),
-                            I18n.translate("gui.cancel"),
-                            12
-                        )
-                    );
-            }
         }
     }
 
@@ -269,13 +278,7 @@ public class TitleScreen extends Screen {
             this.minecraft.openScreen(this);
         } else if (i == 13) {
             if (bl) {
-                try {
-                    Class<?> class_ = Class.forName("java.awt.Desktop");
-                    Object object = class_.getMethod("getDesktop").invoke(null);
-                    class_.getMethod("browse", URI.class).invoke(object, new URI(this.warningInfoLink));
-                } catch (Throwable throwable) {
-                    LOGGER.error("Couldn't open link", throwable);
-                }
+                Utils.getOS().openUri(this.warningInfoLink);
             }
 
             this.minecraft.openScreen(this);
@@ -288,7 +291,7 @@ public class TitleScreen extends Screen {
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        GlStateManager.multMatrix(Matrix4f.m_1153697(120.0, 1.0F, 0.05F, 10.0F));
         GlStateManager.matrixMode(5888);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
@@ -412,7 +415,7 @@ public class TitleScreen extends Screen {
         this.drawBackgroundImage();
         this.drawBackgroundImage();
         this.minecraft.getRenderTarget().bindWrite(true);
-        GlStateManager.viewport(0, 0, this.minecraft.width, this.minecraft.height);
+        GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
         float g = 120.0F / (this.width > this.height ? this.width : this.height);
         float h = this.height * g / 256.0F;
         float k = this.width * g / 256.0F;
@@ -462,7 +465,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.12.2";
+        String string = "Minecraft 17w43a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -471,14 +474,14 @@ public class TitleScreen extends Screen {
 
         this.drawString(this.textRenderer, string, 2, this.height - 10, -1);
         this.drawString(this.textRenderer, "Copyright Mojang AB. Do not distribute!", this.copyrightTextX, this.height - 10, -1);
-        if (i > this.copyrightTextX && i < this.copyrightTextX + this.copyrightTextWidth && j > this.height - 10 && j < this.height && Mouse.isInsideWindow()) {
+        if (i > this.copyrightTextX && i < this.copyrightTextX + this.copyrightTextWidth && j > this.height - 10 && j < this.height) {
             fill(this.copyrightTextX, this.height - 1, this.copyrightTextX + this.copyrightTextWidth, this.height, -1);
         }
 
         if (this.outdatedGpuWarning != null && !this.outdatedGpuWarning.isEmpty()) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);
-            this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.buttons.get(0).y - 12, -1);
+            this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.y1 + 12, -1);
         }
 
         super.render(i, j, f);
@@ -488,28 +491,34 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
+    public boolean mouseClicked(double d, double e, int i) {
+        if (super.mouseClicked(d, e, i)) {
+            return true;
+        }
+
         synchronized (this.threadedLock) {
             if (!this.outdatedGpuWarning.isEmpty()
                 && !StringUtils.isStringEmpty(this.warningInfoLink)
-                && i >= this.x1
-                && i <= this.x2
-                && j >= this.y1
-                && j <= this.y2) {
+                && d >= this.x1
+                && d <= this.x2
+                && e >= this.y1
+                && e <= this.y2) {
                 ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
                 confirmChatLinkScreen.noWarning();
                 this.minecraft.openScreen(confirmChatLinkScreen);
+                return true;
             }
         }
 
         if (this.areRealmsNotificationsEnabled()) {
-            this.realmsNotifScreen.mouseClicked(i, j, k);
+            return this.realmsNotifScreen.mouseClicked(d, e, i);
         }
 
-        if (i > this.copyrightTextX && i < this.copyrightTextX + this.copyrightTextWidth && j > this.height - 10 && j < this.height) {
+        if (d > this.copyrightTextX && d < this.copyrightTextX + this.copyrightTextWidth && e > this.height - 10 && e < this.height) {
             this.minecraft.openScreen(new CreditsScreen(false, Runnables.doNothing()));
         }
+
+        return false;
     }
 
     @Override
@@ -517,6 +526,8 @@ public class TitleScreen extends Screen {
         if (this.realmsNotifScreen != null) {
             this.realmsNotifScreen.removed();
         }
+
+        this.defualtBackgroundImage.close();
     }
 }
 

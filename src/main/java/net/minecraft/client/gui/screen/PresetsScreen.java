@@ -26,7 +26,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 import net.minecraft.world.gen.chunk.FlatWorldLayer;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
@@ -44,55 +43,38 @@ public class PresetsScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        Keyboard.enableRepeatEvents(true);
+    protected void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.titleText = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
         this.customPresetField = new TextFieldWidget(2, this.textRenderer, 50, 40, this.width - 100, 20);
         this.listWidget = new PresetsScreen.PresetsListWidget();
+        this.children.add(this.listWidget);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getGeneratorOptions());
+        this.children.add(this.customPresetField);
         this.selectButton = this.addButton(
-            new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select"))
+            new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")) {
+                @Override
+                public void click(double d, double e) {
+                    PresetsScreen.this.parent.setGeneratorOptions(PresetsScreen.this.customPresetField.getText());
+                    PresetsScreen.this.minecraft.openScreen(PresetsScreen.this.parent);
+                }
+            }
         );
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
+        this.addButton(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                PresetsScreen.this.minecraft.openScreen(PresetsScreen.this.parent);
+            }
+        });
         this.activateSelectButtonIfPresetSelected();
     }
 
     @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.listWidget.handleMouse();
-    }
-
-    @Override
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
-    }
-
-    @Override
-    protected void mouseClicked(int i, int j, int k) {
-        this.customPresetField.mouseClicked(i, j, k);
-        super.mouseClicked(i, j, k);
-    }
-
-    @Override
-    protected void keyPressed(char c, int i) {
-        if (!this.customPresetField.keyPressed(c, i)) {
-            super.keyPressed(c, i);
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0 && this.isPresetSelected()) {
-            this.parent.setGeneratorOptions(this.customPresetField.getText());
-            this.minecraft.openScreen(this.parent);
-        } else if (buttonWidget.id == 1) {
-            this.minecraft.openScreen(this.parent);
-        }
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     @Override
@@ -102,7 +84,7 @@ public class PresetsScreen extends Screen {
         this.drawCenteredString(this.textRenderer, this.titleText, this.width / 2, 8, 16777215);
         this.drawString(this.textRenderer, this.shareText, 50, 30, 10526880);
         this.drawString(this.textRenderer, this.listText, 50, 70, 10526880);
-        this.customPresetField.render();
+        this.customPresetField.render(i, j, f);
         super.render(i, j, f);
     }
 
@@ -277,10 +259,10 @@ public class PresetsScreen extends Screen {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-            bufferBuilder.vertex(i + 0, j + 18, PresetsScreen.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 18, PresetsScreen.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 18, j + 0, PresetsScreen.this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
-            bufferBuilder.vertex(i + 0, j + 0, PresetsScreen.this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 0, j + 18, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 18, j + 18, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 18) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 18, j + 0, this.drawOffset).texture((k + 18) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
+            bufferBuilder.vertex(i + 0, j + 0, this.drawOffset).texture((k + 0) * 0.0078125F, (l + 0) * 0.0078125F).nextVertex();
             tesselator.end();
         }
 
@@ -290,10 +272,11 @@ public class PresetsScreen extends Screen {
         }
 
         @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
+        protected boolean entryClicked(int i, int j, double d, double e) {
             this.selectedEntryIndex = i;
             PresetsScreen.this.activateSelectButtonIfPresetSelected();
             PresetsScreen.this.customPresetField.setText(PresetsScreen.PRESETS.get(PresetsScreen.this.listWidget.selectedEntryIndex).presetLayers);
+            return true;
         }
 
         @Override

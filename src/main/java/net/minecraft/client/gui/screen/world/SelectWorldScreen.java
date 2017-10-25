@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -28,57 +29,73 @@ public class SelectWorldScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.worldList;
+    }
+
+    @Override
+    protected void init() {
         this.title = I18n.translate("selectWorld.title");
         this.worldList = new WorldSelectionList(this, this.minecraft, this.width, this.height, 32, this.height - 64, 36);
         this.addButtons();
     }
 
-    @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.worldList.handleMouse();
-    }
-
     public void addButtons() {
         this.playSelectedWorldButton = this.addButton(
-            new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, I18n.translate("selectWorld.select"))
+            new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, I18n.translate("selectWorld.select")) {
+                @Override
+                public void click(double d, double e) {
+                    WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
+                    if (worldSelectionEntry != null) {
+                        worldSelectionEntry.select();
+                    }
+                }
+            }
         );
-        this.addButton(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, I18n.translate("selectWorld.create")));
-        this.renameWorldButton = this.addButton(new ButtonWidget(4, this.width / 2 - 154, this.height - 28, 72, 20, I18n.translate("selectWorld.edit")));
-        this.deleteWorldButton = this.addButton(new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, I18n.translate("selectWorld.delete")));
-        this.recreateWorldButton = this.addButton(new ButtonWidget(5, this.width / 2 + 4, this.height - 28, 72, 20, I18n.translate("selectWorld.recreate")));
-        this.addButton(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel")));
+        this.addButton(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, I18n.translate("selectWorld.create")) {
+            @Override
+            public void click(double d, double e) {
+                SelectWorldScreen.this.minecraft.openScreen(new CreateWorldScreen(SelectWorldScreen.this));
+            }
+        });
+        this.renameWorldButton = this.addButton(new ButtonWidget(4, this.width / 2 - 154, this.height - 28, 72, 20, I18n.translate("selectWorld.edit")) {
+            @Override
+            public void click(double d, double e) {
+                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
+                if (worldSelectionEntry != null) {
+                    worldSelectionEntry.edit();
+                }
+            }
+        });
+        this.deleteWorldButton = this.addButton(new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, I18n.translate("selectWorld.delete")) {
+            @Override
+            public void click(double d, double e) {
+                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
+                if (worldSelectionEntry != null) {
+                    worldSelectionEntry.delete();
+                }
+            }
+        });
+        this.recreateWorldButton = this.addButton(new ButtonWidget(5, this.width / 2 + 4, this.height - 28, 72, 20, I18n.translate("selectWorld.recreate")) {
+            @Override
+            public void click(double d, double e) {
+                WorldSelectionEntry worldSelectionEntry = SelectWorldScreen.this.worldList.getSelected();
+                if (worldSelectionEntry != null) {
+                    worldSelectionEntry.recreate();
+                }
+            }
+        });
+        this.addButton(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                SelectWorldScreen.this.minecraft.openScreen(SelectWorldScreen.this.parent);
+            }
+        });
         this.playSelectedWorldButton.active = false;
         this.deleteWorldButton.active = false;
         this.renameWorldButton.active = false;
         this.recreateWorldButton.active = false;
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            WorldSelectionEntry worldSelectionEntry = this.worldList.getSelected();
-            if (buttonWidget.id == 2) {
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.delete();
-                }
-            } else if (buttonWidget.id == 1) {
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.select();
-                }
-            } else if (buttonWidget.id == 3) {
-                this.minecraft.openScreen(new CreateWorldScreen(this));
-            } else if (buttonWidget.id == 4) {
-                if (worldSelectionEntry != null) {
-                    worldSelectionEntry.edit();
-                }
-            } else if (buttonWidget.id == 0) {
-                this.minecraft.openScreen(this.parent);
-            } else if (buttonWidget.id == 5 && worldSelectionEntry != null) {
-                worldSelectionEntry.recreate();
-            }
-        }
+        this.children.add(this.worldList);
     }
 
     @Override
@@ -92,18 +109,6 @@ public class SelectWorldScreen extends Screen {
         }
     }
 
-    @Override
-    protected void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
-        this.worldList.mouseClicked(i, j, k);
-    }
-
-    @Override
-    protected void mouseReleased(int i, int j, int k) {
-        super.mouseReleased(i, j, k);
-        this.worldList.mouseReleased(i, j, k);
-    }
-
     public void setTooltip(String string) {
         this.tooltip = string;
     }
@@ -114,6 +119,13 @@ public class SelectWorldScreen extends Screen {
         this.deleteWorldButton.active = bl;
         this.renameWorldButton.active = bl;
         this.recreateWorldButton.active = bl;
+    }
+
+    @Override
+    public void removed() {
+        if (this.worldList != null) {
+            this.worldList.children().forEach(WorldSelectionEntry::close);
+        }
     }
 }
 

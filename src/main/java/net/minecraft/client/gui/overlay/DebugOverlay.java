@@ -28,7 +28,6 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
-import org.lwjgl.opengl.Display;
 
 @Environment(EnvType.CLIENT)
 public class DebugOverlay extends GuiElement {
@@ -97,7 +96,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.12.2 (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 17w43a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -126,7 +125,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 1.12.2 ("
+            "Minecraft 17w43a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -213,7 +212,9 @@ public class DebugOverlay extends GuiElement {
             "",
             String.format("CPU: %s", GLX.getCpuInfo()),
             "",
-            String.format("Display: %dx%d (%s)", Display.getWidth(), Display.getHeight(), GlStateManager.getString(7936)),
+            String.format(
+                "Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GlStateManager.getString(7936)
+            ),
             GlStateManager.getString(7937),
             GlStateManager.getString(7938)
         );

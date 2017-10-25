@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.client.resource.manager.ResourceReloadListener;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)

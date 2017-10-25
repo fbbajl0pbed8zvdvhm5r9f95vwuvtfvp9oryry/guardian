@@ -45,17 +45,13 @@ public class RealmsButtonProxy extends ButtonWidget {
     }
 
     @Override
-    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
-        if (super.mouseClicked(minecraft, i, j)) {
-            this.delegate.clicked(i, j);
-        }
-
-        return super.mouseClicked(minecraft, i, j);
+    public void click(double d, double e) {
+        this.delegate.onClick(d, e);
     }
 
     @Override
-    public void mouseReleased(int i, int j) {
-        this.delegate.released(i, j);
+    public void release(double d, double e) {
+        this.delegate.onRelease(d, e);
     }
 
     @Override

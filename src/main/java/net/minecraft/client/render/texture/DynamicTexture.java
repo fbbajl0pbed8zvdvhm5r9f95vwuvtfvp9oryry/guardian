@@ -1,28 +1,26 @@
 package net.minecraft.client.render.texture;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.render.platform.NativeImage;
+import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
-public class DynamicTexture extends AbstractTexture {
-    private final int[] pixels;
-    private final int width;
-    private final int height;
+public class DynamicTexture extends AbstractTexture implements AutoCloseable {
+    @Nullable
+    private NativeImage pixels;
 
-    public DynamicTexture(BufferedImage bufferedImage) {
-        this(bufferedImage.getWidth(), bufferedImage.getHeight());
-        bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.pixels, 0, bufferedImage.getWidth());
+    public DynamicTexture(NativeImage nativeImage) {
+        this.pixels = nativeImage;
+        TextureUtil.prepare(this.getGlId(), this.pixels.getWidth(), this.pixels.getHeight());
         this.upload();
     }
 
-    public DynamicTexture(int i, int j) {
-        this.width = i;
-        this.height = j;
-        this.pixels = new int[i * j];
-        TextureUtil.prepare(this.getGlId(), i, j);
+    public DynamicTexture(int i, int j, boolean bl) {
+        this.pixels = new NativeImage(i, j, bl);
+        TextureUtil.prepare(this.getGlId(), this.pixels.getWidth(), this.pixels.getHeight());
     }
 
     @Override
@@ -30,11 +28,25 @@ public class DynamicTexture extends AbstractTexture {
     }
 
     public void upload() {
-        TextureUtil.uploadTexture(this.getGlId(), this.pixels, this.width, this.height);
+        this.bind();
+        this.pixels.upload(0, 0, 0, false);
     }
 
-    public int[] getPixels() {
+    @Nullable
+    public NativeImage getPixels() {
         return this.pixels;
+    }
+
+    public void setPixels(NativeImage nativeImage) throws Exception {
+        this.close();
+        this.pixels = nativeImage;
+    }
+
+    @Override
+    public void close() {
+        this.pixels.close();
+        this.clearGlId();
+        this.pixels = null;
     }
 }
 

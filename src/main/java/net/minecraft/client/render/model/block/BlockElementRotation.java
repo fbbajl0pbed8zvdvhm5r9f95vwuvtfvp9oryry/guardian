@@ -2,8 +2,8 @@ package net.minecraft.client.render.model.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.util.math.Direction;
-import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BlockElementRotation {

@@ -10,9 +10,9 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tickable;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -40,7 +40,7 @@ public class TextureManager implements Tickable, ResourceReloadListener {
             this.register(identifier, texture);
         }
 
-        TextureUtil.bind(texture.getGlId());
+        texture.bind();
     }
 
     public boolean register(Identifier identifier, TickableTexture tickableTexture) {
@@ -62,7 +62,7 @@ public class TextureManager implements Tickable, ResourceReloadListener {
                 LOGGER.warn("Failed to load texture: {}", identifier, iOException);
             }
 
-            texture = TextureUtil.MISSING_TEXTURE;
+            texture = MissingTextureAtlasSprite.getTexture();
             this.textures.put(identifier, texture);
             bl = false;
         } catch (Throwable throwable) {
@@ -116,12 +116,14 @@ public class TextureManager implements Tickable, ResourceReloadListener {
 
     @Override
     public void reload(ResourceManager resourceManager) {
+        MissingTextureAtlasSprite.getTexture();
         Iterator<Entry<Identifier, Texture>> iterator = this.textures.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Entry<Identifier, Texture> entry = iterator.next();
+            Identifier identifier = entry.getKey();
             Texture texture = entry.getValue();
-            if (texture == TextureUtil.MISSING_TEXTURE) {
+            if (texture == MissingTextureAtlasSprite.getTexture() && !identifier.equals(MissingTextureAtlasSprite.getLocation())) {
                 iterator.remove();
             } else {
                 this.register(entry.getKey(), texture);

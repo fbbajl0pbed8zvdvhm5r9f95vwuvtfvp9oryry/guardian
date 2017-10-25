@@ -7,46 +7,40 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.util.Int2ObjectHashMap;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
     private static final Map<String, KeyBinding> ALL = Maps.newHashMap();
-    private static final Int2ObjectHashMap<KeyBinding> BY_KEY_CODE = new Int2ObjectHashMap<>();
+    private static final Map<InputConstants.Key, KeyBinding> BY_KEY = Maps.newHashMap();
     private static final Set<String> CATEGORIES = Sets.newHashSet();
     private static final Map<String, Integer> CATEGORY_SORT_ORDER = Maps.newHashMap();
     private final String name;
-    private final int defaultKeyCode;
+    private final InputConstants.Key defaultKey;
     private final String category;
-    private int keyCode;
+    private InputConstants.Key key;
     private boolean pressed;
     private int clickCount;
 
-    public static void click(int i) {
-        if (i != 0) {
-            KeyBinding keyBinding = BY_KEY_CODE.get(i);
-            if (keyBinding != null) {
-                keyBinding.clickCount++;
-            }
+    public static void click(InputConstants.Key key) {
+        KeyBinding keyBinding = BY_KEY.get(key);
+        if (keyBinding != null) {
+            keyBinding.clickCount++;
         }
     }
 
-    public static void set(int i, boolean bl) {
-        if (i != 0) {
-            KeyBinding keyBinding = BY_KEY_CODE.get(i);
-            if (keyBinding != null) {
-                keyBinding.pressed = bl;
-            }
+    public static void set(InputConstants.Key key, boolean bl) {
+        KeyBinding keyBinding = BY_KEY.get(key);
+        if (keyBinding != null) {
+            keyBinding.pressed = bl;
         }
     }
 
     public static void setAll() {
         for (KeyBinding keyBinding : ALL.values()) {
-            try {
-                set(keyBinding.keyCode, keyBinding.keyCode < 256 && Keyboard.isKeyDown(keyBinding.keyCode));
-            } catch (IndexOutOfBoundsException var3) {
+            if (keyBinding.key.getType() == InputConstants.Type.KEYSYM && keyBinding.key.getValue() != -1) {
+                keyBinding.pressed = InputConstants.getKey(keyBinding.key.getValue());
             }
         }
     }
@@ -58,24 +52,24 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public static void resetMapping() {
-        BY_KEY_CODE.clear();
+        BY_KEY.clear();
 
         for (KeyBinding keyBinding : ALL.values()) {
-            BY_KEY_CODE.put(keyBinding.keyCode, keyBinding);
+            BY_KEY.put(keyBinding.key, keyBinding);
         }
     }
 
-    public static Set<String> getCategories() {
-        return CATEGORIES;
+    public KeyBinding(String string, int i, String string2) {
+        this(string, InputConstants.Type.KEYSYM, i, string2);
     }
 
-    public KeyBinding(String string, int i, String string2) {
+    public KeyBinding(String string, InputConstants.Type type, int i, String string2) {
         this.name = string;
-        this.keyCode = i;
-        this.defaultKeyCode = i;
+        this.key = type.getOrCreate(i);
+        this.defaultKey = this.key;
         this.category = string2;
         ALL.put(string, this);
-        BY_KEY_CODE.put(i, this);
+        BY_KEY.put(this.key, this);
         CATEGORIES.add(string2);
     }
 
@@ -105,16 +99,12 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return this.name;
     }
 
-    public int getDefaultKeyCode() {
-        return this.defaultKeyCode;
+    public InputConstants.Key getDefaultKey() {
+        return this.defaultKey;
     }
 
-    public int getKeyCode() {
-        return this.keyCode;
-    }
-
-    public void setKeyCode(int i) {
-        this.keyCode = i;
+    public void setKey(InputConstants.Key key) {
+        this.key = key;
     }
 
     public int compareTo(KeyBinding keyBinding) {
@@ -125,7 +115,37 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     public static Supplier<String> createNameSupplier(String string) {
         KeyBinding keyBinding = ALL.get(string);
-        return keyBinding == null ? () -> string : () -> GameOptions.getKeyName(keyBinding.getKeyCode());
+        return keyBinding == null ? () -> string : keyBinding::getDisplayName;
+    }
+
+    public boolean same(KeyBinding keyBinding) {
+        return this.key.equals(keyBinding.key);
+    }
+
+    public boolean isUnbound() {
+        return this.key.equals(InputConstants.UNKNOWN);
+    }
+
+    public boolean matches(int i, int j) {
+        return i == -1
+            ? this.key.getType() == InputConstants.Type.SCANCODE && this.key.getValue() == j
+            : this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() == i;
+    }
+
+    public boolean matchesMouse(int i) {
+        return this.key.getType() == InputConstants.Type.MOUSE && this.key.getValue() == i;
+    }
+
+    public String getDisplayName() {
+        return this.key.getDisplayName();
+    }
+
+    public boolean isDefault() {
+        return this.key.equals(this.defaultKey);
+    }
+
+    public String saveString() {
+        return this.key.getName();
     }
 
     static {

@@ -26,8 +26,8 @@ public class ProgramManager {
     }
 
     public void releaseProgram(Effect effect) {
-        effect.getFragmentProgram().close(effect);
-        effect.getVertexProgram().close(effect);
+        effect.getFragmentProgram().close();
+        effect.getVertexProgram().close();
         GLX.deleteProgram(effect.getId());
     }
 

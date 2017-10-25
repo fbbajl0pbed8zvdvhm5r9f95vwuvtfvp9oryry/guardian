@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
@@ -27,7 +28,6 @@ import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
-import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
@@ -47,37 +47,59 @@ public class StatsScreen extends Screen implements StatsListener {
     }
 
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.selectedStatsList;
+    }
+
+    @Override
+    protected void init() {
         this.title = I18n.translate("gui.stats");
         this.downloadingStats = true;
         this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.REQUEST_STATS));
     }
 
-    @Override
-    public void handleMouse() {
-        super.handleMouse();
-        if (this.selectedStatsList != null) {
-            this.selectedStatsList.handleMouse();
-        }
-    }
-
     public void initTabs() {
         this.generalStats = new StatsScreen.GeneralStatsListWidget(this.minecraft);
-        this.generalStats.setScrollButtonIds(1, 1);
+        this.children.add(this.generalStats);
         this.itemStats = new StatsScreen.ItemStatsListWidget(this.minecraft);
-        this.itemStats.setScrollButtonIds(1, 1);
+        this.children.add(this.itemStats);
         this.blockStats = new StatsScreen.StatsListWidget(this.minecraft);
-        this.blockStats.setScrollButtonIds(1, 1);
+        this.children.add(this.blockStats);
         this.mobStats = new StatsScreen.EntityStatsListWidget(this.minecraft);
-        this.mobStats.setScrollButtonIds(1, 1);
+        this.children.add(this.mobStats);
     }
 
     public void addButtons() {
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 160, this.height - 52, 80, 20, I18n.translate("stat.generalButton")));
-        ButtonWidget buttonWidget = this.addButton(new ButtonWidget(2, this.width / 2 - 80, this.height - 52, 80, 20, I18n.translate("stat.blocksButton")));
-        ButtonWidget buttonWidget2 = this.addButton(new ButtonWidget(3, this.width / 2, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")));
-        ButtonWidget buttonWidget3 = this.addButton(new ButtonWidget(4, this.width / 2 + 80, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")));
+        this.addButton(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                StatsScreen.this.minecraft.openScreen(StatsScreen.this.parent);
+            }
+        });
+        this.addButton(new ButtonWidget(1, this.width / 2 - 160, this.height - 52, 80, 20, I18n.translate("stat.generalButton")) {
+            @Override
+            public void click(double d, double e) {
+                StatsScreen.this.selectedStatsList = StatsScreen.this.generalStats;
+            }
+        });
+        ButtonWidget buttonWidget = this.addButton(new ButtonWidget(2, this.width / 2 - 80, this.height - 52, 80, 20, I18n.translate("stat.blocksButton")) {
+            @Override
+            public void click(double d, double e) {
+                StatsScreen.this.selectedStatsList = StatsScreen.this.blockStats;
+            }
+        });
+        ButtonWidget buttonWidget2 = this.addButton(new ButtonWidget(3, this.width / 2, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")) {
+            @Override
+            public void click(double d, double e) {
+                StatsScreen.this.selectedStatsList = StatsScreen.this.itemStats;
+            }
+        });
+        ButtonWidget buttonWidget3 = this.addButton(new ButtonWidget(4, this.width / 2 + 80, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")) {
+            @Override
+            public void click(double d, double e) {
+                StatsScreen.this.selectedStatsList = StatsScreen.this.mobStats;
+            }
+        });
         if (this.blockStats.size() == 0) {
             buttonWidget.active = false;
         }
@@ -88,25 +110,6 @@ public class StatsScreen extends Screen implements StatsListener {
 
         if (this.mobStats.size() == 0) {
             buttonWidget3.active = false;
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 0) {
-                this.minecraft.openScreen(this.parent);
-            } else if (buttonWidget.id == 1) {
-                this.selectedStatsList = this.generalStats;
-            } else if (buttonWidget.id == 3) {
-                this.selectedStatsList = this.itemStats;
-            } else if (buttonWidget.id == 2) {
-                this.selectedStatsList = this.blockStats;
-            } else if (buttonWidget.id == 4) {
-                this.selectedStatsList = this.mobStats;
-            } else {
-                this.selectedStatsList.buttonClicked(buttonWidget);
-            }
         }
     }
 
@@ -189,10 +192,6 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
-        }
-
-        @Override
         protected boolean isEntrySelected(int i) {
             return false;
         }
@@ -214,7 +213,7 @@ public class StatsScreen extends Screen implements StatsListener {
 
         @Override
         protected void renderHeader(int i, int j, Tesselator tesselator) {
-            if (!Mouse.isButtonDown(0)) {
+            if (!this.minecraft.mouseHandler.isLeftPressed()) {
                 this.clickedIconId = -1;
             }
 
@@ -304,12 +303,10 @@ public class StatsScreen extends Screen implements StatsListener {
         protected void renderStat(Stat stat, int i, int j, boolean bl) {
             if (stat != null) {
                 String string = stat.format(StatsScreen.this.stats.get(stat));
-                StatsScreen.this.drawString(
-                    StatsScreen.this.textRenderer, string, i - StatsScreen.this.textRenderer.getWidth(string), j + 5, bl ? 16777215 : 9474192
-                );
+                this.drawString(StatsScreen.this.textRenderer, string, i - StatsScreen.this.textRenderer.getWidth(string), j + 5, bl ? 16777215 : 9474192);
             } else {
                 String string2 = "-";
-                StatsScreen.this.drawString(StatsScreen.this.textRenderer, "-", i - StatsScreen.this.textRenderer.getWidth("-"), j + 5, bl ? 16777215 : 9474192);
+                this.drawString(StatsScreen.this.textRenderer, "-", i - StatsScreen.this.textRenderer.getWidth("-"), j + 5, bl ? 16777215 : 9474192);
             }
         }
 
@@ -348,7 +345,7 @@ public class StatsScreen extends Screen implements StatsListener {
                         int m = i + 12;
                         int n = j - 12;
                         int o = StatsScreen.this.textRenderer.getWidth(string);
-                        StatsScreen.this.fillGradient(m - 3, n - 3, m + o + 3, n + 8 + 3, -1073741824, -1073741824);
+                        this.fillGradient(m - 3, n - 3, m + o + 3, n + 8 + 3, -1073741824, -1073741824);
                         StatsScreen.this.textRenderer.drawWithShadow(string, m, n, -1);
                     }
                 }
@@ -365,7 +362,7 @@ public class StatsScreen extends Screen implements StatsListener {
                     int k = i + 12;
                     int l = j - 12;
                     int m = StatsScreen.this.textRenderer.getWidth(string2);
-                    StatsScreen.this.fillGradient(k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
+                    this.fillGradient(k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
                     StatsScreen.this.textRenderer.drawWithShadow(string2, k, l, -1);
                 }
             }
@@ -407,10 +404,6 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
-        }
-
-        @Override
         protected boolean isEntrySelected(int i) {
             return false;
         }
@@ -441,13 +434,9 @@ public class StatsScreen extends Screen implements StatsListener {
                 string3 = I18n.translate("stat.entityKilledBy.none", string);
             }
 
-            StatsScreen.this.drawString(StatsScreen.this.textRenderer, string, j + 2 - 10, k + 1, 16777215);
-            StatsScreen.this.drawString(
-                StatsScreen.this.textRenderer, string2, j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight, o == 0 ? 6316128 : 9474192
-            );
-            StatsScreen.this.drawString(
-                StatsScreen.this.textRenderer, string3, j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight * 2, p == 0 ? 6316128 : 9474192
-            );
+            this.drawString(StatsScreen.this.textRenderer, string, j + 2 - 10, k + 1, 16777215);
+            this.drawString(StatsScreen.this.textRenderer, string2, j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight, o == 0 ? 6316128 : 9474192);
+            this.drawString(StatsScreen.this.textRenderer, string3, j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight * 2, p == 0 ? 6316128 : 9474192);
         }
     }
 
@@ -461,10 +450,6 @@ public class StatsScreen extends Screen implements StatsListener {
         @Override
         protected int size() {
             return Stats.GENERAL.size();
-        }
-
-        @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
         }
 
         @Override
@@ -485,9 +470,9 @@ public class StatsScreen extends Screen implements StatsListener {
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             Stat stat = Stats.GENERAL.get(i);
-            StatsScreen.this.drawString(StatsScreen.this.textRenderer, stat.getNameForChat().getString(), j + 2, k + 1, i % 2 == 0 ? 16777215 : 9474192);
+            this.drawString(StatsScreen.this.textRenderer, stat.getNameForChat().getString(), j + 2, k + 1, i % 2 == 0 ? 16777215 : 9474192);
             String string = stat.format(StatsScreen.this.stats.get(stat));
-            StatsScreen.this.drawString(
+            this.drawString(
                 StatsScreen.this.textRenderer, string, j + 2 + 213 - StatsScreen.this.textRenderer.getWidth(string), k + 1, i % 2 == 0 ? 16777215 : 9474192
             );
         }

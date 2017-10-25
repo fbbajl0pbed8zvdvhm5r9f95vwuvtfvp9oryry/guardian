@@ -22,30 +22,27 @@ public class DisconnectedScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
+    protected void init() {
         this.textLines = this.textRenderer.split(this.reason.getFormattedString(), this.width - 50);
         this.textHeight = this.textLines.size() * this.textRenderer.fontHeight;
-        this.buttons
-            .add(
-                new ButtonWidget(
-                    0,
-                    this.width / 2 - 100,
-                    Math.min(this.height / 2 + this.textHeight / 2 + this.textRenderer.fontHeight, this.height - 30),
-                    I18n.translate("gui.toMenu")
-                )
-            );
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 0) {
-            this.minecraft.openScreen(this.parent);
-        }
+        this.addButton(
+            new ButtonWidget(
+                0,
+                this.width / 2 - 100,
+                Math.min(this.height / 2 + this.textHeight / 2 + this.textRenderer.fontHeight, this.height - 30),
+                I18n.translate("gui.toMenu")
+            ) {
+                @Override
+                public void click(double d, double e) {
+                    DisconnectedScreen.this.minecraft.openScreen(DisconnectedScreen.this.parent);
+                }
+            }
+        );
     }
 
     @Override

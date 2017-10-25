@@ -1,14 +1,13 @@
 package net.minecraft.crafting.recipe;
 
-import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
@@ -56,30 +55,20 @@ public class ShapelessRecipe implements Recipe {
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
-        List<Ingredient> list = Lists.newArrayList(this.ingredients);
+        StackedContents stackedContents = new StackedContents();
+        int i = 0;
 
-        for (int i = 0; i < craftingInventory.getHeight(); i++) {
-            for (int j = 0; j < craftingInventory.getWidth(); j++) {
-                ItemStack itemStack = craftingInventory.getItem(j, i);
+        for (int j = 0; j < craftingInventory.getHeight(); j++) {
+            for (int k = 0; k < craftingInventory.getWidth(); k++) {
+                ItemStack itemStack = craftingInventory.getItem(k, j);
                 if (!itemStack.isEmpty()) {
-                    boolean bl = false;
-
-                    for (Ingredient ingredient : list) {
-                        if (ingredient.apply(itemStack)) {
-                            bl = true;
-                            list.remove(ingredient);
-                            break;
-                        }
-                    }
-
-                    if (!bl) {
-                        return false;
-                    }
+                    i++;
+                    stackedContents.addUnenchantedInput(itemStack);
                 }
             }
         }
 
-        return list.isEmpty();
+        return i == this.ingredients.size() && stackedContents.canCraft(this, null);
     }
 
     @Override

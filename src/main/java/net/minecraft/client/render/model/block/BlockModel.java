@@ -15,6 +15,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Type;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,6 +23,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 import org.apache.logging.log4j.LogManager;
@@ -124,7 +126,7 @@ public class BlockModel {
     }
 
     public boolean hasTexture(String string) {
-        return !"missingno".equals(this.getTexture(string));
+        return !MissingTextureAtlasSprite.getInstance().getName().toString().equals(this.getTexture(string));
     }
 
     public String getTexture(String string) {
@@ -139,7 +141,7 @@ public class BlockModel {
         if (this.isTextureReference(string)) {
             if (this == textureContext.current) {
                 LOGGER.warn("Unable to resolve texture due to upward reference: {} in {}", string, this.name);
-                return "missingno";
+                return MissingTextureAtlasSprite.getInstance().getName().toString();
             }
 
             String string2 = this.textures.get(string.substring(1));
@@ -152,7 +154,7 @@ public class BlockModel {
                 string2 = textureContext.root.getTexture(string2, textureContext);
             }
 
-            return string2 != null && !this.isTextureReference(string2) ? string2 : "missingno";
+            return string2 != null && !this.isTextureReference(string2) ? string2 : MissingTextureAtlasSprite.getInstance().getName().toString();
         } else {
             return string;
         }
@@ -197,18 +199,27 @@ public class BlockModel {
     }
 
     public static void checkHierarchy(Map<Identifier, BlockModel> map) {
+        Set<BlockModel> set = new HashSet<>();
+
         for (BlockModel blockModel : map.values()) {
-            try {
-                BlockModel blockModel2 = blockModel.parent;
-
-                for (BlockModel blockModel3 = blockModel2.parent; blockModel2 != blockModel3; blockModel3 = blockModel3.parent.parent) {
-                    blockModel2 = blockModel2.parent;
-                }
-
-                throw new BlockModel.InvalidHierarchyException();
-            } catch (NullPointerException var5) {
+            if (!set.contains(blockModel)) {
+                blockModel.m_8180826(set, new HashSet<>());
             }
         }
+    }
+
+    private void m_8180826(Set<BlockModel> set, Set<BlockModel> set2) {
+        if (set2.contains(this)) {
+            throw new BlockModel.InvalidHierarchyException();
+        }
+
+        if (this.parent != null && !set.contains(this.parent)) {
+            set2.add(this);
+            this.parent.m_8180826(set, set2);
+            set2.remove(this);
+        }
+
+        set.add(this);
     }
 
     @Environment(EnvType.CLIENT)

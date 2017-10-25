@@ -4,8 +4,12 @@ import com.google.common.collect.Sets;
 import java.util.Collections;
 import java.util.Set;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ReloadableResourceManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class BuiltInLootTables {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<Identifier> ALL = Sets.newHashSet();
     private static final Set<Identifier> ALL_UNMODIFIABLE = Collections.unmodifiableSet(ALL);
     public static final Identifier EMPTY = register("empty");
@@ -103,15 +107,12 @@ public class BuiltInLootTables {
         }
     }
 
-    public static Set<Identifier> all() {
-        return ALL_UNMODIFIABLE;
-    }
-
-    public static boolean validate() {
-        LootTables lootTables = new LootTables(null);
+    public static boolean validate(ReloadableResourceManager reloadableResourceManager) {
+        LootTables lootTables = new LootTables(reloadableResourceManager);
 
         for (Identifier identifier : ALL_UNMODIFIABLE) {
             if (lootTables.get(identifier) == LootTable.EMPTY) {
+                LOGGER.error("Missing default loot table {}", identifier);
                 return false;
             }
         }

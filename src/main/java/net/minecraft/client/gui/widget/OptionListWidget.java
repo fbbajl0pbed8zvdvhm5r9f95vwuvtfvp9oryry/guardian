@@ -1,16 +1,12 @@
 package net.minecraft.client.gui.widget;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 
 @Environment(EnvType.CLIENT)
-public class OptionListWidget extends EntryListWidget {
-    private final List<OptionListWidget.Entry> entries = Lists.newArrayList();
-
+public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
     public OptionListWidget(Minecraft minecraft, int i, int j, int k, int l, int m, GameOptions.Option... options) {
         super(minecraft, i, j, k, l, m);
         this.centerAlongY = false;
@@ -20,26 +16,23 @@ public class OptionListWidget extends EntryListWidget {
             GameOptions.Option option2 = n < options.length - 1 ? options[n + 1] : null;
             ButtonWidget buttonWidget = this.createWidget(minecraft, i / 2 - 155, 0, option);
             ButtonWidget buttonWidget2 = this.createWidget(minecraft, i / 2 - 155 + 160, 0, option2);
-            this.entries.add(new OptionListWidget.Entry(buttonWidget, buttonWidget2));
+            this.add(new OptionListWidget.Entry(buttonWidget, buttonWidget2));
         }
     }
 
-    private ButtonWidget createWidget(Minecraft minecraft, int i, int j, GameOptions.Option option) {
+    private ButtonWidget createWidget(final Minecraft minecraft, int i, int j, GameOptions.Option option) {
         if (option == null) {
             return null;
         }
 
         int k = option.getId();
-        return option.isFloat() ? new OptionSliderWidget(k, i, j, option) : new OptionButtonWidget(k, i, j, option, minecraft.options.getAsString(option));
-    }
-
-    public OptionListWidget.Entry getEntry(int i) {
-        return this.entries.get(i);
-    }
-
-    @Override
-    protected int size() {
-        return this.entries.size();
+        return option.isFloat() ? new OptionSliderWidget(k, i, j, option) : new OptionButtonWidget(k, i, j, option, minecraft.options.getAsString(option)) {
+            @Override
+            public void click(double d, double e) {
+                minecraft.options.set(this.getOption(), 1);
+                this.message = minecraft.options.getAsString(GameOptions.Option.byId(this.id));
+            }
+        };
     }
 
     @Override
@@ -53,8 +46,7 @@ public class OptionListWidget extends EntryListWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Entry implements EntryListWidget.Entry {
-        private final Minecraft minecraft = Minecraft.getInstance();
+    public final class Entry extends EntryListWidget.Entry<OptionListWidget.Entry> {
         private final ButtonWidget left;
         private final ButtonWidget right;
 
@@ -64,52 +56,32 @@ public class OptionListWidget extends EntryListWidget {
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void render(int i, int j, int k, int l, boolean bl, float f) {
             if (this.left != null) {
-                this.left.y = k;
-                this.left.render(this.minecraft, n, o, f);
+                this.left.y = this.getY();
+                this.left.render(k, l, f);
             }
 
             if (this.right != null) {
-                this.right.y = k;
-                this.right.render(this.minecraft, n, o, f);
+                this.right.y = this.getY();
+                this.right.render(k, l, f);
             }
         }
 
         @Override
-        public boolean mouseClicked(int i, int j, int k, int l, int m, int n) {
-            if (this.left.mouseClicked(this.minecraft, j, k)) {
-                if (this.left instanceof OptionButtonWidget) {
-                    this.minecraft.options.set(((OptionButtonWidget)this.left).getOption(), 1);
-                    this.left.message = this.minecraft.options.getAsString(GameOptions.Option.byId(this.left.id));
-                }
-
-                return true;
-            } else if (this.right != null && this.right.mouseClicked(this.minecraft, j, k)) {
-                if (this.right instanceof OptionButtonWidget) {
-                    this.minecraft.options.set(((OptionButtonWidget)this.right).getOption(), 1);
-                    this.right.message = this.minecraft.options.getAsString(GameOptions.Option.byId(this.right.id));
-                }
-
-                return true;
-            } else {
-                return false;
-            }
+        public boolean mouseClicked(double d, double e, int i) {
+            return this.left.mouseClicked(d, e, i) ? true : this.right != null && this.right.mouseClicked(d, e, i);
         }
 
         @Override
-        public void mouseReleased(int i, int j, int k, int l, int m, int n) {
-            if (this.left != null) {
-                this.left.mouseReleased(j, k);
-            }
-
-            if (this.right != null) {
-                this.right.mouseReleased(j, k);
-            }
+        public boolean mouseReleased(double d, double e, int i) {
+            boolean bl = this.left != null && this.left.mouseReleased(d, e, i);
+            boolean bl2 = this.right != null && this.right.mouseReleased(d, e, i);
+            return bl || bl2;
         }
 
         @Override
-        public void renderOutOfBounds(int i, int j, int k, float f) {
+        public void renderOutOfBounds(float f) {
         }
     }
 }

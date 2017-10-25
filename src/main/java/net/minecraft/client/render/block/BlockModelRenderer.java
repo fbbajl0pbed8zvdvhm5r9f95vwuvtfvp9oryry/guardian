@@ -5,12 +5,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -130,10 +127,6 @@ public class BlockModelRenderer {
             );
             if (bakedQuad.hasTint()) {
                 int k = this.colors.get(blockState, worldView, blockPos, bakedQuad.getTintIndex());
-                if (GameRenderer.anaglyphEnabled) {
-                    k = TextureUtil.getAnaglyphColor(k);
-                }
-
                 float g = (k >> 16 & 0xFF) / 255.0F;
                 float h = (k >> 8 & 0xFF) / 255.0F;
                 float l = (k & 0xFF) / 255.0F;
@@ -246,10 +239,6 @@ public class BlockModelRenderer {
             bufferBuilder.lightColor(i, i, i, i);
             if (bakedQuad.hasTint()) {
                 int l = this.colors.get(blockState, worldView, blockPos, bakedQuad.getTintIndex());
-                if (GameRenderer.anaglyphEnabled) {
-                    l = TextureUtil.getAnaglyphColor(l);
-                }
-
                 float g = (l >> 16 & 0xFF) / 255.0F;
                 float h = (l >> 8 & 0xFF) / 255.0F;
                 float m = (l & 0xFF) / 255.0F;
@@ -276,13 +265,8 @@ public class BlockModelRenderer {
     }
 
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
-        Block block = blockState.getBlock();
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
         int i = this.colors.get(blockState, null, null, 0);
-        if (GameRenderer.anaglyphEnabled) {
-            i = TextureUtil.getAnaglyphColor(i);
-        }
-
         float g = (i >> 16 & 0xFF) / 255.0F;
         float h = (i >> 8 & 0xFF) / 255.0F;
         float j = (i & 0xFF) / 255.0F;

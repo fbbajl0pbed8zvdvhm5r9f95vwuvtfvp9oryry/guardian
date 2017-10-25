@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -91,7 +90,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
             GlStateManager.color4f(h, h, h, g);
             spectatorMenuItem.render(h, k);
             GlStateManager.popMatrix();
-            String string = String.valueOf(GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[i].getKeyCode()));
+            String string = String.valueOf(this.minecraft.options.hotbarKeyBindings[i].getDisplayName());
             if (k > 3 && spectatorMenuItem.isEnabled()) {
                 this.minecraft
                     .textRenderer
@@ -135,15 +134,15 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         return this.menu != null;
     }
 
-    public void mouseScrolled(int i) {
-        int j = this.menu.getSelectedSlot() + i;
+    public void mouseScrolled(double d) {
+        int i = this.menu.getSelectedSlot() + (int)d;
 
-        while (j >= 0 && j <= 8 && (this.menu.getItem(j) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(j).isEnabled())) {
-            j += i;
+        while (i >= 0 && i <= 8 && (this.menu.getItem(i) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(i).isEnabled())) {
+            i = (int)(i + d);
         }
 
-        if (j >= 0 && j <= 8) {
-            this.menu.selectSlot(j);
+        if (i >= 0 && i <= 8) {
+            this.menu.selectSlot(i);
             this.lastHotbarSelectTime = Minecraft.getTime();
         }
     }

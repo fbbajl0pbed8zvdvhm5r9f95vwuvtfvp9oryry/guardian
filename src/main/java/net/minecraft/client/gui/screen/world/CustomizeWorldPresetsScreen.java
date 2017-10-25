@@ -15,7 +15,6 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeWorldPresetsScreen extends Screen {
@@ -33,9 +32,8 @@ public class CustomizeWorldPresetsScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        Keyboard.enableRepeatEvents(true);
+    protected void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.title = I18n.translate("createWorld.customize.custom.presets.title");
         this.sharePresetText = I18n.translate("createWorld.customize.presets.share");
         this.presetListText = I18n.translate("createWorld.customize.presets.list");
@@ -43,47 +41,29 @@ public class CustomizeWorldPresetsScreen extends Screen {
         this.presets = new CustomizeWorldPresetsScreen.PresetsWidget();
         this.presetField.setMaxLength(2000);
         this.presetField.setText(this.parent.getOverworldGeneratorOptions());
+        this.children.add(this.presetField);
         this.usePresetButton = this.addButton(
-            new ButtonWidget(0, this.width / 2 - 102, this.height - 27, 100, 20, I18n.translate("createWorld.customize.presets.select"))
+            new ButtonWidget(0, this.width / 2 - 102, this.height - 27, 100, 20, I18n.translate("createWorld.customize.presets.select")) {
+                @Override
+                public void click(double d, double e) {
+                    CustomizeWorldPresetsScreen.this.parent.selectOverworldGeneratorOptions(CustomizeWorldPresetsScreen.this.presetField.getText());
+                    CustomizeWorldPresetsScreen.this.minecraft.openScreen(CustomizeWorldPresetsScreen.this.parent);
+                }
+            }
         );
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 3, this.height - 27, 100, 20, I18n.translate("gui.cancel")));
+        this.addButton(new ButtonWidget(1, this.width / 2 + 3, this.height - 27, 100, 20, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                CustomizeWorldPresetsScreen.this.minecraft.openScreen(CustomizeWorldPresetsScreen.this.parent);
+            }
+        });
+        this.children.add(this.presets);
         this.updateButtons();
     }
 
     @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.presets.handleMouse();
-    }
-
-    @Override
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
-    }
-
-    @Override
-    protected void mouseClicked(int i, int j, int k) {
-        this.presetField.mouseClicked(i, j, k);
-        super.mouseClicked(i, j, k);
-    }
-
-    @Override
-    protected void keyPressed(char c, int i) {
-        if (!this.presetField.keyPressed(c, i)) {
-            super.keyPressed(c, i);
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        switch (buttonWidget.id) {
-            case 0:
-                this.parent.selectOverworldGeneratorOptions(this.presetField.getText());
-                this.minecraft.openScreen(this.parent);
-                break;
-            case 1:
-                this.minecraft.openScreen(this.parent);
-        }
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     @Override
@@ -93,7 +73,7 @@ public class CustomizeWorldPresetsScreen extends Screen {
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         this.drawString(this.textRenderer, this.sharePresetText, 50, 30, 10526880);
         this.drawString(this.textRenderer, this.presetListText, 50, 70, 10526880);
-        this.presetField.render();
+        this.presetField.render(i, j, f);
         super.render(i, j, f);
     }
 
@@ -183,11 +163,12 @@ public class CustomizeWorldPresetsScreen extends Screen {
         }
 
         @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
+        protected boolean entryClicked(int i, int j, double d, double e) {
             this.selected = i;
             CustomizeWorldPresetsScreen.this.updateButtons();
             CustomizeWorldPresetsScreen.this.presetField
                 .setText(CustomizeWorldPresetsScreen.PRESETS.get(CustomizeWorldPresetsScreen.this.presets.selected).generatorOptions.toString());
+            return true;
         }
 
         @Override
@@ -202,10 +183,10 @@ public class CustomizeWorldPresetsScreen extends Screen {
         private void renderEntry(int i, int j, Identifier identifier) {
             int k = i + 5;
             int l = j;
-            CustomizeWorldPresetsScreen.this.drawHorizontalLine(k - 1, k + 32, l - 1, -2039584);
-            CustomizeWorldPresetsScreen.this.drawHorizontalLine(k - 1, k + 32, l + 32, -6250336);
-            CustomizeWorldPresetsScreen.this.drawVerticalLine(k - 1, l - 1, l + 32, -2039584);
-            CustomizeWorldPresetsScreen.this.drawVerticalLine(k + 32, l - 1, l + 32, -6250336);
+            this.drawHorizontalLine(k - 1, k + 32, l - 1, -2039584);
+            this.drawHorizontalLine(k - 1, k + 32, l + 32, -6250336);
+            this.drawVerticalLine(k - 1, l - 1, l + 32, -2039584);
+            this.drawVerticalLine(k + 32, l - 1, l + 32, -6250336);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(identifier);
             int m = 32;

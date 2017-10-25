@@ -1,16 +1,17 @@
 package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.platform.PngInfo;
-import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -18,28 +19,177 @@ import net.minecraft.util.crash.CrashReportDetail;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite {
-    private final String name;
-    protected List<int[][]> frames = Lists.newArrayList();
-    protected int[][] textureImage;
+    private final Identifier name;
+    protected final int width;
+    protected final int height;
+    protected NativeImage[] mainImage;
+    @Nullable
+    protected int[] framesX;
+    @Nullable
+    protected int[] framesY;
+    protected NativeImage[] activeImage;
     private AnimationMetadata animation;
     protected boolean rotated;
     protected int x;
     protected int y;
-    protected int width;
-    protected int height;
     private float uMin;
     private float uMax;
     private float vMin;
     private float vMax;
     protected int activeFrame;
     protected int frameTicks;
+    private static final int[] f_4530924 = new int[4];
+    private static final float[] f_8945572 = new float[256];
 
-    protected TextureAtlasSprite(String string) {
-        this.name = string;
+    protected TextureAtlasSprite(Identifier identifier, int i, int j) {
+        this.name = identifier;
+        this.width = i;
+        this.height = j;
     }
 
-    protected static TextureAtlasSprite builtIn(Identifier identifier) {
-        return new TextureAtlasSprite(identifier.toString());
+    protected TextureAtlasSprite(Identifier identifier, PngInfo pngInfo, @Nullable AnimationMetadata animationMetadata) {
+        this.name = identifier;
+        if (animationMetadata != null) {
+            int i = Math.min(pngInfo.width, pngInfo.height);
+            this.height = this.width = i;
+        } else {
+            if (pngInfo.height != pngInfo.width) {
+                throw new RuntimeException("broken aspect ratio and not an animation");
+            }
+
+            this.width = pngInfo.width;
+            this.height = pngInfo.height;
+        }
+
+        this.animation = animationMetadata;
+    }
+
+    private void m_9034908(int i) {
+        NativeImage[] nativeImages = new NativeImage[i + 1];
+        nativeImages[0] = this.mainImage[0];
+        if (i > 0) {
+            boolean bl = false;
+
+            label71:
+            for (int j = 0; j < this.mainImage[0].getWidth(); j++) {
+                for (int k = 0; k < this.mainImage[0].getHeight(); k++) {
+                    if (this.mainImage[0].getPixelRGBA(j, k) >> 24 == 0) {
+                        bl = true;
+                        break label71;
+                    }
+                }
+            }
+
+            for (int l = 1; l <= i; l++) {
+                if (this.mainImage.length > l && this.mainImage[l] != null) {
+                    nativeImages[l] = this.mainImage[l];
+                } else {
+                    NativeImage nativeImage = nativeImages[l - 1];
+                    NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
+                    int m = nativeImage2.getWidth();
+                    int n = nativeImage2.getHeight();
+                    int o = m << 1;
+
+                    for (int p = 0; p < m; p++) {
+                        for (int q = 0; q < n; q++) {
+                            nativeImage2.setPixelRGBA(
+                                p,
+                                q,
+                                m_1887083(
+                                    nativeImage.getPixelRGBA(p * 2 + 0, q * 2 + 0),
+                                    nativeImage.getPixelRGBA(p * 2 + 1, q * 2 + 0),
+                                    nativeImage.getPixelRGBA(p * 2 + 0, q * 2 + 1),
+                                    nativeImage.getPixelRGBA(p * 2 + 1, q * 2 + 1),
+                                    bl
+                                )
+                            );
+                        }
+                    }
+
+                    nativeImages[l] = nativeImage2;
+                }
+            }
+
+            for (int r = i + 1; r < this.mainImage.length; r++) {
+                if (this.mainImage[r] != null) {
+                    this.mainImage[r].close();
+                }
+            }
+        }
+
+        this.mainImage = nativeImages;
+    }
+
+    private static int m_1887083(int i, int j, int k, int l, boolean bl) {
+        if (bl) {
+            f_4530924[0] = i;
+            f_4530924[1] = j;
+            f_4530924[2] = k;
+            f_4530924[3] = l;
+            float f = 0.0F;
+            float g = 0.0F;
+            float h = 0.0F;
+            float m = 0.0F;
+
+            for (int n = 0; n < 4; n++) {
+                if (f_4530924[n] >> 24 != 0) {
+                    f += m_2652242(f_4530924[n] >> 24);
+                    g += m_2652242(f_4530924[n] >> 16);
+                    h += m_2652242(f_4530924[n] >> 8);
+                    m += m_2652242(f_4530924[n] >> 0);
+                }
+            }
+
+            f /= 4.0F;
+            g /= 4.0F;
+            h /= 4.0F;
+            m /= 4.0F;
+            int o = (int)(Math.pow(f, 0.45454545454545453) * 255.0);
+            int p = (int)(Math.pow(g, 0.45454545454545453) * 255.0);
+            int q = (int)(Math.pow(h, 0.45454545454545453) * 255.0);
+            int r = (int)(Math.pow(m, 0.45454545454545453) * 255.0);
+            if (o < 96) {
+                o = 0;
+            }
+
+            return o << 24 | p << 16 | q << 8 | r;
+        } else {
+            int s = m_6782627(i, j, k, l, 24);
+            int t = m_6782627(i, j, k, l, 16);
+            int u = m_6782627(i, j, k, l, 8);
+            int v = m_6782627(i, j, k, l, 0);
+            return s << 24 | t << 16 | u << 8 | v;
+        }
+    }
+
+    private static int m_6782627(int i, int j, int k, int l, int m) {
+        float f = m_2652242(i >> m);
+        float g = m_2652242(j >> m);
+        float h = m_2652242(k >> m);
+        float n = m_2652242(l >> m);
+        float o = (float)((float)Math.pow((f + g + h + n) * 0.25, 0.45454545454545453));
+        return (int)(o * 255.0);
+    }
+
+    private static float m_2652242(int i) {
+        return f_8945572[i & 0xFF];
+    }
+
+    private void expandFrames(int i) {
+        int j = 0;
+        int k = 0;
+        if (this.framesX != null) {
+            j = this.framesX[i] * this.width;
+            k = this.framesY[i] * this.height;
+        }
+
+        this.m_7142809(j, k, this.mainImage);
+    }
+
+    private void m_7142809(int i, int j, NativeImage[] nativeImages) {
+        for (int k = 0; k < this.mainImage.length; k++) {
+            nativeImages[k].upload(k, this.x >> k, this.y >> k, i >> k, j >> k, this.width >> k, this.height >> k, this.mainImage.length > 1);
+        }
     }
 
     public void init(int i, int j, int k, int l, boolean bl) {
@@ -52,26 +202,6 @@ public class TextureAtlasSprite {
         this.uMax = (k + this.width) / (float)i - f;
         this.vMin = (float)l / j + g;
         this.vMax = (float)(l + this.height) / j - g;
-    }
-
-    public void set(TextureAtlasSprite textureAtlasSprite) {
-        this.x = textureAtlasSprite.x;
-        this.y = textureAtlasSprite.y;
-        this.width = textureAtlasSprite.width;
-        this.height = textureAtlasSprite.height;
-        this.rotated = textureAtlasSprite.rotated;
-        this.uMin = textureAtlasSprite.uMin;
-        this.uMax = textureAtlasSprite.uMax;
-        this.vMin = textureAtlasSprite.vMin;
-        this.vMax = textureAtlasSprite.vMax;
-    }
-
-    public int getX() {
-        return this.x;
-    }
-
-    public int getY() {
-        return this.y;
     }
 
     public int getWidth() {
@@ -118,7 +248,7 @@ public class TextureAtlasSprite {
         return (f - this.vMin) / g * 16.0F;
     }
 
-    public String getName() {
+    public Identifier getName() {
         return this.name;
     }
 
@@ -126,12 +256,12 @@ public class TextureAtlasSprite {
         this.frameTicks++;
         if (this.frameTicks >= this.animation.getFrameTime(this.activeFrame)) {
             int i = this.animation.getFrameIndex(this.activeFrame);
-            int j = this.animation.getFrameCount() == 0 ? this.frames.size() : this.animation.getFrameCount();
+            int j = this.animation.getFrameCount() == 0 ? this.getFrameCount() : this.animation.getFrameCount();
             this.activeFrame = (this.activeFrame + 1) % j;
             this.frameTicks = 0;
             int k = this.animation.getFrameIndex(this.activeFrame);
-            if (i != k && k >= 0 && k < this.frames.size()) {
-                TextureUtil.upload(this.frames.get(k), this.width, this.height, this.x, this.y, false, false);
+            if (i != k && k >= 0 && k < this.getFrameCount()) {
+                this.expandFrames(k);
             }
         } else if (this.animation.isInterpolated()) {
             this.animatePrismarine();
@@ -141,33 +271,41 @@ public class TextureAtlasSprite {
     private void animatePrismarine() {
         double d = 1.0 - (double)this.frameTicks / this.animation.getFrameTime(this.activeFrame);
         int i = this.animation.getFrameIndex(this.activeFrame);
-        int j = this.animation.getFrameCount() == 0 ? this.frames.size() : this.animation.getFrameCount();
+        int j = this.animation.getFrameCount() == 0 ? this.getFrameCount() : this.animation.getFrameCount();
         int k = this.animation.getFrameIndex((this.activeFrame + 1) % j);
-        if (i != k && k >= 0 && k < this.frames.size()) {
-            int[][] is = this.frames.get(i);
-            int[][] js = this.frames.get(k);
-            if (this.textureImage == null || this.textureImage.length != is.length) {
-                this.textureImage = new int[is.length][];
-            }
-
-            for (int l = 0; l < is.length; l++) {
-                if (this.textureImage[l] == null) {
-                    this.textureImage[l] = new int[is[l].length];
+        if (i != k && k >= 0 && k < this.getFrameCount()) {
+            if (this.activeImage == null || this.activeImage.length != this.mainImage.length) {
+                if (this.activeImage != null) {
+                    for (NativeImage nativeImage : this.activeImage) {
+                        if (nativeImage != null) {
+                            nativeImage.close();
+                        }
+                    }
                 }
 
-                if (l < js.length && js[l].length == is[l].length) {
-                    for (int m = 0; m < is[l].length; m++) {
-                        int n = is[l][m];
-                        int o = js[l][m];
-                        int p = this.m_9740337(d, n >> 16 & 0xFF, o >> 16 & 0xFF);
-                        int q = this.m_9740337(d, n >> 8 & 0xFF, o >> 8 & 0xFF);
-                        int r = this.m_9740337(d, n & 0xFF, o & 0xFF);
-                        this.textureImage[l][m] = n & 0xFF000000 | p << 16 | q << 8 | r;
+                this.activeImage = new NativeImage[this.mainImage.length];
+            }
+
+            for (int l = 0; l < this.mainImage.length; l++) {
+                int m = this.width >> l;
+                int n = this.height >> l;
+                if (this.activeImage[l] == null) {
+                    this.activeImage[l] = new NativeImage(m, n, false);
+                }
+
+                for (int o = 0; o < n; o++) {
+                    for (int p = 0; p < m; p++) {
+                        int q = this.getPixel(i, l, p, o);
+                        int r = this.getPixel(k, l, p, o);
+                        int s = this.m_9740337(d, q >> 16 & 0xFF, r >> 16 & 0xFF);
+                        int t = this.m_9740337(d, q >> 8 & 0xFF, r >> 8 & 0xFF);
+                        int u = this.m_9740337(d, q & 0xFF, r & 0xFF);
+                        this.activeImage[l].setPixelRGBA(p, o, q & 0xFF000000 | s << 16 | t << 8 | u);
                     }
                 }
             }
 
-            TextureUtil.upload(this.textureImage, this.width, this.height, this.x, this.y, false, false);
+            this.m_7142809(0, 0, this.activeImage);
         }
     }
 
@@ -175,152 +313,127 @@ public class TextureAtlasSprite {
         return (int)(d * i + (1.0 - d) * j);
     }
 
-    public int[][] getFrame(int i) {
-        return this.frames.get(i);
-    }
-
     public int getFrameCount() {
-        return this.frames.size();
-    }
-
-    public void setWidth(int i) {
-        this.width = i;
-    }
-
-    public void setHeight(int i) {
-        this.height = i;
-    }
-
-    public void setSize(PngInfo pngInfo, boolean bl) throws IOException {
-        this.clear();
-        this.width = pngInfo.width;
-        this.height = pngInfo.height;
-        if (bl) {
-            this.height = this.width;
-        } else if (pngInfo.height != pngInfo.width) {
-            throw new RuntimeException("broken aspect ratio and not an animation");
-        }
+        return this.framesX == null ? 0 : this.framesX.length;
     }
 
     public void load(Resource resource, int i) throws IOException {
-        BufferedImage bufferedImage = TextureUtil.readImage(resource.asStream());
-        AnimationMetadata animationMetadata = resource.getMetadata("animation");
-        int[][] is = new int[i][];
-        is[0] = new int[bufferedImage.getWidth() * bufferedImage.getHeight()];
-        bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), is[0], 0, bufferedImage.getWidth());
-        if (animationMetadata == null) {
-            this.frames.add(is);
+        NativeImage nativeImage = NativeImage.read(resource.asStream());
+        this.mainImage = new NativeImage[i];
+        this.mainImage[0] = nativeImage;
+        int j;
+        if (this.animation != null && this.animation.getFrameWidth() != -1) {
+            j = nativeImage.getWidth() / this.animation.getFrameWidth();
         } else {
-            int j = bufferedImage.getHeight() / this.width;
-            if (animationMetadata.getFrameCount() > 0) {
-                for (int k : animationMetadata.getUniqueFrameIndices()) {
-                    if (k >= j) {
-                        throw new RuntimeException("invalid frameindex " + k);
-                    }
+            j = nativeImage.getWidth() / this.width;
+        }
 
-                    this.expandFrames(k);
-                    this.frames.set(k, resize(is, this.width, this.width, k));
+        int l;
+        if (this.animation != null && this.animation.getFrameHeight() != -1) {
+            l = nativeImage.getHeight() / this.animation.getFrameHeight();
+        } else {
+            l = nativeImage.getHeight() / this.height;
+        }
+
+        if (this.animation != null && this.animation.getFrameCount() > 0) {
+            int n = this.animation.getUniqueFrameIndices().size();
+            this.framesX = new int[n];
+            this.framesY = new int[n];
+
+            for (int o : this.animation.getUniqueFrameIndices()) {
+                if (o >= j * l) {
+                    throw new RuntimeException("invalid frameindex " + o);
                 }
 
-                this.animation = animationMetadata;
-            } else {
-                List<AnimationFrame> list = Lists.newArrayList();
-
-                for (int l = 0; l < j; l++) {
-                    this.frames.add(resize(is, this.width, this.width, l));
-                    list.add(new AnimationFrame(l, -1));
-                }
-
-                this.animation = new AnimationMetadata(
-                    list, this.width, this.height, animationMetadata.getDefaultFrameTime(), animationMetadata.isInterpolated()
-                );
+                int p = o / j;
+                int q = o % j;
+                this.framesX[o] = q;
+                this.framesY[o] = p;
             }
+        } else {
+            List<AnimationFrame> list = Lists.newArrayList();
+            int r = j * l;
+            this.framesX = new int[r];
+            this.framesY = new int[r];
+
+            for (int s = 0; s < l; s++) {
+                for (int t = 0; t < j; t++) {
+                    int u = s * j + t;
+                    this.framesX[u] = t;
+                    this.framesY[u] = s;
+                    list.add(new AnimationFrame(u, -1));
+                }
+            }
+
+            int v = 1;
+            boolean bl = false;
+            if (this.animation != null) {
+                v = this.animation.getDefaultFrameTime();
+                bl = this.animation.isInterpolated();
+            }
+
+            this.animation = new AnimationMetadata(list, this.width, this.height, v, bl);
         }
     }
 
     public void applyMipmaps(int i) {
-        List<int[][]> list = Lists.newArrayList();
+        try {
+            this.m_9034908(i);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Generating mipmaps for frame");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
+            crashReportCategory.add("Frame sizes", new CrashReportDetail<String>() {
+                public String call() throws Exception {
+                    StringBuilder stringBuilder = new StringBuilder();
 
-        for (int j = 0; j < this.frames.size(); j++) {
-            final int[][] is = this.frames.get(j);
-            if (is != null) {
-                try {
-                    list.add(TextureUtil.generateMipmaps(i, this.width, is));
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Generating mipmaps for frame");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
-                    crashReportCategory.add("Frame index", j);
-                    crashReportCategory.add("Frame sizes", new CrashReportDetail<String>() {
-                        public String call() throws Exception {
-                            StringBuilder stringBuilder = new StringBuilder();
-
-                            for (int[] isx : is) {
-                                if (stringBuilder.length() > 0) {
-                                    stringBuilder.append(", ");
-                                }
-
-                                stringBuilder.append(isx == null ? "null" : isx.length);
-                            }
-
-                            return stringBuilder.toString();
+                    for (NativeImage nativeImage : TextureAtlasSprite.this.mainImage) {
+                        if (stringBuilder.length() > 0) {
+                            stringBuilder.append(", ");
                         }
-                    });
-                    throw new CrashException(crashReport);
+
+                        stringBuilder.append(nativeImage == null ? "null" : nativeImage.getWidth() + "x" + nativeImage.getHeight());
+                    }
+
+                    return stringBuilder.toString();
+                }
+            });
+            throw new CrashException(crashReport);
+        }
+    }
+
+    public void clear() {
+        if (this.mainImage != null) {
+            for (NativeImage nativeImage : this.mainImage) {
+                if (nativeImage != null) {
+                    nativeImage.close();
                 }
             }
         }
 
-        this.setFrames(list);
-    }
-
-    private void expandFrames(int i) {
-        if (this.frames.size() <= i) {
-            for (int j = this.frames.size(); j <= i; j++) {
-                this.frames.add(null);
-            }
-        }
-    }
-
-    private static int[][] resize(int[][] is, int i, int j, int k) {
-        int[][] js = new int[is.length][];
-
-        for (int l = 0; l < is.length; l++) {
-            int[] ks = is[l];
-            if (ks != null) {
-                js[l] = new int[(i >> l) * (j >> l)];
-                System.arraycopy(ks, k * js[l].length, js[l], 0, js[l].length);
+        this.mainImage = null;
+        if (this.activeImage != null) {
+            for (NativeImage nativeImage2 : this.activeImage) {
+                if (nativeImage2 != null) {
+                    nativeImage2.close();
+                }
             }
         }
 
-        return js;
-    }
-
-    public void clearFrames() {
-        this.frames.clear();
+        this.activeImage = null;
     }
 
     public boolean isAnimated() {
         return this.animation != null;
     }
 
-    public void setFrames(List<int[][]> list) {
-        this.frames = list;
-    }
-
-    private void clear() {
-        this.animation = null;
-        this.setFrames(Lists.newArrayList());
-        this.activeFrame = 0;
-        this.frameTicks = 0;
-    }
-
     @Override
     public String toString() {
+        int i = this.framesX == null ? 0 : this.framesX.length;
         return "TextureAtlasSprite{name='"
             + this.name
             + '\''
             + ", frameCount="
-            + this.frames.size()
+            + i
             + ", rotated="
             + this.rotated
             + ", x="
@@ -340,6 +453,24 @@ public class TextureAtlasSprite {
             + ", v1="
             + this.vMax
             + '}';
+    }
+
+    private int getPixel(int i, int j, int k, int l) {
+        return this.mainImage[j].getPixelRGBA(k + (this.framesX[i] * this.width >> j), l + (this.framesY[i] * this.height >> j));
+    }
+
+    public boolean isTransparent(int i, int j, int k) {
+        return (this.mainImage[0].getPixelRGBA(j + this.framesX[i] * this.width, k + this.framesY[i] * this.height) >> 24 & 0xFF) == 0;
+    }
+
+    public void clearFrames() {
+        this.expandFrames(0);
+    }
+
+    static {
+        for (int i = 0; i < f_8945572.length; i++) {
+            f_8945572[i] = (float)Math.pow(i / 255.0F, 2.2);
+        }
     }
 }
 

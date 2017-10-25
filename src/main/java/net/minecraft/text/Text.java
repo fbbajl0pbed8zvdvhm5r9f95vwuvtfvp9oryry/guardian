@@ -204,6 +204,11 @@ public interface Text extends Iterable<Text> {
         }
 
         @Nullable
+        public static Text fromJsonTree(JsonElement jsonElement) {
+            return GSON.fromJson(jsonElement, Text.class);
+        }
+
+        @Nullable
         public static Text fromJsonLenient(String string) {
             return JsonUtils.fromJson(GSON, string, Text.class, true);
         }

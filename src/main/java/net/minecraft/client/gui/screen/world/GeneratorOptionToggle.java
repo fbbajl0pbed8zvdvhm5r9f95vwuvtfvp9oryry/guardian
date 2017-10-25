@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
@@ -31,15 +30,10 @@ public class GeneratorOptionToggle extends ButtonWidget {
     }
 
     @Override
-    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
-        if (super.mouseClicked(minecraft, i, j)) {
-            this.value = !this.value;
-            this.message = this.updateMessage();
-            this.controller.setValue(this.id, this.value);
-            return true;
-        } else {
-            return false;
-        }
+    public void click(double d, double e) {
+        this.value = !this.value;
+        this.message = this.updateMessage();
+        this.controller.setValue(this.id, this.value);
     }
 }
 

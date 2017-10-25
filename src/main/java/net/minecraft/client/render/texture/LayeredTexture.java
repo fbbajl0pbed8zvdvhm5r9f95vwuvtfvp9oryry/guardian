@@ -1,15 +1,15 @@
 package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.resource.Identifier;
-import org.apache.commons.io.IOUtils;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -20,37 +20,44 @@ public class LayeredTexture extends AbstractTexture {
 
     public LayeredTexture(String... strings) {
         this.paths = Lists.newArrayList(strings);
+        if (this.paths.isEmpty()) {
+            throw new IllegalStateException("Layered texture with no layers.");
+        }
     }
 
     @Override
     public void load(ResourceManager resourceManager) throws IOException {
-        this.clearGlId();
-        BufferedImage bufferedImage = null;
+        Iterator<String> iterator = this.paths.iterator();
+        String string = iterator.next();
 
-        for (String string : this.paths) {
-            Resource resource = null;
-
-            try {
-                if (string != null) {
-                    resource = resourceManager.getResource(new Identifier(string));
-                    BufferedImage bufferedImage2 = TextureUtil.readImage(resource.asStream());
-                    if (bufferedImage == null) {
-                        bufferedImage = new BufferedImage(bufferedImage2.getWidth(), bufferedImage2.getHeight(), 2);
-                    }
-
-                    bufferedImage.getGraphics().drawImage(bufferedImage2, 0, 0, null);
+        try (
+            Resource resource = resourceManager.getResource(new Identifier(string));
+            NativeImage nativeImage = NativeImage.read(resource.asStream());
+        ) {
+            while (true) {
+                if (!iterator.hasNext()) {
+                    TextureUtil.prepare(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
+                    nativeImage.upload(0, 0, 0, false);
+                    break;
                 }
-                continue;
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't load layered image", iOException);
-            } finally {
-                IOUtils.closeQuietly(resource);
+
+                String string2 = iterator.next();
+                if (string2 != null) {
+                    try (
+                        Resource resource2 = resourceManager.getResource(new Identifier(string2));
+                        NativeImage nativeImage2 = NativeImage.read(resource2.asStream());
+                    ) {
+                        for (int i = 0; i < nativeImage2.getHeight(); i++) {
+                            for (int j = 0; j < nativeImage2.getWidth(); j++) {
+                                nativeImage.blendPixel(j, i, nativeImage2.getPixelRGBA(j, i));
+                            }
+                        }
+                    }
+                }
             }
-
-            return;
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load layered image", iOException);
         }
-
-        TextureUtil.uploadTexture(this.getGlId(), bufferedImage);
     }
 }
 

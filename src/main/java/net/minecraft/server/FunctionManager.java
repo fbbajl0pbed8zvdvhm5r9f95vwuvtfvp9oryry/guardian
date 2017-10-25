@@ -1,26 +1,27 @@
 package net.minecraft.server;
 
 import com.google.common.collect.Maps;
-import com.google.common.io.Files;
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.Tickable;
 import net.minecraft.world.World;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class FunctionManager implements Tickable {
+public class FunctionManager implements Tickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final File dir;
+    public static final int PATH_PREFIX_LENGTH = "functions/".length();
+    public static final int PATH_SUFFIX_LENGTH = ".mcfunction".length();
     private final MinecraftServer server;
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
     private String name = "-";
@@ -49,10 +50,9 @@ public class FunctionManager implements Tickable {
         }
     };
 
-    public FunctionManager(@Nullable File file, MinecraftServer minecraftServer) {
-        this.dir = file;
+    public FunctionManager(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
-        this.reload();
+        minecraftServer.getResourceManager().addListener(this);
     }
 
     @Nullable
@@ -118,34 +118,25 @@ public class FunctionManager implements Tickable {
         }
     }
 
-    public void reload() {
+    @Override
+    public void reload(ResourceManager resourceManager) {
         this.customFunctions.clear();
         this.gameLoopFunction = null;
         this.name = "-";
-        this.load();
-    }
 
-    private void load() {
-        if (this.dir != null) {
-            this.dir.mkdirs();
+        for (Identifier identifier : resourceManager.listResources("functions")) {
+            String string = identifier.getPath();
+            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
 
-            for (File file : FileUtils.listFiles(this.dir, new String[]{"mcfunction"}, true)) {
-                String string = FilenameUtils.removeExtension(this.dir.toURI().relativize(file.toURI()).toString());
-                String[] strings = string.split("/", 2);
-                if (strings.length == 2) {
-                    Identifier identifier = new Identifier(strings[0], strings[1]);
-
-                    try {
-                        this.customFunctions.put(identifier, CommandFunction.of(this, Files.readLines(file, StandardCharsets.UTF_8)));
-                    } catch (Throwable throwable) {
-                        LOGGER.error("Couldn't read custom function " + identifier + " from " + file, throwable);
-                    }
-                }
+            try (Resource resource = resourceManager.getResource(identifier)) {
+                this.customFunctions.put(identifier2, CommandFunction.of(this, IOUtils.readLines(resource.asStream(), StandardCharsets.UTF_8)));
+            } catch (Throwable throwable) {
+                LOGGER.error("Couldn't read function " + identifier2 + " from " + identifier, throwable);
             }
+        }
 
-            if (!this.customFunctions.isEmpty()) {
-                LOGGER.info("Loaded " + this.customFunctions.size() + " custom command functions");
-            }
+        if (!this.customFunctions.isEmpty()) {
+            LOGGER.info("Loaded " + this.customFunctions.size() + " custom command functions");
         }
     }
 

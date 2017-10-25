@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
@@ -21,7 +22,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class RecipeOverlay extends GuiElement {
+public class RecipeOverlay extends GuiElement implements GuiEventListener {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private final List<RecipeOverlay.RecipeButton> buttons = Lists.newArrayList();
     private boolean visible;
@@ -82,13 +83,14 @@ public class RecipeOverlay extends GuiElement {
         return this.lastClickedRecipe;
     }
 
-    public boolean mouseClicked(int i, int j, int k) {
-        if (k != 0) {
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i != 0) {
             return false;
         }
 
         for (RecipeOverlay.RecipeButton recipeButton : this.buttons) {
-            if (recipeButton.mouseClicked(this.minecraft, i, j)) {
+            if (recipeButton.mouseClicked(d, e, i)) {
                 this.lastClickedRecipe = recipeButton.recipe;
                 return true;
             }
@@ -118,7 +120,7 @@ public class RecipeOverlay extends GuiElement {
             Lighting.turnOff();
 
             for (RecipeOverlay.RecipeButton recipeButton : this.buttons) {
-                recipeButton.render(this.minecraft, i, j, f);
+                recipeButton.render(i, j, f);
             }
 
             GlStateManager.popMatrix();
@@ -178,10 +180,10 @@ public class RecipeOverlay extends GuiElement {
         }
 
         @Override
-        public void render(Minecraft minecraft, int i, int j, float f) {
+        public void render(int i, int j, float f) {
             Lighting.turnOnGui();
             GlStateManager.enableAlphaTest();
-            minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
+            RecipeOverlay.this.minecraft.getTextureManager().bind(RecipeOverlay.RECIPE_BOOK_LOCATION);
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             int k = 152;
             if (!this.craftable) {
@@ -218,7 +220,9 @@ public class RecipeOverlay extends GuiElement {
                             int t = (int)((this.y + p) / 0.42F - 3.0F);
                             GlStateManager.scalef(0.42F, 0.42F, 1.0F);
                             GlStateManager.enableLighting();
-                            minecraft.getItemRenderer().renderGuiItem(itemStacks[MathHelper.floor(RecipeOverlay.this.time / 30.0F) % itemStacks.length], s, t);
+                            RecipeOverlay.this.minecraft
+                                .getItemRenderer()
+                                .renderGuiItem(itemStacks[MathHelper.floor(RecipeOverlay.this.time / 30.0F) % itemStacks.length], s, t);
                             GlStateManager.disableLighting();
                             GlStateManager.popMatrix();
                         }

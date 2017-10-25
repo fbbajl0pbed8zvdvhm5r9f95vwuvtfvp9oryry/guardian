@@ -1,0 +1,39 @@
+package net.minecraft.realms;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_6131253;
+
+@Environment(EnvType.CLIENT)
+public class RealmsGuiEventListener {
+    private final C_6131253 proxy = new C_6131253(this);
+
+    public boolean mouseClicked(double d, double e, int i) {
+        return false;
+    }
+
+    public boolean mouseReleased(double d, double e, int i) {
+        return false;
+    }
+
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return false;
+    }
+
+    public boolean mouseScrolled(double d) {
+        return false;
+    }
+
+    public boolean keyPressed(int i, int j, int k) {
+        return false;
+    }
+
+    public boolean charTyped(char c, int i) {
+        return false;
+    }
+
+    public C_6131253 getEventProxy() {
+        return this.proxy;
+    }
+}
+

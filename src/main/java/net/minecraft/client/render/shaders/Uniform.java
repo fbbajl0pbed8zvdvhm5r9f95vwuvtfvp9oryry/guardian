@@ -6,14 +6,14 @@ import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
+import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.platform.GLX;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
-public class Uniform {
+public class Uniform extends DummyUniform implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private int location;
     private final int count;
@@ -30,15 +30,26 @@ public class Uniform {
         this.type = i;
         this.parent = effect;
         if (i <= 3) {
-            this.intValues = BufferUtils.createIntBuffer(j);
+            this.intValues = MemoryUtil.memAllocInt(j);
             this.floatValues = null;
         } else {
             this.intValues = null;
-            this.floatValues = BufferUtils.createFloatBuffer(j);
+            this.floatValues = MemoryUtil.memAllocFloat(j);
         }
 
         this.location = -1;
         this.markDirty();
+    }
+
+    @Override
+    public void close() {
+        if (this.intValues != null) {
+            MemoryUtil.memFree(this.intValues);
+        }
+
+        if (this.floatValues != null) {
+            MemoryUtil.memFree(this.floatValues);
+        }
     }
 
     private void markDirty() {
@@ -75,20 +86,23 @@ public class Uniform {
         return this.name;
     }
 
-    public void set(float f) {
+    @Override
+    public void m_1456501(float f) {
         ((Buffer)this.floatValues).position(0);
         this.floatValues.put(0, f);
         this.markDirty();
     }
 
-    public void set(float f, float g) {
+    @Override
+    public void m_9890336(float f, float g) {
         ((Buffer)this.floatValues).position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.markDirty();
     }
 
-    public void set(float f, float g, float h) {
+    @Override
+    public void m_3110718(float f, float g, float h) {
         ((Buffer)this.floatValues).position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
@@ -96,7 +110,8 @@ public class Uniform {
         this.markDirty();
     }
 
-    public void set(float f, float g, float h, float i) {
+    @Override
+    public void m_7551273(float f, float g, float h, float i) {
         ((Buffer)this.floatValues).position(0);
         this.floatValues.put(f);
         this.floatValues.put(g);
@@ -106,7 +121,8 @@ public class Uniform {
         this.markDirty();
     }
 
-    public void setSafe(float f, float g, float h, float i) {
+    @Override
+    public void m_6691390(float f, float g, float h, float i) {
         ((Buffer)this.floatValues).position(0);
         if (this.type >= 4) {
             this.floatValues.put(0, f);
@@ -127,7 +143,8 @@ public class Uniform {
         this.markDirty();
     }
 
-    public void setSafe(int i, int j, int k, int l) {
+    @Override
+    public void m_5949164(int i, int j, int k, int l) {
         ((Buffer)this.intValues).position(0);
         if (this.type >= 0) {
             this.intValues.put(0, i);
@@ -148,7 +165,8 @@ public class Uniform {
         this.markDirty();
     }
 
-    public void set(float[] fs) {
+    @Override
+    public void m_1907254(float[] fs) {
         if (fs.length < this.count) {
             LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.count, fs.length);
         } else {
@@ -159,48 +177,11 @@ public class Uniform {
         }
     }
 
-    public void set(
-        float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u
-    ) {
+    @Override
+    public void m_2348862(Matrix4f matrix4f) {
         ((Buffer)this.floatValues).position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
-        this.floatValues.put(8, n);
-        this.floatValues.put(9, o);
-        this.floatValues.put(10, p);
-        this.floatValues.put(11, q);
-        this.floatValues.put(12, r);
-        this.floatValues.put(13, s);
-        this.floatValues.put(14, t);
-        this.floatValues.put(15, u);
+        matrix4f.store(this.floatValues);
         this.markDirty();
-    }
-
-    public void set(Matrix4f matrix4f) {
-        this.set(
-            matrix4f.m00,
-            matrix4f.m01,
-            matrix4f.m02,
-            matrix4f.m03,
-            matrix4f.m10,
-            matrix4f.m11,
-            matrix4f.m12,
-            matrix4f.m13,
-            matrix4f.m20,
-            matrix4f.m21,
-            matrix4f.m22,
-            matrix4f.m23,
-            matrix4f.m30,
-            matrix4f.m31,
-            matrix4f.m32,
-            matrix4f.m33
-        );
     }
 
     public void upload() {
@@ -223,6 +204,7 @@ public class Uniform {
     }
 
     private void uploadAsInteger() {
+        ((Buffer)this.floatValues).clear();
         switch (this.type) {
             case 0:
                 GLX.uniform1(this.location, this.intValues);
@@ -242,6 +224,7 @@ public class Uniform {
     }
 
     private void uploadAsFloat() {
+        ((Buffer)this.floatValues).clear();
         switch (this.type) {
             case 4:
                 GLX.uniform1(this.location, this.floatValues);
@@ -261,15 +244,16 @@ public class Uniform {
     }
 
     private void uploadAsMatrix() {
+        ((Buffer)this.floatValues).clear();
         switch (this.type) {
             case 8:
-                GLX.uniformMatrix2(this.location, true, this.floatValues);
+                GLX.uniformMatrix2(this.location, false, this.floatValues);
                 break;
             case 9:
-                GLX.uniformMatrix3(this.location, true, this.floatValues);
+                GLX.uniformMatrix3(this.location, false, this.floatValues);
                 break;
             case 10:
-                GLX.uniformMatrix4(this.location, true, this.floatValues);
+                GLX.uniformMatrix4(this.location, false, this.floatValues);
         }
     }
 }

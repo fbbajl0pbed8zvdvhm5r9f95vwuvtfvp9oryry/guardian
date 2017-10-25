@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.resourcepack;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -9,14 +8,12 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
-public abstract class ResourcePackListWidget extends EntryListWidget {
+public abstract class ResourcePackListWidget extends EntryListWidget<ResourcePackEntry> {
     protected final Minecraft minecraft;
-    protected final List<ResourcePackEntry> packs;
 
-    public ResourcePackListWidget(Minecraft minecraft, int i, int j, List<ResourcePackEntry> list) {
+    public ResourcePackListWidget(Minecraft minecraft, int i, int j) {
         super(minecraft, i, j, 32, j - 55 + 4, 36);
         this.minecraft = minecraft;
-        this.packs = list;
         this.centerAlongY = false;
         this.setHeader(true, (int)(minecraft.textRenderer.fontHeight * 1.5F));
     }
@@ -29,19 +26,6 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
 
     protected abstract String getTitle();
 
-    public List<ResourcePackEntry> getPacks() {
-        return this.packs;
-    }
-
-    @Override
-    protected int size() {
-        return this.getPacks().size();
-    }
-
-    public ResourcePackEntry getEntry(int i) {
-        return this.getPacks().get(i);
-    }
-
     @Override
     public int getRowWidth() {
         return this.width;
@@ -50,6 +34,10 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
     @Override
     protected int getScrollbarPosition() {
         return this.maxX - 6;
+    }
+
+    public void m_6223216(ResourcePackEntry resourcePackEntry) {
+        super.add(resourcePackEntry);
     }
 }
 

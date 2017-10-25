@@ -18,19 +18,23 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.pack.UnopenedResourcePack;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
+import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.datafix.References;
@@ -40,9 +44,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.Display;
+import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class GameOptions {
@@ -75,11 +77,10 @@ public class GameOptions {
     public static final String[] NARRATOR_SETTINGS = new String[]{
         "options.narrator.off", "options.narrator.all", "options.narrator.chat", "options.narrator.system"
     };
-    public float mouseSensitivity = 0.5F;
+    public double mouseSensitivity = 0.5;
     public boolean invertMouseY;
     public int viewDistance = -1;
     public boolean viewBobbing = true;
-    public boolean anaglyph;
     public boolean fboEnable = true;
     public int fpsLimit = 120;
     public int cloudRenderMode = 2;
@@ -91,9 +92,11 @@ public class GameOptions {
     public boolean chatColors = true;
     public boolean chatLinks = true;
     public boolean chatLinksPrompt = true;
-    public float chatOpacity = 1.0F;
+    public double anaglyph = 1.0;
     public boolean snooperEnabled = true;
     public boolean fullscreen;
+    @Nullable
+    String fullscreenResolution;
     public boolean vsync = true;
     public boolean useVbo = true;
     public boolean reducedDebugInfo;
@@ -106,10 +109,10 @@ public class GameOptions {
     public int overrideWidth;
     public int overrideHeight;
     public boolean itemInHandTooltips = true;
-    public float chatScale = 1.0F;
-    public float chatWidth = 1.0F;
-    public float unfocusedChatHeight = 0.44366196F;
-    public float focusedChatHeight = 1.0F;
+    public double chatScale = 1.0;
+    public double chatWidth = 1.0;
+    public double unfocusedChatHeight = 0.44366196F;
+    public double focusedChatHeight = 1.0;
     public int mipmapLevels = 4;
     private final Map<SoundCategory, Float> soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public boolean useNativeTransport = true;
@@ -120,41 +123,41 @@ public class GameOptions {
     public boolean realmsNotifications = true;
     public boolean autoJump = true;
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
-    public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
-    public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
-    public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
-    public KeyBinding rightKey = new KeyBinding("key.right", 32, "key.categories.movement");
-    public KeyBinding jumpKey = new KeyBinding("key.jump", 57, "key.categories.movement");
-    public KeyBinding sneakKey = new KeyBinding("key.sneak", 42, "key.categories.movement");
-    public KeyBinding sprintKey = new KeyBinding("key.sprint", 29, "key.categories.movement");
-    public KeyBinding inventoryKey = new KeyBinding("key.inventory", 18, "key.categories.inventory");
-    public KeyBinding swapHandsKey = new KeyBinding("key.swapHands", 33, "key.categories.inventory");
-    public KeyBinding dropKey = new KeyBinding("key.drop", 16, "key.categories.inventory");
-    public KeyBinding useKey = new KeyBinding("key.use", -99, "key.categories.gameplay");
-    public KeyBinding attackKey = new KeyBinding("key.attack", -100, "key.categories.gameplay");
-    public KeyBinding pickItemKey = new KeyBinding("key.pickItem", -98, "key.categories.gameplay");
-    public KeyBinding chatKey = new KeyBinding("key.chat", 20, "key.categories.multiplayer");
-    public KeyBinding playerListKey = new KeyBinding("key.playerlist", 15, "key.categories.multiplayer");
-    public KeyBinding commandKey = new KeyBinding("key.command", 53, "key.categories.multiplayer");
-    public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 60, "key.categories.misc");
-    public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 63, "key.categories.misc");
-    public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", 0, "key.categories.misc");
-    public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 87, "key.categories.misc");
-    public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", 0, "key.categories.misc");
-    public KeyBinding advancementsKey = new KeyBinding("key.advancements", 38, "key.categories.misc");
+    public KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
+    public KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
+    public KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
+    public KeyBinding rightKey = new KeyBinding("key.right", 68, "key.categories.movement");
+    public KeyBinding jumpKey = new KeyBinding("key.jump", 32, "key.categories.movement");
+    public KeyBinding sneakKey = new KeyBinding("key.sneak", 340, "key.categories.movement");
+    public KeyBinding sprintKey = new KeyBinding("key.sprint", 341, "key.categories.movement");
+    public KeyBinding inventoryKey = new KeyBinding("key.inventory", 69, "key.categories.inventory");
+    public KeyBinding swapHandsKey = new KeyBinding("key.swapHands", 70, "key.categories.inventory");
+    public KeyBinding dropKey = new KeyBinding("key.drop", 81, "key.categories.inventory");
+    public KeyBinding useKey = new KeyBinding("key.use", InputConstants.Type.MOUSE, 1, "key.categories.gameplay");
+    public KeyBinding attackKey = new KeyBinding("key.attack", InputConstants.Type.MOUSE, 0, "key.categories.gameplay");
+    public KeyBinding pickItemKey = new KeyBinding("key.pickItem", InputConstants.Type.MOUSE, 2, "key.categories.gameplay");
+    public KeyBinding chatKey = new KeyBinding("key.chat", 84, "key.categories.multiplayer");
+    public KeyBinding playerListKey = new KeyBinding("key.playerlist", 258, "key.categories.multiplayer");
+    public KeyBinding commandKey = new KeyBinding("key.command", 47, "key.categories.multiplayer");
+    public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 291, "key.categories.misc");
+    public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 294, "key.categories.misc");
+    public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", -1, "key.categories.misc");
+    public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 300, "key.categories.misc");
+    public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", -1, "key.categories.misc");
+    public KeyBinding advancementsKey = new KeyBinding("key.advancements", 76, "key.categories.misc");
     public KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
-        new KeyBinding("key.hotbar.1", 2, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.2", 3, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.3", 4, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.4", 5, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.5", 6, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.6", 7, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.7", 8, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.8", 9, "key.categories.inventory"),
-        new KeyBinding("key.hotbar.9", 10, "key.categories.inventory")
+        new KeyBinding("key.hotbar.1", 49, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.2", 50, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.3", 51, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.4", 52, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.5", 53, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.6", 54, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.7", 55, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.8", 56, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.9", 57, "key.categories.inventory")
     };
-    public KeyBinding saveToolbarKey = new KeyBinding("key.saveToolbarActivator", 46, "key.categories.creative");
-    public KeyBinding loadToolbarKey = new KeyBinding("key.loadToolbarActivator", 45, "key.categories.creative");
+    public KeyBinding saveToolbarKey = new KeyBinding("key.saveToolbarActivator", 67, "key.categories.creative");
+    public KeyBinding loadToolbarKey = new KeyBinding("key.loadToolbarActivator", 88, "key.categories.creative");
     public KeyBinding[] keyBindings = ArrayUtils.addAll(
         new KeyBinding[]{
             this.attackKey,
@@ -195,8 +198,8 @@ public class GameOptions {
     public String lastServer = "";
     public boolean smoothCamera;
     public boolean debugCamera;
-    public float fov = 70.0F;
-    public float gamma;
+    public double fov = 70.0;
+    public double gamma;
     public float saturation;
     public int guiScale;
     public int particles;
@@ -220,83 +223,57 @@ public class GameOptions {
     public GameOptions() {
     }
 
-    public static String getKeyName(int i) {
-        if (i < 0) {
-            switch (i) {
-                case -100:
-                    return I18n.translate("key.mouse.left");
-                case -99:
-                    return I18n.translate("key.mouse.right");
-                case -98:
-                    return I18n.translate("key.mouse.middle");
-                default:
-                    return I18n.translate("key.mouseButton", i + 101);
-            }
-        } else {
-            return i < 256 ? Keyboard.getKeyName(i) : String.format("%c", (char)(i - 256)).toUpperCase();
-        }
-    }
-
-    public static boolean isPressed(KeyBinding keyBinding) {
-        int i = keyBinding.getKeyCode();
-        if (i == 0 || i >= 256) {
-            return false;
-        } else {
-            return i < 0 ? Mouse.isButtonDown(i + 100) : Keyboard.isKeyDown(i);
-        }
-    }
-
-    public void setKeyCode(KeyBinding keyBinding, int i) {
-        keyBinding.setKeyCode(i);
+    public void setKeyCode(KeyBinding keyBinding, InputConstants.Key key) {
+        keyBinding.setKey(key);
         this.save();
     }
 
-    public void set(GameOptions.Option option, float f) {
+    public void set(GameOptions.Option option, double d) {
         if (option == GameOptions.Option.SENSITIVITY) {
-            this.mouseSensitivity = f;
+            this.mouseSensitivity = d;
         }
 
         if (option == GameOptions.Option.FOV) {
-            this.fov = f;
+            this.fov = d;
         }
 
         if (option == GameOptions.Option.GAMMA) {
-            this.gamma = f;
+            this.gamma = d;
         }
 
         if (option == GameOptions.Option.FRAMERATE_LIMIT) {
-            this.fpsLimit = (int)f;
+            this.fpsLimit = (int)d;
         }
 
         if (option == GameOptions.Option.CHAT_OPACITY) {
-            this.chatOpacity = f;
+            this.anaglyph = d;
             this.minecraft.gui.getChat().reset();
         }
 
         if (option == GameOptions.Option.CHAT_HEIGHT_FOCUSED) {
-            this.focusedChatHeight = f;
+            this.focusedChatHeight = d;
             this.minecraft.gui.getChat().reset();
         }
 
         if (option == GameOptions.Option.CHAT_HEIGHT_UNFOCUSED) {
-            this.unfocusedChatHeight = f;
+            this.unfocusedChatHeight = d;
             this.minecraft.gui.getChat().reset();
         }
 
         if (option == GameOptions.Option.CHAT_WIDTH) {
-            this.chatWidth = f;
+            this.chatWidth = d;
             this.minecraft.gui.getChat().reset();
         }
 
         if (option == GameOptions.Option.CHAT_SCALE) {
-            this.chatScale = f;
+            this.chatScale = d;
             this.minecraft.gui.getChat().reset();
         }
 
         if (option == GameOptions.Option.MAPMAP_LEVELS) {
             int i = this.mipmapLevels;
-            this.mipmapLevels = (int)f;
-            if (i != f) {
+            this.mipmapLevels = (int)d;
+            if (i != d) {
                 this.minecraft.getBlocksAtlas().setMaxMipLevel(this.mipmapLevels);
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                 this.minecraft.getBlocksAtlas().setFilter(false, this.mipmapLevels > 0);
@@ -305,8 +282,12 @@ public class GameOptions {
         }
 
         if (option == GameOptions.Option.RENDER_DISTANCE) {
-            this.viewDistance = (int)f;
+            this.viewDistance = (int)d;
             this.minecraft.worldRenderer.onViewChanged();
+        }
+
+        if (option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
+            this.minecraft.window.setPreferredFullscreenVideoMode((int)d);
         }
     }
 
@@ -348,11 +329,6 @@ public class GameOptions {
             this.fboEnable = !this.fboEnable;
         }
 
-        if (option == GameOptions.Option.ANAGLYPH) {
-            this.anaglyph = !this.anaglyph;
-            this.minecraft.reloadResources();
-        }
-
         if (option == GameOptions.Option.GRAPHICS) {
             this.fancyGraphics = !this.fancyGraphics;
             this.minecraft.worldRenderer.reload();
@@ -389,14 +365,14 @@ public class GameOptions {
 
         if (option == GameOptions.Option.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
-            if (this.minecraft.isFullscreen() != this.fullscreen) {
-                this.minecraft.toggleFullscreen();
+            if (this.minecraft.window.isFullscreen() != this.fullscreen) {
+                this.minecraft.window.updateFullscreen();
             }
         }
 
         if (option == GameOptions.Option.ENABLE_VSYNC) {
             this.vsync = !this.vsync;
-            Display.setVSyncEnabled(this.vsync);
+            GLFW.glfwSwapInterval(this.vsync ? 1 : 0);
         }
 
         if (option == GameOptions.Option.USE_VBO) {
@@ -441,7 +417,7 @@ public class GameOptions {
         this.save();
     }
 
-    public float getFloat(GameOptions.Option option) {
+    public double getFloat(GameOptions.Option option) {
         if (option == GameOptions.Option.FOV) {
             return this.fov;
         } else if (option == GameOptions.Option.GAMMA) {
@@ -451,7 +427,7 @@ public class GameOptions {
         } else if (option == GameOptions.Option.SENSITIVITY) {
             return this.mouseSensitivity;
         } else if (option == GameOptions.Option.CHAT_OPACITY) {
-            return this.chatOpacity;
+            return this.anaglyph;
         } else if (option == GameOptions.Option.CHAT_HEIGHT_FOCUSED) {
             return this.focusedChatHeight;
         } else if (option == GameOptions.Option.CHAT_HEIGHT_UNFOCUSED) {
@@ -464,8 +440,10 @@ public class GameOptions {
             return this.fpsLimit;
         } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
             return this.mipmapLevels;
+        } else if (option == GameOptions.Option.RENDER_DISTANCE) {
+            return this.viewDistance;
         } else {
-            return option == GameOptions.Option.RENDER_DISTANCE ? this.viewDistance : 0.0F;
+            return option == GameOptions.Option.FULLSCREEN_RESOLUTION ? this.minecraft.window.getPreferredFullscreenVideoModeIndex() : 0.0;
         }
     }
 
@@ -475,8 +453,6 @@ public class GameOptions {
                 return this.invertMouseY;
             case VIEW_BOBBING:
                 return this.viewBobbing;
-            case ANAGLYPH:
-                return this.anaglyph;
             case FBO_ENABLE:
                 return this.fboEnable;
             case CHAT_COLOR:
@@ -525,51 +501,53 @@ public class GameOptions {
     public String getAsString(GameOptions.Option option) {
         String string = I18n.translate(option.getName()) + ": ";
         if (option.isFloat()) {
-            float f = this.getFloat(option);
-            float g = option.normalize(f);
+            double d = this.getFloat(option);
+            double e = option.normalize(d);
             if (option == GameOptions.Option.SENSITIVITY) {
-                if (g == 0.0F) {
+                if (e == 0.0) {
                     return string + I18n.translate("options.sensitivity.min");
                 } else {
-                    return g == 1.0F ? string + I18n.translate("options.sensitivity.max") : string + (int)(g * 200.0F) + "%";
+                    return e == 1.0 ? string + I18n.translate("options.sensitivity.max") : string + (int)(e * 200.0) + "%";
                 }
             } else if (option == GameOptions.Option.FOV) {
-                if (f == 70.0F) {
+                if (d == 70.0) {
                     return string + I18n.translate("options.fov.min");
                 } else {
-                    return f == 110.0F ? string + I18n.translate("options.fov.max") : string + (int)f;
+                    return d == 110.0 ? string + I18n.translate("options.fov.max") : string + (int)d;
                 }
             } else {
                 if (option == GameOptions.Option.FRAMERATE_LIMIT) {
-                    return f == option.max ? string + I18n.translate("options.framerateLimit.max") : string + I18n.translate("options.framerate", (int)f);
+                    return d == option.max ? string + I18n.translate("options.framerateLimit.max") : string + I18n.translate("options.framerate", (int)d);
                 }
 
                 if (option == GameOptions.Option.RENDER_CLOUDS) {
-                    return f == option.min ? string + I18n.translate("options.cloudHeight.min") : string + ((int)f + 128);
+                    return d == option.min ? string + I18n.translate("options.cloudHeight.min") : string + ((int)d + 128);
                 }
 
                 if (option == GameOptions.Option.GAMMA) {
-                    if (g == 0.0F) {
+                    if (e == 0.0) {
                         return string + I18n.translate("options.gamma.min");
                     } else {
-                        return g == 1.0F ? string + I18n.translate("options.gamma.max") : string + "+" + (int)(g * 100.0F) + "%";
+                        return e == 1.0 ? string + I18n.translate("options.gamma.max") : string + "+" + (int)(e * 100.0) + "%";
                     }
                 } else if (option == GameOptions.Option.SATURATION) {
-                    return string + (int)(g * 400.0F) + "%";
+                    return string + (int)(e * 400.0) + "%";
                 } else if (option == GameOptions.Option.CHAT_OPACITY) {
-                    return string + (int)(g * 90.0F + 10.0F) + "%";
+                    return string + (int)(e * 90.0 + 10.0) + "%";
                 } else if (option == GameOptions.Option.CHAT_HEIGHT_UNFOCUSED) {
-                    return string + ChatGui.getHeight(g) + "px";
+                    return string + ChatGui.getHeight(e) + "px";
                 } else if (option == GameOptions.Option.CHAT_HEIGHT_FOCUSED) {
-                    return string + ChatGui.getHeight(g) + "px";
+                    return string + ChatGui.getHeight(e) + "px";
                 } else if (option == GameOptions.Option.CHAT_WIDTH) {
-                    return string + ChatGui.getWidth(g) + "px";
+                    return string + ChatGui.getWidth(e) + "px";
                 } else if (option == GameOptions.Option.RENDER_DISTANCE) {
-                    return string + I18n.translate("options.chunks", (int)f);
+                    return string + I18n.translate("options.chunks", (int)d);
                 } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
-                    return f == 0.0F ? string + I18n.translate("options.off") : string + (int)f;
+                    return d == 0.0 ? string + I18n.translate("options.off") : string + (int)d;
+                } else if (option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
+                    return d == 0.0 ? string + I18n.translate("options.fullscreen.current") : string + this.minecraft.window.saveVideoMode((int)d - 1);
                 } else {
-                    return g == 0.0F ? string + I18n.translate("options.off") : string + (int)(g * 100.0F) + "%";
+                    return e == 0.0 ? string + I18n.translate("options.off") : string + (int)(e * 100.0) + "%";
                 }
             }
         } else {
@@ -682,10 +660,6 @@ public class GameOptions {
                         this.viewBobbing = "true".equals(string3);
                     }
 
-                    if ("anaglyph3d".equals(string2)) {
-                        this.anaglyph = "true".equals(string3);
-                    }
-
                     if ("maxFps".equals(string2)) {
                         this.fpsLimit = Integer.parseInt(string3);
                     }
@@ -775,7 +749,7 @@ public class GameOptions {
                     }
 
                     if ("chatOpacity".equals(string2)) {
-                        this.chatOpacity = this.parseFloat(string3);
+                        this.anaglyph = this.parseFloat(string3);
                     }
 
                     if ("snooperEnabled".equals(string2)) {
@@ -784,6 +758,10 @@ public class GameOptions {
 
                     if ("fullscreen".equals(string2)) {
                         this.fullscreen = "true".equals(string3);
+                    }
+
+                    if ("fullscreenResolution".equals(string2)) {
+                        this.fullscreenResolution = string3;
                     }
 
                     if ("enableVsync".equals(string2)) {
@@ -884,7 +862,7 @@ public class GameOptions {
 
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (string2.equals("key_" + keyBinding.getName())) {
-                            keyBinding.setKeyCode(Integer.parseInt(string3));
+                            keyBinding.setKey(InputConstants.getKey(string3));
                         }
                     }
 
@@ -934,17 +912,16 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1343");
+            printWriter.println("version:1444");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
-            printWriter.println("fov:" + (this.fov - 70.0F) / 40.0F);
+            printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
             printWriter.println("gamma:" + this.gamma);
             printWriter.println("saturation:" + this.saturation);
             printWriter.println("renderDistance:" + this.viewDistance);
             printWriter.println("guiScale:" + this.guiScale);
             printWriter.println("particles:" + this.particles);
             printWriter.println("bobView:" + this.viewBobbing);
-            printWriter.println("anaglyph3d:" + this.anaglyph);
             printWriter.println("maxFps:" + this.fpsLimit);
             printWriter.println("fboEnable:" + this.fboEnable);
             printWriter.println("difficulty:" + this.difficulty.getId());
@@ -969,9 +946,13 @@ public class GameOptions {
             printWriter.println("chatColors:" + this.chatColors);
             printWriter.println("chatLinks:" + this.chatLinks);
             printWriter.println("chatLinksPrompt:" + this.chatLinksPrompt);
-            printWriter.println("chatOpacity:" + this.chatOpacity);
+            printWriter.println("chatOpacity:" + this.anaglyph);
             printWriter.println("snooperEnabled:" + this.snooperEnabled);
             printWriter.println("fullscreen:" + this.fullscreen);
+            if (this.minecraft.window.getPreferredFullscreenVideoMode().isPresent()) {
+                printWriter.println("fullscreenResolution:" + this.minecraft.window.getPreferredFullscreenVideoMode().get().write());
+            }
+
             printWriter.println("enableVsync:" + this.vsync);
             printWriter.println("useVbo:" + this.useVbo);
             printWriter.println("hideServerAddress:" + this.hideServerAddress);
@@ -1000,7 +981,7 @@ public class GameOptions {
             printWriter.println("tutorialStep:" + this.tutorialStep.getId());
 
             for (KeyBinding keyBinding : this.keyBindings) {
-                printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());
+                printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.saveString());
             }
 
             for (SoundCategory soundCategory : SoundCategory.values()) {
@@ -1075,17 +1056,45 @@ public class GameOptions {
         return this.useNativeTransport;
     }
 
+    public void loadResourcePacks(PackRepository<UnopenedResourcePack> packRepository) {
+        packRepository.reload();
+        Set<UnopenedResourcePack> set = Sets.newLinkedHashSet();
+        Iterator<String> iterator = this.resourcePacks.iterator();
+
+        while (iterator.hasNext()) {
+            String string = iterator.next();
+            UnopenedResourcePack unopenedResourcePack = packRepository.getPack(string);
+            if (unopenedResourcePack == null && !string.startsWith("file/")) {
+                unopenedResourcePack = packRepository.getPack("file/" + string);
+            }
+
+            if (unopenedResourcePack == null) {
+                LOGGER.warn("Removed resource pack {} from options because it doesn't seem to exist anymore", string);
+                iterator.remove();
+            } else if (!unopenedResourcePack.getCompatibility().isCompatible() && !this.incompatibleResourcePacks.contains(string)) {
+                LOGGER.warn("Removed resource pack {} from options because it is no longer compatible", string);
+                iterator.remove();
+            } else if (unopenedResourcePack.getCompatibility().isCompatible() && this.incompatibleResourcePacks.contains(string)) {
+                LOGGER.info("Removed resource pack {} from incompatibility list because it's now compatible", string);
+                this.incompatibleResourcePacks.remove(string);
+            } else {
+                set.add(unopenedResourcePack);
+            }
+        }
+
+        packRepository.select(set);
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Option {
         INVERT_MOUSE("options.invertMouse", false, true),
         SENSITIVITY("options.sensitivity", true, false),
-        FOV("options.fov", true, false, 30.0F, 110.0F, 1.0F),
+        FOV("options.fov", true, false, 30.0, 110.0, 1.0F),
         GAMMA("options.gamma", true, false),
         SATURATION("options.saturation", true, false),
-        RENDER_DISTANCE("options.renderDistance", true, false, 2.0F, 16.0F, 1.0F),
+        RENDER_DISTANCE("options.renderDistance", true, false, 2.0, 16.0, 1.0F),
         VIEW_BOBBING("options.viewBobbing", false, true),
-        ANAGLYPH("options.anaglyph", false, true),
-        FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0F, 260.0F, 10.0F),
+        FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0, 260.0, 10.0F),
         FBO_ENABLE("options.fboEnable", false, true),
         RENDER_CLOUDS("options.renderClouds", false, false),
         GRAPHICS("options.graphics", false, false),
@@ -1098,6 +1107,7 @@ public class GameOptions {
         CHAT_OPACITY("options.chat.opacity", true, false),
         CHAT_LINKS_PROMPT("options.chat.links.prompt", false, true),
         SNOOPER_ENABLED("options.snooper", false, true),
+        FULLSCREEN_RESOLUTION("options.fullscreen.resolution", true, false, 0.0, 0.0, 1.0F),
         USE_FULLSCREEN("options.fullscreen", false, true),
         ENABLE_VSYNC("options.vsync", false, true),
         USE_VBO("options.vbo", false, true),
@@ -1106,7 +1116,7 @@ public class GameOptions {
         CHAT_WIDTH("options.chat.width", true, false),
         CHAT_HEIGHT_FOCUSED("options.chat.height.focused", true, false),
         CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false),
-        MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0F, 4.0F, 1.0F),
+        MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0, 4.0, 1.0F),
         FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true),
         REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true),
         ENTITY_SHADOWS("options.entityShadows", false, true),
@@ -1122,8 +1132,8 @@ public class GameOptions {
         private final boolean isBoolean;
         private final String name;
         private final float step;
-        private float min;
-        private float max;
+        private double min;
+        private double max;
 
         public static GameOptions.Option byId(int i) {
             for (GameOptions.Option option : values()) {
@@ -1136,16 +1146,16 @@ public class GameOptions {
         }
 
         Option(String string, boolean bl, boolean bl2) {
-            this(string, bl, bl2, 0.0F, 1.0F, 0.0F);
+            this(string, bl, bl2, 0.0, 1.0, 0.0F);
         }
 
-        Option(String string, boolean bl, boolean bl2, float f, float g, float h) {
+        Option(String string, boolean bl, boolean bl2, double d, double e, float f) {
             this.name = string;
             this.isFloat = bl;
             this.isBoolean = bl2;
-            this.min = f;
-            this.max = g;
-            this.step = h;
+            this.min = d;
+            this.max = e;
+            this.step = f;
         }
 
         public boolean isFloat() {
@@ -1164,11 +1174,11 @@ public class GameOptions {
             return this.name;
         }
 
-        public float getMin() {
+        public double getMin() {
             return this.min;
         }
 
-        public float getMax() {
+        public double getMax() {
             return this.max;
         }
 
@@ -1176,25 +1186,25 @@ public class GameOptions {
             this.max = f;
         }
 
-        public float normalize(float f) {
-            return MathHelper.clamp((this.clampAndRoundToStepMultiple(f) - this.min) / (this.max - this.min), 0.0F, 1.0F);
+        public double normalize(double d) {
+            return MathHelper.clamp((this.clampAndRoundToStepMultiple(d) - this.min) / (this.max - this.min), 0.0, 1.0);
         }
 
-        public float denormalize(float f) {
-            return this.clampAndRoundToStepMultiple(this.min + (this.max - this.min) * MathHelper.clamp(f, 0.0F, 1.0F));
+        public double denormalize(double d) {
+            return this.clampAndRoundToStepMultiple(this.min + (this.max - this.min) * MathHelper.clamp(d, 0.0, 1.0));
         }
 
-        public float clampAndRoundToStepMultiple(float f) {
-            f = this.roundToStepMultiple(f);
-            return MathHelper.clamp(f, this.min, this.max);
+        public double clampAndRoundToStepMultiple(double d) {
+            d = this.roundToStepMultiple(d);
+            return MathHelper.clamp(d, this.min, this.max);
         }
 
-        private float roundToStepMultiple(float f) {
+        private double roundToStepMultiple(double d) {
             if (this.step > 0.0F) {
-                f = this.step * Math.round(f / this.step);
+                d = this.step * (float)Math.round(d / this.step);
             }
 
-            return f;
+            return d;
         }
     }
 }

@@ -1,11 +1,12 @@
 package net.minecraft.client.gui.screen.world;
 
-import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import javax.imageio.ImageIO;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -31,7 +33,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldSelectionEntry implements EntryListWidget.Entry {
+public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelectionEntry> implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
     private static final Identifier ICON_MISSING_LOCATION = new Identifier("textures/misc/unknown_server.png");
@@ -42,7 +44,8 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
     private final Identifier iconLocation;
     private final WorldSelectionList list;
     private File iconFile;
-    private DynamicTexture icon;
+    @Nullable
+    private final DynamicTexture icon;
     private long lastClickTime;
 
     public WorldSelectionEntry(WorldSelectionList worldSelectionList, WorldSaveInfo worldSaveInfo, WorldStorageSource worldStorageSource) {
@@ -56,16 +59,18 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
             this.iconFile = null;
         }
 
-        this.loadIcon();
+        this.icon = this.loadIcon();
     }
 
     @Override
-    public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+    public void render(int i, int j, int k, int l, boolean bl, float f) {
+        int m = this.getY();
+        int n = this.getX();
         String string = this.info.getName();
         String string2 = this.info.getSaveName() + " (" + DATE_FORMAT.format(new Date(this.info.getLastPlayed())) + ")";
         String string3 = "";
         if (StringUtils.isEmpty(string)) {
-            string = I18n.translate("selectWorld.world") + " " + (i + 1);
+            string = I18n.translate("selectWorld.world") + " " + (this.getIndex() + 1);
         }
 
         if (this.info.isSameVersion()) {
@@ -92,25 +97,25 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
             }
         }
 
-        this.minecraft.textRenderer.draw(string, j + 32 + 3, k + 1, 16777215);
-        this.minecraft.textRenderer.draw(string2, j + 32 + 3, k + this.minecraft.textRenderer.fontHeight + 3, 8421504);
-        this.minecraft.textRenderer.draw(string3, j + 32 + 3, k + this.minecraft.textRenderer.fontHeight + this.minecraft.textRenderer.fontHeight + 3, 8421504);
+        this.minecraft.textRenderer.draw(string, n + 32 + 3, m + 1, 16777215);
+        this.minecraft.textRenderer.draw(string2, n + 32 + 3, m + this.minecraft.textRenderer.fontHeight + 3, 8421504);
+        this.minecraft.textRenderer.draw(string3, n + 32 + 3, m + this.minecraft.textRenderer.fontHeight + this.minecraft.textRenderer.fontHeight + 3, 8421504);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(this.icon != null ? this.iconLocation : ICON_MISSING_LOCATION);
         GlStateManager.enableBlend();
-        GuiElement.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        GuiElement.drawTexture(n, m, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         GlStateManager.disableBlend();
         if (this.minecraft.options.touchscreen || bl) {
             this.minecraft.getTextureManager().bind(ICON_OVERLAY_LOCATION);
-            GuiElement.fill(j, k, j + 32, k + 32, -1601138544);
+            GuiElement.fill(n, m, n + 32, m + 32, -1601138544);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int p = n - j;
-            int q = p < 32 ? 32 : 0;
+            int o = k - n;
+            int p = o < 32 ? 32 : 0;
             if (this.info.markInWorldList()) {
-                GuiElement.drawTexture(j, k, 32.0F, q, 32, 32, 256.0F, 256.0F);
+                GuiElement.drawTexture(n, m, 32.0F, p, 32, 32, 256.0F, 256.0F);
                 if (this.info.isOutdated()) {
-                    GuiElement.drawTexture(j, k, 96.0F, q, 32, 32, 256.0F, 256.0F);
-                    if (p < 32) {
+                    GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
+                    if (o < 32) {
                         this.screen
                             .setTooltip(
                                 Formatting.RED
@@ -121,8 +126,8 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
                             );
                     }
                 } else {
-                    GuiElement.drawTexture(j, k, 64.0F, q, 32, 32, 256.0F, 256.0F);
-                    if (p < 32) {
+                    GuiElement.drawTexture(n, m, 64.0F, p, 32, 32, 256.0F, 256.0F);
+                    if (o < 32) {
                         this.screen
                             .setTooltip(
                                 Formatting.GOLD
@@ -134,15 +139,15 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
                     }
                 }
             } else {
-                GuiElement.drawTexture(j, k, 0.0F, q, 32, 32, 256.0F, 256.0F);
+                GuiElement.drawTexture(n, m, 0.0F, p, 32, 32, 256.0F, 256.0F);
             }
         }
     }
 
     @Override
-    public boolean mouseClicked(int i, int j, int k, int l, int m, int n) {
-        this.list.select(i);
-        if (m <= 32 && m < 32) {
+    public boolean mouseClicked(double d, double e, int i) {
+        this.list.select(this.getIndex());
+        if (d - this.getX() <= 32.0) {
             this.select();
             return true;
         } else if (Minecraft.getTime() - this.lastClickTime < 250L) {
@@ -215,7 +220,7 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
     public void recreate() {
         this.minecraft.openScreen(new ProgressScreen());
         CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
-        WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), false);
+        WorldStorage worldStorage = this.minecraft.getWorldStorageSource().get(this.info.getSaveName(), null);
         WorldData worldData = worldStorage.loadData();
         worldStorage.forceSave();
         if (worldData != null) {
@@ -231,39 +236,37 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
         }
     }
 
-    private void loadIcon() {
+    @Nullable
+    private DynamicTexture loadIcon() {
         boolean bl = this.iconFile != null && this.iconFile.isFile();
         if (bl) {
-            BufferedImage bufferedImage;
-            try {
-                bufferedImage = ImageIO.read(this.iconFile);
-                Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
-                Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
+            try (InputStream inputStream = new FileInputStream(this.iconFile)) {
+                NativeImage nativeImage = NativeImage.read(inputStream);
+                Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
+                Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
+                DynamicTexture dynamicTexture = new DynamicTexture(nativeImage);
+                this.minecraft.getTextureManager().register(this.iconLocation, dynamicTexture);
+                return dynamicTexture;
             } catch (Throwable throwable) {
                 LOGGER.error("Invalid icon for world {}", this.info.getSaveName(), throwable);
                 this.iconFile = null;
-                return;
+                return null;
             }
-
-            if (this.icon == null) {
-                this.icon = new DynamicTexture(bufferedImage.getWidth(), bufferedImage.getHeight());
-                this.minecraft.getTextureManager().register(this.iconLocation, this.icon);
-            }
-
-            bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.icon.getPixels(), 0, bufferedImage.getWidth());
-            this.icon.upload();
-        } else if (!bl) {
+        } else {
             this.minecraft.getTextureManager().close(this.iconLocation);
-            this.icon = null;
+            return null;
         }
     }
 
     @Override
-    public void mouseReleased(int i, int j, int k, int l, int m, int n) {
+    public void close() {
+        if (this.icon != null) {
+            this.icon.close();
+        }
     }
 
     @Override
-    public void renderOutOfBounds(int i, int j, int k, float f) {
+    public void renderOutOfBounds(float f) {
     }
 }
 

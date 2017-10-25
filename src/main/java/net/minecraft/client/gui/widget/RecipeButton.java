@@ -53,7 +53,7 @@ public class RecipeButton extends ButtonWidget {
     }
 
     @Override
-    public void render(Minecraft minecraft, int i, int j, float f) {
+    public void render(int i, int j, float f) {
         if (this.visible) {
             if (!Screen.isControlDown()) {
                 this.time += f;
@@ -61,6 +61,7 @@ public class RecipeButton extends ButtonWidget {
 
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             Lighting.turnOnGui();
+            Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
             GlStateManager.disableLighting();
             int k = 29;

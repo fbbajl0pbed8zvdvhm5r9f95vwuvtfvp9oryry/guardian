@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.command.CommandSuggestionsConsumer;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -13,8 +14,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
@@ -32,9 +31,15 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
         this.initialChatText = string;
     }
 
+    @Nullable
     @Override
-    public void init() {
-        Keyboard.enableRepeatEvents(true);
+    public GuiEventListener getFocused() {
+        return this.chatField;
+    }
+
+    @Override
+    protected void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.messageHistorySize = this.minecraft.gui.getChat().getRecentMessages().size();
         this.chatField = new TextFieldWidget(0, this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(256);
@@ -42,12 +47,13 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
         this.chatField.setFocused(true);
         this.chatField.setText(this.initialChatText);
         this.chatField.setFocusUnlocked(false);
+        this.children.add(this.chatField);
         this.commandSuggestions = new ChatScreen.CommandSuggestions(this.chatField);
     }
 
     @Override
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         this.minecraft.gui.getChat().resetScroll();
     }
 
@@ -57,68 +63,79 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
+    public boolean charTyped(char c, int i) {
         this.commandSuggestions.keyPressed();
-        if (i == 15) {
+        this.commandSuggestions.invalidate();
+        return super.charTyped(c, i);
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        this.commandSuggestions.keyPressed();
+        if (i == 258) {
             this.commandSuggestions.useSuggestion();
-        } else {
-            this.commandSuggestions.invalidate();
+            return true;
         }
 
-        if (i == 1) {
+        this.commandSuggestions.invalidate();
+        if (i == 256) {
             this.minecraft.openScreen(null);
-        } else if (i == 28 || i == 156) {
+            return true;
+        }
+
+        if (i == 257 || i == 335) {
             String string = this.chatField.getText().trim();
             if (!string.isEmpty()) {
                 this.sendChatMessage(string);
             }
 
             this.minecraft.openScreen(null);
-        } else if (i == 200) {
+            return true;
+        } else if (i == 265) {
             this.goThroughHistory(-1);
-        } else if (i == 208) {
+            return true;
+        } else if (i == 264) {
             this.goThroughHistory(1);
-        } else if (i == 201) {
+            return true;
+        } else if (i == 266) {
             this.minecraft.gui.getChat().scroll(this.minecraft.gui.getChat().getVisibleLineCount() - 1);
-        } else if (i == 209) {
+            return true;
+        } else if (i == 267) {
             this.minecraft.gui.getChat().scroll(-this.minecraft.gui.getChat().getVisibleLineCount() + 1);
+            return true;
         } else {
-            this.chatField.keyPressed(c, i);
+            return this.chatField.keyPressed(i, j, k);
         }
     }
 
     @Override
-    public void handleMouse() {
-        super.handleMouse();
-        int i = Mouse.getEventDWheel();
-        if (i != 0) {
-            if (i > 1) {
-                i = 1;
-            }
-
-            if (i < -1) {
-                i = -1;
-            }
-
-            if (!isShiftDown()) {
-                i *= 7;
-            }
-
-            this.minecraft.gui.getChat().scroll(i);
+    public boolean mouseScrolled(double d) {
+        if (d > 1.0) {
+            d = 1.0;
         }
+
+        if (d < -1.0) {
+            d = -1.0;
+        }
+
+        if (!isShiftDown()) {
+            d *= 7.0;
+        }
+
+        this.minecraft.gui.getChat().scroll(d);
+        return true;
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        if (k == 0) {
-            Text text = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            Text text = this.minecraft.gui.getChat().getMessageAt(this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos());
             if (text != null && this.handleClickEvent(text)) {
-                return;
+                return true;
             }
         }
 
-        this.chatField.mouseClicked(i, j, k);
-        super.mouseClicked(i, j, k);
+        return this.chatField.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i);
     }
 
     @Override
@@ -152,8 +169,8 @@ public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
     @Override
     public void render(int i, int j, float f) {
         fill(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
-        this.chatField.render();
-        Text text = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
+        this.chatField.render(i, j, f);
+        Text text = this.minecraft.gui.getChat().getMessageAt(this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos());
         if (text != null && text.getStyle().getHoverEvent() != null) {
             this.renderTextHoverEffect(text, i, j);
         }

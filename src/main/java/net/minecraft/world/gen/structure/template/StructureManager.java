@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure.template;
 import com.google.common.collect.Maps;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,26 +13,34 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
-import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-public class StructureManager {
-    private final Map<String, StructureTemplate> templates = Maps.newHashMap();
-    private final String dir;
+public class StructureManager implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final Map<Identifier, StructureTemplate> templates = Maps.newHashMap();
     private final DataFixerUpper dfu;
+    private final MinecraftServer server;
+    private final File generatedDir;
 
-    public StructureManager(String string, DataFixerUpper dataFixerUpper) {
-        this.dir = string;
+    public StructureManager(MinecraftServer minecraftServer, File file, DataFixerUpper dataFixerUpper) {
+        this.server = minecraftServer;
         this.dfu = dataFixerUpper;
+        this.generatedDir = new File(new File(file, "generated/"), "structures/");
+        minecraftServer.getResourceManager().addListener(this);
     }
 
     public StructureTemplate getOrCreate(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
         StructureTemplate structureTemplate = this.getStructure(minecraftServer, identifier);
         if (structureTemplate == null) {
             structureTemplate = new StructureTemplate();
-            this.templates.put(identifier.getPath(), structureTemplate);
+            this.templates.put(identifier, structureTemplate);
         }
 
         return structureTemplate;
@@ -39,59 +48,54 @@ public class StructureManager {
 
     @Nullable
     public StructureTemplate getStructure(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
-        String string = identifier.getPath();
-        if (this.templates.containsKey(string)) {
-            return this.templates.get(string);
+        if (this.templates.containsKey(identifier)) {
+            return this.templates.get(identifier);
         }
 
-        if (minecraftServer == null) {
-            this.loadGeneratedStructure(identifier);
-        } else {
-            this.loadFromNbt(identifier);
-        }
-
-        return this.templates.containsKey(string) ? this.templates.get(string) : null;
+        this.loadFromNbt(identifier);
+        return this.templates.containsKey(identifier) ? this.templates.get(identifier) : null;
     }
 
-    public boolean loadFromNbt(Identifier identifier) {
-        String string = identifier.getPath();
-        File file = new File(this.dir, string + ".nbt");
-        if (!file.exists()) {
-            return this.loadGeneratedStructure(identifier);
-        }
-
-        InputStream inputStream = null;
-
-        try {
-            inputStream = new FileInputStream(file);
-            this.loadStructure(string, inputStream);
-        } catch (Throwable throwable) {
-            return false;
-        } finally {
-            IOUtils.closeQuietly(inputStream);
-        }
-
-        return true;
+    @Override
+    public void reload(ResourceManager resourceManager) {
+        this.templates.clear();
     }
 
     private boolean loadGeneratedStructure(Identifier identifier) {
-        String string = identifier.getNamespace();
-        String string2 = identifier.getPath();
-        InputStream inputStream = null;
-
-        try {
-            inputStream = MinecraftServer.class.getResourceAsStream("/assets/" + string + "/structures/" + string2 + ".nbt");
-            this.loadStructure(string2, inputStream);
-        } catch (Throwable throwable) {
+        if (!this.generatedDir.isDirectory()) {
             return false;
-        } finally {
-            IOUtils.closeQuietly(inputStream);
         }
 
-        return true;
+        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + identifier.getPath() + ".nbt");
+
+        try (InputStream inputStream = new FileInputStream(file)) {
+            this.loadStructure(identifier, inputStream);
+            return true;
+        } catch (FileNotFoundException fileNotFoundException) {
+            return false;
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load structure from " + file, iOException);
+            return false;
+        }
     }
 
-    private void loadStructure(String string, InputStream inputStream) throws IOException {
+    public boolean loadFromNbt(Identifier identifier) {
+        if (this.loadGeneratedStructure(identifier)) {
+            return true;
+        }
+
+        try (Resource resource = this.server
+                .getResourceManager()
+                .getResource(new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt"))) {
+            this.loadStructure(identifier, resource.asStream());
+            return true;
+        } catch (Throwable throwable) {
+            LOGGER.error("Couldn't load structure " + identifier, throwable);
+            return false;
+        }
+    }
+
+    private void loadStructure(Identifier identifier, InputStream inputStream) throws IOException {
         NbtCompound nbtCompound = NbtIo.readCompressed(inputStream);
         if (!nbtCompound.contains("DataVersion", 99)) {
             nbtCompound.putInt("DataVersion", 500);
@@ -99,43 +103,34 @@ public class StructureManager {
 
         StructureTemplate structureTemplate = new StructureTemplate();
         structureTemplate.readNbt(this.dfu.run(References.STRUCTURE, nbtCompound));
-        this.templates.put(string, structureTemplate);
+        this.templates.put(identifier, structureTemplate);
     }
 
-    public boolean save(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
-        String string = identifier.getPath();
-        if (minecraftServer != null && this.templates.containsKey(string)) {
-            File file = new File(this.dir);
-            if (!file.exists()) {
-                if (!file.mkdirs()) {
-                    return false;
-                }
-            } else if (!file.isDirectory()) {
-                return false;
-            }
+    public boolean save(Identifier identifier) {
+        StructureTemplate structureTemplate = this.templates.get(identifier);
+        if (structureTemplate == null) {
+            return false;
+        }
 
-            File file2 = new File(file, string + ".nbt");
-            StructureTemplate structureTemplate = this.templates.get(string);
-            OutputStream outputStream = null;
+        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + identifier.getPath() + ".nbt");
+        File file2 = file.getParentFile();
+        if (file2 != null && !file2.isDirectory() && !file2.mkdirs()) {
+            LOGGER.error("Could not create directory for generated structured at " + file2);
+            return false;
+        }
 
-            try {
-                NbtCompound nbtCompound = structureTemplate.writeNbt(new NbtCompound());
-                outputStream = new FileOutputStream(file2);
-                NbtIo.writeCompressed(nbtCompound, outputStream);
-            } catch (Throwable throwable) {
-                return false;
-            } finally {
-                IOUtils.closeQuietly(outputStream);
-            }
+        NbtCompound nbtCompound = structureTemplate.writeNbt(new NbtCompound());
 
+        try (OutputStream outputStream = new FileOutputStream(file)) {
+            NbtIo.writeCompressed(nbtCompound, outputStream);
             return true;
-        } else {
+        } catch (Throwable throwable) {
             return false;
         }
     }
 
     public void remove(Identifier identifier) {
-        this.templates.remove(identifier.getPath());
+        this.templates.remove(identifier);
     }
 }
 

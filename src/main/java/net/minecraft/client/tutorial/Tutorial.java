@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Mouse;
 import net.minecraft.client.entity.living.player.Input;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
@@ -31,9 +30,9 @@ public class Tutorial {
         }
     }
 
-    public void onMouseInput(Mouse mouse) {
+    public void onMouseInput(double d, double e) {
         if (this.currentStep != null) {
-            this.currentStep.onMouseInput(mouse);
+            this.currentStep.onMouseInput(d, e);
         }
     }
 
