@@ -40,7 +40,7 @@ public class RecipeBookTabButton extends ToggleButton {
     }
 
     @Override
-    public void render(Minecraft minecraft, int i, int j, float f) {
+    public void render(int i, int j, float f) {
         if (this.visible) {
             if (this.animationTime > 0.0F) {
                 float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
@@ -51,6 +51,7 @@ public class RecipeBookTabButton extends ToggleButton {
             }
 
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+            Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(this.textureLocation);
             GlStateManager.disableDepthTest();
             int k = this.x;

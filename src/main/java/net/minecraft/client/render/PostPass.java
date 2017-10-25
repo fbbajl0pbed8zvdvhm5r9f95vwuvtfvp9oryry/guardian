@@ -6,16 +6,16 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.manager.ResourceManager;
-import org.lwjgl.util.vector.Matrix4f;
+import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
-public class PostPass {
+public class PostPass implements AutoCloseable {
     private final Effect effect;
     public final RenderTarget inTarget;
     public final RenderTarget outTarget;
@@ -31,6 +31,7 @@ public class PostPass {
         this.outTarget = renderTarget2;
     }
 
+    @Override
     public void close() {
         this.effect.close();
     }
@@ -68,15 +69,15 @@ public class PostPass {
 
         for (int i = 0; i < this.auxAssets.size(); i++) {
             this.effect.setSampler(this.auxNames.get(i), this.auxAssets.get(i));
-            this.effect.safeGetUniform("AuxSize" + i).set(this.auxWidths.get(i).intValue(), this.auxHeights.get(i).intValue());
+            this.effect.safeGetUniform("AuxSize" + i).m_66454486(this.auxWidths.get(i).intValue(), this.auxHeights.get(i).intValue());
         }
 
-        this.effect.safeGetUniform("ProjMat").set(this.shaderOrthoMatrix);
-        this.effect.safeGetUniform("InSize").set(this.inTarget.width, this.inTarget.height);
-        this.effect.safeGetUniform("OutSize").set(g, h);
-        this.effect.safeGetUniform("Time").set(f);
+        this.effect.safeGetUniform("ProjMat").m_86780331(this.shaderOrthoMatrix);
+        this.effect.safeGetUniform("InSize").m_66454486(this.inTarget.width, this.inTarget.height);
+        this.effect.safeGetUniform("OutSize").m_66454486(g, h);
+        this.effect.safeGetUniform("Time").m_96286765(f);
         Minecraft minecraft = Minecraft.getInstance();
-        this.effect.safeGetUniform("ScreenSize").set(minecraft.width, minecraft.height);
+        this.effect.safeGetUniform("ScreenSize").m_66454486(minecraft.window.getWidth(), minecraft.window.getHeight());
         this.effect.apply();
         this.outTarget.clear();
         this.outTarget.bindWrite(false);
@@ -85,10 +86,10 @@ public class PostPass {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(0.0, h, 500.0).color(255, 255, 255, 255).nextVertex();
-        bufferBuilder.vertex(g, h, 500.0).color(255, 255, 255, 255).nextVertex();
-        bufferBuilder.vertex(g, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
         bufferBuilder.vertex(0.0, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(g, 0.0, 500.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(g, h, 500.0).color(255, 255, 255, 255).nextVertex();
+        bufferBuilder.vertex(0.0, h, 500.0).color(255, 255, 255, 255).nextVertex();
         tesselator.end();
         GlStateManager.depthMask(true);
         GlStateManager.colorMask(true, true, true, true);

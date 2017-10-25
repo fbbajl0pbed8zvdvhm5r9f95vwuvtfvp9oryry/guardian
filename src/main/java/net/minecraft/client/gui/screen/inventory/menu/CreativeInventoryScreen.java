@@ -11,10 +11,7 @@ import net.minecraft.client.Hotbar;
 import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.screen.StatsScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
@@ -38,8 +35,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
@@ -52,7 +47,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private TextFieldWidget searchField;
     private List<InventorySlot> slots;
     private InventorySlot slot;
-    private boolean scrolling;
     private CreativeInventoryListener listener;
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
@@ -72,7 +66,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void clickSlot(@Nullable InventorySlot inventorySlot, int i, int j, ActionType actionType) {
-        this.scrolling = true;
         boolean bl = actionType == ActionType.QUICK_MOVE;
         actionType = i == -999 && actionType == ActionType.PICKUP ? ActionType.THROW : actionType;
         if (inventorySlot == null && selectedTab != CreativeModeTab.INVENTORY.getId() && actionType != ActionType.QUICK_CRAFT) {
@@ -219,16 +212,16 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             super.init();
-            this.buttons.clear();
-            Keyboard.enableRepeatEvents(true);
+            this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
             this.searchField = new TextFieldWidget(0, this.textRenderer, this.x + 82, this.y + 6, 80, this.textRenderer.fontHeight);
             this.searchField.setMaxLength(50);
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
             this.searchField.setEditableColor(16777215);
+            this.children.add(this.searchField);
             int i = selectedTab;
             selectedTab = -1;
             this.setSelectedTab(CreativeModeTab.ALL[i]);
@@ -246,30 +239,37 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             this.minecraft.player.playerMenu.removeListener(this.listener);
         }
 
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
+    public boolean charTyped(char c, int i) {
         if (selectedTab != CreativeModeTab.SEARCH.getId()) {
-            if (GameOptions.isPressed(this.minecraft.options.chatKey)) {
-                this.setSelectedTab(CreativeModeTab.SEARCH);
-            } else {
-                super.keyPressed(c, i);
-            }
+            return false;
+        } else if (this.searchField.charTyped(c, i)) {
+            this.search();
+            return true;
         } else {
-            if (this.scrolling) {
-                this.scrolling = false;
-                this.searchField.setText("");
-            }
+            return false;
+        }
+    }
 
-            if (!this.moveHoveredSlotToHotbar(i)) {
-                if (this.searchField.keyPressed(c, i)) {
-                    this.search();
-                } else {
-                    super.keyPressed(c, i);
-                }
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (selectedTab != CreativeModeTab.SEARCH.getId()) {
+            if (this.minecraft.options.chatKey.isPressed()) {
+                this.setSelectedTab(CreativeModeTab.SEARCH);
+                return true;
+            } else {
+                return super.keyPressed(i, j, k);
             }
+        } else if (this.moveHoveredSlotToHotbar(i, j)) {
+            return true;
+        } else if (this.searchField.keyPressed(i, j, k)) {
+            this.search();
+            return true;
+        } else {
+            return super.keyPressed(i, j, k);
         }
     }
 
@@ -299,36 +299,36 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        if (k == 0) {
-            int l = i - this.x;
-            int m = j - this.y;
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            double f = d - this.x;
+            double g = e - this.y;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTab.ALL) {
-                if (this.isInRow(creativeModeTab, l, m)) {
-                    return;
+                if (this.isInRow(creativeModeTab, f, g)) {
+                    return true;
                 }
             }
         }
 
-        super.mouseClicked(i, j, k);
+        return super.mouseClicked(d, e, i);
     }
 
     @Override
-    protected void mouseReleased(int i, int j, int k) {
-        if (k == 0) {
-            int l = i - this.x;
-            int m = j - this.y;
+    public boolean mouseReleased(double d, double e, int i) {
+        if (i == 0) {
+            double f = d - this.x;
+            double g = e - this.y;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTab.ALL) {
-                if (this.isInRow(creativeModeTab, l, m)) {
+                if (this.isInRow(creativeModeTab, f, g)) {
                     this.setSelectedTab(creativeModeTab);
-                    return;
+                    return true;
                 }
             }
         }
 
-        super.mouseReleased(i, j, k);
+        return super.mouseReleased(d, e, i);
     }
 
     private boolean hasScrollbar() {
@@ -351,8 +351,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                         if (k == j) {
                             ItemStack itemStack = new ItemStack(Items.PAPER);
                             itemStack.getOrCreateNbt("CustomCreativeLock");
-                            String string = GameOptions.getKeyName(this.minecraft.options.hotbarKeyBindings[j].getKeyCode());
-                            String string2 = GameOptions.getKeyName(this.minecraft.options.saveToolbarKey.getKeyCode());
+                            String string = this.minecraft.options.hotbarKeyBindings[j].getDisplayName();
+                            String string2 = this.minecraft.options.saveToolbarKey.getDisplayName();
                             itemStack.setHoverName(new TranslatableText("inventory.hotbarInfo", string2, string).getString());
                             creativePlayerMenu.items.add(itemStack);
                         } else {
@@ -415,7 +415,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.searchField.setVisible(true);
                 this.searchField.setFocusUnlocked(false);
                 this.searchField.setFocused(true);
-                this.searchField.setText("");
+                if (i != creativeModeTab.getId()) {
+                    this.searchField.setText("");
+                }
+
                 this.search();
             } else {
                 this.searchField.setVisible(false);
@@ -429,29 +432,30 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    public void handleMouse() {
-        super.handleMouse();
-        int i = Mouse.getEventDWheel();
-        if (i != 0 && this.hasScrollbar()) {
-            int j = (((CreativeInventoryScreen.CreativePlayerMenu)this.menu).items.size() + 9 - 1) / 9 - 5;
-            if (i > 0) {
-                i = 1;
-            }
-
-            if (i < 0) {
-                i = -1;
-            }
-
-            this.scrollPosition = (float)(this.scrollPosition - (double)i / j);
-            this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-            ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+    public boolean mouseScrolled(double d) {
+        if (!this.hasScrollbar()) {
+            return false;
         }
+
+        int i = (((CreativeInventoryScreen.CreativePlayerMenu)this.menu).items.size() + 9 - 1) / 9 - 5;
+        if (d > 0.0) {
+            d = 1.0;
+        }
+
+        if (d < 0.0) {
+            d = -1.0;
+        }
+
+        this.scrollPosition = (float)(this.scrollPosition - d / i);
+        this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
+        ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+        return true;
     }
 
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        boolean bl = Mouse.isButtonDown(0);
+        boolean bl = this.minecraft.mouseHandler.isLeftPressed();
         int k = this.x;
         int l = this.y;
         int m = k + 175;
@@ -544,7 +548,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         this.minecraft.getTextureManager().bind(new Identifier("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getTexture()));
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        this.searchField.render();
+        this.searchField.render(i, j, f);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.x + 175;
         int l = this.y + 18;
@@ -560,23 +564,23 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
     }
 
-    protected boolean isInRow(CreativeModeTab creativeModeTab, int i, int j) {
-        int k = creativeModeTab.getColumn();
-        int l = 28 * k;
-        int m = 0;
+    protected boolean isInRow(CreativeModeTab creativeModeTab, double d, double e) {
+        int i = creativeModeTab.getColumn();
+        int j = 28 * i;
+        int k = 0;
         if (creativeModeTab.isRightAligned()) {
-            l = this.backgroundWidth - 28 * (6 - k) + 2;
-        } else if (k > 0) {
-            l += k;
+            j = this.backgroundWidth - 28 * (6 - i) + 2;
+        } else if (i > 0) {
+            j += i;
         }
 
         if (creativeModeTab.isTopRow()) {
-            m -= 32;
+            k -= 32;
         } else {
-            m += this.backgroundHeight;
+            k += this.backgroundHeight;
         }
 
-        return i >= l && i <= l + 28 && j >= m && j <= m + 32;
+        return d >= j && d <= j + 28 && e >= k && e <= k + 32;
     }
 
     protected boolean renderTabTooltipIfHovered(CreativeModeTab creativeModeTab, int i, int j) {
@@ -645,13 +649,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.drawOffset = 0.0F;
     }
 
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 1) {
-            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
-        }
-    }
-
     public int getSelectedTab() {
         return selectedTab;
     }
@@ -673,8 +670,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 hotbar.set(k, localClientPlayerEntity.inventory.getItem(k).copy());
             }
 
-            String string = GameOptions.getKeyName(minecraft.options.hotbarKeyBindings[i].getKeyCode());
-            String string2 = GameOptions.getKeyName(minecraft.options.loadToolbarKey.getKeyCode());
+            String string = minecraft.options.hotbarKeyBindings[i].getDisplayName();
+            String string2 = minecraft.options.loadToolbarKey.getDisplayName();
             minecraft.gui.setOverlayMessage(new TranslatableText("inventory.hotbarSaved", string2, string), false);
             hotbarManager.save();
         }

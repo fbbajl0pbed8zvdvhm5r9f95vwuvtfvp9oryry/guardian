@@ -20,8 +20,8 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int i, boolean bl, int j, int k) {
-        this.delegate.entryClicked(i, bl, j, k);
+    protected boolean entryClicked(int i, int j, double d, double e) {
+        return this.delegate.entryClicked(i, j, d, e);
     }
 
     @Override
@@ -43,14 +43,6 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
         return this.width;
     }
 
-    public int getMouseY() {
-        return this.mouseY;
-    }
-
-    public int getMouseX() {
-        return this.mouseX;
-    }
-
     @Override
     protected int getHeight() {
         return this.delegate.getHeight();
@@ -62,8 +54,23 @@ public class RealmsScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    public void handleMouse() {
-        super.handleMouse();
+    public boolean mouseScrolled(double d) {
+        return this.delegate.m_02564084(d);
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return this.delegate.m_10802945(d, e, i);
+    }
+
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        return this.delegate.m_73025846(d, e, i);
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.delegate.m_00867218(d, e, i, f, g);
     }
 }
 

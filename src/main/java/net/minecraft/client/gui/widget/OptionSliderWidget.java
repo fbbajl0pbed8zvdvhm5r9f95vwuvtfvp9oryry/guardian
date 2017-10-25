@@ -9,21 +9,21 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OptionSliderWidget extends ButtonWidget {
-    private float value = 1.0F;
+    private double value = 1.0;
     public boolean dragging;
     private final GameOptions.Option option;
-    private final float min;
-    private final float max;
+    private final double min;
+    private final double max;
 
     public OptionSliderWidget(int i, int j, int k, GameOptions.Option option) {
-        this(i, j, k, option, 0.0F, 1.0F);
+        this(i, j, k, option, 0.0, 1.0);
     }
 
-    public OptionSliderWidget(int i, int j, int k, GameOptions.Option option, float f, float g) {
+    public OptionSliderWidget(int i, int j, int k, GameOptions.Option option, double d, double e) {
         super(i, j, k, 150, 20, "");
         this.option = option;
-        this.min = f;
-        this.max = g;
+        this.min = d;
+        this.max = e;
         Minecraft minecraft = Minecraft.getInstance();
         this.value = option.normalize(minecraft.options.getFloat(option));
         this.message = minecraft.options.getAsString(option);
@@ -39,10 +39,13 @@ public class OptionSliderWidget extends ButtonWidget {
         if (this.visible) {
             if (this.dragging) {
                 this.value = (float)(i - (this.x + 4)) / (this.width - 8);
-                this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
-                float f = this.option.denormalize(this.value);
-                minecraft.options.set(this.option, f);
-                this.value = this.option.normalize(f);
+                this.value = MathHelper.clamp(this.value, 0.0, 1.0);
+            }
+
+            if (this.dragging || this.option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
+                double d = this.option.denormalize(this.value);
+                minecraft.options.set(this.option, d);
+                this.value = this.option.normalize(d);
                 this.message = minecraft.options.getAsString(this.option);
             }
 
@@ -54,21 +57,17 @@ public class OptionSliderWidget extends ButtonWidget {
     }
 
     @Override
-    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
-        if (super.mouseClicked(minecraft, i, j)) {
-            this.value = (float)(i - (this.x + 4)) / (this.width - 8);
-            this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
-            minecraft.options.set(this.option, this.option.denormalize(this.value));
-            this.message = minecraft.options.getAsString(this.option);
-            this.dragging = true;
-            return true;
-        } else {
-            return false;
-        }
+    public final void click(double d, double e) {
+        this.value = (d - (this.x + 4)) / (this.width - 8);
+        this.value = MathHelper.clamp(this.value, 0.0, 1.0);
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.options.set(this.option, this.option.denormalize(this.value));
+        this.message = minecraft.options.getAsString(this.option);
+        this.dragging = true;
     }
 
     @Override
-    public void mouseReleased(int i, int j) {
+    public void release(double d, double e) {
         this.dragging = false;
     }
 }

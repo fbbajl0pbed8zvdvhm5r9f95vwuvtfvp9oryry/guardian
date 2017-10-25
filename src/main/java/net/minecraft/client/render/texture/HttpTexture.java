@@ -1,19 +1,21 @@
 package net.minecraft.client.render.texture;
 
-import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ResourceManager;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -27,10 +29,8 @@ public class HttpTexture extends SimpleTexture {
     @Nullable
     private final HttpImageProcessor processor;
     @Nullable
-    private BufferedImage image;
-    @Nullable
     private Thread downloader;
-    private boolean uploaded;
+    private volatile boolean uploaded;
 
     public HttpTexture(@Nullable File file, String string, Identifier identifier, @Nullable HttpImageProcessor httpImageProcessor) {
         super(identifier);
@@ -39,50 +39,52 @@ public class HttpTexture extends SimpleTexture {
         this.processor = httpImageProcessor;
     }
 
-    private void upload() {
-        if (!this.uploaded) {
-            if (this.image != null) {
-                if (this.location != null) {
-                    this.clearGlId();
-                }
-
-                TextureUtil.uploadTexture(super.getGlId(), this.image);
-                this.uploaded = true;
-            }
-        }
+    private void uploadImage(NativeImage nativeImage) {
+        TextureUtil.prepare(super.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
+        nativeImage.upload(0, 0, 0, false);
     }
 
-    @Override
-    public int getGlId() {
-        this.upload();
-        return super.getGlId();
-    }
-
-    public void setImage(BufferedImage bufferedImage) {
-        this.image = bufferedImage;
+    public void setImage(NativeImage nativeImage) {
         if (this.processor != null) {
             this.processor.onTextureDownloaded();
+        }
+
+        synchronized (this) {
+            this.uploadImage(nativeImage);
+            this.uploaded = true;
         }
     }
 
     @Override
     public void load(ResourceManager resourceManager) throws IOException {
-        if (this.image == null && this.location != null) {
-            super.load(resourceManager);
+        if (!this.uploaded) {
+            synchronized (this) {
+                super.load(resourceManager);
+                this.uploaded = true;
+            }
         }
 
         if (this.downloader == null) {
             if (this.fle != null && this.fle.isFile()) {
                 LOGGER.debug("Loading http texture from local cache ({})", this.fle);
+                NativeImage nativeImage = null;
 
                 try {
-                    this.image = ImageIO.read(this.fle);
-                    if (this.processor != null) {
-                        this.setImage(this.processor.process(this.image));
+                    try {
+                        nativeImage = NativeImage.read(new FileInputStream(this.fle));
+                        if (this.processor != null) {
+                            nativeImage = this.processor.process(nativeImage);
+                        }
+
+                        this.setImage(nativeImage);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Couldn't load skin {}", this.fle, iOException);
+                        this.download();
                     }
-                } catch (IOException iOException) {
-                    LOGGER.error("Couldn't load skin {}", this.fle, iOException);
-                    this.download();
+                } finally {
+                    if (nativeImage != null) {
+                        nativeImage.close();
+                    }
                 }
             } else {
                 this.download();
@@ -103,19 +105,35 @@ public class HttpTexture extends SimpleTexture {
                     httpURLConnection.setDoOutput(false);
                     httpURLConnection.connect();
                     if (httpURLConnection.getResponseCode() / 100 == 2) {
-                        BufferedImage bufferedImage;
+                        InputStream inputStream;
                         if (HttpTexture.this.fle != null) {
                             FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), HttpTexture.this.fle);
-                            bufferedImage = ImageIO.read(HttpTexture.this.fle);
+                            inputStream = new FileInputStream(HttpTexture.this.fle);
                         } else {
-                            bufferedImage = TextureUtil.readImage(httpURLConnection.getInputStream());
+                            inputStream = httpURLConnection.getInputStream();
                         }
 
-                        if (HttpTexture.this.processor != null) {
-                            bufferedImage = HttpTexture.this.processor.process(bufferedImage);
-                        }
+                        Minecraft.getInstance().executeTask(() -> {
+                            NativeImage nativeImage = null;
 
-                        HttpTexture.this.setImage(bufferedImage);
+                            try {
+                                nativeImage = NativeImage.read(inputStream);
+                                if (HttpTexture.this.processor != null) {
+                                    nativeImage = HttpTexture.this.processor.process(nativeImage);
+                                }
+
+                                NativeImage nativeImage2 = nativeImage;
+                                Minecraft.getInstance().executeTask(() -> HttpTexture.this.setImage(nativeImage2));
+                            } catch (IOException iOException) {
+                                HttpTexture.LOGGER.warn("Error while loading the skin texture", iOException);
+                            } finally {
+                                if (nativeImage != null) {
+                                    nativeImage.close();
+                                }
+
+                                IOUtils.closeQuietly(inputStream);
+                            }
+                        });
                         return;
                     }
                 } catch (Exception exception) {

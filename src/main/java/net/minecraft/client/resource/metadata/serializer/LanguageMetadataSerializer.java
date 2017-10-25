@@ -1,11 +1,9 @@
 package net.minecraft.client.resource.metadata.serializer;
 
 import com.google.common.collect.Sets;
-import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.lang.reflect.Type;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -15,9 +13,8 @@ import net.minecraft.client.resource.metadata.LanguageMetadata;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
-public class LanguageMetadataSerializer extends AbstractResourceMetadataSerializer<LanguageMetadata> {
-    public LanguageMetadata deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
+public class LanguageMetadataSerializer implements ResourceMetadataSerializer<LanguageMetadata> {
+    public LanguageMetadata deserialize(JsonObject jsonObject) {
         Set<Language> set = Sets.newHashSet();
 
         for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {

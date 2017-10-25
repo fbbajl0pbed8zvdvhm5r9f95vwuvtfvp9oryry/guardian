@@ -16,9 +16,14 @@ public class FatalErrorScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         super.init();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, 140, I18n.translate("gui.cancel")));
+        this.addButton(new ButtonWidget(0, this.width / 2 - 100, 140, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                FatalErrorScreen.this.minecraft.openScreen(null);
+            }
+        });
     }
 
     @Override
@@ -30,12 +35,8 @@ public class FatalErrorScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        this.minecraft.openScreen(null);
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 }
 

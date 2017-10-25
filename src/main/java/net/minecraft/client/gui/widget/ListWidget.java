@@ -1,18 +1,21 @@
 package net.minecraft.client.gui.widget;
 
+import java.util.Collections;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.AbstractContainerEventHandler;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
-public abstract class ListWidget {
+public abstract class ListWidget extends AbstractContainerEventHandler {
     protected final Minecraft minecraft;
     protected int width;
     protected int height;
@@ -21,21 +24,16 @@ public abstract class ListWidget {
     protected int maxX;
     protected int minX;
     protected final int entryHeight;
-    private int upButtonId;
-    private int downButtonId;
-    protected int mouseX;
-    protected int mouseY;
     protected boolean centerAlongY = true;
     protected int mouseYStart = -2;
-    protected float scrollSpeedMultiplier;
-    protected float scrollAmount;
-    protected int pos = -1;
-    protected long time;
+    protected double scrollAmount;
+    protected int pos;
+    protected long time = Long.MIN_VALUE;
     protected boolean visible = true;
     protected boolean renderSelectionHighlight = true;
     protected boolean renderHeader;
     protected int headerHeight;
-    private boolean scrolling = true;
+    private boolean scrolling;
 
     public ListWidget(Minecraft minecraft, int i, int j, int k, int l, int m) {
         this.minecraft = minecraft;
@@ -69,9 +67,23 @@ public abstract class ListWidget {
         }
     }
 
+    public boolean isVisible() {
+        return this.visible;
+    }
+
     protected abstract int size();
 
-    protected abstract void entryClicked(int i, boolean bl, int j, int k);
+    public void selectEntry(int i) {
+    }
+
+    @Override
+    protected List<? extends GuiEventListener> children() {
+        return Collections.emptyList();
+    }
+
+    protected boolean entryClicked(int i, int j, double d, double e) {
+        return true;
+    }
 
     protected abstract boolean isEntrySelected(int i);
 
@@ -95,21 +107,16 @@ public abstract class ListWidget {
     protected void renderDecorations(int i, int j) {
     }
 
-    public int getEntryAt(int i, int j) {
-        int k = this.minX + this.width / 2 - this.getRowWidth() / 2;
-        int l = this.minX + this.width / 2 + this.getRowWidth() / 2;
-        int m = j - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
-        int n = m / this.entryHeight;
-        return i < this.getScrollbarPosition() && i >= k && i <= l && n >= 0 && m >= 0 && n < this.size() ? n : -1;
-    }
-
-    public void setScrollButtonIds(int i, int j) {
-        this.upButtonId = i;
-        this.downButtonId = j;
+    public int getEntryAt(double d, double e) {
+        int i = this.minX + this.width / 2 - this.getRowWidth() / 2;
+        int j = this.minX + this.width / 2 + this.getRowWidth() / 2;
+        int k = MathHelper.floor(e - this.minY) - this.headerHeight + (int)this.scrollAmount - 4;
+        int l = k / this.entryHeight;
+        return d < this.getScrollbarPosition() && d >= i && d <= j && l >= 0 && k >= 0 && l < this.size() ? l : -1;
     }
 
     protected void capScrolling() {
-        this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, this.getMaxScroll());
+        this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0, this.getMaxScroll());
     }
 
     public int getMaxScroll() {
@@ -120,8 +127,8 @@ public abstract class ListWidget {
         return (int)this.scrollAmount;
     }
 
-    public boolean isMouseInList(int i) {
-        return i >= this.minY && i <= this.maxY && this.mouseX >= this.minX && this.mouseX <= this.maxX;
+    public boolean isMouseInList(double d, double e) {
+        return e >= this.minY && e <= this.maxY && d >= this.minX && d <= this.maxX;
     }
 
     public void scroll(int i) {
@@ -130,24 +137,8 @@ public abstract class ListWidget {
         this.mouseYStart = -2;
     }
 
-    public void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == this.upButtonId) {
-                this.scrollAmount = this.scrollAmount - this.entryHeight * 2 / 3;
-                this.mouseYStart = -2;
-                this.capScrolling();
-            } else if (buttonWidget.id == this.downButtonId) {
-                this.scrollAmount = this.scrollAmount + this.entryHeight * 2 / 3;
-                this.mouseYStart = -2;
-                this.capScrolling();
-            }
-        }
-    }
-
     public void render(int i, int j, float f) {
         if (this.visible) {
-            this.mouseX = i;
-            this.mouseY = j;
             this.renderBackground();
             int k = this.getScrollbarPosition();
             int l = k + 6;
@@ -247,88 +238,104 @@ public abstract class ListWidget {
         }
     }
 
-    public void handleMouse() {
-        if (this.isMouseInList(this.mouseY)) {
-            if (Mouse.getEventButton() == 0 && Mouse.getEventButtonState() && this.mouseY >= this.minY && this.mouseY <= this.maxY) {
-                int i = (this.width - this.getRowWidth()) / 2;
-                int j = (this.width + this.getRowWidth()) / 2;
-                int k = this.mouseY - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
-                int l = k / this.entryHeight;
-                if (l < this.size() && this.mouseX >= i && this.mouseX <= j && l >= 0 && k >= 0) {
-                    this.entryClicked(l, false, this.mouseX, this.mouseY);
-                    this.pos = l;
-                } else if (this.mouseX >= i && this.mouseX <= j && k < 0) {
-                    this.headerClicked(this.mouseX - i, this.mouseY - this.minY + (int)this.scrollAmount - 4);
-                }
+    protected void updateScrollingState(double d, double e, int i) {
+        this.scrolling = i == 0 && d >= this.getScrollbarPosition() && d < this.getScrollbarPosition() + 6;
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        this.updateScrollingState(d, e, i);
+        if (this.isVisible() && this.isMouseInList(d, e)) {
+            int j = this.getEntryAt(d, e);
+            if (j == -1 && this.isMouseInList(d, e) && i == 0) {
+                this.headerClicked((int)(d - this.minX), (int)(e - this.minY) + (int)this.scrollAmount - 4);
+                return true;
             }
 
-            if (!Mouse.isButtonDown(0) || !this.isScrolling()) {
-                this.mouseYStart = -1;
-            } else if (this.mouseYStart == -1) {
-                boolean bl = true;
-                if (this.mouseY >= this.minY && this.mouseY <= this.maxY) {
-                    int m = (this.width - this.getRowWidth()) / 2;
-                    int n = (this.width + this.getRowWidth()) / 2;
-                    int o = this.mouseY - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
-                    int p = o / this.entryHeight;
-                    if (p < this.size() && this.mouseX >= m && this.mouseX <= n && p >= 0 && o >= 0) {
-                        boolean bl2 = p == this.pos && Minecraft.getTime() - this.time < 250L;
-                        this.entryClicked(p, bl2, this.mouseX, this.mouseY);
-                        this.pos = p;
-                        this.time = Minecraft.getTime();
-                    } else if (this.mouseX >= m && this.mouseX <= n && o < 0) {
-                        this.headerClicked(this.mouseX - m, this.mouseY - this.minY + (int)this.scrollAmount - 4);
-                        bl = false;
-                    }
-
-                    int q = this.getScrollbarPosition();
-                    int r = q + 6;
-                    if (this.mouseX >= q && this.mouseX <= r) {
-                        this.scrollSpeedMultiplier = -1.0F;
-                        int s = this.getMaxScroll();
-                        if (s < 1) {
-                            s = 1;
-                        }
-
-                        int t = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
-                        t = MathHelper.clamp(t, 32, this.maxY - this.minY - 8);
-                        this.scrollSpeedMultiplier = this.scrollSpeedMultiplier / ((float)(this.maxY - this.minY - t) / s);
-                    } else {
-                        this.scrollSpeedMultiplier = 1.0F;
-                    }
-
-                    if (bl) {
-                        this.mouseYStart = this.mouseY;
-                    } else {
-                        this.mouseYStart = -2;
-                    }
-                } else {
-                    this.mouseYStart = -2;
-                }
-            } else if (this.mouseYStart >= 0) {
-                this.scrollAmount = this.scrollAmount - (this.mouseY - this.mouseYStart) * this.scrollSpeedMultiplier;
-                this.mouseYStart = this.mouseY;
-            }
-
-            int u = Mouse.getEventDWheel();
-            if (u != 0) {
-                if (u > 0) {
-                    u = -1;
-                } else if (u < 0) {
-                    u = 1;
+            if (j != -1 && this.entryClicked(j, i, d, e)) {
+                if (this.children().size() > j) {
+                    this.setFocused(this.children().get(j));
                 }
 
-                this.scrollAmount = this.scrollAmount + u * this.entryHeight / 2;
+                this.setDragging(true);
+                this.selectEntry(j);
+                return true;
+            } else {
+                return this.scrolling;
             }
+        } else {
+            return false;
         }
     }
 
-    public void setScrolling(boolean bl) {
-        this.scrolling = bl;
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        if (this.getFocused() != null) {
+            this.getFocused().mouseReleased(d, e, i);
+        }
+
+        this.children().forEach(guiEventListener -> guiEventListener.mouseReleased(d, e, i));
+        return false;
     }
 
-    public boolean isScrolling() {
-        return this.scrolling;
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (super.mouseDragged(d, e, i, f, g)) {
+            return true;
+        }
+
+        if (this.isVisible() && i == 0 && this.scrolling) {
+            if (e < this.minY) {
+                this.scrollAmount = 0.0;
+            } else if (e > this.maxY) {
+                this.scrollAmount = this.getMaxScroll();
+            } else {
+                double h = this.getMaxScroll();
+                if (h < 1.0) {
+                    h = 1.0;
+                }
+
+                int j = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+                j = MathHelper.clamp(j, 32, this.maxY - this.minY - 8);
+                double k = h / (this.maxY - this.minY - j);
+                if (k < 1.0) {
+                    k = 1.0;
+                }
+
+                this.scrollAmount += g * k;
+                this.capScrolling();
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double d) {
+        if (!this.isVisible()) {
+            return false;
+        }
+
+        if (d > 0.0) {
+            d = -1.0;
+        } else if (d < 0.0) {
+            d = 1.0;
+        }
+
+        this.scrollAmount = this.scrollAmount + d * this.entryHeight / 2.0;
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        return !this.isVisible() ? false : super.keyPressed(i, j, k);
+    }
+
+    @Override
+    public boolean charTyped(char c, int i) {
+        return !this.isVisible() ? false : super.charTyped(c, i);
     }
 
     public int getRowWidth() {

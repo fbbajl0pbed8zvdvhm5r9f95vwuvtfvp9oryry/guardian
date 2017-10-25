@@ -41,12 +41,20 @@ import net.minecraft.Bootstrap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
+import net.minecraft.resource.manager.ReloadableResourceManager;
+import net.minecraft.resource.manager.SimpleReloadableResourceManager;
+import net.minecraft.resource.pack.Pack;
+import net.minecraft.resource.pack.PackType;
+import net.minecraft.resource.pack.repository.DirectoryRepositorySource;
+import net.minecraft.resource.pack.repository.PackRepository;
+import net.minecraft.resource.pack.repository.UnopenedPack;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.network.ConnectionListener;
+import net.minecraft.server.resource.pack.DataPacks;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
@@ -102,10 +110,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private PlayerManager playerManager;
     private int ticks;
     private boolean stopped;
-    public String progressType;
+    private String progressType;
     protected final Proxy proxy;
     private boolean onlineMode;
-    public int progress;
+    private int progress;
     private boolean spawnAnimals;
     private boolean preventProxyConnections;
     private boolean pvpEnabled;
@@ -140,6 +148,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private Thread thread;
     @Environment(EnvType.CLIENT)
     private boolean hasIcon;
+    private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
+    private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
+    private DirectoryRepositorySource packSource;
 
     public MinecraftServer(
         File file,
@@ -219,7 +230,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.setLoadingStage("menu.loadingLevel");
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
-        WorldStorage worldStorage = this.worldStorageSource.get(string, true);
+        WorldStorage worldStorage = this.worldStorageSource.get(string, this);
         this.findResourcePack(this.getWorldSaveName(), worldStorage);
         WorldData worldData = worldStorage.loadData();
         WorldSettings worldSettings;
@@ -239,6 +250,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             worldData.setName(string2);
             worldSettings = new WorldSettings(worldData);
         }
+
+        this.loadDataPacks(worldStorage.getDirectory(), worldData);
 
         for (int i = 0; i < this.worlds.length; i++) {
             int j = 0;
@@ -271,6 +284,26 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.playerManager.setWorld(this.worlds);
         this.setDifficulty(this.getDefaultDifficulty());
         this.prepareWorlds();
+    }
+
+    public void loadDataPacks(File file, WorldData worldData) {
+        this.packRepository.addSource(new DataPacks());
+        this.packSource = new DirectoryRepositorySource(new File(file, "datapacks"));
+        this.packRepository.addSource(this.packSource);
+        this.packRepository.reload();
+        List<UnopenedPack> list = Lists.newArrayList();
+
+        for (String string : worldData.getEnabledDataPacks()) {
+            UnopenedPack unopenedPack = this.packRepository.getPack(string);
+            if (unopenedPack != null) {
+                list.add(unopenedPack);
+            } else {
+                LOGGER.warn("Missing data pack {}", string);
+            }
+        }
+
+        this.packRepository.select(list);
+        this.reloadDataPacks(worldData);
     }
 
     public void prepareWorlds() {
@@ -394,13 +427,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.serverIp;
     }
 
-    public boolean isRunning() {
-        return this.running;
-    }
-
     @Environment(EnvType.SERVER)
     public void setServerIp(String string) {
         this.serverIp = string;
+    }
+
+    public boolean isRunning() {
+        return this.running;
     }
 
     public void stop() {
@@ -414,7 +447,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.12.2", 340));
+                this.status.setVersion(new ServerStatus.Version("17w43a", 341));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -506,6 +539,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
+    public File getRunDir() {
+        return new File(".");
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasIcon() {
         this.hasIcon = this.hasIcon || this.getIcon().isFile();
@@ -515,10 +552,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public File getIcon() {
         return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
-    }
-
-    public File getRunDir() {
-        return new File(".");
     }
 
     public void onServerCrashed(CrashReport crashReport) {
@@ -652,11 +685,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.tickables.add(tickable);
     }
 
-    public void start() {
-        this.thread = new Thread(this, "Server thread");
-        this.thread.start();
-    }
-
     @Environment(EnvType.SERVER)
     public static void main(String[] strings) {
         Bootstrap.init();
@@ -751,6 +779,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
+    public void start() {
+        this.thread = new Thread(this, "Server thread");
+        this.thread.start();
+    }
+
     public File getFile(String string) {
         return new File(this.getRunDir(), string);
     }
@@ -773,7 +806,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "1.12.2";
+        return "17w43a";
     }
 
     public int getPlayerCount() {
@@ -797,6 +830,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return false;
     }
 
+    public String getServerModName() {
+        return "vanilla";
+    }
+
     @Environment(EnvType.SERVER)
     public void error(String string) {
         LOGGER.error(string);
@@ -807,10 +844,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         if (this.isDebuggingEnabled()) {
             LOGGER.info(string);
         }
-    }
-
-    public String getServerModName() {
-        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
@@ -905,13 +938,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.serverPort;
     }
 
-    public String getUsername() {
-        return this.username;
-    }
-
     @Environment(EnvType.SERVER)
     public void setServerPort(int i) {
         this.serverPort = i;
+    }
+
+    public String getUsername() {
+        return this.username;
     }
 
     public void setUsername(String string) {
@@ -930,10 +963,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.worldSaveName = string;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -942,6 +971,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1135,13 +1168,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String publish(GameMode gameMode, boolean bl);
@@ -1154,14 +1187,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiling = true;
     }
 
-    @Override
-    public World getCommandSourceWorld() {
-        return this.worlds[0];
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return this.worlds[0];
     }
 
     @Environment(EnvType.SERVER)
@@ -1283,13 +1316,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.nextTickTime;
     }
 
+    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
+        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
+    }
+
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
-    }
-
-    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
-        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
     }
 
     public AdvancementManager getAdvancements() {
@@ -1301,15 +1334,52 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public void reloadResources() {
-        if (this.isOnSameThread()) {
-            this.getPlayerManager().saveAll();
-            this.worlds[0].getLootTables().reload();
-            this.getAdvancements().reload();
-            this.getFunctions().reload();
-            this.getPlayerManager().reloadResources();
-        } else {
+        if (!this.isOnSameThread()) {
             this.executeTask(this::reloadResources);
+        } else {
+            this.getPlayerManager().saveAll();
+            this.packRepository.reload();
+            this.reloadDataPacks(this.worlds[0].getData());
+            this.getPlayerManager().reloadResources();
         }
+    }
+
+    private void reloadDataPacks(WorldData worldData) {
+        List<UnopenedPack> list = Lists.newArrayList(this.packRepository.getSelected());
+
+        for (UnopenedPack unopenedPack : this.packRepository.getAvailable()) {
+            if (!worldData.getDisabledDataPacks().contains(unopenedPack.getId()) && !list.contains(unopenedPack)) {
+                LOGGER.info("Found new data pack {}, loading it automatically", unopenedPack.getId());
+                list.add(unopenedPack);
+            }
+        }
+
+        this.packRepository.select(list);
+        List<Pack> list2 = Lists.newArrayList();
+        this.packRepository.getSelected().forEach(unopenedPackx -> list2.add(unopenedPackx.build()));
+        this.resourceManager.reload(list2);
+        worldData.getEnabledDataPacks().clear();
+        worldData.getDisabledDataPacks().clear();
+        this.packRepository.getSelected().forEach(unopenedPackx -> worldData.getEnabledDataPacks().add(unopenedPackx.getId()));
+        this.packRepository.getAvailable().forEach(unopenedPackx -> {
+            if (!this.packRepository.getSelected().contains(unopenedPackx)) {
+                worldData.getDisabledDataPacks().add(unopenedPackx.getId());
+            }
+        });
+    }
+
+    public ReloadableResourceManager getResourceManager() {
+        return this.resourceManager;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getProgressType() {
+        return this.progressType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getProgress() {
+        return this.progress;
     }
 }
 

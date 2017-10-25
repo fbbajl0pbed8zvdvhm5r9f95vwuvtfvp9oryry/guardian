@@ -38,13 +38,41 @@ public class VillagerScreen extends InventoryMenuScreen {
         this.name = trader.getDisplayName();
     }
 
+    private void m_05451574() {
+        ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
+        PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
+        packetByteBuf.writeInt(this.currentPage);
+        this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", packetByteBuf));
+    }
+
     @Override
-    public void init() {
+    protected void init() {
         super.init();
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(1, i + 120 + 27, j + 24 - 1, true));
-        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(2, i + 36 - 19, j + 24 - 1, false));
+        this.buttonForward = this.addButton(new VillagerScreen.PaginationButton(1, i + 120 + 27, j + 24 - 1, true) {
+            @Override
+            public void click(double d, double e) {
+                VillagerScreen.this.currentPage++;
+                TradeOffers tradeOffers = VillagerScreen.this.trader.getOffers(VillagerScreen.this.minecraft.player);
+                if (tradeOffers != null && VillagerScreen.this.currentPage >= tradeOffers.size()) {
+                    VillagerScreen.this.currentPage = tradeOffers.size() - 1;
+                }
+
+                VillagerScreen.this.m_05451574();
+            }
+        });
+        this.buttonBack = this.addButton(new VillagerScreen.PaginationButton(2, i + 36 - 19, j + 24 - 1, false) {
+            @Override
+            public void click(double d, double e) {
+                VillagerScreen.this.currentPage--;
+                if (VillagerScreen.this.currentPage < 0) {
+                    VillagerScreen.this.currentPage = 0;
+                }
+
+                VillagerScreen.this.m_05451574();
+            }
+        });
         this.buttonForward.active = false;
         this.buttonBack.active = false;
     }
@@ -63,34 +91,6 @@ public class VillagerScreen extends InventoryMenuScreen {
         if (tradeOffers != null) {
             this.buttonForward.active = this.currentPage < tradeOffers.size() - 1;
             this.buttonBack.active = this.currentPage > 0;
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        boolean bl = false;
-        if (buttonWidget == this.buttonForward) {
-            this.currentPage++;
-            TradeOffers tradeOffers = this.trader.getOffers(this.minecraft.player);
-            if (tradeOffers != null && this.currentPage >= tradeOffers.size()) {
-                this.currentPage = tradeOffers.size() - 1;
-            }
-
-            bl = true;
-        } else if (buttonWidget == this.buttonBack) {
-            this.currentPage--;
-            if (this.currentPage < 0) {
-                this.currentPage = 0;
-            }
-
-            bl = true;
-        }
-
-        if (bl) {
-            ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
-            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
-            packetByteBuf.writeInt(this.currentPage);
-            this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", packetByteBuf));
         }
     }
 
@@ -174,7 +174,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    static class PaginationButton extends ButtonWidget {
+    abstract static class PaginationButton extends ButtonWidget {
         private final boolean hasHeight;
 
         public PaginationButton(int i, int j, int k, boolean bl) {
@@ -183,9 +183,9 @@ public class VillagerScreen extends InventoryMenuScreen {
         }
 
         @Override
-        public void render(Minecraft minecraft, int i, int j, float f) {
+        public void render(int i, int j, float f) {
             if (this.visible) {
-                minecraft.getTextureManager().bind(VillagerScreen.MENU_LOCATION);
+                Minecraft.getInstance().getTextureManager().bind(VillagerScreen.MENU_LOCATION);
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
                 int k = 0;

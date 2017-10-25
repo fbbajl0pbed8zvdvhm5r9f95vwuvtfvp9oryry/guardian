@@ -23,23 +23,25 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     public void init() {
         Realms.setConnectedToRealms(false);
         Realms.removeServerPack();
-        this.clear();
         this.message = this.wrapLines(this.rawMessage.getFormattedString(), this.getWidth() - 50);
         this.messageHeight = this.message.size() * this.getFontHeight();
-        this.addButton(newButton(0, this.getWidth() / 2 - 100, this.getHeight() / 2 + this.messageHeight / 2 + this.getFontHeight(), translate("gui.back")));
+        this.addButton(
+            new RealmsButton(0, this.getWidth() / 2 - 100, this.getHeight() / 2 + this.messageHeight / 2 + this.getFontHeight(), translate("gui.back")) {
+                @Override
+                public void mouseClicked(double d, double e) {
+                    Realms.setScreen(DisconnectedRealmsScreen.this.parent);
+                }
+            }
+        );
     }
 
     @Override
-    public void keyPressed(char c, int i) {
-        if (i == 1) {
+    public boolean m_56852870(int i, int j, int k) {
+        if (i == 256) {
             Realms.setScreen(this.parent);
-        }
-    }
-
-    @Override
-    public void buttonClicked(RealmsButton realmsButton) {
-        if (realmsButton.getId() == 0) {
-            Realms.setScreen(this.parent);
+            return true;
+        } else {
+            return super.m_56852870(i, j, k);
         }
     }
 

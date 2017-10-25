@@ -2,13 +2,14 @@ package net.minecraft.client.gui.widget;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.world.OverworldGeneratorOptionsWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -17,7 +18,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TextFieldWidget extends GuiElement {
+public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private final int id;
     private final TextRenderer textRenderer;
     public int x;
@@ -37,7 +38,7 @@ public class TextFieldWidget extends GuiElement {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
-    private OverworldGeneratorOptionsWidget.Controller controller;
+    private BiConsumer<Integer, String> responder;
     private Predicate<String> filter = Predicates.alwaysTrue();
 
     public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m) {
@@ -49,8 +50,8 @@ public class TextFieldWidget extends GuiElement {
         this.height = m;
     }
 
-    public void setController(OverworldGeneratorOptionsWidget.Controller controller) {
-        this.controller = controller;
+    public void setResponder(BiConsumer<Integer, String> biConsumer) {
+        this.responder = biConsumer;
     }
 
     public void tick() {
@@ -114,8 +115,8 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public void onTextChanged(int i, String string) {
-        if (this.controller != null) {
-            this.controller.setValue(i, string);
+        if (this.responder != null) {
+            this.responder.accept(i, string);
         }
     }
 
@@ -219,8 +220,9 @@ public class TextFieldWidget extends GuiElement {
         this.setCursor(this.text.length());
     }
 
-    public boolean keyPressed(char c, int i) {
-        if (!this.focused) {
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (!this.isVisible() || !this.isFocused()) {
             return false;
         }
 
@@ -231,18 +233,18 @@ public class TextFieldWidget extends GuiElement {
         }
 
         if (Screen.isCopy(i)) {
-            Screen.setClipboard(this.getSelectedText());
+            Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             return true;
         }
 
         if (Screen.isPaste(i)) {
             if (this.editable) {
-                this.write(Screen.getClipboard());
+                this.write(Minecraft.getInstance().keyboardHandler.getClipboard());
             }
 
             return true;
         } else if (Screen.isCut(i)) {
-            Screen.setClipboard(this.getSelectedText());
+            Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             if (this.editable) {
                 this.write("");
             }
@@ -250,7 +252,7 @@ public class TextFieldWidget extends GuiElement {
             return true;
         } else {
             switch (i) {
-                case 14:
+                case 259:
                     if (Screen.isControlDown()) {
                         if (this.editable) {
                             this.eraseWords(-1);
@@ -260,29 +262,24 @@ public class TextFieldWidget extends GuiElement {
                     }
 
                     return true;
-                case 199:
-                    if (Screen.isShiftDown()) {
-                        this.setSelectionEnd(0);
-                    } else {
-                        this.setCursorToStart();
-                    }
-
-                    return true;
-                case 203:
-                    if (Screen.isShiftDown()) {
-                        if (Screen.isControlDown()) {
-                            this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
-                        } else {
-                            this.setSelectionEnd(this.getSelectionEnd() - 1);
+                case 260:
+                case 264:
+                case 265:
+                case 266:
+                case 267:
+                default:
+                    return i != 256;
+                case 261:
+                    if (Screen.isControlDown()) {
+                        if (this.editable) {
+                            this.eraseWords(1);
                         }
-                    } else if (Screen.isControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(-1));
-                    } else {
-                        this.moveCursor(-1);
+                    } else if (this.editable) {
+                        this.eraseCharacters(1);
                     }
 
                     return true;
-                case 205:
+                case 262:
                     if (Screen.isShiftDown()) {
                         if (Screen.isControlDown()) {
                             this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
@@ -296,7 +293,29 @@ public class TextFieldWidget extends GuiElement {
                     }
 
                     return true;
-                case 207:
+                case 263:
+                    if (Screen.isShiftDown()) {
+                        if (Screen.isControlDown()) {
+                            this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
+                        } else {
+                            this.setSelectionEnd(this.getSelectionEnd() - 1);
+                        }
+                    } else if (Screen.isControlDown()) {
+                        this.setCursor(this.getWordSkipPosition(-1));
+                    } else {
+                        this.moveCursor(-1);
+                    }
+
+                    return true;
+                case 268:
+                    if (Screen.isShiftDown()) {
+                        this.setSelectionEnd(0);
+                    } else {
+                        this.setCursorToStart();
+                    }
+
+                    return true;
+                case 269:
                     if (Screen.isShiftDown()) {
                         this.setSelectionEnd(this.text.length());
                     } else {
@@ -304,99 +323,101 @@ public class TextFieldWidget extends GuiElement {
                     }
 
                     return true;
-                case 211:
-                    if (Screen.isControlDown()) {
-                        if (this.editable) {
-                            this.eraseWords(1);
-                        }
-                    } else if (this.editable) {
-                        this.eraseCharacters(1);
-                    }
-
-                    return true;
-                default:
-                    if (SharedConstants.isValidChatChar(c)) {
-                        if (this.editable) {
-                            this.write(Character.toString(c));
-                        }
-
-                        return true;
-                    } else {
-                        return false;
-                    }
             }
         }
     }
 
-    public boolean mouseClicked(int i, int j, int k) {
-        boolean bl = i >= this.x && i < this.x + this.width && j >= this.y && j < this.y + this.height;
-        if (this.focusUnlocked) {
-            this.setFocused(bl);
+    @Override
+    public boolean charTyped(char c, int i) {
+        if (!this.isVisible() || !this.isFocused()) {
+            return false;
         }
 
-        if (this.focused && bl && k == 0) {
-            int l = i - this.x;
-            if (this.hasBorder) {
-                l -= 4;
+        if (SharedConstants.isValidChatChar(c)) {
+            if (this.editable) {
+                this.write(Character.toString(c));
             }
 
-            String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            this.setCursor(this.textRenderer.trim(string, l).length() + this.firstCharacterIndex);
             return true;
         } else {
             return false;
         }
     }
 
-    public void render() {
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        if (!this.isVisible()) {
+            return false;
+        }
+
+        boolean bl = d >= this.x && d < this.x + this.width && e >= this.y && e < this.y + this.height;
+        if (this.focusUnlocked) {
+            this.setFocused(bl);
+        }
+
+        if (this.focused && bl && i == 0) {
+            int j = MathHelper.floor(d) - this.x;
+            if (this.hasBorder) {
+                j -= 4;
+            }
+
+            String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+            this.setCursor(this.textRenderer.trim(string, j).length() + this.firstCharacterIndex);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void render(int i, int j, float f) {
         if (this.isVisible()) {
             if (this.hasBorder()) {
                 fill(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
                 fill(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
-            int i = this.editable ? this.editableColor : this.uneditableColor;
-            int j = this.selectionStart - this.firstCharacterIndex;
-            int k = this.selectionEnd - this.firstCharacterIndex;
+            int k = this.editable ? this.editableColor : this.uneditableColor;
+            int l = this.selectionStart - this.firstCharacterIndex;
+            int m = this.selectionEnd - this.firstCharacterIndex;
             String string = this.textRenderer.trim(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            boolean bl = j >= 0 && j <= string.length();
+            boolean bl = l >= 0 && l <= string.length();
             boolean bl2 = this.focused && this.focusedTicks / 6 % 2 == 0 && bl;
-            int l = this.hasBorder ? this.x + 4 : this.x;
-            int m = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
-            int n = l;
-            if (k > string.length()) {
-                k = string.length();
+            int n = this.hasBorder ? this.x + 4 : this.x;
+            int o = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
+            int p = n;
+            if (m > string.length()) {
+                m = string.length();
             }
 
             if (!string.isEmpty()) {
-                String string2 = bl ? string.substring(0, j) : string;
-                n = this.textRenderer.drawWithShadow(string2, n, m, i);
+                String string2 = bl ? string.substring(0, l) : string;
+                p = this.textRenderer.drawWithShadow(string2, p, o, k);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int o = n;
+            int q = p;
             if (!bl) {
-                o = j > 0 ? l + this.width : l;
+                q = l > 0 ? n + this.width : n;
             } else if (bl3) {
-                o--;
-                n--;
+                q--;
+                p--;
             }
 
-            if (!string.isEmpty() && bl && j < string.length()) {
-                n = this.textRenderer.drawWithShadow(string.substring(j), n, m, i);
+            if (!string.isEmpty() && bl && l < string.length()) {
+                p = this.textRenderer.drawWithShadow(string.substring(l), p, o, k);
             }
 
             if (bl2) {
                 if (bl3) {
-                    GuiElement.fill(o, m - 1, o + 1, m + 1 + this.textRenderer.fontHeight, -3092272);
+                    GuiElement.fill(q, o - 1, q + 1, o + 1 + this.textRenderer.fontHeight, -3092272);
                 } else {
-                    this.textRenderer.drawWithShadow("_", o, m, i);
+                    this.textRenderer.drawWithShadow("_", q, o, k);
                 }
             }
 
-            if (k != j) {
-                int p = l + this.textRenderer.getWidth(string.substring(0, k));
-                this.renderSelection(o, m - 1, p - 1, m + 1 + this.textRenderer.fontHeight);
+            if (m != l) {
+                int r = n + this.textRenderer.getWidth(string.substring(0, m));
+                this.renderSelection(q, o - 1, r - 1, o + 1 + this.textRenderer.fontHeight);
             }
         }
     }

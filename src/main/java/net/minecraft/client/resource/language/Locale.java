@@ -12,9 +12,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)

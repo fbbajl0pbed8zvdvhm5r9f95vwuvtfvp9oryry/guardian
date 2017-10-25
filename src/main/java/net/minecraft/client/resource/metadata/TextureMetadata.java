@@ -2,9 +2,11 @@ package net.minecraft.client.resource.metadata;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializer;
 
 @Environment(EnvType.CLIENT)
-public class TextureMetadata implements ResourceMetadataSection {
+public class TextureMetadata {
+    public static final TextureMetadataSerializer SERIALIZER = new TextureMetadataSerializer();
     private final boolean blur;
     private final boolean clamp;
 

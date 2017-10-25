@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -175,8 +176,8 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     }
 
     @Override
-    public WorldStorage get(String string, boolean bl) {
-        return new AlphaWorldStorage(this.dir, string, bl, this.datafixer);
+    public WorldStorage get(String string, @Nullable MinecraftServer minecraftServer) {
+        return new AlphaWorldStorage(this.dir, string, minecraftServer, this.datafixer);
     }
 
     @Override

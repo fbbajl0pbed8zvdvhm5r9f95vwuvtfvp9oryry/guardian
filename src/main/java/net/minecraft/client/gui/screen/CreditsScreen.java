@@ -14,8 +14,8 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.Resource;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -53,10 +53,8 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        if (i == 1) {
-            this.respawn();
-        }
+    public void close() {
+        this.respawn();
     }
 
     private void respawn() {
@@ -65,12 +63,7 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPauseGame() {
-        return true;
-    }
-
-    @Override
-    public void init() {
+    protected void init() {
         if (this.creditTextLines == null) {
             this.creditTextLines = Lists.newArrayList();
             Resource resource = null;

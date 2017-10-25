@@ -11,6 +11,7 @@ import java.net.PasswordAuthentication;
 import java.net.Proxy;
 import java.net.Proxy.Type;
 import java.util.List;
+import java.util.Optional;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
@@ -43,14 +44,16 @@ public class Main {
         OptionSpec<String> optionSpec13 = optionParser.accepts("version").withRequiredArg().required();
         OptionSpec<Integer> optionSpec14 = optionParser.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
         OptionSpec<Integer> optionSpec15 = optionParser.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
-        OptionSpec<String> optionSpec16 = optionParser.accepts("userProperties").withRequiredArg().defaultsTo("{}");
-        OptionSpec<String> optionSpec17 = optionParser.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
-        OptionSpec<String> optionSpec18 = optionParser.accepts("assetIndex").withRequiredArg();
-        OptionSpec<String> optionSpec19 = optionParser.accepts("userType").withRequiredArg().defaultsTo("legacy");
-        OptionSpec<String> optionSpec20 = optionParser.accepts("versionType").withRequiredArg().defaultsTo("release");
-        OptionSpec<String> optionSpec21 = optionParser.nonOptions();
+        OptionSpec<Integer> optionSpec16 = optionParser.accepts("fullscreenWidth").withRequiredArg().ofType(Integer.class);
+        OptionSpec<Integer> optionSpec17 = optionParser.accepts("fullscreenHeight").withRequiredArg().ofType(Integer.class);
+        OptionSpec<String> optionSpec18 = optionParser.accepts("userProperties").withRequiredArg().defaultsTo("{}");
+        OptionSpec<String> optionSpec19 = optionParser.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
+        OptionSpec<String> optionSpec20 = optionParser.accepts("assetIndex").withRequiredArg();
+        OptionSpec<String> optionSpec21 = optionParser.accepts("userType").withRequiredArg().defaultsTo("legacy");
+        OptionSpec<String> optionSpec22 = optionParser.accepts("versionType").withRequiredArg().defaultsTo("release");
+        OptionSpec<String> optionSpec23 = optionParser.nonOptions();
         OptionSet optionSet = optionParser.parse(strings);
-        List<String> list = optionSet.valuesOf(optionSpec21);
+        List<String> list = optionSet.valuesOf(optionSpec23);
         if (!list.isEmpty()) {
             System.out.println("Completely ignored arguments: " + list);
         }
@@ -60,7 +63,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, optionSet.valueOf(optionSpec7)));
-            } catch (Exception var48) {
+            } catch (Exception var52) {
             }
         }
 
@@ -77,25 +80,27 @@ public class Main {
 
         int i = optionSet.valueOf(optionSpec14);
         int j = optionSet.valueOf(optionSpec15);
+        Optional<Integer> optional = Optional.ofNullable(optionSet.valueOf(optionSpec16));
+        Optional<Integer> optional2 = Optional.ofNullable(optionSet.valueOf(optionSpec17));
         boolean bl = optionSet.has("fullscreen");
         boolean bl2 = optionSet.has("checkGlErrors");
         boolean bl3 = optionSet.has("demo");
         String string4 = optionSet.valueOf(optionSpec13);
         Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
-        PropertyMap propertyMap = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec16), PropertyMap.class);
-        PropertyMap propertyMap2 = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec17), PropertyMap.class);
-        String string5 = optionSet.valueOf(optionSpec20);
+        PropertyMap propertyMap = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec18), PropertyMap.class);
+        PropertyMap propertyMap2 = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec19), PropertyMap.class);
+        String string5 = optionSet.valueOf(optionSpec22);
         File file = optionSet.valueOf(optionSpec3);
         File file2 = optionSet.has(optionSpec4) ? optionSet.valueOf(optionSpec4) : new File(file, "assets/");
         File file3 = optionSet.has(optionSpec5) ? optionSet.valueOf(optionSpec5) : new File(file, "resourcepacks/");
         String string6 = optionSet.has(optionSpec11) ? optionSpec11.value(optionSet) : optionSpec10.value(optionSet);
-        String string7 = optionSet.has(optionSpec18) ? optionSpec18.value(optionSet) : null;
+        String string7 = optionSet.has(optionSpec20) ? optionSpec20.value(optionSet) : null;
         String string8 = optionSet.valueOf(optionSpec);
         Integer integer = optionSet.valueOf(optionSpec2);
-        Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec19.value(optionSet));
+        Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec21.value(optionSet));
         RunArgs runArgs = new RunArgs(
             new RunArgs.User(session, propertyMap, propertyMap2, proxy),
-            new RunArgs.Display(i, j, bl, bl2),
+            new RunArgs.Display(i, j, optional, optional2, bl, bl2),
             new RunArgs.Directories(file, file3, file2, string7),
             new RunArgs.Game(bl3, string4, string5),
             new RunArgs.Server(string8, integer)
@@ -112,6 +117,10 @@ public class Main {
 
     private static boolean isNotNullOrEmpty(String string) {
         return string != null && !string.isEmpty();
+    }
+
+    static {
+        System.setProperty("java.awt.headless", "true");
     }
 }
 

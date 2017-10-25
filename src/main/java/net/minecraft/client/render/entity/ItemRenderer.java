@@ -26,7 +26,6 @@ import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
 import net.minecraft.client.render.model.block.ModelTransformation;
@@ -34,13 +33,10 @@ import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.manager.ResourceManager;
-import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ItemModelProvider;
@@ -53,6 +49,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -187,10 +185,6 @@ public class ItemRenderer implements ResourceReloadListener {
             int l = i;
             if (bl && bakedQuad.hasTint()) {
                 l = this.colors.get(itemStack, bakedQuad.getTintIndex());
-                if (GameRenderer.anaglyphEnabled) {
-                    l = TextureUtil.getAnaglyphColor(l);
-                }
-
                 l |= -16777216;
             }
 
@@ -260,7 +254,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     private boolean shouldCullFrontFace(ModelTransformation modelTransformation) {
-        return modelTransformation.scale.x < 0.0F ^ modelTransformation.scale.y < 0.0F ^ modelTransformation.scale.z < 0.0F;
+        return modelTransformation.scale.x() < 0.0F ^ modelTransformation.scale.y() < 0.0F ^ modelTransformation.scale.z() < 0.0F;
     }
 
     public void renderGuiItemModel(ItemStack itemStack, int i, int j) {

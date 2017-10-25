@@ -321,14 +321,15 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public void updateLocalPlayerCamera(float f, float g) {
-        float h = this.pitch;
-        float i = this.yaw;
-        this.yaw = (float)(this.yaw + f * 0.15);
-        this.pitch = (float)(this.pitch - g * 0.15);
+    public void updateLocalPlayerCamera(double d, double e) {
+        double f = e * 0.15;
+        double g = d * 0.15;
+        this.pitch = (float)(this.pitch + f);
+        this.yaw = (float)(this.yaw + g);
         this.pitch = MathHelper.clamp(this.pitch, -90.0F, 90.0F);
-        this.lastPitch = this.lastPitch + (this.pitch - h);
-        this.lastYaw = this.lastYaw + (this.yaw - i);
+        this.lastPitch = (float)(this.lastPitch + f);
+        this.lastYaw = (float)(this.lastYaw + g);
+        this.lastPitch = MathHelper.clamp(this.lastPitch, -90.0F, 90.0F);
         if (this.mount != null) {
             this.mount.onPassengerLookAround(this);
         }

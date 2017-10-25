@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
@@ -19,7 +18,6 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUpdateListener {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/crafting_table.png");
-    private TexturedButtonWidget recipeBookButton;
     private final RecipeBookGui recipeBook = new RecipeBookGui();
     private boolean f_39130147;
 
@@ -32,13 +30,24 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     }
 
     @Override
-    public void init() {
+    protected void init() {
         super.init();
         this.f_39130147 = this.width < 379;
         this.recipeBook.init(this.width, this.height, this.minecraft, this.f_39130147, ((CraftingTableMenu)this.menu).inventory);
         this.x = this.recipeBook.updatePosition(this.f_39130147, this.width, this.backgroundWidth);
-        this.recipeBookButton = new TexturedButtonWidget(10, this.x + 5, this.height / 2 - 49, 20, 18, 0, 168, 19, MENU_LOCATION);
-        this.buttons.add(this.recipeBookButton);
+        this.addButton(
+            new TexturedButtonWidget(10, this.x + 5, this.height / 2 - 49, 20, 18, 0, 168, 19, MENU_LOCATION) {
+                @Override
+                public void click(double d, double e) {
+                    CraftingTableScreen.this.recipeBook
+                        .initGui(CraftingTableScreen.this.f_39130147, ((CraftingTableMenu)CraftingTableScreen.this.menu).inventory);
+                    CraftingTableScreen.this.recipeBook.toggleGuiOpen();
+                    CraftingTableScreen.this.x = CraftingTableScreen.this.recipeBook
+                        .updatePosition(CraftingTableScreen.this.f_39130147, CraftingTableScreen.this.width, CraftingTableScreen.this.backgroundWidth);
+                    this.setPos(CraftingTableScreen.this.x + 5, CraftingTableScreen.this.height / 2 - 49);
+                }
+            }
+        );
     }
 
     @Override
@@ -79,40 +88,33 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     }
 
     @Override
-    protected boolean isMouseInRegion(int i, int j, int k, int l, int m, int n) {
-        return (!this.f_39130147 || !this.recipeBook.isGuiOpen()) && super.isMouseInRegion(i, j, k, l, m, n);
+    protected boolean isMouseInRegion(int i, int j, int k, int l, double d, double e) {
+        return (!this.f_39130147 || !this.recipeBook.isGuiOpen()) && super.isMouseInRegion(i, j, k, l, d, e);
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        if (!this.recipeBook.mouseClicked(i, j, k)) {
-            if (!this.f_39130147 || !this.recipeBook.isGuiOpen()) {
-                super.mouseClicked(i, j, k);
-            }
+    public boolean mouseClicked(double d, double e, int i) {
+        if (this.recipeBook.mouseClicked(d, e, i)) {
+            return true;
+        } else {
+            return this.f_39130147 && this.recipeBook.isGuiOpen() ? true : super.mouseClicked(d, e, i);
         }
     }
 
     @Override
-    protected boolean hasClickedOutside(int i, int j, int k, int l) {
-        boolean bl = i < k || j < l || i >= k + this.backgroundWidth || j >= l + this.backgroundHeight;
-        return this.recipeBook.hasClickedOutside(i, j, this.x, this.y, this.backgroundWidth, this.backgroundHeight) && bl;
+    protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
+        boolean bl = d < i || e < j || d >= i + this.backgroundWidth || e >= j + this.backgroundHeight;
+        return this.recipeBook.hasClickedOutside(d, e, this.x, this.y, this.backgroundWidth, this.backgroundHeight, k) && bl;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 10) {
-            this.recipeBook.initGui(this.f_39130147, ((CraftingTableMenu)this.menu).inventory);
-            this.recipeBook.toggleGuiOpen();
-            this.x = this.recipeBook.updatePosition(this.f_39130147, this.width, this.backgroundWidth);
-            this.recipeBookButton.setPos(this.x + 5, this.height / 2 - 49);
-        }
+    public boolean keyPressed(int i, int j, int k) {
+        return this.recipeBook.keyPressed(i, j, k) ? false : super.keyPressed(i, j, k);
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        if (!this.recipeBook.keyPressed(c, i)) {
-            super.keyPressed(c, i);
-        }
+    public boolean charTyped(char c, int i) {
+        return this.recipeBook.charTyped(c, i) ? true : super.charTyped(c, i);
     }
 
     @Override

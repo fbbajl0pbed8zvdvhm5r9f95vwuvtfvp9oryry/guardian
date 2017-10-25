@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen.world;
 
-import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -17,10 +16,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldSelectionList extends EntryListWidget {
+public class WorldSelectionList extends EntryListWidget<WorldSelectionEntry> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final SelectWorldScreen screen;
-    private final List<WorldSelectionEntry> entries = Lists.newArrayList();
     private int selected = -1;
 
     public WorldSelectionList(SelectWorldScreen selectWorldScreen, Minecraft minecraft, int i, int j, int k, int l, int m) {
@@ -30,6 +28,7 @@ public class WorldSelectionList extends EntryListWidget {
     }
 
     public void load() {
+        this.clear();
         WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
 
         List<WorldSaveInfo> list;
@@ -44,17 +43,8 @@ public class WorldSelectionList extends EntryListWidget {
         Collections.sort(list);
 
         for (WorldSaveInfo worldSaveInfo : list) {
-            this.entries.add(new WorldSelectionEntry(this, worldSaveInfo, this.minecraft.getWorldStorageSource()));
+            this.add(new WorldSelectionEntry(this, worldSaveInfo, this.minecraft.getWorldStorageSource()));
         }
-    }
-
-    public WorldSelectionEntry getEntry(int i) {
-        return this.entries.get(i);
-    }
-
-    @Override
-    protected int size() {
-        return this.entries.size();
     }
 
     @Override
@@ -79,7 +69,7 @@ public class WorldSelectionList extends EntryListWidget {
 
     @Nullable
     public WorldSelectionEntry getSelected() {
-        return this.selected >= 0 && this.selected < this.size() ? this.getEntry(this.selected) : null;
+        return this.selected >= 0 && this.selected < this.size() ? this.children().get(this.selected) : null;
     }
 
     public SelectWorldScreen getScreen() {

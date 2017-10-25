@@ -9,11 +9,13 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
@@ -77,8 +79,8 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     }
 
     @Override
-    public WorldStorage get(String string, boolean bl) {
-        return new AnvilWorldStorage(this.dir, string, bl, this.datafixer);
+    public WorldStorage get(String string, @Nullable MinecraftServer minecraftServer) {
+        return new AnvilWorldStorage(this.dir, string, minecraftServer, this.datafixer);
     }
 
     @Environment(EnvType.CLIENT)
@@ -138,7 +140,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
 
         this.createRegionDataBackup(string);
-        WorldStorage worldStorage = this.get(string, false);
+        WorldStorage worldStorage = this.get(string, null);
         worldStorage.saveData(worldData);
         return true;
     }

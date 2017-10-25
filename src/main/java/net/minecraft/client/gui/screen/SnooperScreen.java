@@ -6,6 +6,7 @@ import java.util.TreeMap;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.options.GameOptions;
@@ -28,7 +29,12 @@ public class SnooperScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.snooperList;
+    }
+
+    @Override
+    protected void init() {
         this.title = I18n.translate("options.snooper.title");
         String string = I18n.translate("options.snooper.desc");
         List<String> list = Lists.newArrayList();
@@ -41,9 +47,22 @@ public class SnooperScreen extends Screen {
         this.snooperKeys.clear();
         this.snooperValues.clear();
         this.snooperToggleButton = this.addButton(
-            new ButtonWidget(1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED))
+            new ButtonWidget(1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED)) {
+                @Override
+                public void click(double d, double e) {
+                    SnooperScreen.this.options.set(GameOptions.Option.SNOOPER_ENABLED, 1);
+                    SnooperScreen.this.snooperToggleButton.message = SnooperScreen.this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED);
+                }
+            }
         );
-        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")));
+        this.addButton(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                SnooperScreen.this.options.save();
+                SnooperScreen.this.options.save();
+                SnooperScreen.this.minecraft.openScreen(SnooperScreen.this.parent);
+            }
+        });
         boolean bl = this.minecraft.getServer() != null && this.minecraft.getServer().getSnooper() != null;
 
         for (Entry<String, String> entry : new TreeMap<>(this.minecraft.getSnooper().getAll()).entrySet()) {
@@ -59,28 +78,7 @@ public class SnooperScreen extends Screen {
         }
 
         this.snooperList = new SnooperScreen.SnooperListWidget();
-    }
-
-    @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.snooperList.handleMouse();
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 2) {
-                this.options.save();
-                this.options.save();
-                this.minecraft.openScreen(this.parent);
-            }
-
-            if (buttonWidget.id == 1) {
-                this.options.set(GameOptions.Option.SNOOPER_ENABLED, 1);
-                this.snooperToggleButton.message = this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED);
-            }
-        }
+        this.children.add(this.snooperList);
     }
 
     @Override
@@ -114,10 +112,6 @@ public class SnooperScreen extends Screen {
         @Override
         protected int size() {
             return SnooperScreen.this.snooperKeys.size();
-        }
-
-        @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
         }
 
         @Override

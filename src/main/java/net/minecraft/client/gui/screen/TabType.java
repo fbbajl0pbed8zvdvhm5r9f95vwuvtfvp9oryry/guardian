@@ -100,10 +100,10 @@ enum TabType {
         }
     }
 
-    public boolean isHovered(int i, int j, int k, int l, int m) {
-        int n = i + this.getX(k);
-        int o = j + this.getY(k);
-        return l > n && l < n + this.width && m > o && m < o + this.height;
+    public boolean isHovered(int i, int j, int k, double d, double e) {
+        int l = i + this.getX(k);
+        int m = j + this.getY(k);
+        return d > l && d < l + this.width && e > m && e < m + this.height;
     }
 
     static {

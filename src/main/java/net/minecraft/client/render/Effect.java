@@ -22,9 +22,9 @@ import net.minecraft.client.render.shaders.Program;
 import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.client.render.texture.Texture;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
@@ -32,7 +32,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Effect {
+public class Effect implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DummyUniform DUMMY_UNIFORM = new DummyUniform();
     private static Effect lastAppliedEffect;
@@ -145,7 +145,12 @@ public class Effect {
         this.markDirty();
     }
 
+    @Override
     public void close() {
+        for (Uniform uniform : this.uniforms) {
+            uniform.close();
+        }
+
         ProgramManager.getInstance().releaseProgram(this);
     }
 
@@ -213,7 +218,7 @@ public class Effect {
         return this.uniformMap.get(string);
     }
 
-    public Uniform safeGetUniform(String string) {
+    public DummyUniform safeGetUniform(String string) {
         Uniform uniform = this.getUniform(string);
         return uniform == null ? DUMMY_UNIFORM : uniform;
     }
@@ -304,11 +309,11 @@ public class Effect {
         int l = j > 1 && j <= 4 && i < 8 ? j - 1 : 0;
         Uniform uniform = new Uniform(string, i + l, j, this);
         if (i <= 3) {
-            uniform.setSafe((int)fs[0], (int)fs[1], (int)fs[2], (int)fs[3]);
+            uniform.m_38527334((int)fs[0], (int)fs[1], (int)fs[2], (int)fs[3]);
         } else if (i <= 7) {
-            uniform.setSafe(fs[0], fs[1], fs[2], fs[3]);
+            uniform.m_87797128(fs[0], fs[1], fs[2], fs[3]);
         } else {
-            uniform.set(fs);
+            uniform.m_04599329(fs);
         }
 
         this.uniforms.add(uniform);

@@ -22,25 +22,33 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         super.init();
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText));
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.id == 2) {
-            this.copyToClipboard();
-        }
-
-        this.listener.confirmResult(buttonWidget.id == 0, this.id);
+        this.children.clear();
+        this.addButton(new ButtonWidget(0, this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.confirmText) {
+            @Override
+            public void click(double d, double e) {
+                ConfirmChatLinkScreen.this.listener.confirmResult(true, ConfirmChatLinkScreen.this.id);
+            }
+        });
+        this.addButton(new ButtonWidget(2, this.width / 2 - 50, this.height / 6 + 96, 100, 20, this.copy) {
+            @Override
+            public void click(double d, double e) {
+                ConfirmChatLinkScreen.this.copyToClipboard();
+                ConfirmChatLinkScreen.this.listener.confirmResult(false, ConfirmChatLinkScreen.this.id);
+            }
+        });
+        this.addButton(new ButtonWidget(1, this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.abortText) {
+            @Override
+            public void click(double d, double e) {
+                ConfirmChatLinkScreen.this.listener.confirmResult(false, ConfirmChatLinkScreen.this.id);
+            }
+        });
     }
 
     public void copyToClipboard() {
-        setClipboard(this.link);
+        this.minecraft.keyboardHandler.setClipboard(this.link);
     }
 
     @Override

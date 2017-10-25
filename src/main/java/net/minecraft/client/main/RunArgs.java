@@ -3,6 +3,7 @@ package net.minecraft.client.main;
 import com.mojang.authlib.properties.PropertyMap;
 import java.io.File;
 import java.net.Proxy;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -49,12 +50,16 @@ public class RunArgs {
     public static class Display {
         public final int width;
         public final int height;
+        public final Optional<Integer> fullscreenWidth;
+        public final Optional<Integer> fullscreenHeight;
         public final boolean fullscreen;
         public final boolean checkGlErrors;
 
-        public Display(int i, int j, boolean bl, boolean bl2) {
+        public Display(int i, int j, Optional<Integer> optional, Optional<Integer> optional2, boolean bl, boolean bl2) {
             this.width = i;
             this.height = j;
+            this.fullscreenWidth = optional;
+            this.fullscreenHeight = optional2;
             this.fullscreen = bl;
             this.checkGlErrors = bl2;
         }

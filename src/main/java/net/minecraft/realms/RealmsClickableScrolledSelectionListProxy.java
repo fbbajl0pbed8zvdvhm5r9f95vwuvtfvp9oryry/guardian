@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
-import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
 public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
@@ -23,8 +22,8 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int i, boolean bl, int j, int k) {
-        this.delegate.entrySelected(i, bl, j, k);
+    protected boolean entryClicked(int i, int j, double d, double e) {
+        return this.delegate.entrySelected(i, j, d, e);
     }
 
     @Override
@@ -46,14 +45,6 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
         return this.width;
     }
 
-    public int getMouseY() {
-        return this.mouseY;
-    }
-
-    public int getMouseX() {
-        return this.mouseX;
-    }
-
     @Override
     protected int getHeight() {
         return this.delegate.getHeight();
@@ -65,11 +56,23 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
     }
 
     @Override
-    public void handleMouse() {
-        super.handleMouse();
-        if (this.scrollSpeedMultiplier > 0.0F && Mouse.getEventButtonState()) {
-            this.delegate.m_89478448(this.minY, this.maxY, this.headerHeight, this.scrollAmount, this.entryHeight);
-        }
+    public boolean mouseScrolled(double d) {
+        return this.delegate.m_02564084(d);
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return this.delegate.m_10802945(d, e, i);
+    }
+
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        return this.delegate.m_73025846(d, e, i);
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.delegate.m_00867218(d, e, i, f, g);
     }
 
     public void renderSelected(int i, int j, int k, Tezzelator tezzelator) {
@@ -93,6 +96,26 @@ public class RealmsClickableScrolledSelectionListProxy extends ListWidget {
 
             this.renderEntry(n, i, o, p, k, l, f);
         }
+    }
+
+    public int getMouseY() {
+        return this.minY;
+    }
+
+    public int getMouseX() {
+        return this.maxY;
+    }
+
+    public int m_38469269() {
+        return this.headerHeight;
+    }
+
+    public double m_84042234() {
+        return this.scrollAmount;
+    }
+
+    public int m_53541776() {
+        return this.entryHeight;
     }
 }
 

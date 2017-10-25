@@ -27,9 +27,9 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
@@ -83,28 +83,85 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        Keyboard.enableRepeatEvents(true);
+    protected void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         if (this.unsigned) {
-            this.signButton = this.addButton(new ButtonWidget(3, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")));
-            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")));
-            this.finalizeButton = this.addButton(new ButtonWidget(5, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")));
-            this.cancelButton = this.addButton(new ButtonWidget(4, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")));
+            this.signButton = this.addButton(new ButtonWidget(3, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.signButton")) {
+                @Override
+                public void click(double d, double e) {
+                    BookEditScreen.this.signing = true;
+                    BookEditScreen.this.updateButtons();
+                }
+            });
+            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.done")) {
+                @Override
+                public void click(double d, double e) {
+                    BookEditScreen.this.minecraft.openScreen(null);
+                    BookEditScreen.this.finalizeBook(false);
+                }
+            });
+            this.finalizeButton = this.addButton(new ButtonWidget(5, this.width / 2 - 100, 196, 98, 20, I18n.translate("book.finalizeButton")) {
+                @Override
+                public void click(double d, double e) {
+                    if (BookEditScreen.this.signing) {
+                        BookEditScreen.this.finalizeBook(true);
+                        BookEditScreen.this.minecraft.openScreen(null);
+                    }
+                }
+            });
+            this.cancelButton = this.addButton(new ButtonWidget(4, this.width / 2 + 2, 196, 98, 20, I18n.translate("gui.cancel")) {
+                @Override
+                public void click(double d, double e) {
+                    if (BookEditScreen.this.signing) {
+                        BookEditScreen.this.signing = false;
+                    }
+
+                    BookEditScreen.this.updateButtons();
+                }
+            });
         } else {
-            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")));
+            this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, 196, 200, 20, I18n.translate("gui.done")) {
+                @Override
+                public void click(double d, double e) {
+                    BookEditScreen.this.minecraft.openScreen(null);
+                    BookEditScreen.this.finalizeBook(false);
+                }
+            });
         }
 
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.nextPageButton = this.addButton(new BookEditScreen.BookButton(1, i + 120, 156, true));
-        this.previousPageButton = this.addButton(new BookEditScreen.BookButton(2, i + 38, 156, false));
+        this.nextPageButton = this.addButton(new BookEditScreen.BookButton(1, i + 120, 156, true) {
+            @Override
+            public void click(double d, double e) {
+                if (BookEditScreen.this.currentPage < BookEditScreen.this.verticalMargin - 1) {
+                    BookEditScreen.this.currentPage++;
+                } else if (BookEditScreen.this.unsigned) {
+                    BookEditScreen.this.appendNewPage();
+                    if (BookEditScreen.this.currentPage < BookEditScreen.this.verticalMargin - 1) {
+                        BookEditScreen.this.currentPage++;
+                    }
+                }
+
+                BookEditScreen.this.updateButtons();
+            }
+        });
+        this.previousPageButton = this.addButton(new BookEditScreen.BookButton(2, i + 38, 156, false) {
+            @Override
+            public void click(double d, double e) {
+                if (BookEditScreen.this.currentPage > 0) {
+                    BookEditScreen.this.currentPage--;
+                }
+
+                BookEditScreen.this.updateButtons();
+            }
+        });
         this.updateButtons();
     }
 
     @Override
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private void updateButtons() {
@@ -152,38 +209,6 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 0) {
-                this.minecraft.openScreen(null);
-                this.finalizeBook(false);
-            } else if (buttonWidget.id == 3 && this.unsigned) {
-                this.signing = true;
-            } else if (buttonWidget.id == 1) {
-                if (this.currentPage < this.verticalMargin - 1) {
-                    this.currentPage++;
-                } else if (this.unsigned) {
-                    this.appendNewPage();
-                    if (this.currentPage < this.verticalMargin - 1) {
-                        this.currentPage++;
-                    }
-                }
-            } else if (buttonWidget.id == 2) {
-                if (this.currentPage > 0) {
-                    this.currentPage--;
-                }
-            } else if (buttonWidget.id == 5 && this.signing) {
-                this.finalizeBook(true);
-                this.minecraft.openScreen(null);
-            } else if (buttonWidget.id == 4 && this.signing) {
-                this.signing = false;
-            }
-
-            this.updateButtons();
-        }
-    }
-
     private void appendNewPage() {
         if (this.pagesNbt != null && this.pagesNbt.size() < 50) {
             this.pagesNbt.addElement(new NbtString(""));
@@ -193,64 +218,85 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        super.keyPressed(c, i);
+    public boolean keyPressed(int i, int j, int k) {
+        if (super.keyPressed(i, j, k)) {
+            return true;
+        } else if (this.unsigned) {
+            return this.signing ? this.handleTitleKeyPresses(i, j, k) : this.handleBookKeyPresses(i, j, k);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean charTyped(char c, int i) {
+        if (super.charTyped(c, i)) {
+            return true;
+        }
+
         if (this.unsigned) {
             if (this.signing) {
-                this.handleTitleKeyPresses(c, i);
-            } else {
-                this.handleBookKeyPresses(c, i);
-            }
-        }
-    }
-
-    private void handleBookKeyPresses(char c, int i) {
-        if (Screen.isPaste(i)) {
-            this.handleClipboardPaste(Screen.getClipboard());
-        } else {
-            switch (i) {
-                case 14:
-                    String string = this.getCurrentPageContent();
-                    if (!string.isEmpty()) {
-                        this.setPageContent(string.substring(0, string.length() - 1));
-                    }
-
-                    return;
-                case 28:
-                case 156:
-                    this.handleClipboardPaste("\n");
-                    return;
-                default:
-                    if (SharedConstants.isValidChatChar(c)) {
-                        this.handleClipboardPaste(Character.toString(c));
-                    }
-            }
-        }
-    }
-
-    private void handleTitleKeyPresses(char c, int i) {
-        switch (i) {
-            case 14:
-                if (!this.title.isEmpty()) {
-                    this.title = this.title.substring(0, this.title.length() - 1);
+                if (this.title.length() < 16 && SharedConstants.isValidChatChar(c)) {
+                    this.title = this.title + Character.toString(c);
                     this.updateButtons();
+                    this.dirty = true;
+                    return true;
+                } else {
+                    return false;
+                }
+            } else if (SharedConstants.isValidChatChar(c)) {
+                this.handleClipboardPaste(Character.toString(c));
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    private boolean handleBookKeyPresses(int i, int j, int k) {
+        if (Screen.isPaste(i)) {
+            this.handleClipboardPaste(this.minecraft.keyboardHandler.getClipboard());
+            return true;
+        }
+
+        switch (i) {
+            case 257:
+            case 335:
+                this.handleClipboardPaste("\n");
+                return true;
+            case 259:
+                String string = this.getCurrentPageContent();
+                if (!string.isEmpty()) {
+                    this.setPageContent(string.substring(0, string.length() - 1));
                 }
 
-                return;
-            case 28:
-            case 156:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean handleTitleKeyPresses(int i, int j, int k) {
+        switch (i) {
+            case 257:
+            case 335:
                 if (!this.title.isEmpty()) {
                     this.finalizeBook(true);
                     this.minecraft.openScreen(null);
                 }
 
-                return;
-            default:
-                if (this.title.length() < 16 && SharedConstants.isValidChatChar(c)) {
-                    this.title = this.title + Character.toString(c);
+                return true;
+            case 259:
+                if (!this.title.isEmpty()) {
+                    this.title = this.title.substring(0, this.title.length() - 1);
                     this.updateButtons();
-                    this.dirty = true;
                 }
+
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -355,15 +401,15 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        if (k == 0) {
-            Text text = this.getHoveredText(i, j);
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            Text text = this.getHoveredText(d, e);
             if (text != null && this.handleClickEvent(text)) {
-                return;
+                return true;
             }
         }
 
-        super.mouseClicked(i, j, k);
+        return super.mouseClicked(d, e, i);
     }
 
     @Override
@@ -398,25 +444,25 @@ public class BookEditScreen extends Screen {
     }
 
     @Nullable
-    public Text getHoveredText(int i, int j) {
+    public Text getHoveredText(double d, double e) {
         if (this.lines == null) {
             return null;
         }
 
-        int k = i - (this.width - 192) / 2 - 36;
-        int l = j - 2 - 16 - 16;
-        if (k >= 0 && l >= 0) {
-            int m = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
-            if (k <= 116 && l < this.minecraft.textRenderer.fontHeight * m + m) {
-                int n = l / this.minecraft.textRenderer.fontHeight;
-                if (n >= 0 && n < this.lines.size()) {
-                    Text text = this.lines.get(n);
-                    int o = 0;
+        int i = MathHelper.floor(d - (this.width - 192) / 2 - 36.0);
+        int j = MathHelper.floor(e - 2.0 - 16.0 - 16.0);
+        if (i >= 0 && j >= 0) {
+            int k = Math.min(128 / this.textRenderer.fontHeight, this.lines.size());
+            if (i <= 116 && j < this.minecraft.textRenderer.fontHeight * k + k) {
+                int l = j / this.minecraft.textRenderer.fontHeight;
+                if (l >= 0 && l < this.lines.size()) {
+                    Text text = this.lines.get(l);
+                    int m = 0;
 
                     for (Text text2 : text) {
                         if (text2 instanceof LiteralText) {
-                            o += this.minecraft.textRenderer.getWidth(((LiteralText)text2).getRawString());
-                            if (o > k) {
+                            m += this.minecraft.textRenderer.getWidth(((LiteralText)text2).getRawString());
+                            if (m > i) {
                                 return text2;
                             }
                         }
@@ -433,7 +479,7 @@ public class BookEditScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    static class BookButton extends ButtonWidget {
+    abstract static class BookButton extends ButtonWidget {
         private final boolean clickable;
 
         public BookButton(int i, int j, int k, boolean bl) {
@@ -442,11 +488,11 @@ public class BookEditScreen extends Screen {
         }
 
         @Override
-        public void render(Minecraft minecraft, int i, int j, float f) {
+        public void render(int i, int j, float f) {
             if (this.visible) {
                 boolean bl = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                minecraft.getTextureManager().bind(BookEditScreen.BACKGROUND_LOCATION);
+                Minecraft.getInstance().getTextureManager().bind(BookEditScreen.BACKGROUND_LOCATION);
                 int k = 0;
                 int l = 192;
                 if (bl) {

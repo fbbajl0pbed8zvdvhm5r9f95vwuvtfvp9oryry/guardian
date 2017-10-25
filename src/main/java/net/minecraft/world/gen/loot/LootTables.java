@@ -1,28 +1,26 @@
 package net.minecraft.world.gen.loot;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.LoadingCache;
-import com.google.common.io.Files;
-import com.google.common.io.Resources;
+import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonParseException;
-import java.io.File;
-import java.io.IOException;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import javax.annotation.Nullable;
+import java.util.Map;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ReloadableResourceManager;
+import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import net.minecraft.world.gen.loot.conditions.LootItemConditions;
 import net.minecraft.world.gen.loot.entries.LootPoolEntry;
 import net.minecraft.world.gen.loot.functions.LootItemFunction;
 import net.minecraft.world.gen.loot.functions.LootItemFunctions;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class LootTables {
+public class LootTables implements ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(RandomNumberBounds.class, new RandomNumberBounds.Serializer())
@@ -33,101 +31,33 @@ public class LootTables {
         .registerTypeHierarchyAdapter(LootItemCondition.class, new LootItemConditions.Serializer())
         .registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer())
         .create();
-    private final LoadingCache<Identifier, LootTable> lootTables = CacheBuilder.newBuilder().build(new LootTables.CacheLoader());
-    private final File dir;
+    private final Map<Identifier, LootTable> tables = Maps.newHashMap();
+    public static final int RESOURCE_PATH = "loot_tables/".length();
+    public static final int EXTENSION = ".json".length();
 
-    public LootTables(@Nullable File file) {
-        this.dir = file;
-        this.reload();
+    public LootTables(ReloadableResourceManager reloadableResourceManager) {
+        reloadableResourceManager.addListener(this);
     }
 
     public LootTable get(Identifier identifier) {
-        return this.lootTables.getUnchecked(identifier);
+        return this.tables.getOrDefault(identifier, LootTable.EMPTY);
     }
 
-    public void reload() {
-        this.lootTables.invalidateAll();
+    @Override
+    public void reload(ResourceManager resourceManager) {
+        this.tables.clear();
 
-        for (Identifier identifier : BuiltInLootTables.all()) {
-            this.get(identifier);
-        }
-    }
+        for (Identifier identifier : resourceManager.listResources("loot_tables")) {
+            String string = identifier.getPath();
+            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(RESOURCE_PATH, string.length() - EXTENSION));
 
-    class CacheLoader extends com.google.common.cache.CacheLoader<Identifier, LootTable> {
-        private CacheLoader() {
-        }
-
-        public LootTable load(Identifier identifier) throws Exception {
-            if (identifier.getPath().contains(".")) {
-                LootTables.LOGGER.debug("Invalid loot table name '{}' (can't contain periods)", identifier);
-                return LootTable.EMPTY;
-            }
-
-            LootTable lootTable = this.loadFromDir(identifier);
-            if (lootTable == null) {
-                lootTable = this.loadFromAssets(identifier);
-            }
-
-            if (lootTable == null) {
-                lootTable = LootTable.EMPTY;
-                LootTables.LOGGER.warn("Couldn't find resource table {}", identifier);
-            }
-
-            return lootTable;
-        }
-
-        @Nullable
-        private LootTable loadFromDir(Identifier identifier) {
-            if (LootTables.this.dir == null) {
-                return null;
-            }
-
-            File file = new File(new File(LootTables.this.dir, identifier.getNamespace()), identifier.getPath() + ".json");
-            if (file.exists()) {
-                if (file.isFile()) {
-                    String string;
-                    try {
-                        string = Files.toString(file, StandardCharsets.UTF_8);
-                    } catch (IOException iOException) {
-                        LootTables.LOGGER.warn("Couldn't load loot table {} from {}", identifier, file, iOException);
-                        return LootTable.EMPTY;
-                    }
-
-                    try {
-                        return JsonUtils.fromJson(LootTables.GSON, string, LootTable.class);
-                    } catch (JsonParseException | IllegalArgumentException runtimeException) {
-                        LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, file, runtimeException);
-                        return LootTable.EMPTY;
-                    }
-                } else {
-                    LootTables.LOGGER.warn("Expected to find loot table {} at {} but it was a folder.", identifier, file);
-                    return LootTable.EMPTY;
+            try (Resource resource = resourceManager.getResource(identifier)) {
+                LootTable lootTable = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), LootTable.class);
+                if (lootTable != null) {
+                    this.tables.put(identifier2, lootTable);
                 }
-            } else {
-                return null;
-            }
-        }
-
-        @Nullable
-        private LootTable loadFromAssets(Identifier identifier) {
-            URL uRL = LootTables.class.getResource("/assets/" + identifier.getNamespace() + "/loot_tables/" + identifier.getPath() + ".json");
-            if (uRL != null) {
-                String string;
-                try {
-                    string = Resources.toString(uRL, StandardCharsets.UTF_8);
-                } catch (IOException iOException) {
-                    LootTables.LOGGER.warn("Couldn't load loot table {} from {}", identifier, uRL, iOException);
-                    return LootTable.EMPTY;
-                }
-
-                try {
-                    return JsonUtils.fromJson(LootTables.GSON, string, LootTable.class);
-                } catch (JsonParseException jsonParseException) {
-                    LootTables.LOGGER.error("Couldn't load loot table {} from {}", identifier, uRL, jsonParseException);
-                    return LootTable.EMPTY;
-                }
-            } else {
-                return null;
+            } catch (Throwable throwable) {
+                LOGGER.error("Couldn't read loot table " + identifier2 + " from " + identifier, throwable);
             }
         }
     }

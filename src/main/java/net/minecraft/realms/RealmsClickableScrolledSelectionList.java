@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class RealmsClickableScrolledSelectionList {
+public class RealmsClickableScrolledSelectionList extends RealmsGuiEventListener {
     private final RealmsClickableScrolledSelectionListProxy proxy;
 
     public RealmsClickableScrolledSelectionList(int i, int j, int k, int l, int m) {
@@ -19,14 +19,6 @@ public class RealmsClickableScrolledSelectionList {
         return this.proxy.getWidth();
     }
 
-    public int getMouseY() {
-        return this.proxy.getMouseY();
-    }
-
-    public int getMouseX() {
-        return this.proxy.getMouseX();
-    }
-
     protected void renderEntry(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
     }
 
@@ -38,7 +30,8 @@ public class RealmsClickableScrolledSelectionList {
         return 0;
     }
 
-    public void entrySelected(int i, boolean bl, int j, int k) {
+    public boolean entrySelected(int i, int j, double d, double e) {
+        return true;
     }
 
     public boolean isEntrySelected(int i) {
@@ -56,11 +49,24 @@ public class RealmsClickableScrolledSelectionList {
         return this.proxy.getWidth() / 2 + 124;
     }
 
-    public void handleMouse() {
-        this.proxy.handleMouse();
+    @Override
+    public boolean m_02564084(double d) {
+        return this.proxy.mouseScrolled(d);
     }
 
-    public void m_89478448(int i, int j, int k, float f, int l) {
+    @Override
+    public boolean m_10802945(double d, double e, int i) {
+        return this.proxy.mouseClicked(d, e, i);
+    }
+
+    @Override
+    public boolean m_73025846(double d, double e, int i) {
+        return this.proxy.mouseReleased(d, e, i);
+    }
+
+    @Override
+    public boolean m_00867218(double d, double e, int i, double f, double g) {
+        return this.proxy.mouseDragged(d, e, i, f, g);
     }
 
     public void scroll(int i) {
@@ -74,7 +80,7 @@ public class RealmsClickableScrolledSelectionList {
     protected void m_04740973(int i, int j, int k, int l) {
     }
 
-    public void m_21550757(int i, int j, int k, int l, int m) {
+    public void m_21550757(int i, int j, double d, double e, int k) {
     }
 
     public void renderSelected(int i, int j, int k, Tezzelator tezzelator) {
@@ -82,6 +88,30 @@ public class RealmsClickableScrolledSelectionList {
 
     public void setX(int i) {
         this.proxy.setX(i);
+    }
+
+    public int getMouseY() {
+        return this.proxy.getMouseY();
+    }
+
+    public int getMouseX() {
+        return this.proxy.getMouseX();
+    }
+
+    public int m_75431053() {
+        return this.proxy.m_38469269();
+    }
+
+    public double m_74114446() {
+        return this.proxy.m_84042234();
+    }
+
+    public int m_79852584() {
+        return this.proxy.m_53541776();
+    }
+
+    public boolean m_90514375() {
+        return this.proxy.isVisible();
     }
 }
 

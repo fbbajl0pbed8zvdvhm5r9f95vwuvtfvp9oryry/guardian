@@ -207,11 +207,7 @@ public class Stitcher {
             int i;
             if (this.getHeight() == holder.getHeight()) {
                 if (this.getWidth() == holder.getWidth()) {
-                    if (this.sprite.getName() == null) {
-                        return holder.sprite.getName() == null ? 0 : -1;
-                    }
-
-                    return this.sprite.getName().compareTo(holder.sprite.getName());
+                    return this.sprite.getName().toString().compareTo(holder.sprite.getName().toString());
                 }
 
                 i = this.getWidth() < holder.getWidth() ? 1 : -1;

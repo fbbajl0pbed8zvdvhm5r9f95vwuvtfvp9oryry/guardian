@@ -36,18 +36,24 @@ public class ChatOptionsScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         this.chatOptionsTitle = I18n.translate("options.chat.title");
         int i = 0;
 
         for (GameOptions.Option option : CHAT_OPTIONS) {
             if (option.isFloat()) {
-                this.buttons.add(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option));
+                this.addButton(new OptionSliderWidget(option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option));
             } else {
                 OptionButtonWidget optionButtonWidget = new OptionButtonWidget(
                     option.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option, this.options.getAsString(option)
-                );
-                this.buttons.add(optionButtonWidget);
+                ) {
+                    @Override
+                    public void click(double d, double e) {
+                        ChatOptionsScreen.this.options.set(this.getOption(), 1);
+                        this.message = ChatOptionsScreen.this.options.getAsString(GameOptions.Option.byId(this.id));
+                    }
+                };
+                this.addButton(optionButtonWidget);
                 if (option == GameOptions.Option.NARRATOR) {
                     this.narratorToggleButton = optionButtonWidget;
                     optionButtonWidget.active = NarratorChatListener.INSTANCE.isActive();
@@ -57,31 +63,18 @@ public class ChatOptionsScreen extends Screen {
             i++;
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")));
+        this.addButton(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 144, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                ChatOptionsScreen.this.minecraft.options.save();
+                ChatOptionsScreen.this.minecraft.openScreen(ChatOptionsScreen.this.parent);
+            }
+        });
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        if (i == 1) {
-            this.minecraft.options.save();
-        }
-
-        super.keyPressed(c, i);
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id < 100 && buttonWidget instanceof OptionButtonWidget) {
-                this.options.set(((OptionButtonWidget)buttonWidget).getOption(), 1);
-                buttonWidget.message = this.options.getAsString(GameOptions.Option.byId(buttonWidget.id));
-            }
-
-            if (buttonWidget.id == 200) {
-                this.minecraft.options.save();
-                this.minecraft.openScreen(this.parent);
-            }
-        }
+    public void close() {
+        this.minecraft.options.save();
     }
 
     @Override

@@ -83,7 +83,7 @@ public class IntegratedServer extends MinecraftServer {
         this.convertWorld(string);
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
-        WorldStorage worldStorage = this.getWorldStorageSource().get(string, true);
+        WorldStorage worldStorage = this.getWorldStorageSource().get(string, this);
         this.findResourcePack(this.getWorldSaveName(), worldStorage);
         WorldData worldData = worldStorage.loadData();
         if (worldData == null) {
@@ -91,6 +91,8 @@ public class IntegratedServer extends MinecraftServer {
         } else {
             worldData.setName(string2);
         }
+
+        this.loadDataPacks(worldStorage.getDirectory(), worldData);
 
         for (int i = 0; i < this.worlds.length; i++) {
             int j = 0;
@@ -127,7 +129,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.12.2");
+        LOGGER.info("Starting integrated minecraft server version 17w43a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -212,11 +214,6 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean broacastConsoleToOps() {
         return true;
-    }
-
-    @Override
-    protected void saveWorlds(boolean bl) {
-        super.saveWorlds(bl);
     }
 
     @Override

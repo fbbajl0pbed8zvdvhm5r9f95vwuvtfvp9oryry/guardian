@@ -53,6 +53,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
+import net.minecraft.resource.manager.SimpleReloadableResourceManager;
+import net.minecraft.resource.pack.BuiltInPack;
+import net.minecraft.resource.pack.PackType;
 import net.minecraft.server.AdvancementManager;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -439,12 +442,19 @@ public class Bootstrap {
 
             Stats.init();
             if (LOGGER.isDebugEnabled()) {
-                if (new AdvancementManager(null).hasError()) {
+                SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
+                simpleReloadableResourceManager.add(new BuiltInPack());
+                if (new AdvancementManager(simpleReloadableResourceManager).hasError()) {
                     error = true;
                     LOGGER.error("Errors with built-in advancements!");
                 }
 
-                if (!BuiltInLootTables.validate()) {
+                if (!new AdvancementManager(simpleReloadableResourceManager).getAll().iterator().hasNext()) {
+                    error = true;
+                    LOGGER.error("Built-in advancements do not exist!");
+                }
+
+                if (!BuiltInLootTables.validate(simpleReloadableResourceManager)) {
                     error = true;
                     LOGGER.error("Errors with built-in loot tables");
                 }

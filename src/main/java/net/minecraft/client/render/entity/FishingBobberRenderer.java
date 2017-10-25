@@ -81,8 +81,8 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             double gb;
             double hb;
             if ((this.dispatcher.options == null || this.dispatcher.options.perspective <= 0) && playerEntity == Minecraft.getInstance().player) {
-                float db = this.dispatcher.options.fov;
-                db /= 100.0F;
+                double db = this.dispatcher.options.fov;
+                db /= 100.0;
                 Vec3d vec3d = new Vec3d(r * -0.36 * db, -0.045 * db, 0.4);
                 vec3d = vec3d.rotateX(-(playerEntity.lastPitch + (playerEntity.pitch - playerEntity.lastPitch) * h) * (float) (Math.PI / 180.0));
                 vec3d = vec3d.rotateY(-(playerEntity.lastYaw + (playerEntity.yaw - playerEntity.lastYaw) * h) * (float) (Math.PI / 180.0));

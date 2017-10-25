@@ -19,7 +19,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
     }
 
     @Override
-    public void init() {
+    protected void init() {
         super.init();
         this.checkStatusEffects();
     }

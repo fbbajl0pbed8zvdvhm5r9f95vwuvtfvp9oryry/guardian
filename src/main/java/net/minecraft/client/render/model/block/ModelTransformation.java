@@ -9,9 +9,8 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.math.MathHelper;
-import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ModelTransformation {
@@ -59,14 +58,10 @@ public class ModelTransformation {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             Vector3f vector3f = this.deserializeVector3f(jsonObject, "rotation", DEFAULT_ROTATION);
             Vector3f vector3f2 = this.deserializeVector3f(jsonObject, "translation", DEFAULT_TRANSLATION);
-            vector3f2.scale(0.0625F);
-            vector3f2.x = MathHelper.clamp(vector3f2.x, -5.0F, 5.0F);
-            vector3f2.y = MathHelper.clamp(vector3f2.y, -5.0F, 5.0F);
-            vector3f2.z = MathHelper.clamp(vector3f2.z, -5.0F, 5.0F);
+            vector3f2.mul(0.0625F);
+            vector3f2.clamp(-5.0F, 5.0F);
             Vector3f vector3f3 = this.deserializeVector3f(jsonObject, "scale", DEFAULT_SCALE);
-            vector3f3.x = MathHelper.clamp(vector3f3.x, -4.0F, 4.0F);
-            vector3f3.y = MathHelper.clamp(vector3f3.y, -4.0F, 4.0F);
-            vector3f3.z = MathHelper.clamp(vector3f3.z, -4.0F, 4.0F);
+            vector3f3.clamp(-4.0F, 4.0F);
             return new ModelTransformation(vector3f, vector3f2, vector3f3);
         }
 

@@ -6,10 +6,10 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class DirectConnectScreen extends Screen {
+    private ButtonWidget f_57492814;
     private final Screen parent;
     private final ServerListEntry server;
     private TextFieldWidget serverField;
@@ -25,50 +25,58 @@ public class DirectConnectScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        Keyboard.enableRepeatEvents(true);
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectServer.select")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
+    protected void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
+        this.f_57492814 = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectServer.select")) {
+            @Override
+            public void click(double d, double e) {
+                DirectConnectScreen.this.m_93307596();
+            }
+        });
+        this.addButton(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")) {
+            @Override
+            public void click(double d, double e) {
+                DirectConnectScreen.this.parent.confirmResult(false, 0);
+            }
+        });
         this.serverField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 100, 116, 200, 20);
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
         this.serverField.setText(this.minecraft.options.lastServer);
-        this.buttons.get(0).active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
+        this.children.add(this.serverField);
+        this.f_57492814.active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
+    }
+
+    private void m_93307596() {
+        this.server.ip = this.serverField.getText();
+        this.parent.confirmResult(true, 0);
     }
 
     @Override
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         this.minecraft.options.lastServer = this.serverField.getText();
         this.minecraft.options.save();
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 1) {
-                this.parent.confirmResult(false, 0);
-            } else if (buttonWidget.id == 0) {
-                this.server.ip = this.serverField.getText();
-                this.parent.confirmResult(true, 0);
-            }
+    public boolean charTyped(char c, int i) {
+        if (!this.serverField.charTyped(c, i)) {
+            return false;
         }
+
+        this.f_57492814.active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
+        return true;
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        if (this.serverField.keyPressed(c, i)) {
-            this.buttons.get(0).active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
-        } else if (i == 28 || i == 156) {
-            this.buttonClicked(this.buttons.get(0));
+    public boolean keyPressed(int i, int j, int k) {
+        if (i != 257 && i != 335) {
+            return super.keyPressed(i, j, k);
         }
-    }
 
-    @Override
-    protected void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
-        this.serverField.mouseClicked(i, j, k);
+        this.m_93307596();
+        return true;
     }
 
     @Override
@@ -76,7 +84,7 @@ public class DirectConnectScreen extends Screen {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("selectServer.direct"), this.width / 2, 20, 16777215);
         this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
-        this.serverField.render();
+        this.serverField.render(i, j, f);
         super.render(i, j, f);
     }
 }

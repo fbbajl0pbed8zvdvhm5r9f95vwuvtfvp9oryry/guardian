@@ -14,8 +14,8 @@ public class Window {
     private int scale;
 
     public Window(Minecraft minecraft) {
-        this.width = minecraft.width;
-        this.height = minecraft.height;
+        this.width = minecraft.window.getWidth();
+        this.height = minecraft.window.getHeight();
         this.scale = 1;
         boolean bl = minecraft.isUnicode();
         int i = minecraft.options.guiScale;

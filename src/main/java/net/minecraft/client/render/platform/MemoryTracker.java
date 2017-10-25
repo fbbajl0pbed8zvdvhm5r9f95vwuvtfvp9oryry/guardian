@@ -6,7 +6,6 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
@@ -16,7 +15,7 @@ public class MemoryTracker {
             int k = GlStateManager.getError();
             String string = "No error code reported";
             if (k != 0) {
-                string = GLU.gluErrorString(k);
+                string = GLX.getError(k);
             }
 
             throw new IllegalStateException("glGenLists returned an ID of 0 for a count of " + i + ", GL error (" + k + "): " + string);

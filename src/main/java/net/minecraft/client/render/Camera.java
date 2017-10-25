@@ -1,20 +1,22 @@
 package net.minecraft.client.render;
 
+import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.unmapped.C_40247566;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
@@ -30,13 +32,23 @@ public class Camera {
     private static float sideways;
 
     public static void setup(PlayerEntity playerEntity, boolean bl) {
+        ((Buffer)glFloatBuffer1).clear();
         GlStateManager.getFloat(2982, glFloatBuffer1);
+        ((Buffer)glFloatBuffer2).clear();
         GlStateManager.getFloat(2983, glFloatBuffer2);
+        ((Buffer)glIntBuffer).clear();
         GlStateManager.getInteger(2978, glIntBuffer);
-        float f = (glIntBuffer.get(0) + glIntBuffer.get(2)) / 2;
-        float g = (glIntBuffer.get(1) + glIntBuffer.get(3)) / 2;
-        GLU.gluUnProject(f, g, 0.0F, glFloatBuffer1, glFloatBuffer2, glIntBuffer, POSITION_BUFFER);
-        offset = new Vec3d(POSITION_BUFFER.get(0), POSITION_BUFFER.get(1), POSITION_BUFFER.get(2));
+        float f = (GlStateManager.Viewport.m_99296737() + GlStateManager.Viewport.m_87017292()) / 2;
+        float g = (GlStateManager.Viewport.m_02192288() + GlStateManager.Viewport.m_33262363()) / 2;
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.load(glFloatBuffer1);
+        Matrix4f matrix4f2 = new Matrix4f();
+        matrix4f2.load(glFloatBuffer2);
+        matrix4f.m_69115694(matrix4f2);
+        matrix4f.m_13666136();
+        C_40247566 c_40247566 = new C_40247566(f, g, 0.0F, 1.0F);
+        c_40247566.m_23248466(matrix4f);
+        offset = new Vec3d(c_40247566.m_13957956(), c_40247566.m_66172208(), c_40247566.m_82678253());
         int i = bl ? 1 : 0;
         float h = playerEntity.pitch;
         float j = playerEntity.yaw;

@@ -7,16 +7,16 @@ import java.nio.IntBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.lwjgl.BufferUtils;
+import net.minecraft.client.render.math.Matrix4f;
+import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.vector.Quaternion;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class GlStateManager {
-    private static final FloatBuffer MATRIX_BUFFER = BufferUtils.createFloatBuffer(16);
-    private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(4);
+    private static final FloatBuffer MATRIX_BUFFER = MemoryUtil.memAllocFloat(16);
+    private static final FloatBuffer COLOR_BUFFER = MemoryUtil.memAllocFloat(4);
     private static final GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
     private static final GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
     private static final GlStateManager.GlState[] LIGHT_STATES = new GlStateManager.GlState[8];
@@ -95,11 +95,11 @@ public class GlStateManager {
     }
 
     public static void light(int i, int j, FloatBuffer floatBuffer) {
-        GL11.glLight(i, j, floatBuffer);
+        GL11.glLightfv(i, j, floatBuffer);
     }
 
     public static void lightModel(int i, FloatBuffer floatBuffer) {
-        GL11.glLightModel(i, floatBuffer);
+        GL11.glLightModelfv(i, floatBuffer);
     }
 
     public static void normal3f(float f, float g, float h) {
@@ -237,7 +237,7 @@ public class GlStateManager {
     }
 
     public static void fog(int i, FloatBuffer floatBuffer) {
-        GL11.glFog(i, floatBuffer);
+        GL11.glFogfv(i, floatBuffer);
     }
 
     public static void fog(int i, int j) {
@@ -319,7 +319,7 @@ public class GlStateManager {
     }
 
     public static void texGenParam(GlStateManager.TexGenMode texGenMode, int i, FloatBuffer floatBuffer) {
-        GL11.glTexGen(getTexGenCoord(texGenMode).coord, i, floatBuffer);
+        GL11.glTexGenfv(getTexGenCoord(texGenMode).coord, i, floatBuffer);
     }
 
     private static GlStateManager.TexGenCoord getTexGenCoord(GlStateManager.TexGenMode texGenMode) {
@@ -353,7 +353,7 @@ public class GlStateManager {
     }
 
     public static void texEnv(int i, int j, FloatBuffer floatBuffer) {
-        GL11.glTexEnv(i, j, floatBuffer);
+        GL11.glTexEnvfv(i, j, floatBuffer);
     }
 
     public static void texEnv(int i, int j, int k) {
@@ -401,16 +401,16 @@ public class GlStateManager {
         GL11.glTexImage2D(i, j, k, l, m, n, o, p, intBuffer);
     }
 
-    public static void texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, IntBuffer intBuffer) {
-        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, intBuffer);
+    public static void texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, long q) {
+        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, q);
     }
 
     public static void copyTexSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p) {
         GL11.glCopyTexSubImage2D(i, j, k, l, m, n, o, p);
     }
 
-    public static void getTexImage(int i, int j, int k, int l, IntBuffer intBuffer) {
-        GL11.glGetTexImage(i, j, k, l, intBuffer);
+    public static void getTexImage(int i, int j, int k, int l, long m) {
+        GL11.glGetTexImage(i, j, k, l, m);
     }
 
     public static void enableNormalize() {
@@ -437,6 +437,10 @@ public class GlStateManager {
     }
 
     public static void viewport(int i, int j, int k, int l) {
+        GlStateManager.Viewport.INSTANCE.x = i;
+        GlStateManager.Viewport.INSTANCE.y = j;
+        GlStateManager.Viewport.INSTANCE.width = k;
+        GlStateManager.Viewport.INSTANCE.height = l;
         GL11.glViewport(i, j, k, l);
     }
 
@@ -488,7 +492,7 @@ public class GlStateManager {
     }
 
     public static void getFloat(int i, FloatBuffer floatBuffer) {
-        GL11.glGetFloat(i, floatBuffer);
+        GL11.glGetFloatv(i, floatBuffer);
     }
 
     public static void ortho(double d, double e, double f, double g, double h, double i) {
@@ -516,42 +520,13 @@ public class GlStateManager {
     }
 
     public static void multMatrix(FloatBuffer floatBuffer) {
-        GL11.glMultMatrix(floatBuffer);
+        GL11.glMultMatrixf(floatBuffer);
     }
 
-    public static void multMatrix(Quaternion quaternion) {
-        multMatrix(store(MATRIX_BUFFER, quaternion));
-    }
-
-    public static FloatBuffer store(FloatBuffer floatBuffer, Quaternion quaternion) {
-        ((Buffer)floatBuffer).clear();
-        float f = quaternion.x * quaternion.x;
-        float g = quaternion.x * quaternion.y;
-        float h = quaternion.x * quaternion.z;
-        float i = quaternion.x * quaternion.w;
-        float j = quaternion.y * quaternion.y;
-        float k = quaternion.y * quaternion.z;
-        float l = quaternion.y * quaternion.w;
-        float m = quaternion.z * quaternion.z;
-        float n = quaternion.z * quaternion.w;
-        floatBuffer.put(1.0F - 2.0F * (j + m));
-        floatBuffer.put(2.0F * (g + n));
-        floatBuffer.put(2.0F * (h - l));
-        floatBuffer.put(0.0F);
-        floatBuffer.put(2.0F * (g - n));
-        floatBuffer.put(1.0F - 2.0F * (f + m));
-        floatBuffer.put(2.0F * (k + i));
-        floatBuffer.put(0.0F);
-        floatBuffer.put(2.0F * (h + l));
-        floatBuffer.put(2.0F * (k - i));
-        floatBuffer.put(1.0F - 2.0F * (f + j));
-        floatBuffer.put(0.0F);
-        floatBuffer.put(0.0F);
-        floatBuffer.put(0.0F);
-        floatBuffer.put(0.0F);
-        floatBuffer.put(1.0F);
-        ((Buffer)floatBuffer).rewind();
-        return floatBuffer;
+    public static void multMatrix(Matrix4f matrix4f) {
+        matrix4f.store(MATRIX_BUFFER);
+        ((Buffer)MATRIX_BUFFER).rewind();
+        GL11.glMultMatrixf(MATRIX_BUFFER);
     }
 
     public static void color4f(float f, float g, float h, float i) {
@@ -659,8 +634,12 @@ public class GlStateManager {
         GL11.glPixelStorei(i, j);
     }
 
-    public static void readPixels(int i, int j, int k, int l, int m, int n, IntBuffer intBuffer) {
-        GL11.glReadPixels(i, j, k, l, m, n, intBuffer);
+    public static void pixelTransfer(int i, float f) {
+        GL11.glPixelTransferf(i, f);
+    }
+
+    public static void readPixels(int i, int j, int k, int l, int m, int n, long o) {
+        GL11.glReadPixels(i, j, k, l, m, n, o);
     }
 
     public static int getError() {
@@ -672,7 +651,7 @@ public class GlStateManager {
     }
 
     public static void getInteger(int i, IntBuffer intBuffer) {
-        GL11.glGetInteger(i, intBuffer);
+        GL11.glGetIntegerv(i, intBuffer);
     }
 
     public static int getInteger(int i) {
@@ -688,6 +667,9 @@ public class GlStateManager {
     }
 
     static {
+        DebugMemoryUntracker.untrack(MemoryUtil.memAddress(MATRIX_BUFFER));
+        DebugMemoryUntracker.untrack(MemoryUtil.memAddress(COLOR_BUFFER));
+
         for (int i = 0; i < 8; i++) {
             LIGHT_STATES[i] = new GlStateManager.GlState(16384 + i);
         }
@@ -982,7 +964,7 @@ public class GlStateManager {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(1.0F);
                 GlStateManager.fog(2918, Lighting.getBuffer(0.0F, 0.0F, 0.0F, 0.0F));
-                if (GLContext.getCapabilities().GL_NV_fog_distance) {
+                if (GL.getCapabilities().GL_NV_fog_distance) {
                     GlStateManager.fog(2917, 34140);
                 }
 
@@ -1168,6 +1150,32 @@ public class GlStateManager {
         public int texture;
 
         private Texture() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Viewport {
+        INSTANCE;
+
+        protected int x;
+        protected int y;
+        protected int width;
+        protected int height;
+
+        public static int m_99296737() {
+            return INSTANCE.x;
+        }
+
+        public static int m_02192288() {
+            return INSTANCE.y;
+        }
+
+        public static int m_87017292() {
+            return INSTANCE.width;
+        }
+
+        public static int m_33262363() {
+            return INSTANCE.height;
         }
     }
 }

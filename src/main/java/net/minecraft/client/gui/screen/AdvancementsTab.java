@@ -28,8 +28,8 @@ public class AdvancementsTab extends GuiElement {
     private final String title;
     private final AdvancementWidget root;
     private final Map<Advancement, AdvancementWidget> widgets = Maps.newLinkedHashMap();
-    private int scrollX;
-    private int scrollY;
+    private double scrollX;
+    private double scrollY;
     private int minX = Integer.MAX_VALUE;
     private int minY = Integer.MAX_VALUE;
     private int maxX = Integer.MIN_VALUE;
@@ -86,18 +86,20 @@ public class AdvancementsTab extends GuiElement {
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int i = this.scrollX % 16;
-        int j = this.scrollY % 16;
+        int i = MathHelper.floor(this.scrollX);
+        int j = MathHelper.floor(this.scrollY);
+        int k = i % 16;
+        int l = j % 16;
 
-        for (int k = -1; k <= 15; k++) {
-            for (int l = -1; l <= 8; l++) {
-                drawTexture(i + 16 * k, j + 16 * l, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
+        for (int m = -1; m <= 15; m++) {
+            for (int n = -1; n <= 8; n++) {
+                drawTexture(k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
             }
         }
 
-        this.root.renderConnectivity(this.scrollX, this.scrollY, true);
-        this.root.renderConnectivity(this.scrollX, this.scrollY, false);
-        this.root.render(this.scrollX, this.scrollY);
+        this.root.renderConnectivity(i, j, true);
+        this.root.renderConnectivity(i, j, false);
+        this.root.render(i, j);
     }
 
     public void renderTooltips(int i, int j, int k, int l) {
@@ -105,11 +107,13 @@ public class AdvancementsTab extends GuiElement {
         GlStateManager.translatef(0.0F, 0.0F, 200.0F);
         fill(0, 0, 234, 113, MathHelper.floor(this.fade * 255.0F) << 24);
         boolean bl = false;
+        int m = MathHelper.floor(this.scrollX);
+        int n = MathHelper.floor(this.scrollY);
         if (i > 0 && i < 234 && j > 0 && j < 113) {
             for (AdvancementWidget advancementWidget : this.widgets.values()) {
-                if (advancementWidget.isHovered(this.scrollX, this.scrollY, i, j)) {
+                if (advancementWidget.isHovered(m, n, i, j)) {
                     bl = true;
-                    advancementWidget.renderHovered(this.scrollX, this.scrollY, this.fade, k, l);
+                    advancementWidget.renderHovered(m, n, this.fade, k, l);
                     break;
                 }
             }
@@ -123,8 +127,8 @@ public class AdvancementsTab extends GuiElement {
         }
     }
 
-    public boolean isHovered(int i, int j, int k, int l) {
-        return this.type.isHovered(i, j, this.index, k, l);
+    public boolean isHovered(int i, int j, double d, double e) {
+        return this.type.isHovered(i, j, this.index, d, e);
     }
 
     @Nullable
@@ -144,13 +148,13 @@ public class AdvancementsTab extends GuiElement {
         return null;
     }
 
-    public void scroll(int i, int j) {
+    public void scroll(double d, double e) {
         if (this.maxX - this.minX > 234) {
-            this.scrollX = MathHelper.clamp(this.scrollX + i, -(this.maxX - 234), 0);
+            this.scrollX = MathHelper.clamp(this.scrollX + d, -(this.maxX - 234), 0.0);
         }
 
         if (this.maxY - this.minY > 113) {
-            this.scrollY = MathHelper.clamp(this.scrollY + j, -(this.maxY - 113), 0);
+            this.scrollY = MathHelper.clamp(this.scrollY + e, -(this.maxY - 113), 0.0);
         }
     }
 

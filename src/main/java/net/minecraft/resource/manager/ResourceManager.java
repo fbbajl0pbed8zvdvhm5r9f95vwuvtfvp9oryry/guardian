@@ -1,0 +1,23 @@
+package net.minecraft.resource.manager;
+
+import java.io.IOException;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+
+public interface ResourceManager {
+    @Environment(EnvType.CLIENT)
+    Set<String> getNamespaces();
+
+    Resource getResource(Identifier identifier) throws IOException;
+
+    Collection<Identifier> listResources(String string);
+
+    @Environment(EnvType.CLIENT)
+    List<Resource> getResources(Identifier identifier) throws IOException;
+}
+

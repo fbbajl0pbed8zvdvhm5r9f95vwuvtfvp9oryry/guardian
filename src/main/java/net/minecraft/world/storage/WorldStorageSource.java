@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.exception.WorldStorageException;
@@ -13,7 +14,7 @@ public interface WorldStorageSource {
     @Environment(EnvType.CLIENT)
     String getName();
 
-    WorldStorage get(String string, boolean bl);
+    WorldStorage get(String string, @Nullable MinecraftServer minecraftServer);
 
     boolean needsConversion(String string);
 

@@ -13,11 +13,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.RecipeBookTabButton;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButton;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
@@ -35,10 +35,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookGui extends GuiElement implements RecipeShownListener {
+public class RecipeBookGui extends GuiElement implements GuiEventListener, RecipeShownListener {
     protected static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private int offset;
     private int width;
@@ -75,7 +74,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
             this.initGui(bl, craftingInventory);
         }
 
-        Keyboard.enableRepeatEvents(true);
+        minecraft.keyboardHandler.setSendRepeatsToGui(true);
     }
 
     public void initGui(boolean bl, CraftingInventory craftingInventory) {
@@ -99,7 +98,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
     }
 
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public int updatePosition(boolean bl, int i, int j) {
@@ -209,14 +208,14 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
             int k = (this.width - 147) / 2 - this.offset;
             int l = (this.height - 166) / 2;
             this.drawTexture(k, l, 1, 1, 147, 166);
-            this.searchField.render();
+            this.searchField.render(i, j, f);
             Lighting.turnOff();
 
             for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                recipeBookTabButton.render(this.minecraft, i, j, f);
+                recipeBookTabButton.render(i, j, f);
             }
 
-            this.filterButton.render(this.minecraft, i, j, f);
+            this.filterButton.render(i, j, f);
             this.page.render(k, l, i, j, f);
             GlStateManager.popMatrix();
         }
@@ -257,9 +256,10 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
         this.ghostRecipe.render(this.minecraft, i, j, bl, f);
     }
 
-    public boolean mouseClicked(int i, int j, int k) {
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
         if (this.isGuiOpen() && !this.minecraft.player.isSpectator()) {
-            if (this.page.mouseClicked(i, j, k, (this.width - 147) / 2 - this.offset, (this.height - 166) / 2, 147, 166)) {
+            if (this.page.mouseClicked(d, e, i, (this.width - 147) / 2 - this.offset, (this.height - 166) / 2, 147, 166)) {
                 Recipe recipe = this.page.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.page.getLastClickedRecipeCollection();
                 if (recipe != null && recipeCollection != null) {
@@ -269,22 +269,22 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
 
                     this.ghostRecipe.clear();
                     this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.isShiftDown(), this.minecraft.player);
-                    if (!this.isOffset() && k == 0) {
+                    if (!this.isOffset() && i == 0) {
                         this.setGuiOpen(false);
                     }
                 }
 
                 return true;
             } else {
-                if (k != 0) {
+                if (i != 0) {
                     return false;
                 }
 
-                if (this.searchField.mouseClicked(i, j, k)) {
+                if (this.searchField.mouseClicked(d, e, i)) {
                     return true;
                 }
 
-                if (this.filterButton.mouseClicked(this.minecraft, i, j)) {
+                if (this.filterButton.mouseClicked(d, e, i)) {
                     boolean bl = !this.recipeBook.isFilteringCraftable();
                     this.recipeBook.setFilteringCraftable(bl);
                     this.filterButton.setToggled(bl);
@@ -295,7 +295,7 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
                 }
 
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                    if (recipeBookTabButton.mouseClicked(this.minecraft, i, j)) {
+                    if (recipeBookTabButton.mouseClicked(d, e, i)) {
                         if (this.selectedTabButton != recipeBookTabButton) {
                             recipeBookTabButton.playClickSound(this.minecraft.getSoundManager());
                             this.selectedTabButton.setToggled(false);
@@ -315,40 +315,53 @@ public class RecipeBookGui extends GuiElement implements RecipeShownListener {
         }
     }
 
-    public boolean hasClickedOutside(int i, int j, int k, int l, int m, int n) {
+    public boolean hasClickedOutside(double d, double e, int i, int j, int k, int l, int m) {
         if (!this.isGuiOpen()) {
             return true;
         }
 
-        boolean bl = i < k || j < l || i >= k + m || j >= l + n;
-        boolean bl2 = k - 147 < i && i < k && l < j && j < l + n;
-        return bl && !bl2 && !this.selectedTabButton.mouseClicked(this.minecraft, i, j);
+        boolean bl = d < i || e < j || d >= i + k || e >= j + l;
+        boolean bl2 = i - 147 < d && d < i && j < e && e < j + l;
+        return bl && !bl2 && !this.selectedTabButton.mouseClicked(d, e, m);
     }
 
-    public boolean keyPressed(char c, int i) {
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
         if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
             return false;
-        }
-
-        if (i == 1 && !this.isOffset()) {
+        } else if (i == 256 && !this.isOffset()) {
             this.setGuiOpen(false);
             return true;
-        }
-
-        if (GameOptions.isPressed(this.minecraft.options.chatKey) && !this.searchField.isFocused()) {
-            this.searchField.setFocused(true);
-        } else if (this.searchField.keyPressed(c, i)) {
-            String string = this.searchField.getText().toLowerCase(Locale.ROOT);
-            this.enablePirateSpeech(string);
-            if (!string.equals(this.prevSearch)) {
-                this.updateCollections(false);
-                this.prevSearch = string;
-            }
-
+        } else if (this.searchField.keyPressed(i, j, k)) {
+            this.m_07291786();
             return true;
+        } else if (this.minecraft.options.chatKey.isPressed() && !this.searchField.isFocused()) {
+            this.searchField.setFocused(true);
+            return true;
+        } else {
+            return false;
         }
+    }
 
-        return false;
+    @Override
+    public boolean charTyped(char c, int i) {
+        if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
+            return false;
+        } else if (this.searchField.charTyped(c, i)) {
+            this.m_07291786();
+            return true;
+        } else {
+            return GuiEventListener.super.charTyped(c, i);
+        }
+    }
+
+    private void m_07291786() {
+        String string = this.searchField.getText().toLowerCase(Locale.ROOT);
+        this.enablePirateSpeech(string);
+        if (!string.equals(this.prevSearch)) {
+            this.updateCollections(false);
+            this.prevSearch = string;
+        }
     }
 
     private void enablePirateSpeech(String string) {

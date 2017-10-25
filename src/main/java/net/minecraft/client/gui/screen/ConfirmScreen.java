@@ -38,16 +38,22 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 6 + 96, this.confirmText));
-        this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 6 + 96, this.abortText));
+    protected void init() {
+        super.init();
+        this.addButton(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 6 + 96, this.confirmText) {
+            @Override
+            public void click(double d, double e) {
+                ConfirmScreen.this.listener.confirmResult(true, ConfirmScreen.this.id);
+            }
+        });
+        this.addButton(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 6 + 96, this.abortText) {
+            @Override
+            public void click(double d, double e) {
+                ConfirmScreen.this.listener.confirmResult(false, ConfirmScreen.this.id);
+            }
+        });
         this.descriptionLines.clear();
         this.descriptionLines.addAll(this.textRenderer.split(this.description, this.width - 50));
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        this.listener.confirmResult(buttonWidget.id == 0, this.id);
     }
 
     @Override

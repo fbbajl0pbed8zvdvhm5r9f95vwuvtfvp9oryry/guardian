@@ -37,7 +37,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         int i = this.scaledStackSize(itemStack);
         float h = 0.25F;
         float j = MathHelper.sin((itemEntity.getAge() + g) / 10.0F + itemEntity.bobOffset) * 0.1F + 0.1F;
-        float k = bakedModel.getTransformations().get(ModelTransformations.Type.GROUND).scale.y;
+        float k = bakedModel.getTransformations().get(ModelTransformations.Type.GROUND).scale.y();
         GlStateManager.translatef((float)d, (float)e + j + 0.25F * k, (float)f);
         if (bl || this.dispatcher.options != null) {
             float l = ((itemEntity.getAge() + g) / 20.0F + itemEntity.bobOffset) * (180.0F / (float)Math.PI);
@@ -86,9 +86,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         GlStateManager.pushMatrix();
         BakedModel bakedModel = this.itemRenderer.getModel(itemStack, itemEntity.world, null);
         int j = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
-        float k = bakedModel.getTransformations().ground.scale.x;
-        float l = bakedModel.getTransformations().ground.scale.y;
-        float m = bakedModel.getTransformations().ground.scale.z;
+        float k = bakedModel.getTransformations().ground.scale.x();
+        float l = bakedModel.getTransformations().ground.scale.y();
+        float m = bakedModel.getTransformations().ground.scale.z();
         boolean bl2 = bakedModel.isGui3d();
         if (!bl2) {
             float n = -0.0F * (j - 1) * 0.5F * k;

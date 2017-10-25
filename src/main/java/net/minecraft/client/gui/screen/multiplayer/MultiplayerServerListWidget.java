@@ -11,31 +11,23 @@ import net.minecraft.client.network.LanServerEntry;
 import net.minecraft.client.options.ServerList;
 
 @Environment(EnvType.CLIENT)
-public class MultiplayerServerListWidget extends EntryListWidget {
+public class MultiplayerServerListWidget extends EntryListWidget<MultiplayerServerListWidget.C_41899503> {
     private final MultiplayerScreen parent;
     private final List<ServerListEntryWidget> servers = Lists.newArrayList();
+    private final MultiplayerServerListWidget.C_41899503 scanningWidget = new LanScanWidget();
     private final List<net.minecraft.client.gui.widget.LanServerEntry> lanServers = Lists.newArrayList();
-    private final EntryListWidget.Entry scanningWidget = new LanScanWidget();
     private int currentServerIndex = -1;
+
+    private void m_47047687() {
+        this.clear();
+        this.servers.forEach(this::add);
+        this.add(this.scanningWidget);
+        this.lanServers.forEach(this::add);
+    }
 
     public MultiplayerServerListWidget(MultiplayerScreen multiplayerScreen, Minecraft minecraft, int i, int j, int k, int l, int m) {
         super(minecraft, i, j, k, l, m);
         this.parent = multiplayerScreen;
-    }
-
-    @Override
-    public EntryListWidget.Entry getEntry(int i) {
-        if (i < this.servers.size()) {
-            return this.servers.get(i);
-        }
-
-        i -= this.servers.size();
-        return i == 0 ? this.scanningWidget : this.lanServers.get(--i);
-    }
-
-    @Override
-    protected int size() {
-        return this.servers.size() + 1 + this.lanServers.size();
     }
 
     public void setCurrentServerIndex(int i) {
@@ -57,6 +49,8 @@ public class MultiplayerServerListWidget extends EntryListWidget {
         for (int i = 0; i < serverList.size(); i++) {
             this.servers.add(new ServerListEntryWidget(this.parent, serverList.get(i)));
         }
+
+        this.m_47047687();
     }
 
     public void setLanServers(List<LanServerEntry> list) {
@@ -65,6 +59,8 @@ public class MultiplayerServerListWidget extends EntryListWidget {
         for (LanServerEntry lanServerEntry : list) {
             this.lanServers.add(new net.minecraft.client.gui.widget.LanServerEntry(this.parent, lanServerEntry));
         }
+
+        this.m_47047687();
     }
 
     @Override
@@ -75,6 +71,10 @@ public class MultiplayerServerListWidget extends EntryListWidget {
     @Override
     public int getRowWidth() {
         return super.getRowWidth() + 85;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class C_41899503 extends EntryListWidget.Entry<MultiplayerServerListWidget.C_41899503> {
     }
 }
 

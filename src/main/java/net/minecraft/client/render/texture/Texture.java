@@ -3,7 +3,8 @@ package net.minecraft.client.render.texture;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public interface Texture {
@@ -14,5 +15,9 @@ public interface Texture {
     void load(ResourceManager resourceManager) throws IOException;
 
     int getGlId();
+
+    default void bind() {
+        GlStateManager.bindTexture(this.getGlId());
+    }
 }
 

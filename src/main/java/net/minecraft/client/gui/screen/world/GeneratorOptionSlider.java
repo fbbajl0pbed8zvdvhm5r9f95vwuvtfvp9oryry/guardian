@@ -9,11 +9,10 @@ import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class GeneratorOptionSlider extends ButtonWidget {
-    private float amount = 1.0F;
-    public boolean hovered;
+    private double hovered = 1.0;
     private final String key;
-    private final float min;
-    private final float max;
+    private final double min;
+    private final double max;
     private final OverworldGeneratorOptionsWidget.Controller controller;
     private GeneratorOptionSlider.ValueFormatter formatter;
 
@@ -23,35 +22,35 @@ public class GeneratorOptionSlider extends ButtonWidget {
         int j,
         int k,
         String string,
-        float f,
-        float g,
-        float h,
+        double d,
+        double e,
+        double f,
         GeneratorOptionSlider.ValueFormatter valueFormatter
     ) {
         super(i, j, k, 150, 20, "");
         this.key = string;
-        this.min = f;
-        this.max = g;
-        this.amount = (h - f) / (g - f);
+        this.min = d;
+        this.max = e;
+        this.hovered = (f - d) / (e - d);
         this.formatter = valueFormatter;
         this.controller = controller;
         this.message = this.updateMessage();
     }
 
-    public float getValue() {
-        return this.min + (this.max - this.min) * this.amount;
+    public double getValue() {
+        return this.min + (this.max - this.min) * this.hovered;
     }
 
-    public void setValue(float f, boolean bl) {
-        this.amount = (f - this.min) / (this.max - this.min);
+    public void setValue(double d, boolean bl) {
+        this.hovered = (d - this.min) / (this.max - this.min);
         this.message = this.updateMessage();
         if (bl) {
             this.controller.setValue(this.id, this.getValue());
         }
     }
 
-    public float getAmount() {
-        return this.amount;
+    public double getAmount() {
+        return this.hovered;
     }
 
     private String updateMessage() {
@@ -65,64 +64,50 @@ public class GeneratorOptionSlider extends ButtonWidget {
         return 0;
     }
 
-    @Override
-    protected void renderBackground(Minecraft minecraft, int i, int j) {
-        if (this.visible) {
-            if (this.hovered) {
-                this.amount = (float)(i - (this.x + 4)) / (this.width - 8);
-                if (this.amount < 0.0F) {
-                    this.amount = 0.0F;
-                }
-
-                if (this.amount > 1.0F) {
-                    this.amount = 1.0F;
-                }
-
-                this.message = this.updateMessage();
-                this.controller.setValue(this.id, this.getValue());
-            }
-
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.drawTexture(this.x + (int)(this.amount * (this.width - 8)), this.y, 0, 66, 4, 20);
-            this.drawTexture(this.x + (int)(this.amount * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
+    private void m_37279642(double d, double e) {
+        this.hovered = (d - (this.x + 4)) / (this.width - 8);
+        if (this.hovered < 0.0) {
+            this.hovered = 0.0;
         }
-    }
 
-    public void setAmount(float f) {
-        this.amount = f;
+        if (this.hovered > 1.0) {
+            this.hovered = 1.0;
+        }
+
         this.message = this.updateMessage();
         this.controller.setValue(this.id, this.getValue());
     }
 
     @Override
-    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
-        if (super.mouseClicked(minecraft, i, j)) {
-            this.amount = (float)(i - (this.x + 4)) / (this.width - 8);
-            if (this.amount < 0.0F) {
-                this.amount = 0.0F;
-            }
-
-            if (this.amount > 1.0F) {
-                this.amount = 1.0F;
-            }
-
-            this.message = this.updateMessage();
-            this.controller.setValue(this.id, this.getValue());
-            this.hovered = true;
-            return true;
-        } else {
-            return false;
+    protected void renderBackground(Minecraft minecraft, int i, int j) {
+        if (this.visible) {
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.drawTexture(this.x + (int)(this.hovered * (this.width - 8)), this.y, 0, 66, 4, 20);
+            this.drawTexture(this.x + (int)(this.hovered * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
         }
     }
 
+    public void setAmount(double d) {
+        this.hovered = d;
+        this.message = this.updateMessage();
+        this.controller.setValue(this.id, this.getValue());
+    }
+
     @Override
-    public void mouseReleased(int i, int j) {
-        this.hovered = false;
+    public void click(double d, double e) {
+        super.click(d, e);
+        this.m_37279642(d, e);
+    }
+
+    @Override
+    protected void drag(double d, double e, double f, double g) {
+        super.drag(d, e, f, g);
+        this.m_37279642(d, e);
     }
 
     @Environment(EnvType.CLIENT)
     public interface ValueFormatter {
-        String formatValue(int i, String string, float f);
+        String formatValue(int i, String string, double d);
     }
 }
 

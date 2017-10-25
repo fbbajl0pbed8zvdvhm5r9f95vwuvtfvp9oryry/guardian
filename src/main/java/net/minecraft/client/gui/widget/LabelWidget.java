@@ -4,14 +4,14 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
-public class LabelWidget extends GuiElement {
+public class LabelWidget extends GuiElement implements GuiEventListener {
     protected int width = 200;
     protected int height = 20;
     public int x;
@@ -54,7 +54,7 @@ public class LabelWidget extends GuiElement {
         return this;
     }
 
-    public void render(Minecraft minecraft, int i, int j) {
+    public void render(int i, int j, float f) {
         if (this.visible) {
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(
@@ -63,7 +63,7 @@ public class LabelWidget extends GuiElement {
                 GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO
             );
-            this.renderBorder(minecraft, i, j);
+            this.renderBorder(i, j, f);
             int k = this.y + this.height / 2 + this.offset / 2;
             int l = k - this.text.size() * 10 / 2;
 
@@ -77,7 +77,7 @@ public class LabelWidget extends GuiElement {
         }
     }
 
-    protected void renderBorder(Minecraft minecraft, int i, int j) {
+    protected void renderBorder(int i, int j, float f) {
         if (this.hasBorder) {
             int k = this.width + this.offset * 2;
             int l = this.height + this.offset * 2;

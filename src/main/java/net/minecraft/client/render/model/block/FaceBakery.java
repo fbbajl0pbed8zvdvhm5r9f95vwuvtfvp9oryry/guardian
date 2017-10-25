@@ -4,15 +4,15 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockFace;
+import net.minecraft.client.render.math.Quaternion;
+import net.minecraft.client.render.math.Vector3f;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ModelRotation;
+import net.minecraft.unmapped.C_40247566;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
-import org.lwjgl.util.vector.Matrix4f;
-import org.lwjgl.util.vector.Vector3f;
-import org.lwjgl.util.vector.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
@@ -118,12 +118,12 @@ public class FaceBakery {
 
     private float[] getShape(Vector3f vector3f, Vector3f vector3f2) {
         float[] fs = new float[Direction.values().length];
-        fs[BlockFace.Constants.MIN_X] = vector3f.x / 16.0F;
-        fs[BlockFace.Constants.MIN_Y] = vector3f.y / 16.0F;
-        fs[BlockFace.Constants.MIN_Z] = vector3f.z / 16.0F;
-        fs[BlockFace.Constants.MAX_X] = vector3f2.x / 16.0F;
-        fs[BlockFace.Constants.MAX_Y] = vector3f2.y / 16.0F;
-        fs[BlockFace.Constants.MAX_Z] = vector3f2.z / 16.0F;
+        fs[BlockFace.Constants.MIN_X] = vector3f.x() / 16.0F;
+        fs[BlockFace.Constants.MIN_Y] = vector3f.y() / 16.0F;
+        fs[BlockFace.Constants.MIN_Z] = vector3f.z() / 16.0F;
+        fs[BlockFace.Constants.MAX_X] = vector3f2.x() / 16.0F;
+        fs[BlockFace.Constants.MAX_Y] = vector3f2.y() / 16.0F;
+        fs[BlockFace.Constants.MAX_Z] = vector3f2.z() / 16.0F;
         return fs;
     }
 
@@ -149,9 +149,9 @@ public class FaceBakery {
 
     private void fillVertex(int[] is, int i, int j, Vector3f vector3f, int k, TextureAtlasSprite textureAtlasSprite, BlockElementTexture blockElementTexture) {
         int l = i * 7;
-        is[l] = Float.floatToRawIntBits(vector3f.x);
-        is[l + 1] = Float.floatToRawIntBits(vector3f.y);
-        is[l + 2] = Float.floatToRawIntBits(vector3f.z);
+        is[l] = Float.floatToRawIntBits(vector3f.x());
+        is[l + 1] = Float.floatToRawIntBits(vector3f.y());
+        is[l + 2] = Float.floatToRawIntBits(vector3f.z());
         is[l + 3] = k;
         is[l + 4] = Float.floatToRawIntBits(textureAtlasSprite.getU(blockElementTexture.getU(j)));
         is[l + 4 + 1] = Float.floatToRawIntBits(textureAtlasSprite.getV(blockElementTexture.getV(j)));
@@ -159,35 +159,39 @@ public class FaceBakery {
 
     private void applyElementRotation(Vector3f vector3f, @Nullable BlockElementRotation blockElementRotation) {
         if (blockElementRotation != null) {
-            Matrix4f matrix4f = this.identityMatrix();
-            Vector3f vector3f2 = new Vector3f(0.0F, 0.0F, 0.0F);
+            Vector3f vector3f2;
+            Vector3f vector3f3;
             switch (blockElementRotation.axis) {
                 case X:
-                    Matrix4f.rotate(blockElementRotation.angle * (float) (Math.PI / 180.0), new Vector3f(1.0F, 0.0F, 0.0F), matrix4f, matrix4f);
-                    vector3f2.set(0.0F, 1.0F, 1.0F);
+                    vector3f2 = new Vector3f(1.0F, 0.0F, 0.0F);
+                    vector3f3 = new Vector3f(0.0F, 1.0F, 1.0F);
                     break;
                 case Y:
-                    Matrix4f.rotate(blockElementRotation.angle * (float) (Math.PI / 180.0), new Vector3f(0.0F, 1.0F, 0.0F), matrix4f, matrix4f);
-                    vector3f2.set(1.0F, 0.0F, 1.0F);
+                    vector3f2 = new Vector3f(0.0F, 1.0F, 0.0F);
+                    vector3f3 = new Vector3f(1.0F, 0.0F, 1.0F);
                     break;
                 case Z:
-                    Matrix4f.rotate(blockElementRotation.angle * (float) (Math.PI / 180.0), new Vector3f(0.0F, 0.0F, 1.0F), matrix4f, matrix4f);
-                    vector3f2.set(1.0F, 1.0F, 0.0F);
+                    vector3f2 = new Vector3f(0.0F, 0.0F, 1.0F);
+                    vector3f3 = new Vector3f(1.0F, 1.0F, 0.0F);
+                    break;
+                default:
+                    throw new IllegalArgumentException("There are only 3 axes");
             }
 
+            Quaternion quaternion = new Quaternion(vector3f2, blockElementRotation.angle, true);
             if (blockElementRotation.rescale) {
                 if (Math.abs(blockElementRotation.angle) == 22.5F) {
-                    vector3f2.scale(SCALE_22_5_DEGREES);
+                    vector3f3.mul(SCALE_22_5_DEGREES);
                 } else {
-                    vector3f2.scale(SCALE_45_DEGREES);
+                    vector3f3.mul(SCALE_45_DEGREES);
                 }
 
-                Vector3f.add(vector3f2, new Vector3f(1.0F, 1.0F, 1.0F), vector3f2);
+                vector3f3.add(1.0F, 1.0F, 1.0F);
             } else {
-                vector3f2.set(1.0F, 1.0F, 1.0F);
+                vector3f3.set(1.0F, 1.0F, 1.0F);
             }
 
-            this.rotateVertex(vector3f, new Vector3f(blockElementRotation.origin), matrix4f, vector3f2);
+            this.rotateVertex(vector3f, new Vector3f(blockElementRotation.origin), quaternion, vector3f3);
         }
     }
 
@@ -200,44 +204,33 @@ public class FaceBakery {
         return modelRotation.apply(direction, i);
     }
 
-    private void rotateVertex(Vector3f vector3f, Vector3f vector3f2, Matrix4f matrix4f, Vector3f vector3f3) {
-        Vector4f vector4f = new Vector4f(vector3f.x - vector3f2.x, vector3f.y - vector3f2.y, vector3f.z - vector3f2.z, 1.0F);
-        Matrix4f.transform(matrix4f, vector4f, vector4f);
-        vector4f.x = vector4f.x * vector3f3.x;
-        vector4f.y = vector4f.y * vector3f3.y;
-        vector4f.z = vector4f.z * vector3f3.z;
-        vector3f.set(vector4f.x + vector3f2.x, vector4f.y + vector3f2.y, vector4f.z + vector3f2.z);
-    }
-
-    private Matrix4f identityMatrix() {
-        Matrix4f matrix4f = new Matrix4f();
-        matrix4f.setIdentity();
-        return matrix4f;
+    private void rotateVertex(Vector3f vector3f, Vector3f vector3f2, Quaternion quaternion, Vector3f vector3f3) {
+        C_40247566 c_40247566 = new C_40247566(vector3f.x() - vector3f2.x(), vector3f.y() - vector3f2.y(), vector3f.z() - vector3f2.z(), 1.0F);
+        c_40247566.m_48283536(quaternion);
+        c_40247566.m_84152655(vector3f3);
+        vector3f.set(c_40247566.m_13957956() + vector3f2.x(), c_40247566.m_66172208() + vector3f2.y(), c_40247566.m_82678253() + vector3f2.z());
     }
 
     public static Direction getFacing(int[] is) {
         Vector3f vector3f = new Vector3f(Float.intBitsToFloat(is[0]), Float.intBitsToFloat(is[1]), Float.intBitsToFloat(is[2]));
         Vector3f vector3f2 = new Vector3f(Float.intBitsToFloat(is[7]), Float.intBitsToFloat(is[8]), Float.intBitsToFloat(is[9]));
         Vector3f vector3f3 = new Vector3f(Float.intBitsToFloat(is[14]), Float.intBitsToFloat(is[15]), Float.intBitsToFloat(is[16]));
-        Vector3f vector3f4 = new Vector3f();
-        Vector3f vector3f5 = new Vector3f();
-        Vector3f vector3f6 = new Vector3f();
-        Vector3f.sub(vector3f, vector3f2, vector3f4);
-        Vector3f.sub(vector3f3, vector3f2, vector3f5);
-        Vector3f.cross(vector3f5, vector3f4, vector3f6);
-        float f = (float)Math.sqrt(vector3f6.x * vector3f6.x + vector3f6.y * vector3f6.y + vector3f6.z * vector3f6.z);
-        vector3f6.x /= f;
-        vector3f6.y /= f;
-        vector3f6.z /= f;
+        Vector3f vector3f4 = new Vector3f(vector3f);
+        vector3f4.sub(vector3f2);
+        Vector3f vector3f5 = new Vector3f(vector3f3);
+        vector3f5.sub(vector3f2);
+        Vector3f vector3f6 = new Vector3f(vector3f5);
+        vector3f6.cross(vector3f4);
+        vector3f6.normalize();
         Direction direction = null;
-        float g = 0.0F;
+        float f = 0.0F;
 
         for (Direction direction2 : Direction.values()) {
             Vec3i vec3i = direction2.getNormal();
             Vector3f vector3f7 = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-            float h = Vector3f.dot(vector3f6, vector3f7);
-            if (h >= 0.0F && h > g) {
-                g = h;
+            float g = vector3f6.dot(vector3f7);
+            if (g >= 0.0F && g > f) {
+                f = g;
                 direction = direction2;
             }
         }

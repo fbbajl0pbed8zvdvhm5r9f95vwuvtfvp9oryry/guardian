@@ -9,7 +9,6 @@ import com.mojang.authlib.minecraft.InsecureTextureException;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -20,6 +19,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.HttpImageProcessor;
 import net.minecraft.client.render.texture.HttpTexture;
 import net.minecraft.client.render.texture.SkinImageProcessor;
@@ -71,12 +71,8 @@ public class SkinManager {
             final HttpImageProcessor httpImageProcessor = type == Type.SKIN ? new SkinImageProcessor() : null;
             HttpTexture httpTexture = new HttpTexture(file2, minecraftProfileTexture.getUrl(), DefaultSkinUtils.getDefaultSkin(), new HttpImageProcessor() {
                 @Override
-                public BufferedImage process(BufferedImage bufferedImage) {
-                    if (httpImageProcessor != null) {
-                        bufferedImage = httpImageProcessor.process(bufferedImage);
-                    }
-
-                    return bufferedImage;
+                public NativeImage process(NativeImage nativeImage) {
+                    return httpImageProcessor != null ? httpImageProcessor.process(nativeImage) : nativeImage;
                 }
 
                 @Override

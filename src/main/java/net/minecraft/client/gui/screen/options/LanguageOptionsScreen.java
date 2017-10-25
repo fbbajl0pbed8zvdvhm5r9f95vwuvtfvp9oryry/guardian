@@ -7,8 +7,8 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
@@ -33,7 +33,14 @@ public class LanguageOptionsScreen extends Screen {
     }
 
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.languageSelectionListWidget;
+    }
+
+    @Override
+    protected void init() {
+        this.languageSelectionListWidget = new LanguageOptionsScreen.LanguageSelectionListWidget(this.minecraft);
+        this.children.add(this.languageSelectionListWidget);
         this.forceUnicodeFontButton = this.addButton(
             new OptionButtonWidget(
                 100,
@@ -41,42 +48,29 @@ public class LanguageOptionsScreen extends Screen {
                 this.height - 38,
                 GameOptions.Option.FORCE_UNICODE_FONT,
                 this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT)
-            )
-        );
-        this.doneButton = this.addButton(new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")));
-        this.languageSelectionListWidget = new LanguageOptionsScreen.LanguageSelectionListWidget(this.minecraft);
-        this.languageSelectionListWidget.setScrollButtonIds(7, 8);
-    }
-
-    @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.languageSelectionListWidget.handleMouse();
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            switch (buttonWidget.id) {
-                case 5:
-                    break;
-                case 6:
-                    this.minecraft.openScreen(this.parent);
-                    break;
-                case 100:
-                    if (buttonWidget instanceof OptionButtonWidget) {
-                        this.options.set(((OptionButtonWidget)buttonWidget).getOption(), 1);
-                        buttonWidget.message = this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT);
-                        Window window = new Window(this.minecraft);
-                        int i = window.getWidth();
-                        int j = window.getHeight();
-                        this.init(this.minecraft, i, j);
-                    }
-                    break;
-                default:
-                    this.languageSelectionListWidget.buttonClicked(buttonWidget);
+            ) {
+                @Override
+                public void click(double d, double e) {
+                    LanguageOptionsScreen.this.options.set(this.getOption(), 1);
+                    this.message = LanguageOptionsScreen.this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT);
+                    LanguageOptionsScreen.this.m_42796362();
+                }
             }
-        }
+        );
+        this.doneButton = this.addButton(new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                LanguageOptionsScreen.this.minecraft.openScreen(LanguageOptionsScreen.this.parent);
+            }
+        });
+        super.init();
+    }
+
+    private void m_42796362() {
+        Window window = new Window(this.minecraft);
+        int i = window.getWidth();
+        int j = window.getHeight();
+        this.init(this.minecraft, i, j);
     }
 
     @Override
@@ -107,7 +101,7 @@ public class LanguageOptionsScreen extends Screen {
         }
 
         @Override
-        protected void entryClicked(int i, boolean bl, int j, int k) {
+        protected boolean entryClicked(int i, int j, double d, double e) {
             Language language = this.languages.get(this.languageCodes.get(i));
             LanguageOptionsScreen.this.languageManager.setLanguage(language);
             LanguageOptionsScreen.this.options.language = language.getCode();
@@ -118,6 +112,8 @@ public class LanguageOptionsScreen extends Screen {
             LanguageOptionsScreen.this.doneButton.message = I18n.translate("gui.done");
             LanguageOptionsScreen.this.forceUnicodeFontButton.message = LanguageOptionsScreen.this.options.getAsString(GameOptions.Option.FORCE_UNICODE_FONT);
             LanguageOptionsScreen.this.options.save();
+            LanguageOptionsScreen.this.m_42796362();
+            return true;
         }
 
         @Override
@@ -138,7 +134,7 @@ public class LanguageOptionsScreen extends Screen {
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             LanguageOptionsScreen.this.textRenderer.setBidirectional(true);
-            LanguageOptionsScreen.this.drawCenteredString(
+            this.drawCenteredString(
                 LanguageOptionsScreen.this.textRenderer, this.languages.get(this.languageCodes.get(i)).toString(), this.width / 2, k + 1, 16777215
             );
             LanguageOptionsScreen.this.textRenderer.setBidirectional(LanguageOptionsScreen.this.languageManager.getLanguage().isBidirectional());

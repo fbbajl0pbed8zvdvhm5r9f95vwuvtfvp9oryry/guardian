@@ -151,16 +151,16 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public void scrollInHotbar(int i) {
-        if (i > 0) {
-            i = 1;
+    public void scrollInHotbar(double d) {
+        if (d > 0.0) {
+            d = 1.0;
         }
 
-        if (i < 0) {
-            i = -1;
+        if (d < 0.0) {
+            d = -1.0;
         }
 
-        this.selectedSlot -= i;
+        this.selectedSlot = (int)(this.selectedSlot - d);
 
         while (this.selectedSlot < 0) {
             this.selectedSlot += 9;

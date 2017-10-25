@@ -38,18 +38,18 @@ public class ChatGui extends GuiElement {
         if (this.minecraft.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN) {
             int j = this.getVisibleLineCount();
             int k = this.trimmedMessages.size();
-            float f = this.minecraft.options.chatOpacity * 0.9F + 0.1F;
+            double d = this.minecraft.options.anaglyph * 0.9F + 0.1F;
             if (k > 0) {
                 boolean bl = false;
                 if (this.isChatFocused()) {
                     bl = true;
                 }
 
-                float g = this.getChatScale();
-                int l = MathHelper.ceil(this.getWidth() / g);
+                double e = this.getChatScale();
+                int l = MathHelper.ceil(this.getWidth() / e);
                 GlStateManager.pushMatrix();
                 GlStateManager.translatef(2.0F, 8.0F, 0.0F);
-                GlStateManager.scalef(g, g, 1.0F);
+                GlStateManager.scaled(e, e, 1.0);
                 int m = 0;
 
                 for (int n = 0; n + this.scroll < this.trimmedMessages.size() && n < j; n++) {
@@ -57,17 +57,17 @@ public class ChatGui extends GuiElement {
                     if (chatMessage != null) {
                         int o = i - chatMessage.getTimeOfCreation();
                         if (o < 200 || bl) {
-                            double d = o / 200.0;
-                            d = 1.0 - d;
-                            d *= 10.0;
-                            d = MathHelper.clamp(d, 0.0, 1.0);
-                            d *= d;
-                            int p = (int)(255.0 * d);
+                            double f = o / 200.0;
+                            f = 1.0 - f;
+                            f *= 10.0;
+                            f = MathHelper.clamp(f, 0.0, 1.0);
+                            f *= f;
+                            int p = (int)(255.0 * f);
                             if (bl) {
                                 p = 255;
                             }
 
-                            p = (int)(p * f);
+                            p = (int)(p * d);
                             m++;
                             if (p > 3) {
                                 int q = 0;
@@ -132,7 +132,7 @@ public class ChatGui extends GuiElement {
         for (Text text2 : list) {
             if (bl2 && this.scroll > 0) {
                 this.hasNewMessagesSinceScroll = true;
-                this.scroll(1);
+                this.scroll(1.0);
             }
 
             this.trimmedMessages.add(0, new ChatMessage(j, text2, i));
@@ -176,11 +176,11 @@ public class ChatGui extends GuiElement {
         this.hasNewMessagesSinceScroll = false;
     }
 
-    public void scroll(int i) {
-        this.scroll += i;
-        int j = this.trimmedMessages.size();
-        if (this.scroll > j - this.getVisibleLineCount()) {
-            this.scroll = j - this.getVisibleLineCount();
+    public void scroll(double d) {
+        this.scroll = (int)(this.scroll + d);
+        int i = this.trimmedMessages.size();
+        if (this.scroll > i - this.getVisibleLineCount()) {
+            this.scroll = i - this.getVisibleLineCount();
         }
 
         if (this.scroll <= 0) {
@@ -190,30 +190,30 @@ public class ChatGui extends GuiElement {
     }
 
     @Nullable
-    public Text getMessageAt(int i, int j) {
+    public Text getMessageAt(double d, double e) {
         if (!this.isChatFocused()) {
             return null;
         }
 
         Window window = new Window(this.minecraft);
-        int k = window.getScale();
-        float f = this.getChatScale();
-        int l = i / k - 2;
-        int m = j / k - 40;
-        l = MathHelper.floor(l / f);
-        m = MathHelper.floor(m / f);
-        if (l >= 0 && m >= 0) {
-            int n = Math.min(this.getVisibleLineCount(), this.trimmedMessages.size());
-            if (l <= MathHelper.floor(this.getWidth() / this.getChatScale()) && m < this.minecraft.textRenderer.fontHeight * n + n) {
-                int o = m / this.minecraft.textRenderer.fontHeight + this.scroll;
-                if (o >= 0 && o < this.trimmedMessages.size()) {
-                    ChatMessage chatMessage = this.trimmedMessages.get(o);
-                    int p = 0;
+        int i = window.getScale();
+        double f = this.getChatScale();
+        double g = d / i - 2.0;
+        double h = e / i - 40.0;
+        g = MathHelper.floor(g / f);
+        h = MathHelper.floor(h / f);
+        if (!(g < 0.0) && !(h < 0.0)) {
+            int j = Math.min(this.getVisibleLineCount(), this.trimmedMessages.size());
+            if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < this.minecraft.textRenderer.fontHeight * j + j) {
+                int k = (int)(h / this.minecraft.textRenderer.fontHeight + this.scroll);
+                if (k >= 0 && k < this.trimmedMessages.size()) {
+                    ChatMessage chatMessage = this.trimmedMessages.get(k);
+                    int l = 0;
 
                     for (Text text : chatMessage.getText()) {
                         if (text instanceof LiteralText) {
-                            p += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(((LiteralText)text).getRawString(), false));
-                            if (p > l) {
+                            l += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(((LiteralText)text).getRawString(), false));
+                            if (l > g) {
                                 return text;
                             }
                         }
@@ -262,20 +262,20 @@ public class ChatGui extends GuiElement {
         return getHeight(this.isChatFocused() ? this.minecraft.options.focusedChatHeight : this.minecraft.options.unfocusedChatHeight);
     }
 
-    public float getChatScale() {
+    public double getChatScale() {
         return this.minecraft.options.chatScale;
     }
 
-    public static int getWidth(float f) {
+    public static int getWidth(double d) {
         int i = 320;
         int j = 40;
-        return MathHelper.floor(f * 280.0F + 40.0F);
+        return MathHelper.floor(d * 280.0 + 40.0);
     }
 
-    public static int getHeight(float f) {
+    public static int getHeight(double d) {
         int i = 180;
         int j = 20;
-        return MathHelper.floor(f * 160.0F + 20.0F);
+        return MathHelper.floor(d * 160.0 + 20.0);
     }
 
     public int getVisibleLineCount() {

@@ -1,44 +1,36 @@
 package net.minecraft.client;
 
-import java.awt.image.BufferedImage;
 import java.io.File;
-import java.nio.Buffer;
-import java.nio.IntBuffer;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.annotation.Nullable;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.BufferUtils;
 
 @Environment(EnvType.CLIENT)
 public class Screenshot {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-    private static IntBuffer pixels;
-    private static int[] pixelBuffer;
 
     public static Text take(File file, int i, int j, RenderTarget renderTarget) {
         return take(file, null, i, j, renderTarget);
     }
 
     public static Text take(File file, @Nullable String string, int i, int j, RenderTarget renderTarget) {
-        try {
+        try (NativeImage nativeImage = take(i, j, renderTarget)) {
             File file2 = new File(file, "screenshots");
             file2.mkdir();
-            BufferedImage bufferedImage = take(i, j, renderTarget);
             File file3;
             if (string == null) {
                 file3 = nextScreenshotFile(file2);
@@ -46,7 +38,7 @@ public class Screenshot {
                 file3 = new File(file2, string);
             }
 
-            ImageIO.write(bufferedImage, "png", file3);
+            nativeImage.write(file3.getPath());
             Text text = new LiteralText(file3.getName());
             text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath()));
             text.getStyle().setUnderlined(true);
@@ -57,33 +49,22 @@ public class Screenshot {
         }
     }
 
-    public static BufferedImage take(int i, int j, RenderTarget renderTarget) {
+    public static NativeImage take(int i, int j, RenderTarget renderTarget) {
         if (GLX.useFbo()) {
             i = renderTarget.width;
             j = renderTarget.height;
         }
 
-        int k = i * j;
-        if (pixels == null || pixels.capacity() < k) {
-            pixels = BufferUtils.createIntBuffer(k);
-            pixelBuffer = new int[k];
-        }
-
-        GlStateManager.pixelStore(3333, 1);
-        GlStateManager.pixelStore(3317, 1);
-        ((Buffer)pixels).clear();
+        NativeImage nativeImage = new NativeImage(i, j, false);
         if (GLX.useFbo()) {
             GlStateManager.bindTexture(renderTarget.colorTextureId);
-            GlStateManager.getTexImage(3553, 0, 32993, 33639, pixels);
+            nativeImage.downloadTexture(0, true);
         } else {
-            GlStateManager.readPixels(0, 0, i, j, 32993, 33639, pixels);
+            nativeImage.downloadFrameBuffer(true);
         }
 
-        pixels.get(pixelBuffer);
-        TextureUtil.copyTextureValues(pixelBuffer, i, j);
-        BufferedImage bufferedImage = new BufferedImage(i, j, 1);
-        bufferedImage.setRGB(0, 0, i, j, pixelBuffer, 0, i);
-        return bufferedImage;
+        nativeImage.flipY();
+        return nativeImage;
     }
 
     private static File nextScreenshotFile(File file) {

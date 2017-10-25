@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -12,7 +13,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 
 @Environment(EnvType.CLIENT)
-public class ButtonWidget extends GuiElement {
+public abstract class ButtonWidget extends GuiElement implements GuiEventListener {
     protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     protected int width = 200;
     protected int height = 20;
@@ -23,6 +24,7 @@ public class ButtonWidget extends GuiElement {
     public boolean active = true;
     public boolean visible = true;
     protected boolean hovered;
+    private boolean pressed;
 
     public ButtonWidget(int i, int j, int k, String string) {
         this(i, j, k, 200, 20, string);
@@ -48,8 +50,9 @@ public class ButtonWidget extends GuiElement {
         return i;
     }
 
-    public void render(Minecraft minecraft, int i, int j, float f) {
+    public void render(int i, int j, float f) {
         if (this.visible) {
+            Minecraft minecraft = Minecraft.getInstance();
             TextRenderer textRenderer = minecraft.textRenderer;
             minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -80,11 +83,53 @@ public class ButtonWidget extends GuiElement {
     protected void renderBackground(Minecraft minecraft, int i, int j) {
     }
 
-    public void mouseReleased(int i, int j) {
+    public void click(double d, double e) {
+        this.pressed = true;
     }
 
-    public boolean mouseClicked(Minecraft minecraft, int i, int j) {
-        return this.active && this.visible && i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
+    public void release(double d, double e) {
+        this.pressed = false;
+    }
+
+    protected void drag(double d, double e, double f, double g) {
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            boolean bl = this.isMouseOver(Minecraft.getInstance(), d, e);
+            if (bl) {
+                this.playClickSound(Minecraft.getInstance().getSoundManager());
+                this.click(d, e);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        if (i == 0) {
+            this.release(d, e);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (i == 0) {
+            this.drag(d, e, f, g);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private boolean isMouseOver(Minecraft minecraft, double d, double e) {
+        return this.active && this.visible && d >= this.x && e >= this.y && d < this.x + this.width && e < this.y + this.height;
     }
 
     public boolean isHovered() {

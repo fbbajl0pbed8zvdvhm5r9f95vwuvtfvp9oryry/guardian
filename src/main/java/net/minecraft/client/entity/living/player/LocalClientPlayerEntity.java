@@ -9,8 +9,8 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.CommandBlockMinecartScreen;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
+import net.minecraft.client.gui.screen.MinecartCommandBlockScreen;
 import net.minecraft.client.gui.screen.StructureBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.AnvilScreen;
@@ -551,7 +551,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void openCommandBlockMinecartMenu(CommandExecutor commandExecutor) {
-        this.minecraft.openScreen(new CommandBlockMinecartScreen(commandExecutor));
+        this.minecraft.openScreen(new MinecartCommandBlockScreen(commandExecutor));
     }
 
     @Override

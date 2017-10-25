@@ -912,9 +912,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                     if (entity2 == this.minecraft.player && !bl) {
-                        this.minecraft
-                            .gui
-                            .setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(this.minecraft.options.sneakKey.getKeyCode())), false);
+                        this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", this.minecraft.options.sneakKey.getDisplayName()), false);
                     }
                 }
             }
@@ -1228,19 +1226,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     .addMessage(
                         new TranslatableText(
                             "demo.help.movement",
-                            GameOptions.getKeyName(gameOptions.forwardKey.getKeyCode()),
-                            GameOptions.getKeyName(gameOptions.leftKey.getKeyCode()),
-                            GameOptions.getKeyName(gameOptions.backKey.getKeyCode()),
-                            GameOptions.getKeyName(gameOptions.rightKey.getKeyCode())
+                            gameOptions.forwardKey.getDisplayName(),
+                            gameOptions.leftKey.getDisplayName(),
+                            gameOptions.backKey.getDisplayName(),
+                            gameOptions.rightKey.getDisplayName()
                         )
                     );
             } else if (f == 102.0F) {
-                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(gameOptions.jumpKey.getKeyCode())));
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", gameOptions.jumpKey.getDisplayName()));
             } else if (f == 103.0F) {
-                this.minecraft
-                    .gui
-                    .getChat()
-                    .addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(gameOptions.inventoryKey.getKeyCode())));
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", gameOptions.inventoryKey.getDisplayName()));
             }
         } else if (i == 6) {
             this.world

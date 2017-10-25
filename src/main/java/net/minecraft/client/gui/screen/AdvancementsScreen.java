@@ -14,7 +14,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SeenAdvancementsC2SPacket;
 import net.minecraft.resource.Identifier;
-import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
@@ -23,8 +22,6 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private final ClientAdvancements advancements;
     private final Map<Advancement, AdvancementsTab> tabs = Maps.newLinkedHashMap();
     private AdvancementsTab currentTab;
-    private int offsetX;
-    private int offsetY;
     private boolean dragging;
 
     public AdvancementsScreen(ClientAdvancements clientAdvancements) {
@@ -32,7 +29,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     @Override
-    public void init() {
+    protected void init() {
         this.tabs.clear();
         this.currentTab = null;
         this.advancements.setListener(this);
@@ -53,29 +50,30 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        if (k == 0) {
-            int l = (this.width - 252) / 2;
-            int m = (this.height - 140) / 2;
+    public boolean mouseClicked(double d, double e, int i) {
+        if (i == 0) {
+            int j = (this.width - 252) / 2;
+            int k = (this.height - 140) / 2;
 
             for (AdvancementsTab advancementsTab : this.tabs.values()) {
-                if (advancementsTab.isHovered(l, m, i, j)) {
+                if (advancementsTab.isHovered(j, k, d, e)) {
                     this.advancements.setSelectedTab(advancementsTab.getAdvancement(), true);
                     break;
                 }
             }
         }
 
-        super.mouseClicked(i, j, k);
+        return super.mouseClicked(d, e, i);
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        if (i == this.minecraft.options.advancementsKey.getKeyCode()) {
+    public boolean keyPressed(int i, int j, int k) {
+        if (this.minecraft.options.advancementsKey.matches(i, j)) {
             this.minecraft.openScreen(null);
-            this.minecraft.lockMouse();
+            this.minecraft.mouseHandler.grabMouse();
+            return true;
         } else {
-            super.keyPressed(c, i);
+            return super.keyPressed(i, j, k);
         }
     }
 
@@ -83,23 +81,26 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     public void render(int i, int j, float f) {
         int k = (this.width - 252) / 2;
         int l = (this.height - 140) / 2;
-        if (Mouse.isButtonDown(0)) {
-            if (!this.dragging) {
-                this.dragging = true;
-            } else if (this.currentTab != null) {
-                this.currentTab.scroll(i - this.offsetX, j - this.offsetY);
-            }
-
-            this.offsetX = i;
-            this.offsetY = j;
-        } else {
-            this.dragging = false;
-        }
-
         this.renderBackground();
         this.renderTabContents(i, j, k, l);
         this.renderTabs(k, l);
         this.renderTooltips(i, j, k, l);
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (i != 0) {
+            this.dragging = false;
+            return false;
+        }
+
+        if (!this.dragging) {
+            this.dragging = true;
+        } else if (this.currentTab != null) {
+            this.currentTab.scroll(f, g);
+        }
+
+        return true;
     }
 
     private void renderTabContents(int i, int j, int k, int l) {

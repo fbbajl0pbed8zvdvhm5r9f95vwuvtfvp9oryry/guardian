@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class RealmsSimpleScrolledSelectionList {
+public class RealmsSimpleScrolledSelectionList extends RealmsGuiEventListener {
     private final RealmsSimpleScrolledSelectionListProxy proxy;
 
     public RealmsSimpleScrolledSelectionList(int i, int j, int k, int l, int m) {
@@ -19,14 +19,6 @@ public class RealmsSimpleScrolledSelectionList {
         return this.proxy.getWidth();
     }
 
-    public int getMouseY() {
-        return this.proxy.getMouseY();
-    }
-
-    public int getMouseX() {
-        return this.proxy.getMouseX();
-    }
-
     protected void renderEntry(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
     }
 
@@ -38,7 +30,8 @@ public class RealmsSimpleScrolledSelectionList {
         return 0;
     }
 
-    public void entryClicked(int i, boolean bl, int j, int k) {
+    public boolean entryClicked(int i, int j, double d, double e) {
+        return true;
     }
 
     public boolean isEntrySelected(int i) {
@@ -56,8 +49,24 @@ public class RealmsSimpleScrolledSelectionList {
         return this.proxy.getWidth() / 2 + 124;
     }
 
-    public void handleMouse() {
-        this.proxy.handleMouse();
+    @Override
+    public boolean m_02564084(double d) {
+        return this.proxy.mouseScrolled(d);
+    }
+
+    @Override
+    public boolean m_10802945(double d, double e, int i) {
+        return this.proxy.mouseClicked(d, e, i);
+    }
+
+    @Override
+    public boolean m_73025846(double d, double e, int i) {
+        return this.proxy.mouseReleased(d, e, i);
+    }
+
+    @Override
+    public boolean m_00867218(double d, double e, int i, double f, double g) {
+        return this.proxy.mouseDragged(d, e, i, f, g);
     }
 
     public void scroll(int i) {

@@ -77,9 +77,9 @@ public class Identifier implements Comparable<Identifier> {
     }
 
     public int compareTo(Identifier identifier) {
-        int i = this.namespace.compareTo(identifier.namespace);
+        int i = this.path.compareTo(identifier.path);
         if (i == 0) {
-            i = this.path.compareTo(identifier.path);
+            i = this.namespace.compareTo(identifier.namespace);
         }
 
         return i;

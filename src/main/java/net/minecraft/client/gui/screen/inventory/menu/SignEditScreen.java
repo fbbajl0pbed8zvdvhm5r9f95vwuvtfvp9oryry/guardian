@@ -14,7 +14,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.text.LiteralText;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
@@ -28,16 +27,20 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        Keyboard.enableRepeatEvents(true);
-        this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")));
+    protected void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
+        this.doneButton = this.addButton(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                SignEditScreen.this.m_76942676();
+            }
+        });
         this.sign.setEditable(false);
     }
 
     @Override
     public void removed() {
-        Keyboard.enableRepeatEvents(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
         if (clientPlayNetworkHandler != null) {
             clientPlayNetworkHandler.sendPacket(new SignUpdateC2SPacket(this.sign.getPos(), this.sign.lines));
@@ -51,38 +54,49 @@ public class SignEditScreen extends Screen {
         this.ticks++;
     }
 
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            if (buttonWidget.id == 0) {
-                this.sign.markDirty();
-                this.minecraft.openScreen(null);
-            }
-        }
+    private void m_76942676() {
+        this.sign.markDirty();
+        this.minecraft.openScreen(null);
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        if (i == 200) {
-            this.row = this.row - 1 & 3;
-        }
-
-        if (i == 208 || i == 28 || i == 156) {
-            this.row = this.row + 1 & 3;
-        }
-
+    public boolean charTyped(char c, int i) {
         String string = this.sign.lines[this.row].getString();
-        if (i == 14 && !string.isEmpty()) {
-            string = string.substring(0, string.length() - 1);
-        }
-
         if (SharedConstants.isValidChatChar(c) && this.textRenderer.getWidth(string + c) <= 90) {
             string = string + c;
         }
 
         this.sign.lines[this.row] = new LiteralText(string);
-        if (i == 1) {
-            this.buttonClicked(this.doneButton);
+        return true;
+    }
+
+    @Override
+    public void close() {
+        this.m_76942676();
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (i == 265) {
+            this.row = this.row - 1 & 3;
+            return true;
+        }
+
+        if (i == 264 || i == 257 || i == 335) {
+            this.row = this.row + 1 & 3;
+            return true;
+        }
+
+        if (i == 259) {
+            String string = this.sign.lines[this.row].getString();
+            if (!string.isEmpty()) {
+                string = string.substring(0, string.length() - 1);
+                this.sign.lines[this.row] = new LiteralText(string);
+            }
+
+            return true;
+        } else {
+            return super.keyPressed(i, j, k);
         }
     }
 

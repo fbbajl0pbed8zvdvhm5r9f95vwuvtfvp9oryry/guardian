@@ -2,11 +2,12 @@ package net.minecraft.client.gui.screen.world;
 
 import com.google.common.base.Predicate;
 import com.google.common.primitives.Floats;
+import java.util.Locale;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -54,8 +55,14 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         this.selectOverworldGeneratorOptions(string);
     }
 
+    @Nullable
     @Override
-    public void init() {
+    public GuiEventListener getFocused() {
+        return this.overworldGeneratorOptions;
+    }
+
+    @Override
+    protected void init() {
         int i = 0;
         int j = 0;
         if (this.overworldGeneratorOptions != null) {
@@ -64,26 +71,97 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         }
 
         this.title = I18n.translate("options.customizeTitle");
-        this.buttons.clear();
-        this.prevPageButton = this.addButton(new ButtonWidget(302, 20, 5, 80, 20, I18n.translate("createWorld.customize.custom.prev")));
-        this.nextPageButton = this.addButton(new ButtonWidget(303, this.width - 100, 5, 80, 20, I18n.translate("createWorld.customize.custom.next")));
+        this.prevPageButton = this.addButton(new ButtonWidget(302, 20, 5, 80, 20, I18n.translate("createWorld.customize.custom.prev")) {
+            @Override
+            public void click(double d, double e) {
+                CustomizeWorldScreen.this.overworldGeneratorOptions.prevPage();
+                CustomizeWorldScreen.this.updatePageIndicators();
+            }
+        });
+        this.nextPageButton = this.addButton(new ButtonWidget(303, this.width - 100, 5, 80, 20, I18n.translate("createWorld.customize.custom.next")) {
+            @Override
+            public void click(double d, double e) {
+                CustomizeWorldScreen.this.overworldGeneratorOptions.nextPage();
+                CustomizeWorldScreen.this.updatePageIndicators();
+            }
+        });
         this.defaultsButton = this.addButton(
-            new ButtonWidget(304, this.width / 2 - 187, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.defaults"))
+            new ButtonWidget(304, this.width / 2 - 187, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.defaults")) {
+                @Override
+                public void click(double d, double e) {
+                    if (CustomizeWorldScreen.this.defaultsButtonActive) {
+                        CustomizeWorldScreen.this.queueButtonClick(304);
+                    }
+                }
+            }
         );
         this.randomizeButton = this.addButton(
-            new ButtonWidget(301, this.width / 2 - 92, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.randomize"))
+            new ButtonWidget(301, this.width / 2 - 92, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.randomize")) {
+                @Override
+                public void click(double d, double e) {
+                    for (int i = 0; i < CustomizeWorldScreen.this.overworldGeneratorOptions.children().size(); i++) {
+                        OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = CustomizeWorldScreen.this.overworldGeneratorOptions
+                            .children()
+                            .get(i);
+                        GuiEventListener guiEventListener = generatorOptionsEntry.getLeft();
+                        if (guiEventListener instanceof ButtonWidget) {
+                            ButtonWidget buttonWidget = (ButtonWidget)guiEventListener;
+                            if (buttonWidget instanceof GeneratorOptionSlider) {
+                                double f = ((GeneratorOptionSlider)buttonWidget).getAmount() * (0.75F + CustomizeWorldScreen.this.random.nextFloat() * 0.5F)
+                                    + (CustomizeWorldScreen.this.random.nextFloat() * 0.1F - 0.05F);
+                                ((GeneratorOptionSlider)buttonWidget).setAmount(MathHelper.clamp(f, 0.0, 1.0));
+                            } else if (buttonWidget instanceof GeneratorOptionToggle) {
+                                ((GeneratorOptionToggle)buttonWidget).setValue(CustomizeWorldScreen.this.random.nextBoolean());
+                            }
+                        }
+
+                        GuiEventListener guiEventListener2 = generatorOptionsEntry.getRight();
+                        if (guiEventListener2 instanceof ButtonWidget) {
+                            ButtonWidget buttonWidget2 = (ButtonWidget)guiEventListener2;
+                            if (buttonWidget2 instanceof GeneratorOptionSlider) {
+                                double g = ((GeneratorOptionSlider)buttonWidget2).getAmount() * (0.75F + CustomizeWorldScreen.this.random.nextFloat() * 0.5F)
+                                    + (CustomizeWorldScreen.this.random.nextFloat() * 0.1F - 0.05F);
+                                ((GeneratorOptionSlider)buttonWidget2).setAmount(MathHelper.clamp(g, 0.0, 1.0));
+                            } else if (buttonWidget2 instanceof GeneratorOptionToggle) {
+                                ((GeneratorOptionToggle)buttonWidget2).setValue(CustomizeWorldScreen.this.random.nextBoolean());
+                            }
+                        }
+                    }
+                }
+            }
         );
         this.presetsButton = this.addButton(
-            new ButtonWidget(305, this.width / 2 + 3, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.presets"))
+            new ButtonWidget(305, this.width / 2 + 3, this.height - 27, 90, 20, I18n.translate("createWorld.customize.custom.presets")) {
+                @Override
+                public void click(double d, double e) {
+                    CustomizeWorldScreen.this.minecraft.openScreen(new CustomizeWorldPresetsScreen(CustomizeWorldScreen.this));
+                }
+            }
         );
-        this.doneButton = this.addButton(new ButtonWidget(300, this.width / 2 + 98, this.height - 27, 90, 20, I18n.translate("gui.done")));
+        this.doneButton = this.addButton(new ButtonWidget(300, this.width / 2 + 98, this.height - 27, 90, 20, I18n.translate("gui.done")) {
+            @Override
+            public void click(double d, double e) {
+                CustomizeWorldScreen.this.m_17254699();
+            }
+        });
         this.defaultsButton.active = this.defaultsButtonActive;
-        this.confirmYesButton = new ButtonWidget(306, this.width / 2 - 55, 160, 50, 20, I18n.translate("gui.yes"));
+        this.confirmYesButton = new ButtonWidget(306, this.width / 2 - 55, 160, 50, 20, I18n.translate("gui.yes")) {
+            @Override
+            public void click(double d, double e) {
+                CustomizeWorldScreen.this.toggleDefaults();
+            }
+        };
         this.confirmYesButton.visible = false;
-        this.buttons.add(this.confirmYesButton);
-        this.confirmNoButton = new ButtonWidget(307, this.width / 2 + 5, 160, 50, 20, I18n.translate("gui.no"));
+        this.addButton(this.confirmYesButton);
+        this.confirmNoButton = new ButtonWidget(307, this.width / 2 + 5, 160, 50, 20, I18n.translate("gui.no")) {
+            @Override
+            public void click(double d, double e) {
+                CustomizeWorldScreen.this.queuedButtonId = 0;
+                CustomizeWorldScreen.this.toggleDefaults();
+            }
+        };
         this.confirmNoButton.visible = false;
-        this.buttons.add(this.confirmNoButton);
+        this.addButton(this.confirmNoButton);
         if (this.queuedButtonId != 0) {
             this.confirmYesButton.visible = true;
             this.confirmNoButton.visible = true;
@@ -95,12 +173,13 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             this.overworldGeneratorOptions.scroll(j);
             this.updatePageIndicators();
         }
+
+        this.children.add(this.overworldGeneratorOptions);
     }
 
-    @Override
-    public void handleMouse() {
-        super.handleMouse();
-        this.overworldGeneratorOptions.handleMouse();
+    private void m_17254699() {
+        this.parentScreen.generatorOptions = this.selectedOverworldGeneratorOptions.toString();
+        this.minecraft.openScreen(this.parentScreen);
     }
 
     private void updateOverworldGeneratorOptions() {
@@ -540,67 +619,67 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         OverworldGeneratorOptionsWidget.GeneratorOption[] generatorOptions4 = new OverworldGeneratorOptionsWidget.GeneratorOption[]{
             new OverworldGeneratorOptionsWidget.Label(400, I18n.translate("createWorld.customize.custom.mainNoiseScaleX") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                132, String.format("%5.3f", this.selectedOverworldGeneratorOptions.mainNoiseScaleX), false, this.floatValidator
+                132, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.mainNoiseScaleX), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(401, I18n.translate("createWorld.customize.custom.mainNoiseScaleY") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                133, String.format("%5.3f", this.selectedOverworldGeneratorOptions.mainNoiseScaleY), false, this.floatValidator
+                133, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.mainNoiseScaleY), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(402, I18n.translate("createWorld.customize.custom.mainNoiseScaleZ") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                134, String.format("%5.3f", this.selectedOverworldGeneratorOptions.mainNoiseScaleZ), false, this.floatValidator
+                134, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.mainNoiseScaleZ), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(403, I18n.translate("createWorld.customize.custom.depthNoiseScaleX") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                135, String.format("%5.3f", this.selectedOverworldGeneratorOptions.depthNoisescaleX), false, this.floatValidator
+                135, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.depthNoisescaleX), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(404, I18n.translate("createWorld.customize.custom.depthNoiseScaleZ") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                136, String.format("%5.3f", this.selectedOverworldGeneratorOptions.depthNoiseScaleZ), false, this.floatValidator
+                136, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.depthNoiseScaleZ), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(405, I18n.translate("createWorld.customize.custom.depthNoiseScaleExponent") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                137, String.format("%2.3f", this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent), false, this.floatValidator
+                137, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(406, I18n.translate("createWorld.customize.custom.baseSize") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                138, String.format("%2.3f", this.selectedOverworldGeneratorOptions.baseSize), false, this.floatValidator
+                138, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.baseSize), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(407, I18n.translate("createWorld.customize.custom.coordinateScale") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                139, String.format("%5.3f", this.selectedOverworldGeneratorOptions.coordinateScale), false, this.floatValidator
+                139, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.coordinateScale), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(408, I18n.translate("createWorld.customize.custom.heightScale") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                140, String.format("%5.3f", this.selectedOverworldGeneratorOptions.heightScale), false, this.floatValidator
+                140, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.heightScale), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(409, I18n.translate("createWorld.customize.custom.stretchY") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                141, String.format("%2.3f", this.selectedOverworldGeneratorOptions.stretchY), false, this.floatValidator
+                141, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.stretchY), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(410, I18n.translate("createWorld.customize.custom.upperLimitScale") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                142, String.format("%5.3f", this.selectedOverworldGeneratorOptions.upperLimitScale), false, this.floatValidator
+                142, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.upperLimitScale), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(411, I18n.translate("createWorld.customize.custom.lowerLimitScale") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                143, String.format("%5.3f", this.selectedOverworldGeneratorOptions.lowerLimitScale), false, this.floatValidator
+                143, String.format(Locale.ROOT, "%5.3f", this.selectedOverworldGeneratorOptions.lowerLimitScale), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(412, I18n.translate("createWorld.customize.custom.biomeDepthWeight") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                144, String.format("%2.3f", this.selectedOverworldGeneratorOptions.biomeDepthWeight), false, this.floatValidator
+                144, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.biomeDepthWeight), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(413, I18n.translate("createWorld.customize.custom.biomeDepthOffset") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                145, String.format("%2.3f", this.selectedOverworldGeneratorOptions.biomeDepthOffset), false, this.floatValidator
+                145, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.biomeDepthOffset), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(414, I18n.translate("createWorld.customize.custom.biomeScaleWeight") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                146, String.format("%2.3f", this.selectedOverworldGeneratorOptions.biomeScaleWeight), false, this.floatValidator
+                146, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.biomeScaleWeight), false, this.floatValidator
             ),
             new OverworldGeneratorOptionsWidget.Label(415, I18n.translate("createWorld.customize.custom.biomeScaleOffset") + ":", false),
             new OverworldGeneratorOptionsWidget.TextOption(
-                147, String.format("%2.3f", this.selectedOverworldGeneratorOptions.biomeScaleOffset), false, this.floatValidator
+                147, String.format(Locale.ROOT, "%2.3f", this.selectedOverworldGeneratorOptions.biomeScaleOffset), false, this.floatValidator
             )
         };
         this.overworldGeneratorOptions = new OverworldGeneratorOptionsWidget(
@@ -718,11 +797,11 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     }
 
     @Override
-    public String formatValue(int i, String string, float f) {
-        return string + ": " + this.formatValue(i, f);
+    public String formatValue(int i, String string, double d) {
+        return string + ": " + this.formatValue(i, d);
     }
 
-    private String formatValue(int i, float f) {
+    private String formatValue(int i, double d) {
         switch (i) {
             case 100:
             case 101:
@@ -742,7 +821,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             case 140:
             case 142:
             case 143:
-                return String.format("%5.3f", f);
+                return String.format(Locale.ROOT, "%5.3f", d);
             case 105:
             case 106:
             case 109:
@@ -757,7 +836,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             case 145:
             case 146:
             case 147:
-                return String.format("%2.3f", f);
+                return String.format(Locale.ROOT, "%2.3f", d);
             case 116:
             case 117:
             case 118:
@@ -789,15 +868,15 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             case 160:
             case 161:
             default:
-                return String.format("%d", (int)f);
+                return String.format(Locale.ROOT, "%d", (int)d);
             case 162:
-                if (f < 0.0F) {
+                if (d < 0.0) {
                     return I18n.translate("gui.all");
-                } else if ((int)f >= Biome.getId(Biomes.HELL)) {
-                    Biome biome = Biome.get((int)f + 2);
+                } else if ((int)d >= Biome.getId(Biomes.HELL)) {
+                    Biome biome = Biome.get((int)d + 2);
                     return biome != null ? biome.getName() : "?";
                 } else {
-                    Biome biome2 = Biome.get((int)f);
+                    Biome biome2 = Biome.get((int)d);
                     return biome2 != null ? biome2.getName() : "?";
                 }
         }
@@ -849,55 +928,55 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     }
 
     @Override
-    public void setValue(int i, float f) {
+    public void setValue(int i, double d) {
         switch (i) {
             case 100:
-                this.selectedOverworldGeneratorOptions.mainNoiseScaleX = f;
+                this.selectedOverworldGeneratorOptions.mainNoiseScaleX = (float)d;
                 break;
             case 101:
-                this.selectedOverworldGeneratorOptions.mainNoiseScaleY = f;
+                this.selectedOverworldGeneratorOptions.mainNoiseScaleY = (float)d;
                 break;
             case 102:
-                this.selectedOverworldGeneratorOptions.mainNoiseScaleZ = f;
+                this.selectedOverworldGeneratorOptions.mainNoiseScaleZ = (float)d;
                 break;
             case 103:
-                this.selectedOverworldGeneratorOptions.depthNoisescaleX = f;
+                this.selectedOverworldGeneratorOptions.depthNoisescaleX = (float)d;
                 break;
             case 104:
-                this.selectedOverworldGeneratorOptions.depthNoiseScaleZ = f;
+                this.selectedOverworldGeneratorOptions.depthNoiseScaleZ = (float)d;
                 break;
             case 105:
-                this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent = f;
+                this.selectedOverworldGeneratorOptions.depthNoiseScaleExponent = (float)d;
                 break;
             case 106:
-                this.selectedOverworldGeneratorOptions.baseSize = f;
+                this.selectedOverworldGeneratorOptions.baseSize = (float)d;
                 break;
             case 107:
-                this.selectedOverworldGeneratorOptions.coordinateScale = f;
+                this.selectedOverworldGeneratorOptions.coordinateScale = (float)d;
                 break;
             case 108:
-                this.selectedOverworldGeneratorOptions.heightScale = f;
+                this.selectedOverworldGeneratorOptions.heightScale = (float)d;
                 break;
             case 109:
-                this.selectedOverworldGeneratorOptions.stretchY = f;
+                this.selectedOverworldGeneratorOptions.stretchY = (float)d;
                 break;
             case 110:
-                this.selectedOverworldGeneratorOptions.upperLimitScale = f;
+                this.selectedOverworldGeneratorOptions.upperLimitScale = (float)d;
                 break;
             case 111:
-                this.selectedOverworldGeneratorOptions.lowerLimitScale = f;
+                this.selectedOverworldGeneratorOptions.lowerLimitScale = (float)d;
                 break;
             case 112:
-                this.selectedOverworldGeneratorOptions.biomeDepthWeight = f;
+                this.selectedOverworldGeneratorOptions.biomeDepthWeight = (float)d;
                 break;
             case 113:
-                this.selectedOverworldGeneratorOptions.biomeDepthOffset = f;
+                this.selectedOverworldGeneratorOptions.biomeDepthOffset = (float)d;
                 break;
             case 114:
-                this.selectedOverworldGeneratorOptions.biomeScaleWeight = f;
+                this.selectedOverworldGeneratorOptions.biomeScaleWeight = (float)d;
                 break;
             case 115:
-                this.selectedOverworldGeneratorOptions.biomeScaleOffset = f;
+                this.selectedOverworldGeneratorOptions.biomeScaleOffset = (float)d;
             case 116:
             case 117:
             case 118:
@@ -944,230 +1023,168 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             default:
                 break;
             case 157:
-                this.selectedOverworldGeneratorOptions.dungeonChance = (int)f;
+                this.selectedOverworldGeneratorOptions.dungeonChance = (int)d;
                 break;
             case 158:
-                this.selectedOverworldGeneratorOptions.waterLakeChance = (int)f;
+                this.selectedOverworldGeneratorOptions.waterLakeChance = (int)d;
                 break;
             case 159:
-                this.selectedOverworldGeneratorOptions.lavaLakeChance = (int)f;
+                this.selectedOverworldGeneratorOptions.lavaLakeChance = (int)d;
                 break;
             case 160:
-                this.selectedOverworldGeneratorOptions.seaLevel = (int)f;
+                this.selectedOverworldGeneratorOptions.seaLevel = (int)d;
                 break;
             case 162:
-                this.selectedOverworldGeneratorOptions.fixedBiome = (int)f;
+                this.selectedOverworldGeneratorOptions.fixedBiome = (int)d;
                 break;
             case 163:
-                this.selectedOverworldGeneratorOptions.biomeSize = (int)f;
+                this.selectedOverworldGeneratorOptions.biomeSize = (int)d;
                 break;
             case 164:
-                this.selectedOverworldGeneratorOptions.riverSize = (int)f;
+                this.selectedOverworldGeneratorOptions.riverSize = (int)d;
                 break;
             case 165:
-                this.selectedOverworldGeneratorOptions.dirtSize = (int)f;
+                this.selectedOverworldGeneratorOptions.dirtSize = (int)d;
                 break;
             case 166:
-                this.selectedOverworldGeneratorOptions.dirtCount = (int)f;
+                this.selectedOverworldGeneratorOptions.dirtCount = (int)d;
                 break;
             case 167:
-                this.selectedOverworldGeneratorOptions.dirtMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.dirtMinHeight = (int)d;
                 break;
             case 168:
-                this.selectedOverworldGeneratorOptions.dirtMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.dirtMaxHeight = (int)d;
                 break;
             case 169:
-                this.selectedOverworldGeneratorOptions.gravelSize = (int)f;
+                this.selectedOverworldGeneratorOptions.gravelSize = (int)d;
                 break;
             case 170:
-                this.selectedOverworldGeneratorOptions.gravelCount = (int)f;
+                this.selectedOverworldGeneratorOptions.gravelCount = (int)d;
                 break;
             case 171:
-                this.selectedOverworldGeneratorOptions.gravelMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.gravelMinHeight = (int)d;
                 break;
             case 172:
-                this.selectedOverworldGeneratorOptions.gravelMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.gravelMaxHeight = (int)d;
                 break;
             case 173:
-                this.selectedOverworldGeneratorOptions.graniteSize = (int)f;
+                this.selectedOverworldGeneratorOptions.graniteSize = (int)d;
                 break;
             case 174:
-                this.selectedOverworldGeneratorOptions.graniteCount = (int)f;
+                this.selectedOverworldGeneratorOptions.graniteCount = (int)d;
                 break;
             case 175:
-                this.selectedOverworldGeneratorOptions.graniteMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.graniteMinHeight = (int)d;
                 break;
             case 176:
-                this.selectedOverworldGeneratorOptions.graniteMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.graniteMaxHeight = (int)d;
                 break;
             case 177:
-                this.selectedOverworldGeneratorOptions.dioriteSize = (int)f;
+                this.selectedOverworldGeneratorOptions.dioriteSize = (int)d;
                 break;
             case 178:
-                this.selectedOverworldGeneratorOptions.dioriteCount = (int)f;
+                this.selectedOverworldGeneratorOptions.dioriteCount = (int)d;
                 break;
             case 179:
-                this.selectedOverworldGeneratorOptions.dioriteMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.dioriteMinHeight = (int)d;
                 break;
             case 180:
-                this.selectedOverworldGeneratorOptions.dioriteMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.dioriteMaxHeight = (int)d;
                 break;
             case 181:
-                this.selectedOverworldGeneratorOptions.andesiteSize = (int)f;
+                this.selectedOverworldGeneratorOptions.andesiteSize = (int)d;
                 break;
             case 182:
-                this.selectedOverworldGeneratorOptions.andesiteCount = (int)f;
+                this.selectedOverworldGeneratorOptions.andesiteCount = (int)d;
                 break;
             case 183:
-                this.selectedOverworldGeneratorOptions.andesiteMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.andesiteMinHeight = (int)d;
                 break;
             case 184:
-                this.selectedOverworldGeneratorOptions.andesiteMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.andesiteMaxHeight = (int)d;
                 break;
             case 185:
-                this.selectedOverworldGeneratorOptions.coalSize = (int)f;
+                this.selectedOverworldGeneratorOptions.coalSize = (int)d;
                 break;
             case 186:
-                this.selectedOverworldGeneratorOptions.coalCount = (int)f;
+                this.selectedOverworldGeneratorOptions.coalCount = (int)d;
                 break;
             case 187:
-                this.selectedOverworldGeneratorOptions.coalMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.coalMinHeight = (int)d;
                 break;
             case 189:
-                this.selectedOverworldGeneratorOptions.coalMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.coalMaxHeight = (int)d;
                 break;
             case 190:
-                this.selectedOverworldGeneratorOptions.ironSize = (int)f;
+                this.selectedOverworldGeneratorOptions.ironSize = (int)d;
                 break;
             case 191:
-                this.selectedOverworldGeneratorOptions.ironCount = (int)f;
+                this.selectedOverworldGeneratorOptions.ironCount = (int)d;
                 break;
             case 192:
-                this.selectedOverworldGeneratorOptions.ironMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.ironMinHeight = (int)d;
                 break;
             case 193:
-                this.selectedOverworldGeneratorOptions.ironMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.ironMaxHeight = (int)d;
                 break;
             case 194:
-                this.selectedOverworldGeneratorOptions.goldSize = (int)f;
+                this.selectedOverworldGeneratorOptions.goldSize = (int)d;
                 break;
             case 195:
-                this.selectedOverworldGeneratorOptions.goldCount = (int)f;
+                this.selectedOverworldGeneratorOptions.goldCount = (int)d;
                 break;
             case 196:
-                this.selectedOverworldGeneratorOptions.goldMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.goldMinHeight = (int)d;
                 break;
             case 197:
-                this.selectedOverworldGeneratorOptions.goldMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.goldMaxHeight = (int)d;
                 break;
             case 198:
-                this.selectedOverworldGeneratorOptions.redstoneSize = (int)f;
+                this.selectedOverworldGeneratorOptions.redstoneSize = (int)d;
                 break;
             case 199:
-                this.selectedOverworldGeneratorOptions.redstoneCount = (int)f;
+                this.selectedOverworldGeneratorOptions.redstoneCount = (int)d;
                 break;
             case 200:
-                this.selectedOverworldGeneratorOptions.redstoneMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.redstoneMinHeight = (int)d;
                 break;
             case 201:
-                this.selectedOverworldGeneratorOptions.redstoneMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.redstoneMaxHeight = (int)d;
                 break;
             case 202:
-                this.selectedOverworldGeneratorOptions.diamondSize = (int)f;
+                this.selectedOverworldGeneratorOptions.diamondSize = (int)d;
                 break;
             case 203:
-                this.selectedOverworldGeneratorOptions.diamondCount = (int)f;
+                this.selectedOverworldGeneratorOptions.diamondCount = (int)d;
                 break;
             case 204:
-                this.selectedOverworldGeneratorOptions.diamondMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.diamondMinHeight = (int)d;
                 break;
             case 205:
-                this.selectedOverworldGeneratorOptions.diamondMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.diamondMaxHeight = (int)d;
                 break;
             case 206:
-                this.selectedOverworldGeneratorOptions.lapisSize = (int)f;
+                this.selectedOverworldGeneratorOptions.lapisSize = (int)d;
                 break;
             case 207:
-                this.selectedOverworldGeneratorOptions.lapisCount = (int)f;
+                this.selectedOverworldGeneratorOptions.lapisCount = (int)d;
                 break;
             case 208:
-                this.selectedOverworldGeneratorOptions.lapisMinHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.lapisMinHeight = (int)d;
                 break;
             case 209:
-                this.selectedOverworldGeneratorOptions.lapisMaxHeight = (int)f;
+                this.selectedOverworldGeneratorOptions.lapisMaxHeight = (int)d;
         }
 
         if (i >= 100 && i < 116) {
-            GuiElement guiElement = this.overworldGeneratorOptions.getElement(i - 100 + 132);
-            if (guiElement != null) {
-                ((TextFieldWidget)guiElement).setText(this.formatValue(i, f));
+            GuiEventListener guiEventListener = this.overworldGeneratorOptions.getElement(i - 100 + 132);
+            if (guiEventListener != null) {
+                ((TextFieldWidget)guiEventListener).setText(this.formatValue(i, d));
             }
         }
 
         if (!this.selectedOverworldGeneratorOptions.equals(this.defaultOverworldGeneratorOptions)) {
             this.updateDefaultsButton(true);
-        }
-    }
-
-    @Override
-    protected void buttonClicked(ButtonWidget buttonWidget) {
-        if (buttonWidget.active) {
-            switch (buttonWidget.id) {
-                case 300:
-                    this.parentScreen.generatorOptions = this.selectedOverworldGeneratorOptions.toString();
-                    this.minecraft.openScreen(this.parentScreen);
-                    break;
-                case 301:
-                    for (int i = 0; i < this.overworldGeneratorOptions.size(); i++) {
-                        OverworldGeneratorOptionsWidget.GeneratorOptionsEntry generatorOptionsEntry = this.overworldGeneratorOptions.getEntry(i);
-                        GuiElement guiElement = generatorOptionsEntry.getLeft();
-                        if (guiElement instanceof ButtonWidget) {
-                            ButtonWidget buttonWidget2 = (ButtonWidget)guiElement;
-                            if (buttonWidget2 instanceof GeneratorOptionSlider) {
-                                float f = ((GeneratorOptionSlider)buttonWidget2).getAmount() * (0.75F + this.random.nextFloat() * 0.5F)
-                                    + (this.random.nextFloat() * 0.1F - 0.05F);
-                                ((GeneratorOptionSlider)buttonWidget2).setAmount(MathHelper.clamp(f, 0.0F, 1.0F));
-                            } else if (buttonWidget2 instanceof GeneratorOptionToggle) {
-                                ((GeneratorOptionToggle)buttonWidget2).setValue(this.random.nextBoolean());
-                            }
-                        }
-
-                        GuiElement guiElement2 = generatorOptionsEntry.getRight();
-                        if (guiElement2 instanceof ButtonWidget) {
-                            ButtonWidget buttonWidget3 = (ButtonWidget)guiElement2;
-                            if (buttonWidget3 instanceof GeneratorOptionSlider) {
-                                float g = ((GeneratorOptionSlider)buttonWidget3).getAmount() * (0.75F + this.random.nextFloat() * 0.5F)
-                                    + (this.random.nextFloat() * 0.1F - 0.05F);
-                                ((GeneratorOptionSlider)buttonWidget3).setAmount(MathHelper.clamp(g, 0.0F, 1.0F));
-                            } else if (buttonWidget3 instanceof GeneratorOptionToggle) {
-                                ((GeneratorOptionToggle)buttonWidget3).setValue(this.random.nextBoolean());
-                            }
-                        }
-                    }
-                    break;
-                case 302:
-                    this.overworldGeneratorOptions.prevPage();
-                    this.updatePageIndicators();
-                    break;
-                case 303:
-                    this.overworldGeneratorOptions.nextPage();
-                    this.updatePageIndicators();
-                    break;
-                case 304:
-                    if (this.defaultsButtonActive) {
-                        this.queueButtonClick(304);
-                    }
-                    break;
-                case 305:
-                    this.minecraft.openScreen(new CustomizeWorldPresetsScreen(this));
-                    break;
-                case 306:
-                    this.toggleDefaults();
-                    break;
-                case 307:
-                    this.queuedButtonId = 0;
-                    this.toggleDefaults();
-            }
         }
     }
 
@@ -1185,7 +1202,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     private void toggleDefaults() {
         switch (this.queuedButtonId) {
             case 300:
-                this.buttonClicked((GeneratorOptionToggle)this.overworldGeneratorOptions.getElement(300));
+                this.m_17254699();
                 break;
             case 304:
                 this.resetOverworldGeneratorOptions();
@@ -1205,7 +1222,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
         this.nextPageButton.active = !bl;
         this.defaultsButton.active = this.defaultsButtonActive && !bl;
         this.presetsButton.active = !bl;
-        this.overworldGeneratorOptions.setActive(!bl);
+        this.overworldGeneratorOptions.m_46820690(!bl);
     }
 
     private void updatePageIndicators() {
@@ -1217,25 +1234,26 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     }
 
     @Override
-    protected void keyPressed(char c, int i) {
-        super.keyPressed(c, i);
-        if (this.queuedButtonId == 0) {
-            switch (i) {
-                case 200:
-                    this.modifyValue(1.0F);
-                    break;
-                case 208:
-                    this.modifyValue(-1.0F);
-                    break;
-                default:
-                    this.overworldGeneratorOptions.keyPressed(c, i);
-            }
+    public boolean keyPressed(int i, int j, int k) {
+        if (this.queuedButtonId != 0) {
+            return false;
+        }
+
+        switch (i) {
+            case 264:
+                this.modifyValue(-1.0F);
+                return true;
+            case 265:
+                this.modifyValue(1.0F);
+                return true;
+            default:
+                return super.keyPressed(i, j, k);
         }
     }
 
     private void modifyValue(float f) {
-        GuiElement guiElement = this.overworldGeneratorOptions.getSelected();
-        if (guiElement instanceof TextFieldWidget) {
+        GuiEventListener guiEventListener = this.overworldGeneratorOptions.getSelected();
+        if (guiEventListener instanceof TextFieldWidget) {
             float g = f;
             if (Screen.isShiftDown()) {
                 g *= 0.1F;
@@ -1249,12 +1267,12 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 }
             }
 
-            TextFieldWidget textFieldWidget = (TextFieldWidget)guiElement;
+            TextFieldWidget textFieldWidget = (TextFieldWidget)guiEventListener;
             Float float_ = Floats.tryParse(textFieldWidget.getText());
             if (float_ != null) {
                 float_ = float_ + g;
                 int i = textFieldWidget.getId();
-                String string = this.formatValue(textFieldWidget.getId(), float_);
+                String string = this.formatValue(textFieldWidget.getId(), float_.floatValue());
                 textFieldWidget.setText(string);
                 this.setValue(i, string);
             }
@@ -1262,20 +1280,23 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     }
 
     @Override
-    protected void mouseClicked(int i, int j, int k) {
-        super.mouseClicked(i, j, k);
-        if (this.queuedButtonId == 0 && !this.skipNextClick) {
-            this.overworldGeneratorOptions.mouseClicked(i, j, k);
+    public boolean mouseClicked(double d, double e, int i) {
+        if (super.mouseClicked(d, e, i)) {
+            return true;
+        } else {
+            return this.queuedButtonId == 0 && !this.skipNextClick ? this.overworldGeneratorOptions.mouseClicked(d, e, i) : false;
         }
     }
 
     @Override
-    protected void mouseReleased(int i, int j, int k) {
-        super.mouseReleased(i, j, k);
-        if (this.skipNextClick) {
+    public boolean mouseReleased(double d, double e, int i) {
+        if (super.mouseReleased(d, e, i)) {
+            return true;
+        } else if (this.skipNextClick) {
             this.skipNextClick = false;
-        } else if (this.queuedButtonId == 0) {
-            this.overworldGeneratorOptions.mouseReleased(i, j, k);
+            return false;
+        } else {
+            return this.queuedButtonId != 0 ? false : this.overworldGeneratorOptions.mouseReleased(d, e, i);
         }
     }
 
@@ -1311,8 +1332,8 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirmTitle"), this.width / 2, 105, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm1"), this.width / 2, 125, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm2"), this.width / 2, 135, 16777215);
-            this.confirmYesButton.render(this.minecraft, i, j, f);
-            this.confirmNoButton.render(this.minecraft, i, j, f);
+            this.confirmYesButton.render(i, j, f);
+            this.confirmNoButton.render(i, j, f);
         }
     }
 }

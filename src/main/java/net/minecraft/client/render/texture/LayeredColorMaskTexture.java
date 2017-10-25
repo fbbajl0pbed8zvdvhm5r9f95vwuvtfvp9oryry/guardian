@@ -1,17 +1,16 @@
 package net.minecraft.client.render.texture;
 
-import java.awt.Graphics;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Resource;
-import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.util.math.MathHelper;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -30,71 +29,45 @@ public class LayeredColorMaskTexture extends AbstractTexture {
 
     @Override
     public void load(ResourceManager resourceManager) throws IOException {
-        this.clearGlId();
-        Resource resource = null;
+        try (
+            Resource resource = resourceManager.getResource(this.baseLayerLocation);
+            NativeImage nativeImage = NativeImage.read(resource.asStream());
+            NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth(), nativeImage.getHeight(), false);
+        ) {
+            nativeImage2.copyFrom(nativeImage);
 
-        BufferedImage bufferedImage2;
-        label198: {
-            try {
-                resource = resourceManager.getResource(this.baseLayerLocation);
-                BufferedImage bufferedImage = TextureUtil.readImage(resource.asStream());
-                int i = bufferedImage.getType();
-                if (i == 0) {
-                    i = 6;
-                }
-
-                bufferedImage2 = new BufferedImage(bufferedImage.getWidth(), bufferedImage.getHeight(), i);
-                Graphics graphics = bufferedImage2.getGraphics();
-                graphics.drawImage(bufferedImage, 0, 0, null);
-                int j = 0;
-
-                while (true) {
-                    if (j >= 17 || j >= this.layerMaskPaths.size() || j >= this.layerColors.size()) {
-                        break label198;
-                    }
-
-                    Resource resource2 = null;
-
-                    try {
-                        String string = this.layerMaskPaths.get(j);
-                        int k = this.layerColors.get(j).getTextureDiffuseColor();
-                        if (string != null) {
-                            resource2 = resourceManager.getResource(new Identifier(string));
-                            BufferedImage bufferedImage3 = TextureUtil.readImage(resource2.asStream());
-                            if (bufferedImage3.getWidth() == bufferedImage2.getWidth()
-                                && bufferedImage3.getHeight() == bufferedImage2.getHeight()
-                                && bufferedImage3.getType() == 6) {
-                                for (int l = 0; l < bufferedImage3.getHeight(); l++) {
-                                    for (int m = 0; m < bufferedImage3.getWidth(); m++) {
-                                        int n = bufferedImage3.getRGB(m, l);
-                                        if ((n & 0xFF000000) != 0) {
-                                            int o = (n & 0xFF0000) << 8 & 0xFF000000;
-                                            int p = bufferedImage.getRGB(m, l);
-                                            int q = MathHelper.mulARGB(p, k) & 16777215;
-                                            bufferedImage3.setRGB(m, l, o | q);
-                                        }
+            for (int i = 0; i < 17 && i < this.layerMaskPaths.size() && i < this.layerColors.size(); i++) {
+                String string = this.layerMaskPaths.get(i);
+                if (string != null) {
+                    try (
+                        Resource resource2 = resourceManager.getResource(new Identifier(string));
+                        NativeImage nativeImage3 = NativeImage.read(resource2.asStream());
+                    ) {
+                        int j = this.layerColors.get(i).getTextureDiffuseColor();
+                        if (nativeImage3.getWidth() == nativeImage2.getWidth() && nativeImage3.getHeight() == nativeImage2.getHeight()) {
+                            for (int k = 0; k < nativeImage3.getHeight(); k++) {
+                                for (int l = 0; l < nativeImage3.getWidth(); l++) {
+                                    int m = nativeImage3.getPixelRGBA(l, k);
+                                    if ((m & 0xFF000000) != 0) {
+                                        int n = (m & 0xFF) << 24 & 0xFF000000;
+                                        int o = nativeImage.getPixelRGBA(l, k);
+                                        int p = MathHelper.mulARGB(o, j) & 16777215;
+                                        nativeImage2.blendPixel(l, k, n | p);
                                     }
                                 }
-
-                                bufferedImage2.getGraphics().drawImage(bufferedImage3, 0, 0, null);
                             }
                         }
-                    } finally {
-                        IOUtils.closeQuietly(resource2);
                     }
-
-                    j++;
                 }
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't load layered image", iOException);
-            } finally {
-                IOUtils.closeQuietly(resource);
             }
 
-            return;
+            TextureUtil.prepare(this.getGlId(), nativeImage2.getWidth(), nativeImage2.getHeight());
+            GlStateManager.pixelTransfer(3357, Float.MAX_VALUE);
+            nativeImage2.upload(0, 0, 0, false);
+            GlStateManager.pixelTransfer(3357, 0.0F);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load layered color mask image", iOException);
         }
-
-        TextureUtil.uploadTexture(this.getGlId(), bufferedImage2);
     }
 }
 
