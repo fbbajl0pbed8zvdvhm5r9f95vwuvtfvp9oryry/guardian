@@ -120,9 +120,11 @@ public class ZippedPack extends CustomPack {
                 if (j >= 0) {
                     String string4 = string3.substring(0, j);
                     String string5 = string3.substring(j + 1);
-                    String[] strings = string5.split("/");
-                    if (strings.length >= i + 1 && !string3.endsWith(".mcmeta")) {
-                        list.add(new Identifier(string4, string5));
+                    if (string5.startsWith(string + "/")) {
+                        String[] strings = string5.substring(string.length() + 2).split("/");
+                        if (strings.length >= i + 1 && !string3.endsWith(".mcmeta")) {
+                            list.add(new Identifier(string4, string5));
+                        }
                     }
                 }
             }

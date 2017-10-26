@@ -32,6 +32,7 @@ import net.minecraft.resource.pack.CustomPack;
 import net.minecraft.resource.pack.DirectoryPack;
 import net.minecraft.resource.pack.Pack;
 import net.minecraft.resource.pack.PackType;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -105,13 +106,17 @@ public class BuiltInResourcePack implements Pack {
     }
 
     @Nullable
-    public InputStream getAsset(Identifier identifier) throws FileNotFoundException {
-        File file = this.assets.getFile(identifier);
-        return file != null && file.isFile() ? new FileInputStream(file) : null;
-    }
-
-    @Nullable
     private InputStream openResource(PackType packType, Identifier identifier) {
+        if (packType == PackType.CLIENT_RESOURCES) {
+            File file = this.assets.getFile(identifier);
+            if (file != null) {
+                try {
+                    return new FileInputStream(file);
+                } catch (FileNotFoundException var6) {
+                }
+            }
+        }
+
         String string = "/" + packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath();
 
         try {
@@ -124,7 +129,13 @@ public class BuiltInResourcePack implements Pack {
 
     @Override
     public boolean hasResource(PackType packType, Identifier identifier) {
-        return this.openResource(packType, identifier) != null || this.assets.hasFile(identifier);
+        InputStream inputStream = this.openResource(packType, identifier);
+        if (inputStream != null) {
+            IOUtils.closeQuietly(inputStream);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -134,7 +145,7 @@ public class BuiltInResourcePack implements Pack {
 
     @Nullable
     @Override
-    public <T> T getMetadataSection(ResourceMetadataSerializer<T> resourceMetadataSerializer) throws IOException {
+    public <T> T getMetadataSection(ResourceMetadataSerializer<T> resourceMetadataSerializer) {
         try {
             InputStream inputStream = new FileInputStream(this.assets.getMetaFile());
             return CustomPack.getMetadataSection(resourceMetadataSerializer, inputStream);

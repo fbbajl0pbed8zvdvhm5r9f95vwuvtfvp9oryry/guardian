@@ -83,6 +83,7 @@ public class FallbackResourceManager implements ResourceManager {
             list.addAll(pack.findResources(this.type, string, Integer.MAX_VALUE));
         }
 
+        Collections.sort(list);
         return list;
     }
 

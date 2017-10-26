@@ -32,7 +32,7 @@ public class StructureManager implements ResourceReloadListener {
     public StructureManager(MinecraftServer minecraftServer, File file, DataFixerUpper dataFixerUpper) {
         this.server = minecraftServer;
         this.dfu = dataFixerUpper;
-        this.generatedDir = new File(new File(file, "generated/"), "structures/");
+        this.generatedDir = new File(file, "generated/");
         minecraftServer.getResourceManager().addListener(this);
     }
 
@@ -66,7 +66,7 @@ public class StructureManager implements ResourceReloadListener {
             return false;
         }
 
-        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + identifier.getPath() + ".nbt");
+        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + "structures/" + identifier.getPath() + ".nbt");
 
         try (InputStream inputStream = new FileInputStream(file)) {
             this.loadStructure(identifier, inputStream);
@@ -112,10 +112,10 @@ public class StructureManager implements ResourceReloadListener {
             return false;
         }
 
-        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + identifier.getPath() + ".nbt");
+        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + "structures/" + identifier.getPath() + ".nbt");
         File file2 = file.getParentFile();
         if (file2 != null && !file2.isDirectory() && !file2.mkdirs()) {
-            LOGGER.error("Could not create directory for generated structured at " + file2);
+            LOGGER.error("Could not create directory for generated structures at " + file2);
             return false;
         }
 
