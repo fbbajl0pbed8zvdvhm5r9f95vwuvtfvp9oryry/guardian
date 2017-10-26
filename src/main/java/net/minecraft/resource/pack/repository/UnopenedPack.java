@@ -27,11 +27,13 @@ public class UnopenedPack {
     private final boolean fixed;
 
     @Nullable
-    public static <T extends UnopenedPack> T create(String string, boolean bl, Supplier<Pack> supplier, UnopenedPack.Factory<T> factory) {
+    public static <T extends UnopenedPack> T create(
+        String string, boolean bl, Supplier<Pack> supplier, UnopenedPack.Factory<T> factory, UnopenedPack.Position position
+    ) {
         try (Pack pack = supplier.get()) {
             PackMetadataSection packMetadataSection = pack.getMetadataSection(PackMetadataSection.SERIALIZER);
             if (packMetadataSection != null) {
-                return factory.create(string, bl, supplier, pack, packMetadataSection);
+                return factory.create(string, bl, supplier, pack, packMetadataSection, position);
             }
 
             LOGGER.warn("Couldn't find pack meta for " + pack);
@@ -62,7 +64,7 @@ public class UnopenedPack {
         this.fixed = bl2;
     }
 
-    public UnopenedPack(String string, boolean bl, Supplier<Pack> supplier, Pack pack, PackMetadataSection packMetadataSection) {
+    public UnopenedPack(String string, boolean bl, Supplier<Pack> supplier, Pack pack, PackMetadataSection packMetadataSection, UnopenedPack.Position position) {
         this(
             string,
             bl,
@@ -70,7 +72,7 @@ public class UnopenedPack {
             new LiteralText(pack.getName()),
             packMetadataSection.getDescription(),
             PackCompatibility.of(packMetadataSection.getFormat()),
-            UnopenedPack.Position.TOP,
+            position,
             false
         );
     }
@@ -132,7 +134,7 @@ public class UnopenedPack {
     @FunctionalInterface
     public interface Factory<T extends UnopenedPack> {
         @Nullable
-        T create(String string, boolean bl, Supplier<Pack> supplier, Pack pack, PackMetadataSection packMetadataSection);
+        T create(String string, boolean bl, Supplier<Pack> supplier, Pack pack, PackMetadataSection packMetadataSection, UnopenedPack.Position position);
     }
 
     public enum Position {

@@ -30,7 +30,7 @@ public class DirectoryRepositorySource implements RepositorySource {
         if (files != null) {
             for (File file : files) {
                 String string = "file/" + file.getName();
-                T unopenedPack = UnopenedPack.create(string, false, this.getFactory(file), factory);
+                T unopenedPack = UnopenedPack.create(string, false, this.getFactory(file), factory, UnopenedPack.Position.TOP);
                 if (unopenedPack != null) {
                     map.put(string, unopenedPack);
                 }

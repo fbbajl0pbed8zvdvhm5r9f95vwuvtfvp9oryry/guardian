@@ -4,18 +4,20 @@ import com.google.common.base.Functions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 public class PackRepository<T extends UnopenedPack> {
     private final Set<RepositorySource> sources = Sets.newHashSet();
-    private final Map<String, T> available = Maps.newHashMap();
+    private final Map<String, T> available = Maps.newLinkedHashMap();
     private final List<T> selected = Lists.newLinkedList();
     private final UnopenedPack.Factory<T> factory;
 
@@ -32,6 +34,7 @@ public class PackRepository<T extends UnopenedPack> {
             repositorySource.loadPacks(this.available, this.factory);
         }
 
+        this.sortAvailable();
         this.selected.addAll(set.stream().map(this.available::get).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new)));
 
         for (T unopenedPack : this.available.values()) {
@@ -39,6 +42,14 @@ public class PackRepository<T extends UnopenedPack> {
                 unopenedPack.getPosition().insert(this.selected, unopenedPack, Functions.identity(), false);
             }
         }
+    }
+
+    private void sortAvailable() {
+        List<Entry<String, T>> list = new ArrayList<>(this.available.entrySet());
+        this.available.clear();
+        list.stream().sorted(Entry.comparingByKey()).forEachOrdered(entry -> {
+            UnopenedPack var10000 = this.available.put(entry.getKey(), entry.getValue());
+        });
     }
 
     public void select(Collection<T> collection) {

@@ -78,14 +78,22 @@ public abstract class CustomPack implements Pack {
             bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
             jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
         } catch (RuntimeException runtimeException) {
-            throw new JsonParseException(runtimeException);
+            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", runtimeException);
+            return null;
         } finally {
             IOUtils.closeQuietly(bufferedReader);
         }
 
-        return !jsonObject.has(resourceMetadataSerializer.getName())
-            ? null
-            : resourceMetadataSerializer.deserialize(JsonUtils.getJsonObject(jsonObject, resourceMetadataSerializer.getName()));
+        if (!jsonObject.has(resourceMetadataSerializer.getName())) {
+            return null;
+        }
+
+        try {
+            return resourceMetadataSerializer.deserialize(JsonUtils.getJsonObject(jsonObject, resourceMetadataSerializer.getName()));
+        } catch (JsonParseException jsonParseException) {
+            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", jsonParseException);
+            return null;
+        }
     }
 
     @Override

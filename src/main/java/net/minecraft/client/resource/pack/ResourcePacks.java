@@ -55,7 +55,7 @@ public class ResourcePacks implements RepositorySource {
 
     @Override
     public <T extends UnopenedPack> void loadPacks(Map<String, T> map, UnopenedPack.Factory<T> factory) {
-        T unopenedPack = UnopenedPack.create("vanilla", true, () -> this.defaultPack, factory);
+        T unopenedPack = UnopenedPack.create("vanilla", true, () -> this.defaultPack, factory, UnopenedPack.Position.BOTTOM);
         if (unopenedPack != null) {
             map.put("vanilla", unopenedPack);
         }
@@ -73,9 +73,9 @@ public class ResourcePacks implements RepositorySource {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "17w43a");
+        map.put("X-Minecraft-Version", "17w43b");
         map.put("X-Minecraft-Pack-Format", String.valueOf(3));
-        map.put("User-Agent", "Minecraft Java/17w43a");
+        map.put("User-Agent", "Minecraft Java/17w43b");
         return map;
     }
 

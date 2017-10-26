@@ -23,13 +23,15 @@ public class UnopenedResourcePack extends UnopenedPack {
     @Nullable
     private Identifier iconLocation;
 
-    public UnopenedResourcePack(String string, boolean bl, Supplier<Pack> supplier, Pack pack, PackMetadataSection packMetadataSection) {
-        super(string, bl, supplier, pack, packMetadataSection);
+    public UnopenedResourcePack(
+        String string, boolean bl, Supplier<Pack> supplier, Pack pack, PackMetadataSection packMetadataSection, UnopenedPack.Position position
+    ) {
+        super(string, bl, supplier, pack, packMetadataSection, position);
         NativeImage nativeImage = null;
 
         try (InputStream inputStream = pack.getRootResource("pack.png")) {
             nativeImage = NativeImage.read(inputStream);
-        } catch (IOException | IllegalArgumentException var20) {
+        } catch (IOException | IllegalArgumentException var21) {
         }
 
         this.icon = nativeImage;

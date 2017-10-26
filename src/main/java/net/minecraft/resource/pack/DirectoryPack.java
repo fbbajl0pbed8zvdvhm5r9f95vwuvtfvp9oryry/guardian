@@ -103,7 +103,7 @@ public class DirectoryPack extends CustomPack {
             for (File file2 : files) {
                 if (file2.isDirectory()) {
                     if (i > 0) {
-                        this.collectResources(file2, i - 1, string, list, string2 + file2.getName());
+                        this.collectResources(file2, i - 1, string, list, string2 + file2.getName() + "/");
                     }
                 } else if (!file2.getName().endsWith(".mcmeta")) {
                     list.add(new Identifier(string, string2 + file2.getName()));
