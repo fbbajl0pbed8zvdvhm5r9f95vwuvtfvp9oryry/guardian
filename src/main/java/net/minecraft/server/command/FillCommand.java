@@ -1,182 +1,232 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
-import java.util.Collections;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.block.pattern.BlockPointer;
+import net.minecraft.command.argument.BlockArgument;
+import net.minecraft.command.argument.BlockInput;
+import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.StructureBox;
 
-public class FillCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "fill";
-    }
+public class FillCommand {
+    private static final ParameterizedCommandExceptionType AREA_TOO_LARGE_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.fill.toobig", "Too many blocks in the specified area (maximum ${max}, specified ${count})", "max", "count"
+    );
+    private static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultState(), null);
+    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType("commands.fill.failed", "No blocks were cloned");
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.fill.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 7) {
-            throw new IncorrectUsageException("commands.fill.usage");
-        }
-
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
-        BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
-        BlockPos blockPos2 = parseBlockPos(commandSource, strings, 3, false);
-        Block block = AbstractCommand.parseBlock(commandSource, strings[6]);
-        BlockState blockState;
-        if (strings.length >= 8) {
-            blockState = parseBlockState(block, strings[7]);
-        } else {
-            blockState = block.defaultState();
-        }
-
-        BlockPos blockPos3 = new BlockPos(
-            Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("fill")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("from", BlockPosArgument.blockPos())
+                        .then(
+                            CommandManager.argument("to", BlockPosArgument.blockPos())
+                                .then(
+                                    CommandManager.argument("block", BlockArgument.block())
+                                        .executes(
+                                            commandContext -> fillBlocks(
+                                                commandContext.getSource(),
+                                                new StructureBox(
+                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                ),
+                                                BlockArgument.getBlock(commandContext, "block"),
+                                                FillCommand.Mode.REPLACE,
+                                                null
+                                            )
+                                        )
+                                        .then(
+                                            CommandManager.literal("replace")
+                                                .executes(
+                                                    commandContext -> fillBlocks(
+                                                        commandContext.getSource(),
+                                                        new StructureBox(
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                        ),
+                                                        BlockArgument.getBlock(commandContext, "block"),
+                                                        FillCommand.Mode.REPLACE,
+                                                        null
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.argument("filter", BlockArgument.block())
+                                                        .executes(
+                                                            commandContext -> fillBlocks(
+                                                                commandContext.getSource(),
+                                                                new StructureBox(
+                                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                                ),
+                                                                BlockArgument.getBlock(commandContext, "block"),
+                                                                FillCommand.Mode.REPLACE,
+                                                                BlockArgument.getBlock(commandContext, "filter")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                        .then(
+                                            CommandManager.literal("keep")
+                                                .executes(
+                                                    commandContext -> fillBlocks(
+                                                        commandContext.getSource(),
+                                                        new StructureBox(
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                        ),
+                                                        BlockArgument.getBlock(commandContext, "block"),
+                                                        FillCommand.Mode.REPLACE,
+                                                        blockPointer -> blockPointer.getWorld().isAir(blockPointer.getPos())
+                                                    )
+                                                )
+                                        )
+                                        .then(
+                                            CommandManager.literal("outline")
+                                                .executes(
+                                                    commandContext -> fillBlocks(
+                                                        commandContext.getSource(),
+                                                        new StructureBox(
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                        ),
+                                                        BlockArgument.getBlock(commandContext, "block"),
+                                                        FillCommand.Mode.OUTLINE,
+                                                        null
+                                                    )
+                                                )
+                                        )
+                                        .then(
+                                            CommandManager.literal("hollow")
+                                                .executes(
+                                                    commandContext -> fillBlocks(
+                                                        commandContext.getSource(),
+                                                        new StructureBox(
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                        ),
+                                                        BlockArgument.getBlock(commandContext, "block"),
+                                                        FillCommand.Mode.HOLLOW,
+                                                        null
+                                                    )
+                                                )
+                                        )
+                                        .then(
+                                            CommandManager.literal("destroy")
+                                                .executes(
+                                                    commandContext -> fillBlocks(
+                                                        commandContext.getSource(),
+                                                        new StructureBox(
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "to")
+                                                        ),
+                                                        BlockArgument.getBlock(commandContext, "block"),
+                                                        FillCommand.Mode.DESTROY,
+                                                        null
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                )
         );
-        BlockPos blockPos4 = new BlockPos(
-            Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
-        );
-        int i = (blockPos4.getX() - blockPos3.getX() + 1) * (blockPos4.getY() - blockPos3.getY() + 1) * (blockPos4.getZ() - blockPos3.getZ() + 1);
-        if (i > 32768) {
-            throw new CommandException("commands.fill.tooManyBlocks", i, 32768);
+    }
+
+    private static int fillBlocks(
+        CommandSourceStack commandSourceStack,
+        StructureBox structureBox,
+        BlockInput blockInput,
+        FillCommand.Mode mode,
+        @Nullable Predicate<BlockPointer> predicate
+    ) throws CommandSyntaxException {
+        int i = structureBox.getSpanX() * structureBox.getSpanY() * structureBox.getSpanZ();
+        if (i >= 32768) {
+            throw AREA_TOO_LARGE_EXCEPTION.create(32768, i);
         }
 
-        if (blockPos3.getY() >= 0 && blockPos4.getY() < 256) {
-            World world = commandSource.getCommandSourceWorld();
+        List<BlockPos> list = Lists.newArrayList();
+        ServerWorld serverWorld = commandSourceStack.getWorld();
+        int j = 0;
 
-            for (int j = blockPos3.getZ(); j <= blockPos4.getZ(); j += 16) {
-                for (int k = blockPos3.getX(); k <= blockPos4.getX(); k += 16) {
-                    if (!world.isChunkLoaded(new BlockPos(k, blockPos4.getY() - blockPos3.getY(), j))) {
-                        throw new CommandException("commands.fill.outOfWorld");
+        for (BlockPos blockPos : BlockPos.Mutable.iterateRegion(
+            structureBox.minX, structureBox.minY, structureBox.minZ, structureBox.maxX, structureBox.maxY, structureBox.maxZ
+        )) {
+            if (predicate == null || predicate.test(new BlockPointer(serverWorld, blockPos, true))) {
+                BlockInput blockInput2 = mode.filter.filter(structureBox, blockPos, blockInput, serverWorld);
+                if (blockInput2 != null) {
+                    BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
+                    if (blockEntity != null && blockEntity instanceof Inventory) {
+                        ((Inventory)blockEntity).clear();
+                    }
+
+                    if (blockInput2.set(serverWorld, blockPos, 2)) {
+                        list.add(blockPos.immutable());
+                        j++;
                     }
                 }
             }
-
-            NbtCompound nbtCompound = new NbtCompound();
-            boolean bl = false;
-            if (strings.length >= 10 && block.hasBlockEntity()) {
-                String string = parseString(strings, 9);
-
-                try {
-                    nbtCompound = SnbtParser.parse(string);
-                    bl = true;
-                } catch (NbtException nbtException) {
-                    throw new CommandException("commands.fill.tagError", nbtException.getMessage());
-                }
-            }
-
-            List<BlockPos> list = Lists.newArrayList();
-            i = 0;
-
-            for (int l = blockPos3.getZ(); l <= blockPos4.getZ(); l++) {
-                for (int m = blockPos3.getY(); m <= blockPos4.getY(); m++) {
-                    for (int n = blockPos3.getX(); n <= blockPos4.getX(); n++) {
-                        BlockPos blockPos5 = new BlockPos(n, m, l);
-                        if (strings.length >= 9) {
-                            if (!"outline".equals(strings[8]) && !"hollow".equals(strings[8])) {
-                                if ("destroy".equals(strings[8])) {
-                                    world.breakBlock(blockPos5, true);
-                                } else if ("keep".equals(strings[8])) {
-                                    if (!world.isAir(blockPos5)) {
-                                        continue;
-                                    }
-                                } else if ("replace".equals(strings[8]) && !block.hasBlockEntity() && strings.length > 9) {
-                                    Block block2 = AbstractCommand.parseBlock(commandSource, strings[9]);
-                                    if (world.getBlockState(blockPos5).getBlock() != block2
-                                        || strings.length > 10
-                                            && !"-1".equals(strings[10])
-                                            && !"*".equals(strings[10])
-                                            && !AbstractCommand.parseBlockStatePredicate(block2, strings[10]).apply(world.getBlockState(blockPos5))) {
-                                        continue;
-                                    }
-                                }
-                            } else if (n != blockPos3.getX()
-                                && n != blockPos4.getX()
-                                && m != blockPos3.getY()
-                                && m != blockPos4.getY()
-                                && l != blockPos3.getZ()
-                                && l != blockPos4.getZ()) {
-                                if ("hollow".equals(strings[8])) {
-                                    world.setBlockState(blockPos5, Blocks.AIR.defaultState(), 2);
-                                    list.add(blockPos5);
-                                }
-                                continue;
-                            }
-                        }
-
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos5);
-                        if (blockEntity != null && blockEntity instanceof Inventory) {
-                            ((Inventory)blockEntity).clear();
-                        }
-
-                        if (world.setBlockState(blockPos5, blockState, 2)) {
-                            list.add(blockPos5);
-                            i++;
-                            if (bl) {
-                                BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
-                                if (blockEntity2 != null) {
-                                    nbtCompound.putInt("x", blockPos5.getX());
-                                    nbtCompound.putInt("y", blockPos5.getY());
-                                    nbtCompound.putInt("z", blockPos5.getZ());
-                                    blockEntity2.readNbt(nbtCompound);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            for (BlockPos blockPos6 : list) {
-                Block block3 = world.getBlockState(blockPos6).getBlock();
-                world.onBlockChanged(blockPos6, block3, false);
-            }
-
-            if (i <= 0) {
-                throw new CommandException("commands.fill.failed");
-            }
-
-            commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, i);
-            sendSuccess(commandSource, this, "commands.fill.success", i);
-        } else {
-            throw new CommandException("commands.fill.outOfWorld");
         }
+
+        for (BlockPos blockPos2 : list) {
+            Block block = serverWorld.getBlockState(blockPos2).getBlock();
+            serverWorld.onBlockChanged(blockPos2, block, false);
+        }
+
+        if (j == 0) {
+            throw NOTHING_HAPPENED_EXCEPTION.create();
+        }
+
+        commandSourceStack.sendSuccess(new TranslatableText("commands.fill.success", j), true);
+        return j;
     }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length > 0 && strings.length <= 3) {
-            return suggestCoordinate(strings, 0, blockPos);
-        } else if (strings.length > 3 && strings.length <= 6) {
-            return suggestCoordinate(strings, 3, blockPos);
-        } else if (strings.length == 7) {
-            return suggestMatching(strings, Block.REGISTRY.keySet());
-        } else if (strings.length == 9) {
-            return suggestMatching(strings, "replace", "destroy", "keep", "hollow", "outline");
-        } else {
-            return strings.length == 10 && "replace".equals(strings[8]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : Collections.emptyList();
+    enum Mode {
+        REPLACE((structureBox, blockPos, blockInput, serverWorld) -> blockInput),
+        OUTLINE(
+            (structureBox, blockPos, blockInput, serverWorld) -> blockPos.getX() != structureBox.minX
+                    && blockPos.getX() != structureBox.maxX
+                    && blockPos.getY() != structureBox.minY
+                    && blockPos.getY() != structureBox.maxY
+                    && blockPos.getZ() != structureBox.minZ
+                    && blockPos.getZ() != structureBox.maxZ
+                ? null
+                : blockInput
+        ),
+        HOLLOW(
+            (structureBox, blockPos, blockInput, serverWorld) -> blockPos.getX() != structureBox.minX
+                    && blockPos.getX() != structureBox.maxX
+                    && blockPos.getY() != structureBox.minY
+                    && blockPos.getY() != structureBox.maxY
+                    && blockPos.getZ() != structureBox.minZ
+                    && blockPos.getZ() != structureBox.maxZ
+                ? FillCommand.HOLLOW_CORE
+                : blockInput
+        ),
+        DESTROY((structureBox, blockPos, blockInput, serverWorld) -> {
+            serverWorld.breakBlock(blockPos, true);
+            return blockInput;
+        });
+
+        public final SetBlockCommand.Filter filter;
+
+        Mode(SetBlockCommand.Filter filter) {
+            this.filter = filter;
         }
     }
 }

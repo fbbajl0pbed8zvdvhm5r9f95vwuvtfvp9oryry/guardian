@@ -1,0 +1,110 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
+import net.minecraft.entity.Entity;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+
+public class EntityArgument implements ArgumentType<EntitySelector> {
+    public static final SimpleCommandExceptionType TOO_MANY_ENTITIES_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.entity.toomany", "Only one entity is allowed, but the provided selector allows more than one."
+    );
+    public static final SimpleCommandExceptionType TOO_MANY_PLAYERS_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.player.toomany", "Only one player is allowed, but the provided selector allows more than one."
+    );
+    public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.player.entities", "Only players may be affected by this command, but the provided selector includes entities."
+    );
+    public static final SimpleCommandExceptionType ENTITY_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.entity.notfound.entity", "No entity was found"
+    );
+    public static final SimpleCommandExceptionType PLAYER_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.entity.notfound.player", "No player was found"
+    );
+    private final boolean single;
+    private final boolean players;
+
+    protected EntityArgument(boolean bl, boolean bl2) {
+        this.single = bl;
+        this.players = bl2;
+    }
+
+    public static EntityArgument entity() {
+        return new EntityArgument(true, false);
+    }
+
+    public static Entity getEntity(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, EntitySelector.class).findSingleEntity(commandContext.getSource());
+    }
+
+    public static EntityArgument entities() {
+        return new EntityArgument(false, false);
+    }
+
+    public static Collection<? extends Entity> getEntities(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        List<? extends Entity> list = commandContext.getArgument(string, EntitySelector.class).findEntities(commandContext.getSource());
+        if (list.isEmpty()) {
+            throw ENTITY_NOT_FOUND_EXCEPTION.create();
+        } else {
+            return list;
+        }
+    }
+
+    public static EntityArgument player() {
+        return new EntityArgument(true, true);
+    }
+
+    public static ServerPlayerEntity getPlayer(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, EntitySelector.class).findSinglePlayer(commandContext.getSource());
+    }
+
+    public static EntityArgument players() {
+        return new EntityArgument(false, true);
+    }
+
+    public static Collection<ServerPlayerEntity> getPlayers(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        List<ServerPlayerEntity> list = commandContext.getArgument(string, EntitySelector.class).findPlayers(commandContext.getSource());
+        if (list.isEmpty()) {
+            throw PLAYER_NOT_FOUND_EXCEPTION.create();
+        } else {
+            return list;
+        }
+    }
+
+    public <S> EntitySelector parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        int i = 0;
+        EntitySelector entitySelector = EntitySelectorParser.parse(stringReader);
+        if (entitySelector.getMax() > 1 && this.single) {
+            if (this.players) {
+                stringReader.setCursor(0);
+                throw TOO_MANY_ENTITIES_EXCEPTION.createWithContext(stringReader);
+            } else {
+                stringReader.setCursor(0);
+                throw TOO_MANY_PLAYERS_EXCEPTION.createWithContext(stringReader);
+            }
+        } else if (entitySelector.hasNonPlayers() && this.players) {
+            stringReader.setCursor(0);
+            throw NOT_PLAYER_EXCEPTION.createWithContext(stringReader);
+        } else {
+            return entitySelector;
+        }
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        return commandContext.getSource() instanceof SuggestionProvider
+            ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getPlayerNames(), string)
+            : CompletableFuture.completedFuture(Collections.emptyList());
+    }
+}
+

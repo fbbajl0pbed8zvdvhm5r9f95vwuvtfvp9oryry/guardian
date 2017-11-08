@@ -25,6 +25,10 @@ public interface GuiEventListener {
         return false;
     }
 
+    default boolean keyReleased(int i, int j, int k) {
+        return false;
+    }
+
     default boolean charTyped(char c, int i) {
         return false;
     }

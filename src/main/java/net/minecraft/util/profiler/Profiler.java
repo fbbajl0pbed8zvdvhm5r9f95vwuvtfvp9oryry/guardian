@@ -15,14 +15,37 @@ public class Profiler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<String> locations = Lists.newArrayList();
     private final List<Long> times = Lists.newArrayList();
-    public boolean profiling;
+    private boolean profiling;
     private String currentLocation = "";
     private final Map<String, Long> timesByLocation = Maps.newHashMap();
+    private long lastResetTimeNanos;
+    private int lastResetTicks;
 
-    public void reset() {
-        this.timesByLocation.clear();
-        this.currentLocation = "";
-        this.locations.clear();
+    public boolean isProfiling() {
+        return this.profiling;
+    }
+
+    public void stop() {
+        this.profiling = false;
+    }
+
+    public long getLastResetTimeNanos() {
+        return this.lastResetTimeNanos;
+    }
+
+    public int getLastResetTicks() {
+        return this.lastResetTicks;
+    }
+
+    public void reset(int i) {
+        if (!this.profiling) {
+            this.profiling = true;
+            this.timesByLocation.clear();
+            this.currentLocation = "";
+            this.locations.clear();
+            this.lastResetTicks = i;
+            this.lastResetTimeNanos = System.nanoTime();
+        }
     }
 
     public void push(String string) {

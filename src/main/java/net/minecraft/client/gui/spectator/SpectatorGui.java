@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.resource.Identifier;
@@ -36,24 +35,24 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         return MathHelper.clamp((float)l / 2000.0F, 0.0F, 1.0F);
     }
 
-    public void renderHotbar(Window window, float f) {
+    public void renderHotbar(float f) {
         if (this.menu != null) {
             float g = this.getHotbarAlpha();
             if (g <= 0.0F) {
                 this.menu.close();
             } else {
-                int i = window.getWidth() / 2;
+                int i = this.minecraft.window.getGuiScaledWidth() / 2;
                 float h = this.drawOffset;
                 this.drawOffset = -90.0F;
-                float j = window.getHeight() - 22.0F * g;
+                float j = this.minecraft.window.getScreenHeight() - 22.0F * g;
                 SpectatorMenuPage spectatorMenuPage = this.menu.getSelectedPage();
-                this.renderMenu(window, g, i, j, spectatorMenuPage);
+                this.renderMenu(g, i, j, spectatorMenuPage);
                 this.drawOffset = h;
             }
         }
     }
 
-    protected void renderMenu(Window window, float f, int i, float g, SpectatorMenuPage spectatorMenuPage) {
+    protected void renderMenu(float f, int i, float g, SpectatorMenuPage spectatorMenuPage) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
@@ -72,7 +71,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         Lighting.turnOnGui();
 
         for (int j = 0; j < 9; j++) {
-            this.renderSlot(j, window.getWidth() / 2 - 90 + j * 20 + 2, g + 3.0F, f, spectatorMenuPage.getItem(j));
+            this.renderSlot(j, this.minecraft.window.getScreenWidth() / 2 - 90 + j * 20 + 2, g + 3.0F, f, spectatorMenuPage.getItem(j));
         }
 
         Lighting.turnOff();
@@ -99,7 +98,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         }
     }
 
-    public void renderTooltip(Window window) {
+    public void renderTooltip() {
         int i = (int)(this.getHotbarAlpha() * 255.0F);
         if (i > 3 && this.menu != null) {
             SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
@@ -107,8 +106,8 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 ? this.menu.getCategory().getPrompt().getFormattedString()
                 : spectatorMenuItem.getDisplayName().getFormattedString();
             if (string != null) {
-                int j = (window.getWidth() - this.minecraft.textRenderer.getWidth(string)) / 2;
-                int k = window.getHeight() - 35;
+                int j = (this.minecraft.window.getGuiScaledWidth() - this.minecraft.textRenderer.getWidth(string)) / 2;
+                int k = this.minecraft.window.getScreenHeight() - 35;
                 GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(

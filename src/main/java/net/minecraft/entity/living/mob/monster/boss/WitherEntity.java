@@ -34,7 +34,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
@@ -211,7 +211,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             double w = this.getHeadZ(t);
             this.world
                 .addParticle(
-                    ParticleType.SMOKE_NORMAL,
+                    ParticleTypes.SMOKE,
                     u + this.random.nextGaussian() * 0.3F,
                     v + this.random.nextGaussian() * 0.3F,
                     w + this.random.nextGaussian() * 0.3F,
@@ -222,7 +222,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             if (bl && this.world.random.nextInt(4) == 0) {
                 this.world
                     .addParticle(
-                        ParticleType.SPELL_MOB,
+                        ParticleTypes.ENTITY_EFFECT,
                         u + this.random.nextGaussian() * 0.3F,
                         v + this.random.nextGaussian() * 0.3F,
                         w + this.random.nextGaussian() * 0.3F,
@@ -237,7 +237,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             for (int x = 0; x < 3; x++) {
                 this.world
                     .addParticle(
-                        ParticleType.SPELL_MOB,
+                        ParticleTypes.ENTITY_EFFECT,
                         this.x + this.random.nextGaussian(),
                         this.y + this.random.nextFloat() * 3.3F,
                         this.z + this.random.nextGaussian(),
@@ -524,7 +524,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void addStatusEffect(StatusEffectInstance statusEffectInstance) {
+    public boolean addStatusEffect(StatusEffectInstance statusEffectInstance) {
+        return false;
     }
 
     @Override

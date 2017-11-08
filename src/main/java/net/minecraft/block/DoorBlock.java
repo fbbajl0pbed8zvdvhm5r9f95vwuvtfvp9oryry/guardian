@@ -68,6 +68,7 @@ public class DoorBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate((this.getTranslationKey() + ".name").replaceAll("tile", "item"));

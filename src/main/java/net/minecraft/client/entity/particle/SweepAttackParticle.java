@@ -11,6 +11,7 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.vertex.VertexFormat;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
@@ -108,10 +109,9 @@ public class SweepAttackParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new SweepAttackParticle(Minecraft.getInstance().getTextureManager(), world, d, e, f, g, h, j);
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new SweepAttackParticle(Minecraft.getInstance().getTextureManager(), world, d, e, f, g, h, i);
         }
     }
 }

@@ -112,6 +112,25 @@ public final class Matrix4f {
         }
     }
 
+    public void reset() {
+        this.value[0] = 1.0F;
+        this.value[1] = 0.0F;
+        this.value[2] = 0.0F;
+        this.value[3] = 0.0F;
+        this.value[4] = 0.0F;
+        this.value[5] = 1.0F;
+        this.value[6] = 0.0F;
+        this.value[7] = 0.0F;
+        this.value[8] = 0.0F;
+        this.value[9] = 0.0F;
+        this.value[10] = 1.0F;
+        this.value[11] = 0.0F;
+        this.value[12] = 0.0F;
+        this.value[13] = 0.0F;
+        this.value[14] = 0.0F;
+        this.value[15] = 1.0F;
+    }
+
     public float get(int i, int j) {
         return this.value[i + 4 * j];
     }
@@ -134,7 +153,50 @@ public final class Matrix4f {
         }
     }
 
+    public void m_4147621(float f) {
+        for (int i = 0; i < 16; i++) {
+            this.value[i] = this.value[i] * f;
+        }
+    }
+
+    public void m_8774044(Matrix4f matrix4f) {
+        for (int i = 0; i < 16; i++) {
+            this.value[i] = this.value[i] + matrix4f.value[i];
+        }
+    }
+
+    public void m_5581605(Matrix4f matrix4f) {
+        for (int i = 0; i < 16; i++) {
+            this.value[i] = this.value[i] - matrix4f.value[i];
+        }
+    }
+
+    public float m_1450112() {
+        float f = 0.0F;
+
+        for (int i = 0; i < 4; i++) {
+            f += this.value[i + 4 * i];
+        }
+
+        return f;
+    }
+
     public void m_5787056() {
+        Matrix4f matrix4f = new Matrix4f();
+        Matrix4f matrix4f2 = new Matrix4f(this);
+        Matrix4f matrix4f3 = new Matrix4f(this);
+        matrix4f2.m_0825585(this);
+        matrix4f3.m_0825585(matrix4f2);
+        float f = this.m_1450112();
+        float g = matrix4f2.m_1450112();
+        float h = matrix4f3.m_1450112();
+        this.m_4147621((g - f * f) / 2.0F);
+        matrix4f.reset();
+        matrix4f.m_4147621((f * f * f - 3.0F * f * g + 2.0F * h) / 6.0F);
+        this.m_8774044(matrix4f);
+        matrix4f2.m_4147621(f);
+        this.m_8774044(matrix4f2);
+        this.m_5581605(matrix4f3);
     }
 
     public static Matrix4f m_1153697(double d, float f, float g, float h) {

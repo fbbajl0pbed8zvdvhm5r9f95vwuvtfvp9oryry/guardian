@@ -1,5 +1,7 @@
 package net.minecraft.enchantment;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.EquipmentSlot;
 
 public class VanishingCurseEnchantment extends Enchantment {
@@ -28,6 +30,7 @@ public class VanishingCurseEnchantment extends Enchantment {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public boolean isCurse() {
         return true;

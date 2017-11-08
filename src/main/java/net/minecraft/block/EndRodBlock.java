@@ -9,7 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -89,7 +89,7 @@ public class EndRodBlock extends FacingBlock {
         double g = 0.4F - (random.nextFloat() + random.nextFloat()) * 0.4F;
         if (random.nextInt(5) == 0) {
             world.addParticle(
-                ParticleType.END_ROD,
+                ParticleTypes.END_ROD,
                 d + direction.getOffsetX() * g,
                 e + direction.getOffsetY() * g,
                 f + direction.getOffsetZ() * g,

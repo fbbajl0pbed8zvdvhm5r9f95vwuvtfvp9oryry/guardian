@@ -3,6 +3,8 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
 public class NbtDouble extends NbtNumber {
@@ -49,6 +51,16 @@ public class NbtDouble extends NbtNumber {
     public int hashCode() {
         long l = Double.doubleToLongBits(this.value);
         return super.hashCode() ^ (int)(l ^ l >>> 32);
+    }
+
+    @Override
+    public Text getDisplayText() {
+        Text text = new LiteralText(String.valueOf(this.value));
+        text.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
+        Text text2 = new LiteralText("d");
+        text2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
+        text.append(text2);
+        return text;
     }
 
     @Override

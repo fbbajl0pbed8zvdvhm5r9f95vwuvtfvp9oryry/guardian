@@ -145,7 +145,7 @@ public class StructureBlockEntity extends BlockEntity {
             return false;
         }
 
-        if (playerEntity.getCommandSourceWorld().isClient) {
+        if (playerEntity.getSourceWorld().isClient) {
             playerEntity.openStructureBlockMenu(this);
         }
 

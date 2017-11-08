@@ -5,7 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -97,7 +98,7 @@ public abstract class ProjectileEntity extends Entity {
                     float g = 0.25F;
                     this.world
                         .addParticle(
-                            ParticleType.WATER_BUBBLE,
+                            ParticleTypes.BUBBLE,
                             this.x - this.velocityX * 0.25,
                             this.y - this.velocityY * 0.25,
                             this.z - this.velocityZ * 0.25,
@@ -127,8 +128,8 @@ public abstract class ProjectileEntity extends Entity {
         return true;
     }
 
-    protected ParticleType getParticleType() {
-        return ParticleType.SMOKE_NORMAL;
+    protected ParticleOptions getParticleType() {
+        return ParticleTypes.SMOKE;
     }
 
     protected float getDrag() {

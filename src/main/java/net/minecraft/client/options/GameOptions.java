@@ -67,10 +67,7 @@ public class GameOptions {
         }
     };
     public static final Splitter COLON_SPLITTER = Splitter.on(':');
-    private static final String[] GUI_SCALE_SETTINGS = new String[]{
-        "options.guiScale.auto", "options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"
-    };
-    private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
+    private static final String[] GUI_SCALE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] STREAM_MIC_TOGGLE_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     private static final String[] GRAPHICS_SETTINGS = new String[]{"options.off", "options.clouds.fast", "options.clouds.fancy"};
     private static final String[] ATTACK_INDICATOR_SETTINGS = new String[]{"options.off", "options.attack.crosshair", "options.attack.hotbar"};
@@ -305,7 +302,7 @@ public class GameOptions {
         }
 
         if (option == GameOptions.Option.GUI_SCALE) {
-            this.guiScale = this.guiScale + i & 3;
+            this.guiScale = Integer.remainderUnsigned(this.guiScale + i, this.minecraft.window.calculateScale(0) + 1);
         }
 
         if (option == GameOptions.Option.PARTICLES) {
@@ -366,7 +363,7 @@ public class GameOptions {
         if (option == GameOptions.Option.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
             if (this.minecraft.window.isFullscreen() != this.fullscreen) {
-                this.minecraft.window.updateFullscreen();
+                this.minecraft.window.toggleFullscreen();
             }
         }
 
@@ -561,7 +558,7 @@ public class GameOptions {
             }
 
             if (option == GameOptions.Option.GUI_SCALE) {
-                return string + translateIntegerValue(GUI_SCALE_SETTINGS, this.guiScale);
+                return string + (this.guiScale == 0 ? I18n.translate("options.guiScale.auto") : this.guiScale);
             }
 
             if (option == GameOptions.Option.CHAT_VISIBILITY) {
@@ -569,7 +566,7 @@ public class GameOptions {
             }
 
             if (option == GameOptions.Option.PARTICLES) {
-                return string + translateIntegerValue(PARTICLE_SETTINGS, this.particles);
+                return string + translateIntegerValue(GUI_SCALE_SETTINGS, this.particles);
             }
 
             if (option == GameOptions.Option.AMBIENT_OCCLUSION) {
@@ -912,7 +909,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1445");
+            printWriter.println("version:1447");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);

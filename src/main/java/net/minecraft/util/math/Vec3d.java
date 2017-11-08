@@ -1,5 +1,6 @@
 package net.minecraft.util.math;
 
+import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -186,6 +187,13 @@ public class Vec3d {
         double e = this.y;
         double i = this.z * g - this.x * h;
         return new Vec3d(d, e, i);
+    }
+
+    public Vec3d align(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
     }
 
     @Environment(EnvType.CLIENT)

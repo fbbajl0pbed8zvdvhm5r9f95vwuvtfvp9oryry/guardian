@@ -1,67 +1,89 @@
 package net.minecraft.server.command;
 
-import java.util.UUID;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.NbtCompoundArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
-public class EntityDataCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "entitydata";
+public class EntityDataCommand {
+    private static final SimpleCommandExceptionType f_4948811 = new SimpleCommandExceptionType("commands.entitydata.invalid", "Unable to modify player data");
+    private static final SimpleCommandExceptionType f_3236248 = new SimpleCommandExceptionType("commands.entitydata.failed", "Nothing changed!");
+
+    public static void m_8701428(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("entitydata")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("targets", EntityArgument.entities())
+                        .executes(commandContext -> m_0229441(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
+                        .then(
+                            CommandManager.argument("nbt", NbtCompoundArgument.nbtCompound())
+                                .executes(
+                                    commandContext -> m_3589978(
+                                        commandContext.getSource(),
+                                        EntityArgument.getEntities(commandContext, "targets"),
+                                        NbtCompoundArgument.getNbtCompound(commandContext, "nbt")
+                                    )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
+    private static int m_3589978(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, NbtCompound nbtCompound) throws CommandSyntaxException {
+        int i = 0;
+        int j = 0;
+        int k = 0;
+
+        for (Entity entity : collection) {
+            if (entity instanceof PlayerEntity) {
+                j++;
+            } else {
+                NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
+                NbtCompound nbtCompound3 = nbtCompound2.copy();
+                nbtCompound2.merge(nbtCompound);
+                if (nbtCompound2.equals(nbtCompound3)) {
+                    k++;
+                } else {
+                    i++;
+                    commandSourceStack.sendSuccess(
+                        new TranslatableText("commands.entitydata.success", entity.getDisplayName(), nbtCompound2.getDisplayText()), true
+                    );
+                }
+            }
+        }
+
+        if (i == 0) {
+            if (j > 0) {
+                throw f_4948811.create();
+            }
+
+            if (k > 0) {
+                throw f_3236248.create();
+            }
+        }
+
+        return i;
     }
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.entitydata.usage";
-    }
+    private static int m_0229441(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) {
+        int i = 0;
 
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 2) {
-            throw new IncorrectUsageException("commands.entitydata.usage");
+        for (Entity entity : collection) {
+            NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
+            commandSourceStack.sendSuccess(new TranslatableText("commands.entitydata.query", entity.getDisplayName(), nbtCompound.getDisplayText()), false);
+            i++;
         }
 
-        Entity entity = parseEntity(minecraftServer, commandSource, strings[0]);
-        if (entity instanceof PlayerEntity) {
-            throw new CommandException("commands.entitydata.noPlayers", entity.getDisplayName());
-        }
-
-        NbtCompound nbtCompound = getEntityNbt(entity);
-        NbtCompound nbtCompound2 = nbtCompound.copy();
-
-        NbtCompound nbtCompound3;
-        try {
-            nbtCompound3 = SnbtParser.parse(parseString(strings, 1));
-        } catch (NbtException nbtException) {
-            throw new CommandException("commands.entitydata.tagError", nbtException.getMessage());
-        }
-
-        UUID uUID = entity.getUuid();
-        nbtCompound.merge(nbtCompound3);
-        entity.setUuid(uUID);
-        if (nbtCompound.equals(nbtCompound2)) {
-            throw new CommandException("commands.entitydata.failed", nbtCompound.toString());
-        }
-
-        entity.readNbt(nbtCompound);
-        sendSuccess(commandSource, this, "commands.entitydata.success", nbtCompound.toString());
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
+        return i;
     }
 }
 

@@ -7,24 +7,26 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.texture.LayeredTexture;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class HorseRenderer extends MobRenderer<HorseEntity> {
-    private static final Map<String, Identifier> ARMORED_TEXTURE_LOCATIONS = Maps.newHashMap();
+public class HorseRenderer extends HorseBaseRenderer<HorseEntity> {
+    private static final Map<String, Identifier> ARMORED_TEXTURES = Maps.newHashMap();
 
     public HorseRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new HorseModel(), 0.75F);
+        super(entityRenderDispatcher, new HorseModel(), 1.1F);
     }
 
-    protected Identifier getTextureLocation(HorseEntity horseEntity) {
+    protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {
+        HorseEntity horseEntity = (HorseEntity)horseBaseEntity;
         String string = horseEntity.getTexture();
-        Identifier identifier = ARMORED_TEXTURE_LOCATIONS.get(string);
+        Identifier identifier = ARMORED_TEXTURES.get(string);
         if (identifier == null) {
             identifier = new Identifier(string);
             Minecraft.getInstance().getTextureManager().register(identifier, new LayeredTexture(horseEntity.getVariantTextures()));
-            ARMORED_TEXTURE_LOCATIONS.put(string, identifier);
+            ARMORED_TEXTURES.put(string, identifier);
         }
 
         return identifier;

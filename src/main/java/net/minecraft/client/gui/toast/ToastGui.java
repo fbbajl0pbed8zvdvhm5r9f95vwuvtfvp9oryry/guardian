@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.util.math.MathHelper;
@@ -23,13 +22,13 @@ public class ToastGui extends GuiElement {
         this.minecraft = minecraft;
     }
 
-    public void render(Window window) {
+    public void render() {
         if (!this.minecraft.options.hideGui) {
             Lighting.turnOff();
 
             for (int i = 0; i < this.toasts.length; i++) {
                 ToastGui.ToastInstance<?> toastInstance = this.toasts[i];
-                if (toastInstance != null && toastInstance.render(window.getWidth(), i)) {
+                if (toastInstance != null && toastInstance.render(this.minecraft.window.getGuiScaledWidth(), i)) {
                     this.toasts[i] = null;
                 }
 

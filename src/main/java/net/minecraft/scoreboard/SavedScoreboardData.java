@@ -104,7 +104,7 @@ public class SavedScoreboardData extends SavedData {
 
     protected void readTeamMembersFromNbt(Team team, NbtList nbtList) {
         for (int i = 0; i < nbtList.size(); i++) {
-            this.scoreboard.addMemberToTeam(nbtList.getString(i), team.getName());
+            this.scoreboard.addMemberToTeam(nbtList.getString(i), team);
         }
     }
 

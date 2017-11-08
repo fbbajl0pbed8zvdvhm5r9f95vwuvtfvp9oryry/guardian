@@ -5,6 +5,8 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class NbtIntArray extends NbtElement {
     private int[] value;
@@ -90,6 +92,28 @@ public class NbtIntArray extends NbtElement {
 
     public int[] getIntArray() {
         return this.value;
+    }
+
+    @Override
+    public Text getDisplayText() {
+        LiteralText literalText = new LiteralText("[");
+        LiteralText literalText2 = new LiteralText("I");
+        literalText2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
+        literalText.append(literalText2);
+        literalText.append(";");
+
+        for (int i = 0; i < this.value.length; i++) {
+            literalText.append(" ");
+            LiteralText literalText3 = new LiteralText(String.valueOf(this.value[i]));
+            literalText3.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
+            literalText.append(literalText3);
+            if (i != this.value.length - 1) {
+                literalText.append(",");
+            }
+        }
+
+        literalText.append("]");
+        return literalText;
     }
 }
 

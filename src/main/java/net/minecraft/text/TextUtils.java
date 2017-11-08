@@ -1,43 +1,39 @@
 package net.minecraft.text;
 
+import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Collection;
 import java.util.List;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.server.command.TargetSelector;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.EntityNotFoundException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 
 public class TextUtils {
-    public static Text updateForEntity(CommandSource commandSource, Text text, Entity entity) throws CommandException {
+    public static Text updateForEntity(@Nullable CommandSourceStack commandSourceStack, Text text, @Nullable Entity entity) throws CommandSyntaxException {
         Text text2;
-        if (text instanceof ScoreText) {
+        if (text instanceof ScoreText && commandSourceStack != null) {
             ScoreText scoreText = (ScoreText)text;
-            String string = scoreText.getOwner();
-            if (TargetSelector.isValid(string)) {
-                List<Entity> list = TargetSelector.select(commandSource, string, Entity.class);
-                if (list.size() != 1) {
-                    throw new EntityNotFoundException("commands.generic.selector.notFound", string);
-                }
-
-                Entity entity2 = list.get(0);
+            String string;
+            if (scoreText.getSelector() != null) {
+                Entity entity2 = scoreText.getSelector().findSingleEntity(commandSourceStack);
                 if (entity2 instanceof PlayerEntity) {
                     string = entity2.getName();
                 } else {
                     string = entity2.getUuidString();
                 }
+            } else {
+                string = scoreText.getOwner();
             }
 
-            String string2 = entity != null && string.equals("*") ? entity.getName() : string;
-            text2 = new ScoreText(string2, scoreText.getObjective());
+            String string4 = entity != null && string.equals("*") ? entity.getName() : string;
+            text2 = new ScoreText(string4, scoreText.getObjective());
             ((ScoreText)text2).setValue(scoreText.getContent());
-            ((ScoreText)text2).resolve(commandSource);
-        } else if (text instanceof SelectorText) {
-            String string3 = ((SelectorText)text).getPattern();
-            text2 = TargetSelector.getSelectionAsText(commandSource, string3);
-            if (text2 == null) {
-                text2 = new LiteralText("");
-            }
+            ((ScoreText)text2).resolve(commandSourceStack);
+        } else if (text instanceof SelectorText && commandSourceStack != null) {
+            text2 = ((SelectorText)text).resolve(commandSourceStack);
         } else if (text instanceof LiteralText) {
             text2 = new LiteralText(((LiteralText)text).getRawString());
         } else if (text instanceof KeyBindingText) {
@@ -52,7 +48,7 @@ public class TextUtils {
             for (int i = 0; i < objects.length; i++) {
                 Object object = objects[i];
                 if (object instanceof Text) {
-                    objects[i] = updateForEntity(commandSource, (Text)object, entity);
+                    objects[i] = updateForEntity(commandSourceStack, (Text)object, entity);
                 }
             }
 
@@ -60,15 +56,73 @@ public class TextUtils {
         }
 
         Style style = text.getStyle();
-        if (style != null) {
-            text2.setStyle(style.deepCopy());
-        }
+        text2.setStyle(style.deepCopy());
 
         for (Text text8 : text.getSiblings()) {
-            text2.append(updateForEntity(commandSource, text8, entity));
+            text2.append(updateForEntity(commandSourceStack, text8, entity));
         }
 
         return text2;
+    }
+
+    public static Text getDisplayName(GameProfile gameProfile) {
+        if (gameProfile.getName() != null) {
+            return new LiteralText(gameProfile.getName());
+        } else {
+            return gameProfile.getId() != null ? new LiteralText(gameProfile.getId().toString()) : new LiteralText("(unknown)");
+        }
+    }
+
+    public static Text formatList(Collection<String> collection) {
+        return formatList(collection, string -> {
+            LiteralText literalText = new LiteralText(string);
+            literalText.getStyle().setColor(Formatting.GREEN);
+            return literalText;
+        });
+    }
+
+    public static <T extends Comparable<T>> Text formatList(Collection<T> collection, Function<T, Text> function) {
+        if (collection.isEmpty()) {
+            return new LiteralText("");
+        }
+
+        if (collection.size() == 1) {
+            return function.apply(collection.iterator().next());
+        }
+
+        List<T> list = Lists.newArrayList(collection);
+        list.sort(Comparable::compareTo);
+        return join(collection, function);
+    }
+
+    public static <T> Text join(Collection<T> collection, Function<T, Text> function) {
+        if (collection.isEmpty()) {
+            return new LiteralText("");
+        }
+
+        if (collection.size() == 1) {
+            return function.apply(collection.iterator().next());
+        }
+
+        Text text = new LiteralText("");
+        boolean bl = true;
+
+        for (T object : collection) {
+            if (!bl) {
+                Text text2 = new LiteralText(", ");
+                text2.getStyle().setColor(Formatting.GRAY);
+                text.append(text2);
+            }
+
+            text.append(function.apply(object));
+            bl = false;
+        }
+
+        return text;
+    }
+
+    public static Text wrapInSquareBrackets(Text text) {
+        return new LiteralText("[").append(text).append("]");
     }
 }
 

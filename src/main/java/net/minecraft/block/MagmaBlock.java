@@ -10,7 +10,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -63,7 +63,7 @@ public class MagmaBlock extends Block {
             );
             if (world instanceof ServerWorld) {
                 ((ServerWorld)world)
-                    .addParticle(ParticleType.SMOKE_LARGE, blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
+                    .addParticle(ParticleTypes.LARGE_SMOKE, blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
             }
         }
     }

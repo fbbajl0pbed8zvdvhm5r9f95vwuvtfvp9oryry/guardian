@@ -21,7 +21,7 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -60,6 +60,7 @@ public class SkullBlock extends BlockWithBlockEntity {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(NODROP, false));
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate("tile.skull.skeleton.name");
@@ -205,7 +206,7 @@ public class SkullBlock extends BlockWithBlockEntity {
 
                 for (int l = 0; l < 120; l++) {
                     world.addParticle(
-                        ParticleType.SNOWBALL,
+                        ParticleTypes.ITEM_SNOWBALL,
                         blockPos2.getX() + world.random.nextDouble(),
                         blockPos2.getY() - 2 + world.random.nextDouble() * 3.9,
                         blockPos2.getZ() + world.random.nextDouble(),

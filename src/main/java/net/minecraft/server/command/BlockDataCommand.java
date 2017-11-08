@@ -1,84 +1,85 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.NbtCompoundArgument;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
-public class BlockDataCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "blockdata";
+public class BlockDataCommand {
+    private static final SimpleCommandExceptionType f_2484792 = new SimpleCommandExceptionType(
+        "commands.blockdata.invalid", "The target block is not a block entity"
+    );
+    private static final SimpleCommandExceptionType f_2395291 = new SimpleCommandExceptionType("commands.blockdata.failed", "Nothing changed!");
+
+    public static void m_7147444(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("blockdata")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("pos", BlockPosArgument.blockPos())
+                        .executes(commandContext -> m_0680435(commandContext.getSource(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos")))
+                        .then(
+                            CommandManager.argument("nbt", NbtCompoundArgument.nbtCompound())
+                                .executes(
+                                    commandContext -> m_6154125(
+                                        commandContext.getSource(),
+                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                        NbtCompoundArgument.getNbtCompound(commandContext, "nbt")
+                                    )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.blockdata.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 4) {
-            throw new IncorrectUsageException("commands.blockdata.usage");
-        }
-
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
-        BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
-        World world = commandSource.getCommandSourceWorld();
-        if (!world.isChunkLoaded(blockPos)) {
-            throw new CommandException("commands.blockdata.outOfWorld");
-        }
-
-        BlockState blockState = world.getBlockState(blockPos);
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+    private static int m_6154125(CommandSourceStack commandSourceStack, BlockPos blockPos, NbtCompound nbtCompound) throws CommandSyntaxException {
+        ServerWorld serverWorld = commandSourceStack.getWorld();
+        BlockState blockState = serverWorld.getBlockState(blockPos);
+        BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
         if (blockEntity == null) {
-            throw new CommandException("commands.blockdata.notValid");
+            throw f_2484792.create();
+        }
+
+        NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
+        NbtCompound nbtCompound3 = nbtCompound2.copy();
+        nbtCompound2.merge(nbtCompound);
+        nbtCompound2.putInt("x", blockPos.getX());
+        nbtCompound2.putInt("y", blockPos.getY());
+        nbtCompound2.putInt("z", blockPos.getZ());
+        if (nbtCompound2.equals(nbtCompound3)) {
+            throw f_2395291.create();
+        }
+
+        blockEntity.readNbt(nbtCompound2);
+        blockEntity.markDirty();
+        serverWorld.notifyBlockChanged(blockPos, blockState, blockState, 3);
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.blockdata.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), nbtCompound2.getDisplayText()), true
+        );
+        return 1;
+    }
+
+    private static int m_0680435(CommandSourceStack commandSourceStack, BlockPos blockPos) throws CommandSyntaxException {
+        ServerWorld serverWorld = commandSourceStack.getWorld();
+        BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
+        if (blockEntity == null) {
+            throw f_2484792.create();
         }
 
         NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-        NbtCompound nbtCompound2 = nbtCompound.copy();
-
-        NbtCompound nbtCompound3;
-        try {
-            nbtCompound3 = SnbtParser.parse(parseString(strings, 3));
-        } catch (NbtException nbtException) {
-            throw new CommandException("commands.blockdata.tagError", nbtException.getMessage());
-        }
-
-        nbtCompound.merge(nbtCompound3);
-        nbtCompound.putInt("x", blockPos.getX());
-        nbtCompound.putInt("y", blockPos.getY());
-        nbtCompound.putInt("z", blockPos.getZ());
-        if (nbtCompound.equals(nbtCompound2)) {
-            throw new CommandException("commands.blockdata.failed", nbtCompound.toString());
-        }
-
-        blockEntity.readNbt(nbtCompound);
-        blockEntity.markDirty();
-        world.notifyBlockChanged(blockPos, blockState, blockState, 3);
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
-        sendSuccess(commandSource, this, "commands.blockdata.success", nbtCompound.toString());
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : Collections.emptyList();
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.blockdata.query", blockPos.getX(), blockPos.getY(), blockPos.getZ(), nbtCompound.getDisplayText()), false
+        );
+        return 1;
     }
 }
 

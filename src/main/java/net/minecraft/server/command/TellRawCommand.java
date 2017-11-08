@@ -1,59 +1,32 @@
 package net.minecraft.server.command;
 
-import com.google.gson.JsonParseException;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.TextArgument;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.text.TextUtils;
-import net.minecraft.util.math.BlockPos;
 
-public class TellRawCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "tellraw";
-    }
+public class TellRawCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("tellraw")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("target", EntityArgument.player())
+                        .then(CommandManager.argument("message", TextArgument.text()).executes(commandContext -> {
+                            int i = 0;
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+                            for (ServerPlayerEntity serverPlayerEntity : EntityArgument.getPlayers(commandContext, "target")) {
+                                serverPlayerEntity.sendMessage(commandContext.getArgument("message", Text.class));
+                                i++;
+                            }
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.tellraw.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 2) {
-            throw new IncorrectUsageException("commands.tellraw.usage");
-        }
-
-        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
-        String string = parseString(strings, 1);
-
-        try {
-            Text text = Text.Serializer.fromJson(string);
-            playerEntity.sendMessage(TextUtils.updateForEntity(commandSource, text, playerEntity));
-        } catch (JsonParseException jsonParseException) {
-            throw jsonException(jsonParseException);
-        }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
+                            return i;
+                        }))
+                )
+        );
     }
 }
 

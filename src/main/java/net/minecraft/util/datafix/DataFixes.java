@@ -87,6 +87,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_6267884;
+import net.minecraft.unmapped.C_7316932;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BedBlockEntityFix;
@@ -159,10 +160,11 @@ public class DataFixes {
         dataFixerUpper.register(References.CHUNK, new BedBlockEntityFix());
         dataFixerUpper.register(References.ITEM_INSTANCE, new BedColorFix());
         dataFixerUpper.register(References.OPTIONS, new C_6267884());
+        dataFixerUpper.register(References.OPTIONS, new C_7316932());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1445);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1447);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);

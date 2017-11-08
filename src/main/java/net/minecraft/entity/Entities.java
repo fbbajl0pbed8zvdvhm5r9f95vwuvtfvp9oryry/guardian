@@ -98,7 +98,7 @@ import org.apache.logging.log4j.Logger;
 
 public class Entities {
     public static final Identifier LIGHTNING_BOLT_ID = new Identifier("lightning_bolt");
-    private static final Identifier PLAYER_ID = new Identifier("player");
+    public static final Identifier PLAYER_ID = new Identifier("player");
     private static final Logger LOGGER = LogManager.getLogger();
     public static final IdRegistry<Identifier, Class<? extends Entity>> REGISTRY = new IdRegistry<>();
     public static final Map<Identifier, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();

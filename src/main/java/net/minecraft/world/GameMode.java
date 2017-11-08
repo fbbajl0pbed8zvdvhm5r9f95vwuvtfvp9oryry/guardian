@@ -3,6 +3,8 @@ package net.minecraft.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerAbilities;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public enum GameMode {
     NOT_SET(-1, "", ""),
@@ -27,6 +29,10 @@ public enum GameMode {
 
     public String getKey() {
         return this.key;
+    }
+
+    public Text getDisplayName() {
+        return new TranslatableText("gameMode." + this.key);
     }
 
     public void apply(PlayerAbilities playerAbilities) {

@@ -106,7 +106,7 @@ public class DedicatedServerGui extends JComponent {
             public void actionPerformed(ActionEvent actionEvent) {
                 String string = jTextField.getText().trim();
                 if (!string.isEmpty()) {
-                    DedicatedServerGui.this.server.queueCommand(string, DedicatedServerGui.this.server);
+                    DedicatedServerGui.this.server.queueCommand(string, DedicatedServerGui.this.server.createCommandSourceStack());
                 }
 
                 jTextField.setText("");

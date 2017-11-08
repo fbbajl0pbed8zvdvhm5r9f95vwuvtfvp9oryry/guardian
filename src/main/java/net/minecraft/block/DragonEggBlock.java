@@ -8,7 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -103,7 +103,7 @@ public class DragonEggBlock extends Block {
                             double e = blockPos2.getX() + (blockPos.getX() - blockPos2.getX()) * d + (world.random.nextDouble() - 0.5) + 0.5;
                             double k = blockPos2.getY() + (blockPos.getY() - blockPos2.getY()) * d + world.random.nextDouble() - 0.5;
                             double l = blockPos2.getZ() + (blockPos.getZ() - blockPos2.getZ()) * d + (world.random.nextDouble() - 0.5) + 0.5;
-                            world.addParticle(ParticleType.PORTAL, e, k, l, f, g, h);
+                            world.addParticle(ParticleTypes.PORTAL, e, k, l, f, g, h);
                         }
                     } else {
                         world.setBlockState(blockPos2, blockState, 2);

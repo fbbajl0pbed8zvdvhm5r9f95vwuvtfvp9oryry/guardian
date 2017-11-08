@@ -6,7 +6,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -41,7 +41,7 @@ public class MooshroomEntity extends CowEntity {
             return true;
         } else if (itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
             this.remove();
-            this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
                 CowEntity cowEntity = new CowEntity(this.world);
                 cowEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);

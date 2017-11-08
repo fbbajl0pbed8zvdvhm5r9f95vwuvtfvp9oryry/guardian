@@ -74,9 +74,8 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     @Override
-    public boolean addMemberToTeam(String string, String string2) {
-        if (super.addMemberToTeam(string, string2)) {
-            Team team = this.getTeam(string2);
+    public boolean addMemberToTeam(String string, Team team) {
+        if (super.addMemberToTeam(string, team)) {
             this.server.getPlayerManager().sendPacket(new TeamS2CPacket(team, Arrays.asList(string), 3));
             this.markDirty();
             return true;

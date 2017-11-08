@@ -34,14 +34,6 @@ public class ScoreboardScore {
         this.set(this.get() + i);
     }
 
-    public void decrease(int i) {
-        if (this.objective.getCriterion().isReadOnly()) {
-            throw new IllegalStateException("Cannot modify read-only score");
-        }
-
-        this.set(this.get() - i);
-    }
-
     public void increment() {
         if (this.objective.getCriterion().isReadOnly()) {
             throw new IllegalStateException("Cannot modify read-only score");

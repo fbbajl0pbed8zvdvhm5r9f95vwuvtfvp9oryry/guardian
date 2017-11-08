@@ -1,205 +1,154 @@
 package net.minecraft.server.command;
 
-import com.google.common.collect.Maps;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.ItemArgument;
+import net.minecraft.command.argument.SlotArgument;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.InvalidNumberException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
-public class ReplaceItemCommand extends AbstractCommand {
-    private static final Map<String, Integer> SLOTS_BY_ID = Maps.newHashMap();
+public class ReplaceItemCommand {
+    private static final SimpleCommandExceptionType BLOCK_IS_NOT_INVENTORY_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.replaceitem.block.failed", "The target block is not a container"
+    );
+    private static final SimpleCommandExceptionType ENTITY_SLOT_FAILED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.replaceitem.slot.inapplicable", "The target does not have the specified slot"
+    );
 
-    @Override
-    public String getName() {
-        return "replaceitem";
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("replaceitem")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.literal("block")
+                        .then(
+                            CommandManager.argument("pos", BlockPosArgument.blockPos())
+                                .then(
+                                    CommandManager.argument("slot", SlotArgument.slot())
+                                        .then(
+                                            CommandManager.argument("item", ItemArgument.item())
+                                                .executes(
+                                                    commandContext -> replaceInBlock(
+                                                        commandContext.getSource(),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                        SlotArgument.getSlot(commandContext, "slot"),
+                                                        ItemArgument.getItem(commandContext, "item").createItem(1, false)
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
+                                                        .executes(
+                                                            commandContext -> replaceInBlock(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                                SlotArgument.getSlot(commandContext, "slot"),
+                                                                ItemArgument.getItem(commandContext, "item")
+                                                                    .createItem(IntegerArgumentType.getInteger(commandContext, "count"), true)
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("entity")
+                        .then(
+                            CommandManager.argument("targets", EntityArgument.entities())
+                                .then(
+                                    CommandManager.argument("slot", SlotArgument.slot())
+                                        .then(
+                                            CommandManager.argument("item", ItemArgument.item())
+                                                .executes(
+                                                    commandContext -> replaceInEntity(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getEntities(commandContext, "targets"),
+                                                        SlotArgument.getSlot(commandContext, "slot"),
+                                                        ItemArgument.getItem(commandContext, "item").createItem(1, false)
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
+                                                        .executes(
+                                                            commandContext -> replaceInEntity(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                                SlotArgument.getSlot(commandContext, "slot"),
+                                                                ItemArgument.getItem(commandContext, "item")
+                                                                    .createItem(IntegerArgumentType.getInteger(commandContext, "count"), true)
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.replaceitem.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 1) {
-            throw new IncorrectUsageException("commands.replaceitem.usage");
-        }
-
-        boolean bl;
-        if ("entity".equals(strings[0])) {
-            bl = false;
+    private static int replaceInBlock(CommandSourceStack commandSourceStack, BlockPos blockPos, int i, ItemStack itemStack) throws CommandSyntaxException {
+        BlockEntity blockEntity = commandSourceStack.getWorld().getBlockEntity(blockPos);
+        if (!(blockEntity instanceof Inventory)) {
+            throw BLOCK_IS_NOT_INVENTORY_EXCEPTION.create();
         } else {
-            if (!"block".equals(strings[0])) {
-                throw new IncorrectUsageException("commands.replaceitem.usage");
-            }
-
-            bl = true;
-        }
-
-        int i;
-        if (bl) {
-            if (strings.length < 6) {
-                throw new IncorrectUsageException("commands.replaceitem.block.usage");
-            }
-
-            i = 4;
-        } else {
-            if (strings.length < 4) {
-                throw new IncorrectUsageException("commands.replaceitem.entity.usage");
-            }
-
-            i = 2;
-        }
-
-        String string = strings[i];
-        int k = this.getSlot(strings[i++]);
-
-        Item item;
-        try {
-            item = parseItem(commandSource, strings[i]);
-        } catch (InvalidNumberException invalidNumberException) {
-            if (Block.byKey(strings[i]) != Blocks.AIR) {
-                throw invalidNumberException;
-            }
-
-            item = null;
-        }
-
-        int l = strings.length > ++i ? parseInt(strings[i++], 1, item.getMaxStackSize()) : 1;
-        int m = strings.length > i ? parseInt(strings[i++]) : 0;
-        ItemStack itemStack = new ItemStack(item, l, m);
-        if (strings.length > i) {
-            String string2 = parseString(strings, i);
-
-            try {
-                itemStack.setNbt(SnbtParser.parse(string2));
-            } catch (NbtException nbtException) {
-                throw new CommandException("commands.replaceitem.tagError", nbtException.getMessage());
-            }
-        }
-
-        if (bl) {
-            commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
-            BlockPos blockPos = parseBlockPos(commandSource, strings, 1, false);
-            World world = commandSource.getCommandSourceWorld();
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity == null || !(blockEntity instanceof Inventory)) {
-                throw new CommandException("commands.replaceitem.noContainer", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            }
-
             Inventory inventory = (Inventory)blockEntity;
-            if (k >= 0 && k < inventory.getSize()) {
-                inventory.setItem(k, itemStack);
+            if (i >= 0 && i < inventory.getSize()) {
+                inventory.setItem(i, itemStack);
+                commandSourceStack.sendSuccess(
+                    new TranslatableText("commands.replaceitem.block.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack.getDisplayName()),
+                    true
+                );
+                return 1;
+            } else {
+                throw ENTITY_SLOT_FAILED_EXCEPTION.create();
             }
+        }
+    }
+
+    private static int replaceInEntity(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, int i, ItemStack itemStack) throws CommandSyntaxException {
+        int j = 0;
+
+        for (Entity entity : collection) {
+            if (entity instanceof ServerPlayerEntity) {
+                ((ServerPlayerEntity)entity).playerMenu.updateListeners();
+            }
+
+            if (entity.replaceItem(i, itemStack.copy())) {
+                j++;
+                if (entity instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)entity).playerMenu.updateListeners();
+                }
+            }
+        }
+
+        if (j == 0) {
+            throw ENTITY_SLOT_FAILED_EXCEPTION.create();
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.replaceitem.entity.success.single", collection.iterator().next().getDisplayName(), itemStack.getDisplayName()),
+                true
+            );
         } else {
-            Entity entity = parseEntity(minecraftServer, commandSource, strings[1]);
-            commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
-            if (entity instanceof PlayerEntity) {
-                ((PlayerEntity)entity).playerMenu.updateListeners();
-            }
-
-            if (!entity.replaceItem(k, itemStack)) {
-                throw new CommandException("commands.replaceitem.failed", string, l, itemStack.isEmpty() ? "Air" : itemStack.getDisplayName());
-            }
-
-            if (entity instanceof PlayerEntity) {
-                ((PlayerEntity)entity).playerMenu.updateListeners();
-            }
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.replaceitem.entity.success.multiple", collection.size(), itemStack.getDisplayName()), true
+            );
         }
 
-        commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, l);
-        sendSuccess(commandSource, this, "commands.replaceitem.success", string, l, itemStack.isEmpty() ? "Air" : itemStack.getDisplayName());
-    }
-
-    private int getSlot(String string) throws CommandException {
-        if (!SLOTS_BY_ID.containsKey(string)) {
-            throw new CommandException("commands.generic.parameter.invalid", string);
-        } else {
-            return SLOTS_BY_ID.get(string);
-        }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, "entity", "block");
-        } else if (strings.length == 2 && "entity".equals(strings[0])) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
-        } else if (strings.length >= 2 && strings.length <= 4 && "block".equals(strings[0])) {
-            return suggestCoordinate(strings, 1, blockPos);
-        } else if ((strings.length != 3 || !"entity".equals(strings[0])) && (strings.length != 5 || !"block".equals(strings[0]))) {
-            return (strings.length != 4 || !"entity".equals(strings[0])) && (strings.length != 6 || !"block".equals(strings[0]))
-                ? Collections.emptyList()
-                : suggestMatching(strings, Item.REGISTRY.keySet());
-        } else {
-            return suggestMatching(strings, SLOTS_BY_ID.keySet());
-        }
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return strings.length > 0 && "entity".equals(strings[0]) && i == 1;
-    }
-
-    static {
-        for (int i = 0; i < 54; i++) {
-            SLOTS_BY_ID.put("slot.container." + i, i);
-        }
-
-        for (int j = 0; j < 9; j++) {
-            SLOTS_BY_ID.put("slot.hotbar." + j, j);
-        }
-
-        for (int k = 0; k < 27; k++) {
-            SLOTS_BY_ID.put("slot.inventory." + k, 9 + k);
-        }
-
-        for (int l = 0; l < 27; l++) {
-            SLOTS_BY_ID.put("slot.enderchest." + l, 200 + l);
-        }
-
-        for (int m = 0; m < 8; m++) {
-            SLOTS_BY_ID.put("slot.villager." + m, 300 + m);
-        }
-
-        for (int n = 0; n < 15; n++) {
-            SLOTS_BY_ID.put("slot.horse." + n, 500 + n);
-        }
-
-        SLOTS_BY_ID.put("slot.weapon", 98);
-        SLOTS_BY_ID.put("slot.weapon.mainhand", 98);
-        SLOTS_BY_ID.put("slot.weapon.offhand", 99);
-        SLOTS_BY_ID.put("slot.armor.head", 100 + EquipmentSlot.HEAD.getId());
-        SLOTS_BY_ID.put("slot.armor.chest", 100 + EquipmentSlot.CHEST.getId());
-        SLOTS_BY_ID.put("slot.armor.legs", 100 + EquipmentSlot.LEGS.getId());
-        SLOTS_BY_ID.put("slot.armor.feet", 100 + EquipmentSlot.FEET.getId());
-        SLOTS_BY_ID.put("slot.horse.saddle", 400);
-        SLOTS_BY_ID.put("slot.horse.armor", 401);
-        SLOTS_BY_ID.put("slot.horse.chest", 499);
+        return j;
     }
 }
 

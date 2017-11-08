@@ -88,8 +88,8 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    public String[] getNames() {
-        return this.users.keySet().toArray(new String[this.users.size()]);
+    public void remove(StoredUserEntry<K> storedUserEntry) {
+        this.remove(storedUserEntry.getUser());
     }
 
     public void remove(K object) {
@@ -102,21 +102,17 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    protected boolean contains(K object) {
-        return this.users.containsKey(this.getKey(object));
+    protected String getKey(K object) {
+        return object.toString();
+    }
+
+    public String[] getNames() {
+        return this.users.keySet().toArray(new String[this.users.size()]);
     }
 
     @Environment(EnvType.SERVER)
     public boolean isEmpty() {
         return this.users.size() < 1;
-    }
-
-    protected String getKey(K object) {
-        return object.toString();
-    }
-
-    protected StoredUserEntry<K> deserialize(JsonObject jsonObject) {
-        return new StoredUserEntry<>(null, jsonObject);
     }
 
     private void removeExpiredEntries() {
@@ -133,6 +129,18 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
+    protected boolean contains(K object) {
+        return this.users.containsKey(this.getKey(object));
+    }
+
+    protected Map<String, V> getEntries() {
+        return this.users;
+    }
+
+    protected StoredUserEntry<K> deserialize(JsonObject jsonObject) {
+        return new StoredUserEntry<>(null, jsonObject);
+    }
+
     public void save() throws IOException {
         Collection<V> collection = this.users.values();
         String string = this.gson.toJson(collection);
@@ -146,8 +154,8 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    protected Map<String, V> getEntries() {
-        return this.users;
+    public Collection<V> getUsers() {
+        return this.users.values();
     }
 
     @Environment(EnvType.SERVER)

@@ -33,15 +33,5 @@ public class PlayerBans extends StoredUserList<GameProfile, PlayerBanEntry> {
     protected String getKey(GameProfile gameProfile) {
         return gameProfile.getId().toString();
     }
-
-    public GameProfile getProfile(String string) {
-        for (PlayerBanEntry playerBanEntry : this.getEntries().values()) {
-            if (string.equalsIgnoreCase(playerBanEntry.getUser().getName())) {
-                return playerBanEntry.getUser();
-            }
-        }
-
-        return null;
-    }
 }
 

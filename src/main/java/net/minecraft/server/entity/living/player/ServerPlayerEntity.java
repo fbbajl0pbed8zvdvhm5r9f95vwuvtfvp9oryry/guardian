@@ -250,6 +250,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         nbtCompound.put("recipeBook", this.recipeBook.toNbt());
     }
 
+    public void setExperiencePoints(int i) {
+        float f = this.getNextLevelExperience();
+        float g = (f - 1.0F) / f;
+        this.xpProgress = MathHelper.clamp(i / f, 0.0F, g);
+        this.lastSentXp = -1;
+    }
+
+    public void setExperienceLevel(int i) {
+        this.xpLevel = i;
+        this.lastSentXp = -1;
+    }
+
     @Override
     public void addXp(int i) {
         super.addXp(i);
@@ -575,6 +587,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public String getScoreboardName() {
+        return this.getName();
+    }
+
+    @Override
     public boolean broadcastTo(ServerPlayerEntity serverPlayerEntity) {
         if (serverPlayerEntity.isSpectator()) {
             return this.getCamera() == this;
@@ -886,8 +903,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void unlockRecipes(List<Recipe> list) {
-        this.recipeBook.addRecipes(list, this);
+    public int unlockRecipes(Collection<Recipe> collection) {
+        return this.recipeBook.addRecipes(collection, this);
     }
 
     @Override
@@ -902,8 +919,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void lockRecipes(List<Recipe> list) {
-        this.recipeBook.removeRecipes(list, this);
+    public int lockRecipes(Collection<Recipe> collection) {
+        return this.recipeBook.removeRecipes(collection, this);
+    }
+
+    @Override
+    public void increaseXp(int i) {
+        super.increaseXp(i);
+        this.lastSentXp = -1;
     }
 
     public void onDisconnect() {
@@ -1056,24 +1079,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.networkHandler.sendPacket(new ChatMessageS2CPacket(text));
     }
 
-    @Override
-    public boolean canUseCommand(int i, String string) {
-        if ("seed".equals(string) && !this.server.isDedicated()) {
-            return true;
-        }
-
-        if (!"tell".equals(string) && !"help".equals(string) && !"me".equals(string) && !"trigger".equals(string)) {
-            if (this.server.getPlayerManager().isOp(this.getGameProfile())) {
-                OpEntry opEntry = this.server.getPlayerManager().getOps().get(this.getGameProfile());
-                return opEntry != null ? opEntry.getPermissionLevel() >= i : this.server.getOpPermissionLevel() >= i;
-            } else {
-                return false;
-            }
-        } else {
-            return true;
-        }
-    }
-
     public String getIp() {
         String string = this.networkHandler.connection.getAddress().toString();
         string = string.substring(string.indexOf("/") + 1);
@@ -1097,8 +1102,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public BlockPos getCommandSourceBlockPos() {
+    public BlockPos getSourceBlockPos() {
         return new BlockPos(this.x, this.y + 0.5, this.z);
+    }
+
+    @Override
+    protected int getPermissions() {
+        if (this.server.getPlayerManager().isOp(this.getGameProfile())) {
+            OpEntry opEntry = this.server.getPlayerManager().getOps().get(this.getGameProfile());
+            return opEntry != null ? opEntry.getPermissionLevel() : this.server.getOpPermissionLevel();
+        } else {
+            return 0;
+        }
     }
 
     public void updateLastActionTime() {

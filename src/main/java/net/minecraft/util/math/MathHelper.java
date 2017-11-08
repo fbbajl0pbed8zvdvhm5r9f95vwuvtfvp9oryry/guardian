@@ -190,6 +190,15 @@ public class MathHelper {
         return d;
     }
 
+    public static int parseInt(String string, int i) {
+        try {
+            return Integer.parseInt(string);
+        } catch (Throwable throwable) {
+            return i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static int wrapDegrees(int i) {
         i %= 360;
         if (i >= 180) {
@@ -201,14 +210,6 @@ public class MathHelper {
         }
 
         return i;
-    }
-
-    public static int parseInt(String string, int i) {
-        try {
-            return Integer.parseInt(string);
-        } catch (Throwable throwable) {
-            return i;
-        }
     }
 
     public static int parseInt(String string, int i, int j) {
@@ -267,11 +268,6 @@ public class MathHelper {
         return k == 0 ? i : i + j - k;
     }
 
-    public static long hashCode(int i, int j, int k) {
-        long l = i * 3129871 ^ k * 116129781L ^ j;
-        return l * l * 42317861L + l * 11L;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int packRGB(float f, float g, float h) {
         return packRGB(floor(f * 255.0F), floor(g * 255.0F), floor(h * 255.0F));
@@ -306,6 +302,11 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static long hashCode(Vec3i vec3i) {
         return hashCode(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    }
+
+    public static long hashCode(int i, int j, int k) {
+        long l = i * 3129871 ^ k * 116129781L ^ j;
+        return l * l * 42317861L + l * 11L;
     }
 
     public static UUID nextUuid(Random random) {
@@ -379,14 +380,6 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
-    public static int idealHash(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
@@ -436,6 +429,14 @@ public class MathHelper {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
+    }
+
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
     }
 
     static {

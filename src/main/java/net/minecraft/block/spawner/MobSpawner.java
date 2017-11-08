@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
@@ -58,8 +58,8 @@ public abstract class MobSpawner {
                 double d = blockPos.getX() + this.getWorld().random.nextFloat();
                 double e = blockPos.getY() + this.getWorld().random.nextFloat();
                 double f = blockPos.getZ() + this.getWorld().random.nextFloat();
-                this.getWorld().addParticle(ParticleType.SMOKE_NORMAL, d, e, f, 0.0, 0.0, 0.0);
-                this.getWorld().addParticle(ParticleType.FLAME, d, e, f, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
                 if (this.delay > 0) {
                     this.delay--;
                 }

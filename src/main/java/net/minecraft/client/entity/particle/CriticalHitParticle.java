@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -67,10 +68,9 @@ public class CriticalHitParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DamageFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new CriticalHitParticle(world, d, e, f, g, h + 1.0, j, 1.0F);
+    public static class DamageFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new CriticalHitParticle(world, d, e, f, g, h + 1.0, i, 1.0F);
             particle.setLifetime(20);
             particle.setTextureCoordinates(67);
             return particle;
@@ -78,18 +78,16 @@ public class CriticalHitParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new CriticalHitParticle(world, d, e, f, g, h, j);
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new CriticalHitParticle(world, d, e, f, g, h, i);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MagicFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new CriticalHitParticle(world, d, e, f, g, h, j);
+    public static class MagicFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new CriticalHitParticle(world, d, e, f, g, h, i);
             particle.setColor(particle.getRed() * 0.3F, particle.getGreen() * 0.8F, particle.getBlue());
             particle.incrementSpriteRow();
             return particle;

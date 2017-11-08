@@ -12,7 +12,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -114,7 +114,7 @@ public class DyeItem extends Item {
                 double e = random.nextGaussian() * 0.02;
                 double f = random.nextGaussian() * 0.02;
                 world.addParticle(
-                    ParticleType.VILLAGER_HAPPY,
+                    ParticleTypes.HAPPY_VILLAGER,
                     blockPos.getX() + random.nextFloat(),
                     blockPos.getY() + random.nextFloat() * blockState.getShape(world, blockPos).maxY,
                     blockPos.getZ() + random.nextFloat(),

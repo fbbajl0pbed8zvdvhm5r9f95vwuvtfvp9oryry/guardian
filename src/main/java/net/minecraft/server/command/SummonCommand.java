@@ -1,104 +1,77 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.entity.Entities;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.command.argument.IdentifierArgument;
+import net.minecraft.command.argument.NbtCompoundArgument;
+import net.minecraft.command.argument.StatusEffectArgument;
+import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.global.LightningBoltEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
-public class SummonCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "summon";
+public class SummonCommand {
+    private static final SimpleCommandExceptionType COULD_NOT_SUMMON_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.summon.failed", "Unable to summon entity"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("summon")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("entity", StatusEffectArgument.effect())
+                        .executes(
+                            commandContext -> summon(
+                                commandContext.getSource(),
+                                IdentifierArgument.getEntityType(commandContext, "entity"),
+                                commandContext.getSource().getPos(),
+                                new NbtCompound()
+                            )
+                        )
+                        .then(
+                            CommandManager.argument("pos", Vec3dArgument.vec3d())
+                                .executes(
+                                    commandContext -> summon(
+                                        commandContext.getSource(),
+                                        IdentifierArgument.getEntityType(commandContext, "entity"),
+                                        Vec3dArgument.getVec3d(commandContext, "pos"),
+                                        new NbtCompound()
+                                    )
+                                )
+                                .then(
+                                    CommandManager.argument("nbt", NbtCompoundArgument.nbtCompound())
+                                        .executes(
+                                            commandContext -> summon(
+                                                commandContext.getSource(),
+                                                IdentifierArgument.getEntityType(commandContext, "entity"),
+                                                Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                NbtCompoundArgument.getNbtCompound(commandContext, "nbt")
+                                            )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.summon.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 1) {
-            throw new IncorrectUsageException("commands.summon.usage");
+    private static int summon(CommandSourceStack commandSourceStack, Identifier identifier, Vec3d vec3d, NbtCompound nbtCompound) throws CommandSyntaxException {
+        NbtCompound nbtCompound2 = nbtCompound.copy();
+        nbtCompound2.putString("id", identifier.toString());
+        Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
+        if (entity == null) {
+            throw COULD_NOT_SUMMON_EXCEPTION.create();
         }
 
-        String string = strings[0];
-        BlockPos blockPos = commandSource.getCommandSourceBlockPos();
-        Vec3d vec3d = commandSource.getCommandSourcePos();
-        double d = vec3d.x;
-        double e = vec3d.y;
-        double f = vec3d.z;
-        if (strings.length >= 4) {
-            d = parseCoordinate(d, strings[1], true);
-            e = parseCoordinate(e, strings[2], false);
-            f = parseCoordinate(f, strings[3], true);
-            blockPos = new BlockPos(d, e, f);
-        }
-
-        World world = commandSource.getCommandSourceWorld();
-        if (!world.isChunkLoaded(blockPos)) {
-            throw new CommandException("commands.summon.outOfWorld");
-        }
-
-        if (Entities.LIGHTNING_BOLT_ID.equals(new Identifier(string))) {
-            world.addGlobalEntity(new LightningBoltEntity(world, d, e, f, false));
-            sendSuccess(commandSource, this, "commands.summon.success");
-        } else {
-            NbtCompound nbtCompound = new NbtCompound();
-            boolean bl = false;
-            if (strings.length >= 5) {
-                String string2 = parseString(strings, 4);
-
-                try {
-                    nbtCompound = SnbtParser.parse(string2);
-                    bl = true;
-                } catch (NbtException nbtException) {
-                    throw new CommandException("commands.summon.tagError", nbtException.getMessage());
-                }
-            }
-
-            nbtCompound.putString("id", string);
-            Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, d, e, f, true);
-            if (entity == null) {
-                throw new CommandException("commands.summon.failed");
-            }
-
-            entity.setPositionAndAngles(d, e, f, entity.yaw, entity.pitch);
-            if (!bl && entity instanceof MobEntity) {
-                ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
-            }
-
-            sendSuccess(commandSource, this, "commands.summon.success");
-        }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, Entities.getKeys());
-        } else {
-            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
-        }
+        entity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity.yaw, entity.pitch);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity.getDisplayName()), true);
+        return 1;
     }
 }
 

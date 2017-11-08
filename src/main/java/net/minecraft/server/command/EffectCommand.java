@@ -1,122 +1,209 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.IdentifierArgument;
+import net.minecraft.command.argument.StatusEffectArgument;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.InvalidNumberException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 
-public class EffectCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "effect";
+public class EffectCommand {
+    private static final SimpleCommandExceptionType COULD_NOT_GIVE_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.effect.give.failed", "Unable to apply this effect (target is either immune to effects, or has something stronger)"
+    );
+    private static final SimpleCommandExceptionType COULD_NOT_CLEAR_EVERYTHING_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.effect.clear.everything.failed", "Target has no effects to remove"
+    );
+    private static final SimpleCommandExceptionType COULD_NOT_CLEAR_SPECIFIC_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.effect.clear.specific.failed", "Target doesn't have the requested effect"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("effect")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.literal("clear")
+                        .then(
+                            CommandManager.argument("targets", EntityArgument.entities())
+                                .executes(commandContext -> clearAll(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
+                                .then(
+                                    CommandManager.argument("effect", StatusEffectArgument.effect())
+                                        .executes(
+                                            commandContext -> clear(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                IdentifierArgument.m_1127148(commandContext, "effect")
+                                            )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("give")
+                        .then(
+                            CommandManager.argument("targets", EntityArgument.entities())
+                                .then(
+                                    CommandManager.argument("effect", StatusEffectArgument.effect())
+                                        .executes(
+                                            commandContext -> give(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                IdentifierArgument.m_1127148(commandContext, "effect"),
+                                                30,
+                                                0,
+                                                true
+                                            )
+                                        )
+                                        .then(
+                                            CommandManager.argument("seconds", IntegerArgumentType.integer(1, 1000000))
+                                                .executes(
+                                                    commandContext -> give(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getEntities(commandContext, "targets"),
+                                                        IdentifierArgument.m_1127148(commandContext, "effect"),
+                                                        IntegerArgumentType.getInteger(commandContext, "seconds"),
+                                                        0,
+                                                        true
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.argument("amplifier", IntegerArgumentType.integer(0, 255))
+                                                        .executes(
+                                                            commandContext -> give(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                                IdentifierArgument.m_1127148(commandContext, "effect"),
+                                                                IntegerArgumentType.getInteger(commandContext, "seconds"),
+                                                                IntegerArgumentType.getInteger(commandContext, "amplifier"),
+                                                                true
+                                                            )
+                                                        )
+                                                        .then(
+                                                            CommandManager.argument("hideParticles", BoolArgumentType.bool())
+                                                                .executes(
+                                                                    commandContext -> give(
+                                                                        commandContext.getSource(),
+                                                                        EntityArgument.getEntities(commandContext, "targets"),
+                                                                        IdentifierArgument.m_1127148(commandContext, "effect"),
+                                                                        IntegerArgumentType.getInteger(commandContext, "seconds"),
+                                                                        IntegerArgumentType.getInteger(commandContext, "amplifier"),
+                                                                        !BoolArgumentType.getBool(commandContext, "hideParticles")
+                                                                    )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.effect.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 2) {
-            throw new IncorrectUsageException("commands.effect.usage");
-        }
-
-        LivingEntity livingEntity = parseEntity(minecraftServer, commandSource, strings[0], LivingEntity.class);
-        if ("clear".equals(strings[1])) {
-            if (livingEntity.getStatusEffects().isEmpty()) {
-                throw new CommandException("commands.effect.failure.notActive.all", livingEntity.getName());
-            }
-
-            livingEntity.clearStatusEffects();
-            sendSuccess(commandSource, this, "commands.effect.success.removed.all", livingEntity.getName());
-        } else {
-            StatusEffect statusEffect;
-            try {
-                statusEffect = StatusEffect.byId(parseInt(strings[1], 1));
-            } catch (InvalidNumberException invalidNumberException) {
-                statusEffect = StatusEffect.get(strings[1]);
-            }
-
-            if (statusEffect == null) {
-                throw new InvalidNumberException("commands.effect.notFound", strings[1]);
-            }
-
-            int i = 600;
-            int j = 30;
-            int k = 0;
-            if (strings.length >= 3) {
-                j = parseInt(strings[2], 0, 1000000);
-                if (statusEffect.isInstant()) {
-                    i = j;
-                } else {
-                    i = j * 20;
-                }
-            } else if (statusEffect.isInstant()) {
-                i = 1;
-            }
-
-            if (strings.length >= 4) {
-                k = parseInt(strings[3], 0, 255);
-            }
-
-            boolean bl = true;
-            if (strings.length >= 5 && "true".equalsIgnoreCase(strings[4])) {
-                bl = false;
-            }
-
-            if (j > 0) {
-                StatusEffectInstance statusEffectInstance = new StatusEffectInstance(statusEffect, i, k, false, bl);
-                livingEntity.addStatusEffect(statusEffectInstance);
-                sendSuccess(
-                    commandSource,
-                    this,
-                    "commands.effect.success",
-                    new TranslatableText(statusEffectInstance.getName()),
-                    StatusEffect.getId(statusEffect),
-                    k,
-                    livingEntity.getName(),
-                    j
-                );
-            } else if (livingEntity.hasStatusEffect(statusEffect)) {
-                livingEntity.removeStatusEffect(statusEffect);
-                sendSuccess(
-                    commandSource, this, "commands.effect.success.removed", new TranslatableText(statusEffect.getTranslationKey()), livingEntity.getName()
-                );
+    private static int give(
+        CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, StatusEffect statusEffect, @Nullable Integer integer, int i, boolean bl
+    ) throws CommandSyntaxException {
+        int j = 0;
+        int k;
+        if (integer != null) {
+            if (statusEffect.isInstant()) {
+                k = integer;
             } else {
-                throw new CommandException("commands.effect.failure.notActive", new TranslatableText(statusEffect.getTranslationKey()), livingEntity.getName());
+                k = integer * 20;
+            }
+        } else if (statusEffect.isInstant()) {
+            k = 1;
+        } else {
+            k = 600;
+        }
+
+        for (Entity entity : collection) {
+            if (entity instanceof LivingEntity) {
+                StatusEffectInstance statusEffectInstance = new StatusEffectInstance(statusEffect, k, i, false, bl);
+                if (((LivingEntity)entity).addStatusEffect(statusEffectInstance)) {
+                    j++;
+                }
             }
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
-        } else if (strings.length == 2) {
-            return suggestMatching(strings, StatusEffect.REGISTRY.keySet());
-        } else {
-            return strings.length == 5 ? suggestMatching(strings, "true", "false") : Collections.emptyList();
+        if (j == 0) {
+            throw COULD_NOT_GIVE_EXCEPTION.create();
         }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.effect.give.success.single", statusEffect.getName(), collection.iterator().next().getDisplayName(), k / 20),
+                true
+            );
+        } else {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.effect.give.success.multiple", statusEffect.getName(), collection.size(), k / 20), true
+            );
+        }
+
+        return j;
     }
 
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
+    private static int clearAll(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) throws CommandSyntaxException {
+        int i = 0;
+
+        for (Entity entity : collection) {
+            if (entity instanceof LivingEntity && ((LivingEntity)entity).clearStatusEffects()) {
+                i++;
+            }
+        }
+
+        if (i == 0) {
+            throw COULD_NOT_CLEAR_EVERYTHING_EXCEPTION.create();
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.effect.clear.everything.success.single", collection.iterator().next().getDisplayName()), true
+            );
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.effect.clear.everything.success.multiple", collection.size()), true);
+        }
+
+        return i;
+    }
+
+    private static int clear(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, StatusEffect statusEffect) throws CommandSyntaxException {
+        int i = 0;
+
+        for (Entity entity : collection) {
+            if (entity instanceof LivingEntity && ((LivingEntity)entity).removeStatusEffect(statusEffect)) {
+                i++;
+            }
+        }
+
+        if (i == 0) {
+            throw COULD_NOT_CLEAR_SPECIFIC_EXCEPTION.create();
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.effect.clear.specific.success.single", statusEffect.getName(), collection.iterator().next().getDisplayName()),
+                true
+            );
+        } else {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.effect.clear.specific.success.multiple", statusEffect.getName(), collection.size()), true
+            );
+        }
+
+        return i;
     }
 }
 

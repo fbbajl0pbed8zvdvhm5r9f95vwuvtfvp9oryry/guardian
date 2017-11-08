@@ -335,7 +335,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         } else if (this.searchField.keyPressed(i, j, k)) {
             this.m_8154800();
             return true;
-        } else if (this.minecraft.options.chatKey.isPressed() && !this.searchField.isFocused()) {
+        } else if (this.minecraft.options.chatKey.matches(i, j) && !this.searchField.isFocused()) {
             this.searchField.setFocused(true);
             return true;
         } else {

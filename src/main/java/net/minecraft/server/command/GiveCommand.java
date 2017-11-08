@@ -1,107 +1,106 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.ItemArgument;
+import net.minecraft.command.argument.ItemInput;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.text.TranslatableText;
 
-public class GiveCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "give";
+public class GiveCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("give")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("targets", EntityArgument.players())
+                        .then(
+                            CommandManager.argument("item", ItemArgument.item())
+                                .executes(
+                                    commandContext -> giveItem(
+                                        commandContext.getSource(),
+                                        ItemArgument.getItem(commandContext, "item"),
+                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                        1
+                                    )
+                                )
+                                .then(
+                                    CommandManager.argument("count", IntegerArgumentType.integer(0))
+                                        .executes(
+                                            commandContext -> giveItem(
+                                                commandContext.getSource(),
+                                                ItemArgument.getItem(commandContext, "item"),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                IntegerArgumentType.getInteger(commandContext, "count")
+                                            )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+    private static int giveItem(CommandSourceStack commandSourceStack, ItemInput itemInput, Collection<ServerPlayerEntity> collection, int i) throws CommandSyntaxException {
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            int j = i;
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.give.usage";
-    }
+            while (j > 0) {
+                int k = Math.min(itemInput.getItem().getMaxStackSize(), j);
+                j -= k;
+                ItemStack itemStack = itemInput.createItem(k, false);
+                boolean bl = serverPlayerEntity.inventory.addItem(itemStack);
+                if (bl && itemStack.isEmpty()) {
+                    itemStack.setSize(1);
+                    ItemEntity itemEntity2 = serverPlayerEntity.dropItem(itemStack, false);
+                    if (itemEntity2 != null) {
+                        itemEntity2.makeFakeItem();
+                    }
 
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 2) {
-            throw new IncorrectUsageException("commands.give.usage");
-        }
-
-        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
-        Item item = parseItem(commandSource, strings[1]);
-        int i = strings.length >= 3 ? parseInt(strings[2], 1, item.getMaxStackSize()) : 1;
-        int j = strings.length >= 4 ? parseInt(strings[3]) : 0;
-        ItemStack itemStack = new ItemStack(item, i, j);
-        if (strings.length >= 5) {
-            String string = parseString(strings, 4);
-
-            try {
-                itemStack.setNbt(SnbtParser.parse(string));
-            } catch (NbtException nbtException) {
-                throw new CommandException("commands.give.tagError", nbtException.getMessage());
+                    serverPlayerEntity.world
+                        .playSound(
+                            null,
+                            serverPlayerEntity.x,
+                            serverPlayerEntity.y,
+                            serverPlayerEntity.z,
+                            SoundEvents.ENTITY_ITEM_PICKUP,
+                            SoundCategory.PLAYERS,
+                            0.2F,
+                            ((serverPlayerEntity.getRandom().nextFloat() - serverPlayerEntity.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
+                        );
+                    serverPlayerEntity.playerMenu.updateListeners();
+                } else {
+                    ItemEntity itemEntity = serverPlayerEntity.dropItem(itemStack, false);
+                    if (itemEntity != null) {
+                        itemEntity.setNoPickUpDelay();
+                        itemEntity.setOwner(serverPlayerEntity.getName());
+                    }
+                }
             }
         }
 
-        boolean bl = playerEntity.inventory.addItem(itemStack);
-        if (bl) {
-            playerEntity.world
-                .playSound(
-                    null,
-                    playerEntity.x,
-                    playerEntity.y,
-                    playerEntity.z,
-                    SoundEvents.ENTITY_ITEM_PICKUP,
-                    SoundCategory.PLAYERS,
-                    0.2F,
-                    ((playerEntity.getRandom().nextFloat() - playerEntity.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
-                );
-            playerEntity.playerMenu.updateListeners();
-        }
-
-        if (bl && itemStack.isEmpty()) {
-            itemStack.setSize(1);
-            commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, i);
-            ItemEntity itemEntity2 = playerEntity.dropItem(itemStack, false);
-            if (itemEntity2 != null) {
-                itemEntity2.makeFakeItem();
-            }
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText(
+                    "commands.give.success.single", i, itemInput.createItem(i, false).getDisplayName(), collection.iterator().next().getDisplayName()
+                ),
+                true
+            );
         } else {
-            commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, i - itemStack.getSize());
-            ItemEntity itemEntity = playerEntity.dropItem(itemStack, false);
-            if (itemEntity != null) {
-                itemEntity.setNoPickUpDelay();
-                itemEntity.setOwner(playerEntity.getName());
-            }
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.give.success.single", i, itemInput.createItem(i, false).getDisplayName(), collection.size()), true
+            );
         }
 
-        sendSuccess(commandSource, this, "commands.give.success", itemStack.getDisplayName(), i, playerEntity.getName());
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
-        } else {
-            return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : Collections.emptyList();
-        }
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
+        return collection.size();
     }
 }
 

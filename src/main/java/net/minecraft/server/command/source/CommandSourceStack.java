@@ -1,144 +1,201 @@
 package net.minecraft.server.command.source;
 
-import java.util.Objects;
+import com.mojang.brigadier.ResultConsumer;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
-public class CommandSourceStack implements CommandSource {
+public class CommandSourceStack {
+    public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(
+        "permissions.requires.player", "A player is required to run this command here"
+    );
+    public static final SimpleCommandExceptionType NOT_ENTITY_EXCEPTION = new SimpleCommandExceptionType(
+        "permissions.requires.entity", "An entity is required to run this command here"
+    );
     private final CommandSource source;
-    @Nullable
     private final Vec3d pos;
-    @Nullable
-    private final BlockPos blockPos;
-    @Nullable
+    private final ServerWorld world;
     private final Integer permissions;
+    private final String name;
+    private final Text displayName;
+    private final MinecraftServer server;
+    private final boolean silent;
     @Nullable
     private final Entity entity;
-    @Nullable
-    private final Boolean sendCommandFeedback;
+    private final ResultConsumer<CommandSourceStack> callback;
 
     public CommandSourceStack(
         CommandSource commandSource,
-        @Nullable Vec3d vec3d,
-        @Nullable BlockPos blockPos,
-        @Nullable Integer integer,
+        Vec3d vec3d,
+        ServerWorld serverWorld,
+        Integer integer,
+        String string,
+        Text text,
+        MinecraftServer minecraftServer,
+        @Nullable Entity entity
+    ) {
+        this(commandSource, vec3d, serverWorld, integer, string, text, minecraftServer, entity, false, (commandContext, bl, i) -> {});
+    }
+
+    protected CommandSourceStack(
+        CommandSource commandSource,
+        Vec3d vec3d,
+        ServerWorld serverWorld,
+        Integer integer,
+        String string,
+        Text text,
+        MinecraftServer minecraftServer,
         @Nullable Entity entity,
-        @Nullable Boolean boolean_
+        boolean bl,
+        ResultConsumer resultConsumer
     ) {
         this.source = commandSource;
         this.pos = vec3d;
-        this.blockPos = blockPos;
-        this.permissions = integer;
+        this.world = serverWorld;
+        this.silent = bl;
         this.entity = entity;
-        this.sendCommandFeedback = boolean_;
+        this.permissions = integer;
+        this.name = string;
+        this.displayName = text;
+        this.server = minecraftServer;
+        this.callback = resultConsumer;
     }
 
-    public static CommandSourceStack of(CommandSource commandSource) {
-        return commandSource instanceof CommandSourceStack
-            ? (CommandSourceStack)commandSource
-            : new CommandSourceStack(commandSource, null, null, null, null, null);
-    }
-
-    public CommandSourceStack withEntity(Entity entity, Vec3d vec3d) {
-        return this.entity == entity && Objects.equals(this.pos, vec3d)
-            ? this
-            : new CommandSourceStack(this.source, vec3d, new BlockPos(vec3d), this.permissions, entity, this.sendCommandFeedback);
-    }
-
-    public CommandSourceStack withPermissions(int i) {
-        return this.permissions != null && this.permissions <= i
-            ? this
-            : new CommandSourceStack(this.source, this.pos, this.blockPos, i, this.entity, this.sendCommandFeedback);
-    }
-
-    public CommandSourceStack withFeedback(boolean bl) {
-        return this.sendCommandFeedback == null || this.sendCommandFeedback && !bl
-            ? new CommandSourceStack(this.source, this.pos, this.blockPos, this.permissions, this.entity, bl)
-            : this;
-    }
-
-    public CommandSourceStack withPos() {
-        return this.pos != null
+    public CommandSourceStack withEntity(Entity entity) {
+        return this.entity == entity
             ? this
             : new CommandSourceStack(
-                this.source, this.getCommandSourcePos(), this.getCommandSourceBlockPos(), this.permissions, this.entity, this.sendCommandFeedback
+                this.source, this.pos, this.world, this.permissions, entity.getName(), entity.getDisplayName(), this.server, entity, this.silent, this.callback
             );
     }
 
-    @Override
-    public String getName() {
-        return this.entity != null ? this.entity.getName() : this.source.getName();
+    public CommandSourceStack withPos(ServerWorld serverWorld, Vec3d vec3d) {
+        return this.pos.equals(vec3d)
+            ? this
+            : new CommandSourceStack(
+                this.source, vec3d, serverWorld, this.permissions, this.name, this.displayName, this.server, this.entity, this.silent, this.callback
+            );
     }
 
-    @Override
+    public CommandSourceStack withCallback(ResultConsumer resultConsumer) {
+        return this.callback.equals(resultConsumer)
+            ? this
+            : new CommandSourceStack(
+                this.source, this.pos, this.world, this.permissions, this.name, this.displayName, this.server, this.entity, this.silent, resultConsumer
+            );
+    }
+
+    public CommandSourceStack silent() {
+        return this.silent
+            ? this
+            : new CommandSourceStack(
+                this.source, this.pos, this.world, this.permissions, this.name, this.displayName, this.server, this.entity, true, this.callback
+            );
+    }
+
+    public CommandSourceStack withPermissions(int i) {
+        return i == this.permissions
+            ? this
+            : new CommandSourceStack(this.source, this.pos, this.world, i, this.name, this.displayName, this.server, this.entity, this.silent, this.callback);
+    }
+
+    public CommandSourceStack withMaxPermissions(int i) {
+        return i <= this.permissions
+            ? this
+            : new CommandSourceStack(this.source, this.pos, this.world, i, this.name, this.displayName, this.server, this.entity, this.silent, this.callback);
+    }
+
     public Text getDisplayName() {
-        return this.entity != null ? this.entity.getDisplayName() : this.source.getDisplayName();
+        return this.displayName;
     }
 
-    @Override
-    public void sendMessage(Text text) {
-        if (this.sendCommandFeedback == null || this.sendCommandFeedback) {
+    public String getName() {
+        return this.name;
+    }
+
+    public boolean hasPermissions(int i) {
+        return this.permissions >= i;
+    }
+
+    public Vec3d getPos() {
+        return this.pos;
+    }
+
+    public ServerWorld getWorld() {
+        return this.world;
+    }
+
+    @Nullable
+    public Entity getEntity() {
+        return this.entity;
+    }
+
+    public Entity getEntityOrThrow() throws CommandSyntaxException {
+        if (this.entity == null) {
+            throw NOT_ENTITY_EXCEPTION.create();
+        } else {
+            return this.entity;
+        }
+    }
+
+    public ServerPlayerEntity getPlayerOrThrow() throws CommandSyntaxException {
+        if (!(this.entity instanceof ServerPlayerEntity)) {
+            throw NOT_PLAYER_EXCEPTION.create();
+        } else {
+            return (ServerPlayerEntity)this.entity;
+        }
+    }
+
+    public MinecraftServer getServer() {
+        return this.server;
+    }
+
+    public void sendSuccess(Text text, boolean bl) {
+        if (this.source.sendCommandSuccess() && this.server.worlds[0].getGameRules().getBoolean("sendCommandFeedback") && !this.silent) {
+            this.source.sendMessage(text);
+        }
+
+        if (bl && this.source.sendCommandSuccessToOps() && !this.silent) {
+            this.broadcastToOps(text);
+        }
+    }
+
+    private void broadcastToOps(Text text) {
+        Text text2 = new TranslatableText("chat.type.admin", this.getDisplayName(), text);
+        text2.getStyle().setColor(Formatting.GRAY);
+        text2.getStyle().setItalic(true);
+        if (this.server.worlds[0].getGameRules().getBoolean("sendCommandFeedback")) {
+            for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
+                if (serverPlayerEntity != this.source && this.server.getPlayerManager().isOp(serverPlayerEntity.getGameProfile())) {
+                    serverPlayerEntity.sendMessage(text2);
+                }
+            }
+        }
+
+        if (this.source != this.server && this.server.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+            this.server.sendMessage(text2);
+        }
+    }
+
+    public void sendFailure(Text text) {
+        if (this.source.sendCommandFailure() && !this.silent) {
             this.source.sendMessage(text);
         }
     }
 
-    @Override
-    public boolean canUseCommand(int i, String string) {
-        return this.permissions != null && this.permissions < i ? false : this.source.canUseCommand(i, string);
-    }
-
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
-        if (this.blockPos != null) {
-            return this.blockPos;
-        } else {
-            return this.entity != null ? this.entity.getCommandSourceBlockPos() : this.source.getCommandSourceBlockPos();
+    public void onCommandComplete(CommandContext<CommandSourceStack> commandContext, boolean bl, int i) {
+        if (this.callback != null) {
+            this.callback.onCommandComplete(commandContext, bl, i);
         }
-    }
-
-    @Override
-    public Vec3d getCommandSourcePos() {
-        if (this.pos != null) {
-            return this.pos;
-        } else {
-            return this.entity != null ? this.entity.getCommandSourcePos() : this.source.getCommandSourcePos();
-        }
-    }
-
-    @Override
-    public World getCommandSourceWorld() {
-        return this.entity != null ? this.entity.getCommandSourceWorld() : this.source.getCommandSourceWorld();
-    }
-
-    @Nullable
-    @Override
-    public Entity asEntity() {
-        return this.entity != null ? this.entity.asEntity() : this.source.asEntity();
-    }
-
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.sendCommandFeedback != null ? this.sendCommandFeedback : this.source.sendCommandSuccessToOps();
-    }
-
-    @Override
-    public void addResult(CommandResults.Type type, int i) {
-        if (this.entity != null) {
-            this.entity.addResult(type, i);
-        } else {
-            this.source.addResult(type, i);
-        }
-    }
-
-    @Nullable
-    @Override
-    public MinecraftServer getServer() {
-        return this.source.getServer();
     }
 }
 

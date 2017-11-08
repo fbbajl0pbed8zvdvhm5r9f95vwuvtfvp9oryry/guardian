@@ -101,7 +101,7 @@ public final class NbtUtils {
     }
 
     @VisibleForTesting
-    public static boolean matches(NbtElement nbtElement, NbtElement nbtElement2, boolean bl) {
+    public static boolean matches(@Nullable NbtElement nbtElement, @Nullable NbtElement nbtElement2, boolean bl) {
         if (nbtElement == nbtElement2) {
             return true;
         }

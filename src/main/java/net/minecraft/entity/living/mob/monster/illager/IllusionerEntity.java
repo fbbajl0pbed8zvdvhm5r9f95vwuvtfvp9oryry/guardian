@@ -23,7 +23,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
@@ -127,7 +127,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
                 for (int k = 0; k < 16; k++) {
                     this.world
                         .addParticle(
-                            ParticleType.CLOUD,
+                            ParticleTypes.CLOUD,
                             this.x + (this.random.nextDouble() - 0.5) * this.width,
                             this.y + this.random.nextDouble() * this.height,
                             this.z + (this.random.nextDouble() - 0.5) * this.width,

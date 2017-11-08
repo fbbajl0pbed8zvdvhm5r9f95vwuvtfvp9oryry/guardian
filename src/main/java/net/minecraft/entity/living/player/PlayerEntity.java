@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -44,7 +45,7 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.EnderChestInventory;
@@ -742,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1445);
+        nbtCompound.putInt("DataVersion", 1447);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1120,7 +1121,7 @@ public abstract class PlayerEntity extends LivingEntity {
                             if (this.world instanceof ServerWorld && p > 2.0F) {
                                 int q = (int)(p * 0.5);
                                 ((ServerWorld)this.world)
-                                    .addParticle(ParticleType.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, q, 0.1, 0.0, 0.1, 0.2);
+                                    .addParticle(ParticleTypes.DAMAGE_INDICATOR, entity.x, entity.y + entity.height * 0.5F, entity.z, q, 0.1, 0.0, 0.1, 0.2);
                             }
                         }
 
@@ -1159,7 +1160,7 @@ public abstract class PlayerEntity extends LivingEntity {
         double d = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0));
         double e = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
         if (this.world instanceof ServerWorld) {
-            ((ServerWorld)this.world).addParticle(ParticleType.SWEEP_ATTACK, this.x + d, this.y + this.height * 0.5, this.z + e, 0, d, 0.0, e, 0.0);
+            ((ServerWorld)this.world).addParticle(ParticleTypes.SWEEP_ATTACK, this.x + d, this.y + this.height * 0.5, this.z + e, 0, d, 0.0, e, 0.0);
         }
     }
 
@@ -1378,13 +1379,15 @@ public abstract class PlayerEntity extends LivingEntity {
     public void clearStat(Stat stat) {
     }
 
-    public void unlockRecipes(List<Recipe> list) {
+    public int unlockRecipes(Collection<Recipe> collection) {
+        return 0;
     }
 
     public void unlockRecipes(Identifier[] identifiers) {
     }
 
-    public void lockRecipes(List<Recipe> list) {
+    public int lockRecipes(Collection<Recipe> collection) {
+        return 0;
     }
 
     @Override
@@ -1525,16 +1528,24 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void increaseXp(int i) {
         this.addToScore(i);
-        int j = Integer.MAX_VALUE - this.xp;
-        if (i > j) {
-            i = j;
+        this.xpProgress = this.xpProgress + (float)i / this.getNextLevelExperience();
+        this.xp = MathHelper.clamp(this.xp + i, 0, Integer.MAX_VALUE);
+
+        while (this.xpProgress < 0.0F) {
+            float f = this.xpProgress * this.getNextLevelExperience();
+            if (this.xpLevel > 0) {
+                this.addXp(-1);
+                this.xpProgress = 1.0F + f / this.getNextLevelExperience();
+            } else {
+                this.addXp(-1);
+                this.xpProgress = 0.0F;
+            }
         }
 
-        this.xpProgress = this.xpProgress + (float)i / this.getNextLevelExperience();
-
-        for (this.xp += i; this.xpProgress >= 1.0F; this.xpProgress = this.xpProgress / this.getNextLevelExperience()) {
+        while (this.xpProgress >= 1.0F) {
             this.xpProgress = (this.xpProgress - 1.0F) * this.getNextLevelExperience();
             this.addXp(1);
+            this.xpProgress = this.xpProgress / this.getNextLevelExperience();
         }
     }
 
@@ -1764,7 +1775,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public Text getDisplayName() {
         Text text = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + this.getName() + " "));
+        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + this.getName() + " "));
         text.getStyle().setHoverEvent(this.getHoverEvent());
         text.getStyle().setInsertion(this.getName());
         return text;
@@ -1821,16 +1832,6 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
-    }
-
-    @Override
     public boolean replaceItem(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
             this.inventory.setItem(i, itemStack);
@@ -1884,9 +1885,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1897,6 +1898,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {
@@ -1947,7 +1953,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public boolean canUseMasterBlocks() {
-        return this.abilities.creativeMode && this.canUseCommand(2, "");
+        return this.abilities.creativeMode && this.getPermissions() >= 2;
     }
 
     public enum ChatVisibility {

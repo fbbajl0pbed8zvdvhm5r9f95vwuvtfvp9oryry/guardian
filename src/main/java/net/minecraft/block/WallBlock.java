@@ -125,6 +125,7 @@ public class WallBlock extends Block {
         return i;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate(this.getTranslationKey() + "." + WallBlock.Variant.NORMAL.getName() + ".name");
@@ -173,15 +174,15 @@ public class WallBlock extends Block {
         return blockState.get(VARIANT).getId();
     }
 
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(VARIANT, WallBlock.Variant.byId(i));
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? super.shouldRenderFace(blockState, worldView, blockPos, direction) : true;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(VARIANT, WallBlock.Variant.byId(i));
     }
 
     @Override

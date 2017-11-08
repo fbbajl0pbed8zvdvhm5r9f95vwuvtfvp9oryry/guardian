@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
@@ -25,11 +26,11 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
+    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
     @Override
-    public void addParticle(int i, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double j, int... is) {
+    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
     }
 
     @Override

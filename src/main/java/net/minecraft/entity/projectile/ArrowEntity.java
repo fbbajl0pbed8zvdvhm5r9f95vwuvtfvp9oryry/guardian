@@ -10,7 +10,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -112,7 +112,7 @@ public class ArrowEntity extends AbstractArrowEntity {
             for (int k = 0; k < i; k++) {
                 this.world
                     .addParticle(
-                        ParticleType.SPELL_MOB,
+                        ParticleTypes.ENTITY_EFFECT,
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
@@ -235,7 +235,7 @@ public class ArrowEntity extends AbstractArrowEntity {
                 for (int j = 0; j < 20; j++) {
                     this.world
                         .addParticle(
-                            ParticleType.SPELL_MOB,
+                            ParticleTypes.ENTITY_EFFECT,
                             this.x + (this.random.nextDouble() - 0.5) * this.width,
                             this.y + this.random.nextDouble() * this.height,
                             this.z + (this.random.nextDouble() - 0.5) * this.width,

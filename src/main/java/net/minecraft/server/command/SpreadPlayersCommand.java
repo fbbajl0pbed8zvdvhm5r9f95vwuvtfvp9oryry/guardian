@@ -1,108 +1,101 @@
 package net.minecraft.server.command;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.Collections;
-import java.util.List;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.Vec2fArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.EntityNotFoundException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.PlayerNotFoundException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.World;
 
-public class SpreadPlayersCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "spreadplayers";
+public class SpreadPlayersCommand {
+    private static final ParameterizedCommandExceptionType COULD_NOT_SPREAD_TEAMS_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.spreadplayers.failed.teams",
+        "Could not spread ${count} teams around ${x}, ${z} (too many entities for space - try using spread of at most ${recommended})",
+        "count",
+        "x",
+        "z",
+        "recommended"
+    );
+    private static final ParameterizedCommandExceptionType COULD_NOT_SPREAD_ENTITIES_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.spreadplayers.failed.entities",
+        "Could not spread ${count} entities around ${x}, ${z} (too many entities for space - try using spread of at most ${recommended})",
+        "count",
+        "x",
+        "z",
+        "recommended"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("spreadplayers")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("center", Vec2fArgument.vec2f())
+                        .then(
+                            CommandManager.argument("spreadDistance", FloatArgumentType.floatArg(0.0F))
+                                .then(
+                                    CommandManager.argument("maxRange", FloatArgumentType.floatArg(1.0F))
+                                        .then(
+                                            CommandManager.argument("respectTeams", BoolArgumentType.bool())
+                                                .then(
+                                                    CommandManager.argument("targets", EntityArgument.entities())
+                                                        .executes(
+                                                            commandContext -> spreadPlayers(
+                                                                commandContext.getSource(),
+                                                                Vec2fArgument.getVec2f(commandContext, "center"),
+                                                                FloatArgumentType.getFloat(commandContext, "spreadDistance"),
+                                                                FloatArgumentType.getFloat(commandContext, "maxRange"),
+                                                                BoolArgumentType.getBool(commandContext, "respectTeams"),
+                                                                EntityArgument.getEntities(commandContext, "targets")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.spreadplayers.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 6) {
-            throw new IncorrectUsageException("commands.spreadplayers.usage");
-        }
-
-        int i = 0;
-        BlockPos blockPos = commandSource.getCommandSourceBlockPos();
-        double d = parseCoordinate(blockPos.getX(), strings[i++], true);
-        double e = parseCoordinate(blockPos.getZ(), strings[i++], true);
-        double f = parseDouble(strings[i++], 0.0);
-        double g = parseDouble(strings[i++], f + 1.0);
-        boolean bl = parseBoolean(strings[i++]);
-        List<Entity> list = Lists.newArrayList();
-
-        while (i < strings.length) {
-            String string = strings[i++];
-            if (TargetSelector.isValid(string)) {
-                List<Entity> list2 = TargetSelector.select(commandSource, string, Entity.class);
-                if (list2.isEmpty()) {
-                    throw new EntityNotFoundException("commands.generic.selector.notFound", string);
-                }
-
-                list.addAll(list2);
-            } else {
-                PlayerEntity playerEntity = minecraftServer.getPlayerManager().get(string);
-                if (playerEntity == null) {
-                    throw new PlayerNotFoundException("commands.generic.player.notFound", string);
-                }
-
-                list.add(playerEntity);
-            }
-        }
-
-        commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list.size());
-        if (list.isEmpty()) {
-            throw new EntityNotFoundException("commands.spreadplayers.noop");
-        }
-
-        commandSource.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (bl ? "teams" : "players"), list.size(), g, d, e, f));
-        this.spreadPlayers(commandSource, list, new SpreadPlayersCommand.Pile(d, e), f, g, list.get(0).world, bl);
-    }
-
-    private void spreadPlayers(CommandSource commandSource, List<Entity> list, SpreadPlayersCommand.Pile pile, double d, double e, World world, boolean bl) throws CommandException {
+    private static int spreadPlayers(CommandSourceStack commandSourceStack, Vec2f vec2f, float f, float g, boolean bl, Collection<? extends Entity> collection) throws CommandSyntaxException {
         Random random = new Random();
-        double f = pile.x - e;
-        double g = pile.z - e;
-        double h = pile.x + e;
-        double i = pile.z + e;
-        SpreadPlayersCommand.Pile[] piles = this.makePiles(random, bl ? this.getTeamCount(list) : list.size(), f, g, h, i);
-        int j = this.spreadPlayers(pile, d, world, random, f, g, h, i, piles, bl);
-        double k = this.teleportPlayers(list, world, piles, bl);
-        sendSuccess(commandSource, this, "commands.spreadplayers.success." + (bl ? "teams" : "players"), piles.length, pile.x, pile.z);
-        if (piles.length > 1) {
-            commandSource.sendMessage(new TranslatableText("commands.spreadplayers.info." + (bl ? "teams" : "players"), String.format("%.2f", k), j));
-        }
+        double d = vec2f.x - g;
+        double e = vec2f.y - g;
+        double h = vec2f.x + g;
+        double i = vec2f.y + g;
+        SpreadPlayersCommand.Pile[] piles = makePiles(random, bl ? getTeamCount(collection) : collection.size(), d, e, h, i);
+        spreadPlayers(vec2f, f, commandSourceStack.getWorld(), random, d, e, h, i, piles, bl);
+        double j = teleportPlayers(collection, commandSourceStack.getWorld(), piles, bl);
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.spreadplayers.success." + (bl ? "teams" : "entities"), piles.length, vec2f.x, vec2f.y, String.format("%.2f", j)),
+            true
+        );
+        return piles.length;
     }
 
-    private int getTeamCount(List<Entity> list) {
+    private static int getTeamCount(Collection<? extends Entity> collection) {
         Set<AbstractTeam> set = Sets.newHashSet();
 
-        for (Entity entity : list) {
+        for (Entity entity : collection) {
             if (entity instanceof PlayerEntity) {
                 set.add(entity.getTeam());
             } else {
@@ -113,18 +106,9 @@ public class SpreadPlayersCommand extends AbstractCommand {
         return set.size();
     }
 
-    private int spreadPlayers(
-        SpreadPlayersCommand.Pile pile,
-        double d,
-        World world,
-        Random random,
-        double e,
-        double f,
-        double g,
-        double h,
-        SpreadPlayersCommand.Pile[] piles,
-        boolean bl
-    ) throws CommandException {
+    private static void spreadPlayers(
+        Vec2f vec2f, double d, ServerWorld serverWorld, Random random, double e, double f, double g, double h, SpreadPlayersCommand.Pile[] piles, boolean bl
+    ) throws CommandSyntaxException {
         boolean bl2 = true;
         double i = Float.MAX_VALUE;
 
@@ -134,46 +118,46 @@ public class SpreadPlayersCommand extends AbstractCommand {
             i = Float.MAX_VALUE;
 
             for (int k = 0; k < piles.length; k++) {
-                SpreadPlayersCommand.Pile pile2 = piles[k];
+                SpreadPlayersCommand.Pile pile = piles[k];
                 int l = 0;
-                SpreadPlayersCommand.Pile pile3 = new SpreadPlayersCommand.Pile();
+                SpreadPlayersCommand.Pile pile2 = new SpreadPlayersCommand.Pile();
 
                 for (int m = 0; m < piles.length; m++) {
                     if (k != m) {
-                        SpreadPlayersCommand.Pile pile4 = piles[m];
-                        double n = pile2.distanceTo(pile4);
+                        SpreadPlayersCommand.Pile pile3 = piles[m];
+                        double n = pile.distanceTo(pile3);
                         i = Math.min(n, i);
                         if (n < d) {
                             l++;
-                            pile3.x = pile3.x + (pile4.x - pile2.x);
-                            pile3.z = pile3.z + (pile4.z - pile2.z);
+                            pile2.x = pile2.x + (pile3.x - pile.x);
+                            pile2.z = pile2.z + (pile3.z - pile.z);
                         }
                     }
                 }
 
                 if (l > 0) {
-                    pile3.x /= l;
-                    pile3.z /= l;
-                    double o = pile3.absolute();
+                    pile2.x /= l;
+                    pile2.z /= l;
+                    double o = pile2.absolute();
                     if (o > 0.0) {
-                        pile3.normalize();
-                        pile2.subtract(pile3);
+                        pile2.normalize();
+                        pile.subtract(pile2);
                     } else {
-                        pile2.setPileLocation(random, e, f, g, h);
+                        pile.setPileLocation(random, e, f, g, h);
                     }
 
                     bl2 = true;
                 }
 
-                if (pile2.clamp(e, f, g, h)) {
+                if (pile.clamp(e, f, g, h)) {
                     bl2 = true;
                 }
             }
 
             if (!bl2) {
-                for (SpreadPlayersCommand.Pile pile5 : piles) {
-                    if (!pile5.isNotFireOrLiquidAtTopOfWorld(world)) {
-                        pile5.setPileLocation(random, e, f, g, h);
+                for (SpreadPlayersCommand.Pile pile4 : piles) {
+                    if (!pile4.isNotFireOrLiquidAtTopOfWorld(serverWorld)) {
+                        pile4.setPileLocation(random, e, f, g, h);
                         bl2 = true;
                     }
                 }
@@ -181,19 +165,20 @@ public class SpreadPlayersCommand extends AbstractCommand {
         }
 
         if (j >= 10000) {
-            throw new CommandException("commands.spreadplayers.failure." + (bl ? "teams" : "players"), piles.length, pile.x, pile.z, String.format("%.2f", i));
-        } else {
-            return j;
+            if (bl) {
+                throw COULD_NOT_SPREAD_TEAMS_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format("%.2f", i));
+            } else {
+                throw COULD_NOT_SPREAD_ENTITIES_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format("%.2f", i));
+            }
         }
     }
 
-    private double teleportPlayers(List<Entity> list, World world, SpreadPlayersCommand.Pile[] piles, boolean bl) {
+    private static double teleportPlayers(Collection<? extends Entity> collection, ServerWorld serverWorld, SpreadPlayersCommand.Pile[] piles, boolean bl) {
         double d = 0.0;
         int i = 0;
         Map<AbstractTeam, SpreadPlayersCommand.Pile> map = Maps.newHashMap();
 
-        for (int j = 0; j < list.size(); j++) {
-            Entity entity = list.get(j);
+        for (Entity entity : collection) {
             SpreadPlayersCommand.Pile pile;
             if (bl) {
                 AbstractTeam abstractTeam = entity instanceof PlayerEntity ? entity.getTeam() : null;
@@ -206,7 +191,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
                 pile = piles[i++];
             }
 
-            entity.teleport(MathHelper.floor(pile.x) + 0.5F, pile.getAboveHighestNonAir(world), MathHelper.floor(pile.z) + 0.5);
+            entity.teleport(MathHelper.floor(pile.x) + 0.5F, pile.getAboveHighestNonAir(serverWorld), MathHelper.floor(pile.z) + 0.5);
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Pile pile3 : piles) {
@@ -219,10 +204,10 @@ public class SpreadPlayersCommand extends AbstractCommand {
             d += e;
         }
 
-        return d / list.size();
+        return d / collection.size();
     }
 
-    private SpreadPlayersCommand.Pile[] makePiles(Random random, int i, double d, double e, double f, double g) {
+    private static SpreadPlayersCommand.Pile[] makePiles(Random random, int i, double d, double e, double f, double g) {
         SpreadPlayersCommand.Pile[] piles = new SpreadPlayersCommand.Pile[i];
 
         for (int j = 0; j < piles.length; j++) {
@@ -234,22 +219,9 @@ public class SpreadPlayersCommand extends AbstractCommand {
         return piles;
     }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length >= 1 && strings.length <= 2 ? suggestHorizontalCoordinate(strings, 0, blockPos) : Collections.emptyList();
-    }
-
     static class Pile {
         double x;
         double z;
-
-        Pile() {
-        }
-
-        Pile(double d, double e) {
-            this.x = d;
-            this.z = e;
-        }
 
         double distanceTo(SpreadPlayersCommand.Pile pile) {
             double d = this.x - pile.x;

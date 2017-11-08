@@ -2,6 +2,7 @@ package net.minecraft.client.gui.widget;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.net.UnknownHostException;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.util.Base64;
 import java.util.List;
@@ -75,8 +76,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             });
         }
 
-        boolean bl2 = this.entry.protocol > 342;
-        boolean bl3 = this.entry.protocol < 342;
+        boolean bl2 = this.entry.protocol > 343;
+        boolean bl3 = this.entry.protocol < 343;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);
@@ -200,9 +201,12 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             this.iconTexture = null;
         } else {
             try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer = memoryStack.UTF8(this.entry.getIcon());
+                ByteBuffer byteBuffer = memoryStack.UTF8(this.entry.getIcon(), false);
                 ByteBuffer byteBuffer2 = Base64.getDecoder().decode(byteBuffer);
-                NativeImage nativeImage = NativeImage.read(byteBuffer2);
+                ByteBuffer byteBuffer3 = memoryStack.malloc(byteBuffer2.remaining());
+                byteBuffer3.put(byteBuffer2);
+                ((Buffer)byteBuffer3).rewind();
+                NativeImage nativeImage = NativeImage.read(byteBuffer3);
                 Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                 if (this.iconTexture == null) {

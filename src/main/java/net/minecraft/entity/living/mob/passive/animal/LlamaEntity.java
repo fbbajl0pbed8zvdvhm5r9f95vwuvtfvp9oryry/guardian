@@ -32,7 +32,7 @@ import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeColor;
@@ -191,7 +191,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         if (this.isBaby() && i > 0) {
             this.world
                 .addParticle(
-                    ParticleType.VILLAGER_HAPPY,
+                    ParticleTypes.HAPPY_VILLAGER,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 0.5 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

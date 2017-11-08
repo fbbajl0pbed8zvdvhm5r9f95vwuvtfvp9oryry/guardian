@@ -4,6 +4,8 @@ import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
@@ -40,6 +42,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         this.hasBlockEntity = true;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate("item.comparator.name");

@@ -15,7 +15,7 @@ import net.minecraft.block.state.predicate.MaterialPredicate;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -69,7 +69,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
             for (int j = 0; j < 120; j++) {
                 world.addParticle(
-                    ParticleType.SNOW_SHOVEL,
+                    ParticleTypes.f_5323205,
                     blockPos2.getX() + world.random.nextDouble(),
                     blockPos2.getY() + world.random.nextDouble() * 2.5,
                     blockPos2.getZ() + world.random.nextDouble(),
@@ -104,7 +104,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
                 for (int n = 0; n < 120; n++) {
                     world.addParticle(
-                        ParticleType.SNOWBALL,
+                        ParticleTypes.ITEM_SNOWBALL,
                         blockPos3.getX() + world.random.nextDouble(),
                         blockPos3.getY() + world.random.nextDouble() * 3.9,
                         blockPos3.getZ() + world.random.nextDouble(),

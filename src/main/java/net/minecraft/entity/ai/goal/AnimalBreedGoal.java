@@ -6,7 +6,7 @@ import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
@@ -106,7 +106,7 @@ public class AnimalBreedGoal extends Goal {
                 double g = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
                 double h = 0.5 + random.nextDouble() * this.animal.height;
                 double j = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
-                this.world.addParticle(ParticleType.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
+                this.world.addParticle(ParticleTypes.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
             }
 
             if (this.world.getGameRules().getBoolean("doMobLoot")) {

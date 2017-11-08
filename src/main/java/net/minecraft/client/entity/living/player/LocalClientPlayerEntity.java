@@ -44,7 +44,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.Inventory;
@@ -371,6 +371,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
     }
 
+    @Override
     public int getPermissions() {
         return this.clientPermissionLevel;
     }
@@ -463,11 +464,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public boolean canUseCommand(int i, String string) {
-        return i <= this.getPermissions();
-    }
-
-    @Override
     public void doEvent(byte b) {
         if (b >= 24 && b <= 28) {
             this.setClientPermissionLevel(b - 24);
@@ -477,7 +473,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public BlockPos getCommandSourceBlockPos() {
+    public BlockPos getSourceBlockPos() {
         return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
     }
 
@@ -618,12 +614,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void addCritParticles(Entity entity) {
-        this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT);
+        this.minecraft.particleManager.addEmitter(entity, ParticleTypes.CRIT);
     }
 
     @Override
     public void addEnchantedCritParticles(Entity entity) {
-        this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT_MAGIC);
+        this.minecraft.particleManager.addEmitter(entity, ParticleTypes.ENCHANTED_HIT);
     }
 
     @Override

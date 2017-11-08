@@ -1,0 +1,46 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.Formatting;
+
+public class ColorArgument implements ArgumentType<Formatting> {
+    public static final ParameterizedCommandExceptionType INVALID_COLOR_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.color.invalid", "Unknown color '${value}'", "value"
+    );
+
+    private ColorArgument() {
+    }
+
+    public static ColorArgument color() {
+        return new ColorArgument();
+    }
+
+    public static Formatting getColor(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, Formatting.class);
+    }
+
+    public <S> Formatting parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        String string = stringReader.readUnquotedString();
+        Formatting formatting = Formatting.byName(string);
+        if (formatting != null && !formatting.isModifier()) {
+            return formatting;
+        } else {
+            throw INVALID_COLOR_EXCEPTION.create(string);
+        }
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        return SuggestionProvider.suggestMatching(Formatting.getNames(true, false), string);
+    }
+}
+

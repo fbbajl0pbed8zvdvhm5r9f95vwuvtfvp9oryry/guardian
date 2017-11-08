@@ -1,10 +1,13 @@
 package net.minecraft.world;
 
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+
 public enum Difficulty {
-    PEACEFUL(0, "options.difficulty.peaceful"),
-    EASY(1, "options.difficulty.easy"),
-    NORMAL(2, "options.difficulty.normal"),
-    HARD(3, "options.difficulty.hard");
+    PEACEFUL(0, "peaceful"),
+    EASY(1, "easy"),
+    NORMAL(2, "normal"),
+    HARD(3, "hard");
 
     private static final Difficulty[] BY_ID = new Difficulty[values().length];
     private final int id;
@@ -17,6 +20,10 @@ public enum Difficulty {
 
     public int getId() {
         return this.id;
+    }
+
+    public Text getDisplayName() {
+        return new TranslatableText("options.difficulty." + this.key);
     }
 
     public static Difficulty byId(int i) {

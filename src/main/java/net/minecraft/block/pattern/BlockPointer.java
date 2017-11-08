@@ -39,6 +39,10 @@ public class BlockPointer {
         return this.blockEntity;
     }
 
+    public World getWorld() {
+        return this.world;
+    }
+
     public BlockPos getPos() {
         return this.pos;
     }

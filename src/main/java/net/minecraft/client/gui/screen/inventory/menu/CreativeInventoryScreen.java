@@ -43,11 +43,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
     private float scrollPosition;
     private boolean hasScrollBar;
-    private boolean isMouseButtonDown;
     private TextFieldWidget searchField;
     private List<InventorySlot> slots;
     private InventorySlot slot;
     private CreativeInventoryListener listener;
+    private boolean isMouseButtonDown = false;
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
         super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity));
@@ -244,7 +244,9 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     public boolean charTyped(char c, int i) {
-        if (selectedTab != CreativeModeTab.SEARCH.getId()) {
+        if (this.isMouseButtonDown) {
+            return false;
+        } else if (selectedTab != CreativeModeTab.SEARCH.getId()) {
             return false;
         } else if (this.searchField.charTyped(c, i)) {
             this.search();
@@ -256,14 +258,16 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
+        this.isMouseButtonDown = false;
         if (selectedTab != CreativeModeTab.SEARCH.getId()) {
-            if (this.minecraft.options.chatKey.isPressed()) {
+            if (this.minecraft.options.chatKey.matches(i, j)) {
                 this.setSelectedTab(CreativeModeTab.SEARCH);
                 return true;
             } else {
                 return super.keyPressed(i, j, k);
             }
         } else if (this.moveHoveredSlotToHotbar(i, j)) {
+            this.isMouseButtonDown = true;
             return true;
         } else if (this.searchField.keyPressed(i, j, k)) {
             this.search();
@@ -271,6 +275,12 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         } else {
             return super.keyPressed(i, j, k);
         }
+    }
+
+    @Override
+    public boolean keyReleased(int i, int j, int k) {
+        this.isMouseButtonDown = false;
+        return super.keyReleased(i, j, k);
     }
 
     private void search() {
@@ -309,6 +319,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     return true;
                 }
             }
+
+            if (this.m_9908681(d, e)) {
+                this.hasScrollBar = this.hasScrollbar();
+                return true;
+            }
         }
 
         return super.mouseClicked(d, e, i);
@@ -319,6 +334,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         if (i == 0) {
             double f = d - this.x;
             double g = e - this.y;
+            this.hasScrollBar = false;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTab.ALL) {
                 if (this.isInRow(creativeModeTab, f, g)) {
@@ -452,31 +468,33 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         return true;
     }
 
+    protected boolean m_9908681(double d, double e) {
+        int i = this.x;
+        int j = this.y;
+        int k = i + 175;
+        int l = j + 18;
+        int m = k + 14;
+        int n = l + 112;
+        return d >= k && e >= l && d < m && e < n;
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (this.hasScrollBar) {
+            int j = this.y + 18;
+            int k = j + 112;
+            this.scrollPosition = ((float)e - j - 7.5F) / (k - j - 15.0F);
+            this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
+            ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+            return true;
+        } else {
+            return super.mouseDragged(d, e, i, f, g);
+        }
+    }
+
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        boolean bl = this.minecraft.mouseHandler.isLeftPressed();
-        int k = this.x;
-        int l = this.y;
-        int m = k + 175;
-        int n = l + 18;
-        int o = m + 14;
-        int p = n + 112;
-        if (!this.isMouseButtonDown && bl && i >= m && j >= n && i < o && j < p) {
-            this.hasScrollBar = this.hasScrollbar();
-        }
-
-        if (!bl) {
-            this.hasScrollBar = false;
-        }
-
-        this.isMouseButtonDown = bl;
-        if (this.hasScrollBar) {
-            this.scrollPosition = (j - n - 7.5F) / (p - n - 15.0F);
-            this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-            ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
-        }
-
         super.render(i, j, f);
 
         for (CreativeModeTab creativeModeTab : CreativeModeTab.ALL) {

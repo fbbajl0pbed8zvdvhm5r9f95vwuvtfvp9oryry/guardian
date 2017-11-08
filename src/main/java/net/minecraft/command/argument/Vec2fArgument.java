@@ -1,0 +1,49 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.util.math.Vec2f;
+import net.minecraft.util.math.Vec3d;
+
+public class Vec2fArgument implements ArgumentType<Coordinates> {
+    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.vec2.incomplete", "Incomplete (expected 2 coordinates)"
+    );
+    private final boolean centerCorrect;
+
+    public Vec2fArgument(boolean bl) {
+        this.centerCorrect = bl;
+    }
+
+    public static Vec2fArgument vec2f() {
+        return new Vec2fArgument(true);
+    }
+
+    public static Vec2f getVec2f(CommandContext<CommandSourceStack> commandContext, String string) {
+        Vec3d vec3d = commandContext.getArgument(string, Coordinates.class).getPosition(commandContext.getSource());
+        return new Vec2f((float)vec3d.x, (float)vec3d.z);
+    }
+
+    public <S> Coordinates parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+        if (!stringReader.canRead()) {
+            throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
+        } else {
+            Coordinate coordinate = Coordinate.parseDouble(stringReader, this.centerCorrect);
+            if (stringReader.canRead() && stringReader.peek() == ' ') {
+                stringReader.skip();
+                Coordinate coordinate2 = Coordinate.parseDouble(stringReader, this.centerCorrect);
+                return new GlobalCoordinates(coordinate, new Coordinate(true, 0.0), coordinate2);
+            } else {
+                stringReader.setCursor(i);
+                throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
+            }
+        }
+    }
+}
+

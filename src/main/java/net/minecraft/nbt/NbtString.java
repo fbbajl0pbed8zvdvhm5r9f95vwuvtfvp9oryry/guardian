@@ -4,6 +4,8 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Objects;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class NbtString extends NbtElement {
     private String value;
@@ -36,7 +38,7 @@ public class NbtString extends NbtElement {
 
     @Override
     public String toString() {
-        return of(this.value);
+        return of(this.value, true);
     }
 
     public NbtString copy() {
@@ -68,8 +70,21 @@ public class NbtString extends NbtElement {
         return this.value;
     }
 
-    public static String of(String string) {
-        StringBuilder stringBuilder = new StringBuilder("\"");
+    @Override
+    public Text getDisplayText() {
+        LiteralText literalText = new LiteralText("\"");
+        LiteralText literalText2 = new LiteralText(of(this.value, false));
+        literalText2.getStyle().setColor(SYNTAX_HIGHLIGHT_STRING);
+        literalText.append(literalText2);
+        literalText.append("\"");
+        return literalText;
+    }
+
+    public static String of(String string, boolean bl) {
+        StringBuilder stringBuilder = new StringBuilder();
+        if (bl) {
+            stringBuilder.append('"');
+        }
 
         for (int i = 0; i < string.length(); i++) {
             char c = string.charAt(i);
@@ -80,7 +95,11 @@ public class NbtString extends NbtElement {
             stringBuilder.append(c);
         }
 
-        return stringBuilder.append('"').toString();
+        if (bl) {
+            stringBuilder.append('"');
+        }
+
+        return stringBuilder.toString();
     }
 }
 

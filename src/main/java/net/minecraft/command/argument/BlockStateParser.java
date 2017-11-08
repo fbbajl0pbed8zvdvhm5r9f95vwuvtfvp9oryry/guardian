@@ -1,0 +1,176 @@
+package net.minecraft.command.argument;
+
+import com.google.common.base.Optional;
+import com.google.common.collect.Maps;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Map;
+import java.util.Map.Entry;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.Property;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.SnbtParser;
+import net.minecraft.resource.Identifier;
+
+public class BlockStateParser {
+    public static final ParameterizedCommandExceptionType INVALID_ID_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.block.id.invalid", "Unknown block type '${id}'", "id"
+    );
+    public static final ParameterizedCommandExceptionType UNKNOWN_PROPERTY_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.block.property.unknown", "Block ${block} does not have property '${property}'", "block", "property"
+    );
+    public static final ParameterizedCommandExceptionType DUPLICATE_PROPERTY_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.block.property.duplicate", "Property '${property}' can only be set once for block ${block}", "block", "property"
+    );
+    public static final ParameterizedCommandExceptionType INVALID_PROPERTY_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.block.property.invalid", "Block ${block} does not accept '${value}' for ${property} property", "block", "property", "value"
+    );
+    public static final ParameterizedCommandExceptionType NO_VALUE_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.block.property.novalue", "Expected value for property '${property}' on block ${block}", "block", "property"
+    );
+    public static final SimpleCommandExceptionType UNCLOSED_PROPERTY_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.block.property.unclosed", "Expected closing ] for block state properties"
+    );
+    private final StringReader reader;
+    private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
+    private Identifier id = new Identifier("");
+    private StateDefinition definition;
+    private BlockState state;
+    @Nullable
+    private NbtCompound nbt;
+
+    private BlockStateParser(StringReader stringReader) {
+        this.reader = stringReader;
+    }
+
+    public BlockState getState() {
+        return this.state;
+    }
+
+    @Nullable
+    public NbtCompound getNbt() {
+        return this.nbt;
+    }
+
+    public void parseBlock() throws CommandSyntaxException {
+        int i = this.reader.getCursor();
+        this.id = Identifier.parse(this.reader);
+        if (Block.REGISTRY.containsKey(this.id)) {
+            Block block = Block.REGISTRY.get(this.id);
+            this.definition = block.stateDefinition();
+            this.state = block.defaultState();
+        } else {
+            this.reader.setCursor(i);
+            throw INVALID_ID_EXCEPTION.createWithContext(this.reader, this.id.toString());
+        }
+    }
+
+    public void parseProperties() throws CommandSyntaxException {
+        this.reader.skip();
+
+        while (this.reader.canRead() && this.reader.peek() != ']') {
+            int i = this.reader.getCursor();
+            String string = this.reader.readString();
+            Property<?> property = this.definition.getProperty(string);
+            if (property == null) {
+                this.reader.setCursor(i);
+                throw UNKNOWN_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
+            }
+
+            if (this.properties.containsKey(property)) {
+                this.reader.setCursor(i);
+                throw DUPLICATE_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
+            }
+
+            if (!this.reader.canRead() || this.reader.peek() != '=') {
+                throw NO_VALUE_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
+            }
+
+            this.reader.skip();
+            int j = this.reader.getCursor();
+            this.setValue(property, this.reader.readString(), j);
+            if (this.reader.canRead()) {
+                if (this.reader.peek() == ',') {
+                    this.reader.skip();
+                } else {
+                    if (this.reader.peek() != ']') {
+                        continue;
+                    }
+                    break;
+                }
+            }
+        }
+
+        if (this.reader.canRead()) {
+            this.reader.skip();
+        } else {
+            throw UNCLOSED_PROPERTY_EXCEPTION.createWithContext(this.reader);
+        }
+    }
+
+    public void parseNbt() throws CommandSyntaxException {
+        this.nbt = new SnbtParser(this.reader).readCompound();
+    }
+
+    private <T extends Comparable<T>> void setValue(Property<T> property, String string, int i) throws CommandSyntaxException {
+        Optional<T> optional = property.getValue(string);
+        if (optional.isPresent()) {
+            this.state = this.state.set(property, optional.get());
+            this.properties.put(property, optional.get());
+        } else {
+            this.reader.setCursor(i);
+            throw INVALID_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), property.getName(), string);
+        }
+    }
+
+    public static BlockStateParser m_8334189(StringReader stringReader) throws CommandSyntaxException {
+        return parse(stringReader, true);
+    }
+
+    public static BlockStateParser parse(StringReader stringReader, boolean bl) throws CommandSyntaxException {
+        BlockStateParser blockStateParser = new BlockStateParser(stringReader);
+        blockStateParser.parseBlock();
+        if (blockStateParser.reader.canRead() && blockStateParser.reader.peek() == '[') {
+            blockStateParser.parseProperties();
+        }
+
+        if (bl && blockStateParser.reader.canRead() && blockStateParser.reader.peek() == '{') {
+            blockStateParser.parseNbt();
+        }
+
+        return blockStateParser;
+    }
+
+    public static String serialize(BlockState blockState, @Nullable NbtCompound nbtCompound) {
+        StringBuilder stringBuilder = new StringBuilder(Block.REGISTRY.getKey(blockState.getBlock()).toString());
+        if (!blockState.properties().isEmpty()) {
+            stringBuilder.append('[');
+            boolean bl = false;
+
+            for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
+                if (bl) {
+                    stringBuilder.append(',');
+                }
+
+                stringBuilder.append(entry.getKey().getName());
+                stringBuilder.append('=');
+                stringBuilder.append(entry.getValue());
+                bl = true;
+            }
+
+            stringBuilder.append(']');
+        }
+
+        if (nbtCompound != null) {
+            stringBuilder.append(nbtCompound.toString());
+        }
+
+        return stringBuilder.toString();
+    }
+}
+

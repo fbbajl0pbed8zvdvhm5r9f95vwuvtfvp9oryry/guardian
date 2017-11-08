@@ -16,7 +16,7 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
@@ -43,6 +43,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         this.setDefaultState(this.stateDefinition.any().set(HAS_BOTTLE[0], false).set(HAS_BOTTLE[1], false).set(HAS_BOTTLE[2], false));
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate("item.brewingStand.name");
@@ -120,7 +121,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         double d = blockPos.getX() + 0.4F + random.nextFloat() * 0.2F;
         double e = blockPos.getY() + 0.7F + random.nextFloat() * 0.3F;
         double f = blockPos.getZ() + 0.4F + random.nextFloat() * 0.2F;
-        world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, 0.0, 0.0, 0.0);
+        world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Override

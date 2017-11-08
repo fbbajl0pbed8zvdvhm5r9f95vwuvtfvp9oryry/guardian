@@ -8,7 +8,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
@@ -149,7 +149,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
                 if (this.happyTicksRemaining % 4 == 0) {
                     this.world
                         .addParticle(
-                            ParticleType.VILLAGER_HAPPY,
+                            ParticleTypes.HAPPY_VILLAGER,
                             this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                             this.y + 0.5 + this.random.nextFloat() * this.height,
                             this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

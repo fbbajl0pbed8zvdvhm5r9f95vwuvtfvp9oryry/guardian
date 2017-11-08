@@ -1,133 +1,340 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
-import java.util.Collections;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Collection;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
-import net.minecraft.advancement.PlayerAdvancements;
-import net.minecraft.advancement.criterion.CriterionProgress;
-import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.IdentifierArgument;
+import net.minecraft.command.argument.StatusEffectArgument;
+import net.minecraft.server.command.exception.CommandRuntimeException;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.text.TranslatableText;
 
-public class AdvancementCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "advancement";
+public class AdvancementCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("advancement")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.literal("grant")
+                        .then(
+                            CommandManager.argument("targets", EntityArgument.players())
+                                .then(
+                                    CommandManager.literal("only")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.GRANT,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.ONLY
+                                                        )
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.argument("criterion", StringArgumentType.word())
+                                                        .executes(
+                                                            commandContext -> runCriterion(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                                AdvancementCommand.Action.GRANT,
+                                                                IdentifierArgument.getAdvancement(commandContext, "advancement"),
+                                                                StringArgumentType.getString(commandContext, "criterion")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("from")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.GRANT,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.FROM
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("until")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.GRANT,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.UNTIL
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("through")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.GRANT,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.THROUGH
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("everything")
+                                        .executes(
+                                            commandContext -> run(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                AdvancementCommand.Action.GRANT,
+                                                commandContext.getSource().getServer().getAdvancements().getAll()
+                                            )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("revoke")
+                        .then(
+                            CommandManager.argument("targets", EntityArgument.players())
+                                .then(
+                                    CommandManager.literal("only")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.REVOKE,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.ONLY
+                                                        )
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.argument("criterion", StringArgumentType.word())
+                                                        .executes(
+                                                            commandContext -> runCriterion(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                                AdvancementCommand.Action.REVOKE,
+                                                                IdentifierArgument.getAdvancement(commandContext, "advancement"),
+                                                                StringArgumentType.getString(commandContext, "criterion")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("from")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.REVOKE,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.FROM
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("until")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.REVOKE,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.UNTIL
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("through")
+                                        .then(
+                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                                .executes(
+                                                    commandContext -> run(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                        AdvancementCommand.Action.REVOKE,
+                                                        collectAdvancements(
+                                                            IdentifierArgument.getAdvancement(commandContext, "advancement"), AdvancementCommand.Mode.THROUGH
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("everything")
+                                        .executes(
+                                            commandContext -> run(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                AdvancementCommand.Action.REVOKE,
+                                                commandContext.getSource().getServer().getAdvancements().getAll()
+                                            )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+    private static int run(
+        CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, AdvancementCommand.Action action, Collection<Advancement> collection2
+    ) {
+        int i = 0;
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.advancement.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 1) {
-            throw new IncorrectUsageException("commands.advancement.usage");
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            i += action.run(serverPlayerEntity, collection2);
         }
 
-        AdvancementCommand.Action action = AdvancementCommand.Action.byId(strings[0]);
-        if (action != null) {
-            if (strings.length < 3) {
-                throw action.commandUsageException();
-            }
-
-            ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[1]);
-            AdvancementCommand.Mode mode = AdvancementCommand.Mode.byId(strings[2]);
-            if (mode == null) {
-                throw action.commandUsageException();
-            }
-
-            this.run(minecraftServer, commandSource, strings, serverPlayerEntity, action, mode);
-        } else {
-            if (!"test".equals(strings[0])) {
-                throw new IncorrectUsageException("commands.advancement.usage");
-            }
-
-            if (strings.length == 3) {
-                this.test(commandSource, parsePlayer(minecraftServer, commandSource, strings[1]), parseAdvancement(minecraftServer, strings[2]));
-            } else {
-                if (strings.length != 4) {
-                    throw new IncorrectUsageException("commands.advancement.test.usage");
+        if (i == 0) {
+            if (collection2.size() == 1) {
+                if (collection.size() == 1) {
+                    throw new CommandRuntimeException(
+                        new TranslatableText(
+                            action.getTranslationKey() + ".one.to.one.failure",
+                            collection2.iterator().next().getDisplayName(),
+                            collection.iterator().next().getDisplayName()
+                        )
+                    );
+                } else {
+                    throw new CommandRuntimeException(
+                        new TranslatableText(
+                            action.getTranslationKey() + ".one.to.many.failure", collection2.iterator().next().getDisplayName(), collection.size()
+                        )
+                    );
                 }
-
-                this.test(commandSource, parsePlayer(minecraftServer, commandSource, strings[1]), parseAdvancement(minecraftServer, strings[2]), strings[3]);
+            } else if (collection.size() == 1) {
+                throw new CommandRuntimeException(
+                    new TranslatableText(action.getTranslationKey() + ".many.to.one.failure", collection2.size(), collection.iterator().next().getDisplayName())
+                );
+            } else {
+                throw new CommandRuntimeException(
+                    new TranslatableText(action.getTranslationKey() + ".many.to.many.failure", collection2.size(), collection.size())
+                );
             }
+        } else {
+            if (collection2.size() == 1) {
+                if (collection.size() == 1) {
+                    commandSourceStack.sendSuccess(
+                        new TranslatableText(
+                            action.getTranslationKey() + ".one.to.one.success",
+                            collection2.iterator().next().getDisplayName(),
+                            collection.iterator().next().getDisplayName()
+                        ),
+                        true
+                    );
+                } else {
+                    commandSourceStack.sendSuccess(
+                        new TranslatableText(
+                            action.getTranslationKey() + ".one.to.many.success", collection2.iterator().next().getDisplayName(), collection.size()
+                        ),
+                        true
+                    );
+                }
+            } else if (collection.size() == 1) {
+                commandSourceStack.sendSuccess(
+                    new TranslatableText(action.getTranslationKey() + ".many.to.one.success", collection2.size(), collection.iterator().next().getDisplayName()),
+                    true
+                );
+            } else {
+                commandSourceStack.sendSuccess(
+                    new TranslatableText(action.getTranslationKey() + ".many.to.many.success", collection2.size(), collection.size()), true
+                );
+            }
+
+            return i;
         }
     }
 
-    private void run(
-        MinecraftServer minecraftServer,
-        CommandSource commandSource,
-        String[] strings,
-        ServerPlayerEntity serverPlayerEntity,
+    private static int runCriterion(
+        CommandSourceStack commandSourceStack,
+        Collection<ServerPlayerEntity> collection,
         AdvancementCommand.Action action,
-        AdvancementCommand.Mode mode
-    ) throws CommandException {
-        if (mode == AdvancementCommand.Mode.EVERYTHING) {
-            if (strings.length == 3) {
-                int i = action.run(serverPlayerEntity, minecraftServer.getAdvancements().getAll());
-                if (i == 0) {
-                    throw mode.commandFailedException(action, serverPlayerEntity.getName());
-                }
+        Advancement advancement,
+        String string
+    ) {
+        int i = 0;
+        if (!advancement.getCriteria().containsKey(string)) {
+            throw new CommandRuntimeException(new TranslatableText("commands.advancement.criterionNotFound", advancement.getDisplayName(), string));
+        }
 
-                mode.sendSuccess(commandSource, this, action, serverPlayerEntity.getName(), i);
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            if (action.runCriterion(serverPlayerEntity, advancement, string)) {
+                i++;
+            }
+        }
+
+        if (i == 0) {
+            if (collection.size() == 1) {
+                throw new CommandRuntimeException(
+                    new TranslatableText(
+                        action.getTranslationKey() + ".criterion.to.one.failure",
+                        string,
+                        advancement.getDisplayName(),
+                        collection.iterator().next().getDisplayName()
+                    )
+                );
             } else {
-                throw mode.commandUsageException(action);
+                throw new CommandRuntimeException(
+                    new TranslatableText(action.getTranslationKey() + ".criterion.to.many.failure", string, advancement.getDisplayName(), collection.size())
+                );
             }
         } else {
-            if (strings.length < 4) {
-                throw mode.commandUsageException(action);
-            }
-
-            Advancement advancement = parseAdvancement(minecraftServer, strings[3]);
-            if (mode == AdvancementCommand.Mode.ONLY && strings.length == 5) {
-                String string = strings[4];
-                if (!advancement.getCriteria().keySet().contains(string)) {
-                    throw new CommandException("commands.advancement.criterionNotFound", advancement.getId(), strings[4]);
-                }
-
-                if (!action.runCriterion(serverPlayerEntity, advancement, string)) {
-                    throw new CommandException(action.translationKey + ".criterion.failed", advancement.getId(), serverPlayerEntity.getName(), string);
-                }
-
-                sendSuccess(commandSource, this, action.translationKey + ".criterion.success", advancement.getId(), serverPlayerEntity.getName(), string);
+            if (collection.size() == 1) {
+                commandSourceStack.sendSuccess(
+                    new TranslatableText(
+                        action.getTranslationKey() + ".criterion.to.one.success",
+                        string,
+                        advancement.getDisplayName(),
+                        collection.iterator().next().getDisplayName()
+                    ),
+                    true
+                );
             } else {
-                if (strings.length != 4) {
-                    throw mode.commandUsageException(action);
-                }
-
-                List<Advancement> list = this.collectAdvancements(advancement, mode);
-                int j = action.run(serverPlayerEntity, list);
-                if (j == 0) {
-                    throw mode.commandFailedException(action, advancement.getId(), serverPlayerEntity.getName());
-                }
-
-                mode.sendSuccess(commandSource, this, action, advancement.getId(), serverPlayerEntity.getName(), j);
+                commandSourceStack.sendSuccess(
+                    new TranslatableText(action.getTranslationKey() + ".criterion.to.many.success", string, advancement.getDisplayName(), collection.size()),
+                    true
+                );
             }
+
+            return i;
         }
     }
 
-    private void collectAdvancements(Advancement advancement, List<Advancement> list) {
-        for (Advancement advancement2 : advancement.getChildren()) {
-            list.add(advancement2);
-            this.collectAdvancements(advancement2, list);
-        }
-    }
-
-    private List<Advancement> collectAdvancements(Advancement advancement, AdvancementCommand.Mode mode) {
+    private static List<Advancement> collectAdvancements(Advancement advancement, AdvancementCommand.Mode mode) {
         List<Advancement> list = Lists.newArrayList();
         if (mode.parents) {
             for (Advancement advancement2 = advancement.getParent(); advancement2 != null; advancement2 = advancement2.getParent()) {
@@ -137,107 +344,16 @@ public class AdvancementCommand extends AbstractCommand {
 
         list.add(advancement);
         if (mode.children) {
-            this.collectAdvancements(advancement, list);
+            collectAdvancements(advancement, list);
         }
 
         return list;
     }
 
-    private void test(CommandSource commandSource, ServerPlayerEntity serverPlayerEntity, Advancement advancement, String string) throws CommandException {
-        PlayerAdvancements playerAdvancements = serverPlayerEntity.getAdvancements();
-        CriterionProgress criterionProgress = playerAdvancements.getProgress(advancement).getCriterion(string);
-        if (criterionProgress == null) {
-            throw new CommandException("commands.advancement.criterionNotFound", advancement.getId(), string);
-        }
-
-        if (!criterionProgress.isComplete()) {
-            throw new CommandException("commands.advancement.test.criterion.notDone", serverPlayerEntity.getName(), advancement.getId(), string);
-        }
-
-        sendSuccess(commandSource, this, "commands.advancement.test.criterion.success", serverPlayerEntity.getName(), advancement.getId(), string);
-    }
-
-    private void test(CommandSource commandSource, ServerPlayerEntity serverPlayerEntity, Advancement advancement) throws CommandException {
-        AdvancementProgress advancementProgress = serverPlayerEntity.getAdvancements().getProgress(advancement);
-        if (!advancementProgress.isComplete()) {
-            throw new CommandException("commands.advancement.test.advancement.notDone", serverPlayerEntity.getName(), advancement.getId());
-        }
-
-        sendSuccess(commandSource, this, "commands.advancement.test.advancement.success", serverPlayerEntity.getName(), advancement.getId());
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, "grant", "revoke", "test");
-        }
-
-        AdvancementCommand.Action action = AdvancementCommand.Action.byId(strings[0]);
-        if (action != null) {
-            if (strings.length == 2) {
-                return suggestMatching(strings, minecraftServer.getPlayerNames());
-            }
-
-            if (strings.length == 3) {
-                return suggestMatching(strings, AdvancementCommand.Mode.IDS);
-            }
-
-            AdvancementCommand.Mode mode = AdvancementCommand.Mode.byId(strings[2]);
-            if (mode != null && mode != AdvancementCommand.Mode.EVERYTHING) {
-                if (strings.length == 4) {
-                    return suggestMatching(strings, this.getAllAdvancements(minecraftServer));
-                }
-
-                if (strings.length == 5 && mode == AdvancementCommand.Mode.ONLY) {
-                    Advancement advancement = minecraftServer.getAdvancements().get(new Identifier(strings[3]));
-                    if (advancement != null) {
-                        return suggestMatching(strings, advancement.getCriteria().keySet());
-                    }
-                }
-            }
-        }
-
-        if ("test".equals(strings[0])) {
-            if (strings.length == 2) {
-                return suggestMatching(strings, minecraftServer.getPlayerNames());
-            }
-
-            if (strings.length == 3) {
-                return suggestMatching(strings, this.getAllAdvancements(minecraftServer));
-            }
-
-            if (strings.length == 4) {
-                Advancement advancement2 = minecraftServer.getAdvancements().get(new Identifier(strings[2]));
-                if (advancement2 != null) {
-                    return suggestMatching(strings, advancement2.getCriteria().keySet());
-                }
-            }
-        }
-
-        return Collections.emptyList();
-    }
-
-    private List<Identifier> getAllAdvancements(MinecraftServer minecraftServer) {
-        List<Identifier> list = Lists.newArrayList();
-
-        for (Advancement advancement : minecraftServer.getAdvancements().getAll()) {
-            list.add(advancement.getId());
-        }
-
-        return list;
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return strings.length > 1 && ("grant".equals(strings[0]) || "revoke".equals(strings[0]) || "test".equals(strings[0])) && i == 1;
-    }
-
-    public static Advancement parseAdvancement(MinecraftServer minecraftServer, String string) throws CommandException {
-        Advancement advancement = minecraftServer.getAdvancements().get(new Identifier(string));
-        if (advancement == null) {
-            throw new CommandException("commands.advancement.advancementNotFound", string);
-        } else {
-            return advancement;
+    private static void collectAdvancements(Advancement advancement, List<Advancement> list) {
+        for (Advancement advancement2 : advancement.getChildren()) {
+            list.add(advancement2);
+            collectAdvancements(advancement2, list);
         }
     }
 
@@ -283,27 +399,10 @@ public class AdvancementCommand extends AbstractCommand {
             }
         };
 
-        final String id;
-        final String translationKey;
+        private final String translationKey;
 
         Action(String string) {
-            this.id = string;
             this.translationKey = "commands.advancement." + string;
-        }
-
-        @Nullable
-        static AdvancementCommand.Action byId(String string) {
-            for (AdvancementCommand.Action action : values()) {
-                if (action.id.equals(string)) {
-                    return action;
-                }
-            }
-
-            return null;
-        }
-
-        CommandException commandUsageException() {
-            return new CommandException(this.translationKey + ".usage");
         }
 
         public int run(ServerPlayerEntity serverPlayerEntity, Iterable<Advancement> iterable) {
@@ -321,53 +420,25 @@ public class AdvancementCommand extends AbstractCommand {
         protected abstract boolean run(ServerPlayerEntity serverPlayerEntity, Advancement advancement);
 
         protected abstract boolean runCriterion(ServerPlayerEntity serverPlayerEntity, Advancement advancement, String string);
+
+        protected String getTranslationKey() {
+            return this.translationKey;
+        }
     }
 
     enum Mode {
-        ONLY("only", false, false),
-        THROUGH("through", true, true),
-        FROM("from", false, true),
-        UNTIL("until", true, false),
-        EVERYTHING("everything", true, true);
+        ONLY(false, false),
+        THROUGH(true, true),
+        FROM(false, true),
+        UNTIL(true, false),
+        EVERYTHING(true, true);
 
-        static final String[] IDS = new String[values().length];
-        final String id;
         final boolean parents;
         final boolean children;
 
-        Mode(String string, boolean bl, boolean bl2) {
-            this.id = string;
+        Mode(boolean bl, boolean bl2) {
             this.parents = bl;
             this.children = bl2;
-        }
-
-        CommandException commandFailedException(AdvancementCommand.Action action, Object... objects) {
-            return new CommandException(action.translationKey + "." + this.id + ".failed", objects);
-        }
-
-        CommandException commandUsageException(AdvancementCommand.Action action) {
-            return new CommandException(action.translationKey + "." + this.id + ".usage");
-        }
-
-        void sendSuccess(CommandSource commandSource, AdvancementCommand advancementCommand, AdvancementCommand.Action action, Object... objects) {
-            AbstractCommand.sendSuccess(commandSource, advancementCommand, action.translationKey + "." + this.id + ".success", objects);
-        }
-
-        @Nullable
-        static AdvancementCommand.Mode byId(String string) {
-            for (AdvancementCommand.Mode mode : values()) {
-                if (mode.id.equals(string)) {
-                    return mode;
-                }
-            }
-
-            return null;
-        }
-
-        static {
-            for (int i = 0; i < values().length; i++) {
-                IDS[i] = values()[i].id;
-            }
         }
     }
 }

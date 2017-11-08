@@ -5,6 +5,8 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
@@ -165,6 +167,26 @@ public class DataSerializers {
             return boolean_;
         }
     };
+    public static final DataSerializer<ParticleOptions> PARTICLE_OPTIONS_SERIALIZER = new DataSerializer<ParticleOptions>() {
+        public void write(PacketByteBuf packetByteBuf, ParticleOptions particleOptions) {
+            packetByteBuf.writeVarInt(particleOptions.getType().getParameterCount());
+            particleOptions.write(packetByteBuf);
+        }
+
+        public ParticleOptions read(PacketByteBuf packetByteBuf) {
+            ParticleType particleType = ParticleType.BY_ID.get(packetByteBuf.readVarInt());
+            return particleType.getDeserializer().fromPacket(particleType, packetByteBuf);
+        }
+
+        @Override
+        public DataAttribute<ParticleOptions> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+
+        public ParticleOptions copy(ParticleOptions particleOptions) {
+            return particleOptions;
+        }
+    };
     public static final DataSerializer<Rotation> ROTATION = new DataSerializer<Rotation>() {
         public void write(PacketByteBuf packetByteBuf, Rotation rotation) {
             packetByteBuf.writeFloat(rotation.getPitch());
@@ -310,6 +332,7 @@ public class DataSerializers {
         register(UUID);
         register(OPTIONAL_BLOCK_STATE);
         register(NBT_COMPOUND);
+        register(PARTICLE_OPTIONS_SERIALIZER);
     }
 }
 

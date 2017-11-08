@@ -1,59 +1,43 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.InvalidNumberException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 
-public class DifficultyCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "difficulty";
-    }
+public class DifficultyCommand {
+    private static final ParameterizedCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.difficulty.failure", "The difficulty did not change, it is already set to ${difficulty}", "difficulty"
+    );
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("difficulty");
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.difficulty.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length <= 0) {
-            throw new IncorrectUsageException("commands.difficulty.usage");
+        for (Difficulty difficulty : Difficulty.values()) {
+            literalArgumentBuilder.then(CommandManager.literal(difficulty.getKey()).executes(commandContext -> set(commandContext.getSource(), difficulty)));
         }
 
-        Difficulty difficulty = this.parseDifficulty(strings[0]);
+        commandDispatcher.register(literalArgumentBuilder.requires(commandSourceStack -> commandSourceStack.hasPermissions(2)).executes(commandContext -> {
+            Difficulty difficultyx = commandContext.getSource().getWorld().getDifficulty();
+            commandContext.getSource().sendSuccess(new TranslatableText("commands.difficulty.query", difficultyx.getDisplayName()), false);
+            return difficultyx.getId();
+        }));
+    }
+
+    public static int set(CommandSourceStack commandSourceStack, Difficulty difficulty) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        if (minecraftServer.worlds[0].getDifficulty() == difficulty) {
+            throw NOTHING_HAPPENED_EXCEPTION.create(difficulty.getKey());
+        }
+
         minecraftServer.setDifficulty(difficulty);
-        sendSuccess(commandSource, this, "commands.difficulty.success", new TranslatableText(difficulty.getKey()));
-    }
-
-    protected Difficulty parseDifficulty(String string) throws InvalidNumberException {
-        if ("peaceful".equalsIgnoreCase(string) || "p".equalsIgnoreCase(string)) {
-            return Difficulty.PEACEFUL;
-        } else if ("easy".equalsIgnoreCase(string) || "e".equalsIgnoreCase(string)) {
-            return Difficulty.EASY;
-        } else if ("normal".equalsIgnoreCase(string) || "n".equalsIgnoreCase(string)) {
-            return Difficulty.NORMAL;
-        } else {
-            return !"hard".equalsIgnoreCase(string) && !"h".equalsIgnoreCase(string) ? Difficulty.byId(parseInt(string, 0, 3)) : Difficulty.HARD;
-        }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "peaceful", "easy", "normal", "hard") : Collections.emptyList();
+        commandSourceStack.sendSuccess(new TranslatableText("commands.difficulty.success", difficulty.getDisplayName()), true);
+        return 0;
     }
 }
 

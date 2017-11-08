@@ -10,7 +10,7 @@ import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -44,7 +44,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
 
         for (int j = 0; j < 7; j++) {
             double k = 0.4 + 0.1 * j;
-            world.addParticle(ParticleType.SPIT, d, e, f, g * k, h, i * k);
+            world.addParticle(ParticleTypes.SPIT, d, e, f, g * k, h, i * k);
         }
 
         this.velocityX = g;

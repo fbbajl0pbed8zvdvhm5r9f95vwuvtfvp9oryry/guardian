@@ -26,11 +26,11 @@ public class ItemModelShaper {
     }
 
     public TextureAtlasSprite getParticleIcon(Item item) {
-        return this.getParticleIcon(item, 0);
+        return this.getParticleIcon(new ItemStack(item));
     }
 
-    public TextureAtlasSprite getParticleIcon(Item item, int i) {
-        return this.getModel(new ItemStack(item, 1, i)).getParticleIcon();
+    public TextureAtlasSprite getParticleIcon(ItemStack itemStack) {
+        return this.getModel(itemStack).getParticleIcon();
     }
 
     public BakedModel getModel(ItemStack itemStack) {

@@ -23,7 +23,6 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -49,7 +48,6 @@ public class TitleScreen extends Screen {
     private ButtonWidget f_1210240;
     private ButtonWidget buttonResetDemo;
     private float renderTicks;
-    private DynamicTexture defualtBackgroundImage;
     private final Object threadedLock = new Object();
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int warningTextWidth;
@@ -72,7 +70,6 @@ public class TitleScreen extends Screen {
         new Identifier("textures/gui/title/background/panorama_4.png"),
         new Identifier("textures/gui/title/background/panorama_5.png")
     };
-    private Identifier backgroundLocation;
     private ButtonWidget realmsButton;
     private boolean realmsNotificationScreenCreated;
     private Screen realmsNotifScreen;
@@ -138,8 +135,6 @@ public class TitleScreen extends Screen {
 
     @Override
     protected void init() {
-        this.defualtBackgroundImage = new DynamicTexture(256, 256, false);
-        this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
         this.copyrightTextWidth = this.textRenderer.getWidth("Copyright Mojang AB. Do not distribute!");
         this.copyrightTextX = this.width - this.copyrightTextWidth - 2;
         Calendar calendar = Calendar.getInstance();
@@ -369,7 +364,7 @@ public class TitleScreen extends Screen {
     }
 
     private void drawBackgroundImage() {
-        this.minecraft.getTextureManager().bind(this.backgroundLocation);
+        this.minecraft.getTextureManager().bind(this.minecraft.m_8911445());
         GlStateManager.texParameter(3553, 10241, 9729);
         GlStateManager.texParameter(3553, 10240, 9729);
         GlStateManager.copyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
@@ -465,7 +460,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 17w43b";
+        String string = "Minecraft 17w45a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {
@@ -526,8 +521,6 @@ public class TitleScreen extends Screen {
         if (this.realmsNotifScreen != null) {
             this.realmsNotifScreen.removed();
         }
-
-        this.defualtBackgroundImage.close();
     }
 }
 

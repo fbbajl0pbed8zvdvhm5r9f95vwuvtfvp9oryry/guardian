@@ -6,11 +6,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
-import org.apache.commons.lang3.Validate;
+import net.minecraft.util.math.Vec3d;
 
 public class CustomSoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private String name;
+    private Identifier name;
     private SoundCategory category;
     private int x;
     private int y = Integer.MAX_VALUE;
@@ -21,20 +22,19 @@ public class CustomSoundEventS2CPacket implements Packet<ClientPlayPacketHandler
     public CustomSoundEventS2CPacket() {
     }
 
-    public CustomSoundEventS2CPacket(String string, SoundCategory soundCategory, double d, double e, double f, float g, float h) {
-        Validate.notNull(string, "name");
-        this.name = string;
+    public CustomSoundEventS2CPacket(Identifier identifier, SoundCategory soundCategory, Vec3d vec3d, float f, float g) {
+        this.name = identifier;
         this.category = soundCategory;
-        this.x = (int)(d * 8.0);
-        this.y = (int)(e * 8.0);
-        this.z = (int)(f * 8.0);
-        this.volume = g;
-        this.pitch = h;
+        this.x = (int)(vec3d.x * 8.0);
+        this.y = (int)(vec3d.y * 8.0);
+        this.z = (int)(vec3d.z * 8.0);
+        this.volume = f;
+        this.pitch = g;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.name = packetByteBuf.readString(256);
+        this.name = packetByteBuf.readIdentifier();
         this.category = packetByteBuf.readEnum(SoundCategory.class);
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
@@ -45,7 +45,7 @@ public class CustomSoundEventS2CPacket implements Packet<ClientPlayPacketHandler
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeString(this.name);
+        packetByteBuf.writeIdentifier(this.name);
         packetByteBuf.writeEnum(this.category);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
@@ -55,7 +55,7 @@ public class CustomSoundEventS2CPacket implements Packet<ClientPlayPacketHandler
     }
 
     @Environment(EnvType.CLIENT)
-    public String getSound() {
+    public Identifier getSound() {
         return this.name;
     }
 

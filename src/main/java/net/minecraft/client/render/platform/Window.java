@@ -17,6 +17,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackType;
+import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.Callbacks;
@@ -43,12 +44,16 @@ public final class Window implements AutoCloseable {
     private int windowedHeight;
     private Optional<VideoMode> preferredFullscreenVideoMode;
     private boolean fullscreen;
+    private boolean actuallyFullscreen;
     private int x;
     private int y;
     private int width;
     private int height;
     private int framebufferWidth;
     private int framebufferHeight;
+    private int guiScaledWidth;
+    private int guiScaledHeight;
+    private double guiScale;
     private String errorSection = "";
     private final boolean f_2462924 = true;
     private boolean dirty;
@@ -68,15 +73,15 @@ public final class Window implements AutoCloseable {
             this.preferredFullscreenVideoMode = Optional.empty();
         }
 
-        this.fullscreen = display.fullscreen && !Minecraft.IS_MAC;
+        this.actuallyFullscreen = this.fullscreen = display.fullscreen;
         this.monitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
-        VideoMode videoMode = this.monitor.getPreferredVideoMode(this.preferredFullscreenVideoMode);
+        VideoMode videoMode = this.monitor.getPreferredVideoMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
         this.windowedWidth = this.width = display.width > 0 ? display.width : 1;
         this.windowedHeight = this.height = display.height > 0 ? display.height : 1;
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 17w43b", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 17w45a", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -92,6 +97,16 @@ public final class Window implements AutoCloseable {
         minecraft.mouseHandler.setup(this.window);
         minecraft.keyboardHandler = new KeyboardHandler(minecraft);
         minecraft.keyboardHandler.setup(this.window);
+    }
+
+    public void setupGuiState() {
+        GlStateManager.clear(256);
+        GlStateManager.matrixMode(5889);
+        GlStateManager.loadIdentity();
+        GlStateManager.ortho(0.0, this.getWidth() / this.getGuiScale(), this.getHeight() / this.getGuiScale(), 0.0, 1000.0, 3000.0);
+        GlStateManager.matrixMode(5888);
+        GlStateManager.loadIdentity();
+        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
     }
 
     private void setIcon() {
@@ -170,7 +185,7 @@ public final class Window implements AutoCloseable {
         });
     }
 
-    private void defaultErrorCallback(int i, long l) {
+    void defaultErrorCallback(int i, long l) {
         String string = MemoryUtil.memUTF8(l);
         LOGGER.error("########## GL ERROR ##########");
         LOGGER.error("@ {}", this.errorSection);
@@ -243,6 +258,11 @@ public final class Window implements AutoCloseable {
         this.minecraft.profiler.push("display_update");
         GLFW.glfwSwapBuffers(this.window);
         GLFW.glfwPollEvents();
+        if (this.fullscreen != this.actuallyFullscreen) {
+            this.actuallyFullscreen = this.fullscreen;
+            this.updateFullscreen();
+        }
+
         this.minecraft.profiler.pop();
         if (bl && this.isActuallyFullscreen()) {
             this.minecraft.profiler.push("fpslimit_wait");
@@ -291,6 +311,7 @@ public final class Window implements AutoCloseable {
         if (this.fullscreen && this.dirty) {
             this.dirty = false;
             this.setMode();
+            this.resizeDisplay();
         }
     }
 
@@ -318,38 +339,62 @@ public final class Window implements AutoCloseable {
             this.height = this.windowedHeight;
             GLFW.glfwSetWindowMonitor(this.window, 0L, this.x, this.y, this.width, this.height, -1);
         }
-
-        this.resizeDisplay();
     }
 
-    public void updateFullscreen() {
+    public void toggleFullscreen() {
+        this.fullscreen = !this.fullscreen;
+        this.minecraft.options.fullscreen = this.fullscreen;
+    }
+
+    private void updateFullscreen() {
         try {
-            this.fullscreen = !this.fullscreen && !Minecraft.IS_MAC;
-            this.minecraft.options.fullscreen = this.fullscreen;
             this.setMode();
+            this.resizeDisplay();
             this.updateDisplay(false);
         } catch (Exception exception) {
             LOGGER.error("Couldn't toggle fullscreen", exception);
         }
     }
 
-    private void resizeDisplay() {
+    public void resizeDisplay() {
+        this.guiScale = this.calculateScale(this.minecraft.options.guiScale);
+        this.guiScaledWidth = MathHelper.ceil(this.framebufferWidth / this.guiScale);
+        this.guiScaledHeight = MathHelper.ceil(this.framebufferHeight / this.guiScale);
         if (this.minecraft.screen != null) {
-            net.minecraft.client.render.Window window = new net.minecraft.client.render.Window(this.minecraft);
-            this.minecraft.screen.resize(this.minecraft, window.getWidth(), window.getHeight());
+            this.minecraft.screen.resize(this.minecraft, this.guiScaledWidth, this.guiScaledHeight);
         }
 
         if (this.minecraft.renderTarget != null) {
-            this.minecraft.renderTarget.resize(this.getWidth(), this.getHeight());
+            this.minecraft.renderTarget.resize(this.framebufferWidth, this.framebufferHeight);
         }
 
         if (this.minecraft.gameRenderer != null) {
-            this.minecraft.gameRenderer.onResolutionChanged(this.getWidth(), this.getHeight());
+            this.minecraft.gameRenderer.onResolutionChanged(this.framebufferWidth, this.framebufferHeight);
         }
 
         if (this.minecraft.mouseHandler != null) {
             this.minecraft.mouseHandler.setIgnoreFirstMove();
         }
+    }
+
+    public int calculateScale(int i) {
+        int j = 1;
+
+        while (
+            j != i
+                && j < this.framebufferWidth
+                && j < this.framebufferHeight
+                && this.framebufferWidth / (j + 1) >= 320
+                && this.framebufferHeight / (j + 1) >= 240
+        ) {
+            j++;
+        }
+
+        if (this.minecraft.isUnicode() && j % 2 != 0 && j != 1) {
+            j--;
+        }
+
+        return j;
     }
 
     public long getWindow() {
@@ -376,12 +421,24 @@ public final class Window implements AutoCloseable {
         return this.height;
     }
 
+    public int getGuiScaledWidth() {
+        return this.guiScaledWidth;
+    }
+
+    public int getGuiScaledHeight() {
+        return this.guiScaledHeight;
+    }
+
     public int getX() {
         return this.x;
     }
 
     public int getY() {
         return this.y;
+    }
+
+    public double getGuiScale() {
+        return this.guiScale;
     }
 }
 

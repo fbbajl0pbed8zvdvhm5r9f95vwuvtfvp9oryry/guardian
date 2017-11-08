@@ -2,7 +2,7 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -138,7 +138,7 @@ public class EnderEyeEntity extends Entity {
             for (int k = 0; k < 4; k++) {
                 this.world
                     .addParticle(
-                        ParticleType.WATER_BUBBLE,
+                        ParticleTypes.BUBBLE,
                         this.x - this.velocityX * 0.25,
                         this.y - this.velocityY * 0.25,
                         this.z - this.velocityZ * 0.25,
@@ -150,7 +150,7 @@ public class EnderEyeEntity extends Entity {
         } else {
             this.world
                 .addParticle(
-                    ParticleType.PORTAL,
+                    ParticleTypes.PORTAL,
                     this.x - this.velocityX * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
                     this.y - this.velocityY * 0.25 - 0.5,
                     this.z - this.velocityZ * 0.25 + this.random.nextDouble() * 0.6 - 0.3,

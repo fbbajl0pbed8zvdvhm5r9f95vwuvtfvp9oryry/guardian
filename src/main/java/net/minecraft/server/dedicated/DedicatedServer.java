@@ -28,7 +28,7 @@ import net.minecraft.server.Eula;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.UserConverter;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
@@ -98,7 +98,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
                 String string;
                 try {
                     while (!DedicatedServer.this.hasStopped() && DedicatedServer.this.isRunning() && (string = bufferedReader.readLine()) != null) {
-                        DedicatedServer.this.queueCommand(string, DedicatedServer.this);
+                        DedicatedServer.this.queueCommand(string, DedicatedServer.this.createCommandSourceStack());
                     }
                 } catch (IOException iOException) {
                     DedicatedServer.LOGGER.error("Exception handling console input", iOException);
@@ -107,7 +107,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w43b");
+        LOGGER.info("Starting minecraft server version 17w45a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -358,8 +358,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return this.properties.getBoolean("snooper-enabled", true);
     }
 
-    public void queueCommand(String string, CommandSource commandSource) {
-        this.pendingCommands.add(new PendingCommand(string, commandSource));
+    public void queueCommand(String string, CommandSourceStack commandSourceStack) {
+        this.pendingCommands.add(new PendingCommand(string, commandSourceStack));
     }
 
     public void runPendingCommands() {
@@ -381,6 +381,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     public DedicatedPlayerManager getPlayerManager() {
         return (DedicatedPlayerManager)super.getPlayerManager();
+    }
+
+    @Override
+    public boolean isPublished() {
+        return true;
     }
 
     @Override
@@ -439,8 +444,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public String publish(GameMode gameMode, boolean bl) {
-        return "";
+    public boolean publish(GameMode gameMode, boolean bl, int i) {
+        return false;
     }
 
     @Override
@@ -496,7 +501,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public boolean broacastConsoleToOps() {
+    public boolean sendCommandSuccessToOps() {
         return this.properties.getBoolean("broadcast-console-to-ops", true);
     }
 
@@ -595,7 +600,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public String runRconCommand(String string) {
         this.console.destroy();
-        this.commandHandler.run(this.console, string);
+        this.getCommandHandler().run(this.console.createCommandSourceStack(), string);
         return this.console.getTextAsString();
     }
 }

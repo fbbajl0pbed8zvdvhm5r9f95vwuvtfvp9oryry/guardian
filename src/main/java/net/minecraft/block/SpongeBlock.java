@@ -10,7 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
@@ -29,6 +29,7 @@ public class SpongeBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate(this.getTranslationKey() + ".dry.name");
@@ -145,7 +146,7 @@ public class SpongeBlock extends Block {
                     }
                 }
 
-                world.addParticle(ParticleType.DRIP_WATER, d, e, f, 0.0, 0.0, 0.0);
+                world.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

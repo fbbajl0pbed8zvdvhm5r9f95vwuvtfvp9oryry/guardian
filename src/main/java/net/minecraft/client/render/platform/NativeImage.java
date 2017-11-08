@@ -62,6 +62,10 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public static NativeImage read(ByteBuffer byteBuffer) throws IOException {
+        if (MemoryUtil.memAddress(byteBuffer) == 0L) {
+            throw new IllegalArgumentException("Invalid buffer");
+        }
+
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             IntBuffer intBuffer = memoryStack.mallocInt(1);
             IntBuffer intBuffer2 = memoryStack.mallocInt(1);

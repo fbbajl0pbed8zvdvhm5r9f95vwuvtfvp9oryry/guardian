@@ -228,24 +228,12 @@ public class HttpUtil {
         });
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int getLocalPort() throws IOException {
-        ServerSocket serverSocket = null;
-        int i = -1;
-
-        try {
-            serverSocket = new ServerSocket(0);
-            i = serverSocket.getLocalPort();
-        } finally {
-            try {
-                if (serverSocket != null) {
-                    serverSocket.close();
-                }
-            } catch (IOException var8) {
-            }
+    public static int getLocalPort() {
+        try (ServerSocket serverSocket = new ServerSocket(0)) {
+            return serverSocket.getLocalPort();
+        } catch (IOException iOException) {
+            return 25564;
         }
-
-        return i;
     }
 }
 

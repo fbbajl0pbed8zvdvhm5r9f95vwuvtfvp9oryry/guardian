@@ -5,7 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -82,7 +83,7 @@ public class LiquidDripParticle extends Particle {
         if (this.onGround) {
             if (this.material == Material.WATER) {
                 this.remove();
-                this.world.addParticle(ParticleType.WATER_SPLASH, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleTypes.SPLASH, this.x, this.y, this.z, 0.0, 0.0, 0.0);
             } else {
                 this.setTextureCoordinates(114);
             }
@@ -108,17 +109,15 @@ public class LiquidDripParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class LavaFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+    public static class LavaFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             return new LiquidDripParticle(world, d, e, f, Material.LAVA);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class WaterFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+    public static class WaterFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             return new LiquidDripParticle(world, d, e, f, Material.WATER);
         }
     }

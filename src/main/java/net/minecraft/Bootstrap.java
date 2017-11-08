@@ -23,6 +23,7 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.EntitySelectorOptions;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
@@ -32,6 +33,7 @@ import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
@@ -434,6 +436,8 @@ public class Bootstrap {
             BrewingRecipes.init();
             Entities.init();
             Biome.init();
+            EntitySelectorOptions.init();
+            ParticleType.init();
             registerDispenseBehaviors();
             if (!CraftingManager.init()) {
                 error = true;

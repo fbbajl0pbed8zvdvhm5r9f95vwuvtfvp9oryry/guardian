@@ -3,7 +3,6 @@ package net.minecraft.client.entity.particle;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.state.BlockState;
@@ -11,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -68,24 +68,23 @@ public class FallingDustParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
+    public static class Factory implements ParticleFactory<BlockParticleOptions> {
         @Nullable
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            BlockState blockState = Block.deserialize(is[0]);
+        public Particle create(BlockParticleOptions blockParticleOptions, World world, double d, double e, double f, double g, double h, double i) {
+            BlockState blockState = blockParticleOptions.getBlockState();
             if (blockState.getBlock() != Blocks.AIR && blockState.getRenderType() == RenderType.INVISIBLE) {
                 return null;
             }
 
-            int k = Minecraft.getInstance().getBlockColors().get(blockState, world, new BlockPos(d, e, f));
+            int j = Minecraft.getInstance().getBlockColors().get(blockState, world, new BlockPos(d, e, f));
             if (blockState.getBlock() instanceof FallingBlock) {
-                k = ((FallingBlock)blockState.getBlock()).getParticleColor(blockState);
+                j = ((FallingBlock)blockState.getBlock()).getParticleColor(blockState);
             }
 
-            float l = (k >> 16 & 0xFF) / 255.0F;
-            float m = (k >> 8 & 0xFF) / 255.0F;
-            float n = (k & 0xFF) / 255.0F;
-            return new FallingDustParticle(world, d, e, f, l, m, n);
+            float k = (j >> 16 & 0xFF) / 255.0F;
+            float l = (j >> 8 & 0xFF) / 255.0F;
+            float m = (j & 0xFF) / 255.0F;
+            return new FallingDustParticle(world, d, e, f, k, l, m);
         }
     }
 }

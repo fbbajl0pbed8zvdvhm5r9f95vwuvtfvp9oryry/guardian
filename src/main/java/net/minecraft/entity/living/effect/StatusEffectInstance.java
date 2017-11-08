@@ -47,21 +47,32 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
         this.particles = statusEffectInstance.particles;
     }
 
-    public void combine(StatusEffectInstance statusEffectInstance) {
+    public boolean combine(StatusEffectInstance statusEffectInstance) {
         if (this.effect != statusEffectInstance.effect) {
             LOGGER.warn("This method should only be called for matching effects!");
         }
 
+        boolean bl = false;
         if (statusEffectInstance.amplifier > this.amplifier) {
             this.amplifier = statusEffectInstance.amplifier;
             this.duration = statusEffectInstance.duration;
+            bl = true;
         } else if (statusEffectInstance.amplifier == this.amplifier && this.duration < statusEffectInstance.duration) {
             this.duration = statusEffectInstance.duration;
-        } else if (!statusEffectInstance.ambient && this.ambient) {
-            this.ambient = statusEffectInstance.ambient;
+            bl = true;
         }
 
-        this.particles = statusEffectInstance.particles;
+        if (!statusEffectInstance.ambient && this.ambient) {
+            this.ambient = statusEffectInstance.ambient;
+            bl = true;
+        }
+
+        if (statusEffectInstance.particles != this.particles) {
+            this.particles = statusEffectInstance.particles;
+            bl = true;
+        }
+
+        return bl;
     }
 
     public StatusEffect getEffect() {

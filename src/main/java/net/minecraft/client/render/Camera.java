@@ -2,7 +2,6 @@ package net.minecraft.client.render;
 
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.LiquidBlock;
@@ -20,10 +19,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
-    private static final IntBuffer glIntBuffer = MemoryTracker.createIntBuffer(16);
-    private static final FloatBuffer glFloatBuffer1 = MemoryTracker.createFloatBuffer(16);
-    private static final FloatBuffer glFloatBuffer2 = MemoryTracker.createFloatBuffer(16);
-    private static final FloatBuffer POSITION_BUFFER = MemoryTracker.createFloatBuffer(3);
+    private static final FloatBuffer f_2881977 = MemoryTracker.createFloatBuffer(16);
     private static Vec3d offset = new Vec3d(0.0, 0.0, 0.0);
     private static float dx;
     private static float dy;
@@ -31,32 +27,25 @@ public class Camera {
     private static float forwards;
     private static float sideways;
 
-    public static void setup(PlayerEntity playerEntity, boolean bl) {
-        ((Buffer)glFloatBuffer1).clear();
-        GlStateManager.getFloat(2982, glFloatBuffer1);
-        ((Buffer)glFloatBuffer2).clear();
-        GlStateManager.getFloat(2983, glFloatBuffer2);
-        ((Buffer)glIntBuffer).clear();
-        GlStateManager.getInteger(2978, glIntBuffer);
-        float f = (GlStateManager.Viewport.m_3409052() + GlStateManager.Viewport.m_0434148()) / 2;
-        float g = (GlStateManager.Viewport.m_4752920() + GlStateManager.Viewport.m_6870619()) / 2;
+    public static void setup(PlayerEntity playerEntity, boolean bl, float f) {
+        ((Buffer)f_2881977).clear();
+        GlStateManager.getFloat(2982, f_2881977);
         Matrix4f matrix4f = new Matrix4f();
-        matrix4f.load(glFloatBuffer1);
-        Matrix4f matrix4f2 = new Matrix4f();
-        matrix4f2.load(glFloatBuffer2);
-        matrix4f.m_0825585(matrix4f2);
+        matrix4f.load(f_2881977);
         matrix4f.m_5787056();
-        C_2900924 c_2900924 = new C_2900924(f, g, 0.0F, 1.0F);
+        float g = 0.05F;
+        float h = f * MathHelper.SQRT_TWO;
+        C_2900924 c_2900924 = new C_2900924(0.0F, 0.0F, -2.0F * h * 0.05F / (h + 0.05F), 1.0F);
         c_2900924.m_7878928(matrix4f);
         offset = new Vec3d(c_2900924.m_0936437(), c_2900924.m_9666722(), c_2900924.m_7463057());
         int i = bl ? 1 : 0;
-        float h = playerEntity.pitch;
-        float j = playerEntity.yaw;
-        dx = MathHelper.cos(j * (float) (Math.PI / 180.0)) * (1 - i * 2);
-        dz = MathHelper.sin(j * (float) (Math.PI / 180.0)) * (1 - i * 2);
-        forwards = -dz * MathHelper.sin(h * (float) (Math.PI / 180.0)) * (1 - i * 2);
-        sideways = dx * MathHelper.sin(h * (float) (Math.PI / 180.0)) * (1 - i * 2);
-        dy = MathHelper.cos(h * (float) (Math.PI / 180.0));
+        float j = playerEntity.pitch;
+        float k = playerEntity.yaw;
+        dx = MathHelper.cos(k * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        dz = MathHelper.sin(k * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        forwards = -dz * MathHelper.sin(j * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        sideways = dx * MathHelper.sin(j * (float) (Math.PI / 180.0)) * (1 - i * 2);
+        dy = MathHelper.cos(j * (float) (Math.PI / 180.0));
     }
 
     public static Vec3d getPos(Entity entity, double d) {

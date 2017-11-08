@@ -67,11 +67,6 @@ public class Utils {
             protected String[] getOpenUrlArgs(URL uRL) {
                 return new String[]{"rundll32", "url.dll,FileProtocolHandler", uRL.toString()};
             }
-
-            @Environment(EnvType.CLIENT)
-            @Override
-            public void openUrl(URL uRL) {
-            }
         },
         MAC_OS_X {
             @Environment(EnvType.CLIENT)

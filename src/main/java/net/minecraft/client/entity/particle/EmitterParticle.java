@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -12,17 +12,17 @@ public class EmitterParticle extends Particle {
     private final Entity target;
     private int age;
     private final int lifetime;
-    private final ParticleType type;
+    private final ParticleOptions options;
 
-    public EmitterParticle(World world, Entity entity, ParticleType particleType) {
-        this(world, entity, particleType, 3);
+    public EmitterParticle(World world, Entity entity, ParticleOptions particleOptions) {
+        this(world, entity, particleOptions, 3);
     }
 
-    public EmitterParticle(World world, Entity entity, ParticleType particleType, int i) {
+    public EmitterParticle(World world, Entity entity, ParticleOptions particleOptions, int i) {
         super(world, entity.x, entity.getShape().minY + entity.height / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
         this.target = entity;
         this.lifetime = i;
-        this.type = particleType;
+        this.options = particleOptions;
         this.tick();
     }
 
@@ -40,7 +40,7 @@ public class EmitterParticle extends Particle {
                 double g = this.target.x + d * this.target.width / 4.0;
                 double h = this.target.getShape().minY + this.target.height / 2.0F + e * this.target.height / 4.0;
                 double j = this.target.z + f * this.target.width / 4.0;
-                this.world.addParticle(this.type, false, g, h, j, d, e + 0.2, f);
+                this.world.addParticle(this.options, false, g, h, j, d, e + 0.2, f);
             }
         }
 

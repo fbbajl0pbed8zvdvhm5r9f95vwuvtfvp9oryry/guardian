@@ -12,7 +12,6 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
-import io.netty.handler.codec.base64.Base64;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -20,10 +19,12 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.Proxy;
 import java.net.URLEncoder;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -38,7 +39,6 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.resource.manager.ReloadableResourceManager;
@@ -48,10 +48,9 @@ import net.minecraft.resource.pack.PackType;
 import net.minecraft.resource.pack.repository.DirectoryRepositorySource;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.resource.pack.repository.UnopenedPack;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.resource.pack.DataPacks;
@@ -74,6 +73,7 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -96,7 +96,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private final Snooper snooper = new Snooper("server", this, getTimeMillis());
     private final File gameDirectory;
     private final List<Tickable> tickables = Lists.newArrayList();
-    public final CommandHandler commandHandler;
     public final Profiler profiler = new Profiler();
     private final ConnectionListener connection;
     private final ServerStatus status = new ServerStatus();
@@ -151,6 +150,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
     private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
     private DirectoryRepositorySource packSource;
+    private final CommandManager commandHandler = new CommandManager();
 
     public MinecraftServer(
         File file,
@@ -168,13 +168,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.gameProfileCache = gameProfileCache;
         this.gameDirectory = file;
         this.connection = new ConnectionListener(this);
-        this.commandHandler = this.createCommandHandler();
         this.worldStorageSource = new AnvilWorldStorageSource(file, dataFixerUpper);
         this.dfu = dataFixerUpper;
-    }
-
-    public CommandManager createCommandHandler() {
-        return new CommandManager(this);
     }
 
     public abstract boolean init() throws IOException;
@@ -356,9 +351,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public abstract int getOpPermissionLevel();
 
+    @Environment(EnvType.SERVER)
     public abstract boolean broadcastRconToOps();
-
-    public abstract boolean broacastConsoleToOps();
 
     protected void logProgress(String string, int i) {
         this.progressType = string;
@@ -447,7 +441,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w43b", 342));
+                this.status.setVersion(new ServerStatus.Version("17w45a", 343));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -529,8 +523,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
                 Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
                 ImageIO.write(bufferedImage, "PNG", new ByteBufOutputStream(byteBuf));
-                ByteBuf byteBuf2 = Base64.encode(byteBuf);
-                serverStatus.setFavicon("data:image/png;base64," + byteBuf2.toString(StandardCharsets.UTF_8));
+                ByteBuffer byteBuffer = Base64.getEncoder().encode(byteBuf.nioBuffer());
+                serverStatus.setFavicon("data:image/png;base64," + StandardCharsets.UTF_8.decode(byteBuffer).toString());
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load server icon", exception);
             } finally {
@@ -565,8 +559,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
-            this.profiler.profiling = true;
-            this.profiler.reset();
+            this.profiler.reset(this.ticks);
         }
 
         this.profiler.push("root");
@@ -806,7 +799,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w43b";
+        return "17w45a";
     }
 
     public int getPlayerCount() {
@@ -817,21 +810,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.playerManager.getMaxCount();
     }
 
+    @Environment(EnvType.SERVER)
     public String[] getPlayerNames() {
         return this.playerManager.getNames();
     }
 
-    public GameProfile[] getGameProfiles() {
-        return this.playerManager.getProfiles();
+    public String getServerModName() {
+        return "vanilla";
     }
 
     @Environment(EnvType.SERVER)
     public boolean isDebuggingEnabled() {
         return false;
-    }
-
-    public String getServerModName() {
-        return "vanilla";
     }
 
     @Environment(EnvType.SERVER)
@@ -849,7 +839,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     public CrashReport populateCrashReport(CrashReport crashReport) {
         crashReport.getSystemDetails().add("Profiler Position", new CrashReportDetail<String>() {
             public String call() throws Exception {
-                return MinecraftServer.this.profiler.profiling ? MinecraftServer.this.profiler.getCurrentLocation() : "N/A (disabled)";
+                return MinecraftServer.this.profiler.isProfiling() ? MinecraftServer.this.profiler.getCurrentLocation() : "N/A (disabled)";
             }
         });
         if (this.playerManager != null) {
@@ -871,48 +861,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return crashReport;
     }
 
-    public List<String> getCommandSuggestions(CommandSource commandSource, String string, @Nullable BlockPos blockPos, boolean bl) {
-        List<String> list = Lists.newArrayList();
-        boolean bl2 = string.startsWith("/");
-        if (bl2) {
-            string = string.substring(1);
-        }
-
-        if (!bl2 && !bl) {
-            String[] strings = string.split(" ", -1);
-            String string3 = strings[strings.length - 1];
-
-            for (String string4 : this.playerManager.getNames()) {
-                if (AbstractCommand.doesStringStartWith(string3, string4)) {
-                    list.add(string4);
-                }
-            }
-
-            return list;
-        } else {
-            boolean bl3 = !string.contains(" ");
-            List<String> list2 = this.commandHandler.getSuggestions(commandSource, string, blockPos);
-            if (!list2.isEmpty()) {
-                for (String string2 : list2) {
-                    if (bl3 && !bl) {
-                        list.add("/" + string2);
-                    } else {
-                        list.add(string2);
-                    }
-                }
-            }
-
-            return list;
-        }
-    }
-
     public boolean hasGameDirectory() {
         return this.gameDirectory != null;
-    }
-
-    @Override
-    public String getName() {
-        return "Server";
     }
 
     @Override
@@ -920,20 +870,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         LOGGER.info(text.getString());
     }
 
-    @Override
-    public boolean canUseCommand(int i, String string) {
-        return true;
-    }
-
-    public CommandHandler getCommandHandler() {
-        return this.commandHandler;
-    }
-
     public KeyPair getKeyPair() {
         return this.keyPair;
     }
 
-    @Environment(EnvType.SERVER)
     public int getServerPort() {
         return this.serverPort;
     }
@@ -963,6 +903,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.worldSaveName = string;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -971,10 +915,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1158,6 +1098,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.playerManager = playerManager;
     }
 
+    public abstract boolean isPublished();
+
     public void setDefaultGameMode(GameMode gameMode) {
         for (ServerWorld serverWorld : this.worlds) {
             serverWorld.getData().setDefaultGameMode(gameMode);
@@ -1177,7 +1119,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return false;
     }
 
-    public abstract String publish(GameMode gameMode, boolean bl);
+    public abstract boolean publish(GameMode gameMode, boolean bl, int i);
 
     public int getTicks() {
         return this.ticks;
@@ -1187,19 +1129,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.snooper;
-    }
-
-    @Override
-    public World getCommandSourceWorld() {
-        return this.worlds[0];
-    }
-
     @Environment(EnvType.SERVER)
     public int getSpawnProtectionRadius() {
         return 16;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1249,30 +1186,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public void forcePlayerSampleUpdate() {
         this.lastPlayerSampleUpdate = 0L;
-    }
-
-    @Nullable
-    public Entity getEntity(UUID uUID) {
-        for (ServerWorld serverWorld : this.worlds) {
-            if (serverWorld != null) {
-                Entity entity = serverWorld.getEntity(uUID);
-                if (entity != null) {
-                    return entity;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
-    @Override
-    public MinecraftServer getServer() {
-        return this;
     }
 
     public int getMaxWorldSize() {
@@ -1380,6 +1293,24 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
+    }
+
+    public CommandSourceStack createCommandSourceStack() {
+        return new CommandSourceStack(this, Vec3d.ZERO, this.worlds[0], 4, "Server", new LiteralText("Server"), this, null);
+    }
+
+    @Override
+    public boolean sendCommandSuccess() {
+        return true;
+    }
+
+    @Override
+    public boolean sendCommandFailure() {
+        return true;
     }
 }
 

@@ -18,7 +18,7 @@ import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -304,7 +304,7 @@ public class ClientWorld extends World {
         BlockState blockState = this.getBlockState(mutable);
         blockState.getBlock().randomDisplayTick(blockState, this, mutable, random);
         if (bl && blockState.getBlock() == Blocks.BARRIER) {
-            this.addParticle(ParticleType.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
+            this.addParticle(ParticleTypes.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
         }
     }
 

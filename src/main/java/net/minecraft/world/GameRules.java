@@ -1,37 +1,24 @@
 package net.minecraft.world;
 
-import java.util.Set;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
+import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.source.CommandSourceStack;
 
 public class GameRules {
+    private static final TreeMap<String, GameRules.Value> BY_NAME = new TreeMap<>();
     private final TreeMap<String, GameRules.Value> values = new TreeMap<>();
 
     public GameRules() {
-        this.add("doFireTick", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("mobGriefing", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("keepInventory", "false", GameRules.Type.BOOLEAN_VALUE);
-        this.add("doMobSpawning", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("doMobLoot", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("doTileDrops", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("doEntityDrops", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("commandBlockOutput", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("naturalRegeneration", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("doDaylightCycle", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("logAdminCommands", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("showDeathMessages", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("randomTickSpeed", "3", GameRules.Type.NUMERICAL_VALUE);
-        this.add("sendCommandFeedback", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("reducedDebugInfo", "false", GameRules.Type.BOOLEAN_VALUE);
-        this.add("spectatorsGenerateChunks", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("spawnRadius", "10", GameRules.Type.NUMERICAL_VALUE);
-        this.add("disableElytraMovementCheck", "false", GameRules.Type.BOOLEAN_VALUE);
-        this.add("maxEntityCramming", "24", GameRules.Type.NUMERICAL_VALUE);
-        this.add("doWeatherCycle", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("doLimitedCrafting", "false", GameRules.Type.BOOLEAN_VALUE);
-        this.add("maxCommandChainLength", "65536", GameRules.Type.NUMERICAL_VALUE);
-        this.add("announceAdvancements", "true", GameRules.Type.BOOLEAN_VALUE);
-        this.add("gameLoopFunction", "-", GameRules.Type.FUNCTION);
+        this.values.putAll(BY_NAME);
     }
 
     public void add(String string, String string2, GameRules.Type type) {
@@ -79,28 +66,61 @@ public class GameRules {
         }
     }
 
-    public String[] getAll() {
-        Set<String> set = this.values.keySet();
-        return set.toArray(new String[set.size()]);
+    public static TreeMap<String, GameRules.Value> getAll() {
+        return BY_NAME;
     }
 
-    public boolean contains(String string) {
-        return this.values.containsKey(string);
-    }
-
-    public boolean isType(String string, GameRules.Type type) {
-        GameRules.Value value = this.values.get(string);
-        return value != null && (value.getType() == type || type == GameRules.Type.ANY_VALUE);
+    static {
+        BY_NAME.put("doFireTick", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("mobGriefing", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("keepInventory", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doMobSpawning", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doMobLoot", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doTileDrops", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doEntityDrops", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("commandBlockOutput", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("naturalRegeneration", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doDaylightCycle", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("logAdminCommands", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("showDeathMessages", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("randomTickSpeed", new GameRules.Value("3", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("sendCommandFeedback", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("reducedDebugInfo", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("spectatorsGenerateChunks", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("spawnRadius", new GameRules.Value("10", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("disableElytraMovementCheck", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("maxEntityCramming", new GameRules.Value("24", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("doWeatherCycle", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doLimitedCrafting", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("maxCommandChainLength", new GameRules.Value("65536", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("announceAdvancements", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("gameLoopFunction", new GameRules.Value("-", GameRules.Type.FUNCTION));
     }
 
     public enum Type {
-        ANY_VALUE,
-        BOOLEAN_VALUE,
-        NUMERICAL_VALUE,
-        FUNCTION;
+        ANY_VALUE(StringArgumentType::greedyString, (commandContext, string) -> commandContext.getArgument(string, String.class)),
+        BOOLEAN_VALUE(BoolArgumentType::bool, (commandContext, string) -> commandContext.getArgument(string, Boolean.class).toString()),
+        NUMERICAL_VALUE(IntegerArgumentType::integer, (commandContext, string) -> commandContext.getArgument(string, Integer.class).toString()),
+        FUNCTION(StatusEffectArgument::effect, (commandContext, string) -> commandContext.getArgument(string, Identifier.class).toString());
+
+        private final Supplier<ArgumentType<?>> argument;
+        private final BiFunction<CommandContext<CommandSourceStack>, String, String> value;
+
+        Type(Supplier<ArgumentType<?>> supplier, BiFunction<CommandContext<CommandSourceStack>, String, String> biFunction) {
+            this.argument = supplier;
+            this.value = biFunction;
+        }
+
+        public ArgumentType<?> m_4526135() {
+            return this.argument.get();
+        }
+
+        public void set(CommandContext<CommandSourceStack> commandContext, String string, GameRules.Value value) {
+            value.set(this.value.apply(commandContext, string));
+        }
     }
 
-    static class Value {
+    public static class Value {
         private String value;
         private boolean booleanValue;
         private int intValue;

@@ -46,7 +46,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -256,7 +256,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.tickLightMap();
         this.lastFogBrightness = this.fogBrightness;
         this.newCamPos = 4.0F;
-        this.minecraft.mouseHandler.turnPlayer();
         if (this.minecraft.getCamera() == null) {
             this.minecraft.setCamera(this.minecraft.player);
         }
@@ -816,19 +815,16 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         if (!this.minecraft.skipGameRender) {
-            final Window window = new Window(this.minecraft);
-            int i = window.getWidth();
-            int j = window.getHeight();
-            final int k = (int)(this.minecraft.mouseHandler.xpos() * i / this.minecraft.window.getScreenWidth());
-            final int m = (int)(this.minecraft.mouseHandler.ypos() * j / this.minecraft.window.getScreenHeight());
-            int n = this.minecraft.options.fpsLimit;
+            final int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.window.getGuiScaledWidth() / this.minecraft.window.getScreenWidth());
+            final int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.window.getGuiScaledHeight() / this.minecraft.window.getScreenHeight());
+            int k = this.minecraft.options.fpsLimit;
             if (bl && this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
-                int o = Math.min(Minecraft.getCurrentFps(), n);
-                o = Math.max(o, 60);
-                long p = System.nanoTime() - l;
-                long q = Math.max(1000000000 / o / 4 - p, 0L);
-                this.renderWorld(f, System.nanoTime() + q);
+                int m = Math.min(Minecraft.getCurrentFps(), k);
+                m = Math.max(m, 60);
+                long n = System.nanoTime() - l;
+                long o = Math.max(1000000000 / m / 4 - n, 0L);
+                this.renderWorld(f, System.nanoTime() + o);
                 if (this.minecraft.isSingleplayer() && this.f_8753513 < Minecraft.getTime() - 1000L) {
                     this.f_8753513 = Minecraft.getTime();
                     if (!this.minecraft.getServer().hasIcon()) {
@@ -853,8 +849,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
                     GlStateManager.alphaFunc(516, 0.1F);
-                    this.setupGuiState();
-                    this.renderHandsInInventory(i, j, f);
+                    this.minecraft.window.setupGuiState();
+                    this.renderHandsInInventory(this.minecraft.window.getGuiScaledWidth(), this.minecraft.window.getGuiScaledHeight(), f);
                     this.minecraft.gui.render(f);
                 }
 
@@ -865,7 +861,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 GlStateManager.loadIdentity();
                 GlStateManager.matrixMode(5888);
                 GlStateManager.loadIdentity();
-                this.setupGuiState();
+                this.minecraft.window.setupGuiState();
                 this.lastWorldRenderTime = System.nanoTime();
             }
 
@@ -873,7 +869,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 GlStateManager.clear(256);
 
                 try {
-                    this.minecraft.screen.render(k, m, this.minecraft.getTickDelta());
+                    this.minecraft.screen.render(i, j, this.minecraft.getTickDelta());
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.of(throwable, "Rendering screen");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Screen render details");
@@ -888,8 +884,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                             public String call() throws Exception {
                                 return String.format(
                                     "Scaled: (%d, %d). Absolute: (%f, %f)",
-                                    k,
-                                    m,
+                                    i,
+                                    j,
                                     GameRenderer.this.minecraft.mouseHandler.xpos(),
                                     GameRenderer.this.minecraft.mouseHandler.ypos()
                                 );
@@ -901,12 +897,12 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                         new CrashReportDetail<String>() {
                             public String call() throws Exception {
                                 return String.format(
-                                    "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %d",
-                                    window.getWidth(),
-                                    window.getHeight(),
+                                    "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
+                                    GameRenderer.this.minecraft.window.getGuiScaledWidth(),
+                                    GameRenderer.this.minecraft.window.getGuiScaledHeight(),
                                     GameRenderer.this.minecraft.window.getWidth(),
                                     GameRenderer.this.minecraft.window.getHeight(),
-                                    window.getScale()
+                                    GameRenderer.this.minecraft.window.getGuiScale()
                                 );
                             }
                         }
@@ -946,7 +942,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     }
 
     public void renderStreamOverlay(float f) {
-        this.setupGuiState();
+        this.minecraft.window.setupGuiState();
     }
 
     private boolean shouldRenderBlockOutline() {
@@ -998,7 +994,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         GlStateManager.clear(16640);
         this.minecraft.profiler.swap("camera");
         this.setupCamera(f);
-        Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2);
+        Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2, this.renderDistance);
         this.minecraft.profiler.swap("frustum");
         Frustum.getInstance();
         this.minecraft.profiler.swap("culling");
@@ -1213,9 +1209,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     if (blockState.getMaterial() == Material.LAVA || blockState.getBlock() == Blocks.MAGMA) {
                         this.minecraft
                             .world
-                            .addParticle(
-                                ParticleType.SMOKE_NORMAL, blockPos2.getX() + h, blockPos2.getY() + 0.1F - box.minY, blockPos2.getZ() + m, 0.0, 0.0, 0.0
-                            );
+                            .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - box.minY, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
                     } else if (blockState.getMaterial() != Material.AIR) {
                         if (this.random.nextInt(++j) == 0) {
                             d = blockPos3.getX() + h;
@@ -1225,7 +1219,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
                         this.minecraft
                             .world
-                            .addParticle(ParticleType.WATER_DROP, blockPos3.getX() + h, blockPos3.getY() + 0.1F + box.maxY, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                            .addParticle(ParticleTypes.RAIN, blockPos3.getX() + h, blockPos3.getY() + 0.1F + box.maxY, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
                     }
                 }
             }
@@ -1405,17 +1399,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             GlStateManager.alphaFunc(516, 0.1F);
             this.disableLightMap();
         }
-    }
-
-    public void setupGuiState() {
-        Window window = new Window(this.minecraft);
-        GlStateManager.clear(256);
-        GlStateManager.matrixMode(5889);
-        GlStateManager.loadIdentity();
-        GlStateManager.ortho(0.0, window.getScaledWidth(), window.getScaledHeight(), 0.0, 1000.0, 3000.0);
-        GlStateManager.matrixMode(5888);
-        GlStateManager.loadIdentity();
-        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
     }
 
     private void setupClearColor(float f) {

@@ -35,6 +35,11 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
+    default boolean keyReleased(int i, int j, int k) {
+        return this.getFocused() != null && this.getFocused().keyReleased(i, j, k);
+    }
+
+    @Override
     default boolean charTyped(char c, int i) {
         return this.getFocused() != null && this.getFocused().charTyped(c, i);
     }

@@ -9,7 +9,7 @@ import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -80,7 +80,7 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
                     g = random.nextFloat() * 2.0F * l;
                 }
 
-                world.addParticle(ParticleType.PORTAL, d, e, f, g, h, k);
+                world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, k);
             }
         }
     }

@@ -1,89 +1,90 @@
 package net.minecraft.server.dedicated.command;
 
-import java.util.Collections;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.EntitySelector;
+import net.minecraft.command.argument.MessageArgument;
 import net.minecraft.server.IpBanEntry;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.PlayerNotFoundException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.IpBans;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 
-public class BanIpCommand extends AbstractCommand {
+public class BanIpCommand {
     public static final Pattern REGEX_PATTERN = Pattern.compile(
         "^([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])$"
     );
+    private static final SimpleCommandExceptionType INVALID_IP_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.banip.invalid", "Invalid IP address or unknown player"
+    );
+    private static final SimpleCommandExceptionType COULD_NOT_BAN_IP_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.banip.failed", "Nothing changed, that IP is already banned"
+    );
 
-    @Override
-    public String getName() {
-        return "ban-ip";
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("ban-ip")
+                .requires(
+                    commandSourceStack -> commandSourceStack.getServer().getPlayerManager().getIpBans().isEnabled() && commandSourceStack.hasPermissions(3)
+                )
+                .then(
+                    CommandManager.argument("target", StringArgumentType.word())
+                        .executes(commandContext -> banIpOrName(commandContext.getSource(), StringArgumentType.getString(commandContext, "target"), null))
+                        .then(
+                            CommandManager.argument("reason", MessageArgument.message())
+                                .executes(
+                                    commandContext -> banIpOrName(
+                                        commandContext.getSource(),
+                                        StringArgumentType.getString(commandContext, "target"),
+                                        MessageArgument.getMessage(commandContext, "reason")
+                                    )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
-        return minecraftServer.getPlayerManager().getIpBans().isEnabled() && super.canUse(minecraftServer, commandSource);
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.banip.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length >= 1 && strings[0].length() > 1) {
-            Text text = strings.length >= 2 ? parseText(commandSource, strings, 1) : null;
-            Matcher matcher = REGEX_PATTERN.matcher(strings[0]);
-            if (matcher.matches()) {
-                this.banIp(minecraftServer, commandSource, strings[0], text == null ? null : text.getString());
-            } else {
-                ServerPlayerEntity serverPlayerEntity = minecraftServer.getPlayerManager().get(strings[0]);
-                if (serverPlayerEntity == null) {
-                    throw new PlayerNotFoundException("commands.banip.invalid");
-                }
-
-                this.banIp(minecraftServer, commandSource, serverPlayerEntity.getIp(), text == null ? null : text.getString());
-            }
+    private static int banIpOrName(CommandSourceStack commandSourceStack, String string, @Nullable Text text) throws CommandSyntaxException {
+        Matcher matcher = REGEX_PATTERN.matcher(string);
+        if (matcher.matches()) {
+            return banIp(commandSourceStack, string, text);
         } else {
-            throw new IncorrectUsageException("commands.banip.usage");
+            ServerPlayerEntity serverPlayerEntity = commandSourceStack.getServer().getPlayerManager().get(string);
+            if (serverPlayerEntity != null) {
+                return banIp(commandSourceStack, serverPlayerEntity.getIp(), text);
+            } else {
+                throw INVALID_IP_EXCEPTION.create();
+            }
         }
     }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
-    }
+    private static int banIp(CommandSourceStack commandSourceStack, String string, @Nullable Text text) throws CommandSyntaxException {
+        IpBans ipBans = commandSourceStack.getServer().getPlayerManager().getIpBans();
+        if (ipBans.isBanned(string)) {
+            throw COULD_NOT_BAN_IP_EXCEPTION.create();
+        }
 
-    protected void banIp(MinecraftServer minecraftServer, CommandSource commandSource, String string, @Nullable String string2) {
-        IpBanEntry ipBanEntry = new IpBanEntry(string, null, commandSource.getName(), null, string2);
-        minecraftServer.getPlayerManager().getIpBans().add(ipBanEntry);
-        List<ServerPlayerEntity> list = minecraftServer.getPlayerManager().getAtIp(string);
-        String[] strings = new String[list.size()];
-        int i = 0;
+        List<ServerPlayerEntity> list = commandSourceStack.getServer().getPlayerManager().getAtIp(string);
+        IpBanEntry ipBanEntry = new IpBanEntry(string, null, commandSourceStack.getName(), null, text == null ? null : text.getString());
+        ipBans.add(ipBanEntry);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.banip.success", string, ipBanEntry.getReason()), true);
+        if (!list.isEmpty()) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.banip.info", list.size(), EntitySelector.joinNames(list)), true);
+        }
 
         for (ServerPlayerEntity serverPlayerEntity : list) {
             serverPlayerEntity.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.ip_banned"));
-            strings[i++] = serverPlayerEntity.getName();
         }
 
-        if (list.isEmpty()) {
-            sendSuccess(commandSource, this, "commands.banip.success", string);
-        } else {
-            sendSuccess(commandSource, this, "commands.banip.success.players", string, listArgs(strings));
-        }
+        return list.size();
     }
 }
 

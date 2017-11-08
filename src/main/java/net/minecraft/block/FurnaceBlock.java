@@ -12,7 +12,7 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
@@ -92,20 +92,20 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
             switch (direction) {
                 case WEST:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d - 0.52, e, f + h, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d - 0.52, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.SMOKE, d - 0.52, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.FLAME, d - 0.52, e, f + h, 0.0, 0.0, 0.0);
                     break;
                 case EAST:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d + 0.52, e, f + h, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d + 0.52, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.SMOKE, d + 0.52, e, f + h, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.FLAME, d + 0.52, e, f + h, 0.0, 0.0, 0.0);
                     break;
                 case NORTH:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d + h, e, f - 0.52, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d + h, e, f - 0.52, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.SMOKE, d + h, e, f - 0.52, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.FLAME, d + h, e, f - 0.52, 0.0, 0.0, 0.0);
                     break;
                 case SOUTH:
-                    world.addParticle(ParticleType.SMOKE_NORMAL, d + h, e, f + 0.52, 0.0, 0.0, 0.0);
-                    world.addParticle(ParticleType.FLAME, d + h, e, f + 0.52, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.SMOKE, d + h, e, f + 0.52, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.FLAME, d + h, e, f + 0.52, 0.0, 0.0, 0.0);
             }
         }
     }

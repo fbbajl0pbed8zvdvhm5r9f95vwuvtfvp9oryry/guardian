@@ -7,6 +7,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.mojang.brigadier.StringReader;
 import java.lang.reflect.Type;
 import java.util.Locale;
 import net.minecraft.util.JsonUtils;
@@ -83,6 +84,21 @@ public class Identifier implements Comparable<Identifier> {
         }
 
         return i;
+    }
+
+    public static Identifier parse(StringReader stringReader) {
+        int i = stringReader.getCursor();
+
+        while (stringReader.canRead() && isCharAllowed(stringReader.peek())) {
+            stringReader.skip();
+        }
+
+        String string = stringReader.getString().substring(i, stringReader.getCursor());
+        return new Identifier(string);
+    }
+
+    public static boolean isCharAllowed(char c) {
+        return c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c == '_' || c == ':' || c == '/' || c == '.' || c == '-';
     }
 
     public static class Serializer implements JsonDeserializer<Identifier>, JsonSerializer<Identifier> {

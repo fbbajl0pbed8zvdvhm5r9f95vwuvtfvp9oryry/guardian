@@ -7,6 +7,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -209,23 +211,17 @@ public class Scoreboard {
         this.onTeamRemoved(team);
     }
 
-    public boolean addMemberToTeam(String string, String string2) {
+    public boolean addMemberToTeam(String string, Team team) {
         if (string.length() > 40) {
             throw new IllegalArgumentException("The player name '" + string + "' is too long!");
         }
 
-        if (!this.teamsByName.containsKey(string2)) {
-            return false;
-        }
-
-        Team team = this.getTeam(string2);
         if (this.getTeamOfMember(string) != null) {
             this.removeMemberFromTeam(string);
         }
 
         this.teamsByMember.put(string, team);
-        team.getMembers().add(string);
-        return true;
+        return team.getMembers().add(string);
     }
 
     public boolean removeMemberFromTeam(String string) {
@@ -247,6 +243,7 @@ public class Scoreboard {
         team.getMembers().remove(string);
     }
 
+    @Environment(EnvType.CLIENT)
     public Collection<String> getTeamNames() {
         return this.teamsByName.keySet();
     }

@@ -1,119 +1,122 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.block.pattern.BlockPointer;
+import net.minecraft.command.argument.BlockArgument;
+import net.minecraft.command.argument.BlockInput;
+import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
-import net.minecraft.nbt.SnbtParser;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.StructureBox;
 
-public class SetBlockCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "setblock";
+public class SetBlockCommand {
+    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.setblock.failed", "Could not set the block"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("setblock")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("pos", BlockPosArgument.blockPos())
+                        .then(
+                            CommandManager.argument("block", BlockArgument.block())
+                                .executes(
+                                    commandContext -> setBlock(
+                                        commandContext.getSource(),
+                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                        BlockArgument.getBlock(commandContext, "block"),
+                                        SetBlockCommand.Mode.REPLACE,
+                                        null
+                                    )
+                                )
+                                .then(
+                                    CommandManager.literal("destroy")
+                                        .executes(
+                                            commandContext -> setBlock(
+                                                commandContext.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                BlockArgument.getBlock(commandContext, "block"),
+                                                SetBlockCommand.Mode.DESTROY,
+                                                null
+                                            )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("keep")
+                                        .executes(
+                                            commandContext -> setBlock(
+                                                commandContext.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                BlockArgument.getBlock(commandContext, "block"),
+                                                SetBlockCommand.Mode.REPLACE,
+                                                blockPointer -> blockPointer.getWorld().isAir(blockPointer.getPos())
+                                            )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("replace")
+                                        .executes(
+                                            commandContext -> setBlock(
+                                                commandContext.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                BlockArgument.getBlock(commandContext, "block"),
+                                                SetBlockCommand.Mode.REPLACE,
+                                                null
+                                            )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.setblock.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 4) {
-            throw new IncorrectUsageException("commands.setblock.usage");
+    private static int setBlock(
+        CommandSourceStack commandSourceStack, BlockPos blockPos, BlockInput blockInput, SetBlockCommand.Mode mode, @Nullable Predicate<BlockPointer> predicate
+    ) throws CommandSyntaxException {
+        ServerWorld serverWorld = commandSourceStack.getWorld();
+        if (predicate != null && !predicate.test(new BlockPointer(serverWorld, blockPos, true))) {
+            throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
-        BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
-        Block block = AbstractCommand.parseBlock(commandSource, strings[3]);
-        BlockState blockState;
-        if (strings.length >= 5) {
-            blockState = parseBlockState(block, strings[4]);
-        } else {
-            blockState = block.defaultState();
-        }
-
-        World world = commandSource.getCommandSourceWorld();
-        if (!world.isChunkLoaded(blockPos)) {
-            throw new CommandException("commands.setblock.outOfWorld");
-        }
-
-        NbtCompound nbtCompound = new NbtCompound();
-        boolean bl = false;
-        if (strings.length >= 7 && block.hasBlockEntity()) {
-            String string = parseString(strings, 6);
-
-            try {
-                nbtCompound = SnbtParser.parse(string);
-                bl = true;
-            } catch (NbtException nbtException) {
-                throw new CommandException("commands.setblock.tagError", nbtException.getMessage());
-            }
-        }
-
-        if (strings.length >= 6) {
-            if ("destroy".equals(strings[5])) {
-                world.breakBlock(blockPos, true);
-                if (block == Blocks.AIR) {
-                    sendSuccess(commandSource, this, "commands.setblock.success");
-                    return;
-                }
-            } else if ("keep".equals(strings[5]) && !world.isAir(blockPos)) {
-                throw new CommandException("commands.setblock.noChange");
-            }
-        }
-
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
         if (blockEntity != null && blockEntity instanceof Inventory) {
             ((Inventory)blockEntity).clear();
         }
 
-        if (!world.setBlockState(blockPos, blockState, 2)) {
-            throw new CommandException("commands.setblock.noChange");
+        if (mode == SetBlockCommand.Mode.DESTROY) {
+            serverWorld.breakBlock(blockPos, true);
         }
 
-        if (bl) {
-            BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
-            if (blockEntity2 != null) {
-                nbtCompound.putInt("x", blockPos.getX());
-                nbtCompound.putInt("y", blockPos.getY());
-                nbtCompound.putInt("z", blockPos.getZ());
-                blockEntity2.readNbt(nbtCompound);
-            }
+        if (!blockInput.set(serverWorld, blockPos, 2)) {
+            throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 
-        world.onBlockChanged(blockPos, blockState.getBlock(), false);
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
-        sendSuccess(commandSource, this, "commands.setblock.success");
+        serverWorld.onBlockChanged(blockPos, blockInput.getState().getBlock(), false);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.setblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
+        return 1;
     }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length > 0 && strings.length <= 3) {
-            return suggestCoordinate(strings, 0, blockPos);
-        } else if (strings.length == 4) {
-            return suggestMatching(strings, Block.REGISTRY.keySet());
-        } else {
-            return strings.length == 6 ? suggestMatching(strings, "replace", "destroy", "keep") : Collections.emptyList();
-        }
+    public interface Filter {
+        @Nullable
+        BlockInput filter(StructureBox structureBox, BlockPos blockPos, BlockInput blockInput, ServerWorld serverWorld);
+    }
+
+    public enum Mode {
+        REPLACE,
+        OUTLINE,
+        HOLLOW,
+        DESTROY;
     }
 }
 

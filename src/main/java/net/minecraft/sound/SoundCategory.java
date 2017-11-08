@@ -2,7 +2,6 @@ package net.minecraft.sound;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.Set;
 
 public enum SoundCategory {
     MASTER("master"),
@@ -25,14 +24,6 @@ public enum SoundCategory {
 
     public String getName() {
         return this.name;
-    }
-
-    public static SoundCategory byName(String string) {
-        return BY_NAME.get(string);
-    }
-
-    public static Set<String> getNames() {
-        return BY_NAME.keySet();
     }
 
     static {

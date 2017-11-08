@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -19,10 +20,9 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class FireworksParticles {
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            FireworksParticles.Spark spark = new FireworksParticles.Spark(world, d, e, f, g, h, j, Minecraft.getInstance().particleManager);
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            FireworksParticles.Spark spark = new FireworksParticles.Spark(world, d, e, f, g, h, i, Minecraft.getInstance().particleManager);
             spark.setAlpha(0.99F);
             return spark;
         }

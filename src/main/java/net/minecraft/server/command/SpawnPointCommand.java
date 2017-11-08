@@ -1,57 +1,70 @@
 package net.minecraft.server.command;
 
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
-public class SpawnPointCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "spawnpoint";
+public class SpawnPointCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("spawnpoint")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .executes(
+                    commandContext -> setSpawnPoint(
+                        commandContext.getSource(),
+                        Collections.singleton(commandContext.getSource().getPlayerOrThrow()),
+                        new BlockPos(commandContext.getSource().getPos())
+                    )
+                )
+                .then(
+                    CommandManager.argument("targets", EntityArgument.players())
+                        .executes(
+                            commandContext -> setSpawnPoint(
+                                commandContext.getSource(),
+                                EntityArgument.getPlayers(commandContext, "targets"),
+                                new BlockPos(commandContext.getSource().getPos())
+                            )
+                        )
+                        .then(
+                            CommandManager.argument("pos", BlockPosArgument.blockPos())
+                                .executes(
+                                    commandContext -> setSpawnPoint(
+                                        commandContext.getSource(),
+                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                        BlockPosArgument.getBlockPos(commandContext, "pos")
+                                    )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.spawnpoint.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length > 1 && strings.length < 4) {
-            throw new IncorrectUsageException("commands.spawnpoint.usage");
-        }
-
-        ServerPlayerEntity serverPlayerEntity = strings.length > 0 ? parsePlayer(minecraftServer, commandSource, strings[0]) : asPlayer(commandSource);
-        BlockPos blockPos = strings.length > 3 ? parseBlockPos(commandSource, strings, 1, true) : serverPlayerEntity.getCommandSourceBlockPos();
-        if (serverPlayerEntity.world != null) {
+    private static int setSpawnPoint(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, BlockPos blockPos) {
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
             serverPlayerEntity.setSpawnPoint(blockPos, true);
-            sendSuccess(commandSource, this, "commands.spawnpoint.success", serverPlayerEntity.getName(), blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText(
+                    "commands.spawnpoint.success.single", blockPos.getX(), blockPos.getY(), blockPos.getZ(), collection.iterator().next().getDisplayName()
+                ),
+                true
+            );
         } else {
-            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.spawnpoint.success.multiple", blockPos.getX(), blockPos.getY(), blockPos.getZ(), collection.size()), true
+            );
         }
-    }
 
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
+        return collection.size();
     }
 }
 

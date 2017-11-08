@@ -32,7 +32,7 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
@@ -411,11 +411,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
         Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
         List<LivingEntity> list = this.getEntitiesOfType(LivingEntity.class, box, new Predicate<LivingEntity>() {
             public boolean apply(@Nullable LivingEntity livingEntity) {
-                return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasSkyAccess(livingEntity.getCommandSourceBlockPos());
+                return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasSkyAccess(livingEntity.getSourceBlockPos());
             }
         });
         if (!list.isEmpty()) {
-            return list.get(this.random.nextInt(list.size())).getCommandSourceBlockPos();
+            return list.get(this.random.nextInt(list.size())).getSourceBlockPos();
         }
 
         if (blockPos2.getY() == -1) {
@@ -1021,7 +1021,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
     }
 
-    @Nullable
     @Override
     public MinecraftServer getServer() {
         return this.server;
@@ -1043,45 +1042,38 @@ public class ServerWorld extends World implements BlockableEventLoop {
         return this.storage.getStructureManager();
     }
 
-    public void addParticle(ParticleType particleType, double d, double e, double f, int i, double g, double h, double j, double k, int... is) {
-        this.addParticle(particleType, false, d, e, f, i, g, h, j, k, is);
-    }
-
-    public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, int i, double g, double h, double j, double k, int... is) {
+    public <T extends ParticleOptions> int addParticle(T particleOptions, double d, double e, double f, int i, double g, double h, double j, double k) {
         ParticleS2CPacket particleS2CPacket = new ParticleS2CPacket(
-            particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is
+            particleOptions, false, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i
         );
+        int l = 0;
 
-        for (int l = 0; l < this.players.size(); l++) {
-            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.players.get(l);
-            this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, particleS2CPacket);
+        for (int m = 0; m < this.players.size(); m++) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.players.get(m);
+            if (this.sendParticlePacket(serverPlayerEntity, false, d, e, f, particleS2CPacket)) {
+                l++;
+            }
         }
+
+        return l;
     }
 
-    public void addParticle(
-        ServerPlayerEntity serverPlayerEntity,
-        ParticleType particleType,
-        boolean bl,
-        double d,
-        double e,
-        double f,
-        int i,
-        double g,
-        double h,
-        double j,
-        double k,
-        int... is
+    public <T extends ParticleOptions> boolean addParticle(
+        ServerPlayerEntity serverPlayerEntity, T particleOptions, boolean bl, double d, double e, double f, int i, double g, double h, double j, double k
     ) {
-        Packet<?> packet = new ParticleS2CPacket(particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is);
-        this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
+        Packet<?> packet = new ParticleS2CPacket(particleOptions, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i);
+        return this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
     }
 
-    private void sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet<?> packet) {
-        BlockPos blockPos = serverPlayerEntity.getCommandSourceBlockPos();
+    private boolean sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet<?> packet) {
+        BlockPos blockPos = serverPlayerEntity.getSourceBlockPos();
         double g = blockPos.squaredDistanceTo(d, e, f);
-        if (g <= 1024.0 || bl && g <= 262144.0) {
-            serverPlayerEntity.networkHandler.sendPacket(packet);
+        if (!(g <= 1024.0) && (!bl || !(g <= 262144.0))) {
+            return false;
         }
+
+        serverPlayerEntity.networkHandler.sendPacket(packet);
+        return true;
     }
 
     @Nullable

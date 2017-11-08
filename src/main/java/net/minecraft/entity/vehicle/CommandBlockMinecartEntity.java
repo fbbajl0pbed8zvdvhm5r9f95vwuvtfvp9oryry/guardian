@@ -7,22 +7,21 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.Schema;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -31,6 +30,11 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     private static final DataAttribute<String> COMMAND = SyncedData.registerSerializer(CommandBlockMinecartEntity.class, DataSerializers.STRING);
     private static final DataAttribute<Text> LAST_OUTPUT = SyncedData.registerSerializer(CommandBlockMinecartEntity.class, DataSerializers.TEXT);
     private final CommandExecutor executor = new CommandExecutor() {
+        @Override
+        public ServerWorld getWorld() {
+            return (ServerWorld)CommandBlockMinecartEntity.this.world;
+        }
+
         @Override
         public void markDirty() {
             CommandBlockMinecartEntity.this.getSyncedData().set(CommandBlockMinecartEntity.COMMAND, this.getCommand());
@@ -50,28 +54,17 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
         }
 
         @Override
-        public BlockPos getCommandSourceBlockPos() {
-            return new BlockPos(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y + 0.5, CommandBlockMinecartEntity.this.z);
-        }
-
-        @Override
-        public Vec3d getCommandSourcePos() {
-            return new Vec3d(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y, CommandBlockMinecartEntity.this.z);
-        }
-
-        @Override
-        public World getCommandSourceWorld() {
-            return CommandBlockMinecartEntity.this.world;
-        }
-
-        @Override
-        public Entity asEntity() {
-            return CommandBlockMinecartEntity.this;
-        }
-
-        @Override
-        public MinecraftServer getServer() {
-            return CommandBlockMinecartEntity.this.world.getServer();
+        public CommandSourceStack createCommandSourceStack() {
+            return new CommandSourceStack(
+                this,
+                new Vec3d(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y, CommandBlockMinecartEntity.this.z),
+                this.getWorld(),
+                2,
+                this.getName(),
+                CommandBlockMinecartEntity.this.getDisplayName(),
+                this.getWorld().getServer(),
+                CommandBlockMinecartEntity.this
+            );
         }
     };
     private int lastExecuted;

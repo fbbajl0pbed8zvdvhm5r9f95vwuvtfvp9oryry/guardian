@@ -120,12 +120,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public boolean canUseCommand(int i, String string) {
-        return false;
-    }
-
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
+    public BlockPos getSourceBlockPos() {
         return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
     }
 }

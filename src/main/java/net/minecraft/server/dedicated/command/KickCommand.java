@@ -1,59 +1,50 @@
 package net.minecraft.server.dedicated.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.PlayerNotFoundException;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.MessageArgument;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 
-public class KickCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "kick";
+public class KickCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("kick")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
+                .then(
+                    CommandManager.argument("targets", EntityArgument.players())
+                        .executes(
+                            commandContext -> kick(
+                                commandContext.getSource(),
+                                EntityArgument.getPlayers(commandContext, "targets"),
+                                new TranslatableText("multiplayer.disconnect.kicked")
+                            )
+                        )
+                        .then(
+                            CommandManager.argument("reason", MessageArgument.message())
+                                .executes(
+                                    commandContext -> kick(
+                                        commandContext.getSource(),
+                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                        MessageArgument.getMessage(commandContext, "reason")
+                                    )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.kick.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length > 0 && strings[0].length() > 1) {
-            ServerPlayerEntity serverPlayerEntity = minecraftServer.getPlayerManager().get(strings[0]);
-            if (serverPlayerEntity == null) {
-                throw new PlayerNotFoundException("commands.generic.player.notFound", strings[0]);
-            }
-
-            if (strings.length >= 2) {
-                Text text = parseText(commandSource, strings, 1);
-                serverPlayerEntity.networkHandler.sendDisconnect(text);
-                sendSuccess(commandSource, this, "commands.kick.success.reason", serverPlayerEntity.getName(), text.getString());
-            } else {
-                serverPlayerEntity.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.kicked"));
-                sendSuccess(commandSource, this, "commands.kick.success", serverPlayerEntity.getName());
-            }
-        } else {
-            throw new IncorrectUsageException("commands.kick.usage");
+    private static int kick(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text) {
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            serverPlayerEntity.networkHandler.sendDisconnect(text);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.kick.success", serverPlayerEntity.getDisplayName(), text), true);
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length >= 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
+        return collection.size();
     }
 }
 

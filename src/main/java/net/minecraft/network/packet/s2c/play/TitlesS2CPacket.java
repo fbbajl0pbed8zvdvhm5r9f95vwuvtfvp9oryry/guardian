@@ -1,7 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
-import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -100,27 +99,6 @@ public class TitlesS2CPacket implements Packet<ClientPlayPacketHandler> {
         TIMES,
         CLEAR,
         RESET;
-
-        public static TitlesS2CPacket.Type byName(String string) {
-            for (TitlesS2CPacket.Type type : values()) {
-                if (type.name().equalsIgnoreCase(string)) {
-                    return type;
-                }
-            }
-
-            return TITLE;
-        }
-
-        public static String[] getNames() {
-            String[] strings = new String[values().length];
-            int i = 0;
-
-            for (TitlesS2CPacket.Type type : values()) {
-                strings[i++] = type.name().toLowerCase(Locale.ROOT);
-            }
-
-            return strings;
-        }
     }
 }
 

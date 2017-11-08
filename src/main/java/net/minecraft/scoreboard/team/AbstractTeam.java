@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public abstract class AbstractTeam {
     public boolean isAlliedTo(@Nullable AbstractTeam abstractTeam) {
@@ -43,10 +45,6 @@ public abstract class AbstractTeam {
         public final String key;
         public final int id;
 
-        public static String[] getKeys() {
-            return BY_KEY.keySet().toArray(new String[BY_KEY.size()]);
-        }
-
         @Nullable
         public static AbstractTeam.CollisionRule byKey(String string) {
             return BY_KEY.get(string);
@@ -55,6 +53,10 @@ public abstract class AbstractTeam {
         CollisionRule(String string, int i) {
             this.key = string;
             this.id = i;
+        }
+
+        public Text getDisplayName() {
+            return new TranslatableText("team.collision." + this.key);
         }
 
         static {
@@ -74,10 +76,6 @@ public abstract class AbstractTeam {
         public final String key;
         public final int id;
 
-        public static String[] getKeys() {
-            return BY_KEY.keySet().toArray(new String[BY_KEY.size()]);
-        }
-
         @Nullable
         public static AbstractTeam.Visibility byKey(String string) {
             return BY_KEY.get(string);
@@ -86,6 +84,10 @@ public abstract class AbstractTeam {
         Visibility(String string, int i) {
             this.key = string;
             this.id = i;
+        }
+
+        public Text getDisplayName() {
+            return new TranslatableText("team.visibility." + this.key);
         }
 
         static {

@@ -76,6 +76,10 @@ public class Vec3i implements Comparable<Vec3i> {
         return Math.sqrt(d * d + e * e + f * f);
     }
 
+    public double distanceTo(Vec3i vec3i) {
+        return this.distanceTo(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    }
+
     public double squaredDistanceTo(double d, double e, double f) {
         double g = this.getX() - d;
         double h = this.getY() - e;

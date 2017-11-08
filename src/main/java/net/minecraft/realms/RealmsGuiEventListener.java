@@ -28,6 +28,10 @@ public class RealmsGuiEventListener {
         return false;
     }
 
+    public boolean keyReleased(int i, int j, int k) {
+        return false;
+    }
+
     public boolean charTyped(char c, int i) {
         return false;
     }

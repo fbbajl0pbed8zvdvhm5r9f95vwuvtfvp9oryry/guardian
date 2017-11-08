@@ -1,36 +1,27 @@
 package net.minecraft.server.dedicated.command;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
-public class SetIdleTimeoutCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "setidletimeout";
+public class SetIdleTimeoutCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("setidletimeout")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
+                .then(
+                    CommandManager.argument("seconds", IntegerArgumentType.integer(0))
+                        .executes(commandContext -> setIdleTimeout(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "seconds")))
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.setidletimeout.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length != 1) {
-            throw new IncorrectUsageException("commands.setidletimeout.usage");
-        }
-
-        int i = parseInt(strings[0], 0);
-        minecraftServer.setPlayerIdleTimeout(i);
-        sendSuccess(commandSource, this, "commands.setidletimeout.success", i);
+    private static int setIdleTimeout(CommandSourceStack commandSourceStack, int i) {
+        commandSourceStack.getServer().setPlayerIdleTimeout(i);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.setidletimeout.success", i), true);
+        return i;
     }
 }
 

@@ -4,10 +4,10 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Random;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
@@ -48,8 +48,8 @@ public class SetNbtFunction extends LootItemFunction {
             try {
                 NbtCompound nbtCompound = SnbtParser.parse(JsonUtils.getString(jsonObject, "tag"));
                 return new SetNbtFunction(lootItemConditions, nbtCompound);
-            } catch (NbtException nbtException) {
-                throw new JsonSyntaxException(nbtException);
+            } catch (CommandSyntaxException commandSyntaxException) {
+                throw new JsonSyntaxException(commandSyntaxException.getMessage());
             }
         }
     }

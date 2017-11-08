@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ContainerEventHandler;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -60,13 +61,9 @@ public class StatsScreen extends Screen implements StatsListener {
 
     public void initTabs() {
         this.generalStats = new StatsScreen.GeneralStatsListWidget(this.minecraft);
-        this.children.add(this.generalStats);
         this.itemStats = new StatsScreen.ItemStatsListWidget(this.minecraft);
-        this.children.add(this.itemStats);
         this.blockStats = new StatsScreen.StatsListWidget(this.minecraft);
-        this.children.add(this.blockStats);
         this.mobStats = new StatsScreen.EntityStatsListWidget(this.minecraft);
-        this.children.add(this.mobStats);
     }
 
     public void addButtons() {
@@ -111,6 +108,8 @@ public class StatsScreen extends Screen implements StatsListener {
         if (this.mobStats.size() == 0) {
             buttonWidget3.active = false;
         }
+
+        this.children.add((ContainerEventHandler)() -> this.selectedStatsList);
     }
 
     @Override

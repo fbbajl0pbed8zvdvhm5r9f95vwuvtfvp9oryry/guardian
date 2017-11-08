@@ -3,6 +3,7 @@ package net.minecraft.advancement;
 import com.google.common.base.Functions;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -109,7 +110,7 @@ public class Advancements {
         return this.roots;
     }
 
-    public Iterable<Advancement> getAll() {
+    public Collection<Advancement> getAll() {
         return this.advancements.values();
     }
 

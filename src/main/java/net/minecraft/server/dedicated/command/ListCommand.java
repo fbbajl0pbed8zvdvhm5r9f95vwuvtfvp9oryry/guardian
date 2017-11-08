@@ -1,35 +1,26 @@
 package net.minecraft.server.dedicated.command;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.LiteralText;
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.List;
+import net.minecraft.command.argument.EntitySelector;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 
-public class ListCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "list";
+public class ListCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(CommandManager.literal("list").executes(commandContext -> listPlayers(commandContext.getSource())));
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 0;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.players.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        int i = minecraftServer.getPlayerCount();
-        commandSource.sendMessage(new TranslatableText("commands.players.list", i, minecraftServer.getMaxPlayerCount()));
-        commandSource.sendMessage(new LiteralText(minecraftServer.getPlayerManager().listNames(strings.length > 0 && "uuids".equalsIgnoreCase(strings[0]))));
-        commandSource.addResult(CommandResults.Type.QUERY_RESULT, i);
+    private static int listPlayers(CommandSourceStack commandSourceStack) {
+        PlayerManager playerManager = commandSourceStack.getServer().getPlayerManager();
+        List<ServerPlayerEntity> list = playerManager.getAll();
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.list.players", list.size(), playerManager.getMaxCount(), EntitySelector.joinNames(list)), false
+        );
+        return list.size();
     }
 }
 

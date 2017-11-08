@@ -13,8 +13,6 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.ByteOrder;
@@ -41,7 +39,9 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.gui.ContainerEventHandler;
 import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screen.AdvancementsScreen;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -76,7 +76,6 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.platform.ScreenManager;
 import net.minecraft.client.render.platform.Window;
 import net.minecraft.client.render.texture.DynamicTexture;
@@ -146,6 +145,7 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
+import net.minecraft.unmapped.C_9693979;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -180,9 +180,8 @@ import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft implements BlockableEventLoop, SnooperPopulator {
+public class Minecraft implements ContainerEventHandler, BlockableEventLoop, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private final File resourcePacksDir;
@@ -261,7 +260,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
     private MusicManager musicManager;
-    private Identifier logoLocation;
     private final MinecraftSessionService sessionService;
     private SkinManager skinManager;
     private final Queue<FutureTask<?>> tasks = Queues.newArrayDeque();
@@ -276,6 +274,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private int fpsCounter;
     private final Tutorial tutorial;
     boolean focussed;
+    private Identifier f_2881510;
+    private DynamicTexture f_0678280;
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
@@ -389,7 +389,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
-        this.renderLoadingScreen(this.textureManager);
+        this.window.resizeDisplay();
+        this.openScreen(new C_9693979());
+        this.m_4393690();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
         this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"), this.dfu);
         this.soundManager = new SoundManager(this.resourceManager, this.options);
@@ -443,18 +445,18 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GlStateManager.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.gui = new GameGui(this);
+        this.f_0678280 = new DynamicTexture(256, 256, false);
+        this.f_2881510 = this.textureManager.register("background", this.f_0678280);
         if (this.startupServerAddress != null) {
             this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
         } else {
             this.openScreen(new TitleScreen());
         }
 
-        this.textureManager.close(this.logoLocation);
-        this.logoLocation = null;
         this.debugRenderer = new DebugRenderer(this);
         GLFW.glfwSetErrorCallback(this::m_6415751).free();
         if (this.options.fullscreen && !this.window.isFullscreen()) {
-            this.window.updateFullscreen();
+            this.window.toggleFullscreen();
         }
 
         GLFW.glfwSwapInterval(this.options.vsync ? 1 : 0);
@@ -594,49 +596,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    private void renderLoadingScreen(TextureManager textureManager) {
-        net.minecraft.client.render.Window window = new net.minecraft.client.render.Window(this);
-        int i = window.getScale();
-        RenderTarget renderTarget = new RenderTarget(window.getWidth() * i, window.getHeight() * i, true);
-        renderTarget.bindWrite(false);
-        GlStateManager.matrixMode(5889);
-        GlStateManager.loadIdentity();
-        GlStateManager.ortho(0.0, window.getWidth(), window.getHeight(), 0.0, 1000.0, 3000.0);
-        GlStateManager.matrixMode(5888);
-        GlStateManager.loadIdentity();
-        GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
-        GlStateManager.disableLighting();
-        GlStateManager.disableFog();
-        GlStateManager.disableDepthTest();
-        GlStateManager.enableTexture();
-        InputStream inputStream = null;
-
-        try {
-            inputStream = this.resourcePacks.getDefaultPack().getResource(PackType.CLIENT_RESOURCES, MOJANG_LOGO_LOCATION);
-            this.logoLocation = textureManager.register("logo", new DynamicTexture(NativeImage.read(inputStream)));
-            textureManager.bind(this.logoLocation);
-        } catch (IOException iOException) {
-            LOGGER.error("Unable to load logo: {}", MOJANG_LOGO_LOCATION, iOException);
-        }
-
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, this.window.getHeight(), 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
-        bufferBuilder.vertex(this.window.getWidth(), this.window.getHeight(), 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
-        bufferBuilder.vertex(this.window.getWidth(), 0.0, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, 0.0).color(255, 255, 255, 255).nextVertex();
-        tesselator.end();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int j = 256;
-        int k = 256;
-        this.draw((window.getWidth() - 256) / 2, (window.getHeight() - 256) / 2, 0, 0, 256, 256, 255, 255, 255, 255);
-        GlStateManager.disableLighting();
-        GlStateManager.disableFog();
-        renderTarget.unbindWrite();
-        renderTarget.draw(window.getWidth() * i, window.getHeight() * i);
-        GlStateManager.enableAlphaTest();
-        GlStateManager.alphaFunc(516, 0.1F);
+    private void m_4393690() {
+        this.window.setupGuiState();
+        this.screen.render(0, 0, 0.0F);
         this.window.updateDisplay(false);
     }
 
@@ -654,6 +616,12 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public WorldStorageSource getWorldStorageSource() {
         return this.worldStorageSource;
+    }
+
+    @Nullable
+    @Override
+    public GuiEventListener getFocused() {
+        return this.screen;
     }
 
     public void openScreen(@Nullable Screen screen) {
@@ -676,10 +644,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (screen != null) {
             this.mouseHandler.releaseMouse();
             KeyBinding.releaseAll();
-            net.minecraft.client.render.Window window = new net.minecraft.client.render.Window(this);
-            int i = window.getWidth();
-            int j = window.getHeight();
-            screen.init(this, i, j);
+            screen.init(this, this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
             this.skipGameRender = false;
         } else {
             this.soundManager.resume();
@@ -704,6 +669,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.gameRenderer.close();
             this.worldRenderer.close();
             this.soundManager.close();
+            this.f_0678280.close();
         } finally {
             this.screenManager.close();
             this.window.close();
@@ -725,16 +691,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         if (bl) {
             this.timer.advance();
-        }
-
-        this.profiler.push("scheduledExecutables");
-        synchronized (this.tasks) {
-            while (!this.tasks.isEmpty()) {
-                Utils.run(this.tasks.poll(), LOGGER);
+            this.profiler.push("scheduledExecutables");
+            synchronized (this.tasks) {
+                while (!this.tasks.isEmpty()) {
+                    Utils.run(this.tasks.poll(), LOGGER);
+                }
             }
+
+            this.profiler.pop();
         }
 
-        this.profiler.pop();
         long m = System.nanoTime();
         if (bl) {
             this.profiler.push("tick");
@@ -744,6 +710,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
         }
 
+        this.mouseHandler.turnPlayer();
         this.window.setGlErrorSection("Render");
         GLFW.glfwPollEvents();
         long n = System.nanoTime() - m;
@@ -761,20 +728,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.profiler.swap("gameRenderer");
             this.gameRenderer.render(this.paused ? this.pauseTickDelta : this.timer.partialTick, l, bl);
             this.profiler.swap("toasts");
-            this.toasts.render(new net.minecraft.client.render.Window(this));
+            this.toasts.render();
             this.profiler.pop();
         }
 
         this.profiler.pop();
         if (this.options.debugEnabled && this.options.debugProfilerEnabled && !this.options.hideGui) {
-            if (!this.profiler.profiling) {
-                this.profiler.reset();
-            }
-
-            this.profiler.profiling = true;
+            this.profiler.reset(this.timer.ticksThisFrame);
             this.renderProfilerChart(n);
         } else {
-            this.profiler.profiling = false;
+            this.profiler.stop();
             this.timeAfterLastTick = System.nanoTime();
         }
 
@@ -869,7 +832,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     private void renderProfilerChart(long l) {
-        if (this.profiler.profiling) {
+        if (this.profiler.isProfiling()) {
             List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
             Profiler.Result result = list.remove(0);
             GlStateManager.clear(256);
@@ -1121,7 +1084,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         if (this.screen != null) {
-            this.screen.wrapScreenError(() -> this.screen.tick(), "Ticking screen");
+            Screen.wrapScreenError(() -> this.screen.tick(), "Ticking screen", this.screen.getClass().getCanonicalName());
         }
 
         if (this.screen == null || this.screen.passEvents) {
@@ -1408,6 +1371,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.openScreen(progressScreen);
         progressScreen.updateTitle(string);
         progressScreen.progressStage("");
+        this.m_0520165(false);
         if (clientWorld == null && this.world != null) {
             this.resourcePacks.removeServerPack();
             this.gui.resetPlayerTabOverlay();
@@ -1720,7 +1684,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         });
         crashReport.getSystemDetails().add("Profiler Position", new CrashReportDetail<String>() {
             public String call() throws Exception {
-                return Minecraft.this.profiler.profiling ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
+                return Minecraft.this.profiler.isProfiling() ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
             }
         });
         crashReport.getSystemDetails().add("CPU", new CrashReportDetail<String>() {
@@ -2144,6 +2108,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public boolean isFullscreen() {
         return this.focussed;
+    }
+
+    public Identifier m_8911445() {
+        return this.f_2881510;
     }
 }
 

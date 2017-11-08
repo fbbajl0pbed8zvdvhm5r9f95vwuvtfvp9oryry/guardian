@@ -7,7 +7,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -157,7 +157,7 @@ public class FireworksEntity extends Entity {
         if (this.world.isClient && this.age % 2 < 2) {
             this.world
                 .addParticle(
-                    ParticleType.FIREWORKS_SPARK,
+                    ParticleTypes.FIREWORK,
                     this.x,
                     this.y - 0.3,
                     this.z,

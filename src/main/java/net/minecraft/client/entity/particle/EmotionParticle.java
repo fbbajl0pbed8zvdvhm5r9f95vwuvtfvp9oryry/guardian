@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -61,10 +62,9 @@ public class EmotionParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class AngryFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new EmotionParticle(world, d, e + 0.5, f, g, h, j);
+    public static class AngryFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new EmotionParticle(world, d, e + 0.5, f, g, h, i);
             particle.setTextureCoordinates(81);
             particle.setColor(1.0F, 1.0F, 1.0F);
             return particle;
@@ -72,10 +72,9 @@ public class EmotionParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new EmotionParticle(world, d, e, f, g, h, j);
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new EmotionParticle(world, d, e, f, g, h, i);
         }
     }
 }

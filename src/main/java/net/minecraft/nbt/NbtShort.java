@@ -3,6 +3,8 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class NbtShort extends NbtNumber {
     private short value;
@@ -47,6 +49,16 @@ public class NbtShort extends NbtNumber {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.value;
+    }
+
+    @Override
+    public Text getDisplayText() {
+        Text text = new LiteralText(String.valueOf(this.value));
+        text.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
+        Text text2 = new LiteralText("s");
+        text2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
+        text.append(text2);
+        return text;
     }
 
     @Override
