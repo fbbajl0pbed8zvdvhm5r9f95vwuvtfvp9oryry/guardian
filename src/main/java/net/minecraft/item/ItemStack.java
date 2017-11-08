@@ -37,6 +37,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
@@ -772,7 +773,7 @@ public final class ItemStack {
             literalText.getStyle().setItalic(true);
         }
 
-        Text text = new LiteralText("[").append(literalText).append("]");
+        Text text = TextUtils.wrapInSquareBrackets(literalText);
         if (!this.cachedIsEmpty) {
             NbtCompound nbtCompound = this.writeNbt(new NbtCompound());
             text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new LiteralText(nbtCompound.toString())));

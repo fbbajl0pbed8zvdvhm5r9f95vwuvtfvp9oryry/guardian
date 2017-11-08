@@ -2,11 +2,22 @@ package net.minecraft.advancement.criterion;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.util.JsonUtils;
 
 public class NumberPredicate {
     public static final NumberPredicate ANY = new NumberPredicate(null, null);
+    public static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType("argument.range.empty", "Expected value or range of values");
+    public static final SimpleCommandExceptionType DECIMAL_NOT_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.range.ints", "Only whole numbers allowed, not decimals"
+    );
+    public static final SimpleCommandExceptionType RANGE_SWAPPED_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.range.swapped", "Min cannot be bigger than max"
+    );
     private final Float min;
     private final Float max;
 
@@ -23,6 +34,16 @@ public class NumberPredicate {
         return this.min != null && this.min * this.min > d ? false : this.max == null || !(this.max * this.max < d);
     }
 
+    @Nullable
+    public Float getMin() {
+        return this.min;
+    }
+
+    @Nullable
+    public Float getMax() {
+        return this.max;
+    }
+
     public static NumberPredicate fromJson(@Nullable JsonElement jsonElement) {
         if (jsonElement == null || jsonElement.isJsonNull()) {
             return ANY;
@@ -34,6 +55,76 @@ public class NumberPredicate {
             Float float_ = jsonObject.has("min") ? JsonUtils.getFloat(jsonObject, "min") : null;
             Float float_2 = jsonObject.has("max") ? JsonUtils.getFloat(jsonObject, "max") : null;
             return new NumberPredicate(float_, float_2);
+        }
+    }
+
+    public static NumberPredicate fromString(StringReader stringReader, boolean bl) throws CommandSyntaxException {
+        return fromString(stringReader, bl, float_ -> float_);
+    }
+
+    public static NumberPredicate fromString(StringReader stringReader, boolean bl, Function<Float, Float> function) throws CommandSyntaxException {
+        if (!stringReader.canRead()) {
+            throw EMPTY_EXCEPTION.createWithContext(stringReader);
+        }
+
+        int i = stringReader.getCursor();
+        Float float_ = function.apply(valueFromString(stringReader, bl));
+        Float float_2;
+        if (stringReader.canRead(2) && stringReader.peek() == '.' && stringReader.peek(1) == '.') {
+            stringReader.skip();
+            stringReader.skip();
+            float_2 = function.apply(valueFromString(stringReader, bl));
+            if (float_ == null && float_2 == null) {
+                stringReader.setCursor(i);
+                throw EMPTY_EXCEPTION.createWithContext(stringReader);
+            }
+        } else {
+            if (!bl && stringReader.canRead() && stringReader.peek() == '.') {
+                stringReader.setCursor(i);
+                throw DECIMAL_NOT_ALLOWED_EXCEPTION.createWithContext(stringReader);
+            }
+
+            float_2 = float_;
+        }
+
+        if (float_ != null && float_2 != null && float_ > float_2) {
+            stringReader.setCursor(i);
+            throw RANGE_SWAPPED_EXCEPTION.createWithContext(stringReader);
+        } else {
+            return new NumberPredicate(float_, float_2);
+        }
+    }
+
+    @Nullable
+    private static Float valueFromString(StringReader stringReader, boolean bl) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+
+        while (stringReader.canRead() && isValidInput(stringReader, bl)) {
+            stringReader.skip();
+        }
+
+        String string = stringReader.getString().substring(i, stringReader.getCursor());
+        if (string.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Float.parseFloat(string);
+        } catch (NumberFormatException numberFormatException) {
+            if (bl) {
+                throw StringReader.ERROR_INVALID_DOUBLE.createWithContext(stringReader, string);
+            } else {
+                throw StringReader.ERROR_INVALID_INT.createWithContext(stringReader, string);
+            }
+        }
+    }
+
+    private static boolean isValidInput(StringReader stringReader, boolean bl) {
+        char c = stringReader.peek();
+        if ((c < '0' || c > '9') && c != '-') {
+            return bl && c == '.' ? !stringReader.canRead(2) || stringReader.peek(1) != '.' : false;
+        } else {
+            return true;
         }
     }
 }

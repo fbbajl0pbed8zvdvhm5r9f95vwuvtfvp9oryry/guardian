@@ -44,7 +44,8 @@ public class DirectConnectScreen extends Screen {
         this.serverField.setFocused(true);
         this.serverField.setText(this.minecraft.options.lastServer);
         this.children.add(this.serverField);
-        this.f_57492814.active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
+        this.setFocused(this.serverField);
+        this.m_00619294();
     }
 
     private void m_93307596() {
@@ -61,22 +62,29 @@ public class DirectConnectScreen extends Screen {
 
     @Override
     public boolean charTyped(char c, int i) {
-        if (!this.serverField.charTyped(c, i)) {
+        if (this.serverField.charTyped(c, i)) {
+            this.m_00619294();
+            return true;
+        } else {
             return false;
         }
+    }
 
+    private void m_00619294() {
         this.f_57492814.active = !this.serverField.getText().isEmpty() && this.serverField.getText().split(":").length > 0;
-        return true;
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (i != 257 && i != 335) {
-            return super.keyPressed(i, j, k);
+        if (i == 257 || i == 335) {
+            this.m_93307596();
+            return true;
+        } else if (super.keyPressed(i, j, k)) {
+            this.m_00619294();
+            return true;
+        } else {
+            return false;
         }
-
-        this.m_93307596();
-        return true;
     }
 
     @Override

@@ -1,127 +1,181 @@
 package net.minecraft.server.command;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-import javax.annotation.Nullable;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.RotationArgument;
+import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
-public class TeleportCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "teleport";
+public class TeleportCommand {
+    private static final SimpleCommandExceptionType f_43620879 = new SimpleCommandExceptionType(
+        "commands.teleport.transdimensional", "Cannot teleport between worlds"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
+            CommandManager.literal("teleport")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("targets", EntityArgument.entities())
+                        .then(
+                            CommandManager.argument("location", Vec3dArgument.vec3d())
+                                .executes(
+                                    commandContext -> teleport(
+                                        commandContext.getSource(),
+                                        EntityArgument.getEntities(commandContext, "targets"),
+                                        commandContext.getSource().getWorld(),
+                                        Vec3dArgument.getVec3d(commandContext, "location"),
+                                        commandContext.getSource().getPlayerOrThrow().getRotation()
+                                    )
+                                )
+                                .then(
+                                    CommandManager.argument("rotation", RotationArgument.rotation())
+                                        .executes(
+                                            commandContext -> teleport(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                commandContext.getSource().getWorld(),
+                                                Vec3dArgument.getVec3d(commandContext, "destination"),
+                                                RotationArgument.getRotation(commandContext, "rotation")
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.argument("destination", EntityArgument.entity())
+                                .executes(
+                                    commandContext -> teleport(
+                                        commandContext.getSource(),
+                                        EntityArgument.getEntities(commandContext, "targets"),
+                                        EntityArgument.getEntity(commandContext, "destination")
+                                    )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.argument("location", Vec3dArgument.vec3d())
+                        .executes(
+                            commandContext -> teleport(
+                                commandContext.getSource(),
+                                Collections.singleton(commandContext.getSource().getEntityOrThrow()),
+                                commandContext.getSource().getWorld(),
+                                Vec3dArgument.getVec3d(commandContext, "location"),
+                                commandContext.getSource().getPlayerOrThrow().getRotation()
+                            )
+                        )
+                        .then(
+                            CommandManager.argument("rotation", RotationArgument.rotation())
+                                .executes(
+                                    commandContext -> teleport(
+                                        commandContext.getSource(),
+                                        Collections.singleton(commandContext.getSource().getEntityOrThrow()),
+                                        commandContext.getSource().getWorld(),
+                                        Vec3dArgument.getVec3d(commandContext, "destination"),
+                                        RotationArgument.getRotation(commandContext, "rotation")
+                                    )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.argument("destination", EntityArgument.entity())
+                        .executes(
+                            commandContext -> teleport(
+                                commandContext.getSource(),
+                                Collections.singleton(commandContext.getSource().getEntityOrThrow()),
+                                EntityArgument.getEntity(commandContext, "destination")
+                            )
+                        )
+                )
+        );
+        commandDispatcher.register(CommandManager.literal("tp").redirect(literalCommandNode));
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+    private static int teleport(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Entity entity) throws CommandSyntaxException {
+        int i = 0;
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.teleport.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 4) {
-            throw new IncorrectUsageException("commands.teleport.usage");
+        for (Entity entity2 : collection) {
+            if (entity2.world == entity.world) {
+                teleport(entity2, entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
+                i++;
+            }
         }
 
-        Entity entity = parseEntity(minecraftServer, commandSource, strings[0]);
-        if (entity.world != null) {
-            int i = 4096;
-            Vec3d vec3d = commandSource.getCommandSourcePos();
-            int j = 1;
-            AbstractCommand.Coordinate coordinate = parseTeleportCoordinate(vec3d.x, strings[j++], true);
-            AbstractCommand.Coordinate coordinate2 = parseTeleportCoordinate(vec3d.y, strings[j++], -4096, 4096, false);
-            AbstractCommand.Coordinate coordinate3 = parseTeleportCoordinate(vec3d.z, strings[j++], true);
-            Entity entity2 = commandSource.asEntity() == null ? entity : commandSource.asEntity();
-            AbstractCommand.Coordinate coordinate4 = parseTeleportCoordinate(
-                strings.length > j ? entity2.yaw : entity.yaw, strings.length > j ? strings[j] : "~", false
-            );
-            AbstractCommand.Coordinate coordinate5 = parseTeleportCoordinate(
-                strings.length > ++j ? entity2.pitch : entity.pitch, strings.length > j ? strings[j] : "~", false
-            );
-            teleport(entity, coordinate, coordinate2, coordinate3, coordinate4, coordinate5);
-            sendSuccess(
-                commandSource,
-                this,
-                "commands.teleport.success.coordinates",
-                entity.getName(),
-                coordinate.getCoordinate(),
-                coordinate2.getCoordinate(),
-                coordinate3.getCoordinate()
-            );
+        if (i == 0) {
+            throw f_43620879.create();
         }
-    }
 
-    private static void teleport(
-        Entity entity,
-        AbstractCommand.Coordinate coordinate,
-        AbstractCommand.Coordinate coordinate2,
-        AbstractCommand.Coordinate coordinate3,
-        AbstractCommand.Coordinate coordinate4,
-        AbstractCommand.Coordinate coordinate5
-    ) {
-        if (entity instanceof ServerPlayerEntity) {
-            Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
-            float f = (float)coordinate4.getInput();
-            if (coordinate4.isRelative()) {
-                set.add(PlayerMoveS2CPacket.Argument.YAW);
-            } else {
-                f = MathHelper.wrapDegrees(f);
-            }
-
-            float g = (float)coordinate5.getInput();
-            if (coordinate5.isRelative()) {
-                set.add(PlayerMoveS2CPacket.Argument.PITCH);
-            } else {
-                g = MathHelper.wrapDegrees(g);
-            }
-
-            entity.stopRiding();
-            ((ServerPlayerEntity)entity)
-                .networkHandler
-                .teleport(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), f, g, set);
-            entity.setHeadYaw(f);
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.teleport.success.entity.single", collection.iterator().next().getDisplayName(), entity.getDisplayName()), true
+            );
         } else {
-            float h = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
-            float i = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
-            i = MathHelper.clamp(i, -90.0F, 90.0F);
-            entity.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), h, i);
-            entity.setHeadYaw(h);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.teleport.success.entity.multiple", collection.size(), entity.getDisplayName()), true);
+        }
+
+        return i;
+    }
+
+    private static int teleport(
+        CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, ServerWorld serverWorld, Vec3d vec3d, Vec2f vec2f
+    ) throws CommandSyntaxException {
+        int i = 0;
+
+        for (Entity entity : collection) {
+            if (entity.world == serverWorld) {
+                teleport(entity, vec3d.x, vec3d.y, vec3d.z, vec2f.y, vec2f.x);
+                i++;
+            }
+        }
+
+        if (i == 0) {
+            throw f_43620879.create();
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.teleport.success.location.single", collection.iterator().next().getDisplayName(), vec3d.x, vec3d.y, vec3d.z),
+                true
+            );
+        } else {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.teleport.success.location.multiple", collection.size(), vec3d.x, vec3d.y, vec3d.z), true
+            );
+        }
+
+        return i;
+    }
+
+    private static void teleport(Entity entity, double d, double e, double f, float g, float h) {
+        if (entity instanceof ServerPlayerEntity) {
+            entity.stopRiding();
+            ((ServerPlayerEntity)entity).networkHandler.teleport(d, e, f, g, h);
+            entity.setHeadYaw(g);
+        } else {
+            float i = MathHelper.wrapDegrees(g);
+            float j = MathHelper.wrapDegrees(h);
+            j = MathHelper.clamp(j, -90.0F, 90.0F);
+            entity.setPositionAndAngles(d, e, f, i, j);
+            entity.setHeadYaw(i);
         }
 
         if (!(entity instanceof LivingEntity) || !((LivingEntity)entity).isFallFlying()) {
             entity.velocityY = 0.0;
             entity.onGround = true;
         }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
-        } else {
-            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
-        }
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
     }
 }
 

@@ -15,7 +15,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -418,7 +418,7 @@ public class RedstoneWireBlock extends Block {
             float h = g * 0.6F + 0.4F;
             float j = Math.max(0.0F, g * g * 0.7F - 0.5F);
             float k = Math.max(0.0F, g * g * 0.6F - 0.7F);
-            world.addParticle(ParticleType.REDSTONE, d, e, f, h, j, k);
+            world.addParticle(ParticleTypes.DUST, d, e, f, h, j, k);
         }
     }
 
@@ -488,7 +488,7 @@ public class RedstoneWireBlock extends Block {
         return FaceShape.UNDEFINED;
     }
 
-    enum ConnectionSide implements StringSerializable {
+    public enum ConnectionSide implements StringSerializable {
         UP("up"),
         SIDE("side"),
         NONE("none");

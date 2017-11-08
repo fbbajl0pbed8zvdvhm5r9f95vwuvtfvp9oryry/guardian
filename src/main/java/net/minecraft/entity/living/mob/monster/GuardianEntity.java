@@ -26,7 +26,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -226,7 +226,7 @@ public class GuardianEntity extends MonsterEntity {
                 for (int i = 0; i < 2; i++) {
                     this.world
                         .addParticle(
-                            ParticleType.WATER_BUBBLE,
+                            ParticleTypes.BUBBLE,
                             this.x + (this.random.nextDouble() - 0.5) * this.width - vec3d.x * 1.5,
                             this.y + this.random.nextDouble() * this.height - vec3d.y * 1.5,
                             this.z + (this.random.nextDouble() - 0.5) * this.width - vec3d.z * 1.5,
@@ -258,7 +258,7 @@ public class GuardianEntity extends MonsterEntity {
 
                     while (j < h) {
                         j += 1.8 - d + this.random.nextDouble() * (1.7 - d);
-                        this.world.addParticle(ParticleType.WATER_BUBBLE, this.x + e * j, this.y + f * j + this.getEyeHeight(), this.z + g * j, 0.0, 0.0, 0.0);
+                        this.world.addParticle(ParticleTypes.BUBBLE, this.x + e * j, this.y + f * j + this.getEyeHeight(), this.z + g * j, 0.0, 0.0, 0.0);
                     }
                 }
             }

@@ -1,77 +1,73 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldData;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
-public class WeatherCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "weather";
+public class WeatherCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("weather")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.literal("clear")
+                        .executes(commandContext -> clear(commandContext.getSource(), 6000))
+                        .then(
+                            CommandManager.argument("duration", IntegerArgumentType.integer(0, 1000000))
+                                .executes(commandContext -> clear(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration") * 20))
+                        )
+                )
+                .then(
+                    CommandManager.literal("rain")
+                        .executes(commandContext -> rain(commandContext.getSource(), 6000))
+                        .then(
+                            CommandManager.argument("duration", IntegerArgumentType.integer(0, 1000000))
+                                .executes(commandContext -> rain(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration") * 20))
+                        )
+                )
+                .then(
+                    CommandManager.literal("thunder")
+                        .executes(commandContext -> thunder(commandContext.getSource(), 6000))
+                        .then(
+                            CommandManager.argument("duration", IntegerArgumentType.integer(0, 1000000))
+                                .executes(
+                                    commandContext -> thunder(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration") * 20)
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
+    private static int clear(CommandSourceStack commandSourceStack, int i) {
+        commandSourceStack.getWorld().getData().setClearWeatherTime(i);
+        commandSourceStack.getWorld().getData().setRainTime(0);
+        commandSourceStack.getWorld().getData().setThunderTime(0);
+        commandSourceStack.getWorld().getData().setRaining(false);
+        commandSourceStack.getWorld().getData().setThundering(false);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.weather.set.clear"), true);
+        return i;
     }
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.weather.usage";
+    private static int rain(CommandSourceStack commandSourceStack, int i) {
+        commandSourceStack.getWorld().getData().setClearWeatherTime(0);
+        commandSourceStack.getWorld().getData().setRainTime(i);
+        commandSourceStack.getWorld().getData().setThunderTime(i);
+        commandSourceStack.getWorld().getData().setRaining(true);
+        commandSourceStack.getWorld().getData().setThundering(false);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.weather.set.rain"), true);
+        return i;
     }
 
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length >= 1 && strings.length <= 2) {
-            int i = (300 + new Random().nextInt(600)) * 20;
-            if (strings.length >= 2) {
-                i = parseInt(strings[1], 1, 1000000) * 20;
-            }
-
-            World world = minecraftServer.worlds[0];
-            WorldData worldData = world.getData();
-            if ("clear".equalsIgnoreCase(strings[0])) {
-                worldData.setClearWeatherTime(i);
-                worldData.setRainTime(0);
-                worldData.setThunderTime(0);
-                worldData.setRaining(false);
-                worldData.setThundering(false);
-                sendSuccess(commandSource, this, "commands.weather.clear");
-            } else if ("rain".equalsIgnoreCase(strings[0])) {
-                worldData.setClearWeatherTime(0);
-                worldData.setRainTime(i);
-                worldData.setThunderTime(i);
-                worldData.setRaining(true);
-                worldData.setThundering(false);
-                sendSuccess(commandSource, this, "commands.weather.rain");
-            } else {
-                if (!"thunder".equalsIgnoreCase(strings[0])) {
-                    throw new IncorrectUsageException("commands.weather.usage");
-                }
-
-                worldData.setClearWeatherTime(0);
-                worldData.setRainTime(i);
-                worldData.setThunderTime(i);
-                worldData.setRaining(true);
-                worldData.setThundering(true);
-                sendSuccess(commandSource, this, "commands.weather.thunder");
-            }
-        } else {
-            throw new IncorrectUsageException("commands.weather.usage");
-        }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "clear", "rain", "thunder") : Collections.emptyList();
+    private static int thunder(CommandSourceStack commandSourceStack, int i) {
+        commandSourceStack.getWorld().getData().setClearWeatherTime(0);
+        commandSourceStack.getWorld().getData().setRainTime(i);
+        commandSourceStack.getWorld().getData().setThunderTime(i);
+        commandSourceStack.getWorld().getData().setRaining(true);
+        commandSourceStack.getWorld().getData().setThundering(true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.weather.set.thunder"), true);
+        return i;
     }
 }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.CommandDispatcher;
 import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.io.IOException;
@@ -12,7 +13,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +40,7 @@ import net.minecraft.client.ClientAdvancements;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.command.CommandSuggestionsConsumer;
+import net.minecraft.client.command.ClientSuggestionProvider;
 import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
@@ -76,6 +76,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -109,7 +110,7 @@ import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
@@ -165,7 +166,7 @@ import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
-import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
+import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
@@ -217,6 +218,7 @@ import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
+import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
@@ -271,7 +273,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public int maxPlayerCount = 20;
     private boolean hasAchievements;
     private final ClientAdvancements advancements;
+    private final ClientSuggestionProvider suggestionProvider = new ClientSuggestionProvider(this);
     private final Random random = new Random();
+    private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
 
     public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
         this.minecraft = minecraft;
@@ -279,6 +283,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.connection = connection;
         this.profile = gameProfile;
         this.advancements = new ClientAdvancements(minecraft);
+    }
+
+    public ClientSuggestionProvider getSuggestionProvider() {
+        return this.suggestionProvider;
     }
 
     public void closeWorld() {
@@ -832,9 +840,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 playerEntity.wakeUp(false, false, false);
             } else if (entityAnimationS2CPacket.getAction() == 4) {
-                this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT);
+                this.minecraft.particleManager.addEmitter(entity, ParticleTypes.CRIT);
             } else if (entityAnimationS2CPacket.getAction() == 5) {
-                this.minecraft.particleManager.addEmitter(entity, ParticleType.CRIT_MAGIC);
+                this.minecraft.particleManager.addEmitter(entity, ParticleTypes.ENCHANTED_HIT);
             }
         }
     }
@@ -942,7 +950,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((GuardianEntity)entity));
             } else if (entityEventS2CPacket.getEvent() == 35) {
                 int i = 40;
-                this.minecraft.particleManager.addEmitter(entity, ParticleType.TOTEM, 30);
+                this.minecraft.particleManager.addEmitter(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
                 this.world.playSound(entity.x, entity.y, entity.z, SoundEvents.ITEM_TOTEM_USE, entity.getSoundCategory(), 1.0F, 1.0F, false);
                 if (entity == this.minecraft.player) {
                     this.minecraft.gameRenderer.m_33193085(new ItemStack(Items.TOTEM_OF_UNDYING));
@@ -1254,7 +1262,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (i == 8) {
             this.world.setThunder(f);
         } else if (i == 10) {
-            this.world.addParticle(ParticleType.MOB_APPEARANCE, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.ELDER_GUARDIAN, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
             this.world
                 .playSound(
                     playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.MOBS, 1.0F, 1.0F
@@ -1310,6 +1318,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             Advancement advancement = this.advancements.getAdvancements().get(identifier);
             this.advancements.setSelectedTab(advancement, false);
         }
+    }
+
+    @Override
+    public void handleCommands(CommandsS2CPacket commandsS2CPacket) {
+        PacketUtils.ensureOnSameThread(commandsS2CPacket, this, this.minecraft);
+        this.commands = new CommandDispatcher<>(commandsS2CPacket.getRoot());
+    }
+
+    @Override
+    public void handleStopSound(StopSoundS2CPacket stopSoundS2CPacket) {
+        PacketUtils.ensureOnSameThread(stopSoundS2CPacket, this, this.minecraft);
+        this.minecraft.getSoundManager().stop(stopSoundS2CPacket.getSound(), stopSoundS2CPacket.getCategory());
     }
 
     @Override
@@ -1505,16 +1525,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket) {
-        PacketUtils.ensureOnSameThread(commandSuggestionsS2CPacket, this, this.minecraft);
-        String[] strings = commandSuggestionsS2CPacket.getSuggestions();
-        Arrays.sort(strings);
-        if (this.minecraft.screen instanceof CommandSuggestionsConsumer) {
-            ((CommandSuggestionsConsumer)this.minecraft.screen).accept(strings);
-        }
-    }
-
-    @Override
     public void handleSoundEvent(SoundEventS2CPacket soundEventS2CPacket) {
         PacketUtils.ensureOnSameThread(soundEventS2CPacket, this, this.minecraft);
         this.minecraft
@@ -1538,7 +1548,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             .getSoundManager()
             .play(
                 new SimpleSoundInstance(
-                    new Identifier(customSoundEventS2CPacket.getSound()),
+                    customSoundEventS2CPacket.getSound(),
                     customSoundEventS2CPacket.getCategory(),
                     customSoundEventS2CPacket.getVolume(),
                     customSoundEventS2CPacket.getPitch(),
@@ -1733,11 +1743,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             long l = packetByteBuf3.readVarLong();
             BlockPos blockPos = packetByteBuf3.readBlockPos();
             ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
-        } else if ("MC|StopSound".equals(customPayloadS2CPacket.getChannel())) {
-            PacketByteBuf packetByteBuf4 = customPayloadS2CPacket.getData();
-            String string = packetByteBuf4.readString(32767);
-            String string2 = packetByteBuf4.readString(256);
-            this.minecraft.getSoundManager().stop(string2, SoundCategory.byName(string));
         }
     }
 
@@ -1819,7 +1824,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
         if (teamS2CPacket.getAction() == 0 || teamS2CPacket.getAction() == 3) {
             for (String string : teamS2CPacket.getMembers()) {
-                scoreboard.addMemberToTeam(string, teamS2CPacket.getName());
+                scoreboard.addMemberToTeam(string, team);
             }
         }
 
@@ -1852,8 +1857,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         particleS2CPacket.getZ(),
                         d,
                         e,
-                        f,
-                        particleS2CPacket.getParameters()
+                        f
                     );
             } catch (Throwable throwable) {
                 LOGGER.warn("Could not spawn particle effect {}", particleS2CPacket.getType());
@@ -1877,8 +1881,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                             particleS2CPacket.getZ() + j,
                             k,
                             l,
-                            m,
-                            particleS2CPacket.getParameters()
+                            m
                         );
                 } catch (Throwable throwable2) {
                     LOGGER.warn("Could not spawn particle effect {}", particleS2CPacket.getType());
@@ -1958,6 +1961,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public ClientAdvancements getAdvancements() {
         return this.advancements;
+    }
+
+    public CommandDispatcher<SuggestionProvider> getCommands() {
+        return this.commands;
+    }
+
+    public ClientWorld getWorld() {
+        return this.world;
     }
 }
 

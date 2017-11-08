@@ -1,5 +1,7 @@
 package net.minecraft.enchantment;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -48,6 +50,7 @@ public class ProtectionEnchantment extends Enchantment {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getTranslationKey() {
         return "enchantment.protect." + this.type.getKey();
@@ -102,6 +105,7 @@ public class ProtectionEnchantment extends Enchantment {
             this.maxXpRequirement = k;
         }
 
+        @Environment(EnvType.CLIENT)
         public String getKey() {
             return this.key;
         }

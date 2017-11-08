@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -32,7 +32,7 @@ public class SnowballEntity extends ThrownEntity {
     public void doEvent(byte b) {
         if (b == 3) {
             for (int i = 0; i < 8; i++) {
-                this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleTypes.ITEM_SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
             }
         }
     }

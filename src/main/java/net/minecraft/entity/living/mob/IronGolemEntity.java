@@ -28,7 +28,8 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -135,14 +136,13 @@ public class IronGolemEntity extends GolemEntity {
             if (blockState.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
-                        ParticleType.BLOCK_CRACK,
+                        new BlockParticleOptions(ParticleTypes.BLOCKCRACK, blockState),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.getShape().minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
                         4.0 * (this.random.nextFloat() - 0.5),
                         0.5,
-                        (this.random.nextFloat() - 0.5) * 4.0,
-                        Block.serialize(blockState)
+                        (this.random.nextFloat() - 0.5) * 4.0
                     );
             }
         }

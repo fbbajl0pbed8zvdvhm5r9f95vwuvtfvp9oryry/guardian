@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.world.ClientBossEvent;
 import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
@@ -26,8 +25,7 @@ public class BossEventOverlay extends GuiElement {
 
     public void render() {
         if (!this.bossEvents.isEmpty()) {
-            Window window = new Window(this.minecraft);
-            int i = window.getWidth();
+            int i = this.minecraft.window.getGuiScaledWidth();
             int j = 12;
 
             for (ClientBossEvent clientBossEvent : this.bossEvents.values()) {
@@ -39,7 +37,7 @@ public class BossEventOverlay extends GuiElement {
                 String string = clientBossEvent.getName().getFormattedString();
                 this.minecraft.textRenderer.drawWithShadow(string, i / 2 - this.minecraft.textRenderer.getWidth(string) / 2, l - 9, 16777215);
                 j += 10 + this.minecraft.textRenderer.fontHeight;
-                if (j >= window.getHeight() / 3) {
+                if (j >= this.minecraft.window.getGuiScaledHeight() / 3) {
                     break;
                 }
             }

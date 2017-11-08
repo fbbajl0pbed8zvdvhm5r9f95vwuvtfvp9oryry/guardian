@@ -10,6 +10,7 @@ import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -63,11 +64,11 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
+    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
     @Override
-    public void addParticle(int i, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double j, int... is) {
+    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
     }
 
     @Override

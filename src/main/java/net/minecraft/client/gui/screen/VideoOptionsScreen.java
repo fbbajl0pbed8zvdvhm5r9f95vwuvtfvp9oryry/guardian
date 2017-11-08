@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
 
@@ -29,7 +28,6 @@ public class VideoOptionsScreen extends Screen {
         GameOptions.Option.GAMMA,
         GameOptions.Option.RENDER_CLOUDS,
         GameOptions.Option.USE_FULLSCREEN,
-        GameOptions.Option.FULLSCREEN_RESOLUTION,
         GameOptions.Option.PARTICLES,
         GameOptions.Option.MAPMAP_LEVELS,
         GameOptions.Option.USE_VBO,
@@ -90,10 +88,7 @@ public class VideoOptionsScreen extends Screen {
         int j = this.options.guiScale;
         if (super.mouseClicked(d, e, i)) {
             if (this.options.guiScale != j) {
-                Window window = new Window(this.minecraft);
-                int k = window.getWidth();
-                int l = window.getHeight();
-                this.init(this.minecraft, k, l);
+                this.minecraft.window.resizeDisplay();
             }
 
             return true;
@@ -111,10 +106,7 @@ public class VideoOptionsScreen extends Screen {
 
         if (this.listWidget.mouseReleased(d, e, i)) {
             if (this.options.guiScale != j) {
-                Window window = new Window(this.minecraft);
-                int k = window.getWidth();
-                int l = window.getHeight();
-                this.init(this.minecraft, k, l);
+                this.minecraft.window.resizeDisplay();
             }
 
             return true;

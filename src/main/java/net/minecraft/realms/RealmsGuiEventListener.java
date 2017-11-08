@@ -28,6 +28,10 @@ public class RealmsGuiEventListener {
         return false;
     }
 
+    public boolean m_74442988(int i, int j, int k) {
+        return false;
+    }
+
     public boolean m_19448828(char c, int i) {
         return false;
     }

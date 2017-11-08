@@ -11,22 +11,15 @@ import java.lang.reflect.Type;
 import java.util.Arrays;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.function.CommandFunction;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.LootContext;
 
 public class AdvancementRewards {
@@ -43,7 +36,7 @@ public class AdvancementRewards {
         this.function = lazy;
     }
 
-    public void grant(final ServerPlayerEntity serverPlayerEntity) {
+    public void grant(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.increaseXp(this.xp);
         LootContext lootContext = new LootContext.Builder(serverPlayerEntity.getServerWorld()).setThisEntity(serverPlayerEntity).build();
         boolean bl = false;
@@ -81,65 +74,10 @@ public class AdvancementRewards {
             serverPlayerEntity.unlockRecipes(this.recipes);
         }
 
-        final MinecraftServer minecraftServer = serverPlayerEntity.server;
+        MinecraftServer minecraftServer = serverPlayerEntity.server;
         CommandFunction commandFunction = this.function.get(minecraftServer.getFunctions());
         if (commandFunction != null) {
-            CommandSource commandSource = new CommandSource() {
-                @Override
-                public String getName() {
-                    return serverPlayerEntity.getName();
-                }
-
-                @Override
-                public Text getDisplayName() {
-                    return serverPlayerEntity.getDisplayName();
-                }
-
-                @Override
-                public void sendMessage(Text text) {
-                }
-
-                @Override
-                public boolean canUseCommand(int i, String string) {
-                    return i <= 2;
-                }
-
-                @Override
-                public BlockPos getCommandSourceBlockPos() {
-                    return serverPlayerEntity.getCommandSourceBlockPos();
-                }
-
-                @Override
-                public Vec3d getCommandSourcePos() {
-                    return serverPlayerEntity.getCommandSourcePos();
-                }
-
-                @Override
-                public World getCommandSourceWorld() {
-                    return serverPlayerEntity.world;
-                }
-
-                @Override
-                public Entity asEntity() {
-                    return serverPlayerEntity;
-                }
-
-                @Override
-                public boolean sendCommandSuccessToOps() {
-                    return minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
-                }
-
-                @Override
-                public void addResult(CommandResults.Type type, int i) {
-                    serverPlayerEntity.addResult(type, i);
-                }
-
-                @Override
-                public MinecraftServer getServer() {
-                    return serverPlayerEntity.getServer();
-                }
-            };
-            minecraftServer.getFunctions().run(commandFunction, commandSource);
+            minecraftServer.getFunctions().run(commandFunction, serverPlayerEntity.createCommandSourceStack().silent().withPermissions(2));
         }
     }
 

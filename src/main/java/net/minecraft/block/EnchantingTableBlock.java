@@ -11,7 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -60,7 +60,7 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
                             }
 
                             world.addParticle(
-                                ParticleType.ENCHANTMENT_TABLE,
+                                ParticleTypes.ENCHANT,
                                 blockPos.getX() + 0.5,
                                 blockPos.getY() + 2.0,
                                 blockPos.getZ() + 0.5,

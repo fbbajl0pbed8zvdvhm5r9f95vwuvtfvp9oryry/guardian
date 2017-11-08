@@ -1,26 +1,21 @@
 package net.minecraft.client.gui.screen;
 
 import io.netty.buffer.Unpooled;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.command.CommandSuggestions;
-import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandExecutor;
-import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
-public abstract class CommandBlockMinecartScreen extends Screen implements CommandSuggestionsConsumer {
+public abstract class CommandBlockMinecartScreen extends Screen {
     protected TextFieldWidget input;
     protected TextFieldWidget output;
     protected ButtonWidget doneButton;
     protected ButtonWidget cancelButton;
     protected ButtonWidget toggleOutputButton;
-    protected CommandSuggestions suggestions;
     protected boolean trackOutput;
 
     @Override
@@ -79,13 +74,6 @@ public abstract class CommandBlockMinecartScreen extends Screen implements Comma
         this.output.setEditable(false);
         this.output.setText("-");
         this.children.add(this.output);
-        this.suggestions = new CommandSuggestions(this.input, true) {
-            @Nullable
-            @Override
-            public BlockPos getTargetPos() {
-                return CommandBlockMinecartScreen.this.getCommandExecutor().getCommandSourceBlockPos();
-            }
-        };
         this.input.setFocused(true);
         this.setFocused(this.input);
     }
@@ -100,11 +88,6 @@ public abstract class CommandBlockMinecartScreen extends Screen implements Comma
             this.toggleOutputButton.message = "X";
             this.output.setText("-");
         }
-    }
-
-    @Override
-    public void accept(String... strings) {
-        this.suggestions.acceptSuggestions(strings);
     }
 
     protected void updateCommandOutput() {
@@ -123,13 +106,6 @@ public abstract class CommandBlockMinecartScreen extends Screen implements Comma
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
-    @Override
-    public boolean charTyped(char c, int i) {
-        this.suggestions.keyPressed();
-        this.suggestions.invalidate();
-        return super.charTyped(c, i);
-    }
-
     protected abstract void syncSettingsToServer(CommandExecutor commandExecutor, PacketByteBuf packetByteBuf);
 
     protected void m_16214988() {
@@ -144,13 +120,6 @@ public abstract class CommandBlockMinecartScreen extends Screen implements Comma
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        this.suggestions.keyPressed();
-        if (i == 258) {
-            this.suggestions.useSuggestion();
-            return true;
-        }
-
-        this.suggestions.invalidate();
         this.doneButton.active = !this.input.getText().trim().isEmpty();
         if (i != 257 && i != 335) {
             return super.keyPressed(i, j, k);

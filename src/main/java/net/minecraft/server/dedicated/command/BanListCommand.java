@@ -1,52 +1,68 @@
 package net.minecraft.server.dedicated.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.LiteralText;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.Collection;
+import net.minecraft.server.BanEntry;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 
-public class BanListCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "banlist";
+public class BanListCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("banlist")
+                .requires(
+                    commandSourceStack -> (
+                            commandSourceStack.getServer().getPlayerManager().getBans().isEnabled()
+                                || commandSourceStack.getServer().getPlayerManager().getIpBans().isEnabled()
+                        )
+                        && commandSourceStack.hasPermissions(3)
+                )
+                .executes(
+                    commandContext -> {
+                        PlayerManager playerManager = commandContext.getSource().getServer().getPlayerManager();
+                        return listBans(
+                            commandContext.getSource(),
+                            Lists.newArrayList(Iterables.concat(playerManager.getBans().getUsers(), playerManager.getIpBans().getUsers()))
+                        );
+                    }
+                )
+                .then(
+                    CommandManager.literal("ips")
+                        .executes(
+                            commandContext -> listBans(
+                                commandContext.getSource(), commandContext.getSource().getServer().getPlayerManager().getIpBans().getUsers()
+                            )
+                        )
+                )
+                .then(
+                    CommandManager.literal("players")
+                        .executes(
+                            commandContext -> listBans(
+                                commandContext.getSource(), commandContext.getSource().getServer().getPlayerManager().getBans().getUsers()
+                            )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
-        return (minecraftServer.getPlayerManager().getIpBans().isEnabled() || minecraftServer.getPlayerManager().getBans().isEnabled())
-            && super.canUse(minecraftServer, commandSource);
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.banlist.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length >= 1 && "ips".equalsIgnoreCase(strings[0])) {
-            commandSource.sendMessage(new TranslatableText("commands.banlist.ips", minecraftServer.getPlayerManager().getIpBans().getNames().length));
-            commandSource.sendMessage(new LiteralText(listArgs(minecraftServer.getPlayerManager().getIpBans().getNames())));
+    private static int listBans(CommandSourceStack commandSourceStack, Collection<? extends BanEntry> collection) {
+        if (collection.isEmpty()) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.banlist.none"), false);
         } else {
-            commandSource.sendMessage(new TranslatableText("commands.banlist.players", minecraftServer.getPlayerManager().getBans().getNames().length));
-            commandSource.sendMessage(new LiteralText(listArgs(minecraftServer.getPlayerManager().getBans().getNames())));
-        }
-    }
+            commandSourceStack.sendSuccess(new TranslatableText("commands.banlist.list", collection.size()), false);
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "players", "ips") : Collections.emptyList();
+            for (BanEntry banEntry : collection) {
+                commandSourceStack.sendSuccess(
+                    new TranslatableText("commands.banlist.entry", banEntry.getDisplayName(), banEntry.getSource(), banEntry.getReason()), false
+                );
+            }
+        }
+
+        return collection.size();
     }
 }
 

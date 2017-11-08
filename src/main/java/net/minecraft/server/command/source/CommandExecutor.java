@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
@@ -26,7 +27,6 @@ public abstract class CommandExecutor implements CommandSource {
     private Text lastOutput;
     private String command = "";
     private String name = "@";
-    private final CommandResults results = new CommandResults();
 
     public int getSuccessCount() {
         return this.successCount;
@@ -54,7 +54,6 @@ public abstract class CommandExecutor implements CommandSource {
             nbtCompound.putLong("LastExecution", this.lastExecution);
         }
 
-        this.results.writeNbt(nbtCompound);
         return nbtCompound;
     }
 
@@ -88,13 +87,6 @@ public abstract class CommandExecutor implements CommandSource {
         } else {
             this.lastExecution = -1L;
         }
-
-        this.results.readNbt(nbtCompound);
-    }
-
-    @Override
-    public boolean canUseCommand(int i, String string) {
-        return i <= 2;
     }
 
     public void setCommand(String string) {
@@ -117,11 +109,11 @@ public abstract class CommandExecutor implements CommandSource {
             return true;
         }
 
-        MinecraftServer minecraftServer = this.getServer();
+        MinecraftServer minecraftServer = this.getWorld().getServer();
         if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
             try {
                 this.lastOutput = null;
-                this.successCount = minecraftServer.getCommandHandler().run(this, this.command);
+                this.successCount = minecraftServer.getCommandHandler().run(this.createCommandSourceStack(), this.command);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
@@ -150,7 +142,6 @@ public abstract class CommandExecutor implements CommandSource {
         return true;
     }
 
-    @Override
     public String getName() {
         return this.name;
     }
@@ -161,22 +152,13 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public void sendMessage(Text text) {
-        if (this.trackOutput && this.getCommandSourceWorld() != null && !this.getCommandSourceWorld().isClient) {
+        if (this.trackOutput) {
             this.lastOutput = new LiteralText("[" + DATE_FORMAT.format(new Date()) + "] ").append(text);
             this.markDirty();
         }
     }
 
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        MinecraftServer minecraftServer = this.getServer();
-        return minecraftServer == null || !minecraftServer.hasGameDirectory() || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
-    }
-
-    @Override
-    public void addResult(CommandResults.Type type, int i) {
-        this.results.add(this.getServer(), this, type, i);
-    }
+    public abstract ServerWorld getWorld();
 
     public abstract void markDirty();
 
@@ -194,6 +176,7 @@ public abstract class CommandExecutor implements CommandSource {
         this.trackOutput = bl;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean trackOutput() {
         return this.trackOutput;
     }
@@ -203,15 +186,28 @@ public abstract class CommandExecutor implements CommandSource {
             return false;
         }
 
-        if (playerEntity.getCommandSourceWorld().isClient) {
+        if (playerEntity.getSourceWorld().isClient) {
             playerEntity.openCommandBlockMinecartMenu(this);
         }
 
         return true;
     }
 
-    public CommandResults getResults() {
-        return this.results;
+    public abstract CommandSourceStack createCommandSourceStack();
+
+    @Override
+    public boolean sendCommandSuccess() {
+        return this.trackOutput;
+    }
+
+    @Override
+    public boolean sendCommandFailure() {
+        return this.trackOutput;
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return this.getWorld().getGameRules().getBoolean("commandBlockOutput");
     }
 }
 

@@ -1,0 +1,41 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.source.CommandSourceStack;
+
+public class ParticleArgument implements ArgumentType<ParticleOptions> {
+    public static final ParameterizedCommandExceptionType UNKNOWN_PARTICLE_EXCEPTION = new ParameterizedCommandExceptionType(
+        "particle.notFound", "Unknown particle: ${value}", "value"
+    );
+
+    public static ParticleArgument particle() {
+        return new ParticleArgument();
+    }
+
+    public static <T extends ParticleOptions> ParticleOptions<T> getParticle(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, ParticleOptions.class);
+    }
+
+    public <S> ParticleOptions parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        return parseParticle(stringReader);
+    }
+
+    public static ParticleOptions parseParticle(StringReader stringReader) throws CommandSyntaxException {
+        Identifier identifier = Identifier.parse(stringReader);
+        ParticleType particleType = ParticleType.BY_ID.get(identifier);
+        if (particleType == null) {
+            throw UNKNOWN_PARTICLE_EXCEPTION.create(identifier);
+        } else {
+            return particleType.getDeserializer().fromCommand(particleType, stringReader);
+        }
+    }
+}
+

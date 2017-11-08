@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.widget;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -10,29 +11,31 @@ public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
     public OptionListWidget(Minecraft minecraft, int i, int j, int k, int l, int m, GameOptions.Option... options) {
         super(minecraft, i, j, k, l, m);
         this.centerAlongY = false;
+        this.add(new OptionListWidget.Entry(i, GameOptions.Option.FULLSCREEN_RESOLUTION));
 
         for (int n = 0; n < options.length; n += 2) {
             GameOptions.Option option = options[n];
             GameOptions.Option option2 = n < options.length - 1 ? options[n + 1] : null;
-            ButtonWidget buttonWidget = this.createWidget(minecraft, i / 2 - 155, 0, option);
-            ButtonWidget buttonWidget2 = this.createWidget(minecraft, i / 2 - 155 + 160, 0, option2);
-            this.add(new OptionListWidget.Entry(buttonWidget, buttonWidget2));
+            this.add(new OptionListWidget.Entry(i, option, option2));
         }
     }
 
-    private ButtonWidget createWidget(final Minecraft minecraft, int i, int j, GameOptions.Option option) {
+    @Nullable
+    private static ButtonWidget createWidget(final Minecraft minecraft, int i, int j, int k, @Nullable final GameOptions.Option option) {
         if (option == null) {
             return null;
         }
 
-        int k = option.getId();
-        return option.isFloat() ? new OptionSliderWidget(k, i, j, option) : new OptionButtonWidget(k, i, j, option, minecraft.options.getAsString(option)) {
-            @Override
-            public void click(double d, double e) {
-                minecraft.options.set(this.getOption(), 1);
-                this.message = minecraft.options.getAsString(GameOptions.Option.byId(this.id));
-            }
-        };
+        int l = option.getId();
+        return option.isFloat()
+            ? new OptionSliderWidget(l, i, j, k, 20, option, 0.0, 1.0)
+            : new OptionButtonWidget(l, i, j, k, 20, option, minecraft.options.getAsString(option)) {
+                @Override
+                public void click(double d, double e) {
+                    minecraft.options.set(option, 1);
+                    this.message = minecraft.options.getAsString(GameOptions.Option.byId(this.id));
+                }
+            };
     }
 
     @Override
@@ -47,12 +50,25 @@ public class OptionListWidget extends EntryListWidget<OptionListWidget.Entry> {
 
     @Environment(EnvType.CLIENT)
     public final class Entry extends EntryListWidget.Entry<OptionListWidget.Entry> {
+        @Nullable
         private final ButtonWidget left;
+        @Nullable
         private final ButtonWidget right;
 
-        public Entry(ButtonWidget buttonWidget, ButtonWidget buttonWidget2) {
+        public Entry(ButtonWidget buttonWidget, @Nullable ButtonWidget buttonWidget2) {
             this.left = buttonWidget;
             this.right = buttonWidget2;
+        }
+
+        public Entry(int i, GameOptions.Option option) {
+            this(OptionListWidget.createWidget(OptionListWidget.this.minecraft, i / 2 - 155, 0, 310, option), null);
+        }
+
+        public Entry(int i, GameOptions.Option option, GameOptions.Option option2) {
+            this(
+                OptionListWidget.createWidget(OptionListWidget.this.minecraft, i / 2 - 155, 0, 150, option),
+                OptionListWidget.createWidget(OptionListWidget.this.minecraft, i / 2 - 155 + 160, 0, 150, option2)
+            );
         }
 
         @Override

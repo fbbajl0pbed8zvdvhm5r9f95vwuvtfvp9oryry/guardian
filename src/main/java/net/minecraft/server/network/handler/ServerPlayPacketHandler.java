@@ -8,7 +8,6 @@ import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
-import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
@@ -36,8 +35,6 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleArmSwing(ArmSwingC2SPacket armSwingC2SPacket);
 
     void handleChatMessage(ChatMessageC2SPacket chatMessageC2SPacket);
-
-    void handleCommandSuggestions(CommandSuggestionsC2SPacket commandSuggestionsC2SPacket);
 
     void handleClientStatus(ClientStatusC2SPacket clientStatusC2SPacket);
 

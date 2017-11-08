@@ -24,9 +24,14 @@ public class TranslatableText extends BaseText {
         this.key = string;
         this.args = objects;
 
-        for (Object object : objects) {
+        for (int i = 0; i < objects.length; i++) {
+            Object object = objects[i];
             if (object instanceof Text) {
-                ((Text)object).getStyle().setParent(this.getStyle());
+                Text text = ((Text)object).copy();
+                this.args[i] = text;
+                text.getStyle().setParent(this.getStyle());
+            } else if (object == null) {
+                this.args[i] = "null";
             }
         }
     }

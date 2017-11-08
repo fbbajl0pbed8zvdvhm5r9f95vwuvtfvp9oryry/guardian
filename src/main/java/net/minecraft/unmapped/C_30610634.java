@@ -39,6 +39,11 @@ public class C_30610634 implements GuiEventListener {
     }
 
     @Override
+    public boolean keyReleased(int i, int j, int k) {
+        return this.f_91348245.m_74442988(i, j, k);
+    }
+
+    @Override
     public boolean charTyped(char c, int i) {
         return this.f_91348245.m_19448828(c, i);
     }

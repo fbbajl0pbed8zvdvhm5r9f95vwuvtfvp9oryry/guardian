@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
@@ -29,6 +31,7 @@ public class BannerBlock extends BlockWithBlockEntity {
         super(Material.WOOD);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate("item.banner.white.name");

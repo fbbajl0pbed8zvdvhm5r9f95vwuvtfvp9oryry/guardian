@@ -1,6 +1,7 @@
 package net.minecraft.server.crafting;
 
 import com.google.common.collect.Lists;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -19,32 +20,38 @@ import org.apache.logging.log4j.Logger;
 public class ServerRecipeBook extends RecipeBook {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public void addRecipes(List<Recipe> list, ServerPlayerEntity serverPlayerEntity) {
-        List<Recipe> list2 = Lists.newArrayList();
+    public int addRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
+        List<Recipe> list = Lists.newArrayList();
+        int i = 0;
 
-        for (Recipe recipe : list) {
+        for (Recipe recipe : collection) {
             if (!this.recipes.get(getRecipeId(recipe)) && !recipe.isSpecial()) {
                 this.add(recipe);
                 this.addHighlight(recipe);
-                list2.add(recipe);
+                list.add(recipe);
                 CriterionTriggers.RECIPE_UNLOCKED.run(serverPlayerEntity, recipe);
+                i++;
             }
         }
 
-        this.sendRecipes(RecipeS2CPacket.State.ADD, serverPlayerEntity, list2);
+        this.sendRecipes(RecipeS2CPacket.State.ADD, serverPlayerEntity, list);
+        return i;
     }
 
-    public void removeRecipes(List<Recipe> list, ServerPlayerEntity serverPlayerEntity) {
-        List<Recipe> list2 = Lists.newArrayList();
+    public int removeRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
+        List<Recipe> list = Lists.newArrayList();
+        int i = 0;
 
-        for (Recipe recipe : list) {
+        for (Recipe recipe : collection) {
             if (this.recipes.get(getRecipeId(recipe))) {
                 this.remove(recipe);
-                list2.add(recipe);
+                list.add(recipe);
+                i++;
             }
         }
 
-        this.sendRecipes(RecipeS2CPacket.State.REMOVE, serverPlayerEntity, list2);
+        this.sendRecipes(RecipeS2CPacket.State.REMOVE, serverPlayerEntity, list);
+        return i;
     }
 
     private void sendRecipes(RecipeS2CPacket.State state, ServerPlayerEntity serverPlayerEntity, List<Recipe> list) {

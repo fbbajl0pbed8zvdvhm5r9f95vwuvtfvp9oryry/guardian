@@ -18,6 +18,8 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.IdRegistry;
 
@@ -38,11 +40,6 @@ public class StatusEffect {
 
     public static int getId(StatusEffect statusEffect) {
         return REGISTRY.getId(statusEffect);
-    }
-
-    @Nullable
-    public static StatusEffect get(String string) {
-        return REGISTRY.get(new Identifier(string));
     }
 
     protected StatusEffect(boolean bl, int i) {
@@ -133,6 +130,10 @@ public class StatusEffect {
 
     public String getTranslationKey() {
         return this.key;
+    }
+
+    public Text getName() {
+        return new TranslatableText(this.key);
     }
 
     @Environment(EnvType.CLIENT)

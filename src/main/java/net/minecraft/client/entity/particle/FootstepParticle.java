@@ -9,6 +9,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -72,9 +73,8 @@ public class FootstepParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             return new FootstepParticle(Minecraft.getInstance().getTextureManager(), world, d, e, f);
         }
     }

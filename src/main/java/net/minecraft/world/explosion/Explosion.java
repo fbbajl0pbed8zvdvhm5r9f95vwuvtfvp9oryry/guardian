@@ -20,7 +20,7 @@ import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -169,9 +169,9 @@ public class Explosion {
                 (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F
             );
         if (!(this.power < 2.0F) && this.destructive) {
-            this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         } else {
-            this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         }
 
         if (this.destructive) {
@@ -194,8 +194,8 @@ public class Explosion {
                     g *= k;
                     h *= k;
                     i *= k;
-                    this.world.addParticle(ParticleType.EXPLOSION_NORMAL, (d + this.x) / 2.0, (e + this.y) / 2.0, (f + this.z) / 2.0, g, h, i);
-                    this.world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, g, h, i);
+                    this.world.addParticle(ParticleTypes.POOF, (d + this.x) / 2.0, (e + this.y) / 2.0, (f + this.z) / 2.0, g, h, i);
+                    this.world.addParticle(ParticleTypes.SMOKE, d, e, f, g, h, i);
                 }
 
                 if (blockState.getMaterial() != Material.AIR) {

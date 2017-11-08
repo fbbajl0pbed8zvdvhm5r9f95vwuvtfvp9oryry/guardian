@@ -1,19 +1,25 @@
 package net.minecraft.server.command.handler;
 
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.server.Console;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
+import com.google.common.collect.Maps;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
+import java.util.Collections;
+import java.util.Map;
+import net.minecraft.command.SuggestionProvider;
+import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.server.command.AdvancementCommand;
 import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.CloneCommand;
-import net.minecraft.server.command.Command;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
 import net.minecraft.server.command.EffectCommand;
-import net.minecraft.server.command.EnchantCommand;
 import net.minecraft.server.command.EntityDataCommand;
 import net.minecraft.server.command.ExecuteCommand;
 import net.minecraft.server.command.ExperienceCommand;
@@ -38,24 +44,20 @@ import net.minecraft.server.command.SetBlockCommand;
 import net.minecraft.server.command.SetWorldSpawnCommand;
 import net.minecraft.server.command.SpawnPointCommand;
 import net.minecraft.server.command.SpreadPlayersCommand;
-import net.minecraft.server.command.StatsCommand;
 import net.minecraft.server.command.StopSoundCommand;
 import net.minecraft.server.command.SummonCommand;
+import net.minecraft.server.command.TagCommand;
+import net.minecraft.server.command.TeamCommand;
 import net.minecraft.server.command.TeleportCommand;
 import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TellRawCommand;
-import net.minecraft.server.command.TestForBlockCommand;
-import net.minecraft.server.command.TestForBlocksCommand;
-import net.minecraft.server.command.TestForCommand;
 import net.minecraft.server.command.TimeCommand;
 import net.minecraft.server.command.TitleCommand;
-import net.minecraft.server.command.ToggleDownfallCommand;
-import net.minecraft.server.command.TpCommand;
 import net.minecraft.server.command.TriggerCommand;
 import net.minecraft.server.command.WeatherCommand;
 import net.minecraft.server.command.WorldBorderCommand;
-import net.minecraft.server.command.source.CommandExecutor;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.exception.CommandRuntimeException;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
 import net.minecraft.server.dedicated.command.BanListCommand;
@@ -71,130 +73,140 @@ import net.minecraft.server.dedicated.command.SaveOnCommand;
 import net.minecraft.server.dedicated.command.SetIdleTimeoutCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
-import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
+import net.minecraft.text.LiteralText;
 
-public class CommandManager extends CommandRegistry implements CommandListener {
-    private final MinecraftServer server;
+public class CommandManager {
+    private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
-    public CommandManager(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
-        this.register(new TimeCommand());
-        this.register(new GameModeCommand());
-        this.register(new DifficultyCommand());
-        this.register(new DefaultGameModeCommand());
-        this.register(new KillCommand());
-        this.register(new ToggleDownfallCommand());
-        this.register(new WeatherCommand());
-        this.register(new ExperienceCommand());
-        this.register(new TpCommand());
-        this.register(new TeleportCommand());
-        this.register(new GiveCommand());
-        this.register(new ReplaceItemCommand());
-        this.register(new StatsCommand());
-        this.register(new EffectCommand());
-        this.register(new EnchantCommand());
-        this.register(new ParticleCommand());
-        this.register(new MeCommand());
-        this.register(new SeedCommand());
-        this.register(new HelpCommand());
-        this.register(new DebugCommand());
-        this.register(new TellCommand());
-        this.register(new SayCommand());
-        this.register(new SpawnPointCommand());
-        this.register(new SetWorldSpawnCommand());
-        this.register(new GameRuleCommand());
-        this.register(new ClearCommand());
-        this.register(new TestForCommand());
-        this.register(new SpreadPlayersCommand());
-        this.register(new PlaySoundCommand());
-        this.register(new ScoreboardCommand());
-        this.register(new ExecuteCommand());
-        this.register(new TriggerCommand());
-        this.register(new AdvancementCommand());
-        this.register(new RecipeCommand());
-        this.register(new SummonCommand());
-        this.register(new SetBlockCommand());
-        this.register(new FillCommand());
-        this.register(new CloneCommand());
-        this.register(new TestForBlocksCommand());
-        this.register(new BlockDataCommand());
-        this.register(new TestForBlockCommand());
-        this.register(new TellRawCommand());
-        this.register(new WorldBorderCommand());
-        this.register(new TitleCommand());
-        this.register(new EntityDataCommand());
-        this.register(new StopSoundCommand());
-        this.register(new LocateCommand());
-        this.register(new ReloadCommand());
-        this.register(new FunctionCommand());
-        if (minecraftServer.isDedicated()) {
-            this.register(new OpCommand());
-            this.register(new DeOpCommand());
-            this.register(new StopCommand());
-            this.register(new SaveAllCommand());
-            this.register(new SaveOffCommand());
-            this.register(new SaveOnCommand());
-            this.register(new BanIpCommand());
-            this.register(new PardonIpCommand());
-            this.register(new BanCommand());
-            this.register(new BanListCommand());
-            this.register(new PardonCommand());
-            this.register(new KickCommand());
-            this.register(new ListCommand());
-            this.register(new WhitelistCommand());
-            this.register(new SetIdleTimeoutCommand());
-        } else {
-            this.register(new PublishCommand());
-        }
-
-        AbstractCommand.setListener(this);
+    public CommandManager() {
+        AdvancementCommand.register(this.dispatcher);
+        ExecuteCommand.register(this.dispatcher);
+        BanIpCommand.register(this.dispatcher);
+        BanListCommand.register(this.dispatcher);
+        BanCommand.register(this.dispatcher);
+        BlockDataCommand.m_27959665(this.dispatcher);
+        ClearCommand.register(this.dispatcher);
+        CloneCommand.register(this.dispatcher);
+        DebugCommand.register(this.dispatcher);
+        DefaultGameModeCommand.register(this.dispatcher);
+        DeOpCommand.register(this.dispatcher);
+        DifficultyCommand.register(this.dispatcher);
+        EffectCommand.register(this.dispatcher);
+        MeCommand.register(this.dispatcher);
+        EntityDataCommand.m_52559606(this.dispatcher);
+        ExperienceCommand.register(this.dispatcher);
+        FillCommand.register(this.dispatcher);
+        FunctionCommand.register(this.dispatcher);
+        GameModeCommand.register(this.dispatcher);
+        GameRuleCommand.register(this.dispatcher);
+        GiveCommand.register(this.dispatcher);
+        HelpCommand.register(this.dispatcher);
+        KickCommand.register(this.dispatcher);
+        KillCommand.register(this.dispatcher);
+        ListCommand.register(this.dispatcher);
+        LocateCommand.register(this.dispatcher);
+        TellCommand.register(this.dispatcher);
+        OpCommand.register(this.dispatcher);
+        PardonCommand.register(this.dispatcher);
+        PardonIpCommand.register(this.dispatcher);
+        ParticleCommand.register(this.dispatcher);
+        PlaySoundCommand.register(this.dispatcher);
+        PublishCommand.register(this.dispatcher);
+        ReloadCommand.register(this.dispatcher);
+        RecipeCommand.register(this.dispatcher);
+        ReplaceItemCommand.register(this.dispatcher);
+        SaveAllCommand.register(this.dispatcher);
+        SaveOffCommand.register(this.dispatcher);
+        SaveOnCommand.register(this.dispatcher);
+        SayCommand.register(this.dispatcher);
+        ScoreboardCommand.register(this.dispatcher);
+        SeedCommand.register(this.dispatcher);
+        SetBlockCommand.register(this.dispatcher);
+        SetIdleTimeoutCommand.register(this.dispatcher);
+        SpawnPointCommand.register(this.dispatcher);
+        SetWorldSpawnCommand.register(this.dispatcher);
+        SpreadPlayersCommand.register(this.dispatcher);
+        StopCommand.register(this.dispatcher);
+        StopSoundCommand.register(this.dispatcher);
+        SummonCommand.register(this.dispatcher);
+        TagCommand.register(this.dispatcher);
+        TeamCommand.register(this.dispatcher);
+        TeleportCommand.register(this.dispatcher);
+        TellRawCommand.register(this.dispatcher);
+        TimeCommand.register(this.dispatcher);
+        TitleCommand.register(this.dispatcher);
+        TitleCommand.register(this.dispatcher);
+        TriggerCommand.register(this.dispatcher);
+        WeatherCommand.register(this.dispatcher);
+        WhitelistCommand.register(this.dispatcher);
+        WorldBorderCommand.register(this.dispatcher);
+        this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
     }
 
-    @Override
-    public void sendSuccess(CommandSource commandSource, Command command, int i, String string, Object... objects) {
-        boolean bl = true;
-        MinecraftServer minecraftServer = this.server;
-        if (!commandSource.sendCommandSuccessToOps()) {
-            bl = false;
+    public int run(CommandSourceStack commandSourceStack, String string) {
+        if (string.startsWith("/")) {
+            string = string.substring(1);
         }
 
-        Text text = new TranslatableText("chat.type.admin", commandSource.getName(), new TranslatableText(string, objects));
-        text.getStyle().setColor(Formatting.GRAY);
-        text.getStyle().setItalic(true);
-        if (bl) {
-            for (PlayerEntity playerEntity : minecraftServer.getPlayerManager().getAll()) {
-                if (playerEntity != commandSource
-                    && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())
-                    && command.canUse(this.server, commandSource)) {
-                    boolean bl2 = commandSource instanceof MinecraftServer && this.server.broacastConsoleToOps();
-                    boolean bl3 = commandSource instanceof Console && this.server.broadcastRconToOps();
-                    if (bl2 || bl3 || !(commandSource instanceof Console) && !(commandSource instanceof MinecraftServer)) {
-                        playerEntity.sendMessage(text);
-                    }
+        try {
+            return this.dispatcher.execute(string, commandSourceStack);
+        } catch (CommandRuntimeException commandRuntimeException) {
+            commandSourceStack.sendFailure(commandRuntimeException.getMessage());
+            return 0;
+        } catch (Exception exception) {
+            commandSourceStack.sendFailure(new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage()));
+            return 0;
+        }
+    }
+
+    public void sendCommands(ServerPlayerEntity serverPlayerEntity) {
+        Map<CommandNode<CommandSourceStack>, CommandNode<SuggestionProvider>> map = Maps.newHashMap();
+        RootCommandNode<SuggestionProvider> rootCommandNode = new RootCommandNode<>();
+        map.put(this.dispatcher.getRoot(), rootCommandNode);
+        this.findAvailableCommands(this.dispatcher.getRoot(), rootCommandNode, serverPlayerEntity.createCommandSourceStack(), map);
+        serverPlayerEntity.networkHandler.sendPacket(new CommandsS2CPacket(rootCommandNode));
+    }
+
+    private void findAvailableCommands(
+        CommandNode<CommandSourceStack> commandNode,
+        CommandNode<SuggestionProvider> commandNode2,
+        CommandSourceStack commandSourceStack,
+        Map<CommandNode<CommandSourceStack>, CommandNode<SuggestionProvider>> map
+    ) {
+        for (CommandNode<CommandSourceStack> commandNode3 : commandNode.getChildren()) {
+            if (commandNode3.canUse(commandSourceStack)) {
+                ArgumentBuilder<SuggestionProvider, ?> argumentBuilder = commandNode3.createBuilder();
+                argumentBuilder.requires(suggestionProvider -> true);
+                if (argumentBuilder.getCommand() != null) {
+                    argumentBuilder.executes(commandContext -> 0);
+                }
+
+                if (argumentBuilder.getRedirect() != null) {
+                    argumentBuilder.redirect(map.get(argumentBuilder.getRedirect()), commandContext -> Collections.singleton(commandContext.getSource()));
+                }
+
+                CommandNode<SuggestionProvider> commandNode4 = argumentBuilder.build();
+                map.put(commandNode3, commandNode4);
+                commandNode2.addChild(commandNode4);
+                if (!commandNode3.getChildren().isEmpty()) {
+                    this.findAvailableCommands(commandNode3, commandNode4, commandSourceStack, map);
                 }
             }
         }
-
-        if (commandSource != minecraftServer && minecraftServer.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
-            minecraftServer.sendMessage(text);
-        }
-
-        boolean bl4 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-        if (commandSource instanceof CommandExecutor) {
-            bl4 = ((CommandExecutor)commandSource).trackOutput();
-        }
-
-        if ((i & 1) != 1 && bl4 || commandSource instanceof MinecraftServer) {
-            commandSource.sendMessage(new TranslatableText(string, objects));
-        }
     }
 
-    @Override
-    protected MinecraftServer getServer() {
-        return this.server;
+    public static LiteralArgumentBuilder<CommandSourceStack> literal(String string) {
+        return LiteralArgumentBuilder.literal(string);
+    }
+
+    public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String string, ArgumentType<T> argumentType) {
+        return RequiredArgumentBuilder.argument(string, argumentType);
+    }
+
+    public CommandDispatcher<CommandSourceStack> getDispatcher() {
+        return this.dispatcher;
     }
 }
 

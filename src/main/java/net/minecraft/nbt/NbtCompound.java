@@ -7,6 +7,7 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -14,6 +15,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -398,7 +401,55 @@ public class NbtCompound extends NbtElement {
     }
 
     protected static String handleQuotesAndEscapes(String string) {
-        return SIMPLE_VALUE_PATTERN.matcher(string).matches() ? string : NbtString.of(string);
+        return SIMPLE_VALUE_PATTERN.matcher(string).matches() ? string : NbtString.of(string, true);
+    }
+
+    protected static Text handleQuotesAndEscapesPretty(String string) {
+        if (SIMPLE_VALUE_PATTERN.matcher(string).matches()) {
+            LiteralText literalText = new LiteralText(string);
+            literalText.getStyle().setColor(SYNTAX_HIGHLIGHT_KEY);
+            return literalText;
+        } else {
+            LiteralText literalText2 = new LiteralText("\"");
+            LiteralText literalText3 = new LiteralText(NbtString.of(string, false));
+            literalText3.getStyle().setColor(SYNTAX_HIGHLIGHT_KEY);
+            literalText2.append(literalText3);
+            literalText2.append("\"");
+            return literalText2;
+        }
+    }
+
+    @Override
+    public Text getDisplayText() {
+        if (this.elements.isEmpty()) {
+            return new LiteralText("{}");
+        }
+
+        LiteralText literalText = new LiteralText("{");
+        Collection<String> collection = this.elements.keySet();
+        if (LOGGER.isDebugEnabled()) {
+            List<String> list = Lists.newArrayList(this.elements.keySet());
+            Collections.sort(list);
+            collection = list;
+        }
+
+        Iterator<String> iterator = collection.iterator();
+
+        while (iterator.hasNext()) {
+            String string = iterator.next();
+            LiteralText literalText2 = new LiteralText("");
+            literalText2.append(handleQuotesAndEscapesPretty(string));
+            literalText2.append(": ");
+            literalText2.append(this.elements.get(string).getDisplayText());
+            if (iterator.hasNext()) {
+                literalText2.append(", ");
+            }
+
+            literalText.append(literalText2);
+        }
+
+        literalText.append("}");
+        return literalText;
     }
 }
 

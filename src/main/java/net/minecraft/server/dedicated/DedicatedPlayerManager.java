@@ -54,18 +54,6 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public void removeFromWhitelist(GameProfile gameProfile) {
-        super.removeFromWhitelist(gameProfile);
-        this.saveWhitelist();
-    }
-
-    @Override
-    public void addToWhitelist(GameProfile gameProfile) {
-        super.addToWhitelist(gameProfile);
-        this.saveWhitelist();
-    }
-
-    @Override
     public void reloadWhitelist() {
         this.loadWhitelist();
     }

@@ -3,11 +3,17 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public abstract class NbtElement {
     public static final String[] TYPE_NAMES = new String[]{
         "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]", "LONG[]"
     };
+    protected static final Formatting SYNTAX_HIGHLIGHT_KEY = Formatting.AQUA;
+    protected static final Formatting SYNTAX_HIGHLIGHT_STRING = Formatting.GREEN;
+    protected static final Formatting SYNTAX_HIGHLIGHT_NUMBER = Formatting.GOLD;
+    protected static final Formatting SYNTAX_HIGHLIGHT_NUMBER_TYPE = Formatting.RED;
 
     abstract void write(DataOutput dataOutput) throws IOException;
 
@@ -108,5 +114,7 @@ public abstract class NbtElement {
     protected String asString() {
         return this.toString();
     }
+
+    public abstract Text getDisplayText();
 }
 

@@ -62,7 +62,9 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -101,73 +103,73 @@ public class ParticleManager {
     }
 
     private void registerFactories() {
-        this.register(ParticleType.EXPLOSION_NORMAL.getId(), new ExplosionParticle.Factory());
-        this.register(ParticleType.SPIT.getId(), new SpitParticle.Factory());
-        this.register(ParticleType.WATER_BUBBLE.getId(), new WaterBubbleParticle.Factory());
-        this.register(ParticleType.WATER_SPLASH.getId(), new WaterSplashParticle.Factory());
-        this.register(ParticleType.WATER_WAKE.getId(), new WakeParticle.Factory());
-        this.register(ParticleType.WATER_DROP.getId(), new RainSplashParticle.Factory());
-        this.register(ParticleType.SUSPENDED.getId(), new SuspendedParticle.Factory());
-        this.register(ParticleType.SUSPENDED_DEPTH.getId(), new DepthSuspendParticle.Factory());
-        this.register(ParticleType.CRIT.getId(), new CriticalHitParticle.Factory());
-        this.register(ParticleType.CRIT_MAGIC.getId(), new CriticalHitParticle.MagicFactory());
-        this.register(ParticleType.SMOKE_NORMAL.getId(), new SmokeParticle.Factory());
-        this.register(ParticleType.SMOKE_LARGE.getId(), new LargeSmokeParticle.Factory());
-        this.register(ParticleType.SPELL.getId(), new SpellParticle.Factory());
-        this.register(ParticleType.SPELL_INSTANT.getId(), new SpellParticle.InstantFactory());
-        this.register(ParticleType.SPELL_MOB.getId(), new SpellParticle.MobFactory());
-        this.register(ParticleType.SPELL_MOB_AMBIENT.getId(), new SpellParticle.MobAmbientFactory());
-        this.register(ParticleType.SPELL_WITCH.getId(), new SpellParticle.WitchFactory());
-        this.register(ParticleType.DRIP_WATER.getId(), new LiquidDripParticle.WaterFactory());
-        this.register(ParticleType.DRIP_LAVA.getId(), new LiquidDripParticle.LavaFactory());
-        this.register(ParticleType.VILLAGER_ANGRY.getId(), new EmotionParticle.AngryFactory());
-        this.register(ParticleType.VILLAGER_HAPPY.getId(), new DepthSuspendParticle.HappyFactory());
-        this.register(ParticleType.TOWN_AURA.getId(), new DepthSuspendParticle.Factory());
-        this.register(ParticleType.NOTE.getId(), new NoteParticle.Factory());
-        this.register(ParticleType.PORTAL.getId(), new PortalParticle.Factory());
-        this.register(ParticleType.ENCHANTMENT_TABLE.getId(), new EnchantingParticle.Factory());
-        this.register(ParticleType.FLAME.getId(), new FlameParticle.Factory());
-        this.register(ParticleType.LAVA.getId(), new LavaParticle.Factory());
-        this.register(ParticleType.FOOTSTEP.getId(), new FootstepParticle.Factory());
-        this.register(ParticleType.CLOUD.getId(), new CloudParticle.Factory());
-        this.register(ParticleType.REDSTONE.getId(), new RedstoneParticle.Factory());
-        this.register(ParticleType.FALLING_DUST.getId(), new FallingDustParticle.Factory());
-        this.register(ParticleType.SNOWBALL.getId(), new ItemParticle.SnowballFactory());
-        this.register(ParticleType.SNOW_SHOVEL.getId(), new SnowShovelParticle.Factory());
-        this.register(ParticleType.SLIME.getId(), new ItemParticle.SlimeBallFactory());
-        this.register(ParticleType.HEART.getId(), new EmotionParticle.Factory());
-        this.register(ParticleType.BARRIER.getId(), new BarrierParticle.Factory());
-        this.register(ParticleType.ITEM_CRACK.getId(), new ItemParticle.Factory());
-        this.register(ParticleType.BLOCK_CRACK.getId(), new BlockParticle.Factory());
-        this.register(ParticleType.BLOCK_DUST.getId(), new BlockDustParticle.Factory());
-        this.register(ParticleType.EXPLOSION_HUGE.getId(), new HugeExplosionParticle.Factory());
-        this.register(ParticleType.EXPLOSION_LARGE.getId(), new LargeExplosionParticle.Factory());
-        this.register(ParticleType.FIREWORKS_SPARK.getId(), new FireworksParticles.Factory());
-        this.register(ParticleType.MOB_APPEARANCE.getId(), new MobAppearanceParticle.Factory());
-        this.register(ParticleType.DRAGON_BREATH.getId(), new DragonBreathParticle.Factory());
-        this.register(ParticleType.END_ROD.getId(), new EndRodParticle.Factory());
-        this.register(ParticleType.DAMAGE_INDICATOR.getId(), new CriticalHitParticle.DamageFactory());
-        this.register(ParticleType.SWEEP_ATTACK.getId(), new SweepAttackParticle.Factory());
-        this.register(ParticleType.TOTEM.getId(), new TotemParticle.Factory());
+        this.register(ParticleTypes.POOF, new ExplosionParticle.Factory());
+        this.register(ParticleTypes.SPIT, new SpitParticle.Factory());
+        this.register(ParticleTypes.BUBBLE, new WaterBubbleParticle.Factory());
+        this.register(ParticleTypes.SPLASH, new WaterSplashParticle.Factory());
+        this.register(ParticleTypes.FISHING, new WakeParticle.Factory());
+        this.register(ParticleTypes.RAIN, new RainSplashParticle.Factory());
+        this.register(ParticleTypes.SUSPENDED, new SuspendedParticle.Factory());
+        this.register(ParticleTypes.SUSPENDED_DEPTH, new DepthSuspendParticle.Factory());
+        this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory());
+        this.register(ParticleTypes.ENCHANTED_HIT, new CriticalHitParticle.MagicFactory());
+        this.register(ParticleTypes.SMOKE, new SmokeParticle.Factory());
+        this.register(ParticleTypes.LARGE_SMOKE, new LargeSmokeParticle.Factory());
+        this.register(ParticleTypes.EFFECT, new SpellParticle.Factory());
+        this.register(ParticleTypes.INSTANT_EFFECT, new SpellParticle.InstantFactory());
+        this.register(ParticleTypes.ENTITY_EFFECT, new SpellParticle.MobFactory());
+        this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, new SpellParticle.MobAmbientFactory());
+        this.register(ParticleTypes.WITCH, new SpellParticle.WitchFactory());
+        this.register(ParticleTypes.DRIPPING_WATER, new LiquidDripParticle.WaterFactory());
+        this.register(ParticleTypes.DRIPPING_LAVA, new LiquidDripParticle.LavaFactory());
+        this.register(ParticleTypes.ANGRY_VILLAGER, new EmotionParticle.AngryFactory());
+        this.register(ParticleTypes.HAPPY_VILLAGER, new DepthSuspendParticle.HappyFactory());
+        this.register(ParticleTypes.f_93330040, new DepthSuspendParticle.Factory());
+        this.register(ParticleTypes.NOTE, new NoteParticle.Factory());
+        this.register(ParticleTypes.PORTAL, new PortalParticle.Factory());
+        this.register(ParticleTypes.ENCHANT, new EnchantingParticle.Factory());
+        this.register(ParticleTypes.FLAME, new FlameParticle.Factory());
+        this.register(ParticleTypes.LAVA, new LavaParticle.Factory());
+        this.register(ParticleTypes.f_40185006, new FootstepParticle.Factory());
+        this.register(ParticleTypes.CLOUD, new CloudParticle.Factory());
+        this.register(ParticleTypes.DUST, new RedstoneParticle.Factory());
+        this.register(ParticleTypes.FALLING_DUST, new FallingDustParticle.Factory());
+        this.register(ParticleTypes.ITEM_SNOWBALL, new ItemParticle.SnowballFactory());
+        this.register(ParticleTypes.f_91053180, new SnowShovelParticle.Factory());
+        this.register(ParticleTypes.ITEM_SLIME, new ItemParticle.SlimeBallFactory());
+        this.register(ParticleTypes.HEART, new EmotionParticle.Factory());
+        this.register(ParticleTypes.BARRIER, new BarrierParticle.Factory());
+        this.register(ParticleTypes.ICONCRACK, new ItemParticle.Factory());
+        this.register(ParticleTypes.BLOCKCRACK, new BlockParticle.Factory());
+        this.register(ParticleTypes.BLOCK, new BlockDustParticle.Factory());
+        this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionParticle.Factory());
+        this.register(ParticleTypes.EXPLOSION, new LargeExplosionParticle.Factory());
+        this.register(ParticleTypes.FIREWORK, new FireworksParticles.Factory());
+        this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Factory());
+        this.register(ParticleTypes.DRAGON_BREATH, new DragonBreathParticle.Factory());
+        this.register(ParticleTypes.END_ROD, new EndRodParticle.Factory());
+        this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory());
+        this.register(ParticleTypes.SWEEP_ATTACK, new SweepAttackParticle.Factory());
+        this.register(ParticleTypes.TOTEM_OF_UNDYING, new TotemParticle.Factory());
     }
 
-    public void register(int i, ParticleFactory particleFactory) {
-        this.factories.put(i, particleFactory);
+    public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory particleFactory) {
+        this.factories.put(particleType.getParameterCount(), particleFactory);
     }
 
-    public void addEmitter(Entity entity, ParticleType particleType) {
-        this.emitters.add(new EmitterParticle(this.world, entity, particleType));
+    public void addEmitter(Entity entity, ParticleOptions particleOptions) {
+        this.emitters.add(new EmitterParticle(this.world, entity, particleOptions));
     }
 
-    public void addEmitter(Entity entity, ParticleType particleType, int i) {
-        this.emitters.add(new EmitterParticle(this.world, entity, particleType, i));
+    public void addEmitter(Entity entity, ParticleOptions particleOptions, int i) {
+        this.emitters.add(new EmitterParticle(this.world, entity, particleOptions, i));
     }
 
     @Nullable
-    public Particle addParticle(int i, double d, double e, double f, double g, double h, double j, int... is) {
-        ParticleFactory particleFactory = this.factories.get(i);
+    public Particle addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+        ParticleFactory particleFactory = this.factories.get(particleOptions.getType().getParameterCount());
         if (particleFactory != null) {
-            Particle particle = particleFactory.create(i, this.world, d, e, f, g, h, j, is);
+            Particle particle = particleFactory.create(particleOptions, this.world, d, e, f, g, h, i);
             if (particle != null) {
                 this.add(particle);
                 return particle;

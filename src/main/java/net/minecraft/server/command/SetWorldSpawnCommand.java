@@ -1,52 +1,31 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 
-public class SetWorldSpawnCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "setworldspawn";
+public class SetWorldSpawnCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("setworldspawn")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .executes(commandContext -> setSpawnPoint(commandContext.getSource(), new BlockPos(commandContext.getSource().getPos())))
+                .then(
+                    CommandManager.argument("pos", BlockPosArgument.blockPos())
+                        .executes(commandContext -> setSpawnPoint(commandContext.getSource(), BlockPosArgument.getBlockPos(commandContext, "pos")))
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.setworldspawn.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        BlockPos blockPos;
-        if (strings.length == 0) {
-            blockPos = asPlayer(commandSource).getCommandSourceBlockPos();
-        } else {
-            if (strings.length != 3 || commandSource.getCommandSourceWorld() == null) {
-                throw new IncorrectUsageException("commands.setworldspawn.usage");
-            }
-
-            blockPos = parseBlockPos(commandSource, strings, 0, true);
-        }
-
-        commandSource.getCommandSourceWorld().setSpawnPoint(blockPos);
-        minecraftServer.getPlayerManager().sendPacket(new SpawnPointS2CPacket(blockPos));
-        sendSuccess(commandSource, this, "commands.setworldspawn.success", blockPos.getX(), blockPos.getY(), blockPos.getZ());
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : Collections.emptyList();
+    private static int setSpawnPoint(CommandSourceStack commandSourceStack, BlockPos blockPos) {
+        commandSourceStack.getWorld().setSpawnPoint(blockPos);
+        commandSourceStack.getServer().getPlayerManager().sendPacket(new SpawnPointS2CPacket(blockPos));
+        commandSourceStack.sendSuccess(new TranslatableText("commands.setworldspawn.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
+        return 1;
     }
 }
 

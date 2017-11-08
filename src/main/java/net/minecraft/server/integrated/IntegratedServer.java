@@ -14,14 +14,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
-import net.minecraft.util.HttpUtil;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportDetail;
@@ -40,7 +38,7 @@ public class IntegratedServer extends MinecraftServer {
     private final Minecraft minecraft;
     private final WorldSettings settings;
     private boolean paused;
-    private boolean published;
+    private int lanPort = -1;
     private LanServerPinger pinger;
 
     public IntegratedServer(
@@ -71,11 +69,6 @@ public class IntegratedServer extends MinecraftServer {
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.minecraft = minecraft;
         this.settings = this.isDemo() ? DemoServerWorld.SETTINGS : worldSettings;
-    }
-
-    @Override
-    protected CommandManager createCommandHandler() {
-        return new IntegratedCommandManager(this);
     }
 
     @Override
@@ -129,7 +122,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 17w43b");
+        LOGGER.info("Starting integrated minecraft server version 17w45a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -207,12 +200,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean broadcastRconToOps() {
-        return true;
-    }
-
-    @Override
-    public boolean broacastConsoleToOps() {
+    public boolean sendCommandSuccessToOps() {
         return true;
     }
 
@@ -288,30 +276,19 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public String publish(GameMode gameMode, boolean bl) {
+    public boolean publish(GameMode gameMode, boolean bl, int i) {
         try {
-            int i = -1;
-
-            try {
-                i = HttpUtil.getLocalPort();
-            } catch (IOException var5) {
-            }
-
-            if (i <= 0) {
-                i = 25564;
-            }
-
             this.getConnection().bind(null, i);
-            LOGGER.info("Started on {}", i);
-            this.published = true;
+            LOGGER.info("Started serving on {}", i);
+            this.lanPort = i;
             this.pinger = new LanServerPinger(this.getServerMotd(), i + "");
             this.pinger.start();
             this.getPlayerManager().setDefaultGameMode(gameMode);
             this.getPlayerManager().setAllowCommands(bl);
             this.minecraft.player.setClientPermissionLevel(bl ? 4 : 0);
-            return i + "";
-        } catch (IOException var6) {
-            return null;
+            return true;
+        } catch (IOException var5) {
+            return false;
         }
     }
 
@@ -343,8 +320,14 @@ public class IntegratedServer extends MinecraftServer {
         }
     }
 
+    @Override
     public boolean isPublished() {
-        return this.published;
+        return this.lanPort > -1;
+    }
+
+    @Override
+    public int getServerPort() {
+        return this.lanPort;
     }
 
     @Override

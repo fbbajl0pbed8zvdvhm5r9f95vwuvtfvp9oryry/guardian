@@ -39,15 +39,5 @@ public class Ops extends StoredUserList<GameProfile, OpEntry> {
     protected String getKey(GameProfile gameProfile) {
         return gameProfile.getId().toString();
     }
-
-    public GameProfile getProfile(String string) {
-        for (OpEntry opEntry : this.getEntries().values()) {
-            if (string.equalsIgnoreCase(opEntry.getUser().getName())) {
-                return opEntry.getUser();
-            }
-        }
-
-        return null;
-    }
 }
 

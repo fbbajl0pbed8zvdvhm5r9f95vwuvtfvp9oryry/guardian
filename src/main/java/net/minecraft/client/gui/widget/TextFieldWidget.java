@@ -3,6 +3,7 @@ package net.minecraft.client.gui.widget;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -38,8 +39,10 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
+    private String suggestion = null;
     private BiConsumer<Integer, String> responder;
     private Predicate<String> filter = Predicates.alwaysTrue();
+    private BiFunction<String, Integer, String> formatter = (string, integer) -> string;
 
     public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m) {
         this.id = i;
@@ -54,6 +57,10 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         this.responder = biConsumer;
     }
 
+    public void setFormatter(BiFunction<String, Integer, String> biFunction) {
+        this.formatter = biFunction;
+    }
+
     public void tick() {
         this.focusedTicks++;
     }
@@ -66,6 +73,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
                 this.text = string;
             }
 
+            this.onTextChanged(this.id, string);
             this.setCursorToEnd();
         }
     }
@@ -252,6 +260,14 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             return true;
         } else {
             switch (i) {
+                case 258:
+                    if (this.suggestion != null && this.selectionStart == this.text.length()) {
+                        String string = this.suggestion;
+                        this.suggestion = null;
+                        this.write(string);
+                    }
+
+                    return true;
                 case 259:
                     if (Screen.isControlDown()) {
                         if (this.editable) {
@@ -391,7 +407,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, l) : string;
-                p = this.textRenderer.drawWithShadow(string2, p, o, k);
+                p = this.textRenderer.drawWithShadow(this.formatter.apply(string2, this.firstCharacterIndex), p, o, k);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
@@ -404,7 +420,11 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             }
 
             if (!string.isEmpty() && bl && l < string.length()) {
-                p = this.textRenderer.drawWithShadow(string.substring(l), p, o, k);
+                p = this.textRenderer.drawWithShadow(this.formatter.apply(string.substring(l), this.selectionStart), p, o, k);
+            }
+
+            if (!bl3 && this.suggestion != null) {
+                this.textRenderer.drawWithShadow(this.suggestion, q - 1, o, -8355712);
             }
 
             if (bl2) {
@@ -463,6 +483,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         this.maxLength = i;
         if (this.text.length() > i) {
             this.text = this.text.substring(0, i);
+            this.onTextChanged(this.id, this.text);
         }
     }
 
@@ -496,9 +517,6 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         }
 
         this.focused = bl;
-        if (Minecraft.getInstance().screen != null) {
-            Minecraft.getInstance().screen.setFocused(bl);
-        }
     }
 
     public boolean isFocused() {
@@ -560,6 +578,10 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
 
     public void setVisible(boolean bl) {
         this.visible = bl;
+    }
+
+    public void setSuggestion(String string) {
+        this.suggestion = string;
     }
 }
 

@@ -15,7 +15,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.sound.SoundCategory;
@@ -209,7 +209,7 @@ public class PortalBlock extends TransparentBlock {
                 j = random.nextFloat() * 2.0F * k;
             }
 
-            world.addParticle(ParticleType.PORTAL, d, e, f, g, h, j);
+            world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, j);
         }
     }
 

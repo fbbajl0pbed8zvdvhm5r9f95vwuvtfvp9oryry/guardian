@@ -31,7 +31,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.x = this.player.prevX + (this.player.x - this.player.prevX) * f;
         this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;
         this.z = this.player.prevZ + (this.player.z - this.player.prevZ) * f;
-        BlockPos blockPos = this.minecraft.player.getCommandSourceBlockPos();
+        BlockPos blockPos = this.minecraft.player.getSourceBlockPos();
         World world = this.minecraft.player.world;
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(

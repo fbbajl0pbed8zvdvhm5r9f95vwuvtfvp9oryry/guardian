@@ -2,7 +2,7 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
@@ -29,7 +29,7 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
             this.dragon
                 .world
                 .addParticle(
-                    ParticleType.DRAGON_BREATH,
+                    ParticleTypes.DRAGON_BREATH,
                     g,
                     h,
                     j,

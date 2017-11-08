@@ -19,6 +19,10 @@ public class IpBans extends StoredUserList<String, IpBanEntry> {
         return this.contains(string);
     }
 
+    public boolean isBanned(String string) {
+        return this.contains(string);
+    }
+
     public IpBanEntry get(SocketAddress socketAddress) {
         String string = this.getIp(socketAddress);
         return this.get(string);

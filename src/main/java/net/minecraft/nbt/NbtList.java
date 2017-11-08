@@ -6,6 +6,8 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -211,6 +213,24 @@ public class NbtList extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.elements.hashCode();
+    }
+
+    @Override
+    public Text getDisplayText() {
+        LiteralText literalText = new LiteralText("[");
+
+        for (int i = 0; i < this.elements.size(); i++) {
+            Text text = new LiteralText("");
+            text.append(this.elements.get(i).getDisplayText());
+            if (i != this.elements.size() - 1) {
+                text.append(", ");
+            }
+
+            literalText.append(text);
+        }
+
+        literalText.append("]");
+        return literalText;
     }
 
     public int getElementType() {

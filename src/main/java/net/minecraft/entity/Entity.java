@@ -37,7 +37,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -51,8 +52,8 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.PortalForcer;
 import net.minecraft.server.world.ServerWorld;
@@ -169,7 +170,6 @@ public abstract class Entity implements CommandSource {
     private boolean invulnerable;
     protected UUID uuid;
     protected String uuidString;
-    private final CommandResults commandResults;
     protected boolean isGlowing;
     private final Set<String> commandTags;
     private boolean teleported;
@@ -189,7 +189,6 @@ public abstract class Entity implements CommandSource {
         this.firstTick = true;
         this.uuid = MathHelper.nextUuid(this.random);
         this.uuidString = this.uuid.toString();
-        this.commandResults = new CommandResults();
         this.commandTags = Sets.newHashSet();
         this.pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
         this.world = world;
@@ -221,12 +220,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean addCommandTag(String string) {
-        if (this.commandTags.size() >= 1024) {
-            return false;
-        }
-
-        this.commandTags.add(string);
-        return true;
+        return this.commandTags.size() >= 1024 ? false : this.commandTags.add(string);
     }
 
     public boolean removeScoreboardTag(String string) {
@@ -990,20 +984,14 @@ public abstract class Entity implements CommandSource {
             float k = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             this.world
                 .addParticle(
-                    ParticleType.WATER_BUBBLE,
-                    this.x + j,
-                    h + 1.0F,
-                    this.z + k,
-                    this.velocityX,
-                    this.velocityY - this.random.nextFloat() * 0.2F,
-                    this.velocityZ
+                    ParticleTypes.BUBBLE, this.x + j, h + 1.0F, this.z + k, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
                 );
         }
 
         for (int l = 0; l < 1.0F + this.width * 20.0F; l++) {
             float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             float n = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            this.world.addParticle(ParticleType.WATER_SPLASH, this.x + m, h + 1.0F, this.z + n, this.velocityX, this.velocityY, this.velocityZ);
+            this.world.addParticle(ParticleTypes.SPLASH, this.x + m, h + 1.0F, this.z + n, this.velocityX, this.velocityY, this.velocityZ);
         }
     }
 
@@ -1022,14 +1010,13 @@ public abstract class Entity implements CommandSource {
         if (blockState.getRenderType() != RenderType.INVISIBLE) {
             this.world
                 .addParticle(
-                    ParticleType.BLOCK_CRACK,
+                    new BlockParticleOptions(ParticleTypes.BLOCKCRACK, blockState),
                     this.x + (this.random.nextFloat() - 0.5) * this.width,
                     this.getShape().minY + 0.1,
                     this.z + (this.random.nextFloat() - 0.5) * this.width,
                     -this.velocityX * 4.0,
                     1.5,
-                    -this.velocityZ * 4.0,
-                    Block.serialize(blockState)
+                    -this.velocityZ * 4.0
                 );
         }
     }
@@ -1181,6 +1168,13 @@ public abstract class Entity implements CommandSource {
         return d * d + e * e + f * f;
     }
 
+    public double squaredDistanceTo(Vec3d vec3d) {
+        double d = this.x - vec3d.x;
+        double e = this.y - vec3d.y;
+        double f = this.z - vec3d.z;
+        return d * d + e * e + f * f;
+    }
+
     public void onPlayerCollision(PlayerEntity playerEntity) {
     }
 
@@ -1266,6 +1260,10 @@ public abstract class Entity implements CommandSource {
         return new Vec3d(d, e, g);
     }
 
+    public boolean hasCollision() {
+        return false;
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public HitResult rayTrace(double d, float f) {
@@ -1275,10 +1273,6 @@ public abstract class Entity implements CommandSource {
         return this.world.rayTrace(vec3d, vec3d3, false, false, true);
     }
 
-    public boolean hasCollision() {
-        return false;
-    }
-
     public boolean isPushable() {
         return false;
     }
@@ -1286,17 +1280,6 @@ public abstract class Entity implements CommandSource {
     public void takeKillScore(Entity entity, int i, DamageSource damageSource) {
         if (entity instanceof ServerPlayerEntity) {
             CriterionTriggers.ENTITY_KILLED_PLAYER.run((ServerPlayerEntity)entity, this, damageSource);
-        }
-    }
-
-    public boolean writeNbt(NbtCompound nbtCompound) {
-        String string = this.getTypeId();
-        if (!this.removed && string != null) {
-            nbtCompound.putString("id", string);
-            this.writeNbtWithoutId(nbtCompound);
-            return true;
-        } else {
-            return false;
         }
     }
 
@@ -1318,6 +1301,17 @@ public abstract class Entity implements CommandSource {
 
         e *= 64.0 * viewDistanceScaling;
         return d < e * e;
+    }
+
+    public boolean writeNbt(NbtCompound nbtCompound) {
+        String string = this.getTypeId();
+        if (!this.removed && string != null) {
+            nbtCompound.putString("id", string);
+            this.writeNbtWithoutId(nbtCompound);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
@@ -1369,7 +1363,6 @@ public abstract class Entity implements CommandSource {
                 nbtCompound.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
-            this.commandResults.writeNbt(nbtCompound);
             if (this.isSilent()) {
                 nbtCompound.putBoolean("Silent", this.isSilent());
             }
@@ -1474,7 +1467,6 @@ public abstract class Entity implements CommandSource {
             }
 
             this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
-            this.commandResults.readNbt(nbtCompound);
             this.setSilent(nbtCompound.getBoolean("Silent"));
             this.setNoGravity(nbtCompound.getBoolean("NoGravity"));
             this.setGlowing(nbtCompound.getBoolean("Glowing"));
@@ -1614,12 +1606,12 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public double getRideHeight() {
-        return 0.0;
-    }
-
     @Environment(EnvType.CLIENT)
     public void onPassengerLookAround(Entity entity) {
+    }
+
+    public double getRideHeight() {
+        return 0.0;
     }
 
     public double getMountHeight() {
@@ -1693,18 +1685,22 @@ public abstract class Entity implements CommandSource {
         return this.getPassengers().size() < 1;
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     public Vec3d getLookVector() {
         return this.getRotationVector(this.pitch, this.yaw);
+    }
+
+    public Vec2f getRotation() {
+        return new Vec2f(this.pitch, this.yaw);
     }
 
     public void onPortalCollision(BlockPos blockPos) {
@@ -1728,11 +1724,6 @@ public abstract class Entity implements CommandSource {
 
             this.inPortal = true;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec2f getRotation() {
-        return new Vec2f(this.pitch, this.yaw);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1939,7 +1930,6 @@ public abstract class Entity implements CommandSource {
         this.fallDistance = 0.0F;
     }
 
-    @Override
     public String getName() {
         if (this.hasCustomName()) {
             return this.getCustomName();
@@ -2166,8 +2156,19 @@ public abstract class Entity implements CommandSource {
         return this.uuidString;
     }
 
+    public String getScoreboardName() {
+        return this.uuidString;
+    }
+
     public boolean hasLiquidCollision() {
         return true;
+    }
+
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuidString());
+        return literalText;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2178,14 +2179,6 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuidString());
-        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -2214,12 +2207,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2250,13 +2243,13 @@ public abstract class Entity implements CommandSource {
         return this.shape;
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
-    }
-
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
+    }
+
+    public void setShape(Box box) {
+        this.shape = box;
     }
 
     public float getEyeHeight() {
@@ -2279,55 +2272,21 @@ public abstract class Entity implements CommandSource {
     public void sendMessage(Text text) {
     }
 
-    @Override
-    public boolean canUseCommand(int i, String string) {
-        return true;
-    }
-
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
+    public BlockPos getSourceBlockPos() {
         return new BlockPos(this.x, this.y + 0.5, this.z);
     }
 
-    @Override
-    public Vec3d getCommandSourcePos() {
+    public Vec3d getSourcePos() {
         return new Vec3d(this.x, this.y, this.z);
     }
 
-    @Override
-    public World getCommandSourceWorld() {
+    public World getSourceWorld() {
         return this.world;
     }
 
-    @Override
-    public Entity asEntity() {
-        return this;
-    }
-
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return false;
-    }
-
-    @Override
-    public void addResult(CommandResults.Type type, int i) {
-        if (this.world != null && !this.world.isClient) {
-            this.commandResults.add(this.world.getServer(), this, type, i);
-        }
-    }
-
     @Nullable
-    @Override
     public MinecraftServer getServer() {
         return this.world.getServer();
-    }
-
-    public CommandResults getCommandResults() {
-        return this.commandResults;
-    }
-
-    public void copyCommandResults(Entity entity) {
-        this.commandResults.copy(entity.getCommandResults());
     }
 
     public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, InteractionHand interactionHand) {
@@ -2477,6 +2436,38 @@ public abstract class Entity implements CommandSource {
 
     protected int getImmuneToFireTime() {
         return 1;
+    }
+
+    public CommandSourceStack createCommandSourceStack() {
+        return new CommandSourceStack(
+            this,
+            new Vec3d(this.x, this.y, this.z),
+            this.world instanceof ServerWorld ? (ServerWorld)this.world : null,
+            this.getPermissions(),
+            this.getName(),
+            this.getDisplayName(),
+            this.world.getServer(),
+            this
+        );
+    }
+
+    protected int getPermissions() {
+        return 0;
+    }
+
+    @Override
+    public boolean sendCommandSuccess() {
+        return true;
+    }
+
+    @Override
+    public boolean sendCommandFailure() {
+        return true;
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return true;
     }
 }
 

@@ -11,6 +11,10 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.google.gson.stream.JsonReader;
+import com.mojang.brigadier.StringReader;
+import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map.Entry;
@@ -42,6 +46,7 @@ public interface Text extends Iterable<Text> {
 
     class Serializer implements JsonDeserializer<Text>, JsonSerializer<Text> {
         private static final Gson GSON;
+        private static Field POS_FIELD;
 
         public Text deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonPrimitive()) {
@@ -213,12 +218,40 @@ public interface Text extends Iterable<Text> {
             return JsonUtils.fromJson(GSON, string, Text.class, true);
         }
 
+        public static Text fromJson(StringReader stringReader) {
+            try {
+                JsonReader jsonReader = new JsonReader(new java.io.StringReader(stringReader.getRemaining()));
+                jsonReader.setLenient(false);
+                Text text = GSON.getAdapter(Text.class).read(jsonReader);
+                stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
+                return text;
+            } catch (IOException iOException) {
+                throw new JsonParseException(iOException);
+            }
+        }
+
+        private static int getPos(JsonReader jsonReader) {
+            try {
+                return POS_FIELD.getInt(jsonReader);
+            } catch (IllegalAccessException illegalAccessException) {
+                throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
+            }
+        }
+
         static {
             GsonBuilder gsonBuilder = new GsonBuilder();
             gsonBuilder.registerTypeHierarchyAdapter(Text.class, new Text.Serializer());
             gsonBuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
             gsonBuilder.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
             GSON = gsonBuilder.create();
+
+            try {
+                new JsonReader(new java.io.StringReader(""));
+                POS_FIELD = JsonReader.class.getDeclaredField("pos");
+                POS_FIELD.setAccessible(true);
+            } catch (NoSuchFieldException noSuchFieldException) {
+                throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", noSuchFieldException);
+            }
         }
     }
 }

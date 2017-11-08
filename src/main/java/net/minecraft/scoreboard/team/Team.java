@@ -8,6 +8,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 
 public class Team extends AbstractTeam {
     private final Scoreboard scoreboard;
@@ -36,6 +40,17 @@ public class Team extends AbstractTeam {
 
     public String getDisplayName() {
         return this.displayName;
+    }
+
+    public Text getDecoratedDisplayName() {
+        Text text = TextUtils.wrapInSquareBrackets(new LiteralText(this.displayName));
+        text.getStyle().setInsertion(this.name);
+        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.name)));
+        if (this.color != Formatting.RESET) {
+            text.getStyle().setColor(this.getColor());
+        }
+
+        return text;
     }
 
     public void setDisplayName(String string) {

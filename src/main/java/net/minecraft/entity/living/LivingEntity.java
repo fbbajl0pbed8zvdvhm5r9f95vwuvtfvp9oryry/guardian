@@ -51,7 +51,9 @@ import net.minecraft.entity.living.mob.passive.animal.FlyingAnimal;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.entity.particle.ItemParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
@@ -66,6 +68,7 @@ import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -205,7 +208,8 @@ public abstract class LivingEntity extends Entity {
             if (blockState.getMaterial() != Material.AIR) {
                 double e = Math.min(0.2F + f / 15.0F, 2.5);
                 int i = (int)(150.0 * e);
-                ((ServerWorld)this.world).addParticle(ParticleType.BLOCK_DUST, this.x, this.y, this.z, i, 0.0, 0.0, 0.0, 0.15F, Block.serialize(blockState));
+                ((ServerWorld)this.world)
+                    .addParticle(new BlockParticleOptions(ParticleTypes.BLOCK, blockState), this.x, this.y, this.z, i, 0.0, 0.0, 0.0, 0.15F);
             }
         }
 
@@ -254,8 +258,7 @@ public abstract class LivingEntity extends Entity {
                             float f = this.random.nextFloat() - this.random.nextFloat();
                             float g = this.random.nextFloat() - this.random.nextFloat();
                             float h = this.random.nextFloat() - this.random.nextFloat();
-                            this.world
-                                .addParticle(ParticleType.WATER_BUBBLE, this.x + f, this.y + g, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
+                            this.world.addParticle(ParticleTypes.BUBBLE, this.x + f, this.y + g, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
                         }
 
                         this.takeDamage(DamageSource.DROWN, 2.0F);
@@ -353,7 +356,7 @@ public abstract class LivingEntity extends Entity {
                 double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        ParticleType.EXPLOSION_NORMAL,
+                        ParticleTypes.POOF,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
@@ -501,7 +504,8 @@ public abstract class LivingEntity extends Entity {
         this.lastAttackedTime = nbtCompound.getInt("HurtByTimestamp");
         if (nbtCompound.contains("Team", 8)) {
             String string = nbtCompound.getString("Team");
-            boolean bl = this.world.getScoreboard().addMemberToTeam(this.getUuidString(), string);
+            Team team = this.world.getScoreboard().getTeam(string);
+            boolean bl = team != null && this.world.getScoreboard().addMemberToTeam(this.getUuidString(), team);
             if (!bl) {
                 LOGGER.warn("Unable to add mob to team \"" + string + "\" (that team probably doesn't exist)");
             }
@@ -559,7 +563,7 @@ public abstract class LivingEntity extends Entity {
                 double f = (i >> 0 & 0xFF) / 255.0;
                 this.world
                     .addParticle(
-                        bl ? ParticleType.SPELL_MOB_AMBIENT : ParticleType.SPELL_MOB,
+                        bl ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT,
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
@@ -598,15 +602,20 @@ public abstract class LivingEntity extends Entity {
         this.syncedData.set(EFFECT_PARTICLES_COLOR, 0);
     }
 
-    public void clearStatusEffects() {
-        if (!this.world.isClient) {
-            Iterator<StatusEffectInstance> iterator = this.statusEffects.values().iterator();
-
-            while (iterator.hasNext()) {
-                this.onStatusEffectRemoved(iterator.next());
-                iterator.remove();
-            }
+    public boolean clearStatusEffects() {
+        if (this.world.isClient) {
+            return false;
         }
+
+        Iterator<StatusEffectInstance> iterator = this.statusEffects.values().iterator();
+
+        boolean bl;
+        for (bl = false; iterator.hasNext(); bl = true) {
+            this.onStatusEffectRemoved(iterator.next());
+            iterator.remove();
+        }
+
+        return bl;
     }
 
     public Collection<StatusEffectInstance> getStatusEffects() {
@@ -626,15 +635,20 @@ public abstract class LivingEntity extends Entity {
         return this.statusEffects.get(statusEffect);
     }
 
-    public void addStatusEffect(StatusEffectInstance statusEffectInstance) {
-        if (this.canHaveStatusEffect(statusEffectInstance)) {
+    public boolean addStatusEffect(StatusEffectInstance statusEffectInstance) {
+        if (!this.canHaveStatusEffect(statusEffectInstance)) {
+            return false;
+        } else {
             StatusEffectInstance statusEffectInstance2 = this.statusEffects.get(statusEffectInstance.getEffect());
             if (statusEffectInstance2 == null) {
                 this.statusEffects.put(statusEffectInstance.getEffect(), statusEffectInstance);
                 this.onStatusEffectApplied(statusEffectInstance);
-            } else {
-                statusEffectInstance2.combine(statusEffectInstance);
+                return true;
+            } else if (statusEffectInstance2.combine(statusEffectInstance)) {
                 this.onStatusEffectUpgraded(statusEffectInstance2, true);
+                return true;
+            } else {
+                return false;
             }
         }
     }
@@ -659,10 +673,13 @@ public abstract class LivingEntity extends Entity {
         return this.statusEffects.remove(statusEffect);
     }
 
-    public void removeStatusEffect(StatusEffect statusEffect) {
+    public boolean removeStatusEffect(StatusEffect statusEffect) {
         StatusEffectInstance statusEffectInstance = this.removeEffect(statusEffect);
         if (statusEffectInstance != null) {
             this.onStatusEffectRemoved(statusEffectInstance);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -928,7 +945,7 @@ public abstract class LivingEntity extends Entity {
             vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
             vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
             vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
-            this.world.addParticle(ParticleType.ITEM_CRACK, vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z, Item.getId(itemStack.getItem()));
+            this.world.addParticle(new ItemParticleOptions(ParticleTypes.ICONCRACK, itemStack), vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z);
         }
     }
 
@@ -2116,25 +2133,10 @@ public abstract class LivingEntity extends Entity {
                     vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
                     vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
                     vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
-                    if (itemStack.hasCustomData()) {
-                        this.world
-                            .addParticle(
-                                ParticleType.ITEM_CRACK,
-                                vec3d2.x,
-                                vec3d2.y,
-                                vec3d2.z,
-                                vec3d.x,
-                                vec3d.y + 0.05,
-                                vec3d.z,
-                                Item.getId(itemStack.getItem()),
-                                itemStack.getMetadata()
-                            );
-                    } else {
-                        this.world
-                            .addParticle(
-                                ParticleType.ITEM_CRACK, vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z, Item.getId(itemStack.getItem())
-                            );
-                    }
+                    this.world
+                        .addParticle(
+                            new ItemParticleOptions(ParticleTypes.ICONCRACK, itemStack), vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z
+                        );
                 }
 
                 this.playSound(
@@ -2242,7 +2244,7 @@ public abstract class LivingEntity extends Entity {
             double p = g + (this.x - g) * l + (random.nextDouble() - 0.5) * this.width * 2.0;
             double q = h + (this.y - h) * l + random.nextDouble() * this.height;
             double r = i + (this.z - i) * l + (random.nextDouble() - 0.5) * this.width * 2.0;
-            world.addParticle(ParticleType.PORTAL, p, q, r, m, n, o);
+            world.addParticle(ParticleTypes.PORTAL, p, q, r, m, n, o);
         }
 
         if (this instanceof PathFinderMobEntity) {

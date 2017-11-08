@@ -1,55 +1,52 @@
 package net.minecraft.server.dedicated.command;
 
 import com.mojang.authlib.GameProfile;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.GameProfileArgument;
+import net.minecraft.server.PlayerBans;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TextUtils;
+import net.minecraft.text.TranslatableText;
 
-public class PardonCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "pardon";
+public class PardonCommand {
+    private static final SimpleCommandExceptionType PLAYER_IS_NOT_BANNED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.pardon.failed", "Nothing changed, the player isn't banned"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("pardon")
+                .requires(
+                    commandSourceStack -> commandSourceStack.getServer().getPlayerManager().getIpBans().isEnabled() && commandSourceStack.hasPermissions(3)
+                )
+                .then(
+                    CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                        .executes(commandContext -> pardon(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
+    private static int pardon(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+        PlayerBans playerBans = commandSourceStack.getServer().getPlayerManager().getBans();
+        int i = 0;
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.unban.usage";
-    }
-
-    @Override
-    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
-        return minecraftServer.getPlayerManager().getBans().isEnabled() && super.canUse(minecraftServer, commandSource);
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length == 1 && strings[0].length() > 0) {
-            GameProfile gameProfile = minecraftServer.getPlayerManager().getBans().getProfile(strings[0]);
-            if (gameProfile == null) {
-                throw new CommandException("commands.unban.failed", strings[0]);
+        for (GameProfile gameProfile : collection) {
+            if (playerBans.isBanned(gameProfile)) {
+                playerBans.remove(gameProfile);
+                i++;
+                commandSourceStack.sendSuccess(new TranslatableText("commands.pardon.success", TextUtils.getDisplayName(gameProfile)), true);
             }
-
-            minecraftServer.getPlayerManager().getBans().remove(gameProfile);
-            sendSuccess(commandSource, this, "commands.unban.success", strings[0]);
-        } else {
-            throw new IncorrectUsageException("commands.unban.usage");
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerManager().getBans().getNames()) : Collections.emptyList();
+        if (i == 0) {
+            throw PLAYER_IS_NOT_BANNED_EXCEPTION.create();
+        } else {
+            return i;
+        }
     }
 }
 

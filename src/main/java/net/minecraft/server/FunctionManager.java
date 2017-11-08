@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import com.google.common.collect.Maps;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Map;
@@ -10,10 +11,8 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.command.function.CommandFunction;
-import net.minecraft.server.command.handler.CommandHandler;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.Tickable;
-import net.minecraft.world.World;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,30 +27,11 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     private CommandFunction gameLoopFunction;
     private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
     private boolean isInFunction = false;
-    private final CommandSource source = new CommandSource() {
-        @Override
-        public String getName() {
-            return FunctionManager.this.name;
-        }
-
-        @Override
-        public boolean canUseCommand(int i, String string) {
-            return i <= 2;
-        }
-
-        @Override
-        public World getCommandSourceWorld() {
-            return FunctionManager.this.server.worlds[0];
-        }
-
-        @Override
-        public MinecraftServer getServer() {
-            return FunctionManager.this.server;
-        }
-    };
+    private final CommandSourceStack source;
 
     public FunctionManager(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
+        this.source = minecraftServer.createCommandSourceStack().withPermissions(2).silent();
         minecraftServer.getResourceManager().addListener(this);
     }
 
@@ -60,16 +40,12 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         return this.customFunctions.get(identifier);
     }
 
-    public CommandHandler getCommandHandler() {
-        return this.server.getCommandHandler();
+    public MinecraftServer getServer() {
+        return this.server;
     }
 
     public int getMaxCommandChainLength() {
         return this.server.worlds[0].getGameRules().getInt("maxCommandChainLength");
-    }
-
-    public Map<Identifier, CommandFunction> getAll() {
-        return this.customFunctions;
     }
 
     @Override
@@ -85,11 +61,11 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         }
     }
 
-    public int run(CommandFunction commandFunction, CommandSource commandSource) {
+    public int run(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
         int i = this.getMaxCommandChainLength();
         if (this.isInFunction) {
             if (this.queuedCommands.size() < i) {
-                this.queuedCommands.addFirst(new FunctionManager.QueuedCommand(this, commandSource, new CommandFunction.FunctionEntry(commandFunction)));
+                this.queuedCommands.addFirst(new FunctionManager.QueuedCommand(this, commandSourceStack, new CommandFunction.FunctionEntry(commandFunction)));
             }
 
             return 0;
@@ -100,7 +76,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
 
                 for (int k = entrys.length - 1; k >= 0; k--) {
-                    this.queuedCommands.push(new FunctionManager.QueuedCommand(this, commandSource, entrys[k]));
+                    this.queuedCommands.push(new FunctionManager.QueuedCommand(this, commandSourceStack, entrys[k]));
                 }
 
                 while (!this.queuedCommands.isEmpty()) {
@@ -129,7 +105,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
 
             try (Resource resource = resourceManager.getResource(identifier)) {
-                this.customFunctions.put(identifier2, CommandFunction.of(this, IOUtils.readLines(resource.asStream(), StandardCharsets.UTF_8)));
+                this.customFunctions.put(identifier2, CommandFunction.of(identifier2, this, IOUtils.readLines(resource.asStream(), StandardCharsets.UTF_8)));
             } catch (Throwable throwable) {
                 LOGGER.error("Couldn't read function " + identifier2 + " from " + identifier, throwable);
             }
@@ -140,19 +116,26 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         }
     }
 
+    public CommandSourceStack getCommandHandler() {
+        return this.source;
+    }
+
     public static class QueuedCommand {
         private final FunctionManager manager;
-        private final CommandSource source;
+        private final CommandSourceStack source;
         private final CommandFunction.Entry entry;
 
-        public QueuedCommand(FunctionManager functionManager, CommandSource commandSource, CommandFunction.Entry entry) {
+        public QueuedCommand(FunctionManager functionManager, CommandSourceStack commandSourceStack, CommandFunction.Entry entry) {
             this.manager = functionManager;
-            this.source = commandSource;
+            this.source = commandSourceStack;
             this.entry = entry;
         }
 
         public void run(ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
-            this.entry.run(this.manager, this.source, arrayDeque, i);
+            try {
+                this.entry.run(this.manager, this.source, arrayDeque, i);
+            } catch (CommandSyntaxException var4) {
+            }
         }
 
         @Override

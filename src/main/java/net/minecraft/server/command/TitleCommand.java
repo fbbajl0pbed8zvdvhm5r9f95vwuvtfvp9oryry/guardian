@@ -1,110 +1,163 @@
 package net.minecraft.server.command;
 
-import com.google.gson.JsonParseException;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.TextArgument;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.text.TextUtils;
-import net.minecraft.util.math.BlockPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.text.TranslatableText;
 
-public class TitleCommand extends AbstractCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
-
-    @Override
-    public String getName() {
-        return "title";
+public class TitleCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("title")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("targets", EntityArgument.players())
+                        .then(
+                            CommandManager.literal("clear")
+                                .executes(commandContext -> clear(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets")))
+                        )
+                        .then(
+                            CommandManager.literal("reset")
+                                .executes(commandContext -> reset(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets")))
+                        )
+                        .then(
+                            CommandManager.literal("title")
+                                .then(
+                                    CommandManager.argument("title", TextArgument.text())
+                                        .executes(
+                                            commandContext -> show(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                TextArgument.getText(commandContext, "title"),
+                                                TitlesS2CPacket.Type.TITLE
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("subtitle")
+                                .then(
+                                    CommandManager.argument("title", TextArgument.text())
+                                        .executes(
+                                            commandContext -> show(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                TextArgument.getText(commandContext, "title"),
+                                                TitlesS2CPacket.Type.SUBTITLE
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("actionbar")
+                                .then(
+                                    CommandManager.argument("title", TextArgument.text())
+                                        .executes(
+                                            commandContext -> show(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                TextArgument.getText(commandContext, "title"),
+                                                TitlesS2CPacket.Type.ACTIONBAR
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("times")
+                                .then(
+                                    CommandManager.argument("fadeIn", IntegerArgumentType.integer(0))
+                                        .then(
+                                            CommandManager.argument("stay", IntegerArgumentType.integer(0))
+                                                .then(
+                                                    CommandManager.argument("fadeOut", IntegerArgumentType.integer(0))
+                                                        .executes(
+                                                            commandContext -> times(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                                IntegerArgumentType.getInteger(commandContext, "fadeIn"),
+                                                                IntegerArgumentType.getInteger(commandContext, "stay"),
+                                                                IntegerArgumentType.getInteger(commandContext, "fadeOut")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+    private static int clear(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection) {
+        TitlesS2CPacket titlesS2CPacket = new TitlesS2CPacket(TitlesS2CPacket.Type.CLEAR, null);
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.title.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 2) {
-            throw new IncorrectUsageException("commands.title.usage");
-        }
-
-        if (strings.length < 3) {
-            if ("title".equals(strings[1]) || "subtitle".equals(strings[1]) || "actionbar".equals(strings[1])) {
-                throw new IncorrectUsageException("commands.title.usage.title");
-            }
-
-            if ("times".equals(strings[1])) {
-                throw new IncorrectUsageException("commands.title.usage.times");
-            }
-        }
-
-        ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
-        TitlesS2CPacket.Type type = TitlesS2CPacket.Type.byName(strings[1]);
-        if (type != TitlesS2CPacket.Type.CLEAR && type != TitlesS2CPacket.Type.RESET) {
-            if (type == TitlesS2CPacket.Type.TIMES) {
-                if (strings.length != 5) {
-                    throw new IncorrectUsageException("commands.title.usage");
-                }
-
-                int i = parseInt(strings[2]);
-                int j = parseInt(strings[3]);
-                int k = parseInt(strings[4]);
-                TitlesS2CPacket titlesS2CPacket2 = new TitlesS2CPacket(i, j, k);
-                serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket2);
-                sendSuccess(commandSource, this, "commands.title.success");
-            } else {
-                if (strings.length < 3) {
-                    throw new IncorrectUsageException("commands.title.usage");
-                }
-
-                String string = parseString(strings, 2);
-
-                Text text;
-                try {
-                    text = Text.Serializer.fromJson(string);
-                } catch (JsonParseException jsonParseException) {
-                    throw jsonException(jsonParseException);
-                }
-
-                TitlesS2CPacket titlesS2CPacket3 = new TitlesS2CPacket(type, TextUtils.updateForEntity(commandSource, text, serverPlayerEntity));
-                serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket3);
-                sendSuccess(commandSource, this, "commands.title.success");
-            }
-        } else {
-            if (strings.length != 2) {
-                throw new IncorrectUsageException("commands.title.usage");
-            }
-
-            TitlesS2CPacket titlesS2CPacket = new TitlesS2CPacket(type, null);
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
             serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket);
-            sendSuccess(commandSource, this, "commands.title.success");
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.cleared.single", collection.iterator().next().getDisplayName()), true);
         } else {
-            return strings.length == 2 ? suggestMatching(strings, TitlesS2CPacket.Type.getNames()) : Collections.emptyList();
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.cleared.multiple", collection.size()), true);
         }
+
+        return collection.size();
     }
 
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
+    private static int reset(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection) {
+        TitlesS2CPacket titlesS2CPacket = new TitlesS2CPacket(TitlesS2CPacket.Type.RESET, null);
+
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket);
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.reset.single", collection.iterator().next().getDisplayName()), true);
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.reset.multiple", collection.size()), true);
+        }
+
+        return collection.size();
+    }
+
+    private static int show(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text, TitlesS2CPacket.Type type) {
+        TitlesS2CPacket titlesS2CPacket = new TitlesS2CPacket(type, text);
+
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket);
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.title.show." + type.name().toLowerCase() + ".single", collection.iterator().next().getDisplayName()), true
+            );
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.show." + type.name().toLowerCase() + ".multiple", collection.size()), true);
+        }
+
+        return collection.size();
+    }
+
+    private static int times(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, int i, int j, int k) {
+        TitlesS2CPacket titlesS2CPacket = new TitlesS2CPacket(i, j, k);
+
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket);
+        }
+
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.times.single", collection.iterator().next().getDisplayName()), true);
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.title.times.multiple", collection.size()), true);
+        }
+
+        return collection.size();
     }
 }
 

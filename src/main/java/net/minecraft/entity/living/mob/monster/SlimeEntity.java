@@ -17,7 +17,8 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -108,8 +109,8 @@ public class SlimeEntity extends MobEntity implements Monster {
         return this.getSize() <= 1;
     }
 
-    protected ParticleType getParticleType() {
-        return ParticleType.SLIME;
+    protected ParticleOptions getParticleType() {
+        return ParticleTypes.ITEM_SLIME;
     }
 
     @Override
@@ -130,7 +131,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float h = MathHelper.sin(f) * i * 0.5F * g;
                 float k = MathHelper.cos(f) * i * 0.5F * g;
                 World var10000 = this.world;
-                ParticleType var10001 = this.getParticleType();
+                ParticleOptions var10001 = this.getParticleType();
                 double var10002 = this.x + h;
                 double var10004 = this.z + k;
                 var10000.addParticle(var10001, var10002, this.getShape().minY, var10004, 0.0, 0.0, 0.0);

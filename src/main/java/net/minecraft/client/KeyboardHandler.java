@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
@@ -81,7 +82,7 @@ public class KeyboardHandler {
             }
 
             if (i == 78) {
-                if (!this.minecraft.player.canUseCommand(2, "")) {
+                if (this.minecraft.player.getPermissions() < 2) {
                     this.sendDebugInfo("debug.creative_spectator.error");
                 } else if (this.minecraft.player.isCreative()) {
                     this.minecraft.player.sendChat("/gamemode spectator");
@@ -134,10 +135,11 @@ public class KeyboardHandler {
                 this.debugCrashKeyTime = Minecraft.getTime();
             }
 
-            Screen screen = this.minecraft.screen;
-            if (k == 1 && (!(this.minecraft.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)screen).time <= Minecraft.getTime() - 20L)) {
+            GuiEventListener guiEventListener = this.minecraft.screen;
+            if (k == 1
+                && (!(this.minecraft.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)guiEventListener).time <= Minecraft.getTime() - 20L)) {
                 if (this.minecraft.options.fullscreenKey.matches(i, j)) {
-                    this.minecraft.window.updateFullscreen();
+                    this.minecraft.window.toggleFullscreen();
                     return;
                 }
 
@@ -152,18 +154,19 @@ public class KeyboardHandler {
                         );
                     return;
                 }
-
-                if (i == 66 && Screen.isControlDown() && (screen == null || !screen.isFocused())) {
-                    this.minecraft.options.set(GameOptions.Option.NARRATOR, 1);
-                    if (screen instanceof ChatOptionsScreen) {
-                        ((ChatOptionsScreen)screen).updateNarratorButtonText();
-                    }
-                }
             }
 
-            if (screen != null && (k == 1 || k == 2 && this.sendRepeatsToGui)) {
+            if (guiEventListener != null) {
                 boolean[] bls = new boolean[]{false};
-                screen.wrapScreenError(() -> bls[0] = screen.keyPressed(i, j, m), "keyPressed event handler");
+                Screen.wrapScreenError(() -> {
+                    if (k != 1 && (k != 2 || !this.sendRepeatsToGui)) {
+                        if (k == 0) {
+                            bls[0] = guiEventListener.keyReleased(i, j, m);
+                        }
+                    } else {
+                        bls[0] = guiEventListener.keyPressed(i, j, m);
+                    }
+                }, "keyPressed event handler", guiEventListener.getClass().getCanonicalName());
                 if (bls[0]) {
                     return;
                 }
@@ -172,6 +175,13 @@ public class KeyboardHandler {
             if (this.minecraft.screen == null || this.minecraft.screen.passEvents) {
                 InputConstants.Key key = InputConstants.getKey(i, j);
                 if (k != 0) {
+                    if (i == 66 && Screen.isControlDown()) {
+                        this.minecraft.options.set(GameOptions.Option.NARRATOR, 1);
+                        if (guiEventListener instanceof ChatOptionsScreen) {
+                            ((ChatOptionsScreen)guiEventListener).updateNarratorButtonText();
+                        }
+                    }
+
                     if (i == 293 && this.minecraft.gameRenderer != null) {
                         this.minecraft.gameRenderer.disableShader();
                     }
@@ -225,12 +235,17 @@ public class KeyboardHandler {
 
     private void charTyped(long l, int i, int j) {
         if (l == this.minecraft.window.getWindow()) {
-            if (this.minecraft.screen != null) {
+            GuiEventListener guiEventListener = this.minecraft.screen;
+            if (guiEventListener != null) {
                 if (Character.charCount(i) == 1) {
-                    this.minecraft.screen.wrapScreenError(() -> this.minecraft.screen.charTyped((char)i, j), "charTyped event handler");
+                    Screen.wrapScreenError(
+                        () -> guiEventListener.charTyped((char)i, j), "charTyped event handler", guiEventListener.getClass().getCanonicalName()
+                    );
                 } else {
                     for (char c : Character.toChars(i)) {
-                        this.minecraft.screen.wrapScreenError(() -> this.minecraft.screen.charTyped(c, j), "charTyped event handler");
+                        Screen.wrapScreenError(
+                            () -> guiEventListener.charTyped(c, j), "charTyped event handler", guiEventListener.getClass().getCanonicalName()
+                        );
                     }
                 }
             }
@@ -247,7 +262,14 @@ public class KeyboardHandler {
     }
 
     public String getClipboard() {
-        return GLFW.glfwGetClipboardString(this.minecraft.window.getWindow());
+        GLFW.glfwSetErrorCallback((i, l) -> {
+            if (i != 65545) {
+                this.minecraft.window.defaultErrorCallback(i, l);
+            }
+        });
+        String string = GLFW.glfwGetClipboardString(this.minecraft.window.getWindow());
+        this.minecraft.window.setDefaultGlErrorCallback();
+        return string == null ? "" : string;
     }
 
     public void setClipboard(String string) {

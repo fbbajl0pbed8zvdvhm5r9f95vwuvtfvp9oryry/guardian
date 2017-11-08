@@ -2,7 +2,7 @@ package net.minecraft.entity.living.player;
 
 import java.util.Arrays;
 import java.util.List;
-import javax.annotation.Nullable;
+import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -14,7 +14,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
@@ -171,58 +170,43 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public int removeAll(@Nullable Item item, int i, int j, @Nullable NbtCompound nbtCompound) {
-        int k = 0;
+    public int removeAll(Predicate<ItemStack> predicate, int i) {
+        int j = 0;
 
-        for (int l = 0; l < this.getSize(); l++) {
-            ItemStack itemStack = this.getItem(l);
-            if (!itemStack.isEmpty()
-                && (item == null || itemStack.getItem() == item)
-                && (i <= -1 || itemStack.getMetadata() == i)
-                && (nbtCompound == null || NbtUtils.matches(nbtCompound, itemStack.getNbt(), true))) {
-                int m = j <= 0 ? itemStack.getSize() : Math.min(j - k, itemStack.getSize());
-                k += m;
-                if (j != 0) {
-                    itemStack.decrease(m);
+        for (int k = 0; k < this.getSize(); k++) {
+            ItemStack itemStack = this.getItem(k);
+            if (!itemStack.isEmpty() && predicate.test(itemStack)) {
+                int l = i <= 0 ? itemStack.getSize() : Math.min(i - j, itemStack.getSize());
+                j += l;
+                if (i != 0) {
+                    itemStack.decrease(l);
                     if (itemStack.isEmpty()) {
-                        this.setItem(l, ItemStack.EMPTY);
+                        this.setItem(k, ItemStack.EMPTY);
                     }
 
-                    if (j > 0 && k >= j) {
-                        return k;
+                    if (i > 0 && j >= i) {
+                        return j;
                     }
                 }
             }
         }
 
-        if (!this.cursorItem.isEmpty()) {
-            if (item != null && this.cursorItem.getItem() != item) {
-                return k;
-            }
-
-            if (i > -1 && this.cursorItem.getMetadata() != i) {
-                return k;
-            }
-
-            if (nbtCompound != null && !NbtUtils.matches(nbtCompound, this.cursorItem.getNbt(), true)) {
-                return k;
-            }
-
-            int n = j <= 0 ? this.cursorItem.getSize() : Math.min(j - k, this.cursorItem.getSize());
-            k += n;
-            if (j != 0) {
-                this.cursorItem.decrease(n);
+        if (!this.cursorItem.isEmpty() && predicate.test(this.cursorItem)) {
+            int m = i <= 0 ? this.cursorItem.getSize() : Math.min(i - j, this.cursorItem.getSize());
+            j += m;
+            if (i != 0) {
+                this.cursorItem.decrease(m);
                 if (this.cursorItem.isEmpty()) {
                     this.cursorItem = ItemStack.EMPTY;
                 }
 
-                if (j > 0 && k >= j) {
-                    return k;
+                if (i > 0 && j >= i) {
+                    return j;
                 }
             }
         }
 
-        return k;
+        return j;
     }
 
     private int addItemStack(ItemStack itemStack) {

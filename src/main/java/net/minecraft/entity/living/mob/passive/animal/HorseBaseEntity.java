@@ -37,7 +37,8 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.AnimalInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryListener;
@@ -330,14 +331,12 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     @Nullable
     @Override
     protected SoundEvent getDeathSound() {
-        this.setEating();
         return null;
     }
 
     @Nullable
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        this.setEating();
         if (this.random.nextInt(3) == 0) {
             this.updateAnger();
         }
@@ -348,7 +347,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        this.setEating();
         if (this.random.nextInt(10) == 0 && !this.isDead()) {
             this.updateAnger();
         }
@@ -366,7 +364,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Nullable
     protected SoundEvent getAngrySound() {
-        this.setEating();
         this.updateAnger();
         return null;
     }
@@ -479,7 +476,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         if (this.isBaby() && i > 0) {
             this.world
                 .addParticle(
-                    ParticleType.VILLAGER_HAPPY,
+                    ParticleTypes.HAPPY_VILLAGER,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 0.5 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
@@ -938,7 +935,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Environment(EnvType.CLIENT)
     protected void addTamingParticles(boolean bl) {
-        ParticleType particleType = bl ? ParticleType.HEART : ParticleType.SMOKE_NORMAL;
+        ParticleOptions particleOptions = bl ? ParticleTypes.HEART : ParticleTypes.SMOKE;
 
         for (int i = 0; i < 7; i++) {
             double d = this.random.nextGaussian() * 0.02;
@@ -946,7 +943,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             double f = this.random.nextGaussian() * 0.02;
             this.world
                 .addParticle(
-                    particleType,
+                    particleOptions,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 0.5 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

@@ -17,7 +17,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
@@ -486,7 +487,7 @@ public class ArmorStandEntity extends LivingEntity {
         if (this.world instanceof ServerWorld) {
             ((ServerWorld)this.world)
                 .addParticle(
-                    ParticleType.BLOCK_DUST,
+                    new BlockParticleOptions(ParticleTypes.BLOCK, Blocks.PLANKS.defaultState()),
                     this.x,
                     this.y + this.height / 1.5,
                     this.z,
@@ -494,8 +495,7 @@ public class ArmorStandEntity extends LivingEntity {
                     this.width / 4.0F,
                     this.height / 4.0F,
                     this.width / 4.0F,
-                    0.05,
-                    Block.serialize(Blocks.PLANKS.defaultState())
+                    0.05
                 );
         }
     }

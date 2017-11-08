@@ -8,7 +8,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -28,6 +28,7 @@ public class RepeaterBlock extends DiodeBlock {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false));
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public String getName() {
         return I18n.translate("item.diode.name");
@@ -109,6 +110,12 @@ public class RepeaterBlock extends DiodeBlock {
         return isDiode(blockState);
     }
 
+    @Override
+    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+        super.onRemoved(world, blockPos, blockState);
+        this.updateNeighbors(world, blockPos, blockState);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
@@ -125,14 +132,8 @@ public class RepeaterBlock extends DiodeBlock {
             g /= 16.0F;
             double h = g * direction.getOffsetX();
             double i = g * direction.getOffsetZ();
-            world.addParticle(ParticleType.REDSTONE, d + h, e, f + i, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleTypes.DUST, d + h, e, f + i, 0.0, 0.0, 0.0);
         }
-    }
-
-    @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        super.onRemoved(world, blockPos, blockState);
-        this.updateNeighbors(world, blockPos, blockState);
     }
 
     @Override

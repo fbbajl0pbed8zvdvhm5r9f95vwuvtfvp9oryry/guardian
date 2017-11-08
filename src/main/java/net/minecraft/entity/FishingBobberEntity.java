@@ -12,7 +12,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -341,20 +341,20 @@ public class FishingBobberEntity extends Entity {
                 Block block = serverWorld.getBlockState(new BlockPos(d, e - 1.0, j)).getBlock();
                 if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
                     if (this.random.nextFloat() < 0.15F) {
-                        serverWorld.addParticle(ParticleType.WATER_BUBBLE, d, e - 0.1F, j, 1, g, 0.1, h, 0.0);
+                        serverWorld.addParticle(ParticleTypes.BUBBLE, d, e - 0.1F, j, 1, g, 0.1, h, 0.0);
                     }
 
                     float k = g * 0.04F;
                     float l = h * 0.04F;
-                    serverWorld.addParticle(ParticleType.WATER_WAKE, d, e, j, 0, l, 0.01, -k, 1.0);
-                    serverWorld.addParticle(ParticleType.WATER_WAKE, d, e, j, 0, -l, 0.01, k, 1.0);
+                    serverWorld.addParticle(ParticleTypes.FISHING, d, e, j, 0, l, 0.01, -k, 1.0);
+                    serverWorld.addParticle(ParticleTypes.FISHING, d, e, j, 0, -l, 0.01, k, 1.0);
                 }
             } else {
                 this.velocityY = -0.4F * MathHelper.nextFloat(this.random, 0.6F, 1.0F);
                 this.playSound(SoundEvents.ENTITY_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 double m = this.getShape().minY + 0.5;
-                serverWorld.addParticle(ParticleType.WATER_BUBBLE, this.x, m, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
-                serverWorld.addParticle(ParticleType.WATER_WAKE, this.x, m, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
+                serverWorld.addParticle(ParticleTypes.BUBBLE, this.x, m, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
+                serverWorld.addParticle(ParticleTypes.FISHING, this.x, m, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F);
                 this.selfHitTimer = MathHelper.nextInt(this.random, 20, 40);
             }
         } else if (this.catchTimer > 0) {
@@ -376,7 +376,7 @@ public class FishingBobberEntity extends Entity {
                 double s = this.z + MathHelper.cos(o) * p * 0.1F;
                 Block block2 = serverWorld.getBlockState(new BlockPos((int)q, (int)r - 1, (int)s)).getBlock();
                 if (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER) {
-                    serverWorld.addParticle(ParticleType.WATER_SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
+                    serverWorld.addParticle(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                 }
             }
 

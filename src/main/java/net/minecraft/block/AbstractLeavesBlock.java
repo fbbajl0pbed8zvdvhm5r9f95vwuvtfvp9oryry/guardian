@@ -8,7 +8,7 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -143,7 +143,7 @@ public abstract class AbstractLeavesBlock extends Block {
             double d = blockPos.getX() + random.nextFloat();
             double e = blockPos.getY() - 0.05;
             double f = blockPos.getZ() + random.nextFloat();
-            world.addParticle(ParticleType.DRIP_WATER, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 

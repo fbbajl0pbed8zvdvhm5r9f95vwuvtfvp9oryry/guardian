@@ -6,7 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -61,8 +62,8 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected ParticleType getParticleType() {
-        return ParticleType.FLAME;
+    protected ParticleOptions getParticleType() {
+        return ParticleTypes.FLAME;
     }
 
     @Override

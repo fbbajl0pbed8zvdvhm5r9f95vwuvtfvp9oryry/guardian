@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -115,10 +116,9 @@ public class BlockParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new BlockParticle(world, d, e, f, g, h, j, Block.deserialize(is[0])).updateColor();
+    public static class Factory implements ParticleFactory<BlockParticleOptions> {
+        public Particle create(BlockParticleOptions blockParticleOptions, World world, double d, double e, double f, double g, double h, double i) {
+            return new BlockParticle(world, d, e, f, g, h, i, blockParticleOptions.getBlockState()).updateColor();
         }
     }
 }

@@ -6,7 +6,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -87,13 +86,8 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Window window = new Window(this.minecraft);
-        GlStateManager.viewport(
-            (window.getWidth() - 320) / 2 * window.getScale(),
-            (window.getHeight() - 240) / 2 * window.getScale(),
-            320 * window.getScale(),
-            240 * window.getScale()
-        );
+        int m = (int)this.minecraft.window.getGuiScale();
+        GlStateManager.viewport((this.width - 320) / 2 * m, (this.height - 240) / 2 * m, 320 * m, 240 * m);
         GlStateManager.translatef(-0.34F, 0.23F, 0.0F);
         GlStateManager.multMatrix(Matrix4f.m_73986996(90.0, 1.3333334F, 9.0F, 80.0F));
         float g = 1.0F;
@@ -107,32 +101,32 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
         this.minecraft.getTextureManager().bind(BOOK_LOCATION);
         GlStateManager.rotatef(20.0F, 1.0F, 0.0F, 0.0F);
-        float m = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * f;
-        GlStateManager.translatef((1.0F - m) * 0.2F, (1.0F - m) * 0.1F, (1.0F - m) * 0.25F);
-        GlStateManager.rotatef(-(1.0F - m) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
+        float n = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * f;
+        GlStateManager.translatef((1.0F - n) * 0.2F, (1.0F - n) * 0.1F, (1.0F - n) * 0.25F);
+        GlStateManager.rotatef(-(1.0F - n) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        float n = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.25F;
-        float o = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.75F;
-        n = (n - MathHelper.fastFloor(n)) * 1.6F - 0.3F;
+        float o = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.25F;
+        float p = this.pageAngle + (this.nextPageAngle - this.pageAngle) * f + 0.75F;
         o = (o - MathHelper.fastFloor(o)) * 1.6F - 0.3F;
-        if (n < 0.0F) {
-            n = 0.0F;
-        }
-
+        p = (p - MathHelper.fastFloor(p)) * 1.6F - 0.3F;
         if (o < 0.0F) {
             o = 0.0F;
         }
 
-        if (n > 1.0F) {
-            n = 1.0F;
+        if (p < 0.0F) {
+            p = 0.0F;
         }
 
         if (o > 1.0F) {
             o = 1.0F;
         }
 
+        if (p > 1.0F) {
+            p = 1.0F;
+        }
+
         GlStateManager.enableRescaleNormal();
-        BOOK_MODEL.render(null, 0.0F, n, o, m, 0.0F, 0.0625F);
+        BOOK_MODEL.render(null, 0.0F, o, p, n, 0.0F, 0.0625F);
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
         GlStateManager.matrixMode(5889);
@@ -143,45 +137,45 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         Lighting.turnOff();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantingPhrases.getInstance().setSeed(this.menu.seed);
-        int p = this.menu.getLapisCount();
+        int q = this.menu.getLapisCount();
 
-        for (int q = 0; q < 3; q++) {
-            int r = k + 60;
-            int s = r + 20;
+        for (int r = 0; r < 3; r++) {
+            int s = k + 60;
+            int t = s + 20;
             this.drawOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
-            int t = this.menu.enchantingCosts[q];
+            int u = this.menu.enchantingCosts[r];
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (t == 0) {
-                this.drawTexture(r, l + 14 + 19 * q, 0, 185, 108, 19);
+            if (u == 0) {
+                this.drawTexture(s, l + 14 + 19 * r, 0, 185, 108, 19);
             } else {
-                String string = "" + t;
-                int u = 86 - this.textRenderer.getWidth(string);
-                String string2 = EnchantingPhrases.getInstance().getRandomPhrase(this.textRenderer, u);
+                String string = "" + u;
+                int v = 86 - this.textRenderer.getWidth(string);
+                String string2 = EnchantingPhrases.getInstance().getRandomPhrase(this.textRenderer, v);
                 TextRenderer textRenderer = this.minecraft.enchantingPhraseRenderer;
-                int v = 6839882;
-                if ((p < q + 1 || this.minecraft.player.xpLevel < t) && !this.minecraft.player.abilities.creativeMode) {
-                    this.drawTexture(r, l + 14 + 19 * q, 0, 185, 108, 19);
-                    this.drawTexture(r + 1, l + 15 + 19 * q, 16 * q, 239, 16, 16);
-                    textRenderer.splitAndDraw(string2, s, l + 16 + 19 * q, u, (v & 16711422) >> 1);
-                    v = 4226832;
+                int w = 6839882;
+                if ((q < r + 1 || this.minecraft.player.xpLevel < u) && !this.minecraft.player.abilities.creativeMode) {
+                    this.drawTexture(s, l + 14 + 19 * r, 0, 185, 108, 19);
+                    this.drawTexture(s + 1, l + 15 + 19 * r, 16 * r, 239, 16, 16);
+                    textRenderer.splitAndDraw(string2, t, l + 16 + 19 * r, v, (w & 16711422) >> 1);
+                    w = 4226832;
                 } else {
-                    int w = i - (k + 60);
-                    int x = j - (l + 14 + 19 * q);
-                    if (w >= 0 && x >= 0 && w < 108 && x < 19) {
-                        this.drawTexture(r, l + 14 + 19 * q, 0, 204, 108, 19);
-                        v = 16777088;
+                    int x = i - (k + 60);
+                    int y = j - (l + 14 + 19 * r);
+                    if (x >= 0 && y >= 0 && x < 108 && y < 19) {
+                        this.drawTexture(s, l + 14 + 19 * r, 0, 204, 108, 19);
+                        w = 16777088;
                     } else {
-                        this.drawTexture(r, l + 14 + 19 * q, 0, 166, 108, 19);
+                        this.drawTexture(s, l + 14 + 19 * r, 0, 166, 108, 19);
                     }
 
-                    this.drawTexture(r + 1, l + 15 + 19 * q, 16 * q, 223, 16, 16);
-                    textRenderer.splitAndDraw(string2, s, l + 16 + 19 * q, u, v);
-                    v = 8453920;
+                    this.drawTexture(s + 1, l + 15 + 19 * r, 16 * r, 223, 16, 16);
+                    textRenderer.splitAndDraw(string2, t, l + 16 + 19 * r, v, w);
+                    w = 8453920;
                 }
 
                 textRenderer = this.minecraft.textRenderer;
-                textRenderer.drawWithShadow(string, s + 86 - textRenderer.getWidth(string), l + 16 + 19 * q + 7, v);
+                textRenderer.drawWithShadow(string, t + 86 - textRenderer.getWidth(string), l + 16 + 19 * r + 7, w);
             }
         }
     }

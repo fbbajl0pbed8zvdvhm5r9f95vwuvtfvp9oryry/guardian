@@ -27,6 +27,7 @@ import java.net.SocketAddress;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Connection;
@@ -75,7 +76,7 @@ public class ConnectionListener {
         this.open = true;
     }
 
-    public void bind(InetAddress inetAddress, int i) throws IOException {
+    public void bind(@Nullable InetAddress inetAddress, int i) throws IOException {
         synchronized (this.channels) {
             Class<? extends ServerSocketChannel> class_;
             LazySupplier<? extends EventLoopGroup> lazySupplier;

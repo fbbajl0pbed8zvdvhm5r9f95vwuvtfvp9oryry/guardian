@@ -1,14 +1,39 @@
 package net.minecraft.text;
 
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import javax.annotation.Nullable;
+import net.minecraft.command.argument.EntitySelector;
+import net.minecraft.command.argument.EntitySelectorParser;
+import net.minecraft.server.command.source.CommandSourceStack;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 public class SelectorText extends BaseText {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final String pattern;
+    @Nullable
+    private final EntitySelector selector;
 
     public SelectorText(String string) {
         this.pattern = string;
+        EntitySelector entitySelector = null;
+
+        try {
+            entitySelector = EntitySelectorParser.parse(new StringReader(string));
+        } catch (CommandSyntaxException commandSyntaxException) {
+            LOGGER.warn("Invalid selector component: " + string, commandSyntaxException.getMessage());
+        }
+
+        this.selector = entitySelector;
     }
 
     public String getPattern() {
         return this.pattern;
+    }
+
+    public Text resolve(CommandSourceStack commandSourceStack) {
+        return this.selector == null ? new LiteralText("") : EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
     }
 
     @Override

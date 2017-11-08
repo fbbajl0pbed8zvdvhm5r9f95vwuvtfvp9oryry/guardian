@@ -213,10 +213,10 @@ public class EntityRenderDispatcher {
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer(this));
         this.renderers.put(AreaEffectCloudEntity.class, new AreaEffectCloudRenderer(this));
         this.renderers.put(HorseEntity.class, new HorseRenderer(this));
-        this.renderers.put(SkeletonHorseEntity.class, new SpecialHorseRenderer(this));
-        this.renderers.put(ZombieHorseEntity.class, new SpecialHorseRenderer(this));
-        this.renderers.put(MuleEntity.class, new SpecialHorseRenderer(this, 0.92F));
-        this.renderers.put(DonkeyEntity.class, new SpecialHorseRenderer(this, 0.87F));
+        this.renderers.put(SkeletonHorseEntity.class, new UndeadHorseRenderer(this));
+        this.renderers.put(ZombieHorseEntity.class, new UndeadHorseRenderer(this));
+        this.renderers.put(MuleEntity.class, new HorseWithChestRenderer(this, 0.92F));
+        this.renderers.put(DonkeyEntity.class, new HorseWithChestRenderer(this, 0.87F));
         this.renderers.put(LlamaEntity.class, new LlamaRenderer(this));
         this.renderers.put(LlamaSpitEntity.class, new LlamaSpitRenderer(this));
         this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer(this));

@@ -10,12 +10,12 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
-import net.minecraft.server.command.source.CommandResults;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity {
     private boolean powered;
@@ -24,32 +24,20 @@ public class CommandBlockBlockEntity extends BlockEntity {
     private boolean synced;
     private final CommandExecutor executor = new CommandExecutor() {
         @Override
-        public BlockPos getCommandSourceBlockPos() {
-            return CommandBlockBlockEntity.this.pos;
-        }
-
-        @Override
-        public Vec3d getCommandSourcePos() {
-            return new Vec3d(
-                CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
-            );
-        }
-
-        @Override
-        public World getCommandSourceWorld() {
-            return CommandBlockBlockEntity.this.getWorld();
-        }
-
-        @Override
         public void setCommand(String string) {
             super.setCommand(string);
             CommandBlockBlockEntity.this.markDirty();
         }
 
         @Override
+        public ServerWorld getWorld() {
+            return (ServerWorld)CommandBlockBlockEntity.this.world;
+        }
+
+        @Override
         public void markDirty() {
             BlockState blockState = CommandBlockBlockEntity.this.world.getBlockState(CommandBlockBlockEntity.this.pos);
-            CommandBlockBlockEntity.this.getWorld().notifyBlockChanged(CommandBlockBlockEntity.this.pos, blockState, blockState, 3);
+            this.getWorld().notifyBlockChanged(CommandBlockBlockEntity.this.pos, blockState, blockState, 3);
         }
 
         @Environment(EnvType.CLIENT)
@@ -67,8 +55,19 @@ public class CommandBlockBlockEntity extends BlockEntity {
         }
 
         @Override
-        public MinecraftServer getServer() {
-            return CommandBlockBlockEntity.this.world.getServer();
+        public CommandSourceStack createCommandSourceStack() {
+            return new CommandSourceStack(
+                this,
+                new Vec3d(
+                    CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
+                ),
+                this.getWorld(),
+                2,
+                this.getName(),
+                new LiteralText(this.getName()),
+                this.getWorld().getServer(),
+                null
+            );
         }
     };
 
@@ -110,10 +109,6 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     public CommandExecutor getCommandExecutor() {
         return this.executor;
-    }
-
-    public CommandResults getCommandResults() {
-        return this.executor.getResults();
     }
 
     public void setPowered(boolean bl) {

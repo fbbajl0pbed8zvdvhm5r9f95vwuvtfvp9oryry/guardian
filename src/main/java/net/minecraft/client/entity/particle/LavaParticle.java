@@ -4,7 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +53,7 @@ public class LavaParticle extends Particle {
 
         float f = (float)this.age / this.lifetime;
         if (this.random.nextFloat() > f) {
-            this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
+            this.world.addParticle(ParticleTypes.SMOKE, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
         }
 
         this.velocityY -= 0.03;
@@ -67,9 +68,8 @@ public class LavaParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             return new LavaParticle(world, d, e, f);
         }
     }

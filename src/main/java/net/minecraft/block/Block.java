@@ -625,12 +625,13 @@ public class Block {
         return this;
     }
 
-    public String getName() {
-        return I18n.translate(this.getTranslationKey() + ".name");
-    }
-
     public String getTranslationKey() {
         return "tile." + this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return I18n.translate(this.getTranslationKey() + ".name");
     }
 
     @Deprecated
@@ -652,14 +653,14 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
+    }
+
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
     }
 
     public void beforeCollision(World world, Entity entity) {
@@ -761,6 +762,10 @@ public class Block {
     @Override
     public String toString() {
         return "Block{" + REGISTRY.getKey(this) + "}";
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
     }
 
     public static void init() {
@@ -1411,10 +1416,6 @@ public class Block {
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
     }
 
     private static void register(int i, Identifier identifier, Block block) {

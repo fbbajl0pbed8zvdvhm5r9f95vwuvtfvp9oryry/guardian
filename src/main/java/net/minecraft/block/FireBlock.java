@@ -13,7 +13,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -328,7 +328,7 @@ public class FireBlock extends Block {
                     double g = blockPos.getX() + random.nextDouble() * 0.1F;
                     double h = blockPos.getY() + random.nextDouble();
                     double k = blockPos.getZ() + random.nextDouble();
-                    world.addParticle(ParticleType.SMOKE_LARGE, g, h, k, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -337,7 +337,7 @@ public class FireBlock extends Block {
                     double m = blockPos.getX() + 1 - random.nextDouble() * 0.1F;
                     double n = blockPos.getY() + random.nextDouble();
                     double o = blockPos.getZ() + random.nextDouble();
-                    world.addParticle(ParticleType.SMOKE_LARGE, m, n, o, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -346,7 +346,7 @@ public class FireBlock extends Block {
                     double q = blockPos.getX() + random.nextDouble();
                     double r = blockPos.getY() + random.nextDouble();
                     double s = blockPos.getZ() + random.nextDouble() * 0.1F;
-                    world.addParticle(ParticleType.SMOKE_LARGE, q, r, s, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -355,7 +355,7 @@ public class FireBlock extends Block {
                     double u = blockPos.getX() + random.nextDouble();
                     double v = blockPos.getY() + random.nextDouble();
                     double w = blockPos.getZ() + 1 - random.nextDouble() * 0.1F;
-                    world.addParticle(ParticleType.SMOKE_LARGE, u, v, w, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -364,7 +364,7 @@ public class FireBlock extends Block {
                     double y = blockPos.getX() + random.nextDouble();
                     double z = blockPos.getY() + 1 - random.nextDouble() * 0.1F;
                     double ab = blockPos.getZ() + random.nextDouble();
-                    world.addParticle(ParticleType.SMOKE_LARGE, y, z, ab, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
                 }
             }
         } else {
@@ -372,7 +372,7 @@ public class FireBlock extends Block {
                 double d = blockPos.getX() + random.nextDouble();
                 double e = blockPos.getY() + random.nextDouble() * 0.5 + 0.5;
                 double f = blockPos.getZ() + random.nextDouble();
-                world.addParticle(ParticleType.SMOKE_LARGE, d, e, f, 0.0, 0.0, 0.0);
+                world.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

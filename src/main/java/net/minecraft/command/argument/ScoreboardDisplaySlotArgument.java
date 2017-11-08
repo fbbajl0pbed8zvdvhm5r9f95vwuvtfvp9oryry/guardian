@@ -1,0 +1,46 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.server.command.source.CommandSourceStack;
+
+public class ScoreboardDisplaySlotArgument implements ArgumentType<Integer> {
+    public static final ParameterizedCommandExceptionType INVALID_DISPLAY_SLOT_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.scoreboardDisplaySlot.invalid", "Unknown display slot '${value}'", "value"
+    );
+
+    private ScoreboardDisplaySlotArgument() {
+    }
+
+    public static ScoreboardDisplaySlotArgument displaySlot() {
+        return new ScoreboardDisplaySlotArgument();
+    }
+
+    public static int getDisplaySlot(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, Integer.class);
+    }
+
+    public <S> Integer parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        String string = stringReader.readUnquotedString();
+        int i = Scoreboard.getDisplaySlot(string);
+        if (i == -1) {
+            throw INVALID_DISPLAY_SLOT_EXCEPTION.create(string);
+        } else {
+            return i;
+        }
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        return SuggestionProvider.suggestMatching(Scoreboard.getDisplayLocations(), string);
+    }
+}
+

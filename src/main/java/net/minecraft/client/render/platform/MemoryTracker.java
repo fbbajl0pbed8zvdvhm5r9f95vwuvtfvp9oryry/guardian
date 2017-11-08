@@ -3,7 +3,6 @@ package net.minecraft.client.render.platform;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -34,10 +33,6 @@ public class MemoryTracker {
 
     public static synchronized ByteBuffer createByteBuffer(int i) {
         return ByteBuffer.allocateDirect(i).order(ByteOrder.nativeOrder());
-    }
-
-    public static IntBuffer createIntBuffer(int i) {
-        return createByteBuffer(i << 2).asIntBuffer();
     }
 
     public static FloatBuffer createFloatBuffer(int i) {

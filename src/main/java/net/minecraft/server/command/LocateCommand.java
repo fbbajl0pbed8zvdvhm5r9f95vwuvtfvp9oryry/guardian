@@ -1,51 +1,43 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 
-public class LocateCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "locate";
+public class LocateCommand {
+    private static final SimpleCommandExceptionType UNABLE_TO_LOCATE_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.locate.failed", "Could not find that structure nearby"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("locate")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(CommandManager.literal("Stronghold").executes(commandContext -> locate(commandContext.getSource(), "Stronghold")))
+                .then(CommandManager.literal("Village").executes(commandContext -> locate(commandContext.getSource(), "Village")))
+                .then(CommandManager.literal("Monument").executes(commandContext -> locate(commandContext.getSource(), "Monument")))
+                .then(CommandManager.literal("Mansion").executes(commandContext -> locate(commandContext.getSource(), "Mansion")))
+                .then(CommandManager.literal("EndCity").executes(commandContext -> locate(commandContext.getSource(), "EndCity")))
+                .then(CommandManager.literal("Temple").executes(commandContext -> locate(commandContext.getSource(), "Temple")))
+                .then(CommandManager.literal("Mineshaft").executes(commandContext -> locate(commandContext.getSource(), "Mineshaft")))
+                .then(CommandManager.literal("Fortress").executes(commandContext -> locate(commandContext.getSource(), "Fortress")))
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.locate.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length != 1) {
-            throw new IncorrectUsageException("commands.locate.usage");
+    private static int locate(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
+        BlockPos blockPos = commandSourceStack.getWorld().findNearestStructure(string, new BlockPos(commandSourceStack.getPos()), false);
+        if (blockPos == null) {
+            throw UNABLE_TO_LOCATE_EXCEPTION.create();
         }
 
-        String string = strings[0];
-        BlockPos blockPos = commandSource.getCommandSourceWorld().findNearestStructure(string, commandSource.getCommandSourceBlockPos(), false);
-        if (blockPos != null) {
-            commandSource.sendMessage(new TranslatableText("commands.locate.success", string, blockPos.getX(), blockPos.getZ()));
-        } else {
-            throw new CommandException("commands.locate.failure", string);
-        }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1
-            ? suggestMatching(strings, "Stronghold", "Monument", "Village", "Mansion", "EndCity", "Fortress", "Temple", "Mineshaft")
-            : Collections.emptyList();
+        int i = MathHelper.floor(blockPos.distanceTo(new BlockPos(commandSourceStack.getPos())));
+        commandSourceStack.sendSuccess(new TranslatableText("commands.locate.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ(), i), false);
+        return i;
     }
 }
 

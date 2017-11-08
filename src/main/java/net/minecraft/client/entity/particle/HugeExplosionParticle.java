@@ -4,7 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -26,7 +27,7 @@ public class HugeExplosionParticle extends Particle {
             double d = this.x + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
             double e = this.y + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
             double f = this.z + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            this.world.addParticle(ParticleType.EXPLOSION_LARGE, d, e, f, (float)this.age / this.maxAge, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, d, e, f, (float)this.age / this.maxAge, 0.0, 0.0);
         }
 
         this.age++;
@@ -41,10 +42,9 @@ public class HugeExplosionParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new HugeExplosionParticle(world, d, e, f, g, h, j);
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new HugeExplosionParticle(world, d, e, f, g, h, i);
         }
     }
 }

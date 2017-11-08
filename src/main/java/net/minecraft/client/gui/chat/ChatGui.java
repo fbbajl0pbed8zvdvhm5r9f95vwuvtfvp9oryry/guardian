@@ -11,7 +11,6 @@ import net.minecraft.client.gui.ChatMessage;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.TextRenderUtils;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.LiteralText;
@@ -195,25 +194,23 @@ public class ChatGui extends GuiElement {
             return null;
         }
 
-        Window window = new Window(this.minecraft);
-        int i = window.getScale();
         double f = this.getChatScale();
-        double g = d / i - 2.0;
-        double h = e / i - 40.0;
+        double g = d - 2.0;
+        double h = this.minecraft.window.getGuiScaledHeight() - e - 40.0;
         g = MathHelper.floor(g / f);
         h = MathHelper.floor(h / f);
         if (!(g < 0.0) && !(h < 0.0)) {
-            int j = Math.min(this.getVisibleLineCount(), this.trimmedMessages.size());
-            if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < this.minecraft.textRenderer.fontHeight * j + j) {
-                int k = (int)(h / this.minecraft.textRenderer.fontHeight + this.scroll);
-                if (k >= 0 && k < this.trimmedMessages.size()) {
-                    ChatMessage chatMessage = this.trimmedMessages.get(k);
-                    int l = 0;
+            int i = Math.min(this.getVisibleLineCount(), this.trimmedMessages.size());
+            if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < this.minecraft.textRenderer.fontHeight * i + i) {
+                int j = (int)(h / this.minecraft.textRenderer.fontHeight + this.scroll);
+                if (j >= 0 && j < this.trimmedMessages.size()) {
+                    ChatMessage chatMessage = this.trimmedMessages.get(j);
+                    int k = 0;
 
                     for (Text text : chatMessage.getText()) {
                         if (text instanceof LiteralText) {
-                            l += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(((LiteralText)text).getRawString(), false));
-                            if (l > g) {
+                            k += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(((LiteralText)text).getRawString(), false));
+                            if (k > g) {
                                 return text;
                             }
                         }

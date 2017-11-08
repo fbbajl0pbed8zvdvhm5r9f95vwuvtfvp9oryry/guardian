@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundPool;
@@ -25,7 +24,7 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
         this.minecraft = minecraft;
     }
 
-    public void render(Window window) {
+    public void render() {
         if (!this.listening && this.minecraft.options.showSubtitles) {
             this.minecraft.getSoundManager().addListener(this);
             this.listening = true;
@@ -84,7 +83,9 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 int p = MathHelper.floor(MathHelper.clampedLerp(255.0, 75.0, (float)(Minecraft.getTime() - subtitle2.getTime()) / 3000.0F));
                 int q = p << 16 | p << 8 | p;
                 GlStateManager.pushMatrix();
-                GlStateManager.translatef(window.getWidth() - l * 1.0F - 2.0F, window.getHeight() - 30 - i * (m + 1) * 1.0F, 0.0F);
+                GlStateManager.translatef(
+                    this.minecraft.window.getGuiScaledWidth() - l * 1.0F - 2.0F, this.minecraft.window.getGuiScaledHeight() - 30 - i * (m + 1) * 1.0F, 0.0F
+                );
                 GlStateManager.scalef(1.0F, 1.0F, 1.0F);
                 fill(-l - 1, -n - 1, l + 1, n + 1, -872415232);
                 GlStateManager.enableBlend();

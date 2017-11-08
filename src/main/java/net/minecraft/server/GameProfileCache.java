@@ -159,11 +159,6 @@ public class GameProfileCache {
         return entry == null ? null : entry.getProfile();
     }
 
-    public String[] getNames() {
-        List<String> list = Lists.newArrayList(this.profilesByName.keySet());
-        return list.toArray(new String[list.size()]);
-    }
-
     @Nullable
     public GameProfile get(UUID uUID) {
         GameProfileCache.Entry entry = this.profilesByUuid.get(uUID);

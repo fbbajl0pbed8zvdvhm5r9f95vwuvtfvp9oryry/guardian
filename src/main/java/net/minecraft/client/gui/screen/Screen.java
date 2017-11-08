@@ -1,8 +1,8 @@
 package net.minecraft.client.gui.screen;
 
-import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -30,7 +30,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
@@ -47,7 +46,6 @@ import org.apache.logging.log4j.Logger;
 public abstract class Screen extends AbstractContainerEventHandler implements ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
-    private static final Splitter LINE_SPLITTER = Splitter.on('\n');
     protected final List<GuiEventListener> children = new ArrayList<>();
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
@@ -58,7 +56,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
     public boolean passEvents;
     protected TextRenderer textRenderer;
     private URI link;
-    private boolean focused;
 
     public void render(int i, int j, float f) {
         for (int k = 0; k < this.buttons.size(); k++) {
@@ -116,14 +113,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
 
     public void renderTooltip(String string, int i, int j) {
         this.renderTooltip(Arrays.asList(string), i, j);
-    }
-
-    public void setFocused(boolean bl) {
-        this.focused = bl;
-    }
-
-    public boolean isFocused() {
-        return this.focused;
     }
 
     public void renderTooltip(List<String> list, int i, int j) {
@@ -202,7 +191,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
                     if (nbtElement instanceof NbtCompound) {
                         itemStack = new ItemStack((NbtCompound)nbtElement);
                     }
-                } catch (NbtException var9) {
+                } catch (CommandSyntaxException var9) {
                 }
 
                 if (itemStack.isEmpty()) {
@@ -223,7 +212,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
 
                         list.add(nbtCompound.getString("id"));
                         this.renderTooltip(list, i, j);
-                    } catch (NbtException nbtException) {
+                    } catch (CommandSyntaxException commandSyntaxException) {
                         this.renderTooltip(Formatting.RED + "Invalid Entity!", i, j);
                     }
                 }
@@ -409,13 +398,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
         this.init(minecraft, i, j);
     }
 
-    public final void wrapScreenError(Runnable runnable, String string) {
+    public static void wrapScreenError(Runnable runnable, String string, String string2) {
         try {
             runnable.run();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, string);
             CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen");
-            crashReportCategory.add("Screen name", () -> this.getClass().getCanonicalName());
+            crashReportCategory.add("Screen name", () -> string2);
             throw new CrashException(crashReport);
         }
     }

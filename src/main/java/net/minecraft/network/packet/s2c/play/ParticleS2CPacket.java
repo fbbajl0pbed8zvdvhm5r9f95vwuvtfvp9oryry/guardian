@@ -4,12 +4,13 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private ParticleType type;
     private float x;
     private float y;
     private float z;
@@ -19,13 +20,13 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
     private float velocityScale;
     private int count;
     private boolean ignoreDistance;
-    private int[] parameters;
+    private ParticleOptions type;
 
     public ParticleS2CPacket() {
     }
 
-    public ParticleS2CPacket(ParticleType particleType, boolean bl, float f, float g, float h, float i, float j, float k, float l, int m, int... is) {
-        this.type = particleType;
+    public <T extends ParticleOptions> ParticleS2CPacket(T particleOptions, boolean bl, float f, float g, float h, float i, float j, float k, float l, int m) {
+        this.type = particleOptions;
         this.ignoreDistance = bl;
         this.x = f;
         this.y = g;
@@ -35,14 +36,13 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.velocityZ = k;
         this.velocityScale = l;
         this.count = m;
-        this.parameters = is;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.type = ParticleType.byId(packetByteBuf.readInt());
-        if (this.type == null) {
-            this.type = ParticleType.BARRIER;
+        ParticleType particleType = ParticleType.BY_ID.get(packetByteBuf.readInt());
+        if (particleType == null) {
+            particleType = ParticleTypes.BARRIER;
         }
 
         this.ignoreDistance = packetByteBuf.readBoolean();
@@ -54,17 +54,12 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.velocityZ = packetByteBuf.readFloat();
         this.velocityScale = packetByteBuf.readFloat();
         this.count = packetByteBuf.readInt();
-        int i = this.type.getParameterCount();
-        this.parameters = new int[i];
-
-        for (int j = 0; j < i; j++) {
-            this.parameters[j] = packetByteBuf.readVarInt();
-        }
+        this.type = particleType.getDeserializer().fromPacket(particleType, packetByteBuf);
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeInt(this.type.getId());
+        packetByteBuf.writeInt(this.type.getType().getParameterCount());
         packetByteBuf.writeBoolean(this.ignoreDistance);
         packetByteBuf.writeFloat(this.x);
         packetByteBuf.writeFloat(this.y);
@@ -74,16 +69,7 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeFloat(this.velocityZ);
         packetByteBuf.writeFloat(this.velocityScale);
         packetByteBuf.writeInt(this.count);
-        int i = this.type.getParameterCount();
-
-        for (int j = 0; j < i; j++) {
-            packetByteBuf.writeVarInt(this.parameters[j]);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ParticleType getType() {
-        return this.type;
+        this.type.write(packetByteBuf);
     }
 
     @Environment(EnvType.CLIENT)
@@ -132,8 +118,8 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int[] getParameters() {
-        return this.parameters;
+    public ParticleOptions getType() {
+        return this.type;
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

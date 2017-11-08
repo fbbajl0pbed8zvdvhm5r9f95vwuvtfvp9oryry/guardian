@@ -13,16 +13,10 @@ import org.lwjgl.glfw.GLFW;
 @Environment(EnvType.CLIENT)
 public class InputConstants {
     private static final Map<String, InputConstants.Key> KEYS_BY_NAME = Maps.newHashMap();
-    public static final InputConstants.Key UNKNOWN = register(InputConstants.Type.KEYSYM, "key.unknown", -1);
+    public static final InputConstants.Key UNKNOWN = InputConstants.Type.KEYSYM.getOrCreate(-1);
 
     public static boolean getKey(int i) {
         return GLFW.glfwGetKey(Minecraft.getInstance().window.getWindow(), i) == 1;
-    }
-
-    private static InputConstants.Key register(InputConstants.Type type, String string, int i) {
-        InputConstants.Key key = new InputConstants.Key(string, type, i);
-        type.map.put(i, key);
-        return key;
     }
 
     public static InputConstants.Key getKey(int i, int j) {
@@ -36,143 +30,12 @@ public class InputConstants {
 
         for (InputConstants.Type type : InputConstants.Type.values()) {
             if (string.startsWith(type.defaultPrefix)) {
-                String string2 = string.substring(0, type.defaultPrefix.length());
+                String string2 = string.substring(type.defaultPrefix.length() + 1);
                 return type.getOrCreate(Integer.parseInt(string2));
             }
         }
 
         throw new IllegalArgumentException("Unknown key name: " + string);
-    }
-
-    static {
-        register(InputConstants.Type.MOUSE, "key.mouse.left", 0);
-        register(InputConstants.Type.MOUSE, "key.mouse.right", 1);
-        register(InputConstants.Type.MOUSE, "key.mouse.middle", 2);
-        register(InputConstants.Type.MOUSE, "key.mouse.4", 3);
-        register(InputConstants.Type.MOUSE, "key.mouse.5", 4);
-        register(InputConstants.Type.MOUSE, "key.mouse.6", 5);
-        register(InputConstants.Type.MOUSE, "key.mouse.7", 6);
-        register(InputConstants.Type.MOUSE, "key.mouse.8", 7);
-        register(InputConstants.Type.KEYSYM, "key.0", 48);
-        register(InputConstants.Type.KEYSYM, "key.1", 49);
-        register(InputConstants.Type.KEYSYM, "key.2", 50);
-        register(InputConstants.Type.KEYSYM, "key.3", 51);
-        register(InputConstants.Type.KEYSYM, "key.4", 52);
-        register(InputConstants.Type.KEYSYM, "key.5", 53);
-        register(InputConstants.Type.KEYSYM, "key.6", 54);
-        register(InputConstants.Type.KEYSYM, "key.7", 55);
-        register(InputConstants.Type.KEYSYM, "key.8", 56);
-        register(InputConstants.Type.KEYSYM, "key.9", 57);
-        register(InputConstants.Type.KEYSYM, "key.a", 65);
-        register(InputConstants.Type.KEYSYM, "key.b", 66);
-        register(InputConstants.Type.KEYSYM, "key.c", 67);
-        register(InputConstants.Type.KEYSYM, "key.d", 68);
-        register(InputConstants.Type.KEYSYM, "key.e", 69);
-        register(InputConstants.Type.KEYSYM, "key.f", 70);
-        register(InputConstants.Type.KEYSYM, "key.g", 71);
-        register(InputConstants.Type.KEYSYM, "key.h", 72);
-        register(InputConstants.Type.KEYSYM, "key.i", 73);
-        register(InputConstants.Type.KEYSYM, "key.j", 74);
-        register(InputConstants.Type.KEYSYM, "key.k", 75);
-        register(InputConstants.Type.KEYSYM, "key.l", 76);
-        register(InputConstants.Type.KEYSYM, "key.m", 77);
-        register(InputConstants.Type.KEYSYM, "key.n", 78);
-        register(InputConstants.Type.KEYSYM, "key.o", 79);
-        register(InputConstants.Type.KEYSYM, "key.p", 80);
-        register(InputConstants.Type.KEYSYM, "key.q", 81);
-        register(InputConstants.Type.KEYSYM, "key.r", 82);
-        register(InputConstants.Type.KEYSYM, "key.s", 83);
-        register(InputConstants.Type.KEYSYM, "key.t", 84);
-        register(InputConstants.Type.KEYSYM, "key.u", 85);
-        register(InputConstants.Type.KEYSYM, "key.v", 86);
-        register(InputConstants.Type.KEYSYM, "key.w", 87);
-        register(InputConstants.Type.KEYSYM, "key.x", 88);
-        register(InputConstants.Type.KEYSYM, "key.y", 89);
-        register(InputConstants.Type.KEYSYM, "key.z", 90);
-        register(InputConstants.Type.KEYSYM, "key.f1", 290);
-        register(InputConstants.Type.KEYSYM, "key.f2", 291);
-        register(InputConstants.Type.KEYSYM, "key.f3", 292);
-        register(InputConstants.Type.KEYSYM, "key.f4", 293);
-        register(InputConstants.Type.KEYSYM, "key.f5", 294);
-        register(InputConstants.Type.KEYSYM, "key.f6", 295);
-        register(InputConstants.Type.KEYSYM, "key.f7", 296);
-        register(InputConstants.Type.KEYSYM, "key.f8", 297);
-        register(InputConstants.Type.KEYSYM, "key.f9", 298);
-        register(InputConstants.Type.KEYSYM, "key.f10", 299);
-        register(InputConstants.Type.KEYSYM, "key.f11", 300);
-        register(InputConstants.Type.KEYSYM, "key.f12", 301);
-        register(InputConstants.Type.KEYSYM, "key.f13", 302);
-        register(InputConstants.Type.KEYSYM, "key.f14", 303);
-        register(InputConstants.Type.KEYSYM, "key.f15", 304);
-        register(InputConstants.Type.KEYSYM, "key.f16", 305);
-        register(InputConstants.Type.KEYSYM, "key.f17", 306);
-        register(InputConstants.Type.KEYSYM, "key.f18", 307);
-        register(InputConstants.Type.KEYSYM, "key.f19", 308);
-        register(InputConstants.Type.KEYSYM, "key.f20", 309);
-        register(InputConstants.Type.KEYSYM, "key.f21", 310);
-        register(InputConstants.Type.KEYSYM, "key.f22", 311);
-        register(InputConstants.Type.KEYSYM, "key.f23", 312);
-        register(InputConstants.Type.KEYSYM, "key.f24", 313);
-        register(InputConstants.Type.KEYSYM, "key.f25", 314);
-        register(InputConstants.Type.KEYSYM, "key.num.lock", 282);
-        register(InputConstants.Type.KEYSYM, "key.keypad.0", 320);
-        register(InputConstants.Type.KEYSYM, "key.keypad.1", 321);
-        register(InputConstants.Type.KEYSYM, "key.keypad.2", 322);
-        register(InputConstants.Type.KEYSYM, "key.keypad.3", 323);
-        register(InputConstants.Type.KEYSYM, "key.keypad.4", 324);
-        register(InputConstants.Type.KEYSYM, "key.keypad.5", 325);
-        register(InputConstants.Type.KEYSYM, "key.keypad.6", 326);
-        register(InputConstants.Type.KEYSYM, "key.keypad.7", 327);
-        register(InputConstants.Type.KEYSYM, "key.keypad.8", 328);
-        register(InputConstants.Type.KEYSYM, "key.keypad.9", 329);
-        register(InputConstants.Type.KEYSYM, "key.keypad.add", 334);
-        register(InputConstants.Type.KEYSYM, "key.keypad.decimal", 330);
-        register(InputConstants.Type.KEYSYM, "key.keypad.enter", 335);
-        register(InputConstants.Type.KEYSYM, "key.keypad.equal", 336);
-        register(InputConstants.Type.KEYSYM, "key.keypad.multiply", 332);
-        register(InputConstants.Type.KEYSYM, "key.keypad.divide", 331);
-        register(InputConstants.Type.KEYSYM, "key.keypad.subtract", 333);
-        register(InputConstants.Type.KEYSYM, "key.down", 264);
-        register(InputConstants.Type.KEYSYM, "key.left", 263);
-        register(InputConstants.Type.KEYSYM, "key.right", 262);
-        register(InputConstants.Type.KEYSYM, "key.up", 265);
-        register(InputConstants.Type.KEYSYM, "key.apostrophe", 39);
-        register(InputConstants.Type.KEYSYM, "key.backslash", 92);
-        register(InputConstants.Type.KEYSYM, "key.comma", 44);
-        register(InputConstants.Type.KEYSYM, "key.equal", 61);
-        register(InputConstants.Type.KEYSYM, "key.grave.accent", 96);
-        register(InputConstants.Type.KEYSYM, "key.left.bracket", 91);
-        register(InputConstants.Type.KEYSYM, "key.minus", 45);
-        register(InputConstants.Type.KEYSYM, "key.period", 46);
-        register(InputConstants.Type.KEYSYM, "key.right.bracket", 93);
-        register(InputConstants.Type.KEYSYM, "key.semicolon", 59);
-        register(InputConstants.Type.KEYSYM, "key.slash", 47);
-        register(InputConstants.Type.KEYSYM, "key.space", 32);
-        register(InputConstants.Type.KEYSYM, "key.tab", 258);
-        register(InputConstants.Type.KEYSYM, "key.left.alt", 342);
-        register(InputConstants.Type.KEYSYM, "key.left.control", 341);
-        register(InputConstants.Type.KEYSYM, "key.left.shift", 340);
-        register(InputConstants.Type.KEYSYM, "key.left.win", 343);
-        register(InputConstants.Type.KEYSYM, "key.right.alt", 346);
-        register(InputConstants.Type.KEYSYM, "key.right.control", 345);
-        register(InputConstants.Type.KEYSYM, "key.right.shift", 344);
-        register(InputConstants.Type.KEYSYM, "key.right.win", 347);
-        register(InputConstants.Type.KEYSYM, "key.enter", 257);
-        register(InputConstants.Type.KEYSYM, "key.escape", 256);
-        register(InputConstants.Type.KEYSYM, "key.backspace", 259);
-        register(InputConstants.Type.KEYSYM, "key.delete", 261);
-        register(InputConstants.Type.KEYSYM, "key.end", 269);
-        register(InputConstants.Type.KEYSYM, "key.home", 268);
-        register(InputConstants.Type.KEYSYM, "key.insert", 260);
-        register(InputConstants.Type.KEYSYM, "key.page.down", 267);
-        register(InputConstants.Type.KEYSYM, "key.page.up", 266);
-        register(InputConstants.Type.KEYSYM, "key.caps.lock", 280);
-        register(InputConstants.Type.KEYSYM, "key.pause", 284);
-        register(InputConstants.Type.KEYSYM, "key.scroll.lock", 281);
-        register(InputConstants.Type.KEYSYM, "key.menu", 348);
-        register(InputConstants.Type.KEYSYM, "key.print.screen", 283);
-        register(InputConstants.Type.KEYSYM, "key.world.1", 161);
-        register(InputConstants.Type.KEYSYM, "key.world.2", 162);
     }
 
     @Environment(EnvType.CLIENT)
@@ -242,13 +105,18 @@ public class InputConstants {
 
     @Environment(EnvType.CLIENT)
     public enum Type {
-        KEYSYM("key"),
+        KEYSYM("key.keyboard"),
         SCANCODE("scancode"),
         MOUSE("key.mouse");
 
         private final String[] MOUSE_BUTTON_NAMES = new String[]{"left", "middle", "right"};
         private final Int2ObjectHashMap<InputConstants.Key> map = new Int2ObjectHashMap<>();
         private final String defaultPrefix;
+
+        private static void addKey(InputConstants.Type type, String string, int i) {
+            InputConstants.Key key = new InputConstants.Key(string, type, i);
+            type.map.put(i, key);
+        }
 
         Type(String string) {
             this.defaultPrefix = string;
@@ -273,6 +141,138 @@ public class InputConstants {
             InputConstants.Key key = new InputConstants.Key(this.defaultPrefix + string, this, i);
             this.map.put(i, key);
             return key;
+        }
+
+        static {
+            addKey(KEYSYM, "key.keyboard.unknown", -1);
+            addKey(MOUSE, "key.mouse.left", 0);
+            addKey(MOUSE, "key.mouse.right", 1);
+            addKey(MOUSE, "key.mouse.middle", 2);
+            addKey(MOUSE, "key.mouse.4", 3);
+            addKey(MOUSE, "key.mouse.5", 4);
+            addKey(MOUSE, "key.mouse.6", 5);
+            addKey(MOUSE, "key.mouse.7", 6);
+            addKey(MOUSE, "key.mouse.8", 7);
+            addKey(KEYSYM, "key.keyboard.0", 48);
+            addKey(KEYSYM, "key.keyboard.1", 49);
+            addKey(KEYSYM, "key.keyboard.2", 50);
+            addKey(KEYSYM, "key.keyboard.3", 51);
+            addKey(KEYSYM, "key.keyboard.4", 52);
+            addKey(KEYSYM, "key.keyboard.5", 53);
+            addKey(KEYSYM, "key.keyboard.6", 54);
+            addKey(KEYSYM, "key.keyboard.7", 55);
+            addKey(KEYSYM, "key.keyboard.8", 56);
+            addKey(KEYSYM, "key.keyboard.9", 57);
+            addKey(KEYSYM, "key.keyboard.a", 65);
+            addKey(KEYSYM, "key.keyboard.b", 66);
+            addKey(KEYSYM, "key.keyboard.c", 67);
+            addKey(KEYSYM, "key.keyboard.d", 68);
+            addKey(KEYSYM, "key.keyboard.e", 69);
+            addKey(KEYSYM, "key.keyboard.f", 70);
+            addKey(KEYSYM, "key.keyboard.g", 71);
+            addKey(KEYSYM, "key.keyboard.h", 72);
+            addKey(KEYSYM, "key.keyboard.i", 73);
+            addKey(KEYSYM, "key.keyboard.j", 74);
+            addKey(KEYSYM, "key.keyboard.k", 75);
+            addKey(KEYSYM, "key.keyboard.l", 76);
+            addKey(KEYSYM, "key.keyboard.m", 77);
+            addKey(KEYSYM, "key.keyboard.n", 78);
+            addKey(KEYSYM, "key.keyboard.o", 79);
+            addKey(KEYSYM, "key.keyboard.p", 80);
+            addKey(KEYSYM, "key.keyboard.q", 81);
+            addKey(KEYSYM, "key.keyboard.r", 82);
+            addKey(KEYSYM, "key.keyboard.s", 83);
+            addKey(KEYSYM, "key.keyboard.t", 84);
+            addKey(KEYSYM, "key.keyboard.u", 85);
+            addKey(KEYSYM, "key.keyboard.v", 86);
+            addKey(KEYSYM, "key.keyboard.w", 87);
+            addKey(KEYSYM, "key.keyboard.x", 88);
+            addKey(KEYSYM, "key.keyboard.y", 89);
+            addKey(KEYSYM, "key.keyboard.z", 90);
+            addKey(KEYSYM, "key.keyboard.f1", 290);
+            addKey(KEYSYM, "key.keyboard.f2", 291);
+            addKey(KEYSYM, "key.keyboard.f3", 292);
+            addKey(KEYSYM, "key.keyboard.f4", 293);
+            addKey(KEYSYM, "key.keyboard.f5", 294);
+            addKey(KEYSYM, "key.keyboard.f6", 295);
+            addKey(KEYSYM, "key.keyboard.f7", 296);
+            addKey(KEYSYM, "key.keyboard.f8", 297);
+            addKey(KEYSYM, "key.keyboard.f9", 298);
+            addKey(KEYSYM, "key.keyboard.f10", 299);
+            addKey(KEYSYM, "key.keyboard.f11", 300);
+            addKey(KEYSYM, "key.keyboard.f12", 301);
+            addKey(KEYSYM, "key.keyboard.f13", 302);
+            addKey(KEYSYM, "key.keyboard.f14", 303);
+            addKey(KEYSYM, "key.keyboard.f15", 304);
+            addKey(KEYSYM, "key.keyboard.f16", 305);
+            addKey(KEYSYM, "key.keyboard.f17", 306);
+            addKey(KEYSYM, "key.keyboard.f18", 307);
+            addKey(KEYSYM, "key.keyboard.f19", 308);
+            addKey(KEYSYM, "key.keyboard.f20", 309);
+            addKey(KEYSYM, "key.keyboard.f21", 310);
+            addKey(KEYSYM, "key.keyboard.f22", 311);
+            addKey(KEYSYM, "key.keyboard.f23", 312);
+            addKey(KEYSYM, "key.keyboard.f24", 313);
+            addKey(KEYSYM, "key.keyboard.f25", 314);
+            addKey(KEYSYM, "key.keyboard.num.lock", 282);
+            addKey(KEYSYM, "key.keyboard.keypad.0", 320);
+            addKey(KEYSYM, "key.keyboard.keypad.1", 321);
+            addKey(KEYSYM, "key.keyboard.keypad.2", 322);
+            addKey(KEYSYM, "key.keyboard.keypad.3", 323);
+            addKey(KEYSYM, "key.keyboard.keypad.4", 324);
+            addKey(KEYSYM, "key.keyboard.keypad.5", 325);
+            addKey(KEYSYM, "key.keyboard.keypad.6", 326);
+            addKey(KEYSYM, "key.keyboard.keypad.7", 327);
+            addKey(KEYSYM, "key.keyboard.keypad.8", 328);
+            addKey(KEYSYM, "key.keyboard.keypad.9", 329);
+            addKey(KEYSYM, "key.keyboard.keypad.add", 334);
+            addKey(KEYSYM, "key.keyboard.keypad.decimal", 330);
+            addKey(KEYSYM, "key.keyboard.keypad.enter", 335);
+            addKey(KEYSYM, "key.keyboard.keypad.equal", 336);
+            addKey(KEYSYM, "key.keyboard.keypad.multiply", 332);
+            addKey(KEYSYM, "key.keyboard.keypad.divide", 331);
+            addKey(KEYSYM, "key.keyboard.keypad.subtract", 333);
+            addKey(KEYSYM, "key.keyboard.down", 264);
+            addKey(KEYSYM, "key.keyboard.left", 263);
+            addKey(KEYSYM, "key.keyboard.right", 262);
+            addKey(KEYSYM, "key.keyboard.up", 265);
+            addKey(KEYSYM, "key.keyboard.apostrophe", 39);
+            addKey(KEYSYM, "key.keyboard.backslash", 92);
+            addKey(KEYSYM, "key.keyboard.comma", 44);
+            addKey(KEYSYM, "key.keyboard.equal", 61);
+            addKey(KEYSYM, "key.keyboard.grave.accent", 96);
+            addKey(KEYSYM, "key.keyboard.left.bracket", 91);
+            addKey(KEYSYM, "key.keyboard.minus", 45);
+            addKey(KEYSYM, "key.keyboard.period", 46);
+            addKey(KEYSYM, "key.keyboard.right.bracket", 93);
+            addKey(KEYSYM, "key.keyboard.semicolon", 59);
+            addKey(KEYSYM, "key.keyboard.slash", 47);
+            addKey(KEYSYM, "key.keyboard.space", 32);
+            addKey(KEYSYM, "key.keyboard.tab", 258);
+            addKey(KEYSYM, "key.keyboard.left.alt", 342);
+            addKey(KEYSYM, "key.keyboard.left.control", 341);
+            addKey(KEYSYM, "key.keyboard.left.shift", 340);
+            addKey(KEYSYM, "key.keyboard.left.win", 343);
+            addKey(KEYSYM, "key.keyboard.right.alt", 346);
+            addKey(KEYSYM, "key.keyboard.right.control", 345);
+            addKey(KEYSYM, "key.keyboard.right.shift", 344);
+            addKey(KEYSYM, "key.keyboard.right.win", 347);
+            addKey(KEYSYM, "key.keyboard.enter", 257);
+            addKey(KEYSYM, "key.keyboard.escape", 256);
+            addKey(KEYSYM, "key.keyboard.backspace", 259);
+            addKey(KEYSYM, "key.keyboard.delete", 261);
+            addKey(KEYSYM, "key.keyboard.end", 269);
+            addKey(KEYSYM, "key.keyboard.home", 268);
+            addKey(KEYSYM, "key.keyboard.insert", 260);
+            addKey(KEYSYM, "key.keyboard.page.down", 267);
+            addKey(KEYSYM, "key.keyboard.page.up", 266);
+            addKey(KEYSYM, "key.keyboard.caps.lock", 280);
+            addKey(KEYSYM, "key.keyboard.pause", 284);
+            addKey(KEYSYM, "key.keyboard.scroll.lock", 281);
+            addKey(KEYSYM, "key.keyboard.menu", 348);
+            addKey(KEYSYM, "key.keyboard.print.screen", 283);
+            addKey(KEYSYM, "key.keyboard.world.1", 161);
+            addKey(KEYSYM, "key.keyboard.world.2", 162);
         }
     }
 }

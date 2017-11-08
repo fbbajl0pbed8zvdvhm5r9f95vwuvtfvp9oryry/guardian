@@ -7,7 +7,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.MathHelper;
@@ -78,8 +78,8 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
             float g = this.bodyYaw * (float) (Math.PI / 180.0) + MathHelper.cos(this.ticks * 0.6662F) * 0.25F;
             float h = MathHelper.cos(g);
             float i = MathHelper.sin(g);
-            this.world.addParticle(ParticleType.SPELL_MOB, this.x + h * 0.6, this.y + 1.8, this.z + i * 0.6, d, e, f);
-            this.world.addParticle(ParticleType.SPELL_MOB, this.x - h * 0.6, this.y + 1.8, this.z - i * 0.6, d, e, f);
+            this.world.addParticle(ParticleTypes.ENTITY_EFFECT, this.x + h * 0.6, this.y + 1.8, this.z + i * 0.6, d, e, f);
+            this.world.addParticle(ParticleTypes.ENTITY_EFFECT, this.x - h * 0.6, this.y + 1.8, this.z - i * 0.6, d, e, f);
         }
     }
 

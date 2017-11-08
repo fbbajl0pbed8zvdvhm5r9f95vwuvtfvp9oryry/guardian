@@ -49,7 +49,8 @@ import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
 import net.minecraft.entity.living.mob.monster.illager.VexEntity;
 import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.EnchantedBookItem;
@@ -860,25 +861,25 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public void doEvent(byte b) {
         if (b == 12) {
-            this.addParticles(ParticleType.HEART);
+            this.addParticles(ParticleTypes.HEART);
         } else if (b == 13) {
-            this.addParticles(ParticleType.VILLAGER_ANGRY);
+            this.addParticles(ParticleTypes.ANGRY_VILLAGER);
         } else if (b == 14) {
-            this.addParticles(ParticleType.VILLAGER_HAPPY);
+            this.addParticles(ParticleTypes.HAPPY_VILLAGER);
         } else {
             super.doEvent(b);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    private void addParticles(ParticleType particleType) {
+    private void addParticles(ParticleOptions particleOptions) {
         for (int i = 0; i < 5; i++) {
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
             this.world
                 .addParticle(
-                    particleType,
+                    particleOptions,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 1.0 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

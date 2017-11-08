@@ -29,7 +29,7 @@ import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhase;
 import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseInstance;
 import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseManager;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
@@ -175,7 +175,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
             float i = (this.random.nextFloat() - 0.5F) * 4.0F;
             float j = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x + h, this.y + 2.0 + i, this.z + j, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, this.x + h, this.y + 2.0 + i, this.z + j, 0.0, 0.0, 0.0);
         } else {
             this.tickEndCrystalInteraction();
             float k = 0.2F / (MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 10.0F + 1.0F);
@@ -477,7 +477,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             double d = box.minX + (box.maxX - box.minX) * this.random.nextFloat();
             double e = box.minY + (box.maxY - box.minY) * this.random.nextFloat();
             double f = box.minZ + (box.maxZ - box.minZ) * this.random.nextFloat();
-            this.world.addParticle(ParticleType.EXPLOSION_LARGE, d, e, f, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, d, e, f, 0.0, 0.0, 0.0);
         }
 
         return bl;
@@ -547,7 +547,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             float f = (this.random.nextFloat() - 0.5F) * 8.0F;
             float g = (this.random.nextFloat() - 0.5F) * 4.0F;
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
         }
 
         boolean bl = this.world.getGameRules().getBoolean("doMobLoot");
@@ -910,7 +910,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     @Override
-    public void addStatusEffect(StatusEffectInstance statusEffectInstance) {
+    public boolean addStatusEffect(StatusEffectInstance statusEffectInstance) {
+        return false;
     }
 
     @Override

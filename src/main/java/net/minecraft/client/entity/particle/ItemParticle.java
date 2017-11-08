@@ -6,18 +6,16 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.Item;
+import net.minecraft.entity.particle.ItemParticleOptions;
+import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemParticle extends Particle {
-    protected ItemParticle(World world, double d, double e, double f, Item item) {
-        this(world, d, e, f, item, 0);
-    }
-
-    protected ItemParticle(World world, double d, double e, double f, double g, double h, double i, Item item, int j) {
-        this(world, d, e, f, item, j);
+    protected ItemParticle(World world, double d, double e, double f, double g, double h, double i, ItemStack itemStack) {
+        this(world, d, e, f, itemStack);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
@@ -26,9 +24,9 @@ public class ItemParticle extends Particle {
         this.velocityZ += i;
     }
 
-    protected ItemParticle(World world, double d, double e, double f, Item item, int i) {
+    protected ItemParticle(World world, double d, double e, double f, ItemStack itemStack) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
-        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(item, i));
+        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(itemStack));
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;
@@ -84,27 +82,23 @@ public class ItemParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            int k = is.length > 1 ? is[1] : 0;
-            return new ItemParticle(world, d, e, f, g, h, j, Item.byId(is[0]), k);
+    public static class Factory implements ParticleFactory<ItemParticleOptions> {
+        public Particle create(ItemParticleOptions itemParticleOptions, World world, double d, double e, double f, double g, double h, double i) {
+            return new ItemParticle(world, d, e, f, g, h, i, itemParticleOptions.getItem());
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SlimeBallFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new ItemParticle(world, d, e, f, Items.SLIME_BALL);
+    public static class SlimeBallFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new ItemParticle(world, d, e, f, new ItemStack(Items.SLIME_BALL));
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SnowballFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new ItemParticle(world, d, e, f, Items.SNOWBALL);
+    public static class SnowballFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new ItemParticle(world, d, e, f, new ItemStack(Items.SNOWBALL));
         }
     }
 }

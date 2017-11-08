@@ -17,7 +17,7 @@ import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
-import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
+import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
@@ -69,6 +69,7 @@ import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
+import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
@@ -111,8 +112,6 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleBlockUpdate(BlockUpdateS2CPacket blockUpdateS2CPacket);
 
     void handleChatMessage(ChatMessageS2CPacket chatMessageS2CPacket);
-
-    void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket);
 
     void handleBlocksUpdate(BlocksUpdateS2CPacket blocksUpdateS2CPacket);
 
@@ -233,5 +232,9 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleSelectAdvancementsTab(SelectAdvancementsTabS2CPacket selectAdvancementsTabS2CPacket);
 
     void handlePlaceRecipe(PlaceRecipeS2CPacket placeRecipeS2CPacket);
+
+    void handleCommands(CommandsS2CPacket commandsS2CPacket);
+
+    void handleStopSound(StopSoundS2CPacket stopSoundS2CPacket);
 }
 

@@ -40,7 +40,7 @@ import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FoodItem;
@@ -243,7 +243,7 @@ public class WolfEntity extends TameableEntity {
                 for (int j = 0; j < i; j++) {
                     float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
                     float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
-                    this.world.addParticle(ParticleType.WATER_SPLASH, this.x + g, f + 0.8F, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
+                    this.world.addParticle(ParticleTypes.SPLASH, this.x + g, f + 0.8F, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
         }

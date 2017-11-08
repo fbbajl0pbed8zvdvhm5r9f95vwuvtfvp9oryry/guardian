@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -58,52 +59,47 @@ public class SpellParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            return new SpellParticle(world, d, e, f, g, h, j);
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            return new SpellParticle(world, d, e, f, g, h, i);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class InstantFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+    public static class InstantFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             ((SpellParticle)particle).setMiscTexOffset(144);
             return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MobAmbientFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+    public static class MobAmbientFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             particle.setAlpha(0.15F);
-            particle.setColor((float)g, (float)h, (float)j);
+            particle.setColor((float)g, (float)h, (float)i);
             return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MobFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
-            particle.setColor((float)g, (float)h, (float)j);
+    public static class MobFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
+            particle.setColor((float)g, (float)h, (float)i);
             return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class WitchFactory implements ParticleFactory {
-        @Override
-        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
-            Particle particle = new SpellParticle(world, d, e, f, g, h, j);
+    public static class WitchFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            Particle particle = new SpellParticle(world, d, e, f, g, h, i);
             ((SpellParticle)particle).setMiscTexOffset(144);
-            float k = world.random.nextFloat() * 0.5F + 0.35F;
-            particle.setColor(1.0F * k, 0.0F * k, 1.0F * k);
+            float j = world.random.nextFloat() * 0.5F + 0.35F;
+            particle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
             return particle;
         }
     }

@@ -1,41 +1,38 @@
 package net.minecraft.server.dedicated.command;
 
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 
-public class SaveOnCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "save-on";
-    }
+public class SaveOnCommand {
+    private static final SimpleCommandExceptionType ALREADY_ON_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.save.alreadyOn", "Saving is already turned on."
+    );
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.save-on.usage";
-    }
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("save-on").requires(commandSourceStack -> commandSourceStack.hasPermissions(4)).executes(commandContext -> {
+                CommandSourceStack commandSourceStack = commandContext.getSource();
+                boolean bl = false;
 
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        boolean bl = false;
-
-        for (int i = 0; i < minecraftServer.worlds.length; i++) {
-            if (minecraftServer.worlds[i] != null) {
-                ServerWorld serverWorld = minecraftServer.worlds[i];
-                if (serverWorld.savingDisabled) {
-                    serverWorld.savingDisabled = false;
-                    bl = true;
+                for (ServerWorld serverWorld : commandSourceStack.getServer().worlds) {
+                    if (serverWorld != null && serverWorld.savingDisabled) {
+                        serverWorld.savingDisabled = false;
+                        bl = true;
+                    }
                 }
-            }
-        }
 
-        if (bl) {
-            sendSuccess(commandSource, this, "commands.save.enabled");
-        } else {
-            throw new CommandException("commands.save-on.alreadyOn");
-        }
+                if (!bl) {
+                    throw ALREADY_ON_EXCEPTION.create();
+                }
+
+                commandSourceStack.sendSuccess(new TranslatableText("commands.save.enabled"), true);
+                return 1;
+            })
+        );
     }
 }
 

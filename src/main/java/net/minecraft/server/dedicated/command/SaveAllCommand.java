@@ -1,72 +1,65 @@
 package net.minecraft.server.dedicated.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.storage.exception.SessionLockException;
 
-public class SaveAllCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "save-all";
+public class SaveAllCommand {
+    private static final SimpleCommandExceptionType COULD_NOT_SAVE_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.save.failed", "Unable to save the game (is there enough disk space?)"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("save-all")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(4))
+                .executes(commandContext -> save(commandContext.getSource(), false))
+                .then(CommandManager.literal("flush").executes(commandContext -> save(commandContext.getSource(), true)))
+        );
     }
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.save.usage";
-    }
+    private static int save(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
+        commandSourceStack.sendSuccess(new TranslatableText("commands.save.saving"), false);
+        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        boolean bl2 = false;
+        minecraftServer.getPlayerManager().saveAll();
 
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        commandSource.sendMessage(new TranslatableText("commands.save.start"));
-        if (minecraftServer.getPlayerManager() != null) {
-            minecraftServer.getPlayerManager().saveAll();
+        for (ServerWorld serverWorld : minecraftServer.worlds) {
+            if (serverWorld != null && save(serverWorld, bl)) {
+                bl2 = true;
+            }
         }
+
+        if (!bl2) {
+            throw COULD_NOT_SAVE_EXCEPTION.create();
+        }
+
+        commandSourceStack.sendSuccess(new TranslatableText("commands.save.success"), true);
+        return 1;
+    }
+
+    private static boolean save(ServerWorld serverWorld, boolean bl) {
+        boolean bl2 = serverWorld.savingDisabled;
+        serverWorld.savingDisabled = false;
 
         try {
-            for (int i = 0; i < minecraftServer.worlds.length; i++) {
-                if (minecraftServer.worlds[i] != null) {
-                    ServerWorld serverWorld = minecraftServer.worlds[i];
-                    boolean bl = serverWorld.savingDisabled;
-                    serverWorld.savingDisabled = false;
-                    serverWorld.save(true, null);
-                    serverWorld.savingDisabled = bl;
-                }
-            }
-
-            if (strings.length > 0 && "flush".equals(strings[0])) {
-                commandSource.sendMessage(new TranslatableText("commands.save.flushStart"));
-
-                for (int j = 0; j < minecraftServer.worlds.length; j++) {
-                    if (minecraftServer.worlds[j] != null) {
-                        ServerWorld serverWorld2 = minecraftServer.worlds[j];
-                        boolean bl2 = serverWorld2.savingDisabled;
-                        serverWorld2.savingDisabled = false;
-                        serverWorld2.flushChunks();
-                        serverWorld2.savingDisabled = bl2;
-                    }
-                }
-
-                commandSource.sendMessage(new TranslatableText("commands.save.flushEnd"));
+            serverWorld.save(true, null);
+            if (bl) {
+                serverWorld.flushChunks();
             }
         } catch (SessionLockException sessionLockException) {
-            sendSuccess(commandSource, this, "commands.save.failed", sessionLockException.getMessage());
-            return;
+            return false;
+        } finally {
+            serverWorld.savingDisabled = bl2;
         }
 
-        sendSuccess(commandSource, this, "commands.save.success");
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "flush") : Collections.emptyList();
+        return true;
     }
 }
 

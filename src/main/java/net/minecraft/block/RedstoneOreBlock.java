@@ -7,7 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -140,7 +140,7 @@ public class RedstoneOreBlock extends Block {
             }
 
             if (e < blockPos.getX() || e > blockPos.getX() + 1 || f < 0.0 || f > blockPos.getY() + 1 || g < blockPos.getZ() || g > blockPos.getZ() + 1) {
-                world.addParticle(ParticleType.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
+                world.addParticle(ParticleTypes.DUST, e, f, g, 0.0, 0.0, 0.0);
             }
         }
     }

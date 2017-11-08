@@ -12,7 +12,7 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -135,7 +135,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
             double g = random.nextFloat() * j;
             double h = (random.nextFloat() - 0.5) * 0.125;
             double l = random.nextFloat() * k;
-            world.addParticle(ParticleType.PORTAL, d, e, f, g, h, l);
+            world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, l);
         }
     }
 

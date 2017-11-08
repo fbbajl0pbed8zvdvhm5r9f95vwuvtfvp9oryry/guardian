@@ -258,8 +258,8 @@ public class SoundManager implements Tickable, ResourceReloadListener {
         this.engine.removeListener(soundEventListener);
     }
 
-    public void stop(String string, SoundCategory soundCategory) {
-        this.engine.stop(string, soundCategory);
+    public void stop(@Nullable Identifier identifier, @Nullable SoundCategory soundCategory) {
+        this.engine.stop(identifier, soundCategory);
     }
 }
 

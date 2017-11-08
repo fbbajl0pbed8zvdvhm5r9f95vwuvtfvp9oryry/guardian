@@ -11,14 +11,16 @@ public class SmoothUtil {
 
     public double smooth(double d, double e) {
         this.actualSum += d;
-        d = (this.actualSum - this.smoothedSum) * e;
-        this.movementLatency = this.movementLatency + (d - this.movementLatency) * 0.5;
-        if (d > 0.0 && d > this.movementLatency || d < 0.0 && d < this.movementLatency) {
-            d = this.movementLatency;
+        double f = this.actualSum - this.smoothedSum;
+        double g = this.movementLatency + (f - this.movementLatency) * 0.5;
+        double h = Math.signum(f);
+        if (h * f > h * this.movementLatency) {
+            f = g;
         }
 
-        this.smoothedSum += d;
-        return d;
+        this.movementLatency = g;
+        this.smoothedSum += f * e;
+        return f * e;
     }
 
     public void reset() {

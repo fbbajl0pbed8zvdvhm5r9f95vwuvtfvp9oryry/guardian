@@ -4,7 +4,7 @@ import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -34,7 +34,7 @@ public class SittingFlamingPhase extends SittingPhase {
                 double j = f + this.dragon.getRandom().nextGaussian() / 2.0;
 
                 for (int k = 0; k < 6; k++) {
-                    this.dragon.world.addParticle(ParticleType.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F * k, -vec3d.y * 0.6F, -vec3d.z * 0.08F * k);
+                    this.dragon.world.addParticle(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F * k, -vec3d.y * 0.6F, -vec3d.z * 0.08F * k);
                 }
 
                 vec3d.rotateY((float) (Math.PI / 16));
@@ -68,7 +68,7 @@ public class SittingFlamingPhase extends SittingPhase {
             this.flame.setOwner(this.dragon);
             this.flame.setRadius(5.0F);
             this.flame.setDuration(200);
-            this.flame.setParticleType(ParticleType.DRAGON_BREATH);
+            this.flame.setParticleType(ParticleTypes.DRAGON_BREATH);
             this.flame.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE));
             this.dragon.world.addEntity(this.flame);
         }

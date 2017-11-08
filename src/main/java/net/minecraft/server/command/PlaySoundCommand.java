@@ -1,97 +1,171 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.IdentifierArgument;
+import net.minecraft.command.argument.StatusEffectArgument;
+import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
-public class PlaySoundCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "playsound";
-    }
+public class PlaySoundCommand {
+    private static final SimpleCommandExceptionType TOO_FAR_AWAY_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.playsound.failed", "The sound is too far away to be heard."
+    );
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        RequiredArgumentBuilder<CommandSourceStack, Identifier> requiredArgumentBuilder = CommandManager.argument("sound", StatusEffectArgument.effect());
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.playsound.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 2) {
-            throw new IncorrectUsageException(this.getUsage(commandSource));
+        for (SoundCategory soundCategory : SoundCategory.values()) {
+            requiredArgumentBuilder.then(forCategory(soundCategory));
         }
 
+        commandDispatcher.register(
+            CommandManager.literal("playsound").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)).then(requiredArgumentBuilder)
+        );
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> forCategory(SoundCategory soundCategory) {
+        return CommandManager.literal(soundCategory.getName())
+            .then(
+                CommandManager.argument("targets", EntityArgument.players())
+                    .executes(
+                        commandContext -> playSound(
+                            commandContext.getSource(),
+                            EntityArgument.getPlayers(commandContext, "targets"),
+                            IdentifierArgument.getId(commandContext, "sound"),
+                            soundCategory,
+                            commandContext.getSource().getPos(),
+                            1.0F,
+                            1.0F,
+                            0.0F
+                        )
+                    )
+                    .then(
+                        CommandManager.argument("pos", Vec3dArgument.vec3d())
+                            .executes(
+                                commandContext -> playSound(
+                                    commandContext.getSource(),
+                                    EntityArgument.getPlayers(commandContext, "targets"),
+                                    IdentifierArgument.getId(commandContext, "sound"),
+                                    soundCategory,
+                                    Vec3dArgument.getVec3d(commandContext, "pos"),
+                                    1.0F,
+                                    1.0F,
+                                    0.0F
+                                )
+                            )
+                            .then(
+                                CommandManager.argument("volume", FloatArgumentType.floatArg(0.0F))
+                                    .executes(
+                                        commandContext -> playSound(
+                                            commandContext.getSource(),
+                                            EntityArgument.getPlayers(commandContext, "targets"),
+                                            IdentifierArgument.getId(commandContext, "sound"),
+                                            soundCategory,
+                                            Vec3dArgument.getVec3d(commandContext, "pos"),
+                                            commandContext.getArgument("volume", Float.class),
+                                            1.0F,
+                                            0.0F
+                                        )
+                                    )
+                                    .then(
+                                        CommandManager.argument("pitch", FloatArgumentType.floatArg(0.0F, 2.0F))
+                                            .executes(
+                                                commandContext -> playSound(
+                                                    commandContext.getSource(),
+                                                    EntityArgument.getPlayers(commandContext, "targets"),
+                                                    IdentifierArgument.getId(commandContext, "sound"),
+                                                    soundCategory,
+                                                    Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                    commandContext.getArgument("volume", Float.class),
+                                                    commandContext.getArgument("pitch", Float.class),
+                                                    0.0F
+                                                )
+                                            )
+                                            .then(
+                                                CommandManager.argument("minVolume", FloatArgumentType.floatArg(0.0F, 1.0F))
+                                                    .executes(
+                                                        commandContext -> playSound(
+                                                            commandContext.getSource(),
+                                                            EntityArgument.getPlayers(commandContext, "targets"),
+                                                            IdentifierArgument.getId(commandContext, "sound"),
+                                                            soundCategory,
+                                                            Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                            commandContext.getArgument("volume", Float.class),
+                                                            commandContext.getArgument("pitch", Float.class),
+                                                            commandContext.getArgument("minVolume", Float.class)
+                                                        )
+                                                    )
+                                            )
+                                    )
+                            )
+                    )
+            );
+    }
+
+    private static int playSound(
+        CommandSourceStack commandSourceStack,
+        Collection<ServerPlayerEntity> collection,
+        Identifier identifier,
+        SoundCategory soundCategory,
+        Vec3d vec3d,
+        float f,
+        float g,
+        float h
+    ) throws CommandSyntaxException {
+        double d = Math.pow(f > 1.0F ? f * 16.0F : 16.0, 2.0);
         int i = 0;
-        String string = strings[i++];
-        String string2 = strings[i++];
-        SoundCategory soundCategory = SoundCategory.byName(string2);
-        if (soundCategory == null) {
-            throw new CommandException("commands.playsound.unknownSoundSource", string2);
-        }
 
-        ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[i++]);
-        Vec3d vec3d = commandSource.getCommandSourcePos();
-        double d = strings.length > i ? parseCoordinate(vec3d.x, strings[i++], true) : vec3d.x;
-        double e = strings.length > i ? parseCoordinate(vec3d.y, strings[i++], 0, 0, false) : vec3d.y;
-        double f = strings.length > i ? parseCoordinate(vec3d.z, strings[i++], true) : vec3d.z;
-        double g = strings.length > i ? parseDouble(strings[i++], 0.0, Float.MAX_VALUE) : 1.0;
-        double h = strings.length > i ? parseDouble(strings[i++], 0.0, 2.0) : 1.0;
-        double j = strings.length > i ? parseDouble(strings[i], 0.0, 1.0) : 0.0;
-        double k = g > 1.0 ? g * 16.0 : 16.0;
-        double l = serverPlayerEntity.distanceTo(d, e, f);
-        if (l > k) {
-            if (j <= 0.0) {
-                throw new CommandException("commands.playsound.playerTooFar", serverPlayerEntity.getName());
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            double e = vec3d.x - serverPlayerEntity.x;
+            double j = vec3d.y - serverPlayerEntity.y;
+            double k = vec3d.z - serverPlayerEntity.z;
+            double l = e * e + j * j + k * k;
+            Vec3d vec3d2 = vec3d;
+            float m = f;
+            if (l > d) {
+                if (h <= 0.0F) {
+                    continue;
+                }
+
+                double n = MathHelper.sqrt(l);
+                vec3d2 = new Vec3d(serverPlayerEntity.x + e / n * 2.0, serverPlayerEntity.y + j / n * 2.0, serverPlayerEntity.z + k / n * 2.0);
+                m = h;
             }
 
-            double m = d - serverPlayerEntity.x;
-            double n = e - serverPlayerEntity.y;
-            double o = f - serverPlayerEntity.z;
-            double p = Math.sqrt(m * m + n * n + o * o);
-            if (p > 0.0) {
-                d = serverPlayerEntity.x + m / p * 2.0;
-                e = serverPlayerEntity.y + n / p * 2.0;
-                f = serverPlayerEntity.z + o / p * 2.0;
-            }
-
-            g = j;
+            serverPlayerEntity.networkHandler.sendPacket(new CustomSoundEventS2CPacket(identifier, soundCategory, vec3d2, m, g));
+            i++;
         }
 
-        serverPlayerEntity.networkHandler.sendPacket(new CustomSoundEventS2CPacket(string, soundCategory, d, e, f, (float)g, (float)h));
-        sendSuccess(commandSource, this, "commands.playsound.success", string, serverPlayerEntity.getName());
-    }
+        if (i == 0) {
+            throw TOO_FAR_AWAY_EXCEPTION.create();
+        }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, SoundEvent.REGISTRY.keySet());
-        } else if (strings.length == 2) {
-            return suggestMatching(strings, SoundCategory.getNames());
-        } else if (strings.length == 3) {
-            return suggestMatching(strings, minecraftServer.getPlayerNames());
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.playsound.success.single", identifier, collection.iterator().next().getDisplayName()), true
+            );
         } else {
-            return strings.length > 3 && strings.length <= 6 ? suggestCoordinate(strings, 3, blockPos) : Collections.emptyList();
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.playsound.success.single", identifier, collection.iterator().next().getDisplayName()), true
+            );
         }
-    }
 
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 2;
+        return i;
     }
 }
 

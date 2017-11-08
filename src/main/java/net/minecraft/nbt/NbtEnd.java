@@ -3,6 +3,8 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class NbtEnd extends NbtElement {
     NbtEnd() {
@@ -29,6 +31,11 @@ public class NbtEnd extends NbtElement {
 
     public NbtEnd copy() {
         return new NbtEnd();
+    }
+
+    @Override
+    public Text getDisplayText() {
+        return new LiteralText("");
     }
 }
 

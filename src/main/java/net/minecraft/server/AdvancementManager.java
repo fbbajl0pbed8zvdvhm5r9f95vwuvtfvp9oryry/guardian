@@ -11,6 +11,7 @@ import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.Advancement;
@@ -91,7 +92,7 @@ public class AdvancementManager implements ResourceReloadListener {
         return ADVANCEMENTS.get(identifier);
     }
 
-    public Iterable<Advancement> getAll() {
+    public Collection<Advancement> getAll() {
         return ADVANCEMENTS.getAll();
     }
 

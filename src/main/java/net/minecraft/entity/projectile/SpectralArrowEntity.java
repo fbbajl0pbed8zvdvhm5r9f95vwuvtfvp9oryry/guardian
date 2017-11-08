@@ -3,7 +3,7 @@ package net.minecraft.entity.projectile;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -29,7 +29,7 @@ public class SpectralArrowEntity extends AbstractArrowEntity {
     public void tick() {
         super.tick();
         if (this.world.isClient && !this.inGround) {
-            this.world.addParticle(ParticleType.SPELL_INSTANT, this.x, this.y, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.INSTANT_EFFECT, this.x, this.y, this.z, 0.0, 0.0, 0.0);
         }
     }
 

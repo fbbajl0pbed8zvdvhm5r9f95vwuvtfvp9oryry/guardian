@@ -10,7 +10,7 @@ import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -53,7 +53,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
                 double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        ParticleType.HEART,
+                        ParticleTypes.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
@@ -200,7 +200,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
                 double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
-                        ParticleType.HEART,
+                        ParticleTypes.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

@@ -7,6 +7,7 @@ import java.nio.IntBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.math.Matrix4f;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -473,6 +474,9 @@ public class GlStateManager {
 
     public static void clear(int i) {
         GL11.glClear(i);
+        if (Minecraft.IS_MAC) {
+            getError();
+        }
     }
 
     public static void matrixMode(int i) {
@@ -648,10 +652,6 @@ public class GlStateManager {
 
     public static String getString(int i) {
         return GL11.glGetString(i);
-    }
-
-    public static void getInteger(int i, IntBuffer intBuffer) {
-        GL11.glGetIntegerv(i, intBuffer);
     }
 
     public static int getInteger(int i) {
@@ -1161,22 +1161,6 @@ public class GlStateManager {
         protected int y;
         protected int width;
         protected int height;
-
-        public static int m_99296737() {
-            return INSTANCE.x;
-        }
-
-        public static int m_02192288() {
-            return INSTANCE.y;
-        }
-
-        public static int m_87017292() {
-            return INSTANCE.width;
-        }
-
-        public static int m_33262363() {
-            return INSTANCE.height;
-        }
     }
 }
 

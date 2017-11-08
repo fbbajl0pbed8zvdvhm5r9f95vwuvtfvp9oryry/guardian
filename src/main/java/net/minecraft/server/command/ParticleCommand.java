@@ -1,114 +1,144 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.ParticleArgument;
+import net.minecraft.command.argument.Vec3dArgument;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
-public class ParticleCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "particle";
+public class ParticleCommand {
+    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.particle.failed", "The particle was not visible for anybody."
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("particle")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("name", ParticleArgument.particle())
+                        .then(
+                            CommandManager.argument("pos", Vec3dArgument.vec3d())
+                                .then(
+                                    CommandManager.argument("delta", Vec3dArgument.vec3d(false))
+                                        .then(
+                                            CommandManager.argument("speed", IntegerArgumentType.integer(0))
+                                                .then(
+                                                    CommandManager.argument("count", IntegerArgumentType.integer(0))
+                                                        .executes(
+                                                            commandContext -> addParticles(
+                                                                commandContext.getSource(),
+                                                                ParticleArgument.getParticle(commandContext, "name"),
+                                                                Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                                Vec3dArgument.getVec3d(commandContext, "delta"),
+                                                                IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                false,
+                                                                commandContext.getSource().getServer().getPlayerManager().getAll()
+                                                            )
+                                                        )
+                                                        .then(
+                                                            CommandManager.literal("force")
+                                                                .executes(
+                                                                    commandContext -> addParticles(
+                                                                        commandContext.getSource(),
+                                                                        ParticleArgument.getParticle(commandContext, "name"),
+                                                                        Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                                        Vec3dArgument.getVec3d(commandContext, "delta"),
+                                                                        IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                        true,
+                                                                        commandContext.getSource().getServer().getPlayerManager().getAll()
+                                                                    )
+                                                                )
+                                                                .then(
+                                                                    CommandManager.argument("viewers", EntityArgument.players())
+                                                                        .executes(
+                                                                            commandContext -> addParticles(
+                                                                                commandContext.getSource(),
+                                                                                ParticleArgument.getParticle(commandContext, "name"),
+                                                                                Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                                                Vec3dArgument.getVec3d(commandContext, "delta"),
+                                                                                IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                                IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                                true,
+                                                                                EntityArgument.getPlayers(commandContext, "viewers")
+                                                                            )
+                                                                        )
+                                                                )
+                                                        )
+                                                        .then(
+                                                            CommandManager.literal("normal")
+                                                                .executes(
+                                                                    commandContext -> addParticles(
+                                                                        commandContext.getSource(),
+                                                                        ParticleArgument.getParticle(commandContext, "name"),
+                                                                        Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                                        Vec3dArgument.getVec3d(commandContext, "delta"),
+                                                                        IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                        false,
+                                                                        commandContext.getSource().getServer().getPlayerManager().getAll()
+                                                                    )
+                                                                )
+                                                                .then(
+                                                                    CommandManager.argument("viewers", EntityArgument.players())
+                                                                        .executes(
+                                                                            commandContext -> addParticles(
+                                                                                commandContext.getSource(),
+                                                                                ParticleArgument.getParticle(commandContext, "name"),
+                                                                                Vec3dArgument.getVec3d(commandContext, "pos"),
+                                                                                Vec3dArgument.getVec3d(commandContext, "delta"),
+                                                                                IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                                IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                                false,
+                                                                                EntityArgument.getPlayers(commandContext, "viewers")
+                                                                            )
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.particle.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 8) {
-            throw new IncorrectUsageException("commands.particle.usage");
-        }
-
-        boolean bl = false;
-        ParticleType particleType = ParticleType.byName(strings[0]);
-        if (particleType == null) {
-            throw new CommandException("commands.particle.notFound", strings[0]);
-        }
-
-        String string = strings[0];
-        Vec3d vec3d = commandSource.getCommandSourcePos();
-        double d = (float)parseCoordinate(vec3d.x, strings[1], true);
-        double e = (float)parseCoordinate(vec3d.y, strings[2], true);
-        double f = (float)parseCoordinate(vec3d.z, strings[3], true);
-        double g = (float)parseDouble(strings[4]);
-        double h = (float)parseDouble(strings[5]);
-        double i = (float)parseDouble(strings[6]);
-        double j = (float)parseDouble(strings[7]);
+    private static int addParticles(
+        CommandSourceStack commandSourceStack,
+        ParticleOptions particleOptions,
+        Vec3d vec3d,
+        Vec3d vec3d2,
+        int i,
+        int j,
+        boolean bl,
+        Collection<ServerPlayerEntity> collection
+    ) throws CommandSyntaxException {
         int k = 0;
-        if (strings.length > 8) {
-            k = parseInt(strings[8], 0);
-        }
 
-        boolean bl2 = false;
-        if (strings.length > 9 && "force".equals(strings[9])) {
-            bl2 = true;
-        }
-
-        ServerPlayerEntity serverPlayerEntity;
-        if (strings.length > 10) {
-            serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[10]);
-        } else {
-            serverPlayerEntity = null;
-        }
-
-        int[] is = new int[particleType.getParameterCount()];
-
-        for (int l = 0; l < is.length; l++) {
-            if (strings.length > 11 + l) {
-                try {
-                    is[l] = Integer.parseInt(strings[11 + l]);
-                } catch (NumberFormatException numberFormatException) {
-                    throw new CommandException("commands.particle.invalidParam", strings[11 + l]);
-                }
+        for (ServerPlayerEntity serverPlayerEntity : collection) {
+            if (serverPlayerEntity.getServerWorld()
+                .addParticle(serverPlayerEntity, particleOptions, bl, vec3d.x, vec3d.y, vec3d.z, j, vec3d2.x, vec3d2.y, vec3d2.z, i)) {
+                k++;
             }
         }
 
-        World world = commandSource.getCommandSourceWorld();
-        if (world instanceof ServerWorld) {
-            ServerWorld serverWorld = (ServerWorld)world;
-            if (serverPlayerEntity == null) {
-                serverWorld.addParticle(particleType, bl2, d, e, f, k, g, h, i, j, is);
-            } else {
-                serverWorld.addParticle(serverPlayerEntity, particleType, bl2, d, e, f, k, g, h, i, j, is);
-            }
-
-            sendSuccess(commandSource, this, "commands.particle.success", string, Math.max(k, 1));
+        if (k == 0) {
+            throw NOTHING_HAPPENED_EXCEPTION.create();
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, ParticleType.getNames());
-        } else if (strings.length > 1 && strings.length <= 4) {
-            return suggestCoordinate(strings, 1, blockPos);
-        } else if (strings.length == 10) {
-            return suggestMatching(strings, "normal", "force");
-        } else {
-            return strings.length == 11 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
-        }
-    }
-
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 10;
+        commandSourceStack.sendSuccess(new TranslatableText("commands.particle.success", particleOptions.getType().getParameterCount()), true);
+        return k;
     }
 }
 

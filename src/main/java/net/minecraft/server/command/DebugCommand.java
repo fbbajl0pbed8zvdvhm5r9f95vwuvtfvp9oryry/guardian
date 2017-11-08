@@ -1,99 +1,88 @@
 package net.minecraft.server.command;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class DebugCommand extends AbstractCommand {
+public class DebugCommand {
     private static final Logger LOGGER = LogManager.getLogger();
-    private long startMillis;
-    private int startTicks;
+    private static final SimpleCommandExceptionType NOT_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.debug.notRunning", "The debug profiler hasn't started"
+    );
+    private static final SimpleCommandExceptionType ALREADY_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.debug.alreadyRunning", "The debug profiler is already started"
+    );
 
-    @Override
-    public String getName() {
-        return "debug";
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("debug")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
+                .then(CommandManager.literal("start").executes(commandContext -> start(commandContext.getSource())))
+                .then(CommandManager.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.debug.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 1) {
-            throw new IncorrectUsageException("commands.debug.usage");
+    private static int start(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        Profiler profiler = minecraftServer.profiler;
+        if (profiler.isProfiling()) {
+            throw ALREADY_RUNNING_EXCEPTION.create();
         }
 
-        if ("start".equals(strings[0])) {
-            if (strings.length != 1) {
-                throw new IncorrectUsageException("commands.debug.usage");
-            }
-
-            sendSuccess(commandSource, this, "commands.debug.start");
-            minecraftServer.enableProfiling();
-            this.startMillis = MinecraftServer.getTimeMillis();
-            this.startTicks = minecraftServer.getTicks();
-        } else {
-            if (!"stop".equals(strings[0])) {
-                throw new IncorrectUsageException("commands.debug.usage");
-            }
-
-            if (strings.length != 1) {
-                throw new IncorrectUsageException("commands.debug.usage");
-            }
-
-            if (!minecraftServer.profiler.profiling) {
-                throw new CommandException("commands.debug.notStarted");
-            }
-
-            long l = MinecraftServer.getTimeMillis();
-            int i = minecraftServer.getTicks();
-            long m = l - this.startMillis;
-            int j = i - this.startTicks;
-            this.stop(m, j, minecraftServer);
-            minecraftServer.profiler.profiling = false;
-            sendSuccess(commandSource, this, "commands.debug.stop", String.format("%.2f", (float)m / 1000.0F), j);
-        }
+        minecraftServer.enableProfiling();
+        commandSourceStack.sendSuccess(new TranslatableText("commands.debug.started", "Started the debug profiler. Type '/debug stop' to stop it."), true);
+        return 0;
     }
 
-    private void stop(long l, int i, MinecraftServer minecraftServer) {
+    private static int stop(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        Profiler profiler = minecraftServer.profiler;
+        if (!profiler.isProfiling()) {
+            throw NOT_RUNNING_EXCEPTION.create();
+        }
+
+        long l = System.nanoTime();
+        int i = minecraftServer.getTicks();
+        long m = l - profiler.getLastResetTimeNanos();
+        int j = i - profiler.getLastResetTicks();
         File file = new File(minecraftServer.getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt");
         file.getParentFile().mkdirs();
+        profiler.stop();
         Writer writer = null;
 
         try {
             writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
-            writer.write(this.buildReport(l, i, minecraftServer));
+            writer.write(buildReport(m, j, profiler));
         } catch (Throwable throwable) {
             LOGGER.error("Could not save profiler results to {}", file, throwable);
         } finally {
             IOUtils.closeQuietly(writer);
         }
+
+        float f = (float)m / 1.0E9F;
+        float g = j / f;
+        commandSourceStack.sendSuccess(new TranslatableText("commands.debug.stopped", String.format("%.2f", f), j, String.format("%.2f", g)), true);
+        return MathHelper.floor(g);
     }
 
-    private String buildReport(long l, int i, MinecraftServer minecraftServer) {
+    private static String buildReport(long l, int i, Profiler profiler) {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("---- Minecraft Profiler Results ----\n");
         stringBuilder.append("// ");
@@ -102,18 +91,18 @@ public class DebugCommand extends AbstractCommand {
         stringBuilder.append("Time span: ").append(l).append(" ms\n");
         stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
         stringBuilder.append("// This is approximately ")
-            .append(String.format("%.2f", i / ((float)l / 1000.0F)))
+            .append(String.format("%.2f", i / ((float)l / 1.0E9F)))
             .append(" ticks per second. It should be ")
             .append(20)
             .append(" ticks per second\n\n");
         stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
-        this.addResults(0, "root", stringBuilder, minecraftServer);
+        addResults(0, "root", stringBuilder, profiler);
         stringBuilder.append("--- END PROFILE DUMP ---\n\n");
         return stringBuilder.toString();
     }
 
-    private void addResults(int i, String string, StringBuilder stringBuilder, MinecraftServer minecraftServer) {
-        List<Profiler.Result> list = minecraftServer.profiler.getResults(string);
+    private static void addResults(int i, String string, StringBuilder stringBuilder, Profiler profiler) {
+        List<Profiler.Result> list = profiler.getResults(string);
         if (list != null && list.size() >= 3) {
             for (int j = 1; j < list.size(); j++) {
                 Profiler.Result result = list.get(j);
@@ -131,7 +120,7 @@ public class DebugCommand extends AbstractCommand {
                     .append("%\n");
                 if (!"unspecified".equals(result.location)) {
                     try {
-                        this.addResults(i + 1, string + "." + result.location, stringBuilder, minecraftServer);
+                        addResults(i + 1, string + "." + result.location, stringBuilder, profiler);
                     } catch (Exception exception) {
                         stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                     }
@@ -163,11 +152,6 @@ public class DebugCommand extends AbstractCommand {
         } catch (Throwable throwable) {
             return "Witty comment unavailable :(";
         }
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "start", "stop") : Collections.emptyList();
     }
 }
 

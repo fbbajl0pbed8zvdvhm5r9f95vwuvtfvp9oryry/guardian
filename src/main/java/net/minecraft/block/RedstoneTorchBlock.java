@@ -8,7 +8,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
@@ -113,7 +113,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                         double d = blockPos.getX() + random.nextDouble() * 0.6 + 0.2;
                         double e = blockPos.getY() + random.nextDouble() * 0.6 + 0.2;
                         double f = blockPos.getZ() + random.nextDouble() * 0.6 + 0.2;
-                        world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, 0.0, 0.0, 0.0);
+                        world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
                     }
 
                     world.scheduleTick(blockPos, world.getBlockState(blockPos).getBlock(), 160);
@@ -164,7 +164,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                 f += 0.27 * direction2.getOffsetZ();
             }
 
-            world.addParticle(ParticleType.REDSTONE, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleTypes.DUST, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 

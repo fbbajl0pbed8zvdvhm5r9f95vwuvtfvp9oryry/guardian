@@ -22,7 +22,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
@@ -203,7 +203,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 for (int j = 0; j < 4; j++) {
                     this.world
                         .addParticle(
-                            ParticleType.CRIT,
+                            ParticleTypes.CRIT,
                             this.x + this.velocityX * j / 4.0,
                             this.y + this.velocityY * j / 4.0,
                             this.z + this.velocityZ * j / 4.0,
@@ -246,7 +246,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                     float m = 0.25F;
                     this.world
                         .addParticle(
-                            ParticleType.WATER_BUBBLE,
+                            ParticleTypes.BUBBLE,
                             this.x - this.velocityX * 0.25,
                             this.y - this.velocityY * 0.25,
                             this.z - this.velocityZ * 0.25,

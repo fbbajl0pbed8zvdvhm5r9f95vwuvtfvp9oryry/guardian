@@ -1,103 +1,135 @@
 package net.minecraft.server.dedicated.command;
 
 import com.mojang.authlib.GameProfile;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.LiteralText;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.GameProfileArgument;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.Whitelist;
+import net.minecraft.server.WhitelistEntry;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 
-public class WhitelistCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "whitelist";
-    }
+public class WhitelistCommand {
+    private static final SimpleCommandExceptionType ALREADY_ENABLED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.whitelist.alreadyOn", "Whitelist is already turned on"
+    );
+    private static final SimpleCommandExceptionType ALREADY_DISABLED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.whitelist.alreadyOff", "Whitelist is already turned off"
+    );
+    private static final SimpleCommandExceptionType ALREADY_WHITELISTED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.whitelist.add.failed", "Player is already whitelisted"
+    );
+    private static final SimpleCommandExceptionType NOT_WHITELISTED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.whitelist.remove.failed", "Player is not whitelisted"
+    );
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.whitelist.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 1) {
-            throw new IncorrectUsageException("commands.whitelist.usage");
-        }
-
-        if ("on".equals(strings[0])) {
-            minecraftServer.getPlayerManager().setEnforceWhitelist(true);
-            sendSuccess(commandSource, this, "commands.whitelist.enabled");
-        } else if ("off".equals(strings[0])) {
-            minecraftServer.getPlayerManager().setEnforceWhitelist(false);
-            sendSuccess(commandSource, this, "commands.whitelist.disabled");
-        } else if ("list".equals(strings[0])) {
-            commandSource.sendMessage(
-                new TranslatableText(
-                    "commands.whitelist.list",
-                    minecraftServer.getPlayerManager().getWhitelistNames().length,
-                    minecraftServer.getPlayerManager().getSavedIds().length
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("whitelist")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
+                .then(CommandManager.literal("on").executes(commandContext -> enable(commandContext.getSource())))
+                .then(CommandManager.literal("off").executes(commandContext -> disable(commandContext.getSource())))
+                .then(CommandManager.literal("list").executes(commandContext -> listWhitelist(commandContext.getSource())))
+                .then(
+                    CommandManager.literal("add")
+                        .then(
+                            CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                                .executes(commandContext -> add(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        )
                 )
-            );
-            String[] strings2 = minecraftServer.getPlayerManager().getWhitelistNames();
-            commandSource.sendMessage(new LiteralText(listArgs(strings2)));
-        } else if ("add".equals(strings[0])) {
-            if (strings.length < 2) {
-                throw new IncorrectUsageException("commands.whitelist.add.usage");
-            }
+                .then(
+                    CommandManager.literal("remove")
+                        .then(
+                            CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                                .executes(commandContext -> remove(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        )
+                )
+                .then(CommandManager.literal("reload").executes(commandContext -> reload(commandContext.getSource())))
+        );
+    }
 
-            GameProfile gameProfile = minecraftServer.getGameProfileCache().get(strings[1]);
-            if (gameProfile == null) {
-                throw new CommandException("commands.whitelist.add.failed", strings[1]);
-            }
+    private static int reload(CommandSourceStack commandSourceStack) {
+        commandSourceStack.getServer().getPlayerManager().reloadWhitelist();
+        commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.reloaded"), true);
+        return 1;
+    }
 
-            minecraftServer.getPlayerManager().addToWhitelist(gameProfile);
-            sendSuccess(commandSource, this, "commands.whitelist.add.success", strings[1]);
-        } else if ("remove".equals(strings[0])) {
-            if (strings.length < 2) {
-                throw new IncorrectUsageException("commands.whitelist.remove.usage");
-            }
+    private static int add(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+        Whitelist whitelist = commandSourceStack.getServer().getPlayerManager().getWhitelist();
+        int i = 0;
 
-            GameProfile gameProfile2 = minecraftServer.getPlayerManager().getWhitelist().getProfile(strings[1]);
-            if (gameProfile2 == null) {
-                throw new CommandException("commands.whitelist.remove.failed", strings[1]);
+        for (GameProfile gameProfile : collection) {
+            if (!whitelist.isWhitelisted(gameProfile)) {
+                WhitelistEntry whitelistEntry = new WhitelistEntry(gameProfile);
+                whitelist.add(whitelistEntry);
+                commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.add.success", TextUtils.getDisplayName(gameProfile)), true);
+                i++;
             }
+        }
 
-            minecraftServer.getPlayerManager().removeFromWhitelist(gameProfile2);
-            sendSuccess(commandSource, this, "commands.whitelist.remove.success", strings[1]);
-        } else if ("reload".equals(strings[0])) {
-            minecraftServer.getPlayerManager().reloadWhitelist();
-            sendSuccess(commandSource, this, "commands.whitelist.reloaded");
+        if (i == 0) {
+            throw ALREADY_WHITELISTED_EXCEPTION.create();
+        } else {
+            return i;
         }
     }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, "on", "off", "list", "add", "remove", "reload");
-        }
+    private static int remove(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+        Whitelist whitelist = commandSourceStack.getServer().getPlayerManager().getWhitelist();
+        int i = 0;
 
-        if (strings.length == 2) {
-            if ("remove".equals(strings[0])) {
-                return suggestMatching(strings, minecraftServer.getPlayerManager().getWhitelistNames());
-            }
-
-            if ("add".equals(strings[0])) {
-                return suggestMatching(strings, minecraftServer.getGameProfileCache().getNames());
+        for (GameProfile gameProfile : collection) {
+            if (whitelist.isWhitelisted(gameProfile)) {
+                WhitelistEntry whitelistEntry = new WhitelistEntry(gameProfile);
+                whitelist.remove(whitelistEntry);
+                commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.remove.success", TextUtils.getDisplayName(gameProfile)), true);
+                i++;
             }
         }
 
-        return Collections.emptyList();
+        if (i == 0) {
+            throw NOT_WHITELISTED_EXCEPTION.create();
+        } else {
+            return i;
+        }
+    }
+
+    private static int enable(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        PlayerManager playerManager = commandSourceStack.getServer().getPlayerManager();
+        if (playerManager.isWhitelistEnforced()) {
+            throw ALREADY_ENABLED_EXCEPTION.create();
+        }
+
+        playerManager.setEnforceWhitelist(true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.enabled"), true);
+        return 1;
+    }
+
+    private static int disable(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        PlayerManager playerManager = commandSourceStack.getServer().getPlayerManager();
+        if (!playerManager.isWhitelistEnforced()) {
+            throw ALREADY_DISABLED_EXCEPTION.create();
+        }
+
+        playerManager.setEnforceWhitelist(false);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.disabled"), true);
+        return 1;
+    }
+
+    private static int listWhitelist(CommandSourceStack commandSourceStack) {
+        String[] strings = commandSourceStack.getServer().getPlayerManager().getWhitelistNames();
+        if (strings.length == 0) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.none"), false);
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.list", strings.length, String.join(", ", strings)), false);
+        }
+
+        return strings.length;
     }
 }
 

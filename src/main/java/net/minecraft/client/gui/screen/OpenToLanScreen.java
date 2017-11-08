@@ -7,6 +7,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.HttpUtil;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
@@ -23,25 +24,21 @@ public class OpenToLanScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addButton(
-            new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
-                @Override
-                public void click(double d, double e) {
-                    OpenToLanScreen.this.minecraft.openScreen(null);
-                    String string = OpenToLanScreen.this.minecraft
-                        .getServer()
-                        .publish(GameMode.byKey(OpenToLanScreen.this.gameMode), OpenToLanScreen.this.allowCommands);
-                    Text text;
-                    if (string != null) {
-                        text = new TranslatableText("commands.publish.started", string);
-                    } else {
-                        text = new LiteralText("commands.publish.failed");
-                    }
-
-                    OpenToLanScreen.this.minecraft.gui.getChat().addMessage(text);
+        this.addButton(new ButtonWidget(101, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("lanServer.start")) {
+            @Override
+            public void click(double d, double e) {
+                OpenToLanScreen.this.minecraft.openScreen(null);
+                int i = HttpUtil.getLocalPort();
+                Text text;
+                if (OpenToLanScreen.this.minecraft.getServer().publish(GameMode.byKey(OpenToLanScreen.this.gameMode), OpenToLanScreen.this.allowCommands, i)) {
+                    text = new TranslatableText("commands.publish.started", i);
+                } else {
+                    text = new LiteralText("commands.publish.failed");
                 }
+
+                OpenToLanScreen.this.minecraft.gui.getChat().addMessage(text);
             }
-        );
+        });
         this.addButton(new ButtonWidget(102, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")) {
             @Override
             public void click(double d, double e) {

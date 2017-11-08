@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -107,7 +108,9 @@ public class SoundEngine {
 
                             @Override
                             public void importantMessage(String string, int i) {
-                                if (!string.isEmpty()) {
+                                if (string.startsWith("Author:")) {
+                                    SoundEngine.LOGGER.info("SoundSystem " + string);
+                                } else if (!string.isEmpty()) {
                                     SoundEngine.LOGGER.warn(string);
                                 }
                             }
@@ -434,21 +437,21 @@ public class SoundEngine {
         }
     }
 
-    public void stop(String string, SoundCategory soundCategory) {
+    public void stop(@Nullable Identifier identifier, @Nullable SoundCategory soundCategory) {
         if (soundCategory != null) {
-            for (String string2 : this.channelsByCategory.get(soundCategory)) {
-                SoundInstance soundInstance = this.eventsByChannel.get(string2);
-                if (string.isEmpty()) {
+            for (String string : this.channelsByCategory.get(soundCategory)) {
+                SoundInstance soundInstance = this.eventsByChannel.get(string);
+                if (identifier == null) {
                     this.stop(soundInstance);
-                } else if (soundInstance.getLocation().equals(new Identifier(string))) {
+                } else if (soundInstance.getLocation().equals(identifier)) {
                     this.stop(soundInstance);
                 }
             }
-        } else if (string.isEmpty()) {
+        } else if (identifier == null) {
             this.stop();
         } else {
             for (SoundInstance soundInstance2 : this.eventsByChannel.values()) {
-                if (soundInstance2.getLocation().equals(new Identifier(string))) {
+                if (soundInstance2.getLocation().equals(identifier)) {
                     this.stop(soundInstance2);
                 }
             }

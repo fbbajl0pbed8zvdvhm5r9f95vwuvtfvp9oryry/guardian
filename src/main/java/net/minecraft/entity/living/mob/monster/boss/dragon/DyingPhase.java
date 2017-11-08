@@ -2,7 +2,7 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
@@ -21,7 +21,7 @@ public class DyingPhase extends AbstractEnderDragonPhaseInstance {
             float f = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
             float g = (this.dragon.getRandom().nextFloat() - 0.5F) * 4.0F;
             float h = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
-            this.dragon.world.addParticle(ParticleType.EXPLOSION_HUGE, this.dragon.x + f, this.dragon.y + 2.0 + g, this.dragon.z + h, 0.0, 0.0, 0.0);
+            this.dragon.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.dragon.x + f, this.dragon.y + 2.0 + g, this.dragon.z + h, 0.0, 0.0, 0.0);
         }
     }
 

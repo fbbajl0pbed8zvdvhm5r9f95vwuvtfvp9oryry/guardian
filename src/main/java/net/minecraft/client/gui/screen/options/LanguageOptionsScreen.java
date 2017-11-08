@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;
@@ -67,10 +66,7 @@ public class LanguageOptionsScreen extends Screen {
     }
 
     private void m_42796362() {
-        Window window = new Window(this.minecraft);
-        int i = window.getWidth();
-        int j = window.getHeight();
-        this.init(this.minecraft, i, j);
+        this.minecraft.window.resizeDisplay();
     }
 
     @Override

@@ -27,7 +27,7 @@ public abstract class AbstractContainerEventHandler extends GuiElement implement
         return this.focused;
     }
 
-    protected void setFocused(GuiEventListener guiEventListener) {
+    protected void setFocused(@Nullable GuiEventListener guiEventListener) {
         this.focused = guiEventListener;
     }
 

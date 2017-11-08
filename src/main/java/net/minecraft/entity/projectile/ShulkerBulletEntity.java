@@ -12,7 +12,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
@@ -263,7 +263,7 @@ public class ShulkerBulletEntity extends Entity {
             this.setPosition(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             ProjectileUtils.rotateTowardsMovement(this, 0.5F);
             if (this.world.isClient) {
-                this.world.addParticle(ParticleType.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleTypes.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
             } else if (this.target != null && !this.target.removed) {
                 if (this.steps > 0) {
                     this.steps--;
@@ -308,7 +308,7 @@ public class ShulkerBulletEntity extends Entity {
 
     protected void hitTarget(HitResult hitResult) {
         if (hitResult.entity == null) {
-            ((ServerWorld)this.world).addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
+            ((ServerWorld)this.world).addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
             this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HIT, 1.0F, 1.0F);
         } else {
             boolean bl = hitResult.entity.takeDamage(DamageSource.projectile(this, this.owner).setProjectile(), 4.0F);
@@ -338,7 +338,7 @@ public class ShulkerBulletEntity extends Entity {
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (!this.world.isClient) {
             this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HURT, 1.0F, 1.0F);
-            ((ServerWorld)this.world).addParticle(ParticleType.CRIT, this.x, this.y, this.z, 15, 0.2, 0.2, 0.2, 0.0);
+            ((ServerWorld)this.world).addParticle(ParticleTypes.CRIT, this.x, this.y, this.z, 15, 0.2, 0.2, 0.2, 0.0);
             this.remove();
         }
 

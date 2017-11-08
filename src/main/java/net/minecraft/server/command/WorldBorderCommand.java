@@ -1,191 +1,241 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.command.argument.Vec2fArgument;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.border.WorldBorder;
 
-public class WorldBorderCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "worldborder";
+public class WorldBorderCommand {
+    private static final SimpleCommandExceptionType CENTER_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.center.failed", "Nothing changed, the world border is already centered there"
+    );
+    private static final SimpleCommandExceptionType SIZE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.set.failed.nochange", "Nothing changed, the world border is already that size"
+    );
+    private static final SimpleCommandExceptionType SIZE_TOO_SMALL_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.set.failed.small.", "World border cannot be smaller than 1 blocks wide"
+    );
+    private static final SimpleCommandExceptionType SIZE_TOO_LARGE_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.set.failed.big.", "World border cannot be bigger than 60,000,000 blocks wide"
+    );
+    private static final SimpleCommandExceptionType WARNING_TIME_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.warning.time.failed", "Nothing changed, the world border warning is already that amount of time"
+    );
+    private static final SimpleCommandExceptionType WARNING_DISTANCE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.warning.distance.failed", "Nothing changed, the world border warning is already that distance"
+    );
+    private static final SimpleCommandExceptionType SAFE_ZONE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.damage.buffer.failed", "Nothing changed, the world border damage buffer is already that distance"
+    );
+    private static final SimpleCommandExceptionType DAMAGE_AMOUNT_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.worldborder.damage.amount.failed", "Nothing changed, the world border damage is already that amount"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("worldborder")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.literal("add")
+                        .then(
+                            CommandManager.argument("distance", IntegerArgumentType.integer(-60000000, 60000000))
+                                .executes(
+                                    commandContext -> setSize(
+                                        commandContext.getSource(),
+                                        commandContext.getSource().getWorld().getWorldBorder().getLerpSize()
+                                            + IntegerArgumentType.getInteger(commandContext, "distance"),
+                                        0L
+                                    )
+                                )
+                                .then(
+                                    CommandManager.argument("time", IntegerArgumentType.integer(0))
+                                        .executes(
+                                            commandContext -> setSize(
+                                                commandContext.getSource(),
+                                                commandContext.getSource().getWorld().getWorldBorder().getLerpSize()
+                                                    + IntegerArgumentType.getInteger(commandContext, "distance"),
+                                                commandContext.getSource().getWorld().getWorldBorder().getLerpTime()
+                                                    + IntegerArgumentType.getInteger(commandContext, "time") * 1000L
+                                            )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("set")
+                        .then(
+                            CommandManager.argument("distance", IntegerArgumentType.integer(-60000000, 60000000))
+                                .executes(commandContext -> setSize(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "distance"), 0L))
+                                .then(
+                                    CommandManager.argument("time", IntegerArgumentType.integer(0))
+                                        .executes(
+                                            commandContext -> setSize(
+                                                commandContext.getSource(),
+                                                IntegerArgumentType.getInteger(commandContext, "distance"),
+                                                IntegerArgumentType.getInteger(commandContext, "time") * 1000L
+                                            )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("center")
+                        .then(
+                            CommandManager.argument("pos", Vec2fArgument.vec2f())
+                                .executes(commandContext -> setCenter(commandContext.getSource(), Vec2fArgument.getVec2f(commandContext, "pos")))
+                        )
+                )
+                .then(
+                    CommandManager.literal("damage")
+                        .then(
+                            CommandManager.literal("amount")
+                                .then(
+                                    CommandManager.argument("damagePerBlock", FloatArgumentType.floatArg(0.0F))
+                                        .executes(
+                                            commandContext -> setDamage(
+                                                commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "damagePerBlock")
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("buffer")
+                                .then(
+                                    CommandManager.argument("distance", FloatArgumentType.floatArg(0.0F))
+                                        .executes(
+                                            commandContext -> setSafeZone(commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "distance"))
+                                        )
+                                )
+                        )
+                )
+                .then(CommandManager.literal("get").executes(commandContext -> querySize(commandContext.getSource())))
+                .then(
+                    CommandManager.literal("warning")
+                        .then(
+                            CommandManager.literal("distance")
+                                .then(
+                                    CommandManager.argument("distance", IntegerArgumentType.integer(0))
+                                        .executes(
+                                            commandContext -> setWarningDistance(
+                                                commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "distance")
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("time")
+                                .then(
+                                    CommandManager.argument("time", IntegerArgumentType.integer(0))
+                                        .executes(
+                                            commandContext -> setWarningTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time"))
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.worldborder.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 1) {
-            throw new IncorrectUsageException("commands.worldborder.usage");
+    private static int setSafeZone(CommandSourceStack commandSourceStack, float f) throws CommandSyntaxException {
+        WorldBorder worldBorder = commandSourceStack.getWorld().getWorldBorder();
+        if (worldBorder.getSafeZone() == f) {
+            throw SAFE_ZONE_UNCHANGED_EXCEPTION.create();
         }
 
-        WorldBorder worldBorder = this.getWorldBorder(minecraftServer);
-        if ("set".equals(strings[0])) {
-            if (strings.length != 2 && strings.length != 3) {
-                throw new IncorrectUsageException("commands.worldborder.set.usage");
-            }
+        worldBorder.setSafeZone(f);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.damage.buffer.success", String.format("%.2f", f)), true);
+        return (int)f;
+    }
 
-            double d = worldBorder.getSizeLerpTarget();
-            double e = parseDouble(strings[1], 1.0, 6.0E7);
-            long l = strings.length > 2 ? parseLong(strings[2], 0L, 9223372036854775L) * 1000L : 0L;
-            if (l > 0L) {
-                worldBorder.setSize(d, e, l);
-                if (d > e) {
-                    sendSuccess(
-                        commandSource,
-                        this,
-                        "commands.worldborder.setSlowly.shrink.success",
-                        String.format("%.1f", e),
-                        String.format("%.1f", d),
-                        Long.toString(l / 1000L)
-                    );
-                } else {
-                    sendSuccess(
-                        commandSource,
-                        this,
-                        "commands.worldborder.setSlowly.grow.success",
-                        String.format("%.1f", e),
-                        String.format("%.1f", d),
-                        Long.toString(l / 1000L)
-                    );
-                }
+    private static int setDamage(CommandSourceStack commandSourceStack, float f) throws CommandSyntaxException {
+        WorldBorder worldBorder = commandSourceStack.getWorld().getWorldBorder();
+        if (worldBorder.getDamagePerBlock() == f) {
+            throw DAMAGE_AMOUNT_UNCHANGED_EXCEPTION.create();
+        }
+
+        worldBorder.setDamagePerBlock(f);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.damage.amount.success", String.format("%.2f", f)), true);
+        return (int)f;
+    }
+
+    private static int setWarningTime(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
+        WorldBorder worldBorder = commandSourceStack.getWorld().getWorldBorder();
+        if (worldBorder.getWarningTime() == i) {
+            throw WARNING_TIME_UNCHANGED_EXCEPTION.create();
+        }
+
+        worldBorder.setWarningTime(i);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.warning.time.success", i), true);
+        return i;
+    }
+
+    private static int setWarningDistance(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
+        WorldBorder worldBorder = commandSourceStack.getWorld().getWorldBorder();
+        if (worldBorder.getWarningDistance() == i) {
+            throw WARNING_DISTANCE_UNCHANGED_EXCEPTION.create();
+        }
+
+        worldBorder.setWarningDistance(i);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.warning.distance.success", i), true);
+        return i;
+    }
+
+    private static int querySize(CommandSourceStack commandSourceStack) {
+        double d = commandSourceStack.getWorld().getWorldBorder().getLerpSize();
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.get", String.format("%.0f", d)), false);
+        return MathHelper.floor(d + 0.5);
+    }
+
+    private static int setCenter(CommandSourceStack commandSourceStack, Vec2f vec2f) throws CommandSyntaxException {
+        WorldBorder worldBorder = commandSourceStack.getWorld().getWorldBorder();
+        if (worldBorder.getCenterX() == vec2f.x && worldBorder.getCenterZ() == vec2f.y) {
+            throw CENTER_UNCHANGED_EXCEPTION.create();
+        }
+
+        worldBorder.setCenter(vec2f.x, vec2f.y);
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.worldborder.center.success", String.format("%.2f", vec2f.x), String.format("%.2f", vec2f.y)), true
+        );
+        return 0;
+    }
+
+    private static int setSize(CommandSourceStack commandSourceStack, double d, long l) throws CommandSyntaxException {
+        WorldBorder worldBorder = commandSourceStack.getWorld().getWorldBorder();
+        double e = worldBorder.getLerpSize();
+        if (e == d) {
+            throw SIZE_UNCHANGED_EXCEPTION.create();
+        }
+
+        if (d < 1.0) {
+            throw SIZE_TOO_SMALL_EXCEPTION.create();
+        }
+
+        if (d > 6.0E7) {
+            throw SIZE_TOO_LARGE_EXCEPTION.create();
+        }
+
+        if (l > 0L) {
+            worldBorder.setSize(e, d, l);
+            if (d > e) {
+                commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.set.grow", String.format("%.1f", d), Long.toString(l / 1000L)), true);
             } else {
-                worldBorder.setSize(e);
-                sendSuccess(commandSource, this, "commands.worldborder.set.success", String.format("%.1f", e), String.format("%.1f", d));
-            }
-        } else if ("add".equals(strings[0])) {
-            if (strings.length != 2 && strings.length != 3) {
-                throw new IncorrectUsageException("commands.worldborder.add.usage");
-            }
-
-            double f = worldBorder.getLerpSize();
-            double g = f + parseDouble(strings[1], -f, 6.0E7 - f);
-            long m = worldBorder.getLerpTime() + (strings.length > 2 ? parseLong(strings[2], 0L, 9223372036854775L) * 1000L : 0L);
-            if (m > 0L) {
-                worldBorder.setSize(f, g, m);
-                if (f > g) {
-                    sendSuccess(
-                        commandSource,
-                        this,
-                        "commands.worldborder.setSlowly.shrink.success",
-                        String.format("%.1f", g),
-                        String.format("%.1f", f),
-                        Long.toString(m / 1000L)
-                    );
-                } else {
-                    sendSuccess(
-                        commandSource,
-                        this,
-                        "commands.worldborder.setSlowly.grow.success",
-                        String.format("%.1f", g),
-                        String.format("%.1f", f),
-                        Long.toString(m / 1000L)
-                    );
-                }
-            } else {
-                worldBorder.setSize(g);
-                sendSuccess(commandSource, this, "commands.worldborder.set.success", String.format("%.1f", g), String.format("%.1f", f));
-            }
-        } else if ("center".equals(strings[0])) {
-            if (strings.length != 3) {
-                throw new IncorrectUsageException("commands.worldborder.center.usage");
-            }
-
-            BlockPos blockPos = commandSource.getCommandSourceBlockPos();
-            double h = parseCoordinate(blockPos.getX() + 0.5, strings[1], true);
-            double i = parseCoordinate(blockPos.getZ() + 0.5, strings[2], true);
-            worldBorder.setCenter(h, i);
-            sendSuccess(commandSource, this, "commands.worldborder.center.success", h, i);
-        } else if ("damage".equals(strings[0])) {
-            if (strings.length < 2) {
-                throw new IncorrectUsageException("commands.worldborder.damage.usage");
-            }
-
-            if ("buffer".equals(strings[1])) {
-                if (strings.length != 3) {
-                    throw new IncorrectUsageException("commands.worldborder.damage.buffer.usage");
-                }
-
-                double j = parseDouble(strings[2], 0.0);
-                double k = worldBorder.getSafeZone();
-                worldBorder.setSafeZone(j);
-                sendSuccess(commandSource, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", j), String.format("%.1f", k));
-            } else if ("amount".equals(strings[1])) {
-                if (strings.length != 3) {
-                    throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
-                }
-
-                double n = parseDouble(strings[2], 0.0);
-                double o = worldBorder.getDamagePerBlock();
-                worldBorder.setDamagePerBlock(n);
-                sendSuccess(commandSource, this, "commands.worldborder.damage.amount.success", String.format("%.2f", n), String.format("%.2f", o));
-            }
-        } else if ("warning".equals(strings[0])) {
-            if (strings.length < 2) {
-                throw new IncorrectUsageException("commands.worldborder.warning.usage");
-            }
-
-            if ("time".equals(strings[1])) {
-                if (strings.length != 3) {
-                    throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
-                }
-
-                int p = parseInt(strings[2], 0);
-                int q = worldBorder.getWarningTime();
-                worldBorder.setWarningTime(p);
-                sendSuccess(commandSource, this, "commands.worldborder.warning.time.success", p, q);
-            } else if ("distance".equals(strings[1])) {
-                if (strings.length != 3) {
-                    throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
-                }
-
-                int r = parseInt(strings[2], 0);
-                int s = worldBorder.getWarningDistance();
-                worldBorder.setWarningDistance(r);
-                sendSuccess(commandSource, this, "commands.worldborder.warning.distance.success", r, s);
+                commandSourceStack.sendSuccess(
+                    new TranslatableText("commands.worldborder.set.shrink", String.format("%.1f", d), Long.toString(l / 1000L)), true
+                );
             }
         } else {
-            if (!"get".equals(strings[0])) {
-                throw new IncorrectUsageException("commands.worldborder.usage");
-            }
-
-            double t = worldBorder.getLerpSize();
-            commandSource.addResult(CommandResults.Type.QUERY_RESULT, MathHelper.floor(t + 0.5));
-            commandSource.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", t)));
+            worldBorder.setSize(d);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.set.immediate", String.format("%.1f", d)), true);
         }
-    }
 
-    protected WorldBorder getWorldBorder(MinecraftServer minecraftServer) {
-        return minecraftServer.worlds[0].getWorldBorder();
-    }
-
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            return suggestMatching(strings, "set", "center", "damage", "warning", "add", "get");
-        } else if (strings.length == 2 && "damage".equals(strings[0])) {
-            return suggestMatching(strings, "buffer", "amount");
-        } else if (strings.length >= 2 && strings.length <= 3 && "center".equals(strings[0])) {
-            return suggestHorizontalCoordinate(strings, 1, blockPos);
-        } else {
-            return strings.length == 2 && "warning".equals(strings[0]) ? suggestMatching(strings, "time", "distance") : Collections.emptyList();
-        }
+        return (int)(d - e);
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ProgressListener;
@@ -47,7 +48,10 @@ public class ProgressScreen extends Screen implements ProgressListener {
         } else {
             this.renderBackground();
             this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
-            this.drawCenteredString(this.textRenderer, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
+            if (!Objects.equals(this.task, "") && this.progress != 0) {
+                this.drawCenteredString(this.textRenderer, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
+            }
+
             super.render(i, j, f);
         }
     }

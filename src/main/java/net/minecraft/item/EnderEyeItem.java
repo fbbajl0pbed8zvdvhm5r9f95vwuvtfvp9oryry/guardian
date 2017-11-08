@@ -7,7 +7,7 @@ import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -53,7 +53,7 @@ public class EnderEyeItem extends Item {
             double k = 0.0;
             double l = 0.0;
             double m = 0.0;
-            world.addParticle(ParticleType.SMOKE_NORMAL, d, e, j, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleTypes.SMOKE, d, e, j, 0.0, 0.0, 0.0);
         }
 
         world.playSound(null, blockPos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);

@@ -1,77 +1,104 @@
 package net.minecraft.server.command.function;
 
 import com.google.common.collect.Lists;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayDeque;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.FunctionManager;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.source.CommandSourceStack;
 
 public class CommandFunction {
     private final CommandFunction.Entry[] entries;
+    private final Identifier location;
 
-    public CommandFunction(CommandFunction.Entry[] entrys) {
+    public CommandFunction(Identifier identifier, CommandFunction.Entry[] entrys) {
+        this.location = identifier;
         this.entries = entrys;
+    }
+
+    public Identifier getLocation() {
+        return this.location;
     }
 
     public CommandFunction.Entry[] getEntries() {
         return this.entries;
     }
 
-    public static CommandFunction of(FunctionManager functionManager, List<String> list) {
+    public static CommandFunction of(Identifier identifier, FunctionManager functionManager, List<String> list) {
         List<CommandFunction.Entry> list2 = Lists.newArrayListWithCapacity(list.size());
 
-        for (String string : list) {
-            string = string.trim();
+        for (int i = 0; i < list.size(); i++) {
+            String string = list.get(i).trim();
             if (!string.startsWith("#") && !string.isEmpty()) {
                 String[] strings = string.split(" ", 2);
                 String string2 = strings[0];
-                if (!functionManager.getCommandHandler().getCommands().containsKey(string2)) {
-                    if (string2.startsWith("//")) {
-                        throw new IllegalArgumentException("Unknown or invalid command '" + string2 + "' (if you intended to make a comment, use '#' not '//')");
-                    }
-
-                    if (string2.startsWith("/") && string2.length() > 1) {
-                        throw new IllegalArgumentException(
-                            "Unknown or invalid command '"
-                                + string2
-                                + "' (did you mean '"
-                                + string2.substring(1)
-                                + "'? Do not use a preceding forwards slash.)"
-                        );
-                    }
-
-                    throw new IllegalArgumentException("Unknown or invalid command '" + string2 + "'");
+                if (string2.startsWith("//")) {
+                    throw new IllegalArgumentException(
+                        "Unknown or invalid command '" + string2 + "' on line " + i + " (if you intended to make a comment, use '#' not '//')"
+                    );
                 }
 
-                list2.add(new CommandFunction.CommandEntry(string));
+                if (string2.startsWith("/") && string2.length() > 1) {
+                    throw new IllegalArgumentException(
+                        "Unknown or invalid command '"
+                            + string2
+                            + "' on line "
+                            + i
+                            + " (did you mean '"
+                            + string2.substring(1)
+                            + "'? Do not use a preceding forwards slash.)"
+                    );
+                }
+
+                try {
+                    ParseResults<CommandSourceStack> parseResults = functionManager.getServer()
+                        .getCommandHandler()
+                        .getDispatcher()
+                        .parse(string, functionManager.getCommandHandler());
+                    if (parseResults.getReader().canRead()) {
+                        if (parseResults.getExceptions().size() == 1) {
+                            throw (CommandSyntaxException)parseResults.getExceptions().values().iterator().next();
+                        }
+
+                        if (parseResults.getContext().getRange().isEmpty()) {
+                            throw CommandDispatcher.ERROR_UNKNOWN_COMMAND.createWithContext(parseResults.getReader());
+                        }
+
+                        throw CommandDispatcher.ERROR_UNKNOWN_ARGUMENT.createWithContext(parseResults.getReader());
+                    }
+
+                    list2.add(new CommandFunction.CommandEntry(parseResults.getContext()));
+                } catch (CommandSyntaxException commandSyntaxException) {
+                    throw new IllegalArgumentException("Whilst parsing command on line " + i + ": " + commandSyntaxException.getMessage());
+                }
             }
         }
 
-        return new CommandFunction(list2.toArray(new CommandFunction.Entry[list2.size()]));
+        return new CommandFunction(identifier, list2.toArray(new CommandFunction.Entry[list2.size()]));
     }
 
     public static class CommandEntry implements CommandFunction.Entry {
-        private final String command;
+        private final CommandContextBuilder<CommandSourceStack> f_47486290;
 
-        public CommandEntry(String string) {
-            this.command = string;
+        public CommandEntry(CommandContextBuilder<CommandSourceStack> commandContextBuilder) {
+            this.f_47486290 = commandContextBuilder;
         }
 
         @Override
-        public void run(FunctionManager functionManager, CommandSource commandSource, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
-            functionManager.getCommandHandler().run(commandSource, this.command);
-        }
-
-        @Override
-        public String toString() {
-            return "/" + this.command;
+        public void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) throws CommandSyntaxException {
+            CommandContext<CommandSourceStack> commandContext = this.f_47486290.copy().withSource(commandSourceStack).build();
+            commandContext.getCommand().run(commandContext);
         }
     }
 
     public interface Entry {
-        void run(FunctionManager functionManager, CommandSource commandSource, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i);
+        void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) throws CommandSyntaxException;
     }
 
     public static class FunctionEntry implements CommandFunction.Entry {
@@ -82,7 +109,7 @@ public class CommandFunction {
         }
 
         @Override
-        public void run(FunctionManager functionManager, CommandSource commandSource, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
+        public void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
             CommandFunction commandFunction = this.function.get(functionManager);
             if (commandFunction != null) {
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
@@ -90,14 +117,9 @@ public class CommandFunction {
                 int k = Math.min(entrys.length, j);
 
                 for (int l = k - 1; l >= 0; l--) {
-                    arrayDeque.addFirst(new FunctionManager.QueuedCommand(functionManager, commandSource, entrys[l]));
+                    arrayDeque.addFirst(new FunctionManager.QueuedCommand(functionManager, commandSourceStack, entrys[l]));
                 }
             }
-        }
-
-        @Override
-        public String toString() {
-            return "/function " + this.function;
         }
     }
 
@@ -128,11 +150,6 @@ public class CommandFunction {
             }
 
             return this.function;
-        }
-
-        @Override
-        public String toString() {
-            return String.valueOf(this.location);
         }
     }
 }

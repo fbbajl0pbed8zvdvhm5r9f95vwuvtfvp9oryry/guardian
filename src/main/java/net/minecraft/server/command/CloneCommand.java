@@ -1,230 +1,384 @@
 package net.minecraft.server.command;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
-import java.util.Collections;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.BlockArgument;
+import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandResults;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.StructureBox;
 
-public class CloneCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "clone";
+public class CloneCommand {
+    private static final SimpleCommandExceptionType OVERLAP_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.clone.overlap", "The source and destination areas cannot overlap"
+    );
+    private static final ParameterizedCommandExceptionType AREA_TOO_LARGE_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.clone.toobig", "Too many blocks in the specified area (maximum ${max}, specified ${count})", "max", "count"
+    );
+    private static final SimpleCommandExceptionType CLONE_FAILED_EXCEPTION = new SimpleCommandExceptionType("commands.clone.failed", "No blocks were cloned");
+    public static final Predicate<BlockPointer> AIR_FILTER = blockPointer -> blockPointer.getState().getMaterial() != Material.AIR;
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("clone")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("begin", BlockPosArgument.blockPos())
+                        .then(
+                            CommandManager.argument("end", BlockPosArgument.blockPos())
+                                .then(
+                                    CommandManager.argument("destination", BlockPosArgument.blockPos())
+                                        .executes(
+                                            commandContext -> clone(
+                                                commandContext.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                blockPointer -> true,
+                                                CloneCommand.Mode.NORMAL
+                                            )
+                                        )
+                                        .then(
+                                            CommandManager.literal("replace")
+                                                .executes(
+                                                    commandContext -> clone(
+                                                        commandContext.getSource(),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                        blockPointer -> true,
+                                                        CloneCommand.Mode.NORMAL
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.literal("force")
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                blockPointer -> true,
+                                                                CloneCommand.Mode.FORCE
+                                                            )
+                                                        )
+                                                )
+                                                .then(
+                                                    CommandManager.literal("move")
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                blockPointer -> true,
+                                                                CloneCommand.Mode.MOVE
+                                                            )
+                                                        )
+                                                )
+                                                .then(
+                                                    CommandManager.literal("normal")
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                blockPointer -> true,
+                                                                CloneCommand.Mode.NORMAL
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                        .then(
+                                            CommandManager.literal("masked")
+                                                .executes(
+                                                    commandContext -> clone(
+                                                        commandContext.getSource(),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                        AIR_FILTER,
+                                                        CloneCommand.Mode.NORMAL
+                                                    )
+                                                )
+                                                .then(
+                                                    CommandManager.literal("force")
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                AIR_FILTER,
+                                                                CloneCommand.Mode.FORCE
+                                                            )
+                                                        )
+                                                )
+                                                .then(
+                                                    CommandManager.literal("move")
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                AIR_FILTER,
+                                                                CloneCommand.Mode.MOVE
+                                                            )
+                                                        )
+                                                )
+                                                .then(
+                                                    CommandManager.literal("normal")
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                AIR_FILTER,
+                                                                CloneCommand.Mode.NORMAL
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                        .then(
+                                            CommandManager.literal("filtered")
+                                                .then(
+                                                    CommandManager.argument("filter", BlockArgument.block())
+                                                        .executes(
+                                                            commandContext -> clone(
+                                                                commandContext.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                BlockArgument.getBlock(commandContext, "filter"),
+                                                                CloneCommand.Mode.NORMAL
+                                                            )
+                                                        )
+                                                        .then(
+                                                            CommandManager.literal("force")
+                                                                .executes(
+                                                                    commandContext -> clone(
+                                                                        commandContext.getSource(),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                        BlockArgument.getBlock(commandContext, "filter"),
+                                                                        CloneCommand.Mode.FORCE
+                                                                    )
+                                                                )
+                                                        )
+                                                        .then(
+                                                            CommandManager.literal("move")
+                                                                .executes(
+                                                                    commandContext -> clone(
+                                                                        commandContext.getSource(),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                        BlockArgument.getBlock(commandContext, "filter"),
+                                                                        CloneCommand.Mode.MOVE
+                                                                    )
+                                                                )
+                                                        )
+                                                        .then(
+                                                            CommandManager.literal("normal")
+                                                                .executes(
+                                                                    commandContext -> clone(
+                                                                        commandContext.getSource(),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                        BlockArgument.getBlock(commandContext, "filter"),
+                                                                        CloneCommand.Mode.NORMAL
+                                                                    )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.clone.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length < 9) {
-            throw new IncorrectUsageException("commands.clone.usage");
-        }
-
-        commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 0);
-        BlockPos blockPos = parseBlockPos(commandSource, strings, 0, false);
-        BlockPos blockPos2 = parseBlockPos(commandSource, strings, 3, false);
-        BlockPos blockPos3 = parseBlockPos(commandSource, strings, 6, false);
+    private static int clone(
+        CommandSourceStack commandSourceStack,
+        BlockPos blockPos,
+        BlockPos blockPos2,
+        BlockPos blockPos3,
+        Predicate<BlockPointer> predicate,
+        CloneCommand.Mode mode
+    ) throws CommandSyntaxException {
         StructureBox structureBox = new StructureBox(blockPos, blockPos2);
         StructureBox structureBox2 = new StructureBox(blockPos3, blockPos3.add(structureBox.getDiagonal()));
+        if (!mode.allowsOverlap() && structureBox2.intersects(structureBox)) {
+            throw OVERLAP_EXCEPTION.create();
+        }
+
         int i = structureBox.getSpanX() * structureBox.getSpanY() * structureBox.getSpanZ();
-        if (i > 32768) {
-            throw new CommandException("commands.clone.tooManyBlocks", i, 32768);
+        if (i >= 32768) {
+            throw AREA_TOO_LARGE_EXCEPTION.create(32768, i);
         }
 
-        boolean bl = false;
-        Block block = null;
-        Predicate<BlockState> predicate = null;
-        if ((strings.length < 11 || !"force".equals(strings[10]) && !"move".equals(strings[10])) && structureBox.intersects(structureBox2)) {
-            throw new CommandException("commands.clone.noOverlap");
-        }
+        ServerWorld serverWorld = commandSourceStack.getWorld();
+        if (serverWorld.isAreaLoaded(structureBox) && serverWorld.isAreaLoaded(structureBox2)) {
+            List<CloneCommand.ClonedBlock> list = Lists.newArrayList();
+            List<CloneCommand.ClonedBlock> list2 = Lists.newArrayList();
+            List<CloneCommand.ClonedBlock> list3 = Lists.newArrayList();
+            Deque<BlockPos> deque = Lists.newLinkedList();
+            BlockPos blockPos4 = new BlockPos(
+                structureBox2.minX - structureBox.minX, structureBox2.minY - structureBox.minY, structureBox2.minZ - structureBox.minZ
+            );
 
-        if (strings.length >= 11 && "move".equals(strings[10])) {
-            bl = true;
-        }
-
-        if (structureBox.minY >= 0 && structureBox.maxY < 256 && structureBox2.minY >= 0 && structureBox2.maxY < 256) {
-            World world = commandSource.getCommandSourceWorld();
-            if (world.isAreaLoaded(structureBox) && world.isAreaLoaded(structureBox2)) {
-                boolean bl2 = false;
-                if (strings.length >= 10) {
-                    if ("masked".equals(strings[9])) {
-                        bl2 = true;
-                    } else if ("filtered".equals(strings[9])) {
-                        if (strings.length < 12) {
-                            throw new IncorrectUsageException("commands.clone.usage");
-                        }
-
-                        block = parseBlock(commandSource, strings[11]);
-                        if (strings.length >= 13) {
-                            predicate = parseBlockStatePredicate(block, strings[12]);
-                        }
-                    }
-                }
-
-                List<CloneCommand.ClonedBlock> list = Lists.newArrayList();
-                List<CloneCommand.ClonedBlock> list2 = Lists.newArrayList();
-                List<CloneCommand.ClonedBlock> list3 = Lists.newArrayList();
-                Deque<BlockPos> deque = Lists.newLinkedList();
-                BlockPos blockPos4 = new BlockPos(
-                    structureBox2.minX - structureBox.minX, structureBox2.minY - structureBox.minY, structureBox2.minZ - structureBox.minZ
-                );
-
-                for (int j = structureBox.minZ; j <= structureBox.maxZ; j++) {
-                    for (int k = structureBox.minY; k <= structureBox.maxY; k++) {
-                        for (int l = structureBox.minX; l <= structureBox.maxX; l++) {
-                            BlockPos blockPos5 = new BlockPos(l, k, j);
-                            BlockPos blockPos6 = blockPos5.add(blockPos4);
-                            BlockState blockState = world.getBlockState(blockPos5);
-                            if ((!bl2 || blockState.getBlock() != Blocks.AIR)
-                                && (block == null || blockState.getBlock() == block && (predicate == null || predicate.apply(blockState)))) {
-                                BlockEntity blockEntity = world.getBlockEntity(blockPos5);
-                                if (blockEntity != null) {
-                                    NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-                                    list2.add(new CloneCommand.ClonedBlock(blockPos6, blockState, nbtCompound));
-                                    deque.addLast(blockPos5);
-                                } else if (!blockState.isOpaque() && !blockState.isCube()) {
-                                    list3.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
-                                    deque.addFirst(blockPos5);
-                                } else {
-                                    list.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
-                                    deque.addLast(blockPos5);
-                                }
+            for (int j = structureBox.minZ; j <= structureBox.maxZ; j++) {
+                for (int k = structureBox.minY; k <= structureBox.maxY; k++) {
+                    for (int l = structureBox.minX; l <= structureBox.maxX; l++) {
+                        BlockPos blockPos5 = new BlockPos(l, k, j);
+                        BlockPos blockPos6 = blockPos5.add(blockPos4);
+                        BlockPointer blockPointer = new BlockPointer(serverWorld, blockPos5, false);
+                        BlockState blockState = blockPointer.getState();
+                        if (predicate.test(blockPointer)) {
+                            BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos5);
+                            if (blockEntity != null) {
+                                NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
+                                list2.add(new CloneCommand.ClonedBlock(blockPos6, blockState, nbtCompound));
+                                deque.addLast(blockPos5);
+                            } else if (!blockState.isOpaque() && !blockState.isCube()) {
+                                list3.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
+                                deque.addFirst(blockPos5);
+                            } else {
+                                list.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
+                                deque.addLast(blockPos5);
                             }
                         }
                     }
                 }
-
-                if (bl) {
-                    for (BlockPos blockPos7 : deque) {
-                        BlockEntity blockEntity2 = world.getBlockEntity(blockPos7);
-                        if (blockEntity2 instanceof Inventory) {
-                            ((Inventory)blockEntity2).clear();
-                        }
-
-                        world.setBlockState(blockPos7, Blocks.BARRIER.defaultState(), 2);
-                    }
-
-                    for (BlockPos blockPos8 : deque) {
-                        world.setBlockState(blockPos8, Blocks.AIR.defaultState(), 3);
-                    }
-                }
-
-                List<CloneCommand.ClonedBlock> list4 = Lists.newArrayList();
-                list4.addAll(list);
-                list4.addAll(list2);
-                list4.addAll(list3);
-                List<CloneCommand.ClonedBlock> list5 = Lists.reverse(list4);
-
-                for (CloneCommand.ClonedBlock clonedBlock : list5) {
-                    BlockEntity blockEntity3 = world.getBlockEntity(clonedBlock.dstPos);
-                    if (blockEntity3 instanceof Inventory) {
-                        ((Inventory)blockEntity3).clear();
-                    }
-
-                    world.setBlockState(clonedBlock.dstPos, Blocks.BARRIER.defaultState(), 2);
-                }
-
-                i = 0;
-
-                for (CloneCommand.ClonedBlock clonedBlock2 : list4) {
-                    if (world.setBlockState(clonedBlock2.dstPos, clonedBlock2.state, 2)) {
-                        i++;
-                    }
-                }
-
-                for (CloneCommand.ClonedBlock clonedBlock3 : list2) {
-                    BlockEntity blockEntity4 = world.getBlockEntity(clonedBlock3.dstPos);
-                    if (clonedBlock3.nbt != null && blockEntity4 != null) {
-                        clonedBlock3.nbt.putInt("x", clonedBlock3.dstPos.getX());
-                        clonedBlock3.nbt.putInt("y", clonedBlock3.dstPos.getY());
-                        clonedBlock3.nbt.putInt("z", clonedBlock3.dstPos.getZ());
-                        blockEntity4.readNbt(clonedBlock3.nbt);
-                        blockEntity4.markDirty();
-                    }
-
-                    world.setBlockState(clonedBlock3.dstPos, clonedBlock3.state, 2);
-                }
-
-                for (CloneCommand.ClonedBlock clonedBlock4 : list5) {
-                    world.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock(), false);
-                }
-
-                List<ScheduledTick> list6 = world.getScheduledTicks(structureBox, false);
-                if (list6 != null) {
-                    for (ScheduledTick scheduledTick : list6) {
-                        if (structureBox.contains(scheduledTick.pos)) {
-                            BlockPos blockPos9 = scheduledTick.pos.add(blockPos4);
-                            world.loadScheduledTick(
-                                blockPos9, scheduledTick.getBlock(), (int)(scheduledTick.time - world.getData().getTime()), scheduledTick.priority
-                            );
-                        }
-                    }
-                }
-
-                if (i <= 0) {
-                    throw new CommandException("commands.clone.failed");
-                }
-
-                commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, i);
-                sendSuccess(commandSource, this, "commands.clone.success", i);
-            } else {
-                throw new CommandException("commands.clone.outOfWorld");
             }
-        } else {
-            throw new CommandException("commands.clone.outOfWorld");
-        }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length > 0 && strings.length <= 3) {
-            return suggestCoordinate(strings, 0, blockPos);
-        } else if (strings.length > 3 && strings.length <= 6) {
-            return suggestCoordinate(strings, 3, blockPos);
-        } else if (strings.length > 6 && strings.length <= 9) {
-            return suggestCoordinate(strings, 6, blockPos);
-        } else if (strings.length == 10) {
-            return suggestMatching(strings, "replace", "masked", "filtered");
-        } else if (strings.length == 11) {
-            return suggestMatching(strings, "normal", "force", "move");
+            if (mode == CloneCommand.Mode.MOVE) {
+                for (BlockPos blockPos7 : deque) {
+                    BlockEntity blockEntity2 = serverWorld.getBlockEntity(blockPos7);
+                    if (blockEntity2 instanceof Inventory) {
+                        ((Inventory)blockEntity2).clear();
+                    }
+
+                    serverWorld.setBlockState(blockPos7, Blocks.BARRIER.defaultState(), 2);
+                }
+
+                for (BlockPos blockPos8 : deque) {
+                    serverWorld.setBlockState(blockPos8, Blocks.AIR.defaultState(), 3);
+                }
+            }
+
+            List<CloneCommand.ClonedBlock> list4 = Lists.newArrayList();
+            list4.addAll(list);
+            list4.addAll(list2);
+            list4.addAll(list3);
+            List<CloneCommand.ClonedBlock> list5 = Lists.reverse(list4);
+
+            for (CloneCommand.ClonedBlock clonedBlock : list5) {
+                BlockEntity blockEntity3 = serverWorld.getBlockEntity(clonedBlock.dstPos);
+                if (blockEntity3 instanceof Inventory) {
+                    ((Inventory)blockEntity3).clear();
+                }
+
+                serverWorld.setBlockState(clonedBlock.dstPos, Blocks.BARRIER.defaultState(), 2);
+            }
+
+            int m = 0;
+
+            for (CloneCommand.ClonedBlock clonedBlock2 : list4) {
+                if (serverWorld.setBlockState(clonedBlock2.dstPos, clonedBlock2.state, 2)) {
+                    m++;
+                }
+            }
+
+            for (CloneCommand.ClonedBlock clonedBlock3 : list2) {
+                BlockEntity blockEntity4 = serverWorld.getBlockEntity(clonedBlock3.dstPos);
+                if (clonedBlock3.nbt != null && blockEntity4 != null) {
+                    clonedBlock3.nbt.putInt("x", clonedBlock3.dstPos.getX());
+                    clonedBlock3.nbt.putInt("y", clonedBlock3.dstPos.getY());
+                    clonedBlock3.nbt.putInt("z", clonedBlock3.dstPos.getZ());
+                    blockEntity4.readNbt(clonedBlock3.nbt);
+                    blockEntity4.markDirty();
+                }
+
+                serverWorld.setBlockState(clonedBlock3.dstPos, clonedBlock3.state, 2);
+            }
+
+            for (CloneCommand.ClonedBlock clonedBlock4 : list5) {
+                serverWorld.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock(), false);
+            }
+
+            List<ScheduledTick> list6 = serverWorld.getScheduledTicks(structureBox, false);
+            if (list6 != null) {
+                for (ScheduledTick scheduledTick : list6) {
+                    if (structureBox.contains(scheduledTick.pos)) {
+                        BlockPos blockPos9 = scheduledTick.pos.add(blockPos4);
+                        serverWorld.loadScheduledTick(
+                            blockPos9, scheduledTick.getBlock(), (int)(scheduledTick.time - serverWorld.getData().getTime()), scheduledTick.priority
+                        );
+                    }
+                }
+            }
+
+            if (m == 0) {
+                throw CLONE_FAILED_EXCEPTION.create();
+            }
+
+            commandSourceStack.sendSuccess(new TranslatableText("commands.clone.success", m), true);
+            return m;
         } else {
-            return strings.length == 12 && "filtered".equals(strings[9]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : Collections.emptyList();
+            throw BlockPosArgument.UNLOADED_EXCEPTION.create();
         }
     }
 
     static class ClonedBlock {
         public final BlockPos dstPos;
         public final BlockState state;
+        @Nullable
         public final NbtCompound nbt;
 
-        public ClonedBlock(BlockPos blockPos, BlockState blockState, NbtCompound nbtCompound) {
+        public ClonedBlock(BlockPos blockPos, BlockState blockState, @Nullable NbtCompound nbtCompound) {
             this.dstPos = blockPos;
             this.state = blockState;
             this.nbt = nbtCompound;
+        }
+    }
+
+    enum Mode {
+        FORCE(true),
+        MOVE(true),
+        NORMAL(false);
+
+        private final boolean allowOverlap;
+
+        Mode(boolean bl) {
+            this.allowOverlap = bl;
+        }
+
+        public boolean allowsOverlap() {
+            return this.allowOverlap;
         }
     }
 }

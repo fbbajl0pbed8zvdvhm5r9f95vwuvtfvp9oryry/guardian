@@ -1,50 +1,49 @@
 package net.minecraft.server.dedicated.command;
 
 import com.mojang.authlib.GameProfile;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.GameProfileArgument;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
-public class DeOpCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "deop";
+public class DeOpCommand {
+    private static final SimpleCommandExceptionType PLAYER_IS_NOT_OP_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.deop.failed", "Nothing changed, the player is not an operator"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("deop")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
+                .then(
+                    CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                        .executes(commandContext -> deop(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
+    private static int deop(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+        PlayerManager playerManager = commandSourceStack.getServer().getPlayerManager();
+        int i = 0;
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.deop.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length == 1 && strings[0].length() > 0) {
-            GameProfile gameProfile = minecraftServer.getPlayerManager().getOps().getProfile(strings[0]);
-            if (gameProfile == null) {
-                throw new CommandException("commands.deop.failed", strings[0]);
+        for (GameProfile gameProfile : collection) {
+            if (playerManager.isOp(gameProfile)) {
+                playerManager.removeOp(gameProfile);
+                i++;
+                commandSourceStack.sendSuccess(new TranslatableText("commands.deop.success", collection.iterator().next().getName()), true);
             }
-
-            minecraftServer.getPlayerManager().removeOp(gameProfile);
-            sendSuccess(commandSource, this, "commands.deop.success", strings[0]);
-        } else {
-            throw new IncorrectUsageException("commands.deop.usage");
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerManager().getOpNames()) : Collections.emptyList();
+        if (i == 0) {
+            throw PLAYER_IS_NOT_OP_EXCEPTION.create();
+        } else {
+            return i;
+        }
     }
 }
 

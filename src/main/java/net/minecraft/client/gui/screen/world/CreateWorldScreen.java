@@ -388,20 +388,15 @@ public class CreateWorldScreen extends Screen {
             this.worldName = this.displayNameField.getText();
             this.f_20344201.active = !this.displayNameField.getText().isEmpty();
             this.getSaveDirectoryName();
-            return true;
-        }
-
-        if (this.seedField.isFocused() && this.moreOptionsOpen) {
+        } else if (this.seedField.isFocused() && this.moreOptionsOpen) {
             this.seedField.keyPressed(i, j, k);
             this.seed = this.seedField.getText();
-            return true;
         }
 
-        if (i != 257 && i != 335) {
-            return false;
+        if (this.f_20344201.active && (i == 257 || i == 335)) {
+            this.m_24676922();
         }
 
-        this.m_24676922();
         return true;
     }
 

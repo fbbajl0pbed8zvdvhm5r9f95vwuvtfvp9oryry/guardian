@@ -8,7 +8,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
@@ -42,7 +43,7 @@ public class DragonFireballEntity extends ProjectileEntity {
                 List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
                 AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
                 areaEffectCloudEntity.setOwner(this.shooter);
-                areaEffectCloudEntity.setParticleType(ParticleType.DRAGON_BREATH);
+                areaEffectCloudEntity.setParticleType(ParticleTypes.DRAGON_BREATH);
                 areaEffectCloudEntity.setRadius(3.0F);
                 areaEffectCloudEntity.setDuration(600);
                 areaEffectCloudEntity.setRadiusPerTick((7.0F - areaEffectCloudEntity.getRadius()) / areaEffectCloudEntity.getDuration());
@@ -75,8 +76,8 @@ public class DragonFireballEntity extends ProjectileEntity {
     }
 
     @Override
-    protected ParticleType getParticleType() {
-        return ParticleType.DRAGON_BREATH;
+    protected ParticleOptions getParticleType() {
+        return ParticleTypes.DRAGON_BREATH;
     }
 
     @Override

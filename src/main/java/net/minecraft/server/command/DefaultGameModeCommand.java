@@ -1,42 +1,45 @@
 package net.minecraft.server.command;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
 
-public class DefaultGameModeCommand extends GameModeCommand {
-    @Override
-    public String getName() {
-        return "defaultgamemode";
-    }
+public class DefaultGameModeCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("defaultgamemode")
+            .requires(commandSourceStack -> commandSourceStack.hasPermissions(2));
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.defaultgamemode.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length <= 0) {
-            throw new IncorrectUsageException("commands.defaultgamemode.usage");
+        for (GameMode gameMode : GameMode.values()) {
+            if (gameMode != GameMode.NOT_SET) {
+                literalArgumentBuilder.then(
+                    CommandManager.literal(gameMode.getKey()).executes(commandContext -> setDefault(commandContext.getSource(), gameMode))
+                );
+            }
         }
 
-        GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
-        this.setDefault(gameMode, minecraftServer);
-        sendSuccess(commandSource, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + gameMode.getKey()));
+        commandDispatcher.register(literalArgumentBuilder);
     }
 
-    protected void setDefault(GameMode gameMode, MinecraftServer minecraftServer) {
+    private static int setDefault(CommandSourceStack commandSourceStack, GameMode gameMode) {
+        int i = 0;
+        MinecraftServer minecraftServer = commandSourceStack.getServer();
         minecraftServer.setDefaultGameMode(gameMode);
         if (minecraftServer.shouldForceGameMode()) {
             for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
-                serverPlayerEntity.setGameMode(gameMode);
+                if (serverPlayerEntity.interactionManager.getGameMode() != gameMode) {
+                    serverPlayerEntity.setGameMode(gameMode);
+                    i++;
+                }
             }
         }
+
+        commandSourceStack.sendSuccess(new TranslatableText("commands.defaultgamemode.success", gameMode.getDisplayName()), true);
+        return i;
     }
 }
 

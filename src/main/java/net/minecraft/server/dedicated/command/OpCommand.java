@@ -1,63 +1,48 @@
 package net.minecraft.server.dedicated.command;
 
-import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import net.minecraft.command.argument.GameProfileArgument;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
-public class OpCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "op";
+public class OpCommand {
+    private static final SimpleCommandExceptionType PLAYER_IS_ALREADY_OP_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.op.failed", "Nothing changed, the player is already an operator"
+    );
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("op")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
+                .then(
+                    CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                        .executes(commandContext -> op(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 3;
-    }
+    private static int op(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+        PlayerManager playerManager = commandSourceStack.getServer().getPlayerManager();
+        int i = 0;
 
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.op.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length == 1 && strings[0].length() > 0) {
-            GameProfile gameProfile = minecraftServer.getGameProfileCache().get(strings[0]);
-            if (gameProfile == null) {
-                throw new CommandException("commands.op.failed", strings[0]);
+        for (GameProfile gameProfile : collection) {
+            if (!playerManager.isOp(gameProfile)) {
+                playerManager.addOp(gameProfile);
+                i++;
+                commandSourceStack.sendSuccess(new TranslatableText("commands.op.success", collection.iterator().next().getName()), true);
             }
-
-            minecraftServer.getPlayerManager().addOp(gameProfile);
-            sendSuccess(commandSource, this, "commands.op.success", strings[0]);
-        } else {
-            throw new IncorrectUsageException("commands.op.usage");
         }
-    }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        if (strings.length == 1) {
-            String string = strings[strings.length - 1];
-            List<String> list = Lists.newArrayList();
-
-            for (GameProfile gameProfile : minecraftServer.getGameProfiles()) {
-                if (!minecraftServer.getPlayerManager().isOp(gameProfile) && doesStringStartWith(string, gameProfile.getName())) {
-                    list.add(gameProfile.getName());
-                }
-            }
-
-            return list;
+        if (i == 0) {
+            throw PLAYER_IS_ALREADY_OP_EXCEPTION.create();
         } else {
-            return Collections.emptyList();
+            return i;
         }
     }
 }

@@ -6,7 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -93,7 +94,7 @@ public class FallingBlock extends Block {
                 double d = blockPos.getX() + random.nextFloat();
                 double e = blockPos.getY() - 0.05;
                 double f = blockPos.getZ() + random.nextFloat();
-                world.addParticle(ParticleType.FALLING_DUST, d, e, f, 0.0, 0.0, 0.0, Block.serialize(blockState));
+                world.addParticle(new BlockParticleOptions(ParticleTypes.FALLING_DUST, blockState), d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

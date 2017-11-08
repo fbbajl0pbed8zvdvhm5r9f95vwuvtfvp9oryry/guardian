@@ -20,7 +20,11 @@ public class OptionSliderWidget extends ButtonWidget {
     }
 
     public OptionSliderWidget(int i, int j, int k, GameOptions.Option option, double d, double e) {
-        super(i, j, k, 150, 20, "");
+        this(i, j, k, 150, 20, option, d, e);
+    }
+
+    public OptionSliderWidget(int i, int j, int k, int l, int m, GameOptions.Option option, double d, double e) {
+        super(i, j, k, l, m, "");
         this.option = option;
         this.min = d;
         this.max = e;

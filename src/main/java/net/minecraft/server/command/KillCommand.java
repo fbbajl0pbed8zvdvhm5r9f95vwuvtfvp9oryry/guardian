@@ -1,52 +1,37 @@
 package net.minecraft.server.command;
 
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.Collection;
+import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.command.handler.CommandManager;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
-public class KillCommand extends AbstractCommand {
-    @Override
-    public String getName() {
-        return "kill";
+public class KillCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(
+            CommandManager.literal("kill")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
+                .then(
+                    CommandManager.argument("targets", EntityArgument.entities())
+                        .executes(commandContext -> kill(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
+                )
+        );
     }
 
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 2;
-    }
-
-    @Override
-    public String getUsage(CommandSource commandSource) {
-        return "commands.kill.usage";
-    }
-
-    @Override
-    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
-        if (strings.length == 0) {
-            PlayerEntity playerEntity = asPlayer(commandSource);
-            playerEntity.discard();
-            sendSuccess(commandSource, this, "commands.kill.successful", playerEntity.getDisplayName());
-        } else {
-            Entity entity = parseEntity(minecraftServer, commandSource, strings[0]);
+    private static int kill(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) {
+        for (Entity entity : collection) {
             entity.discard();
-            sendSuccess(commandSource, this, "commands.kill.successful", entity.getDisplayName());
         }
-    }
 
-    @Override
-    public boolean hasTargetSelectorAt(String[] strings, int i) {
-        return i == 0;
-    }
+        if (collection.size() == 1) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.kill.success.single", collection.iterator().next().getDisplayName()), true);
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.kill.success.multiple", collection.size()), true);
+        }
 
-    @Override
-    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, @Nullable BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
+        return collection.size();
     }
 }
 

@@ -31,7 +31,8 @@ import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.BlockParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -391,14 +392,13 @@ public class RabbitEntity extends AnimalEntity {
         BlockState blockState = carrotsBlock.setAge(carrotsBlock.getMaxAge());
         this.world
             .addParticle(
-                ParticleType.BLOCK_DUST,
+                new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
                 this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                 this.y + 0.5 + this.random.nextFloat() * this.height,
                 this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
                 0.0,
                 0.0,
-                0.0,
-                Block.serialize(blockState)
+                0.0
             );
         this.ticksBeforeHungry = 40;
     }

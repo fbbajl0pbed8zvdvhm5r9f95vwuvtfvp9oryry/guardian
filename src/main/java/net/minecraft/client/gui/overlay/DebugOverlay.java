@@ -14,7 +14,6 @@ import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.client.render.Window;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
@@ -39,11 +38,11 @@ public class DebugOverlay extends GuiElement {
         this.textRenderer = minecraft.textRenderer;
     }
 
-    public void render(Window window) {
+    public void render() {
         this.minecraft.profiler.push("debug");
         GlStateManager.pushMatrix();
         this.drawGameInfo();
-        this.drawSystemInfo(window);
+        this.drawSystemInfo();
         GlStateManager.popMatrix();
         if (this.minecraft.options.debugTpsEnabled) {
             this.drawTpsChart();
@@ -76,7 +75,7 @@ public class DebugOverlay extends GuiElement {
         }
     }
 
-    protected void drawSystemInfo(Window window) {
+    protected void drawSystemInfo() {
         List<String> list = this.getSystemInfo();
 
         for (int i = 0; i < list.size(); i++) {
@@ -84,7 +83,7 @@ public class DebugOverlay extends GuiElement {
             if (!Strings.isNullOrEmpty(string)) {
                 int j = this.textRenderer.fontHeight;
                 int k = this.textRenderer.getWidth(string);
-                int l = window.getWidth() - 2 - k;
+                int l = this.minecraft.window.getGuiScaledWidth() - 2 - k;
                 int m = 2 + j * i;
                 fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
                 this.textRenderer.draw(string, l, m, 14737632);
@@ -96,7 +95,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 17w43b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 17w45a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -125,7 +124,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 17w43b ("
+            "Minecraft 17w45a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -257,30 +256,30 @@ public class DebugOverlay extends GuiElement {
         int i = frameTimeLogger.getStartTime();
         int j = frameTimeLogger.getEndTime();
         long[] ls = frameTimeLogger.getFrameTimes();
-        Window window = new Window(this.minecraft);
         int k = i;
         int l = 0;
-        fill(0, window.getHeight() - 60, 240, window.getHeight(), -1873784752);
+        int m = this.minecraft.window.getGuiScaledHeight();
+        fill(0, m - 60, 240, m, -1873784752);
 
         while (k != j) {
-            int m = frameTimeLogger.scaleFrameTime(ls[k], 30);
-            int n = this.getFrameColor(MathHelper.clamp(m, 0, 60), 0, 30, 60);
-            this.drawVerticalLine(l, window.getHeight(), window.getHeight() - m, n);
+            int n = frameTimeLogger.scaleFrameTime(ls[k], 30);
+            int o = this.getFrameColor(MathHelper.clamp(n, 0, 60), 0, 30, 60);
+            this.drawVerticalLine(l, m, m - n, o);
             l++;
             k = frameTimeLogger.wrapIndex(k + 1);
         }
 
-        fill(1, window.getHeight() - 30 + 1, 14, window.getHeight() - 30 + 10, -1873784752);
-        this.textRenderer.draw("60", 2, window.getHeight() - 30 + 2, 14737632);
-        this.drawHorizontalLine(0, 239, window.getHeight() - 30, -1);
-        fill(1, window.getHeight() - 60 + 1, 14, window.getHeight() - 60 + 10, -1873784752);
-        this.textRenderer.draw("30", 2, window.getHeight() - 60 + 2, 14737632);
-        this.drawHorizontalLine(0, 239, window.getHeight() - 60, -1);
-        this.drawHorizontalLine(0, 239, window.getHeight() - 1, -1);
-        this.drawVerticalLine(0, window.getHeight() - 60, window.getHeight(), -1);
-        this.drawVerticalLine(239, window.getHeight() - 60, window.getHeight(), -1);
+        fill(1, m - 30 + 1, 14, m - 30 + 10, -1873784752);
+        this.textRenderer.draw("60", 2, m - 30 + 2, 14737632);
+        this.drawHorizontalLine(0, 239, m - 30, -1);
+        fill(1, m - 60 + 1, 14, m - 60 + 10, -1873784752);
+        this.textRenderer.draw("30", 2, m - 60 + 2, 14737632);
+        this.drawHorizontalLine(0, 239, m - 60, -1);
+        this.drawHorizontalLine(0, 239, m - 1, -1);
+        this.drawVerticalLine(0, m - 60, m, -1);
+        this.drawVerticalLine(239, m - 60, m, -1);
         if (this.minecraft.options.fpsLimit <= 120) {
-            this.drawHorizontalLine(0, 239, window.getHeight() - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
+            this.drawHorizontalLine(0, 239, m - 60 + this.minecraft.options.fpsLimit / 2, -16711681);
         }
 
         GlStateManager.enableDepthTest();

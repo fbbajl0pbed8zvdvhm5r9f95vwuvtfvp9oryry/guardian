@@ -15,7 +15,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.UserConverter;
@@ -84,9 +85,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     protected void addTamingParticles(boolean bl) {
-        ParticleType particleType = ParticleType.HEART;
+        ParticleOptions particleOptions = ParticleTypes.HEART;
         if (!bl) {
-            particleType = ParticleType.SMOKE_NORMAL;
+            particleOptions = ParticleTypes.SMOKE;
         }
 
         for (int i = 0; i < 7; i++) {
@@ -95,7 +96,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             double f = this.random.nextGaussian() * 0.02;
             this.world
                 .addParticle(
-                    particleType,
+                    particleOptions,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 0.5 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,

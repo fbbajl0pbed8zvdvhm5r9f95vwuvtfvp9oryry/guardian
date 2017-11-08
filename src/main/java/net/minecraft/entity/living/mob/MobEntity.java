@@ -36,7 +36,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BowItem;
@@ -240,7 +240,7 @@ public abstract class MobEntity extends LivingEntity {
                 double g = 10.0;
                 this.world
                     .addParticle(
-                        ParticleType.EXPLOSION_NORMAL,
+                        ParticleTypes.POOF,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width - d * 10.0,
                         this.y + this.random.nextFloat() * this.height - e * 10.0,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width - f * 10.0,
