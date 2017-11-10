@@ -62,6 +62,7 @@ public class TeamCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("team")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
                     CommandManager.literal("list")
                         .executes(commandContext -> listTeams(commandContext.getSource()))

@@ -7,8 +7,9 @@ import java.util.Arrays;
 import java.util.List;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import org.apache.commons.lang3.ArrayUtils;
 
-public class NbtIntArray extends NbtElement {
+public class NbtIntArray extends NbtElement implements NbtCollection<NbtInt> {
     private int[] value;
 
     NbtIntArray() {
@@ -114,6 +115,25 @@ public class NbtIntArray extends NbtElement {
 
         literalText.append("]");
         return literalText;
+    }
+
+    @Override
+    public int size() {
+        return this.value.length;
+    }
+
+    public NbtInt get(int i) {
+        return new NbtInt(this.value[i]);
+    }
+
+    @Override
+    public void set(int i, NbtElement nbtElement) {
+        this.value[i] = ((NbtNumber)nbtElement).getInt();
+    }
+
+    @Override
+    public void remove(int i) {
+        this.value = ArrayUtils.remove(this.value, i);
     }
 }
 

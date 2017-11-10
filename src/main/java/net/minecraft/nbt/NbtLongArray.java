@@ -7,8 +7,9 @@ import java.util.Arrays;
 import java.util.List;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import org.apache.commons.lang3.ArrayUtils;
 
-public class NbtLongArray extends NbtElement {
+public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
     private long[] value;
 
     NbtLongArray() {
@@ -111,6 +112,25 @@ public class NbtLongArray extends NbtElement {
 
         literalText.append("]");
         return literalText;
+    }
+
+    @Override
+    public int size() {
+        return this.value.length;
+    }
+
+    public NbtLong get(int i) {
+        return new NbtLong(this.value[i]);
+    }
+
+    @Override
+    public void set(int i, NbtElement nbtElement) {
+        this.value[i] = ((NbtNumber)nbtElement).getLong();
+    }
+
+    @Override
+    public void remove(int i) {
+        this.value = ArrayUtils.remove(this.value, i);
     }
 }
 

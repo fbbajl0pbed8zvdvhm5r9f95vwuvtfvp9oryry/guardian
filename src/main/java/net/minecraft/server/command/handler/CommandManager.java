@@ -16,11 +16,11 @@ import net.minecraft.server.command.AdvancementCommand;
 import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.CloneCommand;
+import net.minecraft.server.command.DataCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
 import net.minecraft.server.command.EffectCommand;
-import net.minecraft.server.command.EntityDataCommand;
 import net.minecraft.server.command.ExecuteCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.FillCommand;
@@ -76,8 +76,11 @@ import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
 import net.minecraft.text.LiteralText;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class CommandManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
     public CommandManager() {
@@ -89,13 +92,13 @@ public class CommandManager {
         BlockDataCommand.m_27959665(this.dispatcher);
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
+        DataCommand.register(this.dispatcher);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommand.register(this.dispatcher);
         DeOpCommand.register(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
         EffectCommand.register(this.dispatcher);
         MeCommand.register(this.dispatcher);
-        EntityDataCommand.m_52559606(this.dispatcher);
         ExperienceCommand.register(this.dispatcher);
         FillCommand.register(this.dispatcher);
         FunctionCommand.register(this.dispatcher);
@@ -156,6 +159,7 @@ public class CommandManager {
             commandSourceStack.sendFailure(commandRuntimeException.getMessage());
             return 0;
         } catch (Exception exception) {
+            LOGGER.error("Couldn't execute command for " + commandSourceStack.getName() + ": " + string, exception);
             commandSourceStack.sendFailure(new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage()));
             return 0;
         }

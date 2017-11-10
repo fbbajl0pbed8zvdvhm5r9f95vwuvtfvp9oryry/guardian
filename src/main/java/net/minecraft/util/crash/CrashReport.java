@@ -40,7 +40,7 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
             public String call() {
-                return "17w45a";
+                return "17w45b";
             }
         });
         this.systemDetails.add("Operating System", new CrashReportDetail<String>() {

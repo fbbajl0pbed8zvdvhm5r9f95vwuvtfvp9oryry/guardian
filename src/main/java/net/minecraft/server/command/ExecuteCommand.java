@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -13,6 +14,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.IntFunction;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -20,11 +22,19 @@ import net.minecraft.command.argument.AxesArgument;
 import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.command.argument.ObjectiveArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
+import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtDouble;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtFloat;
+import net.minecraft.nbt.NbtInt;
+import net.minecraft.nbt.NbtLong;
+import net.minecraft.nbt.NbtShort;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -75,42 +85,8 @@ public class ExecuteCommand {
                 )
                 .then(
                     CommandManager.literal("store")
-                        .then(
-                            CommandManager.literal("result")
-                                .then(
-                                    CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
-                                        .then(
-                                            CommandManager.argument("objective", ObjectiveArgument.objective())
-                                                .redirect(
-                                                    literalCommandNode,
-                                                    commandContext -> storeValue(
-                                                        commandContext.getSource(),
-                                                        ScoreHolderArgument.getNames(commandContext, "targets"),
-                                                        ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                        true
-                                                    )
-                                                )
-                                        )
-                                )
-                        )
-                        .then(
-                            CommandManager.literal("success")
-                                .then(
-                                    CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
-                                        .then(
-                                            CommandManager.argument("objective", ObjectiveArgument.objective())
-                                                .redirect(
-                                                    literalCommandNode,
-                                                    commandContext -> storeValue(
-                                                        commandContext.getSource(),
-                                                        ScoreHolderArgument.getNames(commandContext, "targets"),
-                                                        ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                        false
-                                                    )
-                                                )
-                                        )
-                                )
-                        )
+                        .then(registerStore(literalCommandNode, CommandManager.literal("result"), true))
+                        .then(registerStore(literalCommandNode, CommandManager.literal("success"), false))
                 )
                 .then(
                     CommandManager.literal("offset")
@@ -144,23 +120,164 @@ public class ExecuteCommand {
         );
     }
 
+    private static ArgumentBuilder<CommandSourceStack, ?> registerStore(
+        LiteralCommandNode<CommandSourceStack> literalCommandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl
+    ) {
+        literalArgumentBuilder.then(
+            CommandManager.literal("score")
+                .then(
+                    CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                        .then(
+                            CommandManager.argument("objective", ObjectiveArgument.objective())
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> storeValue(
+                                        commandContext.getSource(),
+                                        ScoreHolderArgument.getNames(commandContext, "targets"),
+                                        ObjectiveArgument.getObjective(commandContext, "objective"),
+                                        bl
+                                    )
+                                )
+                        )
+                )
+        );
+
+        for (DataCommand.DataSource dataSource : DataCommand.DATA_SOURCES) {
+            dataSource.wrap(
+                literalArgumentBuilder,
+                argumentBuilder -> argumentBuilder.then(
+                    CommandManager.argument("path", NbtPathArgument.nbtPath())
+                        .then(
+                            CommandManager.literal("int")
+                                .then(
+                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        .redirect(
+                                            literalCommandNode,
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataSource.get(commandContext),
+                                                NbtPathArgument.getNbtPath(commandContext, "path"),
+                                                i -> new NbtInt((int)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                bl
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("float")
+                                .then(
+                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        .redirect(
+                                            literalCommandNode,
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataSource.get(commandContext),
+                                                NbtPathArgument.getNbtPath(commandContext, "path"),
+                                                i -> new NbtFloat(i * FloatArgumentType.getFloat(commandContext, "scale")),
+                                                bl
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("short")
+                                .then(
+                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        .redirect(
+                                            literalCommandNode,
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataSource.get(commandContext),
+                                                NbtPathArgument.getNbtPath(commandContext, "path"),
+                                                i -> new NbtShort((short)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                bl
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("long")
+                                .then(
+                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        .redirect(
+                                            literalCommandNode,
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataSource.get(commandContext),
+                                                NbtPathArgument.getNbtPath(commandContext, "path"),
+                                                i -> new NbtLong((long)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                bl
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("double")
+                                .then(
+                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        .redirect(
+                                            literalCommandNode,
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataSource.get(commandContext),
+                                                NbtPathArgument.getNbtPath(commandContext, "path"),
+                                                i -> new NbtDouble(i * FloatArgumentType.getFloat(commandContext, "scale")),
+                                                bl
+                                            )
+                                        )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("byte")
+                                .then(
+                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        .redirect(
+                                            literalCommandNode,
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataSource.get(commandContext),
+                                                NbtPathArgument.getNbtPath(commandContext, "path"),
+                                                i -> new NbtByte((byte)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                bl
+                                            )
+                                        )
+                                )
+                        )
+                )
+            );
+        }
+
+        return literalArgumentBuilder;
+    }
+
     private static Collection<CommandSourceStack> storeValue(
         CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective, boolean bl
     ) {
         Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
         List<CommandSourceStack> list = Lists.newArrayList();
-
-        for (String string : collection) {
-            list.add(commandSourceStack.withCallback((commandContext, bl2, i) -> {
+        list.add(commandSourceStack.withCallback((commandContext, bl2, i) -> {
+            for (String string : collection) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
-                if (bl) {
-                    scoreboardScore.set(i);
-                } else {
-                    scoreboardScore.set(bl2 ? 1 : 0);
-                }
-            }));
-        }
+                int j = bl ? i : (bl2 ? 1 : 0);
+                scoreboardScore.set(j);
+            }
+        }));
+        return list;
+    }
 
+    private static Collection<CommandSourceStack> storeData(
+        CommandSourceStack commandSourceStack, DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath, IntFunction<NbtElement> intFunction, boolean bl
+    ) {
+        List<CommandSourceStack> list = Lists.newArrayList();
+        list.add(commandSourceStack.withCallback((commandContext, bl2, i) -> {
+            try {
+                NbtCompound nbtCompound = dataAccess.getData();
+                int j = bl ? i : (bl2 ? 1 : 0);
+                nbtPath.getOrCreate(nbtCompound, intFunction.apply(j));
+                dataAccess.setData(nbtCompound);
+            } catch (CommandSyntaxException var9) {
+            }
+        }));
         return list;
     }
 
@@ -197,7 +314,13 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .redirect(commandNode, commandContext -> testScoreCondition(commandContext, bl, Integer::equals))
+                                                            .redirect(
+                                                                commandNode,
+                                                                commandContext -> getSourceOrEmptyForConditionFork(
+                                                                    commandContext, bl, testScoreCondition(commandContext, Integer::equals)
+                                                                )
+                                                            )
+                                                            .executes(commandContext -> bl == testScoreCondition(commandContext, Integer::equals) ? 1 : 0)
                                                     )
                                             )
                                     )
@@ -209,9 +332,17 @@ public class ExecuteCommand {
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .redirect(
                                                                 commandNode,
-                                                                commandContext -> testScoreCondition(
-                                                                    commandContext, bl, (integer, integer2) -> integer < integer2
+                                                                commandContext -> getSourceOrEmptyForConditionFork(
+                                                                    commandContext,
+                                                                    bl,
+                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer < integer2)
                                                                 )
+                                                            )
+                                                            .executes(
+                                                                commandContext -> bl
+                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer < integer2)
+                                                                    ? 1
+                                                                    : 0
                                                             )
                                                     )
                                             )
@@ -224,9 +355,17 @@ public class ExecuteCommand {
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .redirect(
                                                                 commandNode,
-                                                                commandContext -> testScoreCondition(
-                                                                    commandContext, bl, (integer, integer2) -> integer <= integer2
+                                                                commandContext -> getSourceOrEmptyForConditionFork(
+                                                                    commandContext,
+                                                                    bl,
+                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer <= integer2)
                                                                 )
+                                                            )
+                                                            .executes(
+                                                                commandContext -> bl
+                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer <= integer2)
+                                                                    ? 1
+                                                                    : 0
                                                             )
                                                     )
                                             )
@@ -239,9 +378,17 @@ public class ExecuteCommand {
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .redirect(
                                                                 commandNode,
-                                                                commandContext -> testScoreCondition(
-                                                                    commandContext, bl, (integer, integer2) -> integer > integer2
+                                                                commandContext -> getSourceOrEmptyForConditionFork(
+                                                                    commandContext,
+                                                                    bl,
+                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer > integer2)
                                                                 )
+                                                            )
+                                                            .executes(
+                                                                commandContext -> bl
+                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer > integer2)
+                                                                    ? 1
+                                                                    : 0
                                                             )
                                                     )
                                             )
@@ -254,9 +401,17 @@ public class ExecuteCommand {
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .redirect(
                                                                 commandNode,
-                                                                commandContext -> testScoreCondition(
-                                                                    commandContext, bl, (integer, integer2) -> integer >= integer2
+                                                                commandContext -> getSourceOrEmptyForConditionFork(
+                                                                    commandContext,
+                                                                    bl,
+                                                                    testScoreCondition(commandContext, (integer, integer2) -> integer >= integer2)
                                                                 )
+                                                            )
+                                                            .executes(
+                                                                commandContext -> bl
+                                                                        == testScoreCondition(commandContext, (integer, integer2) -> integer >= integer2)
+                                                                    ? 1
+                                                                    : 0
                                                             )
                                                     )
                                             )
@@ -288,6 +443,18 @@ public class ExecuteCommand {
                                                             )
                                                         )
                                                     )
+                                                    .executes(
+                                                        commandContext -> {
+                                                            boolean bl2 = testBlocksCondition(
+                                                                commandContext.getSource().getWorld(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                false
+                                                            );
+                                                            return bl == bl2 ? 1 : 0;
+                                                        }
+                                                    )
                                             )
                                             .then(
                                                 CommandManager.literal("masked")
@@ -305,6 +472,18 @@ public class ExecuteCommand {
                                                             )
                                                         )
                                                     )
+                                                    .executes(
+                                                        commandContext -> {
+                                                            boolean bl2 = testBlocksCondition(
+                                                                commandContext.getSource().getWorld(),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "start"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
+                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
+                                                                true
+                                                            );
+                                                            return bl == bl2 ? 1 : 0;
+                                                        }
+                                                    )
                                             )
                                     )
                             )
@@ -317,16 +496,22 @@ public class ExecuteCommand {
                             .redirect(
                                 commandNode,
                                 commandContext -> getSourceOrEmptyForConditionFork(
-                                    commandContext, bl, !EntityArgument.getEntities(commandContext, "entities").isEmpty()
+                                    commandContext, bl, !EntityArgument.getOptionalEntities(commandContext, "entities").isEmpty()
                                 )
                             )
+                            .executes(commandContext -> {
+                                int i = EntityArgument.getOptionalEntities(commandContext, "entities").size();
+                                if (bl) {
+                                    return i;
+                                } else {
+                                    return i > 0 ? 0 : 1;
+                                }
+                            })
                     )
             );
     }
 
-    private static Collection<CommandSourceStack> testScoreCondition(
-        CommandContext<CommandSourceStack> commandContext, boolean bl, BiPredicate<Integer, Integer> biPredicate
-    ) throws CommandSyntaxException {
+    private static boolean testScoreCondition(CommandContext<CommandSourceStack> commandContext, BiPredicate<Integer, Integer> biPredicate) throws CommandSyntaxException {
         Scoreboard scoreboard = commandContext.getSource().getWorld().getScoreboard();
         ScoreboardScore scoreboardScore = scoreboard.getScore(
             ScoreHolderArgument.getName(commandContext, "target"), ObjectiveArgument.getObjective(commandContext, "targetObjective")
@@ -334,7 +519,7 @@ public class ExecuteCommand {
         ScoreboardScore scoreboardScore2 = scoreboard.getScore(
             ScoreHolderArgument.getName(commandContext, "source"), ObjectiveArgument.getObjective(commandContext, "sourceObjective")
         );
-        return getSourceOrEmptyForConditionFork(commandContext, bl, biPredicate.test(scoreboardScore.get(), scoreboardScore2.get()));
+        return biPredicate.test(scoreboardScore.get(), scoreboardScore2.get());
     }
 
     private static Collection<CommandSourceStack> getSourceOrEmptyForConditionFork(CommandContext<CommandSourceStack> commandContext, boolean bl, boolean bl2) {

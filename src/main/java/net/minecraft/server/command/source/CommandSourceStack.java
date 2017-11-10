@@ -56,7 +56,7 @@ public class CommandSourceStack {
         MinecraftServer minecraftServer,
         @Nullable Entity entity,
         boolean bl,
-        ResultConsumer resultConsumer
+        ResultConsumer<CommandSourceStack> resultConsumer
     ) {
         this.source = commandSource;
         this.pos = vec3d;

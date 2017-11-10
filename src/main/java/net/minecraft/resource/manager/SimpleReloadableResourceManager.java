@@ -2,6 +2,7 @@ package net.minecraft.resource.manager;
 
 import com.google.common.base.Function;
 import com.google.common.base.Joiner;
+import com.google.common.base.Stopwatch;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -13,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -105,19 +107,54 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             this.add(pack);
         }
 
-        this.reloadListeners();
+        if (LOGGER.isDebugEnabled()) {
+            this.reloadListenersWithProfiling();
+        } else {
+            this.reloadListeners();
+        }
     }
 
     @Override
     public void addListener(ResourceReloadListener resourceReloadListener) {
         this.listeners.add(resourceReloadListener);
-        resourceReloadListener.reload(this);
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.info(this.reloadListenerWithProfiling(resourceReloadListener));
+        } else {
+            resourceReloadListener.reload(this);
+        }
     }
 
     private void reloadListeners() {
         for (ResourceReloadListener resourceReloadListener : this.listeners) {
             resourceReloadListener.reload(this);
         }
+    }
+
+    private void reloadListenersWithProfiling() {
+        LOGGER.info("Reloading all resources! {} listeners to update.", this.listeners.size());
+        List<String> list = Lists.newArrayList();
+        Stopwatch stopwatch = Stopwatch.createStarted();
+
+        for (ResourceReloadListener resourceReloadListener : this.listeners) {
+            list.add(this.reloadListenerWithProfiling(resourceReloadListener));
+        }
+
+        stopwatch.stop();
+        LOGGER.info("----");
+        LOGGER.info("Complete resource reload took " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms");
+
+        for (String string : list) {
+            LOGGER.info(string);
+        }
+
+        LOGGER.info("----");
+    }
+
+    private String reloadListenerWithProfiling(ResourceReloadListener resourceReloadListener) {
+        Stopwatch stopwatch = Stopwatch.createStarted();
+        resourceReloadListener.reload(this);
+        stopwatch.stop();
+        return "Resource reload for " + resourceReloadListener.getClass().getSimpleName() + " took " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms";
     }
 }
 

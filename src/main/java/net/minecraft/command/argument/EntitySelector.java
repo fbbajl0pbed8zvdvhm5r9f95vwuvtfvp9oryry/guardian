@@ -69,6 +69,10 @@ public class EntitySelector {
         return this.allowNonPlayers;
     }
 
+    public boolean hasSelf() {
+        return this.allowSelf;
+    }
+
     public boolean isRestrictOtherWorlds() {
         return this.restrictOtherWorlds;
     }
@@ -163,10 +167,12 @@ public class EntitySelector {
 
             return Collections.emptyList();
         } else {
-            List<ServerPlayerEntity> list = Lists.newArrayList();
+            List<ServerPlayerEntity> list;
             if (this.isRestrictOtherWorlds()) {
-                commandSourceStack.getWorld().getPlayers(ServerPlayerEntity.class, predicate::test);
+                list = commandSourceStack.getWorld().getPlayers(ServerPlayerEntity.class, predicate::test);
             } else {
+                list = Lists.newArrayList();
+
                 for (ServerPlayerEntity serverPlayerEntity4 : commandSourceStack.getServer().getPlayerManager().getAll()) {
                     if (predicate.test(serverPlayerEntity4)) {
                         list.add(serverPlayerEntity4);

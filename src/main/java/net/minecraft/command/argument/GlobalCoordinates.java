@@ -1,6 +1,7 @@
 package net.minecraft.command.argument;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
@@ -25,7 +26,8 @@ public class GlobalCoordinates implements Coordinates {
 
     @Override
     public Vec2f getRotation(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        Vec2f vec2f = commandSourceStack.getEntityOrThrow().getRotation();
+        Entity entity = commandSourceStack.getEntity();
+        Vec2f vec2f = entity == null ? Vec2f.ZERO : entity.getRotation();
         return new Vec2f((float)this.x.get(vec2f.x), (float)this.y.get(vec2f.y));
     }
 

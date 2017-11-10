@@ -448,12 +448,13 @@ public class Bootstrap {
             if (LOGGER.isDebugEnabled()) {
                 SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
                 simpleReloadableResourceManager.add(new BuiltInPack());
-                if (new AdvancementManager(simpleReloadableResourceManager).hasError()) {
+                AdvancementManager advancementManager = new AdvancementManager(simpleReloadableResourceManager);
+                if (advancementManager.hasError()) {
                     error = true;
                     LOGGER.error("Errors with built-in advancements!");
                 }
 
-                if (!new AdvancementManager(simpleReloadableResourceManager).getAll().iterator().hasNext()) {
+                if (!advancementManager.getAll().iterator().hasNext()) {
                     error = true;
                     LOGGER.error("Built-in advancements do not exist!");
                 }

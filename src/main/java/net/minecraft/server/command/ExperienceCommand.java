@@ -127,7 +127,9 @@ public class ExperienceCommand {
                         )
                 )
         );
-        commandDispatcher.register(CommandManager.literal("xp").redirect(literalCommandNode));
+        commandDispatcher.register(
+            CommandManager.literal("xp").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)).redirect(literalCommandNode)
+        );
     }
 
     private static int query(CommandSourceStack commandSourceStack, ServerPlayerEntity serverPlayerEntity, ExperienceCommand.Type type) {

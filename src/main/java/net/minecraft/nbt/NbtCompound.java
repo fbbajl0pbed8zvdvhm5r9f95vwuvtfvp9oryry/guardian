@@ -384,7 +384,7 @@ public class NbtCompound extends NbtElement {
         }
     }
 
-    public void merge(NbtCompound nbtCompound) {
+    public NbtCompound merge(NbtCompound nbtCompound) {
         for (String string : nbtCompound.elements.keySet()) {
             NbtElement nbtElement = nbtCompound.elements.get(string);
             if (nbtElement.getType() == 10) {
@@ -398,6 +398,8 @@ public class NbtCompound extends NbtElement {
                 this.put(string, nbtElement.copy());
             }
         }
+
+        return this;
     }
 
     protected static String handleQuotesAndEscapes(String string) {

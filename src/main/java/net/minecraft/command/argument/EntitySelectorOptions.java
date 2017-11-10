@@ -227,7 +227,7 @@ public class EntitySelectorOptions {
             OPTIONS.put("type", entitySelectorParser -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 boolean bl = entitySelectorParser.shouldInvertValue();
-                Identifier identifier = new Identifier(entitySelectorParser.getReader().readUnquotedString());
+                Identifier identifier = Identifier.parse(entitySelectorParser.getReader());
                 if (!Entities.exists(identifier)) {
                     entitySelectorParser.getReader().setCursor(i);
                     throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier.toString());
