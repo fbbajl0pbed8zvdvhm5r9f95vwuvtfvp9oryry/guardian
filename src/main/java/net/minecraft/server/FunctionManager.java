@@ -1,13 +1,21 @@
 package net.minecraft.server;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
+import net.minecraft.resource.SimpleResource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.command.function.CommandFunction;
@@ -46,6 +54,10 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
     public int getMaxCommandChainLength() {
         return this.server.worlds[0].getGameRules().getInt("maxCommandChainLength");
+    }
+
+    public CommandDispatcher<CommandSourceStack> getCommandDispatcher() {
+        return this.server.getCommandHandler().getDispatcher();
     }
 
     @Override
@@ -99,20 +111,41 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         this.customFunctions.clear();
         this.gameLoopFunction = null;
         this.name = "-";
+        Collection<Identifier> collection = resourceManager.listResources("functions");
+        List<CompletableFuture<CommandFunction>> list = Lists.newArrayList();
 
-        for (Identifier identifier : resourceManager.listResources("functions")) {
+        for (Identifier identifier : collection) {
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
-
-            try (Resource resource = resourceManager.getResource(identifier)) {
-                this.customFunctions.put(identifier2, CommandFunction.of(identifier2, this, IOUtils.readLines(resource.asStream(), StandardCharsets.UTF_8)));
-            } catch (Throwable throwable) {
-                LOGGER.error("Couldn't read function " + identifier2 + " from " + identifier, throwable);
-            }
+            list.add(
+                CompletableFuture.<List<String>>supplyAsync(() -> loadResource(resourceManager, identifier), SimpleResource.RESOURCE_IO)
+                    .thenApplyAsync(listx -> CommandFunction.of(identifier2, this, listx))
+                    .handle((commandFunction, throwable) -> this.loadFunction(commandFunction, throwable, identifier))
+            );
         }
 
+        CompletableFuture.allOf(list.toArray(new CompletableFuture[0])).join();
         if (!this.customFunctions.isEmpty()) {
             LOGGER.info("Loaded " + this.customFunctions.size() + " custom command functions");
+        }
+    }
+
+    @Nullable
+    private CommandFunction loadFunction(CommandFunction commandFunction, @Nullable Throwable throwable, Identifier identifier) {
+        if (throwable != null) {
+            LOGGER.error("Couldn't load function at " + identifier.toString(), throwable);
+            return null;
+        } else {
+            this.customFunctions.put(commandFunction.getLocation(), commandFunction);
+            return commandFunction;
+        }
+    }
+
+    private static List<String> loadResource(ResourceManager resourceManager, Identifier identifier) {
+        try (Resource resource = resourceManager.getResource(identifier)) {
+            return IOUtils.readLines(resource.asStream(), StandardCharsets.UTF_8);
+        } catch (IOException iOException) {
+            throw new CompletionException(iOException);
         }
     }
 

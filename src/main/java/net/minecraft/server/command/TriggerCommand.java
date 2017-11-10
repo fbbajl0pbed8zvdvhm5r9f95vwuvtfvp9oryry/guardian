@@ -24,7 +24,6 @@ public class TriggerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("trigger")
-                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
                     CommandManager.argument("objective", ObjectiveArgument.objective())
                         .executes(

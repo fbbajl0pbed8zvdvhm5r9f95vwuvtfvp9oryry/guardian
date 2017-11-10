@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class NbtList extends NbtElement {
+public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
     private static final Logger LOGGER = LogManager.getLogger();
     private List<NbtElement> elements = Lists.newArrayList();
     private byte type = 0;
@@ -184,8 +184,24 @@ public class NbtList extends NbtElement {
         return i >= 0 && i < this.elements.size() ? this.elements.get(i) : new NbtEnd();
     }
 
+    @Override
     public int size() {
         return this.elements.size();
+    }
+
+    @Override
+    public NbtElement get(int i) {
+        return this.elements.get(i);
+    }
+
+    @Override
+    public void set(int i, NbtElement nbtElement) {
+        this.elements.set(i, nbtElement);
+    }
+
+    @Override
+    public void remove(int i) {
+        this.elements.remove(i);
     }
 
     public NbtList copy() {

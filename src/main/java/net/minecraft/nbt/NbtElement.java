@@ -27,7 +27,7 @@ public abstract class NbtElement {
     protected NbtElement() {
     }
 
-    protected static NbtElement create(byte b) {
+    public static NbtElement create(byte b) {
         switch (b) {
             case 0:
                 return new NbtEnd();

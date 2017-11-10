@@ -12,10 +12,11 @@ public interface SuggestionProvider {
 
     static CompletableFuture<Collection<String>> suggestMatching(Iterable<String> iterable, String string) {
         Set<String> set = Sets.newHashSet();
+        String string2 = string.toLowerCase();
 
-        for (String string2 : iterable) {
-            if (string2.startsWith(string)) {
-                set.add(string2);
+        for (String string3 : iterable) {
+            if (string3.toLowerCase().startsWith(string2)) {
+                set.add(string3);
             }
         }
 
@@ -24,10 +25,11 @@ public interface SuggestionProvider {
 
     static CompletableFuture<Collection<String>> suggestMatching(String[] strings, String string) {
         Set<String> set = Sets.newHashSet();
+        String string2 = string.toLowerCase();
 
-        for (String string2 : strings) {
-            if (string2.startsWith(string)) {
-                set.add(string2);
+        for (String string3 : strings) {
+            if (string3.toLowerCase().startsWith(string2)) {
+                set.add(string3);
             }
         }
 

@@ -1,5 +1,6 @@
 package net.minecraft.resource;
 
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.BufferedReader;
@@ -7,6 +8,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +18,9 @@ import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 
 public class SimpleResource implements Resource {
+    public static final Executor RESOURCE_IO = Executors.newSingleThreadExecutor(
+        new ThreadFactoryBuilder().setDaemon(true).setNameFormat("Resource IO {0}").build()
+    );
     private final String sourceName;
     private final Identifier location;
     private final InputStream resource;

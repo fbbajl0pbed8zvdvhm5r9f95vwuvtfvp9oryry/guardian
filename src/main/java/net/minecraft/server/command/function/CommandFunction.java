@@ -3,8 +3,6 @@ package net.minecraft.server.command.function;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -73,7 +71,7 @@ public class CommandFunction {
                         throw CommandDispatcher.ERROR_UNKNOWN_ARGUMENT.createWithContext(parseResults.getReader());
                     }
 
-                    list2.add(new CommandFunction.CommandEntry(parseResults.getContext()));
+                    list2.add(new CommandFunction.CommandEntry(parseResults));
                 } catch (CommandSyntaxException commandSyntaxException) {
                     throw new IllegalArgumentException("Whilst parsing command on line " + i + ": " + commandSyntaxException.getMessage());
                 }
@@ -84,16 +82,16 @@ public class CommandFunction {
     }
 
     public static class CommandEntry implements CommandFunction.Entry {
-        private final CommandContextBuilder<CommandSourceStack> f_3562036;
+        private final ParseResults<CommandSourceStack> results;
 
-        public CommandEntry(CommandContextBuilder<CommandSourceStack> commandContextBuilder) {
-            this.f_3562036 = commandContextBuilder;
+        public CommandEntry(ParseResults<CommandSourceStack> parseResults) {
+            this.results = parseResults;
         }
 
         @Override
         public void run(FunctionManager functionManager, CommandSourceStack commandSourceStack, ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) throws CommandSyntaxException {
-            CommandContext<CommandSourceStack> commandContext = this.f_3562036.copy().withSource(commandSourceStack).build();
-            commandContext.getCommand().run(commandContext);
+            functionManager.getCommandDispatcher()
+                .execute(new ParseResults<>(this.results.getContext().withSource(commandSourceStack), this.results.getReader(), this.results.getExceptions()));
         }
     }
 

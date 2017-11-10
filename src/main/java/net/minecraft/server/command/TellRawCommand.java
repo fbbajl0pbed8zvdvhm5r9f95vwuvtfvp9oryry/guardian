@@ -14,7 +14,7 @@ public class TellRawCommand {
             CommandManager.literal("tellraw")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
-                    CommandManager.argument("target", EntityArgument.player())
+                    CommandManager.argument("targets", EntityArgument.players())
                         .then(CommandManager.argument("message", TextArgument.text()).executes(commandContext -> {
                             int i = 0;
 

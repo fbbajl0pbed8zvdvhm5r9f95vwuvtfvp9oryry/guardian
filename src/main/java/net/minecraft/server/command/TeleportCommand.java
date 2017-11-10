@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Collections;
+import javax.annotation.Nullable;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.RotationArgument;
 import net.minecraft.command.argument.Vec3dArgument;
@@ -39,7 +40,7 @@ public class TeleportCommand {
                                         EntityArgument.getEntities(commandContext, "targets"),
                                         commandContext.getSource().getWorld(),
                                         Vec3dArgument.getVec3d(commandContext, "location"),
-                                        commandContext.getSource().getPlayerOrThrow().getRotation()
+                                        null
                                     )
                                 )
                                 .then(
@@ -49,7 +50,7 @@ public class TeleportCommand {
                                                 commandContext.getSource(),
                                                 EntityArgument.getEntities(commandContext, "targets"),
                                                 commandContext.getSource().getWorld(),
-                                                Vec3dArgument.getVec3d(commandContext, "destination"),
+                                                Vec3dArgument.getVec3d(commandContext, "location"),
                                                 RotationArgument.getRotation(commandContext, "rotation")
                                             )
                                         )
@@ -101,7 +102,9 @@ public class TeleportCommand {
                         )
                 )
         );
-        commandDispatcher.register(CommandManager.literal("tp").redirect(literalCommandNode));
+        commandDispatcher.register(
+            CommandManager.literal("tp").requires(commandSourceStack -> commandSourceStack.hasPermissions(2)).redirect(literalCommandNode)
+        );
     }
 
     private static int teleport(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Entity entity) throws CommandSyntaxException {
@@ -130,13 +133,18 @@ public class TeleportCommand {
     }
 
     private static int teleport(
-        CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, ServerWorld serverWorld, Vec3d vec3d, Vec2f vec2f
+        CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, ServerWorld serverWorld, Vec3d vec3d, @Nullable Vec2f vec2f
     ) throws CommandSyntaxException {
         int i = 0;
 
         for (Entity entity : collection) {
             if (entity.world == serverWorld) {
-                teleport(entity, vec3d.x, vec3d.y, vec3d.z, vec2f.y, vec2f.x);
+                if (vec2f == null) {
+                    teleport(entity, vec3d.x, vec3d.y, vec3d.z, entity.yaw, entity.pitch);
+                } else {
+                    teleport(entity, vec3d.x, vec3d.y, vec3d.z, vec2f.y, vec2f.x);
+                }
+
                 i++;
             }
         }

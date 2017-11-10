@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.TreeMap;
+import java.util.Map.Entry;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import net.minecraft.command.argument.StatusEffectArgument;
@@ -18,19 +19,15 @@ public class GameRules {
     private final TreeMap<String, GameRules.Value> values = new TreeMap<>();
 
     public GameRules() {
-        this.values.putAll(BY_NAME);
-    }
-
-    public void add(String string, String string2, GameRules.Type type) {
-        this.values.put(string, new GameRules.Value(string2, type));
+        for (Entry<String, GameRules.Value> entry : BY_NAME.entrySet()) {
+            this.values.put(entry.getKey(), entry.getValue().m_5400865());
+        }
     }
 
     public void set(String string, String string2) {
         GameRules.Value value = this.values.get(string);
         if (value != null) {
             value.set(string2);
-        } else {
-            this.add(string, string2, GameRules.Type.ANY_VALUE);
         }
     }
 
@@ -162,6 +159,10 @@ public class GameRules {
 
         public GameRules.Type getType() {
             return this.type;
+        }
+
+        public GameRules.Value m_5400865() {
+            return new GameRules.Value(this.value, this.type);
         }
     }
 }

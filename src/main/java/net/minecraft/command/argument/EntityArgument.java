@@ -52,12 +52,16 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
     }
 
     public static Collection<? extends Entity> getEntities(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        List<? extends Entity> list = commandContext.getArgument(string, EntitySelector.class).findEntities(commandContext.getSource());
-        if (list.isEmpty()) {
+        Collection<? extends Entity> collection = getOptionalEntities(commandContext, string);
+        if (collection.isEmpty()) {
             throw ENTITY_NOT_FOUND_EXCEPTION.create();
         } else {
-            return list;
+            return collection;
         }
+    }
+
+    public static Collection<? extends Entity> getOptionalEntities(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, EntitySelector.class).findEntities(commandContext.getSource());
     }
 
     public static EntityArgument player() {
@@ -92,7 +96,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
                 stringReader.setCursor(0);
                 throw TOO_MANY_PLAYERS_EXCEPTION.createWithContext(stringReader);
             }
-        } else if (entitySelector.hasNonPlayers() && this.players) {
+        } else if (entitySelector.hasNonPlayers() && this.players && !entitySelector.hasSelf()) {
             stringReader.setCursor(0);
             throw NOT_PLAYER_EXCEPTION.createWithContext(stringReader);
         } else {

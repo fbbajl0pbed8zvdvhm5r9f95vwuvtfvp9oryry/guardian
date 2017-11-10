@@ -62,7 +62,7 @@ public class EntitySelectorParser {
     private Double dz;
     private NumberPredicate pitch = NumberPredicate.ANY;
     private NumberPredicate yaw = NumberPredicate.ANY;
-    private Predicate<Entity> predicate = Entity::isAlive;
+    private Predicate<Entity> predicate = entity -> true;
     private BiConsumer<Vec3d, List<? extends Entity>> order = ORDER_ARBITRARY;
     private boolean allowSelf;
     @Nullable
@@ -184,6 +184,7 @@ public class EntitySelectorParser {
             this.max = Integer.MAX_VALUE;
             this.allowNonPlayers = true;
             this.order = ORDER_ARBITRARY;
+            this.predicate = Entity::isAlive;
         }
 
         if (this.reader.canRead() && this.reader.peek() == '[') {

@@ -465,8 +465,8 @@ public class ScoreboardCommand {
 
         for (String string : collection) {
             ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
-            scoreboardScore.set(scoreboardScore.get() + i);
-            j -= scoreboardScore.get();
+            scoreboardScore.set(scoreboardScore.get() - i);
+            j += scoreboardScore.get();
         }
 
         if (collection.size() == 1) {
