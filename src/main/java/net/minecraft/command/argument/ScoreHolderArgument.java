@@ -12,7 +12,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.command.serdes.ArgumentSerializer;
 import net.minecraft.entity.Entity;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
@@ -105,6 +107,28 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             }
 
             return list2;
+        }
+    }
+
+    public static class Serializer implements ArgumentSerializer<ScoreHolderArgument> {
+        public void serialize(ScoreHolderArgument scoreHolderArgument, PacketByteBuf packetByteBuf) {
+            byte b = 0;
+            if (scoreHolderArgument.f_96515167 != null) {
+                b = (byte)(b | 1);
+            }
+
+            if (scoreHolderArgument.multiple) {
+                b = (byte)(b | 2);
+            }
+
+            packetByteBuf.writeByte(b);
+        }
+
+        public ScoreHolderArgument deserialize(PacketByteBuf packetByteBuf) {
+            byte b = packetByteBuf.readByte();
+            Supplier<Collection<String>> supplier = (b & 1) != 0 ? Collections::emptyList : null;
+            boolean bl = (b & 2) != 0;
+            return new ScoreHolderArgument(supplier, bl);
         }
     }
 }

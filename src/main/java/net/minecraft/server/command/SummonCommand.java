@@ -3,16 +3,18 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.NbtCompoundArgument;
-import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
@@ -26,13 +28,15 @@ public class SummonCommand {
             CommandManager.literal("summon")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
-                    CommandManager.argument("entity", StatusEffectArgument.effect())
+                    CommandManager.argument("entity", IdentifierArgument.identifier())
+                        .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
                         .executes(
                             commandContext -> summon(
                                 commandContext.getSource(),
                                 IdentifierArgument.getEntityType(commandContext, "entity"),
                                 commandContext.getSource().getPos(),
-                                new NbtCompound()
+                                new NbtCompound(),
+                                true
                             )
                         )
                         .then(
@@ -42,7 +46,8 @@ public class SummonCommand {
                                         commandContext.getSource(),
                                         IdentifierArgument.getEntityType(commandContext, "entity"),
                                         Vec3dArgument.getVec3d(commandContext, "pos"),
-                                        new NbtCompound()
+                                        new NbtCompound(),
+                                        true
                                     )
                                 )
                                 .then(
@@ -52,7 +57,8 @@ public class SummonCommand {
                                                 commandContext.getSource(),
                                                 IdentifierArgument.getEntityType(commandContext, "entity"),
                                                 Vec3dArgument.getVec3d(commandContext, "pos"),
-                                                NbtCompoundArgument.getNbtCompound(commandContext, "nbt")
+                                                NbtCompoundArgument.getNbtCompound(commandContext, "nbt"),
+                                                false
                                             )
                                         )
                                 )
@@ -61,7 +67,7 @@ public class SummonCommand {
         );
     }
 
-    private static int summon(CommandSourceStack commandSourceStack, Identifier identifier, Vec3d vec3d, NbtCompound nbtCompound) throws CommandSyntaxException {
+    private static int summon(CommandSourceStack commandSourceStack, Identifier identifier, Vec3d vec3d, NbtCompound nbtCompound, boolean bl) throws CommandSyntaxException {
         NbtCompound nbtCompound2 = nbtCompound.copy();
         nbtCompound2.putString("id", identifier.toString());
         Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
@@ -70,6 +76,10 @@ public class SummonCommand {
         }
 
         entity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity.yaw, entity.pitch);
+        if (bl && entity instanceof MobEntity) {
+            ((MobEntity)entity).initialize(commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity)), null);
+        }
+
         commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity.getDisplayName()), true);
         return 1;
     }

@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.GameProfileArgument;
 import net.minecraft.server.PlayerBans;
 import net.minecraft.server.command.handler.CommandManager;
@@ -25,6 +26,11 @@ public class PardonCommand {
                 )
                 .then(
                     CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                        .suggests(
+                            (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                commandContext.getSource().getServer().getPlayerManager().getBans().getNames(), string
+                            )
+                        )
                         .executes(commandContext -> pardon(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                 )
         );

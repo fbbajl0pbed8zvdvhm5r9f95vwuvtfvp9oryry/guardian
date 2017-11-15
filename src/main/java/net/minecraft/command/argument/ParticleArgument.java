@@ -6,6 +6,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.resource.Identifier;
@@ -36,6 +39,11 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         } else {
             return particleType.getDeserializer().fromCommand(particleType, stringReader);
         }
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        return SuggestionProvider.suggestResource(ParticleType.BY_ID.keySet(), string);
     }
 }
 

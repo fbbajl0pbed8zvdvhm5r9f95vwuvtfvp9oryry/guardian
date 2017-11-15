@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.regex.Matcher;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.IpBans;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -24,6 +25,11 @@ public class PardonIpCommand {
                 )
                 .then(
                     CommandManager.argument("target", StringArgumentType.word())
+                        .suggests(
+                            (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                commandContext.getSource().getServer().getPlayerManager().getIpBans().getNames(), string
+                            )
+                        )
                         .executes(commandContext -> pardon(commandContext.getSource(), StringArgumentType.getString(commandContext, "target")))
                 )
         );

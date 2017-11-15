@@ -1,10 +1,12 @@
 package net.minecraft.command.argument;
 
+import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Property;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
@@ -12,11 +14,13 @@ import net.minecraft.util.math.BlockPos;
 
 public class BlockInput implements Predicate<BlockPointer> {
     private final BlockState state;
+    private final Set<Property<?>> properties;
     @Nullable
     private final NbtCompound nbt;
 
-    public BlockInput(BlockState blockState, @Nullable NbtCompound nbtCompound) {
+    public BlockInput(BlockState blockState, Set<Property<?>> set, @Nullable NbtCompound nbtCompound) {
         this.state = blockState;
+        this.properties = set;
         this.nbt = nbtCompound;
     }
 
@@ -25,8 +29,15 @@ public class BlockInput implements Predicate<BlockPointer> {
     }
 
     public boolean test(BlockPointer blockPointer) {
-        if (blockPointer.getState() != this.state) {
+        BlockState blockState = blockPointer.getState();
+        if (blockState.getBlock() != this.state.getBlock()) {
             return false;
+        }
+
+        for (Property<?> property : this.properties) {
+            if (blockState.get(property) != this.state.get(property)) {
+                return false;
+            }
         }
 
         if (this.nbt == null) {

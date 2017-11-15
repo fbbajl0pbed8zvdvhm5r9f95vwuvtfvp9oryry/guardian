@@ -6,9 +6,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
+import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
-import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.server.command.handler.CommandManager;
@@ -33,7 +33,8 @@ public class RecipeCommand {
                         .then(
                             CommandManager.argument("targets", EntityArgument.players())
                                 .then(
-                                    CommandManager.argument("recipe", StatusEffectArgument.effect())
+                                    CommandManager.argument("recipe", IdentifierArgument.identifier())
+                                        .suggests(SuggestionProviders.ALL_RECIPES)
                                         .executes(
                                             commandContext -> give(
                                                 commandContext.getSource(),
@@ -59,7 +60,8 @@ public class RecipeCommand {
                         .then(
                             CommandManager.argument("targets", EntityArgument.players())
                                 .then(
-                                    CommandManager.argument("recipe", StatusEffectArgument.effect())
+                                    CommandManager.argument("recipe", IdentifierArgument.identifier())
+                                        .suggests(SuggestionProviders.ALL_RECIPES)
                                         .executes(
                                             commandContext -> take(
                                                 commandContext.getSource(),

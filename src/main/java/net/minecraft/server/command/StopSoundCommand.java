@@ -4,10 +4,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import java.util.Collection;
 import javax.annotation.Nullable;
+import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.EntitySelector;
 import net.minecraft.command.argument.IdentifierArgument;
-import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.handler.CommandManager;
@@ -23,7 +23,8 @@ public class StopSoundCommand {
             .then(
                 CommandManager.literal("*")
                     .then(
-                        CommandManager.argument("sound", StatusEffectArgument.effect())
+                        CommandManager.argument("sound", IdentifierArgument.identifier())
+                            .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
                             .executes(
                                 commandContext -> stopSound(
                                     commandContext.getSource(),
@@ -42,7 +43,8 @@ public class StopSoundCommand {
                         commandContext -> stopSound(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), soundCategory, null)
                     )
                     .then(
-                        CommandManager.argument("sound", StatusEffectArgument.effect())
+                        CommandManager.argument("sound", IdentifierArgument.identifier())
+                            .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
                             .executes(
                                 commandContext -> stopSound(
                                     commandContext.getSource(),

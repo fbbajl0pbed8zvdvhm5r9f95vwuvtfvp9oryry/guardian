@@ -10,7 +10,6 @@ import net.minecraft.advancement.Advancement;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entities;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -22,12 +21,6 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
     public static final ParameterizedCommandExceptionType UNKNOWN_ADVANCEMENT_EXCEPTION = new ParameterizedCommandExceptionType(
         "advancement.advancementNotFound", "Unknown advancement: ${value}", "value"
     );
-    public static final ParameterizedCommandExceptionType f_73655243 = new ParameterizedCommandExceptionType(
-        "effect.effectNotFound", "Unknown effect: ${value}", "value"
-    );
-    public static final ParameterizedCommandExceptionType f_24177055 = new ParameterizedCommandExceptionType(
-        "enchant.notFound", "Unknown enchantment: ${value}", "value"
-    );
     public static final ParameterizedCommandExceptionType f_68647912 = new ParameterizedCommandExceptionType(
         "function.notFound", "Unknown function: ${value}", "value"
     );
@@ -37,6 +30,10 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
     public static final ParameterizedCommandExceptionType UNKNOWN_ENTITY_EXCEPTION = new ParameterizedCommandExceptionType(
         "entity.notFound", "Unknown entity: ${value}", "value"
     );
+
+    public static IdentifierArgument identifier() {
+        return new IdentifierArgument();
+    }
 
     public static Advancement getAdvancement(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         Identifier identifier = commandContext.getArgument(string, Identifier.class);
@@ -64,16 +61,6 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
             throw UNKNOWN_ENTITY_EXCEPTION.create(identifier);
         } else {
             return identifier;
-        }
-    }
-
-    public static StatusEffect m_69164869(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        Identifier identifier = commandContext.getArgument(string, Identifier.class);
-        StatusEffect statusEffect = StatusEffect.REGISTRY.get(identifier);
-        if (statusEffect == null) {
-            throw f_73655243.create(identifier);
-        } else {
-            return statusEffect;
         }
     }
 

@@ -732,17 +732,12 @@ public abstract class PlayerManager {
         return this.whitelist;
     }
 
-    public void reloadWhitelist() {
+    public String[] getOpNames() {
+        return this.ops.getNames();
     }
 
     public Ops getOps() {
         return this.ops;
-    }
-
-    public void sendPlayerInfo(ServerPlayerEntity serverPlayerEntity) {
-        serverPlayerEntity.setMenu(serverPlayerEntity.playerMenu);
-        serverPlayerEntity.markHealthDirty();
-        serverPlayerEntity.networkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
     }
 
     public void sendWorldInfo(ServerPlayerEntity serverPlayerEntity, ServerWorld serverWorld) {
@@ -759,20 +754,37 @@ public abstract class PlayerManager {
         }
     }
 
-    public int getMaxCount() {
-        return this.maxPlayerCount;
+    public void reloadWhitelist() {
     }
 
     public int getCount() {
         return this.players.size();
     }
 
-    public boolean isWhitelistEnforced() {
-        return this.enforceWhitelist;
+    public void sendPlayerInfo(ServerPlayerEntity serverPlayerEntity) {
+        serverPlayerEntity.setMenu(serverPlayerEntity.playerMenu);
+        serverPlayerEntity.markHealthDirty();
+        serverPlayerEntity.networkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
     }
 
     public String[] getSavedIds() {
         return this.server.worlds[0].getStorage().getPlayerDataStorage().getSavedPlayerIds();
+    }
+
+    public int getMaxCount() {
+        return this.maxPlayerCount;
+    }
+
+    public void setEnforceWhitelist(boolean bl) {
+        this.enforceWhitelist = bl;
+    }
+
+    public boolean isWhitelistEnforced() {
+        return this.enforceWhitelist;
+    }
+
+    public int getChunkViewDistance() {
+        return this.viewDistance;
     }
 
     public List<ServerPlayerEntity> getAtIp(String string) {
@@ -787,16 +799,12 @@ public abstract class PlayerManager {
         return list;
     }
 
-    public void setEnforceWhitelist(boolean bl) {
-        this.enforceWhitelist = bl;
+    public NbtCompound getSingleplayerData() {
+        return null;
     }
 
     public MinecraftServer getServer() {
         return this.server;
-    }
-
-    public int getChunkViewDistance() {
-        return this.viewDistance;
     }
 
     @Environment(EnvType.CLIENT)
@@ -814,19 +822,15 @@ public abstract class PlayerManager {
         serverPlayerEntity.interactionManager.setGameModeIfNotSet(world.getData().getDefaultGameMode());
     }
 
-    public NbtCompound getSingleplayerData() {
-        return null;
+    public void onServerClosed() {
+        for (int i = 0; i < this.players.size(); i++) {
+            this.players.get(i).networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.server_shutdown"));
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public void setAllowCommands(boolean bl) {
         this.allowCommands = bl;
-    }
-
-    public void onServerClosed() {
-        for (int i = 0; i < this.players.size(); i++) {
-            this.players.get(i).networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.server_shutdown"));
-        }
     }
 
     public void sendMessage(Text text, boolean bl) {

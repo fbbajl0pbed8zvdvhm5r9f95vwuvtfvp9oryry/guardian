@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import javax.annotation.Nullable;
 import net.minecraft.command.argument.EntityArgument;
-import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -44,7 +43,7 @@ public class EffectCommand {
                                             commandContext -> clear(
                                                 commandContext.getSource(),
                                                 EntityArgument.getEntities(commandContext, "targets"),
-                                                IdentifierArgument.m_69164869(commandContext, "effect")
+                                                StatusEffectArgument.getEffect(commandContext, "effect")
                                             )
                                         )
                                 )
@@ -60,7 +59,7 @@ public class EffectCommand {
                                             commandContext -> give(
                                                 commandContext.getSource(),
                                                 EntityArgument.getEntities(commandContext, "targets"),
-                                                IdentifierArgument.m_69164869(commandContext, "effect"),
+                                                StatusEffectArgument.getEffect(commandContext, "effect"),
                                                 30,
                                                 0,
                                                 true
@@ -72,7 +71,7 @@ public class EffectCommand {
                                                     commandContext -> give(
                                                         commandContext.getSource(),
                                                         EntityArgument.getEntities(commandContext, "targets"),
-                                                        IdentifierArgument.m_69164869(commandContext, "effect"),
+                                                        StatusEffectArgument.getEffect(commandContext, "effect"),
                                                         IntegerArgumentType.getInteger(commandContext, "seconds"),
                                                         0,
                                                         true
@@ -84,7 +83,7 @@ public class EffectCommand {
                                                             commandContext -> give(
                                                                 commandContext.getSource(),
                                                                 EntityArgument.getEntities(commandContext, "targets"),
-                                                                IdentifierArgument.m_69164869(commandContext, "effect"),
+                                                                StatusEffectArgument.getEffect(commandContext, "effect"),
                                                                 IntegerArgumentType.getInteger(commandContext, "seconds"),
                                                                 IntegerArgumentType.getInteger(commandContext, "amplifier"),
                                                                 true
@@ -96,7 +95,7 @@ public class EffectCommand {
                                                                     commandContext -> give(
                                                                         commandContext.getSource(),
                                                                         EntityArgument.getEntities(commandContext, "targets"),
-                                                                        IdentifierArgument.m_69164869(commandContext, "effect"),
+                                                                        StatusEffectArgument.getEffect(commandContext, "effect"),
                                                                         IntegerArgumentType.getInteger(commandContext, "seconds"),
                                                                         IntegerArgumentType.getInteger(commandContext, "amplifier"),
                                                                         !BoolArgumentType.getBool(commandContext, "hideParticles")

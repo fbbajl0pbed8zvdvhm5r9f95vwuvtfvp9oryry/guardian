@@ -3,6 +3,7 @@ package net.minecraft.server.network.handler;
 import com.google.common.primitives.Doubles;
 import com.google.common.primitives.Floats;
 import com.google.common.util.concurrent.Futures;
+import com.mojang.brigadier.ParseResults;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.io.IOException;
@@ -59,6 +60,7 @@ import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
+import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
@@ -83,6 +85,7 @@ import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
@@ -94,6 +97,7 @@ import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.crafting.RecipePlacementHelper;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -404,6 +408,23 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 this.player.getAdvancements().setSelectedTab(advancement);
             }
         }
+    }
+
+    @Override
+    public void handleCommandSuggestions(CommandSuggestionsC2SPacket commandSuggestionsC2SPacket) {
+        PacketUtils.ensureOnSameThread(commandSuggestionsC2SPacket, this, this.player.getServerWorld());
+        ParseResults<CommandSourceStack> parseResults = this.server
+            .getCommandHandler()
+            .getDispatcher()
+            .parse(commandSuggestionsC2SPacket.getCommand(), this.player.createCommandSourceStack());
+        this.server
+            .getCommandHandler()
+            .getDispatcher()
+            .getCompletionSuggestions(parseResults)
+            .thenAccept(
+                commandSuggestions -> this.connection
+                    .send(new CommandSuggestionsS2CPacket(commandSuggestionsC2SPacket.getId(), commandSuggestions.getSuggestions()))
+            );
     }
 
     @Override

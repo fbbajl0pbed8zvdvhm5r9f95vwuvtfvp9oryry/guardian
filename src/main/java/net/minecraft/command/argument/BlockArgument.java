@@ -14,7 +14,7 @@ public class BlockArgument implements ArgumentType<BlockInput> {
 
     public <S> BlockInput parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
         BlockStateParser blockStateParser = BlockStateParser.m_05295371(stringReader);
-        return new BlockInput(blockStateParser.getState(), blockStateParser.getNbt());
+        return new BlockInput(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
     }
 
     public static BlockInput getBlock(CommandContext<CommandSourceStack> commandContext, String string) {

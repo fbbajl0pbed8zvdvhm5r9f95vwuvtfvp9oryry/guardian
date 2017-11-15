@@ -10,7 +10,7 @@ public class DataPacks implements RepositorySource {
 
     @Override
     public <T extends UnopenedPack> void loadPacks(Map<String, T> map, UnopenedPack.Factory<T> factory) {
-        T unopenedPack = UnopenedPack.create("vanilla", false, () -> this.defaultPack, factory, UnopenedPack.Position.TOP);
+        T unopenedPack = UnopenedPack.create("vanilla", false, () -> this.defaultPack, factory, UnopenedPack.Position.BOTTOM);
         if (unopenedPack != null) {
             map.put("vanilla", unopenedPack);
         }

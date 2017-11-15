@@ -24,6 +24,7 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.EntitySelectorOptions;
+import net.minecraft.command.serdes.ArgumentSerializers;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
@@ -445,6 +446,7 @@ public class Bootstrap {
             }
 
             Stats.init();
+            ArgumentSerializers.init();
             if (LOGGER.isDebugEnabled()) {
                 SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
                 simpleReloadableResourceManager.add(new BuiltInPack());

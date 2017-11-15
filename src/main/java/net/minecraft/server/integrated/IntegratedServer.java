@@ -122,7 +122,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 17w45b");
+        LOGGER.info("Starting integrated minecraft server version 17w46a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -286,8 +286,13 @@ public class IntegratedServer extends MinecraftServer {
             this.getPlayerManager().setDefaultGameMode(gameMode);
             this.getPlayerManager().setAllowCommands(bl);
             this.minecraft.player.setClientPermissionLevel(bl ? 4 : 0);
+
+            for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getAll()) {
+                this.getCommandHandler().sendCommands(serverPlayerEntity);
+            }
+
             return true;
-        } catch (IOException var5) {
+        } catch (IOException var6) {
             return false;
         }
     }

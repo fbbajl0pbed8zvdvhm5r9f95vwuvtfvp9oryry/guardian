@@ -7,9 +7,9 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
-import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.resource.Identifier;
@@ -27,7 +27,8 @@ public class PlaySoundCommand {
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        RequiredArgumentBuilder<CommandSourceStack, Identifier> requiredArgumentBuilder = CommandManager.argument("sound", StatusEffectArgument.effect());
+        RequiredArgumentBuilder<CommandSourceStack, Identifier> requiredArgumentBuilder = CommandManager.argument("sound", IdentifierArgument.identifier())
+            .suggests(SuggestionProviders.AVAILABLE_SOUNDS);
 
         for (SoundCategory soundCategory : SoundCategory.values()) {
             requiredArgumentBuilder.then(forCategory(soundCategory));

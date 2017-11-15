@@ -67,6 +67,12 @@ public class PackRepository<T extends UnopenedPack> {
         return this.available.values();
     }
 
+    public Collection<T> getUnselected() {
+        Collection<T> collection = Lists.newArrayList(this.available.values());
+        collection.removeAll(this.selected);
+        return collection;
+    }
+
     public Collection<T> getSelected() {
         return this.selected;
     }

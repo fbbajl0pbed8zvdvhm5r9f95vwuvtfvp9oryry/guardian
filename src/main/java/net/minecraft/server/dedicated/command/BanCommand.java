@@ -12,6 +12,7 @@ import net.minecraft.server.PlayerBanEntry;
 import net.minecraft.server.PlayerBans;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
@@ -56,6 +57,10 @@ public class BanCommand {
                 commandSourceStack.sendSuccess(
                     new TranslatableText("commands.ban.success", TextUtils.getDisplayName(gameProfile), playerBanEntry.getReason()), true
                 );
+                ServerPlayerEntity serverPlayerEntity = commandSourceStack.getServer().getPlayerManager().get(gameProfile.getId());
+                if (serverPlayerEntity != null) {
+                    serverPlayerEntity.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.banned"));
+                }
             }
         }
 

@@ -9,7 +9,7 @@ import java.util.TreeMap;
 import java.util.Map.Entry;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import net.minecraft.command.argument.StatusEffectArgument;
+import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -98,7 +98,7 @@ public class GameRules {
         ANY_VALUE(StringArgumentType::greedyString, (commandContext, string) -> commandContext.getArgument(string, String.class)),
         BOOLEAN_VALUE(BoolArgumentType::bool, (commandContext, string) -> commandContext.getArgument(string, Boolean.class).toString()),
         NUMERICAL_VALUE(IntegerArgumentType::integer, (commandContext, string) -> commandContext.getArgument(string, Integer.class).toString()),
-        FUNCTION(StatusEffectArgument::effect, (commandContext, string) -> commandContext.getArgument(string, Identifier.class).toString());
+        FUNCTION(IdentifierArgument::identifier, (commandContext, string) -> commandContext.getArgument(string, Identifier.class).toString());
 
         private final Supplier<ArgumentType<?>> argument;
         private final BiFunction<CommandContext<CommandSourceStack>, String, String> value;

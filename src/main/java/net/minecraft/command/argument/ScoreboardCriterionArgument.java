@@ -6,6 +6,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.command.source.CommandSourceStack;
 
@@ -33,6 +36,11 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
         } else {
             return scoreboardCriterion;
         }
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        return SuggestionProvider.suggestMatching(ScoreboardCriterion.BY_NAME.keySet(), string);
     }
 }
 

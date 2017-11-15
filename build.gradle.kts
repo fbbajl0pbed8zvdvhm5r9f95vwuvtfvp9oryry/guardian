@@ -49,7 +49,7 @@ dependencies {
     implementation("commons-codec:commons-codec:1.10")
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
-    implementation("com.mojang:brigadier:0.1.8")
+    implementation("com.mojang:brigadier:0.1.11")
     implementation("com.google.code.gson:gson:2.8.0")
     implementation("com.mojang:authlib:1.5.25")
     implementation("org.apache.commons:commons-compress:1.8.1")

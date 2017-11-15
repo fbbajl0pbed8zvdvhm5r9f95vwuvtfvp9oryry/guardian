@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Sets;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -7,6 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.handler.CommandManager;
@@ -45,6 +47,11 @@ public class TagCommand {
                             CommandManager.literal("remove")
                                 .then(
                                     CommandManager.argument("name", StringArgumentType.word())
+                                        .suggests(
+                                            (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                                getTags(EntityArgument.getEntities(commandContext, "targets")), string
+                                            )
+                                        )
                                         .executes(
                                             commandContext -> removeTag(
                                                 commandContext.getSource(),
@@ -60,6 +67,16 @@ public class TagCommand {
                         )
                 )
         );
+    }
+
+    private static Collection<String> getTags(Collection<? extends Entity> collection) {
+        Set<String> set = Sets.newHashSet();
+
+        for (Entity entity : collection) {
+            set.addAll(entity.getCommandTags());
+        }
+
+        return set;
     }
 
     private static int addTag(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, String string) throws CommandSyntaxException {
