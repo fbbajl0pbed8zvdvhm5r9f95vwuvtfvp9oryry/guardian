@@ -2,14 +2,17 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.CommandSuggestions.Provider;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
-import net.minecraft.command.argument.StatusEffectArgument;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.exception.CommandRuntimeException;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -17,6 +20,12 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 
 public class AdvancementCommand {
+    private static final Provider<CommandSourceStack> ADVANCEMENT_SUGGESTIONS = (commandContext, string) -> {
+        Collection<Advancement> collection = commandContext.getSource().getServer().getAdvancements().getAll();
+        List<String> list = collection.stream().map(Advancement::getId).map(Identifier::toString).collect(Collectors.toList());
+        return SuggestionProvider.suggestMatching(list, string);
+    };
+
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("advancement")
@@ -28,7 +37,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("only")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -41,6 +51,11 @@ public class AdvancementCommand {
                                                 )
                                                 .then(
                                                     CommandManager.argument("criterion", StringArgumentType.word())
+                                                        .suggests(
+                                                            (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                                                IdentifierArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(), string
+                                                            )
+                                                        )
                                                         .executes(
                                                             commandContext -> runCriterion(
                                                                 commandContext.getSource(),
@@ -56,7 +71,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("from")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -72,7 +88,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("until")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -88,7 +105,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("through")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -121,7 +139,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("only")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -134,6 +153,11 @@ public class AdvancementCommand {
                                                 )
                                                 .then(
                                                     CommandManager.argument("criterion", StringArgumentType.word())
+                                                        .suggests(
+                                                            (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                                                IdentifierArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(), string
+                                                            )
+                                                        )
                                                         .executes(
                                                             commandContext -> runCriterion(
                                                                 commandContext.getSource(),
@@ -149,7 +173,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("from")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -165,7 +190,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("until")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),
@@ -181,7 +207,8 @@ public class AdvancementCommand {
                                 .then(
                                     CommandManager.literal("through")
                                         .then(
-                                            CommandManager.argument("advancement", StatusEffectArgument.effect())
+                                            CommandManager.argument("advancement", IdentifierArgument.identifier())
+                                                .suggests(ADVANCEMENT_SUGGESTIONS)
                                                 .executes(
                                                     commandContext -> run(
                                                         commandContext.getSource(),

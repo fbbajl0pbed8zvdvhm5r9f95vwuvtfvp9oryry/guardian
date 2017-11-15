@@ -85,7 +85,7 @@ public class TeleportCommand {
                                         commandContext.getSource(),
                                         Collections.singleton(commandContext.getSource().getEntityOrThrow()),
                                         commandContext.getSource().getWorld(),
-                                        Vec3dArgument.getVec3d(commandContext, "destination"),
+                                        Vec3dArgument.getVec3d(commandContext, "location"),
                                         RotationArgument.getRotation(commandContext, "rotation")
                                     )
                                 )

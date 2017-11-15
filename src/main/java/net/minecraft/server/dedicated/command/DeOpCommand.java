@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.GameProfileArgument;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.handler.CommandManager;
@@ -22,6 +23,11 @@ public class DeOpCommand {
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
                 .then(
                     CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                        .suggests(
+                            (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                commandContext.getSource().getServer().getPlayerManager().getOpNames(), string
+                            )
+                        )
                         .executes(commandContext -> deop(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                 )
         );

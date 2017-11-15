@@ -48,6 +48,10 @@ public class BlockStateParser {
         this.reader = stringReader;
     }
 
+    public Map<Property<?>, Comparable<?>> getProperties() {
+        return this.properties;
+    }
+
     public BlockState getState() {
         return this.state;
     }

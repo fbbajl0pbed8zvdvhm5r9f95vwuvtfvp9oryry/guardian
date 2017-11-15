@@ -11,7 +11,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
+import net.minecraft.command.serdes.ArgumentSerializer;
 import net.minecraft.entity.Entity;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -109,6 +111,26 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         return commandContext.getSource() instanceof SuggestionProvider
             ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getPlayerNames(), string)
             : CompletableFuture.completedFuture(Collections.emptyList());
+    }
+
+    public static class Serializer implements ArgumentSerializer<EntityArgument> {
+        public void serialize(EntityArgument entityArgument, PacketByteBuf packetByteBuf) {
+            byte b = 0;
+            if (entityArgument.single) {
+                b = (byte)(b | 1);
+            }
+
+            if (entityArgument.players) {
+                b = (byte)(b | 2);
+            }
+
+            packetByteBuf.writeByte(b);
+        }
+
+        public EntityArgument deserialize(PacketByteBuf packetByteBuf) {
+            byte b = packetByteBuf.readByte();
+            return new EntityArgument((b & 1) != 0, (b & 2) != 0);
+        }
     }
 }
 

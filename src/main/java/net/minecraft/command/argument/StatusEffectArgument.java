@@ -2,25 +2,43 @@ package net.minecraft.command.argument;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.source.CommandSourceStack;
 
-public class StatusEffectArgument implements ArgumentType<Identifier> {
+public class StatusEffectArgument implements ArgumentType<StatusEffect> {
     public static final ParameterizedCommandExceptionType UNKNOWN_STATUS_EFFECT_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.id.unknown", "Unknown ID: ${value}", "value"
+        "effect.effectNotFound", "Unknown effect: ${value}", "value"
     );
-
-    private StatusEffectArgument() {
-    }
 
     public static StatusEffectArgument effect() {
         return new StatusEffectArgument();
     }
 
-    public <S> Identifier parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        return Identifier.parse(stringReader);
+    public static StatusEffect getEffect(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, StatusEffect.class);
+    }
+
+    public <S> StatusEffect parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        Identifier identifier = Identifier.parse(stringReader);
+        StatusEffect statusEffect = StatusEffect.REGISTRY.get(identifier);
+        if (statusEffect == null) {
+            throw UNKNOWN_STATUS_EFFECT_EXCEPTION.create(identifier);
+        } else {
+            return statusEffect;
+        }
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        return SuggestionProvider.suggestResource(StatusEffect.REGISTRY.keySet(), string);
     }
 }
 

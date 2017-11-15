@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -7,8 +8,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.ObjectiveArgument;
 import net.minecraft.command.argument.OperationArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
@@ -25,7 +29,7 @@ import net.minecraft.text.TranslatableText;
 
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVE_ALREADY_EXISTS_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.scoreboard.objectives.add.duplicate", "A team already exists by that name"
+        "commands.scoreboard.objectives.add.duplicate", "An objective already exists by that name"
     );
     private static final ParameterizedCommandExceptionType f_1635741 = new ParameterizedCommandExceptionType(
         "commands.scoreboard.objectives.add.longName", "Objective names cannot be longer than ${max} characters", "max"
@@ -229,6 +233,11 @@ public class ScoreboardCommand {
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
                                         .then(
                                             CommandManager.argument("objective", ObjectiveArgument.objective())
+                                                .suggests(
+                                                    (commandContext, string) -> suggestTriggers(
+                                                        commandContext.getSource(), ScoreHolderArgument.getNames(commandContext, "targets"), string
+                                                    )
+                                                )
                                                 .executes(
                                                     commandContext -> enableTrigger(
                                                         commandContext.getSource(),
@@ -269,6 +278,30 @@ public class ScoreboardCommand {
                         )
                 )
         );
+    }
+
+    private static CompletableFuture<Collection<String>> suggestTriggers(CommandSourceStack commandSourceStack, Collection<String> collection, String string) {
+        List<String> list = Lists.newArrayList();
+        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+
+        for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {
+            if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER) {
+                boolean bl = false;
+
+                for (String string2 : collection) {
+                    if (!scoreboard.hasScore(string2, scoreboardObjective) || scoreboard.getScore(string2, scoreboardObjective).isLocked()) {
+                        bl = true;
+                        break;
+                    }
+                }
+
+                if (bl) {
+                    list.add(scoreboardObjective.getName());
+                }
+            }
+        }
+
+        return SuggestionProvider.suggestMatching(list, string);
     }
 
     private static int query(CommandSourceStack commandSourceStack, String string, ScoreboardObjective scoreboardObjective) {

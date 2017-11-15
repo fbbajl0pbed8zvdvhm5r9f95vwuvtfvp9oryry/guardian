@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -27,7 +28,7 @@ public class FillCommand {
     private static final ParameterizedCommandExceptionType AREA_TOO_LARGE_EXCEPTION = new ParameterizedCommandExceptionType(
         "commands.fill.toobig", "Too many blocks in the specified area (maximum ${max}, specified ${count})", "max", "count"
     );
-    private static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultState(), null);
+    private static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultState(), Collections.emptySet(), null);
     private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType("commands.fill.failed", "No blocks were filled");
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

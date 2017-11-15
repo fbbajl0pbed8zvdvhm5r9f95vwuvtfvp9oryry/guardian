@@ -11,12 +11,14 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import java.util.Collections;
 import java.util.Map;
 import net.minecraft.command.SuggestionProvider;
+import net.minecraft.command.SuggestionProviders;
 import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.server.command.AdvancementCommand;
 import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.CloneCommand;
 import net.minecraft.server.command.DataCommand;
+import net.minecraft.server.command.DatapackCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
@@ -93,6 +95,7 @@ public class CommandManager {
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
         DataCommand.register(this.dispatcher);
+        DatapackCommand.register(this.dispatcher);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommand.register(this.dispatcher);
         DeOpCommand.register(this.dispatcher);
@@ -185,6 +188,13 @@ public class CommandManager {
                 argumentBuilder.requires(suggestionProvider -> true);
                 if (argumentBuilder.getCommand() != null) {
                     argumentBuilder.executes(commandContext -> 0);
+                }
+
+                if (argumentBuilder instanceof RequiredArgumentBuilder) {
+                    RequiredArgumentBuilder<SuggestionProvider, ?> requiredArgumentBuilder = (RequiredArgumentBuilder<SuggestionProvider, ?>)argumentBuilder;
+                    if (requiredArgumentBuilder.getSuggestionsProvider() != null) {
+                        requiredArgumentBuilder.suggests(SuggestionProviders.orDefault(requiredArgumentBuilder.getSuggestionsProvider()));
+                    }
                 }
 
                 if (argumentBuilder.getRedirect() != null) {

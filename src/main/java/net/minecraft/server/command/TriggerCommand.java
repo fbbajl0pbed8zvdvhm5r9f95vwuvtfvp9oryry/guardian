@@ -1,10 +1,16 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.ObjectiveArgument;
+import net.minecraft.entity.Entity;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -26,6 +32,7 @@ public class TriggerCommand {
             CommandManager.literal("trigger")
                 .then(
                     CommandManager.argument("objective", ObjectiveArgument.objective())
+                        .suggests((commandContext, string) -> suggestObjectives(commandContext.getSource(), string))
                         .executes(
                             commandContext -> addValue(
                                 getScore(commandContext.getSource().getPlayerOrThrow(), ObjectiveArgument.getObjective(commandContext, "objective")), 1
@@ -63,6 +70,26 @@ public class TriggerCommand {
         );
     }
 
+    public static CompletableFuture<Collection<String>> suggestObjectives(CommandSourceStack commandSourceStack, String string) {
+        Entity entity = commandSourceStack.getEntity();
+        List<String> list = Lists.newArrayList();
+        if (entity != null) {
+            Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+            String string2 = entity.getScoreboardName();
+
+            for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {
+                if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER && scoreboard.hasScore(string2, scoreboardObjective)) {
+                    ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);
+                    if (!scoreboardScore.isLocked()) {
+                        list.add(scoreboardObjective.getName());
+                    }
+                }
+            }
+        }
+
+        return SuggestionProvider.suggestMatching(list, string);
+    }
+
     private static int addValue(ScoreboardScore scoreboardScore, int i) {
         scoreboardScore.increase(i);
         return scoreboardScore.get();
@@ -74,7 +101,7 @@ public class TriggerCommand {
     }
 
     private static ScoreboardScore getScore(ServerPlayerEntity serverPlayerEntity, ScoreboardObjective scoreboardObjective) throws CommandSyntaxException {
-        if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER) {
+        if (scoreboardObjective.getCriterion() != ScoreboardCriterion.TRIGGER) {
             throw INVALID_TRIGGER_EXCEPTION.create();
         }
 

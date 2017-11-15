@@ -1,5 +1,6 @@
 package net.minecraft.resource.pack.repository;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
 import java.util.List;
 import java.util.function.Function;
@@ -10,8 +11,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resource.pack.Pack;
 import net.minecraft.resource.pack.PackCompatibility;
 import net.minecraft.resource.pack.metadata.PackMetadataSection;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -87,13 +91,22 @@ public class UnopenedPack {
         return this.description;
     }
 
-    @Environment(EnvType.CLIENT)
-    public PackCompatibility getCompatibility() {
-        return this.compatibility;
+    public Text getFormattedId(boolean bl) {
+        Text text = TextUtils.wrapInSquareBrackets(new LiteralText(this.id));
+        text.getStyle().setColor(bl ? Formatting.GREEN : Formatting.RED);
+        text.getStyle().setInsertion(StringArgumentType.escapeIfRequired(this.id));
+        text.getStyle()
+            .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("").append(this.title).append("\n").append(this.description)));
+        return text;
     }
 
     public Pack build() {
         return this.builder.get();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public PackCompatibility getCompatibility() {
+        return this.compatibility;
     }
 
     public String getId() {

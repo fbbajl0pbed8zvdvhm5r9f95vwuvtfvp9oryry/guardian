@@ -1,20 +1,26 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.CommandSuggestions.Provider;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.IdentifierArgument;
-import net.minecraft.command.argument.StatusEffectArgument;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 
 public class FunctionCommand {
+    private static final Provider<CommandSourceStack> SUGGESTIONS = (commandContext, string) -> SuggestionProvider.suggestResource(
+        commandContext.getSource().getServer().getFunctions().getFunctions().keySet(), string
+    );
+
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("function")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
-                    CommandManager.argument("name", StatusEffectArgument.effect())
+                    CommandManager.argument("name", IdentifierArgument.identifier())
+                        .suggests(SUGGESTIONS)
                         .executes(commandContext -> run(commandContext.getSource(), IdentifierArgument.m_3069078(commandContext, "name")))
                 )
         );

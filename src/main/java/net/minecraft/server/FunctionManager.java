@@ -3,7 +3,6 @@ package net.minecraft.server;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
@@ -54,6 +53,10 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
     public int getMaxCommandChainLength() {
         return this.server.worlds[0].getGameRules().getInt("maxCommandChainLength");
+    }
+
+    public Map<Identifier, CommandFunction> getFunctions() {
+        return this.customFunctions;
     }
 
     public CommandDispatcher<CommandSourceStack> getCommandDispatcher() {
@@ -167,7 +170,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         public void run(ArrayDeque<FunctionManager.QueuedCommand> arrayDeque, int i) {
             try {
                 this.entry.run(this.manager, this.source, arrayDeque, i);
-            } catch (CommandSyntaxException var4) {
+            } catch (Throwable var4) {
             }
         }
 

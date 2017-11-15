@@ -105,6 +105,10 @@ public class Scoreboard {
         return this.objectivesByName.values();
     }
 
+    public Collection<String> getObjectiveNames() {
+        return this.objectivesByName.keySet();
+    }
+
     public Collection<String> getScoreOwners() {
         return this.scores.keySet();
     }

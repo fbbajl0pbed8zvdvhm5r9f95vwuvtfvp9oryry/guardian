@@ -5,7 +5,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.GameProfileArgument;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -22,6 +24,18 @@ public class OpCommand {
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
                 .then(
                     CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                        .suggests(
+                            (commandContext, string) -> {
+                                PlayerManager playerManager = commandContext.getSource().getServer().getPlayerManager();
+                                return SuggestionProvider.suggestMatching(
+                                    playerManager.getAll()
+                                        .stream()
+                                        .filter(serverPlayerEntity -> !playerManager.isOp(serverPlayerEntity.getGameProfile()))
+                                        .map(PlayerEntity::getName),
+                                    string
+                                );
+                            }
+                        )
                         .executes(commandContext -> op(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                 )
         );

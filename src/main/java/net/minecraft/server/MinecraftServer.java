@@ -441,7 +441,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w45b", 344));
+                this.status.setVersion(new ServerStatus.Version("17w46a", 345));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -799,7 +799,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w45b";
+        return "17w46a";
     }
 
     public int getPlayerCount() {
@@ -1263,7 +1263,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         for (UnopenedPack unopenedPack : this.packRepository.getAvailable()) {
             if (!worldData.getDisabledDataPacks().contains(unopenedPack.getId()) && !list.contains(unopenedPack)) {
                 LOGGER.info("Found new data pack {}, loading it automatically", unopenedPack.getId());
-                list.add(unopenedPack);
+                unopenedPack.getPosition().insert(list, unopenedPack, unopenedPackx -> unopenedPackx, false);
             }
         }
 
@@ -1285,6 +1285,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.resourceManager;
     }
 
+    public PackRepository<UnopenedPack> getDataPackManager() {
+        return this.packRepository;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
+    }
+
     @Environment(EnvType.CLIENT)
     public String getProgressType() {
         return this.progressType;
@@ -1293,10 +1301,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
-    }
-
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {

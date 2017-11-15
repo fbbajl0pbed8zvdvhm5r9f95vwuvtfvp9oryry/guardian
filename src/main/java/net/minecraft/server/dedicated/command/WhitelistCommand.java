@@ -5,7 +5,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.GameProfileArgument;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.Whitelist;
 import net.minecraft.server.WhitelistEntry;
@@ -39,6 +41,18 @@ public class WhitelistCommand {
                     CommandManager.literal("add")
                         .then(
                             CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                                .suggests(
+                                    (commandContext, string) -> {
+                                        PlayerManager playerManager = commandContext.getSource().getServer().getPlayerManager();
+                                        return SuggestionProvider.suggestMatching(
+                                            playerManager.getAll()
+                                                .stream()
+                                                .filter(serverPlayerEntity -> !playerManager.getWhitelist().isWhitelisted(serverPlayerEntity.getGameProfile()))
+                                                .map(PlayerEntity::getName),
+                                            string
+                                        );
+                                    }
+                                )
                                 .executes(commandContext -> add(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                         )
                 )
@@ -46,6 +60,11 @@ public class WhitelistCommand {
                     CommandManager.literal("remove")
                         .then(
                             CommandManager.argument("targets", GameProfileArgument.gameProfiles())
+                                .suggests(
+                                    (commandContext, string) -> SuggestionProvider.suggestMatching(
+                                        commandContext.getSource().getServer().getPlayerManager().getWhitelistNames(), string
+                                    )
+                                )
                                 .executes(commandContext -> remove(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                         )
                 )

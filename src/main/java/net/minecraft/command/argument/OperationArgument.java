@@ -44,7 +44,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
 
     @Override
     public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
-        return SuggestionProvider.suggestMatching(new String[]{"=", "+=", "-=", "-+", "*=", "/=", "%=", "<", ">", "><"}, string);
+        return SuggestionProvider.suggestMatching(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, string);
     }
 
     private static OperationArgument.Operation getOperation(String string) throws CommandSyntaxException {
@@ -62,8 +62,6 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
             case "+=":
                 return (i, j) -> i + j;
             case "-=":
-                return (i, j) -> i - j;
-            case "-+":
                 return (i, j) -> i - j;
             case "*=":
                 return (i, j) -> i * j;

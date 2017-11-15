@@ -583,5 +583,9 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     public void setSuggestion(String string) {
         this.suggestion = string;
     }
+
+    public int getScreenX(int i) {
+        return i > this.text.length() ? this.x : this.x + this.textRenderer.getWidth(this.text.substring(0, i));
+    }
 }
 

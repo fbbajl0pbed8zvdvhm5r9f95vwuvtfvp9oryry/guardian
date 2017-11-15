@@ -4,17 +4,22 @@ import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Collection;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.Entity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
 
-public class CommandSourceStack {
+public class CommandSourceStack implements SuggestionProvider {
     public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(
         "permissions.requires.player", "A player is required to run this command here"
     );
@@ -196,6 +201,26 @@ public class CommandSourceStack {
         if (this.callback != null) {
             this.callback.onCommandComplete(commandContext, bl, i);
         }
+    }
+
+    @Override
+    public Collection<String> getPlayerNames() {
+        return null;
+    }
+
+    @Override
+    public Collection<String> getTeams() {
+        return null;
+    }
+
+    @Override
+    public Collection<Identifier> getAvailableSounds() {
+        return SoundEvent.REGISTRY.keySet();
+    }
+
+    @Override
+    public CompletableFuture<Collection<String>> suggest(CommandContext<SuggestionProvider> commandContext, String string) {
+        return null;
     }
 }
 

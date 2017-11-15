@@ -6,7 +6,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
@@ -19,15 +18,9 @@ public class TeamArgument implements ArgumentType<String> {
     private static final ParameterizedCommandExceptionType UNKNOWN_TEAM_EXCEPTION = new ParameterizedCommandExceptionType(
         "team.notFound", "Unknown team '${name}'", "name"
     );
-    private static final SimpleCommandExceptionType f_0361536 = new SimpleCommandExceptionType("team.none", "There are no teams to work on");
-    private final boolean f_3901695;
-
-    public TeamArgument(boolean bl) {
-        this.f_3901695 = bl;
-    }
 
     public static TeamArgument team() {
-        return new TeamArgument(false);
+        return new TeamArgument();
     }
 
     public static Team getTeam(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
@@ -42,12 +35,7 @@ public class TeamArgument implements ArgumentType<String> {
     }
 
     public <S> String parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
-        if (string.equals("*") && !this.f_3901695) {
-            throw UNKNOWN_TEAM_EXCEPTION.create(string);
-        } else {
-            return string;
-        }
+        return stringReader.readUnquotedString();
     }
 
     @Override

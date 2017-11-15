@@ -6,6 +6,10 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -44,6 +48,18 @@ public class ObjectiveArgument implements ArgumentType<String> {
 
     public <S> String parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
         return stringReader.readUnquotedString();
+    }
+
+    @Override
+    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+        if (commandContext.getSource() instanceof CommandSourceStack) {
+            return SuggestionProvider.suggestMatching(((CommandSourceStack)commandContext.getSource()).getWorld().getScoreboard().getObjectiveNames(), string);
+        } else if (commandContext.getSource() instanceof SuggestionProvider) {
+            SuggestionProvider suggestionProvider = (SuggestionProvider)commandContext.getSource();
+            return suggestionProvider.suggest(commandContext, string);
+        } else {
+            return CompletableFuture.completedFuture(Collections.emptyList());
+        }
     }
 }
 

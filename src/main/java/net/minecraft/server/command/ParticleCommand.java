@@ -26,6 +26,18 @@ public class ParticleCommand {
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
                     CommandManager.argument("name", ParticleArgument.particle())
+                        .executes(
+                            commandContext -> addParticles(
+                                commandContext.getSource(),
+                                ParticleArgument.getParticle(commandContext, "name"),
+                                commandContext.getSource().getPos(),
+                                Vec3d.ZERO,
+                                0,
+                                0,
+                                false,
+                                commandContext.getSource().getServer().getPlayerManager().getAll()
+                            )
+                        )
                         .then(
                             CommandManager.argument("pos", Vec3dArgument.vec3d())
                                 .then(
